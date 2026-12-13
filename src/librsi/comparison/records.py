@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from ..identity import FrozenMap
 from ..intent import EvaluationContract
@@ -24,7 +24,15 @@ CRITERION_KINDS = frozenset({"objective", "guardrail"})
 CRITERION_DISPOSITIONS = frozenset({"passed", "failed", "inconclusive"})
 REVIEW_DISPOSITIONS = frozenset({"accepted", "rejected"})
 SELECTION_DISPOSITIONS = frozenset({"selected", "pareto", "none-accepted"})
-UNCERTAINTY_METHODS = frozenset({"student-standard-error"})
+UNCERTAINTY_METHODS = frozenset(
+    {
+        "student-standard-error",
+        "paired-standard-error",
+        "paired-bootstrap",
+        "paired-binary-hoeffding",
+        "paired-finite",
+    }
+)
 
 
 def _require_text(value: str, label: str) -> str:
@@ -80,6 +88,57 @@ def _trial_key(result: TrialResult) -> tuple[int, int, str]:
 
 @register_record_type
 @dataclass(frozen=True, kw_only=True)
+class PairedDesign(SemanticRecord):
+    """Predeclared method, error budget and sampling plan for matched comparisons."""
+
+    RECORD_TYPE: ClassVar[str] = "paired_design"
+
+    method: str = "standard-error"
+    alpha: float = 0.05
+    resamples: int = 2000
+    seed: int = 0
+    binary_metrics: tuple[str, ...] = ()
+    comparisons: int = 1
+    looks: int = 1
+    look: int = 1
+
+    def __post_init__(self) -> None:
+        if self.method not in ("standard-error", "bootstrap", "finite"):
+            raise ValueError("unsupported paired method")
+        alpha = _finite(self.alpha, "paired alpha")
+        if not 0 < alpha < 1:
+            raise ValueError("paired alpha must be strictly between zero and one")
+        object.__setattr__(self, "alpha", alpha)
+        for name in ("comparisons", "looks", "look", "resamples"):
+            if _nonnegative_int(getattr(self, name), name) == 0:
+                raise ValueError(f"{name} must be positive")
+        if self.look > self.looks:
+            raise ValueError("look exceeds the predeclared number of looks")
+        if self.resamples > 100_000:
+            raise ValueError("paired bootstrap supports at most 100000 resamples")
+        _nonnegative_int(self.seed, "bootstrap seed")
+        if isinstance(self.binary_metrics, (str, bytes)) or not isinstance(
+            self.binary_metrics, Sequence
+        ):
+            raise TypeError("binary metrics must be a sequence of metric ids")
+        binary = tuple(_require_text(x, "binary metric id") for x in self.binary_metrics)
+        if len(set(binary)) != len(binary):
+            raise ValueError("binary metric ids must be distinct")
+        object.__setattr__(self, "binary_metrics", tuple(sorted(binary)))
+        super().__post_init__()
+
+    def adjusted_alpha(self, criteria: int) -> float:
+        """Allocate equal two-sided error across criteria, candidates and looks."""
+        if not _nonnegative_int(criteria, "criteria"):
+            raise ValueError("at least one criterion is required")
+        alpha = self.alpha / self.comparisons / self.looks / criteria
+        if 1.0 - alpha == 1.0:
+            raise ValueError("adjusted alpha is below numerical resolution")
+        return alpha
+
+
+@register_record_type
+@dataclass(frozen=True, kw_only=True)
 class RiskPolicy(SemanticRecord):
     """Explicit uncertainty and invalid-trial posture for one selection decision."""
 
@@ -90,6 +149,7 @@ class RiskPolicy(SemanticRecord):
     maximum_invalid_fraction: float = 0.0
     confidence_multiplier: float = 1.96
     require_independent_review: bool = False
+    paired: PairedDesign | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "policy_id", _require_text(self.policy_id, "risk policy id"))
@@ -107,7 +167,15 @@ class RiskPolicy(SemanticRecord):
         object.__setattr__(self, "confidence_multiplier", multiplier)
         if type(self.require_independent_review) is not bool:
             raise TypeError("require_independent_review must be a boolean")
+        if self.paired is not None and type(self.paired) is not PairedDesign:
+            raise TypeError("paired comparisons require a PairedDesign")
         super().__post_init__()
+
+    def identity_data(self) -> dict[str, Any]:
+        data = super().identity_data()
+        if self.paired is None:
+            data.pop("paired")
+        return data
 
 
 @register_record_type

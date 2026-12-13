@@ -92,6 +92,41 @@ def _metric_map(spec: ExperimentSpec) -> dict[RecordRef, Metric]:
     return {metric.ref: metric for metric in spec.metrics}
 
 
+def _pair(spec: ExperimentSpec, index: int) -> dict[str, str]:
+    """Resolve an identity-bearing assignment shared by both trial roles."""
+
+    pairs = spec.validity_requirements["pairs"]
+    if not isinstance(pairs, tuple) or len(pairs) != spec.repetitions:
+        raise ValueError("pairs must declare one assignment per repetition")
+    entry = pairs[index]
+    if not isinstance(entry, Mapping) or set(entry) - {"pair_id", "cluster_id", "sample_id"}:
+        raise ValueError("invalid paired assignment")
+    pair = _require_text(entry.get("pair_id", ""), "pair_id")
+    return {
+        "pair_id": pair,
+        "cluster_id": _require_text(entry.get("cluster_id", pair), "cluster_id"),
+        "sample_id": _require_text(entry.get("sample_id", "0"), "sample_id"),
+    }
+
+
+def _validate_pairs(spec: ExperimentSpec) -> None:
+    if "pairs" not in spec.validity_requirements:
+        return
+    if _roles(spec) != ("baseline", "candidate"):
+        raise ValueError("paired assignments require a comparison experiment")
+    clusters: dict[str, str] = {}
+    seen: set[tuple[str, str]] = set()
+    for index in range(spec.repetitions):
+        entry = _pair(spec, index)
+        pair, cluster = entry["pair_id"], entry["cluster_id"]
+        if clusters.setdefault(pair, cluster) != cluster:
+            raise ValueError("one pair cannot belong to multiple clusters")
+        key = pair, entry["sample_id"]
+        if key in seen:
+            raise ValueError("duplicate pair and sample identity")
+        seen.add(key)
+
+
 def _validate_spec(spec: ExperimentSpec) -> None:
     if not isinstance(spec, ExperimentSpec):
         raise TypeError("generic evaluation requires an ExperimentSpec")
@@ -267,6 +302,7 @@ class ExperimentEvaluator:
             lineage=(subject.ref,),
         )
         _validate_spec(spec)
+        _validate_pairs(spec)
         return spec
 
     @staticmethod
@@ -286,13 +322,14 @@ class ExperimentEvaluator:
         if role not in _roles(spec):
             raise ValueError(f"trial role {role!r} is not valid for this experiment")
         seed = spec.seeds[index] if spec.seeds else None
+        assignment = _pair(spec, index) if "pairs" in spec.validity_requirements else {}
         return Trial(
             experiment=spec.ref,
             index=index,
             status="planned",
             role=role,
             seed=seed,
-            data={"budget": spec.budget},
+            data={"budget": spec.budget, **assignment},
             lineage=(spec.ref,),
         )
 
@@ -355,6 +392,7 @@ class ExperimentEvaluator:
         """Evaluate exact trial results using only the rules frozen in ``spec``."""
 
         _validate_spec(spec)
+        _validate_pairs(spec)
         result_items = _items(results, label="trial results")
         if not result_items:
             raise ValueError("experiment evaluation requires trial results")

@@ -9,6 +9,7 @@ from ..errors import RSITransitionError
 from ..evaluation import ExperimentEvaluator
 from ..intent import EvaluationContract, Guardrail, Objective
 from ..records import RecordRef
+from .paired import paired_intervals, validate_parallel
 from .records import (
     CandidateAssessment,
     CandidateTrialBatch,
@@ -93,10 +94,29 @@ def _samples(
 def _intervals(
     batch: CandidateTrialBatch,
     policy: RiskPolicy,
-) -> dict[str, tuple[UncertaintyInterval, UncertaintyInterval]]:
-    values, _, _ = _samples(batch)
-    intervals: dict[str, tuple[UncertaintyInterval, UncertaintyInterval]] = {}
-    for metric_id in _metric_contract(batch.contract):
+    values: dict[tuple[str, str], list[float]],
+) -> dict[RecordRef, tuple[UncertaintyInterval, UncertaintyInterval, UncertaintyInterval | None]]:
+    if ("pairs" in batch.experiment.validity_requirements) != (policy.paired is not None):
+        raise ValueError("paired assignments and paired risk policy must be supplied together")
+    if (
+        policy.paired
+        and set(policy.paired.binary_metrics) - _metric_contract(batch.contract).keys()
+    ):
+        raise ValueError("binary metrics must be present in the evaluation contract")
+    intervals: dict[
+        RecordRef, tuple[UncertaintyInterval, UncertaintyInterval, UncertaintyInterval | None]
+    ] = {}
+    criteria: tuple[Objective | Guardrail, ...] = (
+        *batch.contract.objectives,
+        *batch.contract.guardrails,
+    )
+    for criterion in criteria:
+        if policy.paired is not None:
+            paired = paired_intervals(batch, criterion, policy)
+            if paired is not None:
+                intervals[criterion.ref] = paired
+            continue
+        metric_id = criterion.metric.metric_id
         baseline = values.get(("baseline", metric_id), [])
         candidate = values.get(("candidate", metric_id), [])
         if (
@@ -104,9 +124,10 @@ def _intervals(
             or len(candidate) < policy.minimum_valid_trials
         ):
             continue
-        intervals[metric_id] = (
+        intervals[criterion.ref] = (
             mean_interval(baseline, confidence_multiplier=policy.confidence_multiplier),
             mean_interval(candidate, confidence_multiplier=policy.confidence_multiplier),
+            None,
         )
     return intervals
 
@@ -155,10 +176,11 @@ def _objective_assessment(
     objective: Objective,
     baseline: UncertaintyInterval,
     candidate: UncertaintyInterval,
+    paired_effect: UncertaintyInterval | None,
 ) -> CriterionAssessment:
     if objective.semantics == "target":
         assert objective.target_value is not None
-        effect = _target_effect(baseline, candidate, target=objective.target_value)
+        effect = paired_effect or _target_effect(baseline, candidate, target=objective.target_value)
         passed = (
             candidate.lower >= objective.target_value - objective.tolerance
             and candidate.upper <= objective.target_value + objective.tolerance
@@ -169,7 +191,9 @@ def _objective_assessment(
             else "candidate uncertainty interval is outside the target tolerance"
         )
     else:
-        effect = favorable_effect(baseline, candidate, direction=objective.metric.direction)
+        effect = paired_effect or favorable_effect(
+            baseline, candidate, direction=objective.metric.direction
+        )
         passed = effect.lower >= objective.minimum_effect
         reason = (
             "conservative favorable effect meets the minimum meaningful effect"
@@ -194,8 +218,11 @@ def _guardrail_assessment(
     guardrail: Guardrail,
     baseline: UncertaintyInterval,
     candidate: UncertaintyInterval,
+    paired_effect: UncertaintyInterval | None,
 ) -> CriterionAssessment:
-    effect = favorable_effect(baseline, candidate, direction=guardrail.metric.direction)
+    effect = paired_effect or favorable_effect(
+        baseline, candidate, direction=guardrail.metric.direction
+    )
     if guardrail.semantics == "no-regression":
         passed = effect.lower >= -guardrail.allowed_regression
         reason = (
@@ -252,7 +279,7 @@ def _assessment_projection(
 ) -> tuple[tuple[CriterionAssessment, ...], str, tuple[str, ...], int, int]:
     _validate_comparability(batch)
     values, valid_counts, invalid_counts = _samples(batch)
-    intervals = _intervals(batch, policy)
+    intervals = _intervals(batch, policy, values)
     risk_reasons: list[str] = []
     if any(count < policy.minimum_valid_trials for count in valid_counts.values()):
         risk_reasons.append("insufficient valid baseline or candidate trials")
@@ -275,25 +302,25 @@ def _assessment_projection(
             risk_reasons.append("independent accepting review is required but absent")
 
     criteria: list[CriterionAssessment] = []
-    missing_metrics = [
-        metric_id for metric_id in _metric_contract(batch.contract) if metric_id not in intervals
-    ]
+    required: tuple[Objective | Guardrail, ...] = (
+        *batch.contract.objectives,
+        *batch.contract.guardrails,
+    )
+    missing_metrics = [item.metric.metric_id for item in required if item.ref not in intervals]
     if missing_metrics:
         risk_reasons.append(
             f"insufficient comparative metric samples: {', '.join(missing_metrics)}"
         )
     for objective in batch.contract.objectives:
-        if objective.metric.metric_id not in intervals:
+        if objective.ref not in intervals:
             criteria.append(_inconclusive_criterion(objective))
         else:
-            baseline, candidate = intervals[objective.metric.metric_id]
-            criteria.append(_objective_assessment(objective, baseline, candidate))
+            criteria.append(_objective_assessment(objective, *intervals[objective.ref]))
     for guardrail in batch.contract.guardrails:
-        if guardrail.metric.metric_id not in intervals:
+        if guardrail.ref not in intervals:
             criteria.append(_inconclusive_criterion(guardrail))
         else:
-            baseline, candidate = intervals[guardrail.metric.metric_id]
-            criteria.append(_guardrail_assessment(guardrail, baseline, candidate))
+            criteria.append(_guardrail_assessment(guardrail, *intervals[guardrail.ref]))
 
     failed = [item for item in criteria if item.disposition == "failed"]
     if failed:
@@ -395,6 +422,7 @@ def _rank(assessments: Sequence[CandidateAssessment]) -> tuple[RankedCandidate, 
 def _selection_projection(
     assessments: Sequence[CandidateAssessment],
 ) -> tuple[tuple[RankedCandidate, ...], tuple[RecordRef, ...], str]:
+    validate_parallel(assessments)
     accepted = tuple(item for item in assessments if item.disposition == "accepted")
     rankings = _rank(accepted) if accepted else ()
     selected = tuple(item.assessment.candidate_ref for item in rankings if item.rank == 1)
