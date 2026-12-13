@@ -5,8 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from ..identity import thaw
-from ..records import record_from_dict
+from .._operation import action_record
 from ..runtime import Action, ActionResult, Run, RuntimeFailure
 from .records import ReasoningRequest, ReasoningResult
 
@@ -53,7 +52,7 @@ def reasoning_request_from_action(action: Action) -> ReasoningRequest:
     payload = action.payload["request"]
     if not isinstance(payload, Mapping):
         raise TypeError("reasoning action request payload must be a mapping")
-    request = record_from_dict(thaw(payload))
+    request = action_record(payload)
     if not isinstance(request, ReasoningRequest):
         raise TypeError("reasoning action payload must decode to a ReasoningRequest")
     if action.input_refs != (request.ref, *request.input_refs):
@@ -115,7 +114,7 @@ def reasoning_result_from_action_result(action_result: ActionResult) -> Reasonin
     payload: Any = action_result.payload["result"]
     if not isinstance(payload, Mapping):
         raise TypeError("reasoning result payload must be a mapping")
-    result = record_from_dict(thaw(payload))
+    result = action_record(payload)
     if not isinstance(result, ReasoningResult):
         raise TypeError("reasoning result payload must decode to a ReasoningResult")
     if result.request.ref != request.ref or result.request != request:

@@ -6,6 +6,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from .._operation import decoding_scope
 from ..records import EvidenceRef, Outcome, TargetSnapshot
 from ..runtime import ActionResult, Run, RunState, RuntimeEngine, Transition
 from .actions import ImprovementCycleProvider, validate_cycle_action_result
@@ -273,6 +274,7 @@ class ImprovementWorkflow:
             (submitted.transition, *resumed.transitions),
         )
 
+    @decoding_scope()
     def run_managed(
         self,
         progress: ImprovementProgress,

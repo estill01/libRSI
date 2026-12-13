@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from .._operation import action_record
 from ..comparison import CandidateReview, CandidateTrialBatch, ComparativeSelectionPolicy
-from ..identity import thaw
-from ..records import record_from_dict
 from ..runtime import Action, ActionResult, RunState, RuntimeFailure
 from .records import (
     RSIRequest,
@@ -94,7 +93,7 @@ def evaluation_command_from_action(action: Action) -> SelfChangeEvaluationComman
     payload = action.payload["command"]
     if not isinstance(payload, Mapping):
         raise TypeError("self-change evaluation command must be a mapping")
-    command = record_from_dict(thaw(payload))
+    command = action_record(payload)
     if type(command) is not SelfChangeEvaluationCommand:
         raise TypeError("self-change evaluation payload has the wrong record type")
     if action != _evaluation_action(command, run_ref=action.run):
@@ -154,7 +153,7 @@ def evaluation_from_result(result: ActionResult) -> SelfChangeEvaluation:
     payload = result.payload["evaluation"]
     if not isinstance(payload, Mapping):
         raise TypeError("self-change evaluation result payload must be a mapping")
-    evaluation = record_from_dict(thaw(payload))
+    evaluation = action_record(payload)
     if (
         type(evaluation) is not SelfChangeEvaluation
         or evaluation.request != command.request
@@ -219,7 +218,7 @@ def review_command_from_action(action: Action) -> SelfChangeReviewCommand:
     payload = action.payload["command"]
     if not isinstance(payload, Mapping):
         raise TypeError("self-change review command must be a mapping")
-    command = record_from_dict(thaw(payload))
+    command = action_record(payload)
     if type(command) is not SelfChangeReviewCommand:
         raise TypeError("self-change review payload has the wrong record type")
     if action != _review_action(command, run_ref=action.run):
@@ -270,7 +269,7 @@ def review_from_result(result: ActionResult) -> SelfChangeReview:
     payload = result.payload["review"]
     if not isinstance(payload, Mapping):
         raise TypeError("self-change review result payload must be a mapping")
-    report = record_from_dict(thaw(payload))
+    report = action_record(payload)
     if (
         type(report) is not SelfChangeReview
         or report.request != command.request

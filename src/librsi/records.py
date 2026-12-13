@@ -8,6 +8,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from typing import Any, ClassVar, TypeVar
 
+from ._operation import decoding_scope
 from .identity import FrozenMap, canonical_json, digest, freeze, thaw
 
 _RECORD_SCHEMA = "librsi.record/v1"
@@ -1361,7 +1362,7 @@ def _record_from_dict(payload: Mapping[str, Any], cache: _DecodeCache) -> Semant
     record = record_cls(**dict(decoded), metadata=dict(metadata))
     if record.root != expected_root:
         raise ValueError("serialized semantic record root does not match its identity-bearing data")
-    if cache_key is not None and len(cache.records) < 256:
+    if cache_key is not None and len(cache.records) < 2048:
         cache.records[cache_key] = record
     return record
 
@@ -1407,6 +1408,7 @@ class _RecordEncoder:
         raise TypeError(f"unsupported record value type: {type(value).__name__}")
 
 
+@decoding_scope()
 def deserialize_record(serialized: str) -> SemanticRecord:
     """Deserialize and integrity-check deterministic record JSON."""
 

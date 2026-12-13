@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Protocol, runtime_checkable
 
-from ..identity import thaw
+from .._operation import action_record
 from ..records import record_from_dict
 from ..runtime import Action, ActionResult, RuntimeFailure
 from .records import IMPROVEMENT_ACTION_KIND, ImprovementCycleProposal, ImprovementCycleRequest
@@ -26,7 +26,7 @@ def cycle_request_from_action(action: Action) -> ImprovementCycleRequest:
     payload = action.payload.get("request")
     if frozenset(action.payload) != {"request"} or not isinstance(payload, Mapping):
         raise ValueError("improvement cycle action lost its request")
-    record = record_from_dict(thaw(payload))
+    record = action_record(payload)
     if type(record) is not ImprovementCycleRequest:
         raise TypeError("improvement cycle action contains another record type")
     if action.input_refs != (record.ref, record.improvement.ref, record.directive.ref):
@@ -58,7 +58,7 @@ def proposal_from_action_result(result: ActionResult) -> ImprovementCycleProposa
     payload = result.payload.get("proposal")
     if frozenset(result.payload) != {"proposal"} or not isinstance(payload, Mapping):
         raise ValueError("improvement action result lost its proposal")
-    record = record_from_dict(thaw(payload))
+    record = action_record(payload)
     if type(record) is not ImprovementCycleProposal:
         raise TypeError("improvement action result contains another record type")
     if record.request != request or result.output_refs != (record.ref,):

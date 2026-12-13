@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .._operation import decoding_scope
 from ..application import (
     APPLY_CANDIDATE_ACTION_KIND,
     ROLLBACK_APPLICATION_ACTION_KIND,
@@ -442,6 +443,7 @@ class RSIWorkflow:
             resumed.plan,
         )
 
+    @decoding_scope()
     def run_managed(
         self,
         progress: RSIProgress,

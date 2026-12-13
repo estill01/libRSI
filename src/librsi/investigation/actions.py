@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from ..identity import thaw
+from .._operation import action_record
 from ..reasoning import (
     ReasoningRequest,
     ReasoningResultValidator,
@@ -14,7 +14,6 @@ from ..reasoning.actions import (
     reasoning_request_from_action,
     reasoning_result_from_action_result,
 )
-from ..records import record_from_dict
 from ..runtime import Action, ActionResult, Run, RunState, RuntimeFailure
 from .policy import (
     INVESTIGATION_EVIDENCE_RELATIONSHIPS,
@@ -177,7 +176,7 @@ def _investigation_reasoning_context(
     frontier_payload = context.get("frontier")
     if not isinstance(frontier_payload, Mapping):
         raise TypeError("investigation reasoning lost its exact frontier")
-    frontier = record_from_dict(thaw(frontier_payload))
+    frontier = action_record(frontier_payload)
     if not isinstance(frontier, InvestigationFrontier):
         raise TypeError("investigation reasoning frontier payload has drifted")
     investigation = frontier.investigation
@@ -336,7 +335,7 @@ def investigation_experiment_request_from_action(
     payload = action.payload["request"]
     if not isinstance(payload, Mapping):
         raise TypeError("investigation experiment request payload must be a mapping")
-    request = record_from_dict(thaw(payload))
+    request = action_record(payload)
     if not isinstance(request, InvestigationExperimentRequest):
         raise TypeError(
             "investigation experiment payload must decode to an InvestigationExperimentRequest"
@@ -409,7 +408,7 @@ def investigation_batch_from_action_result(
     payload: Any = action_result.payload["batch"]
     if not isinstance(payload, Mapping):
         raise TypeError("investigation evidence batch payload must be a mapping")
-    batch = record_from_dict(thaw(payload))
+    batch = action_record(payload)
     if not isinstance(batch, InvestigationEvidenceBatch):
         raise TypeError("investigation payload must decode to an InvestigationEvidenceBatch")
     if batch.request != request:

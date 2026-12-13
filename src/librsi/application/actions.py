@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from .._operation import action_record
 from ..comparison import CandidateTrialBatch, ComparativeSelectionPolicy
-from ..identity import thaw
-from ..records import TargetSnapshot, record_from_dict
+from ..records import TargetSnapshot
 from ..runtime import Action, ActionResult, RunState, RuntimeFailure
 from .records import (
     APPLICATION_ACTION_KINDS,
@@ -61,7 +61,7 @@ def application_command_from_action(action: Action) -> ApplicationCommand:
     payload = action.payload["command"]
     if not isinstance(payload, Mapping):
         raise TypeError("application command payload must be a mapping")
-    command = record_from_dict(thaw(payload))
+    command = action_record(payload)
     if type(command) is not ApplicationCommand:
         raise TypeError("apply payload must decode to an ApplicationCommand")
     expected = Action(
@@ -132,7 +132,7 @@ def application_receipt_from_result(result: ActionResult) -> ApplicationReceipt:
     payload = result.payload["receipt"]
     if not isinstance(payload, Mapping):
         raise TypeError("application receipt payload must be a mapping")
-    receipt = record_from_dict(thaw(payload))
+    receipt = action_record(payload)
     if type(receipt) is not ApplicationReceipt or receipt.request != command.request:
         raise ValueError("application receipt does not answer the exact request")
     if result.output_refs != (receipt.ref, receipt.produced_snapshot.ref):
@@ -173,7 +173,7 @@ def verification_input_from_action(
     payload = action.payload["application"]
     if not isinstance(payload, Mapping):
         raise TypeError("verification receipt payload must be a mapping")
-    application = record_from_dict(thaw(payload))
+    application = action_record(payload)
     if type(application) is not ApplicationReceipt:
         raise TypeError("verification payload contains the wrong record type")
     if action != make_verify_action(application):
@@ -242,7 +242,7 @@ def verification_from_result(result: ActionResult) -> ApplicationVerification:
     payload = result.payload["verification"]
     if not isinstance(payload, Mapping):
         raise TypeError("verification result payload must be a mapping")
-    verification = record_from_dict(thaw(payload))
+    verification = action_record(payload)
     if (
         type(verification) is not ApplicationVerification
         or verification.request != application.request
@@ -294,7 +294,7 @@ def rollback_input_from_action(
     payload = action.payload["verification"]
     if not isinstance(payload, Mapping):
         raise TypeError("rollback verification payload must be a mapping")
-    verification = record_from_dict(thaw(payload))
+    verification = action_record(payload)
     if (
         type(verification) is not ApplicationVerification
         or type(verification.application) is not ApplicationReceipt
@@ -345,7 +345,7 @@ def rollback_receipt_from_result(result: ActionResult) -> RollbackReceipt:
     payload = result.payload["rollback"]
     if not isinstance(payload, Mapping):
         raise TypeError("rollback result payload must be a mapping")
-    receipt = record_from_dict(thaw(payload))
+    receipt = action_record(payload)
     if (
         type(receipt) is not RollbackReceipt
         or receipt.request != application.request

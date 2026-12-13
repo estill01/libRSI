@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from .._operation import decoding_scope
 from ..capabilities import Experimenter, Reasoner
 from ..epistemics import EVIDENCE_RELATIONSHIPS
 from ..knowledge import KnowledgeQuery, KnowledgeStore, label_currentness
@@ -570,6 +571,7 @@ class InvestigationWorkflow:
             result=progress.result,
         )
 
+    @decoding_scope()
     def run_managed(
         self,
         progress: InvestigationProgress,
