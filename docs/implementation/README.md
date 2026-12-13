@@ -10,7 +10,11 @@ for the 32 additions in B17–B24 and [adaptive verification](adaptive-verificat
 for the 20 additions in B25–B33. The [tracker](../tracker.md) indexes this program
 and preserves the previous program's decisions. The latest [integrated session
 review](session-recheck.md) maps every supplied EXT requirement to its executed
-checks and records the installed-package scenarios separately.
+checks and records the installed-package scenarios separately. To verify that
+exact source manifest, use commit `8d0c0ab87867e1f2ef6771af6d8874c66f26814d`.
+The subsequent PR #47 merge adds [historical scheduling evidence](../native-sequence-benchmark.md)
+and changes source archive contents. The original release measurements
+remain attached to the tested revision.
 
 ## Canonical documents
 

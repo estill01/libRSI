@@ -7,6 +7,10 @@ not been published or tagged by this tracker run.
 
 ### Added
 
+- Archived the completed setup and native scheduling studies from PR #47,
+  with offline plots, a deterministic scheduling example and regression
+  checks for tied evidence. The historical meta pass retained its original
+  instructions. The proposed follow-up had no published results.
 - Optional exploration reserves for sessions, with coverage estimates,
   delayed-gain diagnostics, alternative probes and approval on exhaustion.
 - Contextual search revisions from development trials, explicit transfer

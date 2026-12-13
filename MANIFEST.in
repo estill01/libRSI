@@ -9,8 +9,11 @@ include docs/*.md
 recursive-include skills *.md
 recursive-include docs/assets *.webp *.png *.svg
 recursive-include docs/benchmarks *.json *.gz *.txt *.md
+recursive-include docs/benchmarks/native-sequence *.xz *.csv
+include docs/benchmarks/native-sequence/recovery/*.py
 recursive-include benchmarks *.py
 recursive-include examples *.py
+include examples/sequence_oracle.cpp
 include examples/data/scifact-split.json
 prune docs/implementation
 prune tests

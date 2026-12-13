@@ -323,8 +323,13 @@ Version 2 adapter records retain the older `value["operation"]` encoding.
 New unordered investigation batches sum signed evidence weights before
 clipping once. A tied measurement adds no directional evidence. Older
 ordered runs replay using the aggregation recorded for their version.
- Action timing
-is inclusive `host-action-inclusive` metadata; adapter measurement/failure timing
+
+The [scheduling study](meta-diagnosis.md) used an independent implementation
+of version 3 with different evidence weights and record shapes. Its files
+are historical measurements. Use the pinned study revision for historical
+analysis. Do not resume its stores in the current runtime.
+
+Action timing is inclusive `host-action-inclusive` metadata; adapter measurement/failure timing
 has `adapter-call` scope. These durations overlap and must not be added together.
 Provider usage and child-process CPU remain unknown unless supplied elsewhere by
 the host. Full record bytes retain action metadata, which is not part of semantic

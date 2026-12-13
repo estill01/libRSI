@@ -1,0 +1,5 @@
+# The published digests cover exact archive inputs and generated graphics.
+docs/benchmarks/native-sequence/** -text
+docs/benchmarks/setup-sequence/** -text
+docs/benchmarks/meta-diagnosis/** -text
+docs/assets/native-sequence-*.svg binary

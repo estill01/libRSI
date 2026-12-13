@@ -124,3 +124,26 @@ unchanged 90% gate. All 849 prior tests remain, with 20 additional reuse,
 integrity, and isolation checks. The standard two-worker runner and its coverage
 merge were also checked on 35 runtime and packaging tests. The full suite is
 still a substantial integration check; routine feedback uses the fast command.
+
+## Archived scheduling studies
+
+Run these commands from a checkout with the development dependencies to
+verify the published hashes, score matrices, adoption choices, receipts and
+CSV rows, then redraw the five figures in a separate directory. The commands
+read the existing observations. They make no model calls and do not load
+the historical provider scripts or native stores.
+
+```bash
+python -m pytest -q tests/test_sequence_evidence.py tests/test_setup_sequence_benchmark.py
+data=docs/benchmarks
+plots="$(mktemp -d)"
+python examples/plot_setup_sequence.py --report "$data/setup-sequence/report.json.gz" --output "$plots/setup-sequence-improvement"
+python examples/plot_setup_sequence_overview.py --report "$data/setup-sequence/report.json.gz" --output "$plots/setup-sequence-overview"
+python examples/plot_native_sequence.py --report "$data/native-sequence/confirmed-report.json.gz" --receipts "$data/native-sequence/receipts.json" --output "$plots"
+```
+
+The [candidate study](setup-sequence-benchmark.md) measures proposals.
+The [native study](native-sequence-benchmark.md) measures retained systems.
+Both used synthetic workloads. The [investigation of exact ties](meta-diagnosis.md)
+describes the historical gate. To check the current gate and frozen legacy
+replay, run `python -m pytest -q tests/test_learning_evidence.py`.

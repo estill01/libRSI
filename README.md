@@ -103,6 +103,20 @@ more effort and showed no clear average advantage over direct adaptive search.
 No selector revision qualified in that study. The [full report](docs/benchmarks/qualification/report.md)
 includes the negative results, costs and uncertainty intervals.
 
+A separate [scheduling study](docs/native-sequence-benchmark.md) measured
+retained programs over 512 unseen synthetic workloads. Ordinary optimization
+reduced setup cost by 15.94%. After a meta pass the reduction was 15.99%.
+The meta pass rejected both revisions and retained the original instructions.
+The difference was consistent with sampling variation, and the meta arm used
+more development calls. See the [earlier candidate study](docs/setup-sequence-benchmark.md)
+and the [diagnosis of tied evidence](docs/meta-diagnosis.md).
+
+Run `python examples/sequence_program.py` to try a deterministic 14-job
+schedule locally. On the example workload, 256 evaluations reduce setup
+time from 159 to 134 simulated minutes per cycle. Add `--oracle` for an exact
+reference comparison with a C++17 compiler. The [offline checks](docs/testing.md#archived-scheduling-studies)
+recreate the study figures without model access.
+
 ## Bind your own proposer and reviewer
 
 Supply an **adapter** that executes and measures a configuration, a **proposer**
