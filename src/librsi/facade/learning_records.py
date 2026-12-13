@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 
@@ -31,22 +31,56 @@ class LearningCase:
         )
 
 
+def _number(value: float) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError("task measurement must be numeric")
+    if not math.isfinite(value):
+        raise ValueError("task measurement must be finite")
+    return float(value)
+
+
+def metric_binding(metric: Metric | tuple[Metric, ...]) -> dict[str, Any]:
+    """Keep singular admission records unchanged and pin every vector component."""
+    if isinstance(metric, Metric):
+        return {"metric_id": metric.metric_id, "metric_root": metric.root}
+    if (
+        not isinstance(metric, tuple)
+        or len(metric) < 2
+        or not all(isinstance(m, Metric) for m in metric)
+    ):
+        raise TypeError("task admission requires a Metric or a tuple of metrics")
+    roots = {m.metric_id: m.root for m in metric}
+    if len(roots) != len(metric):
+        raise ValueError("learning metric ids must be distinct")
+    return {"metric_roots": roots}
+
+
 @dataclass(frozen=True)
 class TaskMeasurement:
-    """Actual host output and its measured value for the configured objective."""
+    """Actual host output with a scalar score or a complete metric-ID mapping."""
 
     output: Mapping[str, Any]
-    value: float
+    value: float | Mapping[str, float]
 
     def __post_init__(self) -> None:
         if not isinstance(self.output, Mapping):
             raise TypeError("task output must be a JSON object")
-        if isinstance(self.value, bool) or not isinstance(self.value, (int, float)):
-            raise TypeError("task measurement must be numeric")
-        if not math.isfinite(self.value):
-            raise ValueError("task measurement must be finite")
-        object.__setattr__(self, "value", float(self.value))
+        if isinstance(self.value, Mapping):
+            if not self.value or any(not isinstance(k, str) or not k.strip() for k in self.value):
+                raise ValueError("provide nonempty metric ids")
+            numbers = {key: _number(value) for key, value in self.value.items()}
+            object.__setattr__(self, "value", FrozenMap(numbers))
+        else:
+            object.__setattr__(self, "value", _number(self.value))
         object.__setattr__(self, "output", FrozenMap(self.output))
+
+    def scores(self, metric_ids: Collection[str]) -> Mapping[str, float]:
+        if isinstance(self.value, Mapping):
+            if len(metric_ids) > 1 and set(self.value) == set(metric_ids):
+                return self.value
+        elif len(metric_ids) == 1:
+            return {next(iter(metric_ids)): self.value}
+        raise ValueError("measurement must match every configured metric exactly")
 
 
 @runtime_checkable
@@ -78,6 +112,9 @@ class LearningPolicy:
     history_limit: int = 2
     reflect_on_failure: bool = False
     max_followups: int = 1
+    additional_objectives: tuple[tuple[Metric, float], ...] = ()
+    guardrails: tuple[tuple[Metric, float], ...] = ()
+    objective_priorities: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.objective, str) or not self.objective.strip():
@@ -95,6 +132,31 @@ class LearningPolicy:
             or self.minimum_effect <= 0
         ):
             raise ValueError("minimum effect must be positive and finite")
+        for name, role in [("additional_objectives", "objective"), ("guardrails", "guardrail")]:
+            entries = []
+            for metric, bound in getattr(self, name):
+                if (
+                    not isinstance(metric, Metric)
+                    or metric.role != role
+                    or metric.direction == "target"
+                ):
+                    raise ValueError(f"expected an increasing or decreasing {role} metric")
+                if _number(bound) < 0:
+                    raise ValueError("minimum effects and allowed regressions must be nonnegative")
+                entries.append((metric, float(bound)))
+            object.__setattr__(self, name, tuple(entries))
+        ids = self.metric_ids
+        if len(set(ids)) != len(ids):
+            raise ValueError("learning metric ids must be distinct")
+        priorities = self.objective_priorities
+        if not isinstance(priorities, tuple) or (
+            priorities
+            and (
+                len(priorities) != len(self.objectives)
+                or set(priorities) != {m.metric_id for m, _ in self.objectives}
+            )
+        ):
+            raise ValueError("objective priorities must order every objective exactly once")
         for name in ("min_new_feedback", "max_feedback", "max_candidates", "max_cases"):
             value = getattr(self, name)
             if type(value) is not int or value < 2:
@@ -107,11 +169,48 @@ class LearningPolicy:
         if type(self.reflect_on_failure) is not bool:
             raise ValueError("reflect_on_failure must be boolean")
 
-    def to_dict(self) -> dict[str, Any]:
-        return {
+    @property
+    def objectives(self) -> tuple[tuple[Metric, float], ...]:
+        return ((self.metric, self.minimum_effect), *self.additional_objectives)
+
+    @property
+    def metrics(self) -> tuple[Metric, ...]:
+        return tuple(m for m, _ in (*self.objectives, *self.guardrails))
+
+    @property
+    def metric_ids(self) -> tuple[str, ...]:
+        return tuple(m.metric_id for m in self.metrics)
+
+    @property
+    def admission_metrics(self) -> Metric | tuple[Metric, ...]:
+        return self.metrics if len(self.metrics) > 1 else self.metric
+
+    def accepts(self, feedback: Observation) -> bool:
+        binding = metric_binding(self.admission_metrics)
+        if any(
+            feedback.value.get(k) != binding.get(k)
+            for k in ("metric_root", "metric_roots", "metric_id")
+        ):
+            return False
+        TaskMeasurement(feedback.value["output"], feedback.value["value"]).scores(self.metric_ids)
+        return True
+
+    def scoring(self) -> dict[str, Any]:
+        values: dict[str, Any] = {
             "objective": self.objective,
             "metric": self.metric.to_dict(),
             "minimum_effect": self.minimum_effect,
+        }
+        for name in ("additional_objectives", "guardrails"):
+            if criteria := getattr(self, name):
+                values[name] = [[m.to_dict(), bound] for m, bound in criteria]
+        if self.objective_priorities:
+            values["objective_priorities"] = list(self.objective_priorities)
+        return values
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            **self.scoring(),
             "min_new_feedback": self.min_new_feedback,
             "max_feedback": self.max_feedback,
             "max_candidates": self.max_candidates,

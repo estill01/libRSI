@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, cast
 
-from ..identity import digest, thaw
+from ..identity import FrozenMap, digest, thaw
 from ..records import Observation, record_from_dict
 from .learning_history import attempt, ordered_inputs
 from .learning_host import case_from_record
@@ -98,15 +98,15 @@ def prepare(
         raise RuntimeError("another learning pass is pending")
     previous = ordered_inputs(store)
     baseline = store.active
+    scoring = FrozenMap(policy.scoring())
+    fields = set(scoring) | {"additional_objectives", "guardrails", "objective_priorities"}
     compatible = tuple(
         row
         for row in previous
         if row.target_snapshot == baseline
         and row.value["configuration"]["adapter_id"] == adapter_id
-        and digest(row.value["configuration"]["policy"]["metric"])
-        == digest(policy.metric.to_dict())
-        and row.value["configuration"]["policy"]["objective"] == policy.objective
-        and row.value["configuration"]["policy"]["minimum_effect"] == policy.minimum_effect
+        and {key: row.value["configuration"]["policy"].get(key) for key in fields}
+        == {key: scoring.get(key) for key in fields}
     )
     selected = list(compatible[-policy.history_limit :]) if policy.history_limit else []
     inspected = {}
@@ -143,10 +143,7 @@ def prepare(
         if len(feedback) < policy.min_new_feedback:
             return None
         feedback = feedback[-min(policy.max_feedback, policy.max_cases) :]
-    if any(
-        row.value["adapter_id"] != adapter_id or row.value["metric_root"] != policy.metric.root
-        for row in feedback
-    ):
+    if any(row.value["adapter_id"] != adapter_id or not policy.accepts(row) for row in feedback):
         raise ValueError("feedback scoring semantics changed; use a separate profile")
     training = cases(
         policy,

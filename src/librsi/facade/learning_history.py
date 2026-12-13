@@ -2,18 +2,32 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import cast
+from typing import Any, cast
 
 from ..identity import thaw
 from ..reasoning import ReasoningResult, reasoning_result_from_action_result
-from ..records import Observation, record_from_dict
+from ..records import Metric, Observation, record_from_dict
 from ..runtime import ActionResult
 from .learning_host import case_from_record
-from .learning_records import TaskMeasurement
+from .learning_records import TaskMeasurement, metric_binding
 from .learning_requests import proposal_request, reasoning_run, reflection_request
 from .learning_results import LearningResult, LearningTerminal, learning_result
 from .learning_store import LearningStore
+
+
+def _metrics(policy: Mapping[str, Any]) -> tuple[Metric, ...]:
+    entries = [policy["metric"]]
+    for name in ("additional_objectives", "guardrails"):
+        entries.extend(row[0] for row in policy.get(name, ()))
+    metrics = []
+    for entry in entries:
+        metric = record_from_dict(thaw(entry))
+        if not isinstance(metric, Metric):
+            raise ValueError("learning history requires metric definitions")
+        metrics.append(metric)
+    return tuple(metrics)
 
 
 def ordered_inputs(store: LearningStore) -> tuple[Observation, ...]:
@@ -86,6 +100,7 @@ class LearningAttempt:
             )
             for value in self.inputs.value["training"]
         }
+        metrics = _metrics(configuration["policy"])
         trials = []
         for observation in self.measurements:
             case = cases[observation.source_refs[2]]
@@ -118,7 +133,11 @@ class LearningAttempt:
                 "disposition": self.disposition,
                 "adapter_id": configuration["adapter_id"],
                 "proposer_id": configuration["proposer_id"],
-                "metric_root": record_from_dict(thaw(configuration["policy"]["metric"])).root,
+                **(
+                    metric_binding(metrics)
+                    if len(metrics) > 1
+                    else {"metric_root": metrics[0].root}
+                ),
                 "objective": configuration["policy"]["objective"],
                 "baseline_configuration": baseline.state,
                 "hypotheses": () if self.proposal is None else self.proposal.content["hypotheses"],
@@ -196,6 +215,7 @@ def attempt(store: LearningStore, inputs: Observation) -> LearningAttempt:
             roots.add(snapshot.root)
             snapshots[snapshot.root] = snapshot
     measurements = []
+    ids = tuple(m.metric_id for m in _metrics(inputs.value["configuration"]["policy"]))
     for value in inputs.value["training"]:
         case = case_from_record(cast(Observation, record_from_dict(thaw(value))))
         for snapshot in snapshots.values():
@@ -212,7 +232,7 @@ def attempt(store: LearningStore, inputs: Observation) -> LearningAttempt:
             ):
                 raise ValueError("historical measurement does not match its training inputs")
             if row.kind == "learning.measurement":
-                TaskMeasurement(row.value["output"], row.value["value"])
+                TaskMeasurement(row.value["output"], row.value["value"]).scores(ids)
             measurements.append(row)
     return LearningAttempt(
         inputs, result, proposal, reflection, tuple(operations), tuple(measurements)

@@ -66,10 +66,12 @@ class ConcurrentAdaptiveLoop(AdaptiveLoop):
         if not isinstance(case, LearningCase):
             raise TypeError("ordinary tasks require LearningCase")
         admission = self.concurrent_store.admit_task(
-            case, adapter_id=self.adapter.adapter_id, metric=self.policy.metric
+            case, adapter_id=self.adapter.adapter_id, metric=self.policy.admission_metrics
         )
         existing = self.concurrent_store.feedback(case.case_id)
         if existing:
+            if not self.policy.accepts(existing[0]):
+                raise ValueError("task id already names different scoring")
             return existing[0]
         snapshot = admission.target_snapshot
         if snapshot is None or snapshot.target != self.store.target:
@@ -77,6 +79,7 @@ class ConcurrentAdaptiveLoop(AdaptiveLoop):
         measured = self.task_adapter.evaluate(snapshot.state, case)
         if not isinstance(measured, TaskMeasurement):
             raise TypeError("learning adapter must return TaskMeasurement")
+        measured.scores(self.policy.metric_ids)
         return self.concurrent_store.complete_task(admission, measured)
 
     def learn(

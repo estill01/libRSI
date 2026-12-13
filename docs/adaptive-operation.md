@@ -112,9 +112,6 @@ measurements. Every new pass requires evaluation IDs and payloads disjoint from
 all earlier training/evaluation sets. Earlier held-out cases also cannot become
 later proposal training, including through selected legacy history. These checks
 apply even when history is disabled; exact replay of a saved pass is unchanged.
-One scalar objective
-and a positive minimum effect are supported by this convenience layer; use the
-expert contracts for multiple objectives or additional guardrails.
 
 `activate` defaults to `False`. Native disposition `activation-disabled` reports
 completed evaluation with the original active strategy. Only `verified` makes
@@ -123,6 +120,45 @@ failed post-application verification attempts native rollback. A result with
 unresolved strategy authority leaves the pass pending and ordinary work blocked
 in this serialized API.
 Inspect and reconcile the native result/actual target before resuming that profile.
+
+## Multiple objectives and protected metrics
+
+Keep the scalar form for one objective. To measure several outcomes in a single
+adapter call, supply an ID for each distinct metric and return all of its scores.
+
+```python
+quality = Metric(metric_id="quality", direction="increase")
+cost = Metric(metric_id="cost", direction="decrease", unit="operations")
+coverage = Metric(metric_id="coverage", direction="increase", role="guardrail")
+policy = LearningPolicy(
+    objective="Increase quality, reduce cost and protect coverage",
+    metric=quality,
+    minimum_effect=1,
+    additional_objectives=((cost, 2),),
+    guardrails=((coverage, 0),),
+)
+measurement = TaskMeasurement(
+    output={"answer": "Example"},
+    value={"quality": 88, "cost": 12, "coverage": 96},
+)
+```
+
+Each additional objective pairs a metric with its minimum favorable effect.
+Each guardrail pairs a protected metric with its maximum permitted regression.
+Both bounds are nonnegative. The first objective still needs a positive minimum.
+A measurement must supply exactly one finite number per metric. The same contract
+governs screening, historical testing, forward shadow and verification after
+application. Use the expert evaluation contracts for target and threshold criteria.
+
+If several candidates pass without one dominating the others, the default
+multi-objective result is `pareto`. Inspect `result.native.handoff.selection`.
+The active configuration stays unchanged. To choose among passing candidates,
+set `objective_priorities=("quality", "cost")` before collecting evidence.
+This ranks by the lower bound of favorable quality change, then by the lower
+bound of cost savings. Specify every objective exactly once. An exact tie still
+leaves the front unresolved. A unique winner proceeds through independent
+review and the ordinary activation policy. The original screening decision is
+available through `store.cached(pass_id, "screening")`.
 
 ## Restart, history and boundaries
 

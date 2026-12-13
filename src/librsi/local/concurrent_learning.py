@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, cast
 
-from ..facade.learning_records import LearningCase, TaskMeasurement
+from ..facade.learning_records import LearningCase, TaskMeasurement, metric_binding
 from ..facade.learning_results import LearningTerminal, learning_result
 from ..identity import digest, thaw
 from ..records import (
@@ -298,14 +298,15 @@ class LocalConcurrentLearningStore(LocalLearningStore):
 
     def _admission(self, value: Mapping[str, Any], task_id: str) -> Observation:
         record = self._load(value)
-        fields = {"task_id", "case", "adapter_id", "metric_id", "metric_root"}
+        fields = {"task_id", "case", "adapter_id"}
         if (
             not isinstance(record, Observation)
             or record.kind != "learning.task-admission"
             or record.target_snapshot is None
             or record.target_snapshot.target != self.target
             or not isinstance(record.value, Mapping)
-            or set(record.value) != fields
+            or set(record.value)
+            not in (fields | {"metric_id", "metric_root"}, fields | {"metric_roots"})
             or record.value["task_id"] != task_id
         ):
             raise ValueError("task admission is not bound to its task and profile")
@@ -316,21 +317,29 @@ class LocalConcurrentLearningStore(LocalLearningStore):
         if case.case_id != task_id or case.record != case_record:
             raise ValueError("task admission must retain its exact learning case")
         _text(record.value["adapter_id"], "adapter id")
-        _text(record.value["metric_id"], "metric id")
-        RecordRef(record_type="metric", root=record.value["metric_root"])
+        if "metric_roots" in record.value:
+            roots = record.value["metric_roots"]
+            if not isinstance(roots, Mapping) or len(roots) < 2:
+                raise ValueError("task admission requires distinct metric ids")
+            for metric_id, root in roots.items():
+                _text(metric_id, "metric id")
+                RecordRef(record_type="metric", root=root)
+        else:
+            _text(record.value["metric_id"], "metric id")
+            RecordRef(record_type="metric", root=record.value["metric_root"])
         if record.source_refs != (case_record.ref, record.target_snapshot.ref):
             raise ValueError("task admission must retain its producing strategy")
         return record
 
-    def admit_task(self, case: LearningCase, *, adapter_id: str, metric: Metric) -> Observation:
+    def admit_task(
+        self, case: LearningCase, *, adapter_id: str, metric: Metric | tuple[Metric, ...]
+    ) -> Observation:
         """Durably pin a task before execution; retries retain the original snapshot."""
         if not isinstance(case, LearningCase):
             raise TypeError("ordinary tasks require LearningCase")
         _text(case.case_id, "task id")
         adapter_id = _text(adapter_id, "adapter id")
-        if not isinstance(metric, Metric):
-            raise TypeError("task admission requires a Metric")
-        _text(metric.metric_id, "metric id")
+        binding = metric_binding(metric)
         with self._state_lock:
             state = self._read()
             existing = state["task_admissions"].get(case.case_id)
@@ -339,8 +348,7 @@ class LocalConcurrentLearningStore(LocalLearningStore):
                 if (
                     digest(admission.value["case"]) != digest(case.record.to_dict())
                     or admission.value["adapter_id"] != adapter_id
-                    or admission.value["metric_id"] != metric.metric_id
-                    or admission.value["metric_root"] != metric.root
+                    or any(admission.value.get(k) != v for k, v in binding.items())
                 ):
                     raise ValueError("task id already names different inputs or scoring")
                 return admission
@@ -354,8 +362,7 @@ class LocalConcurrentLearningStore(LocalLearningStore):
                     "task_id": case.case_id,
                     "case": case.record.to_dict(),
                     "adapter_id": adapter_id,
-                    "metric_id": metric.metric_id,
-                    "metric_root": metric.root,
+                    **binding,
                 },
                 source_refs=(case.record.ref, snapshot.ref),
             )
@@ -365,6 +372,7 @@ class LocalConcurrentLearningStore(LocalLearningStore):
 
     @staticmethod
     def _task_feedback(admission: Observation, measured: TaskMeasurement) -> Observation:
+        measured.scores(admission.value.get("metric_roots") or (admission.value["metric_id"],))
         return Observation(
             kind="learning.feedback",
             target_snapshot=admission.target_snapshot,

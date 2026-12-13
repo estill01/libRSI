@@ -91,7 +91,7 @@ checks; it cannot change that pass's frozen inputs.
 admitted task to its own executor and return the measurement to the owning process:
 
 ```python
-admission = store.admit_task(case, adapter_id=adapter.adapter_id, metric=policy.metric)
+admission = store.admit_task(case, adapter_id=adapter.adapter_id, metric=policy.admission_metrics)
 cached = store.feedback(case.case_id)
 if cached:
     feedback = cached[0]
@@ -106,7 +106,9 @@ These are typed Python interfaces; no UI is required. The host supplies any remo
 transport. Admission durably binds the task ID, exact case, adapter/scoring identities
 and serving snapshot. Reusing that ID retains the original admission across restart
 or publication; changed inputs or scoring reject. Completion requires the exact
-stored admission and a `TaskMeasurement`. Identical completion is idempotent and
+stored admission and a `TaskMeasurement`. With multiple objectives or guardrails,
+admission binds the tuple of metrics and completion requires every score.
+Identical completion is idempotent and
 conflicting completion rejects. `record_feedback()` keeps its legacy restrictions;
 use `complete_task()` for admitted work.
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from ..capabilities import Reviewer
-from ..comparison import ComparativeSelectionPolicy
+from ..comparison import ComparativeSelectionPolicy, SelectionDecision
 from ..identity import digest
 from ..improvement import ImprovementBudget, ImprovementRequest
 from ..intent import OperationalizationPolicy, OperationalizationRequest
@@ -13,7 +13,7 @@ from ..investigation import InvestigationRequest
 from ..reasoning import (
     ReasoningBackend,
 )
-from ..records import Hypothesis, Observation, Outcome, Question
+from ..records import Hypothesis, Observation, Outcome, Question, RecordRef
 from ..rsi import (
     MetaTargetDeclaration,
     RSIRequest,
@@ -25,11 +25,40 @@ from .learning_history import LearningAttempt, history
 from .learning_host import LearningHost
 from .learning_inputs import cases, prepare
 from .learning_reasoning import reason
-from .learning_records import LearningAdapter, LearningCase, LearningPolicy, TaskMeasurement
+from .learning_records import (
+    LearningAdapter,
+    LearningCase,
+    LearningPolicy,
+    TaskMeasurement,
+    metric_binding,
+)
 from .learning_requests import proposal_request, reflection_request
 from .learning_results import LearningResult, LearningTerminal, learning_result
 from .learning_store import LearningStore
 from .learning_workflows import improve, investigate, recurse
+
+
+def _winner(selection: SelectionDecision, policy: LearningPolicy) -> RecordRef | None:
+    """Narrow only the passing front. An unresolved tradeoff stays a handoff."""
+    if not selection.selected:
+        return None
+    if len(selection.selected) == 1 or not policy.additional_objectives:
+        return selection.selected[0]
+    if not policy.objective_priorities:
+        return None
+    scores = {}
+    for item in selection.assessments:
+        if item.candidate_ref in selection.selected:
+            effects = {
+                criterion.metric_id: criterion.favorable_effect.lower
+                for criterion in item.criteria
+                if criterion.criterion_kind == "objective"
+                and criterion.favorable_effect is not None
+            }
+            scores[item.candidate_ref] = tuple(effects[key] for key in policy.objective_priorities)
+    best = max(scores.values())
+    winners = [ref for ref, score in scores.items() if score == best]
+    return winners[0] if len(winners) == 1 else None
 
 
 class AdaptiveLoop:
@@ -84,7 +113,7 @@ class AdaptiveLoop:
             if (
                 digest(item.value["case"]) != digest(case.record.to_dict())
                 or item.value["adapter_id"] != self.adapter.adapter_id
-                or item.value["metric_root"] != self.policy.metric.root
+                or not self.policy.accepts(item)
             ):
                 raise ValueError("task id already names different inputs or scoring")
             return item
@@ -94,6 +123,7 @@ class AdaptiveLoop:
         measured = self.adapter.evaluate(snapshot.state, case)
         if not isinstance(measured, TaskMeasurement):
             raise TypeError("learning adapter must return TaskMeasurement")
+        measured.scores(self.policy.metric_ids)
         return self.store.record_feedback(
             Observation(
                 kind="learning.feedback",
@@ -104,8 +134,7 @@ class AdaptiveLoop:
                     "output": measured.output,
                     "value": measured.value,
                     "adapter_id": self.adapter.adapter_id,
-                    "metric_id": self.policy.metric.metric_id,
-                    "metric_root": self.policy.metric.root,
+                    **metric_binding(self.policy.admission_metrics),
                 },
                 source_refs=(case.record.ref, snapshot.ref),
             )
@@ -209,9 +238,8 @@ class AdaptiveLoop:
             risk_policy=governance.risk_policy,
         )
         self.store.remember(pass_id, "screening", selection)
-        if selection.selected:
-            # Native single-objective rank, with its canonical reference order breaking ties.
-            batches = tuple(item for item in batches if item.candidate.ref == selection.selected[0])
+        if winner := _winner(selection, self.policy):
+            batches = tuple(item for item in batches if item.candidate.ref == winner)
         request = ImprovementRequest.create(
             request_id=pass_id,
             question=question,
@@ -232,7 +260,7 @@ class AdaptiveLoop:
             ),
         )
         improvement = improve(host, request, investigation, batches)
-        if improvement.handoff is None:
+        if improvement.handoff is None or len(improvement.handoff.selection.selected) != 1:
             return self._finish(host, improvement)
         result = recurse(
             host,

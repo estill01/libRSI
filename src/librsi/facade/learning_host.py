@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from statistics import fmean
 from typing import Literal
 
@@ -18,7 +18,7 @@ from ..application import (
 from ..comparison import CandidateTrialBatch
 from ..evaluation import ExperimentEvaluator
 from ..identity import thaw
-from ..intent import Baseline, EvaluationContract, Objective, StoppingRule
+from ..intent import Baseline, EvaluationContract, Guardrail, Objective, StoppingRule
 from ..interventions import CandidateSnapshot, InterventionImplementationRequest, InterventionSpec
 from ..investigation import (
     INVESTIGATION_EXPERIMENT_ACTION_KIND,
@@ -30,6 +30,7 @@ from ..investigation import (
 )
 from ..reasoning import ReasoningResult, make_reasoning_action_result, reasoning_request_from_action
 from ..records import (
+    Constraint,
     DecisionRule,
     Evidence,
     Goal,
@@ -94,7 +95,7 @@ class LearningHost:
                 raise ValueError("cached measurement does not match its exact inputs")
             if cached.kind == "learning.measurement-failure":
                 raise RuntimeError(cached.value["message"])
-            TaskMeasurement(cached.value["output"], cached.value["value"])
+            self._scores(cached)
             return cached
         timed = self.inputs.value.get("learning_version") == 2
         started = clock()
@@ -102,6 +103,7 @@ class LearningHost:
             measured = self.adapter.evaluate(snapshot.state, case)
             if not isinstance(measured, TaskMeasurement):
                 raise TypeError("learning adapter must return TaskMeasurement")
+            measured.scores(self.policy.metric_ids)
         except Exception as error:
             if timed:
                 self.store.remember(
@@ -133,29 +135,51 @@ class LearningHost:
         self.store.remember(self.pass_id, key, observation)
         return observation
 
+    def _scores(self, row: Observation) -> Mapping[str, float]:
+        measured = TaskMeasurement(row.value["output"], row.value["value"])
+        return measured.scores(self.policy.metric_ids)
+
     def contract(self) -> EvaluationContract:
-        metric = self.policy.metric
         goal = Goal(statement=self.policy.objective, target=self.baseline.target)
-        baseline_value = fmean(
-            self.measure(self.baseline, case, "training").value["value"] for case in self.training
-        )
+        rows = [
+            self._scores(self.measure(self.baseline, case, "training")) for case in self.training
+        ]
+        means = {key: fmean(row[key] for row in rows) for key in self.policy.metric_ids}
+        constraints = []
+        guardrails = []
+        for metric, allowance in self.policy.guardrails:
+            constraint = Constraint(
+                statement=f"Limit regression in {metric.metric_id} to {allowance}",
+                target=self.baseline.target,
+            )
+            constraints.append(constraint)
+            guardrails.append(
+                Guardrail.create(
+                    guardrail_id=f"{self.pass_id}:protect:{metric.metric_id}",
+                    metric=metric,
+                    constraint=constraint,
+                    semantics="no-regression",
+                    allowed_regression=allowance,
+                )
+            )
         return EvaluationContract.create(
             contract_id=f"{self.pass_id}:objective",
             goal=goal,
-            baseline=Baseline.create(
-                snapshot=self.baseline, measurements={metric.metric_id: baseline_value}
-            ),
-            objectives=(
+            baseline=Baseline.create(snapshot=self.baseline, measurements=means),
+            objectives=tuple(
                 Objective.create(
-                    objective_id=f"{self.pass_id}:score",
+                    objective_id=f"{self.pass_id}:score"
+                    if index == 0
+                    else f"{self.pass_id}:score:{metric.metric_id}",
                     metric=metric,
                     semantics="maximize" if metric.direction == "increase" else "minimize",
                     goal=goal,
-                    minimum_effect=self.policy.minimum_effect,
-                ),
+                    minimum_effect=minimum,
+                )
+                for index, (metric, minimum) in enumerate(self.policy.objectives)
             ),
-            constraints=(),
-            guardrails=(),
+            constraints=constraints,
+            guardrails=guardrails,
             stopping_rules=(
                 StoppingRule(
                     rule_id="sufficient-improvement",
@@ -173,7 +197,7 @@ class LearningHost:
                 request=request,
                 content=make_investigation_observation_content(
                     request,
-                    measurements=(self.policy.metric.metric_id,),
+                    measurements=self.policy.metric_ids,
                 ),
             ),
         )
@@ -192,11 +216,18 @@ class LearningHost:
         for case in self.training:
             before = self.measure(self.baseline, case, "training")
             after = self.measure(candidate, case, "training")
-            delta = after.value["value"] - before.value["value"]
-            favorable = delta if self.policy.metric.direction == "increase" else -delta
+            old, new = self._scores(before), self._scores(after)
+            # Investigation identifies a signal worth testing. Comparative
+            # selection must still meet every objective and guardrail jointly.
+            favorable = any(
+                new[m.metric_id] > old[m.metric_id]
+                if m.direction == "increase"
+                else new[m.metric_id] < old[m.metric_id]
+                for m, _ in self.policy.objectives
+            )
             evidence.append(
                 Evidence(
-                    evidence_type="support" if favorable > 0 else "counterexample",
+                    evidence_type="support" if favorable else "counterexample",
                     data={
                         "case": case.case_id,
                         "baseline": before.value["value"],
@@ -228,7 +259,7 @@ class LearningHost:
                 rationale=(branch.hypothesis.statement,),
                 supporting_refs=(branch.hypothesis.ref,),
                 evidence=tuple(item for item in branch.evidence if item.evidence_type == "support"),
-                expected_effects={self.policy.metric.metric_id: self.policy.metric.direction},
+                expected_effects={m.metric_id: m.direction for m, _ in self.policy.objectives},
                 risks=("A strategy may not generalize to held-out tasks",),
                 constraints=(),
                 validation_plan={"historical": True, "forward_shadow": True, "verify": True},
@@ -257,7 +288,6 @@ class LearningHost:
             "forward-shadow": self.shadow,
             "verification": self.verification,
         }[stage]
-        metric = self.policy.metric
         evaluator = ExperimentEvaluator()
         experiment = evaluator.design(
             experiment_id=f"{self.pass_id}:{stage}:{candidate.snapshot.root}",
@@ -267,14 +297,15 @@ class LearningHost:
                 lineage=(candidate.ref, contract.ref),
             ),
             kind="controlled-strategy-comparison",
-            metrics=(metric,),
-            decision_rules=(
+            metrics=self.policy.metrics,
+            decision_rules=tuple(
                 DecisionRule(
                     metric=metric.ref,
                     kind="baseline_delta",
-                    minimum_effect=self.policy.minimum_effect,
+                    minimum_effect=minimum,
                     required_valid_trials=2,
-                ),
+                )
+                for metric, minimum in self.policy.objectives
             ),
             baseline_snapshot=self.baseline,
             candidate_snapshot=candidate.snapshot,
@@ -295,13 +326,17 @@ class LearningHost:
                     target_snapshot=snapshot,
                     source_refs=(trial.ref, measured.ref),
                 )
-                measurement = Measurement(
-                    metric=metric.metric_id,
-                    metric_ref=metric.ref,
-                    value=measured.value["value"],
-                    unit=metric.unit,
-                    target_snapshot=snapshot,
-                    observation_refs=(observation.ref,),
+                scores = self._scores(measured)
+                measurements = tuple(
+                    Measurement(
+                        metric=metric.metric_id,
+                        metric_ref=metric.ref,
+                        value=scores[metric.metric_id],
+                        unit=metric.unit,
+                        target_snapshot=snapshot,
+                        observation_refs=(observation.ref,),
+                    )
+                    for metric in self.policy.metrics
                 )
                 results.append(
                     evaluator.record_result(
@@ -309,7 +344,7 @@ class LearningHost:
                         trial=trial,
                         disposition="valid",
                         observations=(observation,),
-                        measurements=(measurement,),
+                        measurements=measurements,
                     )
                 )
         return CandidateTrialBatch.create(

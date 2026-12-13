@@ -32,6 +32,12 @@ class LearningResult:
                 if self.native.terminal_status == "completed"
                 else self.native.terminal_status
             )
+        if (
+            isinstance(self.native, ImprovementResult)
+            and self.native.handoff is not None
+            and len(self.native.handoff.selection.selected) > 1
+        ):
+            return "pareto"
         return self.native.disposition
 
     @property

@@ -39,7 +39,9 @@ class ConcurrentLearningStore(LearningStore, Protocol):
         """
         ...
 
-    def admit_task(self, case: LearningCase, *, adapter_id: str, metric: Metric) -> Observation:
+    def admit_task(
+        self, case: LearningCase, *, adapter_id: str, metric: Metric | tuple[Metric, ...]
+    ) -> Observation:
         """Persist an immutable learning.task-admission before external execution.
 
         Bind task_id, exact case, adapter/scoring identities and serving snapshot.
