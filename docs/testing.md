@@ -1,8 +1,23 @@
 # Testing libRSI
 
-Install the development dependencies with `python -m pip install -e '.[dev]'`.
-The internal provider/consumer integration tests additionally need the exact shared
-utility artifacts installed by CI; they are not public runtime dependencies.
+Use CPython 3.12–3.14 in a fresh virtual environment. For ordinary development
+install with `python -m pip install -e '.[dev]'`. For the exact
+[locked public dependencies](dependencies.md) used by CI, run the following
+from the repository root with the virtual environment active.
+
+```bash
+python -m pip install uv==0.13.9
+uv export --locked --extra dev --no-emit-project > "$VIRTUAL_ENV/dev.txt"
+python -m pip install --require-hashes -r "$VIRTUAL_ENV/dev.txt"
+python -m pip install --no-deps -e .
+python -m pip check
+```
+
+For the internal provider and consumer tests, use the same verification command
+as CI, `python tools/install_ci_utilities.py`. This builds the three utility
+wheels at the accepted source revision with Hatchling 1.32.0 and checks the
+entire set against the reviewed SHA-256 digests before installing anything.
+The public distribution excludes these internal packages.
 
 For routine edits, run the fast regression lane, then tests directly affected by
 the change (including slow tests when the workflow itself changes):
@@ -39,13 +54,13 @@ single-core machine or when debugging a test in one process.
 
 ## CI cadence
 
-| Trigger | Python 3.11 | Python 3.12 and 3.13 |
+| Trigger | Python 3.12 | Python 3.13 and 3.14 |
 | --- | --- | --- |
 | Pull request | Fast regression | Fast regression |
 | Push to main | Full regression with coverage | Fast regression |
 | Weekly or manual | Full regression with coverage | Full regression without coverage |
 
-Lint, formatting, and type checks remain enabled. The Python 3.11 job continues to
+Lint, formatting, and type checks remain enabled. The Python 3.12 job continues to
 build, audit, and smoke-test the installed release artifacts. Expensive workflow
 regressions can therefore be discovered after merge unless the relevant tests or
 manual full CI run were completed on the branch; use those checks for changes to

@@ -62,7 +62,7 @@ def parse_formula(configuration: Mapping[str, Any]) -> ast.Expression:
         elif isinstance(node, ast.Constant):
             if (
                 type(node.value) not in (float, int)
-                or not np.isfinite(node.value)
+                or not np.isfinite(cast(float, node.value))
                 or abs(cast(float, node.value)) > 100
             ):
                 raise ValueError("invalid constant")
@@ -427,7 +427,7 @@ class FormulaAdapter:
                 "ranking_digest": digest(scored.output),
                 "query_count": len(queries),
             },
-            scored.value - reference.value,
+            scored.scalar - reference.scalar,
         )
 
 
@@ -456,7 +456,7 @@ class InstructionAdapter:
             self.samples[key] = proposer.generate(BASE_FORMULA, case.payload["tuning"])
         choices = [BASE_FORMULA, *(row["configuration"] for row in self.samples[key])]
         tuning = self.index.resolve(case.payload["tuning"])
-        values = [self.index.measure(choice, tuning).value for choice in choices]
+        values = [self.index.measure(choice, tuning).scalar for choice in choices]
         best = max(range(len(values)), key=values.__getitem__)
         selected = choices[best] if values[best] - values[0] >= 0.01 else BASE_FORMULA
         scoring = self.index.measure(selected, self.index.resolve(case.payload["scoring"]))
@@ -480,5 +480,5 @@ class InstructionAdapter:
         )
         return TaskMeasurement(
             {"measurement": dict(measured.output), "reference": dict(reference.output)},
-            measured.value - reference.value,
+            measured.scalar - reference.scalar,
         )

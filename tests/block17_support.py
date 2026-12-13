@@ -97,6 +97,7 @@ def self_change_request(
     rollback_supported: bool = True,
     change_classes: tuple[str, ...] = ("selection-policy",),
     candidate_author_id: str = "candidate-author",
+    aggregation: str = "batch-v2",
 ) -> RSIRequest:
     declaration = MetaTargetDeclaration.create(
         declaration_id="selector-self-change",
@@ -113,6 +114,7 @@ def self_change_request(
         _prepared_improvement(
             tuple(serialize_record(getattr(context, item.name)) for item in fields(context)),
             serialize_record(requirement),
+            aggregation,
         )
     )
     return RSIRequest.create(
@@ -126,7 +128,9 @@ def self_change_request(
 
 
 @lru_cache(maxsize=16)
-def _prepared_improvement(context_records: tuple[str, ...], requirement_record: str) -> str:
+def _prepared_improvement(
+    context_records: tuple[str, ...], requirement_record: str, aggregation: str
+) -> str:
     # Different workflow tests share this prerequisite, not the behavior under
     # test. Exact serialized inputs include metadata; immutable output bytes are
     # decoded afresh by each caller, so adversarial mutations cannot leak.
@@ -135,7 +139,7 @@ def _prepared_improvement(context_records: tuple[str, ...], requirement_record: 
     context = ComparisonContext(*(deserialize_record(item) for item in context_records))
     improvement = improve(
         improvement_request(context, governance_requirement=deserialize_record(requirement_record)),
-        provider=DeterministicCycleProvider(context, (True,)),
+        provider=DeterministicCycleProvider(context, (True,), aggregation=aggregation),
         current_snapshot=context.baseline_snapshot,
     )
     return serialize_record(improvement)

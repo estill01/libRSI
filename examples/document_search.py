@@ -164,13 +164,13 @@ class SearchAdapter:
         reference = self.index.measure(BASE_RANKER, queries)
         return TaskMeasurement(
             {
-                "mrr_at_5": measured.value,
-                "reference_mrr_at_5": reference.value,
+                "mrr_at_5": measured.scalar,
+                "reference_mrr_at_5": reference.scalar,
                 "ranking_digest": digest(measured.output),
                 "reference_digest": digest(reference.output),
                 "query_count": len(queries),
             },
-            measured.value - reference.value,
+            measured.scalar - reference.scalar,
         )
 
 
@@ -239,12 +239,12 @@ class ProposalAdapter:
         return TaskMeasurement(
             {
                 "selected": measured.output["selected"],
-                "mrr_at_5": measured.value,
-                "reference_mrr_at_5": reference.value,
+                "mrr_at_5": measured.scalar,
+                "reference_mrr_at_5": reference.scalar,
                 "measurement": dict(measured.output),
                 "reference": dict(reference.output),
             },
-            measured.value - reference.value,
+            measured.scalar - reference.scalar,
         )
 
     def utility(self, configuration: Mapping[str, Any], case: LearningCase) -> TaskMeasurement:
@@ -253,17 +253,19 @@ class ProposalAdapter:
         scoring = self.index.resolve(case.payload["scoring"])
         baseline = self.index.measure(BASE_RANKER, tuning)
         trials = [self.index.measure(item, tuning) for item in choices]
-        best = max(range(len(trials)), key=lambda i: trials[i].value)
+        best = max(range(len(trials)), key=lambda i: trials[i].scalar)
         selected = (
-            choices[best] if trials[best].value - baseline.value >= MINIMUM_EFFECT else BASE_RANKER
+            choices[best]
+            if trials[best].scalar - baseline.scalar >= MINIMUM_EFFECT
+            else BASE_RANKER
         )
         scored = self.index.measure(selected, scoring)
         return TaskMeasurement(
             {
                 "selected": dict(selected),
-                "baseline_tuning_mrr": baseline.value,
-                "candidate_tuning_mrr": [row.value for row in trials],
+                "baseline_tuning_mrr": baseline.scalar,
+                "candidate_tuning_mrr": [row.scalar for row in trials],
                 "ranking_digest": digest(scored.output),
             },
-            scored.value,
+            scored.scalar,
         )

@@ -21,7 +21,7 @@
     "wheel_sha256": "1e9dc5b9c7f2edb9676b5a47eb2c9b96498f1b429acec474cd26702fe8e3fdb9"
   },
   "librsi_adapter": {
-    "content_root_sha256": "d3de73b89bb7e94be056b20644243d0ee38cad51012f64d7fc03e3fb0b9971d2",
+    "content_root_sha256": "166777b36c8817f7acc6d8765ef37b88ddf478128df0775c2d44685c5fd1a821",
     "package": "libRSI",
     "provider_authority": "proposal-only",
     "process_owners": ["standalone", "embedding-host", "software-factory"],

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from functools import lru_cache
 
 from librsi import (
@@ -111,7 +112,10 @@ def workflow_results() -> tuple[
             for sample in (1, 2)
         ),
     )
+    # Reconstruct the published v1 bytes with the policy revisions that
+    # originally produced them. New executions have their own version fields.
     investigation = investigate(
+        aggregation="ordered-v1",
         question=Question(prompt="What limits the observed process rate?"),
         investigation_id="block19-investigation",
         reasoner=_CompetingReasoner(),
@@ -123,11 +127,13 @@ def workflow_results() -> tuple[
     improvement_context = comparison_context()
     improvement = improve(
         improvement_request(improvement_context),
-        provider=DeterministicCycleProvider(improvement_context, (True,)),
+        provider=DeterministicCycleProvider(improvement_context, (True,), aggregation="ordered-v1"),
         current_snapshot=improvement_context.baseline_snapshot,
     )
     rsi_context = comparison_context(target_kind="improvement-policy-bundle")
-    rsi_request = self_change_request(rsi_context)
+    rsi_request = replace(
+        self_change_request(rsi_context, aggregation="ordered-v1"), verification_version=1
+    )
     rsi = recurse(
         rsi_request,
         current_snapshot=rsi_context.baseline_snapshot,

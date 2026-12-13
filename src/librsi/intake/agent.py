@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any, cast
 
 from ..governance import ApplicationGovernanceRequirement
-from ..identity import canonical_json, thaw
+from ..identity import canonical_json, digest, thaw
 from ..improvement import ImprovementRequest
 from ..intent import (
     Baseline,
@@ -33,6 +33,26 @@ from ..records import (
 )
 from .records import IntakeAdapter, IntakeContext, IntakeNeedsInformation, IntakeRequest
 from .store import IntakeStore
+
+
+def _contract_inputs(observation: Observation, metric_id: str) -> str:
+    """Bind the selected measurement and protections independently of volatile facts."""
+    values = observation.value
+    selected = []
+    for item in values["metrics"]:
+        metric = record_from_dict(thaw(item["metric"]))
+        if isinstance(metric, Metric) and metric.metric_id == metric_id:
+            selected.append((metric.root, item["baseline"], item["minimum_effect"]))
+    if len(selected) != 1:
+        raise ValueError("intake metric changed while planning, submit a new request id")
+    return digest(
+        {
+            "metric": selected[0],
+            "constraints": sorted(item["root"] for item in values["constraints"]),
+            "guardrails": sorted(item["root"] for item in values["guardrails"]),
+            "measurements": values["guardrail_measurements"],
+        }
+    )
 
 
 class IntakeAgent:
@@ -359,6 +379,16 @@ class IntakeAgent:
             or current.snapshot != observed.target_snapshot
         ):
             raise ValueError("intake target changed while planning; submit a new request id")
+        plan = record_from_dict(receipt["planning"])
+        if type(plan) is not ReasoningResult or plan.request.kind != "goal-operationalization":
+            raise ValueError("invalid intake planning checkpoint")
+        metric_id = plan.content["metric_id"]
+        if _contract_inputs(observed, metric_id) != _contract_inputs(
+            current.record(request), metric_id
+        ):
+            raise ValueError(
+                "intake evaluation criteria changed while planning, submit a new request id"
+            )
 
     def close(self) -> None:
         self.store.close()

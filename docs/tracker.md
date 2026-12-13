@@ -1,4 +1,23 @@
-# libRSI Failure-Informed Proposal Learning Implementation Tracker
+# libRSI implementation tracker
+
+The [current computational improvement program](implementation/program.md)
+contains the dependency graph, integration waves and verification results.
+Its [machine-readable register](implementation/program.json) retains each
+specification item, audit recommendation and acceptance scenario. Blocks
+B17–B24 extend the original 220 records with 32 items covering
+[bounded improvement sessions](sessions.md). The
+[extension qualification record](implementation/session-verification.md)
+distinguishes functional checks from measured policy outcomes.
+The [integrated recheck](implementation/session-recheck.md) preserves that
+evidence and adds [per-task results](implementation/session-integrated.json)
+for all 32 requirements against the current implementation.
+
+B25–B33 add 20 items on [bounded exploration and strategy reuse](adaptive-search.md).
+See [adaptive verification](implementation/adaptive-verification.md) for
+the study protocols, affected regressions and distribution checks.
+The register retains all 252 earlier records. Live validation is deferred.
+
+## Previous program · Failure-informed proposal learning
 
 - Tracker status: `completed`
 - Tracker sequence: Blocks 0–2

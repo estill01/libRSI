@@ -130,7 +130,7 @@ def stage(
     training_policies = []
     for samples in cache.samples.values():
         configuration = samples[0]["root_configuration"]
-        values = [cache.measure(depth, configuration, i, scoring).value for i in range(REPLICATES)]
+        values = [cache.measure(depth, configuration, i, scoring).scalar for i in range(REPLICATES)]
         training_policies.append(
             {
                 "configuration": configuration,

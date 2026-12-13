@@ -1,0 +1,23 @@
+{
+  "jobs": 48,
+  "units_per_job": 100000,
+  "arms": {
+    "serial": {
+      "seconds": 0.7089727859997765,
+      "outputs": "0f0018144190e44c80e4c24258320266367a57bde2cdb019fd60f35d142c8c39",
+      "units": 4800000.0
+    },
+    "threads": {
+      "seconds": 0.7700823879999916,
+      "outputs": "0f0018144190e44c80e4c24258320266367a57bde2cdb019fd60f35d142c8c39",
+      "units": 4800000.0
+    },
+    "dask": {
+      "seconds": 0.4376478330000282,
+      "outputs": "0f0018144190e44c80e4c24258320266367a57bde2cdb019fd60f35d142c8c39",
+      "units": 4800000.0
+    }
+  },
+  "distributed_version": "2026.11.0",
+  "cluster_startup_seconds": 0.9571974320001573
+}

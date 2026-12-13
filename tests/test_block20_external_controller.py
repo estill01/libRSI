@@ -53,6 +53,13 @@ def _action(document: dict) -> Action:
 def _validate_expected_result(pending: dict, result: ActionResult) -> None:
     validator = Draft202012Validator(pending["data"]["expected_result_schema"])
     validator.validate(result.to_dict())
+    if result.action.kind == VERIFY_APPLICATION_ACTION_KIND:
+        invalid = result.to_dict()
+        values = invalid["data"]["payload"]["items"]["verification"]["items"]["data"]["items"]
+        assert values.pop("binding_version") == 2
+        assert not validator.is_valid(invalid)
+        values["binding_version"] = 1
+        assert not validator.is_valid(invalid)
     generic = ActionResult(action=result.action, disposition="succeeded")
     with pytest.raises(ValidationError):
         validator.validate(generic.to_dict())

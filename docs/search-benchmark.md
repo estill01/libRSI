@@ -172,7 +172,7 @@ generalization to other corpora, or an advantage on every future task.
 
 ## Reproduce
 
-From the repository checkout, with Python 3.11 or newer:
+Run from the repository checkout with Python 3.12–3.14.
 
 ```bash
 python -m pip install . numpy matplotlib

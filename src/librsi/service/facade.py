@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
 from threading import RLock
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from ..capabilities import CapabilityRegistry
 from ..improvement import ImprovementRequest
@@ -19,9 +19,14 @@ from ..records import TargetSnapshot, record_from_dict
 from ..rsi import RSIRequest
 from ..runtime import ActionResult
 from ..validation import ValidationRequest
+from .autonomous import OPERATIONS, ImprovementBinding, RegisteredImprovements
 from .codec import knowledge_query_to_dict, require_json_size
 from .managed import ManagedServiceRunner
 from .records import ManagedBounds, ManagedExecution, ServiceLimits
+from .sessions import SESSION_OPERATIONS, RegisteredSessions
+
+if TYPE_CHECKING:
+    from ..sessions.host import Host
 
 ServiceRequest = ValidationRequest | InvestigationRequest | ImprovementRequest | RSIRequest
 
@@ -37,6 +42,8 @@ class LibRSIService:
         limits: ServiceLimits | None = None,
         current_snapshot_resolver: Callable[[TargetSnapshot], TargetSnapshot] | None = None,
         intake_agent: IntakeAgent | None = None,
+        improvements: RegisteredImprovements | None = None,
+        sessions: RegisteredSessions | None = None,
     ) -> None:
         if type(controller) is not ExternalAgentController:
             raise TypeError("service requires an ExternalAgentController")
@@ -46,6 +53,10 @@ class LibRSIService:
             raise TypeError("service limits must be ServiceLimits")
         if current_snapshot_resolver is not None and not callable(current_snapshot_resolver):
             raise TypeError("service current snapshot resolver must be callable")
+        if improvements is not None and type(improvements) is not RegisteredImprovements:
+            raise TypeError("configure a registry of autonomous improvement bindings")
+        if sessions is not None and type(sessions) is not RegisteredSessions:
+            raise TypeError("configure a registry of session hosts")
         self.controller = controller
         self.registry = CapabilityRegistry() if registry is None else registry
         self.controller.configure_capabilities(self.registry)
@@ -62,6 +73,8 @@ class LibRSIService:
         if intake_agent is not None and type(intake_agent) is not IntakeAgent:
             raise TypeError("service intake must be an IntakeAgent")
         self._intake = intake_agent
+        self._improvements = improvements
+        self._sessions = sessions
 
     @classmethod
     def local(
@@ -73,6 +86,8 @@ class LibRSIService:
         current_snapshot_resolver: Callable[[TargetSnapshot], TargetSnapshot] | None = None,
         intake_backend: ReasoningBackend | None = None,
         intake_adapters: tuple[IntakeAdapter, ...] = (),
+        improvement_bindings: tuple[ImprovementBinding, ...] = (),
+        session_hosts: Mapping[str, Host] | None = None,
     ) -> LibRSIService:
         if (intake_backend is None) != (not intake_adapters):
             raise ValueError("configure both an intake backend and adapters")
@@ -89,12 +104,82 @@ class LibRSIService:
                 limits=limits,
                 current_snapshot_resolver=current_snapshot_resolver,
                 intake_agent=agent,
+                sessions=(
+                    RegisteredSessions(Path(data_directory) / "sessions", session_hosts)
+                    if session_hosts is not None
+                    else None
+                ),
+                improvements=(
+                    RegisteredImprovements(
+                        Path(data_directory) / "autonomous", improvement_bindings
+                    )
+                    if improvement_bindings
+                    else None
+                ),
             )
         except Exception:
             controller.close()
             if store is not None:
                 store.close()
             raise
+
+    @property
+    def sessions_enabled(self) -> bool:
+        return self._sessions is not None
+
+    def session(
+        self,
+        operation: str,
+        name: str,
+        payload: Mapping[str, Any],
+        *,
+        role: str = "read",
+    ) -> dict[str, Any]:
+        """Issue a JSON request. Only the trusted projection supplies the caller role."""
+        from ..errors import RSICapabilityError
+
+        with self._lock:
+            self._ensure_open()
+            if self._sessions is None:
+                raise RSICapabilityError("no session hosts are configured")
+            self._require_request_size([operation, name, payload], "session request")
+            registry = self._sessions
+        return registry.request(operation, name, payload, role=role)
+
+    @property
+    def autonomous_enabled(self) -> bool:
+        return self._improvements is not None
+
+    def autonomous(
+        self,
+        operation: str,
+        name: str,
+        *,
+        run_id: str | None = None,
+        adopt: bool = False,
+        allow_application: bool = False,
+    ) -> dict[str, Any]:
+        """Dispatch against operator bindings, independently of managed runtime sessions."""
+        from ..errors import RSICapabilityError
+
+        with self._lock:
+            self._ensure_open()
+            if self._improvements is None:
+                raise RSICapabilityError("no autonomous improvement bindings are configured")
+            self._require_request_size(
+                {"operation": operation, "name": name, "run_id": run_id, "adopt": adopt},
+                "autonomous request",
+            )
+            registry = self._improvements
+        # A profile owns its own leases. Independent service reads remain available.
+        return registry.request(
+            operation,
+            name,
+            run_id=run_id,
+            adopt=adopt,
+            allow_application=allow_application,
+            limit=self.limits.max_query_results,
+        )
 
     @property
     def intake_enabled(self) -> bool:
@@ -340,7 +425,27 @@ class LibRSIService:
                         "run.outcome",
                         "run.managed",
                         "knowledge.query",
+                        *(
+                            [f"session.{item}" for item in SESSION_OPERATIONS]
+                            if self.sessions_enabled
+                            else []
+                        ),
+                        *(
+                            [f"autonomous.{item}" for item in OPERATIONS]
+                            if self.autonomous_enabled
+                            else []
+                        ),
                     ],
+                    **(
+                        {"session_hosts": list(self._sessions.names)}
+                        if self._sessions is not None
+                        else {}
+                    ),
+                    **(
+                        {"improvement_bindings": list(self._improvements.names)}
+                        if self._improvements is not None
+                        else {}
+                    ),
                     "configured_families": list(families),
                     "routes": [
                         {

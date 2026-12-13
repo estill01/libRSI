@@ -1,0 +1,164 @@
+"""Learn compact polynomial hypotheses and use them as development surrogates."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from fractions import Fraction
+from typing import Any
+
+from ..identity import FrozenMap, digest
+from ..records import Observation
+from ..resources import Ledger
+from ..search import Integer, Real, SearchContext
+from .algebra import Expression, _number, _variables
+
+
+@dataclass(frozen=True)
+class PolynomialFit:
+    expression: Expression
+    degree: int
+    development_rmse: float
+    data_root: str
+
+    @property
+    def record(self) -> Observation:
+        return Observation(
+            kind="symbolic.development-fit.v1",
+            target_snapshot=self.expression.procedure().snapshot,
+            value={
+                "degree": self.degree,
+                "development_rmse": self.development_rmse,
+                "data_root": self.data_root,
+            },
+        )
+
+
+def fit_polynomial(
+    inputs: Sequence[Mapping[str, float]],
+    outputs: Sequence[float],
+    *,
+    max_degree: int = 3,
+    tolerance: float = 1e-8,
+    ledger: Ledger | None = None,
+) -> PolynomialFit | None:
+    """Fit rationalized full-rank polynomial models, trying simpler models first.
+
+    Return None when no identifiable, executable model can be fitted. The reported
+    error is measured on development rows by running the generated expression.
+    """
+    import sympy as sp  # type: ignore[import-untyped]
+    from sklearn.linear_model import LinearRegression  # type: ignore[import-untyped]
+    from sklearn.preprocessing import PolynomialFeatures  # type: ignore[import-untyped]
+
+    if type(max_degree) is not int or not 1 <= max_degree <= 6 or _number(tolerance) < 0:
+        raise ValueError("expected degree 1..6 and nonnegative error tolerance")
+    if not 2 <= len(inputs) == len(outputs) <= 2048:
+        raise ValueError("expected 2..2048 matching development rows")
+    names = _variables(tuple(sorted(inputs[0])))
+    if not names or any(row.keys() != set(names) for row in inputs):
+        raise ValueError("development rows require one consistent numeric signature")
+    rows = [[_number(row[k]) for k in names] for row in inputs]
+    targets = [_number(v) for v in outputs]
+    roots = digest({"variables": names, "rows": rows, "targets": targets})
+    terms = [sp.Symbol(k, real=True) for k in names]
+    best: PolynomialFit | None = None
+    for degree in range(1, max_degree + 1):
+        count = math.comb(len(names) + degree, degree)
+        if count > min(len(rows), 64):
+            break
+        if ledger is not None:
+            ledger.child("symbolic-fit").charge(compute_units=count * len(rows))
+        basis = PolynomialFeatures(degree)
+        design = basis.fit_transform(rows)
+        model = LinearRegression(fit_intercept=False).fit(design, targets)
+        if model.rank_ < count:
+            break
+        equation = sum(
+            sp.Rational(Fraction(float(coef)).limit_denominator(1_000_000))
+            * math.prod(x ** int(power) for x, power in zip(terms, powers, strict=True))
+            for coef, powers in zip(model.coef_, basis.powers_, strict=True)
+        )
+        try:
+            expression = Expression(str(equation), names).simplify()
+            rmse = math.hypot(
+                *(
+                    expression.evaluate(row) - actual
+                    for row, actual in zip(inputs, targets, strict=True)
+                )
+            ) / math.sqrt(len(inputs))
+        except ValueError:
+            # Large bases can exceed the bounded procedure language.
+            continue
+        if best is None or rmse < best.development_rmse:
+            best = PolynomialFit(expression, degree, rmse, roots)
+        if rmse <= tolerance:
+            break
+    if ledger is not None:
+        ledger.check()
+    return best
+
+
+@dataclass(frozen=True)
+class SymbolicRegression:
+    """A search Strategy maximizing a learned polynomial of the primary score."""
+
+    max_degree: int = 3
+
+    def __post_init__(self) -> None:
+        if type(self.max_degree) is not int or not 1 <= self.max_degree <= 6:
+            raise ValueError("expected a degree from 1 to 6")
+
+    def propose(self, context: SearchContext) -> Mapping[str, Any] | None:
+        import sympy as sp
+        from scipy.optimize import minimize  # type: ignore[import-untyped]
+
+        space = context.space
+        dims = [d for d in space.values() if isinstance(d, Integer | Real) and not d.when]
+        if len(dims) != len(space) or len(space) > 8:
+            return None
+        rows = [trial for trial in context.trials if trial.config.keys() == space.keys()][-2048:]
+        if context.attempt or len(rows) < len(space) + 2:
+            return space.sample(context.seed)
+        fit = fit_polynomial(
+            [t.config for t in rows],
+            [t.scores[0] for t in rows],
+            max_degree=self.max_degree,
+            ledger=context.ledger,
+        )
+        if fit is None:
+            return space.sample(context.seed)
+        expr = fit.expression
+        try:
+            gradient = [
+                Expression(str(sp.diff(expr.symbolic, sp.Symbol(name, real=True))), expr.variables)
+                for name in space
+            ]
+        except ValueError:
+            # A derivative may exceed the limits even when the surrogate fits.
+            return None
+        subledger = context.ledger.child("symbolic-optimize")
+
+        def objective(point: Any) -> tuple[float, list[float]]:
+            subledger.charge(compute_units=len(dims) + 1)
+            values = dict(zip(space, map(float, point), strict=True))
+            return -expr.evaluate(values), [-item.evaluate(values) for item in gradient]
+
+        best = max(rows, key=lambda trial: trial.scores)
+        proposal = minimize(
+            objective,
+            [best.config[name] for name in space],
+            method="L-BFGS-B",
+            jac=True,
+            bounds=[(d.low, d.high) for d in dims],
+            options={"maxiter": 32, "maxfun": 128},
+        )
+        if not proposal.success:
+            return None
+        return FrozenMap(
+            {
+                name: round(float(value)) if isinstance(dim, Integer) else float(value)
+                for (name, dim), value in zip(space.items(), proposal.x, strict=True)
+            }
+        )

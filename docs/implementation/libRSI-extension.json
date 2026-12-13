@@ -1,0 +1,983 @@
+{
+  "schema": 2,
+  "inventory_delta": {
+    "EXT": 32
+  },
+  "blocks": {
+    "B17": {
+      "name": "Goals and executable measurement definitions",
+      "depends_on": [
+        "B4",
+        "B5",
+        "B9",
+        "B15"
+      ]
+    },
+    "B18": {
+      "name": "Delegated targets, evaluators and cases",
+      "depends_on": [
+        "B17",
+        "B1",
+        "B3",
+        "B8"
+      ]
+    },
+    "B19": {
+      "name": "Decisions with multiple objectives",
+      "depends_on": [
+        "B17",
+        "B3",
+        "B7"
+      ]
+    },
+    "B20": {
+      "name": "Evidence and accounting across rounds",
+      "depends_on": [
+        "B18",
+        "B19",
+        "B12"
+      ]
+    },
+    "B21": {
+      "name": "Marginal returns and forecasts",
+      "depends_on": [
+        "B20"
+      ]
+    },
+    "B22": {
+      "name": "Spending and stopping policies",
+      "depends_on": [
+        "B21"
+      ]
+    },
+    "B23": {
+      "name": "Product interfaces and continuation",
+      "depends_on": [
+        "B22",
+        "B14",
+        "B15"
+      ]
+    },
+    "B24": {
+      "name": "Independent demonstrations and release checks",
+      "depends_on": [
+        "B23",
+        "B13",
+        "B16"
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "id": "EXT-001",
+      "block": "B17",
+      "owner": "core",
+      "priority": "P0",
+      "feature": "Bind metric names to executable measurements",
+      "objective": "Version the formula, unit, direction, population, aggregation, missing-data rule, evaluator and source of truth. Carry their identity into measurement, comparison, history and monitoring.",
+      "existing": "src/librsi/records.py",
+      "changes": [
+        "src/librsi/records.py",
+        "src/librsi/intake/records.py",
+        "src/librsi/objectives.py",
+        "src/librsi/autonomous/qualification.py"
+      ],
+      "depends_on": [
+        "B4",
+        "B5",
+        "B9",
+        "B15"
+      ],
+      "status": "planned",
+      "acceptance": "A known-answer fixture produces exact numerator and denominator. Changing seconds to milliseconds, mean to p95 or the label revision changes the contract and prevents stale reuse. Reject a missing binding.",
+      "verify": "python -m pytest -q tests/test_goal_contracts.py::test_ext_001_metric_binding",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "A metric name alone cannot identify the intended outcome."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-002",
+      "block": "B17",
+      "owner": "integrations",
+      "priority": "P0",
+      "feature": "Resolve text, structured goals and mixed requests",
+      "objective": "Use existing intake to propose registered metrics and bind them to the same typed plan as direct Python input. Detect conflicts, preserve explicit constraints and return specific questions when meaning is unresolved.",
+      "existing": "src/librsi/intake/agent.py",
+      "changes": [
+        "src/librsi/intake/agent.py",
+        "src/librsi/intake/records.py",
+        "src/librsi/objectives.py",
+        "src/librsi/autonomous/client.py"
+      ],
+      "depends_on": [
+        "B4",
+        "B5",
+        "B9",
+        "B15"
+      ],
+      "status": "planned",
+      "acceptance": "Equivalent supported text and typed inputs resolve to the same executable criteria. Ambiguous “accuracy”, contradictory latency units or an unbound free-form utility yield needs-information before experiments.",
+      "verify": "python -m pytest -q tests/test_goal_contracts.py::test_ext_002_intent",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "The model can propose a meaning. Only the registered measurement can supply observations."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-003",
+      "block": "B17",
+      "owner": "core",
+      "priority": "P0",
+      "feature": "Delegate each of five inputs independently",
+      "objective": "Record whether the objective, target scope, evaluator, cases and spending policy are supplied or delegated, with source, revision, permissions and assumptions. Freeze explicit settings across recursion and transfer.",
+      "existing": "src/librsi/autonomous/contracts.py",
+      "changes": [
+        "src/librsi/autonomous/contracts.py",
+        "src/librsi/recursion.py",
+        "src/librsi/service/autonomous.py"
+      ],
+      "depends_on": [
+        "B4",
+        "B5",
+        "B9",
+        "B15"
+      ],
+      "status": "planned",
+      "acceptance": "Exercise all 32 explicit or delegated combinations against a deterministic host. A proposal to change an explicit scorer, protected field, budget ceiling or adoption permission is rejected.",
+      "verify": "python -m pytest -q tests/test_goal_contracts.py::test_ext_003_authority",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Delegation requires a compatible registered capability."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-004",
+      "block": "B17",
+      "owner": "resources",
+      "priority": "P0",
+      "feature": "Separate preview, paid discovery and admission",
+      "objective": "Return an inspectable plan with unknowns, case needs, projected cost range and verification reserve. Run model-assisted preparation only under a metered allowance. Recheck target, scorer, data and limits at admission.",
+      "existing": "src/librsi/autonomous/client.py",
+      "changes": [
+        "src/librsi/autonomous/client.py",
+        "src/librsi/autonomous/contracts.py",
+        "src/librsi/intake/agent.py",
+        "src/librsi/resources/ledger.py"
+      ],
+      "depends_on": [
+        "B4",
+        "B5",
+        "B9",
+        "B15"
+      ],
+      "status": "planned",
+      "acceptance": "A dry run has zero provider calls and writes. Metered discovery reduces the remaining cap. Refuse a changed binding or a plan unable to fund independent confirmation.",
+      "verify": "python -m pytest -q tests/test_goal_contracts.py::test_ext_004_plan",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Without a credible upper bound, a paid action cannot enter a hard dollar cap."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-005",
+      "block": "B18",
+      "owner": "search",
+      "priority": "P0",
+      "feature": "Discover changes within delegated scope",
+      "objective": "Connect lower-level dimension discovery to the high-level target. Allow registered proposals for parameters and compatible structural substitutions. Persist the expanded schema, defaults, provenance and version through execution and restart.",
+      "existing": "src/librsi/search/engine.py",
+      "changes": [
+        "src/librsi/search/engine.py",
+        "src/librsi/search/space.py",
+        "src/librsi/autonomous/contracts.py",
+        "src/librsi/autonomous/engine.py",
+        "src/librsi/representations/procedure.py"
+      ],
+      "depends_on": [
+        "B17",
+        "B1",
+        "B3",
+        "B8"
+      ],
+      "status": "planned",
+      "acceptance": "A permitted new parameter is proposed, executed, qualified and replayed. Reject protected additions, replacement of an existing dimension, unknown execution semantics and unapproved side effects.",
+      "verify": "python -m pytest -q tests/test_delegated_inputs.py::test_ext_005_scope",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "A host adapter must implement the proposed operation."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-006",
+      "block": "B18",
+      "owner": "experiments",
+      "priority": "P0",
+      "feature": "Curate data and generate independent case sets",
+      "objective": "Register case sources and bounded generators. Split by entity, time and lineage before transformation. Track source, seed, duplicates, exposed groups and distribution coverage through transfer and restart.",
+      "existing": "src/librsi/experimental/evidence.py",
+      "changes": [
+        "src/librsi/experimental/evidence.py",
+        "src/librsi/experimental/design.py",
+        "src/librsi/autonomous/journal.py",
+        "src/librsi/discovery"
+      ],
+      "depends_on": [
+        "B17",
+        "B1",
+        "B3",
+        "B8"
+      ],
+      "status": "planned",
+      "acceptance": "Block a paraphrased training case with a shared ancestor, a reused customer and a future outcome visible during search. A synthetic stress test remains labeled separately from real-world qualification.",
+      "verify": "python -m pytest -q tests/test_delegated_inputs.py::test_ext_006_splits",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Unverifiable lineage or inadequate independent groups must produce a specific data request."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-007",
+      "block": "B18",
+      "owner": "experiments",
+      "priority": "P0",
+      "feature": "Develop and qualify a scorer when delegated",
+      "objective": "Connect evaluator fitting, nuisance tests and independent calibration to preparation. Require trusted reference outcomes. Allow a qualified proxy for development and direct measurements for protected criteria and final decisions.",
+      "existing": "src/librsi/evaluators.py",
+      "changes": [
+        "src/librsi/evaluators.py",
+        "src/librsi/autonomous/calibration.py",
+        "src/librsi/autonomous/qualification.py"
+      ],
+      "depends_on": [
+        "B17",
+        "B1",
+        "B3",
+        "B8"
+      ],
+      "status": "planned",
+      "acceptance": "Reject a length-biased proxy and a proxy-only win. A missing direct outcome permits an explicitly exploratory report but prevents a claim of real improvement.",
+      "verify": "python -m pytest -q tests/test_delegated_inputs.py::test_ext_007_proxy",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "A historical rating for an old reply does not label a newly generated reply."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-008",
+      "block": "B18",
+      "owner": "experiments",
+      "priority": "P0",
+      "feature": "Plan an experiment appropriate to the outcome",
+      "objective": "Select paired replay, independently judged outputs or an authorized randomized study as appropriate. Predeclare sampling units, relevant effect, precision, strata, evidence needs and stop schedule.",
+      "existing": "src/librsi/experimental/design.py",
+      "changes": [
+        "src/librsi/experimental/design.py",
+        "src/librsi/experimental/statistics.py",
+        "src/librsi/autonomous/contracts.py"
+      ],
+      "depends_on": [
+        "B17",
+        "B1",
+        "B3",
+        "B8"
+      ],
+      "status": "planned",
+      "acceptance": "Choose replay for known labels and a new measurement for an unobserved response. Cluster repeat customers. Report inadequate power or unavailable permissions instead of lowering the threshold.",
+      "verify": "python -m pytest -q tests/test_delegated_inputs.py::test_ext_008_study",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "A live experiment requires an authorized host and actual outcome collection."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-009",
+      "block": "B19",
+      "owner": "experiments",
+      "priority": "P0",
+      "feature": "Specify any number of outcomes and constraints",
+      "objective": "Model independent metric roles, units, direction, priority, tolerated regression and thresholds. Distinguish per-case rules from aggregate or subgroup constraints and search spend from per-use cost.",
+      "existing": "src/librsi/objectives.py",
+      "changes": [
+        "src/librsi/objectives.py",
+        "src/librsi/intent/records.py",
+        "src/librsi/experimental/statistics.py"
+      ],
+      "depends_on": [
+        "B17",
+        "B3",
+        "B7"
+      ],
+      "status": "planned",
+      "acceptance": "Check 1, 2, 5 and 12 metrics with mixed directions. A fast mean cannot conceal a failed p95 bound. Reject duplicate keys, incompatible scales and missing protected metrics.",
+      "verify": "python -m pytest -q tests/test_objective_vectors.py::test_ext_009_vector",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Tail latency requires a valid quantile estimator and enough observations."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-010",
+      "block": "B19",
+      "owner": "experiments",
+      "priority": "P0",
+      "feature": "Support relative, absolute and level targets",
+      "objective": "Freeze the reference population and baseline. Implement direction-aware thresholds with uncertainty for estimated baselines. Carry both the requested relative effect and the realized change in native units.",
+      "existing": "src/librsi/objectives.py",
+      "changes": [
+        "src/librsi/objectives.py",
+        "src/librsi/comparison/paired.py",
+        "src/librsi/experimental/statistics.py",
+        "src/librsi/autonomous/qualification.py"
+      ],
+      "depends_on": [
+        "B17",
+        "B3",
+        "B7"
+      ],
+      "status": "planned",
+      "acceptance": "At 80% accuracy, relative +10% targets 88% and +10 percentage points targets 90%. Reducing 200 ms by 10% targets 180 ms. Flag zero denominators and impossible goals. A noisy point estimate alone cannot qualify.",
+      "verify": "python -m pytest -q tests/test_objective_vectors.py::test_ext_010_relative",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Specify an absolute fallback for unstable baselines or request clarification."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-011",
+      "block": "B19",
+      "owner": "search",
+      "priority": "P0",
+      "feature": "Make the choice among trade-offs explicit",
+      "objective": "Keep the nondominated set and support explicit priorities, normalized weighted utility and constrained optimization. Apply hard limits first. Return alternatives when no authorized preference selects one.",
+      "existing": "src/librsi/search/records.py",
+      "changes": [
+        "src/librsi/search/records.py",
+        "src/librsi/search/portfolio.py",
+        "src/librsi/autonomous/engine.py",
+        "src/librsi/objectives.py"
+      ],
+      "depends_on": [
+        "B17",
+        "B3",
+        "B7"
+      ],
+      "status": "planned",
+      "acceptance": "With five competing outcomes, permuting keys preserves the frontier. Explicit preferences can change the winner. No weight compensates for a hard failure. An unresolved trade-off cannot publish.",
+      "verify": "python -m pytest -q tests/test_objective_vectors.py::test_ext_011_tradeoff",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "A development frontier alone conveys no independent qualification."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-012",
+      "block": "B19",
+      "owner": "core",
+      "priority": "P0",
+      "feature": "Use one decision contract at every gate",
+      "objective": "Carry units, tolerances, scorer versions and selection rules into validation, native review, verification, monitoring, rollback and recursive evaluation. Preserve historical decision identities.",
+      "existing": "src/librsi/autonomous/qualification.py",
+      "changes": [
+        "src/librsi/autonomous/qualification.py",
+        "src/librsi/facade/learning_records.py",
+        "src/librsi/autonomous/maintenance.py",
+        "src/librsi/comparison/policy.py"
+      ],
+      "depends_on": [
+        "B17",
+        "B3",
+        "B7"
+      ],
+      "status": "planned",
+      "acceptance": "The same evidence yields the same policy result across gates. A protected regression after application rolls back. A migrated historical fixture retains its original interpretation and hash.",
+      "verify": "python -m pytest -q tests/test_objective_vectors.py::test_ext_012_gates",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Use explicit versioning for new semantics."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-013",
+      "block": "B20",
+      "owner": "core",
+      "priority": "P0",
+      "feature": "Coordinate multiple rounds in one durable session",
+      "objective": "Compose existing search, journal, evidence and lifecycle services. Persist the original baseline, best qualified version, current serving version, policy state, reservations, per-round provenance and terminal reason separately.",
+      "existing": "src/librsi/autonomous/engine.py",
+      "changes": [
+        "src/librsi/autonomous/engine.py",
+        "src/librsi/autonomous/journal.py",
+        "src/librsi/autonomous/client.py",
+        "src/librsi/lifecycle"
+      ],
+      "depends_on": [
+        "B18",
+        "B19",
+        "B12"
+      ],
+      "status": "planned",
+      "acceptance": "Interrupt before trial dispatch, after a result and during publication. Resume to identical decisions and recorded costs with replay-safe bindings. Quarantine an unresolved external effect.",
+      "verify": "python -m pytest -q tests/test_improvement_rounds.py::test_ext_013_controller",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Existing one-shot improve calls keep their behavior."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-014",
+      "block": "B20",
+      "owner": "resources",
+      "priority": "P0",
+      "feature": "Enforce one account across every stage",
+      "objective": "Meter intake, case creation, calibration, failed trials, nested optimizers, live measurements, retries and final checks. Reserve confirmation resources before exploration. Check caps, cancellation and clock boundaries before dispatch.",
+      "existing": "src/librsi/resources/ledger.py",
+      "changes": [
+        "src/librsi/resources/ledger.py",
+        "src/librsi/autonomous/contracts.py",
+        "src/librsi/autonomous/journal.py",
+        "src/librsi/distributed"
+      ],
+      "depends_on": [
+        "B18",
+        "B19",
+        "B12"
+      ],
+      "status": "planned",
+      "acceptance": "Under $100, concurrent $60 reservations cannot both succeed. With $80 spent and $15 reserved for testing, deny a $6 search. An interrupted provider bill stays reserved until reconciled.",
+      "verify": "python -m pytest -q tests/test_improvement_rounds.py::test_ext_014_budget",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Financial enforcement depends on provider-side maxima and reliable accounting."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-015",
+      "block": "B20",
+      "owner": "experiments",
+      "priority": "P0",
+      "feature": "Control error across rounds and outcomes",
+      "objective": "Separate exploration from decisions. Freeze candidates before scheduled assessments. Track a session-wide error budget across metrics, candidates, interim looks, rounds and continuations. Reserve an untouched final audit.",
+      "existing": "src/librsi/experimental/statistics.py",
+      "changes": [
+        "src/librsi/experimental/statistics.py",
+        "src/librsi/experimental/evidence.py",
+        "src/librsi/comparison/paired.py",
+        "src/librsi/autonomous/journal.py"
+      ],
+      "depends_on": [
+        "B18",
+        "B19",
+        "B12"
+      ],
+      "status": "planned",
+      "acceptance": "No new challenger reuses an opened cohort. A restart or extension cannot reset error spending. A prespecified null simulation meets its declared false-positive tolerance. Exhausted evidence leads to an inconclusive result.",
+      "verify": "python -m pytest -q tests/test_improvement_rounds.py::test_ext_015_repeated_testing",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "A fixed-candidate sequential test alone does not cover adaptive replacement."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-016",
+      "block": "B20",
+      "owner": "storage",
+      "priority": "P0",
+      "feature": "Retain qualified milestones while exploring further",
+      "objective": "Track first target attainment against the original baseline. Compare improvements against the incumbent separately. Retain a verified fallback and recheck stale qualifications before any publication.",
+      "existing": "src/librsi/autonomous/engine.py",
+      "changes": [
+        "src/librsi/autonomous/engine.py",
+        "src/librsi/autonomous/maintenance.py",
+        "src/librsi/lifecycle",
+        "src/librsi/local/learning.py"
+      ],
+      "depends_on": [
+        "B18",
+        "B19",
+        "B12"
+      ],
+      "status": "planned",
+      "acceptance": "A later regression, budget stop or crash preserves the eligible earlier result. A change in workload invalidates stale evidence. Recommendation-only mode leaves the serving version untouched.",
+      "verify": "python -m pytest -q tests/test_improvement_rounds.py::test_ext_016_milestones",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "An experimental milestone never authorizes deployment."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-017",
+      "block": "B21",
+      "owner": "resources",
+      "priority": "P0",
+      "feature": "Measure incremental benefit per unit of effort",
+      "objective": "Record cumulative metered cost, spend on unsuccessful attempts, development trajectories, independent milestones, operating cost and uncertainty. Keep distinct curves for incompatible objectives and environments.",
+      "existing": "src/librsi/resources/allocation.py",
+      "changes": [
+        "src/librsi/resources/allocation.py",
+        "src/librsi/resources/ledger.py",
+        "src/librsi/search/records.py",
+        "src/librsi/autonomous/journal.py"
+      ],
+      "depends_on": [
+        "B20"
+      ],
+      "status": "planned",
+      "acceptance": "For a trace with repeated failures and a late win, report exact cost to first goal, total spend and marginal gain over each window. Zero spend, missing invoices and a changed distribution never produce a spurious slope.",
+      "verify": "python -m pytest -q tests/test_return_forecasts.py::test_ext_017_curve",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "A record of selected maxima exaggerates expected future progress."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-018",
+      "block": "B21",
+      "owner": "experiments",
+      "priority": "P0",
+      "feature": "Forecast attainable performance and uncertainty",
+      "objective": "Compare bounded saturation models with a conservative flat or local trend forecast using earlier checkpoints to predict later ones. Report finite-horizon gains, intervals and a conditional asymptote only when stable and identifiable.",
+      "existing": "src/librsi/resources/allocation.py",
+      "changes": [
+        "src/librsi/resources/allocation.py",
+        "src/librsi/experimental/statistics.py",
+        "src/librsi/search/portfolio.py"
+      ],
+      "depends_on": [
+        "B20"
+      ],
+      "status": "planned",
+      "acceptance": "Known saturating, linear, noisy, delayed-jump and shifted traces test calibration and abstention. Suppress an unstable ceiling when models disagree, data are sparse or the workload changes. Preserve a known mathematical bound separately.",
+      "verify": "python -m pytest -q tests/test_return_forecasts.py::test_ext_018_forecast",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "A fitted limit applies only to the observed search methods, domain and conditions."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-019",
+      "block": "B21",
+      "owner": "resources",
+      "priority": "P0",
+      "feature": "Define material diminishing returns in operational units",
+      "objective": "Predeclare the next spending increment, minimum useful gain, uncertainty rule, minimum observations and persistence. Check alternatives and distinguish low expected benefit from uncertainty, budget exhaustion and stagnation.",
+      "existing": "src/librsi/resources/allocation.py",
+      "changes": [
+        "src/librsi/resources/allocation.py",
+        "src/librsi/search/engine.py",
+        "src/librsi/search/portfolio.py"
+      ],
+      "depends_on": [
+        "B20"
+      ],
+      "status": "planned",
+      "acceptance": "Pause only after the configured number of supported low-return windows. A recoverable plateau triggers a bounded alternative when funded. Wide intervals produce uncertainty, never a confident plateau.",
+      "verify": "python -m pytest -q tests/test_return_forecasts.py::test_ext_019_diminishing",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Repeated checks need calibrated uncertainty and a declared schedule."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-020",
+      "block": "B21",
+      "owner": "core",
+      "priority": "P1",
+      "feature": "Show the decision to continue at multiple prices",
+      "objective": "Generate a no-spend comparison of stopping now and buying explicitly priced increments. Estimate incremental gain, uncertainty, probability of target attainment when supported, and net value when supplied.",
+      "existing": "src/librsi/resources/allocation.py",
+      "changes": [
+        "src/librsi/resources/allocation.py",
+        "src/librsi/autonomous/contracts.py",
+        "src/librsi/autonomous/client.py"
+      ],
+      "depends_on": [
+        "B20"
+      ],
+      "status": "planned",
+      "acceptance": "At the same checkpoint, $0, $10 and $25 scenarios show incremental costs separately from sunk spend and remaining authority. Reject unsupported extrapolation and label an unfunded option. No preview executes work.",
+      "verify": "python -m pytest -q tests/test_return_forecasts.py::test_ext_020_preview",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "A forecast cannot approve a purchase or alter the active version."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-021",
+      "block": "B22",
+      "owner": "resources",
+      "priority": "P0",
+      "feature": "Maximize feasible improvement under hard caps",
+      "objective": "Preserve fixed-budget behavior and expose why spending stopped. Apply the first binding limit across dollars, evaluations, tokens, model calls, compute, time and reported memory.",
+      "existing": "src/librsi/resources/ledger.py",
+      "changes": [
+        "src/librsi/resources/ledger.py",
+        "src/librsi/autonomous/engine.py",
+        "src/librsi/search/engine.py"
+      ],
+      "depends_on": [
+        "B21"
+      ],
+      "status": "planned",
+      "acceptance": "Under simultaneous caps, halt before the next unaffordable action, return the best supported feasible recommendation and reconcile unused reservations. Finite search can finish early.",
+      "verify": "python -m pytest -q tests/test_spending_policies.py::test_ext_021_fixed",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Budget exhaustion does not establish optimality."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-022",
+      "block": "B22",
+      "owner": "core",
+      "priority": "P0",
+      "feature": "Stop at a confirmed target or treat it as a milestone",
+      "objective": "Separate the required minimum from the stopping rule. Support stop on qualification and continued improvement after qualification. Reaching a development target only schedules confirmation.",
+      "existing": "src/librsi/autonomous/engine.py",
+      "changes": [
+        "src/librsi/autonomous/engine.py",
+        "src/librsi/autonomous/qualification.py",
+        "src/librsi/objectives.py"
+      ],
+      "depends_on": [
+        "B21"
+      ],
+      "status": "planned",
+      "acceptance": "On the same trace, one policy stops at the first confirmed +10% and the other pursues a later +13%. Reject an apparent +11% that fails independent confirmation. Report an unmet goal separately from the stop reason.",
+      "verify": "python -m pytest -q tests/test_spending_policies.py::test_ext_022_target",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Retain the original comparator throughout a session."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-023",
+      "block": "B22",
+      "owner": "resources",
+      "priority": "P1",
+      "feature": "Minimize expected search cost to reach the target",
+      "objective": "Choose trials, fidelities and confirmation sizes by estimated success probability and all-in cost, including failed attempts. Keep the confirmation standard fixed and distinguish investigation cost from cost per deployed use.",
+      "existing": "src/librsi/resources/allocation.py",
+      "changes": [
+        "src/librsi/resources/allocation.py",
+        "src/librsi/experimental/design.py",
+        "src/librsi/autonomous/engine.py"
+      ],
+      "depends_on": [
+        "B21"
+      ],
+      "status": "planned",
+      "acceptance": "A controlled cheap route reaches the same independently confirmed target for less total spend than a predetermined costly route. Include failed trials and confirmation. Show counterexamples where the heuristic loses.",
+      "verify": "python -m pytest -q tests/test_spending_policies.py::test_ext_023_least_cost",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Claim a global minimum only with an explicit proof or complete finite comparison."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-024",
+      "block": "B22",
+      "owner": "resources",
+      "priority": "P1",
+      "feature": "Invest while the next step has positive expected value",
+      "objective": "Bind AllocationPolicy to metered rounds with a declared time horizon, traffic, benefit and risk assumptions in common units. Count operating savings once and exclude sunk costs from the next decision.",
+      "existing": "src/librsi/resources/allocation.py",
+      "changes": [
+        "src/librsi/resources/allocation.py",
+        "src/librsi/autonomous/engine.py",
+        "src/librsi/recursion.py"
+      ],
+      "depends_on": [
+        "B21"
+      ],
+      "status": "planned",
+      "acceptance": "A $12 expected incremental benefit justifies a $9 round and fails a $15 round at zero margin. Missing conversion rates return insufficient information. Recursive gains are valued once downstream.",
+      "verify": "python -m pytest -q tests/test_spending_policies.py::test_ext_024_value",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Utility estimates and utilization forecasts require local calibration."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-025",
+      "block": "B22",
+      "owner": "storage",
+      "priority": "P1",
+      "feature": "Schedule ongoing improvement within renewable allowances",
+      "objective": "Support an optional durable worker or a host scheduler calling the same due-work API. Configure cadence, triggers, fresh data, period limits, total authority, expiry, cancellation and a single lease per target.",
+      "existing": "src/librsi/autonomous/maintenance.py",
+      "changes": [
+        "src/librsi/autonomous/maintenance.py",
+        "src/librsi/autonomous/monitoring_journal.py",
+        "src/librsi/distributed",
+        "src/librsi/lifecycle"
+      ],
+      "depends_on": [
+        "B21"
+      ],
+      "status": "planned",
+      "acceptance": "Use a fake clock to cover drift, a period rollover, an expired grant and two competing workers. No duplicate run or bill. Do not reuse prior holdouts, restart spending after a pause or reset a lifetime cap.",
+      "verify": "python -m pytest -q tests/test_spending_policies.py::test_ext_025_continuous",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Continuous improvement must remain possible with an external scheduler."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-026",
+      "block": "B22",
+      "owner": "core",
+      "priority": "P0",
+      "feature": "Compose a target floor with diminishing returns and review",
+      "objective": "Combine target, minimum-cost, economic, cadence and plateau options explicitly. Validate conflicting orders. On material diminishing returns pause, report and await a separate continuation decision regardless of remaining budget.",
+      "existing": "src/librsi/autonomous/client.py",
+      "changes": [
+        "src/librsi/autonomous/client.py",
+        "src/librsi/autonomous/engine.py",
+        "src/librsi/resources/allocation.py",
+        "src/librsi/autonomous/maintenance.py"
+      ],
+      "depends_on": [
+        "B21"
+      ],
+      "status": "planned",
+      "acceptance": "Show the full path from 80% to a confirmed 88%, then 90% and a plateau. Preserve the best eligible version, stop spending and report. A plateau below 88% reports the missed target. A hard cap always wins.",
+      "verify": "python -m pytest -q tests/test_spending_policies.py::test_ext_026_compose",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "These are illustrative fixtures. A particular gain cannot be guaranteed."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-027",
+      "block": "B23",
+      "owner": "integrations",
+      "priority": "P1",
+      "feature": "Expose one workflow across Python, CLI, HTTP and MCP",
+      "objective": "Offer plan, start, status, pause, report, resume and cancel through shared contracts with registered bindings, idempotent requests and role-based views. Export equivalent human-readable and JSON results.",
+      "existing": "src/librsi/service/autonomous.py",
+      "changes": [
+        "src/librsi/service/autonomous.py",
+        "src/librsi/autonomous/client.py",
+        "src/librsi/cli",
+        "src/librsi/http",
+        "src/librsi/mcp",
+        "src/librsi/protocol"
+      ],
+      "depends_on": [
+        "B22",
+        "B14",
+        "B15"
+      ],
+      "status": "planned",
+      "acceptance": "The same fixture yields equal metric, policy and outcome identities through all four interfaces. Unknown bindings, broadening a grant and leaking protected rows or labels fail. Historical clients keep their old behavior.",
+      "verify": "python -m pytest -q tests/test_improvement_sessions.py::test_ext_027_interfaces",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Public transports must not deserialize executable callbacks."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-028",
+      "block": "B23",
+      "owner": "core",
+      "priority": "P0",
+      "feature": "Make a pause an explicit user decision",
+      "objective": "Report measured outcomes, active and recommended versions, failures, uncertainty, first-hit and total cost, forecasts and remaining authority. Resume the same constraints once against a named checkpoint, with explicit extra authorization when needed.",
+      "existing": "src/librsi/autonomous/contracts.py",
+      "changes": [
+        "src/librsi/autonomous/contracts.py",
+        "src/librsi/autonomous/journal.py",
+        "src/librsi/service/autonomous.py",
+        "src/librsi/projections"
+      ],
+      "depends_on": [
+        "B22",
+        "B14",
+        "B15"
+      ],
+      "status": "planned",
+      "acceptance": "After a plateau, silence causes no new work. A repeated approval ID buys at most one increment. A stale checkpoint or changed scoring contract requires a new plan. Declining retains the earlier result.",
+      "verify": "python -m pytest -q tests/test_improvement_sessions.py::test_ext_028_resume",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Reviewing a forecast never publishes an artifact."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-029",
+      "block": "B24",
+      "owner": "integrations",
+      "priority": "P0",
+      "feature": "Demonstrate the support-agent request end to end",
+      "objective": "Run an installed-package example from a registered support system, historical tickets, plain language and $100. Exercise delegated decisions, independent outcome collection, p95 non-regression, verification, drift and recovery.",
+      "existing": "examples/goal_intake_service.py",
+      "changes": [
+        "src/librsi/service/autonomous.py",
+        "examples/goal_intake_service.py",
+        "examples/continuous_improvement.py",
+        "tests/test_autonomous_transports.py",
+        "docs/autonomous.md"
+      ],
+      "depends_on": [
+        "B23",
+        "B13",
+        "B16"
+      ],
+      "status": "planned",
+      "acceptance": "A deterministic simulator tests a win, tail-latency regression, missing labels and an interrupted adoption. Block unsupported CSAT claims. Independently observed service outcomes are required before claiming live benefit.",
+      "verify": "python -m pytest -q tests/test_autonomy_acceptance.py::test_ext_029_support_agent",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Keep simulated spend and outcomes explicitly identified."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-030",
+      "block": "B24",
+      "owner": "experiments",
+      "priority": "P1",
+      "feature": "Carry a mathematical rewrite through the same workflow",
+      "objective": "Adapt the existing symbolic example as an exact-task fixture. Optimize operation count under proven equivalence. Return the expression, domain, proof reference, cost and numerical evidence. Use separate checks for floating-point execution.",
+      "existing": "examples/symbolic_rewrite.py",
+      "changes": [
+        "src/librsi/symbolic/discovery.py",
+        "examples/symbolic_rewrite.py",
+        "src/librsi/symbolic/verification.py",
+        "tests/test_symbolic.py",
+        "docs/symbolic.md"
+      ],
+      "depends_on": [
+        "B23",
+        "B13",
+        "B16"
+      ],
+      "status": "planned",
+      "acceptance": "Recover the four-to-two-operation quadratic rewrite and check 64 held-out inputs. Reject an expression that fits the nine training points only. Unknown proof status or a timeout must not authorize exact substitution.",
+      "verify": "python -m pytest -q tests/test_autonomy_acceptance.py::test_ext_030_math",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Operation count alone does not establish wall-time improvement."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-031",
+      "block": "B24",
+      "owner": "experiments",
+      "priority": "P0",
+      "feature": "Compare all policies under equal opportunity and evidence rules",
+      "objective": "Run paired seeds over multiple families with identical resource ceilings, direct scoring and final audit separation. Include fixed and adaptive baselines, failed attempts, deceptive proxies, noisy goals, nonstationarity and late gains.",
+      "existing": "benchmarks/qualification.py",
+      "changes": [
+        "benchmarks/qualification.py",
+        "benchmarks/workloads.py",
+        "tests/test_qualification_benchmark.py",
+        "docs/qualification.md"
+      ],
+      "depends_on": [
+        "B23",
+        "B13",
+        "B16"
+      ],
+      "status": "planned",
+      "acceptance": "Publish replayable per-run costs, target attainment, time to qualification, false decisions, premature stops, lost gains, interval calibration and abstentions. Include failures and censored runs. Report uncertainty on differences.",
+      "verify": "python -m pytest -q tests/test_autonomy_acceptance.py::test_ext_031_benchmark",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Functional tests and measured economic benefit are separate claims."
+      ],
+      "findings": ""
+    },
+    {
+      "id": "EXT-032",
+      "block": "B24",
+      "owner": "packaging",
+      "priority": "P0",
+      "feature": "Qualify the integrated release and register evidence",
+      "objective": "Update the inventory and generated view, document new defaults and policy versions, check historical replay and run the workflow from an isolated wheel. Preserve earlier benchmark files and evidence.",
+      "existing": "docs/implementation/render.py",
+      "changes": [
+        "docs/implementation/render.py",
+        "docs/implementation/program.json",
+        "docs/testing.md",
+        "tests/test_block26_release_gate.py",
+        "docs/implementation/program.md"
+      ],
+      "depends_on": [
+        "B23",
+        "B13",
+        "B16"
+      ],
+      "status": "planned",
+      "acceptance": "Validate every task ID and dependency, run the register check and installed examples, and pass fast, affected slow, full coverage and package gates for the integrated revision. Attach exact revisions and commands to each verified item.",
+      "verify": "python -m pytest -q tests/test_autonomy_acceptance.py::test_ext_032_compatibility",
+      "evidence": [],
+      "commits": [],
+      "limitations": [
+        "Report unresolved performance questions separately from software checks."
+      ],
+      "findings": ""
+    }
+  ]
+}

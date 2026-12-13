@@ -78,7 +78,7 @@ EXPECTED_ACTION_ROOTS = (
     "67e0951510ed281e291f88a77991bb6059c0f976526cc7d1e7c560e8ed8b5fd3",
     "30114d0c0aebbe4c9c059150f75aa34d2a0eb430a5701f93a7f80ef2834ecd93",
 )
-EXPECTED_GENERIC_SOURCE_ROOT = "43ff988bfa68f72803b83a9bdc3642fd08c53bd4f4e1ca90744b7e25b485935c"
+EXPECTED_GENERIC_SOURCE_ROOT = "651c9c4ed968245983c76f6fe394577676de85219a8453bf1160676d42479e2a"
 
 
 def _run_fermenter_proof() -> CrossDomainProof:
@@ -101,6 +101,8 @@ def _run_fermenter_proof() -> CrossDomainProof:
 
     question = fermenter_question(context, purpose="standalone investigation")
     investigation_request = InvestigationRequest.for_question(
+        # This frozen proof predates unordered batch aggregation.
+        aggregation="ordered-v1",
         investigation_id="fermenter-cross-domain-investigation",
         question=question,
         target_snapshot=context.baseline_snapshot,
@@ -228,7 +230,7 @@ def test_generic_semantic_tree_has_no_software_types_or_adapter_dependencies() -
     repository_root = Path(__file__).resolve().parents[1]
     audit = audit_generic_tree(repository_root / "src")
 
-    assert len(audit.paths) == 109
+    assert len(audit.paths) == 179
     assert audit.source_root == EXPECTED_GENERIC_SOURCE_ROOT
     assert audit.leaks == ()
 
@@ -303,6 +305,14 @@ def test_generic_semantic_tree_has_no_software_types_or_adapter_dependencies() -
         (
             "import importlib\nprovider = importlib.import_module('librsi.providers')\n",
             "forbidden dynamic adapter import: librsi.providers",
+        ),
+        (
+            "from librsi.autonomous import RSI\n",
+            "forbidden adapter import: librsi.autonomous",
+        ),
+        (
+            "from librsi.representations.learning import ProcedureAdapter\n",
+            "forbidden adapter import: librsi.representations.learning",
         ),
         (
             "from librsi.facade import LibRSI\n",

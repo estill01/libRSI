@@ -1160,3 +1160,94 @@ def test_request_policy_and_remaining_record_guards_are_explicit(
     other_target = comparison_context(target_kind="software-repository").baseline_snapshot
     with pytest.raises(ValueError, match="another target"):
         ApplicationPolicy.require_current(request, ApplicationProjection(), other_target)
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_exact_applied_snapshot_still_requires_receipt_bound_trials(improvement, context, legacy):
+    from librsi import record_from_dict
+    from librsi.application import verification_inputs
+    from tests.block14_support import trial_batch
+
+    request = application_request(improvement)
+    assert request.verification_version == 2
+    with pytest.raises(ValueError, match="verification version"):
+        replace(request, verification_version=True)
+    if legacy:
+        historical = replace(request, verification_version=1)
+        assert request.root != historical.root
+        envelope = historical.to_dict()
+        assert "verification_version" not in envelope["data"]
+        request = record_from_dict(envelope)
+        assert request == historical
+    else:
+        envelope = request.to_dict()
+        del envelope["data"]["verification_version"]
+        with pytest.raises(ValueError, match="root"):
+            record_from_dict(envelope)
+    selection = request.handoff.selection
+    assessment = next(a for a in selection.assessments if a.candidate_ref == selection.selected[0])
+    batch = assessment.batch
+    workflow = ApplicationWorkflow(
+        application_registry(
+            apply_posture="external", verify_posture="external", rollback_posture="external"
+        )
+    )
+    prior = context.baseline_snapshot
+    first = workflow.start(request, current_snapshot=prior).progress
+    current = batch.candidate.snapshot
+    receipt = make_application_success(
+        action=first.state.pending_actions[0], produced_snapshot=current
+    )
+    progress = workflow.submit(
+        first, receipt, prior_snapshot=prior, current_snapshot=current, authority="external"
+    ).progress
+    action = progress.state.pending_actions[0]
+    binding = verification_inputs(action)
+    for old in (
+        batch,
+        trial_batch(context, batch.candidate, experiment_suffix="renamed"),
+        trial_batch(
+            context, batch.candidate, inputs={**binding, "verification_action": "previous"}
+        ),
+    ):
+        with pytest.raises(ValueError, match="bind the receipt"):
+            make_verification_result(action=action, observed_snapshot=current, batch=old)
+    fresh = trial_batch(context, batch.candidate, inputs=binding)
+    actual = make_verification_result(action=action, observed_snapshot=current, batch=fresh)
+    # An otherwise valid historical report can reuse the selection batch.
+    # Direct submission always rejects it. Only a historical request can
+    # contain it in a previously persisted runtime prefix.
+    report = verification_from_result(actual)
+    unbound = replace(
+        report,
+        binding_version=1,
+        assessment=assessment,
+        reason="; ".join(assessment.reasons),
+        lineage=(*report.lineage[:-1], assessment.ref),
+    )
+    prior_report = replace(
+        actual,
+        output_refs=(unbound.ref, current.ref),
+        payload={"verification": unbound.to_dict()},
+    )
+    with pytest.raises(ValueError, match="receipt-bound"):
+        workflow.submit(
+            progress,
+            prior_report,
+            prior_snapshot=current,
+            current_snapshot=current,
+            authority="external",
+        )
+    prefix = RuntimeEngine.submit(progress.state, prior_report).state
+    if legacy:
+        replayed = workflow.resume(request, prefix, current_snapshot=current)
+        assert replayed.progress.result.verification == unbound
+    else:
+        with pytest.raises(ValueError, match="receipt-bound"):
+            workflow.resume(request, prefix, current_snapshot=current)
+    assert (
+        workflow.submit(
+            progress, actual, prior_snapshot=current, current_snapshot=current, authority="external"
+        ).progress.result.disposition
+        == "verified"
+    )

@@ -1,0 +1,294 @@
+"""Persistent, host-authorized improvement across heterogeneous computational targets."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+from ..discovery import DiscoveryLibrary
+from ..identity import FrozenMap, digest
+from ..objectives import Objective
+from ..recursion import COMPONENTS, RecursionPolicy
+from ..representations import Procedure
+from ..resources import Budget, BudgetExceeded, Ledger
+from ..search import SearchSession, Strategy, selector_defaults, selector_space
+from . import engine, journal
+from .adaptation import ContextualPolicy, reconcile
+from .calibration import CalibratedEvaluator
+from .contracts import Config, Evaluator, Request, Result, Target, label
+from .maintenance import MaintenancePolicy, monitor
+from .qualification import Survey
+
+_BUDGET = Budget()
+_RECURSION = RecursionPolicy()
+
+
+def _current(history: tuple[FrozenMap, ...], head: str, key: str) -> bool:
+    """Permit the original lifecycle state or recovery of this exact publication."""
+    latest = history[-1]
+    return bool(
+        latest["root"] == head
+        or (
+            len(history) >= 2
+            and history[-2]["root"] == head
+            and latest["kind"] == "adopted"
+            and latest["pass_id"] == key
+        )
+    )
+
+
+class RSI:
+    """The profile owns local configurations. Bindings remain under host control."""
+
+    def __init__(self, directory: Path) -> None:
+        self.directory = directory
+
+    @classmethod
+    def open(cls, directory: str | Path) -> RSI:
+        return cls(Path(directory).expanduser().resolve())
+
+    @property
+    def search_selector(self) -> Target:
+        space = selector_space()
+        defaults = selector_defaults()
+        return self.component("search-selector", {k: defaults[k] for k in space}, space)
+
+    def component(
+        self,
+        name: str,
+        initial: Config,
+        space: Mapping[str, Any],
+        *,
+        version: str = "1",
+        implementation: Evaluator | None = None,
+    ) -> Target:
+        """Expose tunable parameters only. Authorization and scoring stay external."""
+        if name not in COMPONENTS:
+            raise ValueError("not a tunable component")
+        return Target("librsi." + name, initial, space, implementation, version, "internal", name)
+
+    def _request(
+        self,
+        *,
+        target: Target | Procedure,
+        objective: Objective | str,
+        evaluator: Evaluator,
+        development_cases: Sequence[Any],
+        qualification_cases: Sequence[Any],
+        budget: Budget = _BUDGET,
+        validation_cases: Sequence[Any] = (),
+        verification_cases: Sequence[Any] = (),
+        search: str | Sequence[str] = "adaptive",
+        adoption: str = "recommend",
+        recursive: bool = False,
+        seed: int = 0,
+        scorer_id: str = "1",
+        group_key: str | None = None,
+        recursion_policy: RecursionPolicy = _RECURSION,
+        contextual: ContextualPolicy | None = None,
+        transfer: bool = True,
+        strategies: Mapping[str, Strategy] | None = None,
+    ) -> Request:
+        if isinstance(target, Procedure):
+            target = Target.procedure(target)
+        if not isinstance(target, Target) or not callable(evaluator):
+            raise TypeError("bind a Target or Procedure and a callable evaluator")
+        names = tuple(sorted(label(k) for k in strategies or {}))
+        request = Request(
+            target,
+            Objective.interpret(objective),
+            development_cases,
+            validation_cases,
+            qualification_cases,
+            verification_cases,
+            budget,
+            search,
+            adoption,
+            recursive,
+            seed,
+            scorer_id,
+            group_key,
+            recursion_policy,
+            transfer,
+            names,
+            evaluator.root if isinstance(evaluator, CalibratedEvaluator) else None,
+            contextual=contextual,
+        )
+        if isinstance(evaluator, CalibratedEvaluator):
+            evaluator.validate(request)
+        # Check the portfolio without executing any user code or reserving data.
+        SearchSession(
+            target.domain,
+            ledger=Ledger(budget),
+            strategy=request.search,
+            family=target.family,
+            strategies=strategies,
+        )
+        return request
+
+    def plan(
+        self,
+        *,
+        run_id: str | None = None,
+        strategies: Mapping[str, Strategy] | None = None,
+        cost_per_sample_usd: float | None = None,
+        model_calls_per_sample: int | None = None,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        """Validate splits and bound work without opening storage or calling providers."""
+        if run_id is not None:
+            label(run_id)
+        plan = self._request(**kwargs, strategies=strategies).plan()
+        rates = Budget(max_cost_usd=cost_per_sample_usd, model_calls=model_calls_per_sample)
+        if rates.max_cost_usd is not None:
+            plan["cost_usd"] = rates.max_cost_usd * plan["planned_samples"]
+        if rates.model_calls is not None:
+            plan["model_calls"] = rates.model_calls * plan["planned_samples"]
+        return plan
+
+    def improve(
+        self,
+        *,
+        target: Target | Procedure,
+        objective: Objective | str,
+        evaluator: Evaluator,
+        development_cases: Sequence[Any],
+        qualification_cases: Sequence[Any],
+        budget: Budget = _BUDGET,
+        validation_cases: Sequence[Any] = (),
+        verification_cases: Sequence[Any] = (),
+        search: str | Sequence[str] = "adaptive",
+        adoption: str = "recommend",
+        recursive: bool = False,
+        seed: int = 0,
+        scorer_id: str = "1",
+        group_key: str | None = None,
+        recursion_policy: RecursionPolicy = _RECURSION,
+        contextual: ContextualPolicy | None = None,
+        transfer: bool = True,
+        run_id: str | None = None,
+        strategies: Mapping[str, Strategy] | None = None,
+        _expected_head: str | None = None,
+    ) -> Result:
+        from ..lifecycle import Lifecycle
+
+        request = self._request(
+            target=target,
+            objective=objective,
+            evaluator=evaluator,
+            development_cases=development_cases,
+            qualification_cases=qualification_cases,
+            budget=budget,
+            validation_cases=validation_cases,
+            verification_cases=verification_cases,
+            search=search,
+            adoption=adoption,
+            recursive=recursive,
+            seed=seed,
+            scorer_id=scorer_id,
+            group_key=group_key,
+            recursion_policy=recursion_policy,
+            contextual=contextual,
+            transfer=transfer,
+            strategies=strategies,
+        )
+        target = request.target
+        if not request.plan()["ready"]:
+            raise BudgetExceeded(
+                "allow enough evaluations for search and independent qualification, with sufficient compute"
+            )
+        key = digest(request.identity) if run_id is None else label(run_id)
+        with (
+            journal.owner(self.directory, target.name) as db,
+            Lifecycle(self.directory / "lifecycle.sqlite", compress=True) as lifecycle,
+        ):
+            journal.bind(
+                self.directory,
+                target,
+                digest([request.objective.root, request.scorer, request.group_key]),
+            )
+            if _expected_head is not None:
+                changes = lifecycle.history(target.name)
+                if not _current(changes, _expected_head, key):
+                    raise ValueError("maintenance handoff is stale")
+            baseline = lifecycle.initialize(
+                target.name, target.initial, dependencies=target.dependencies
+            )
+            history = lifecycle.history(target.name)
+            if _expected_head is not None and not _current(history, _expected_head, key):
+                raise ValueError("maintenance handoff is stale")
+            if history[-1]["state"]["active"] != baseline:
+                raise ValueError("lifecycle changed during admission")
+            pending = journal.Journal(db, self.directory, key, request, baseline, history[-1])
+            if "result" in pending.state:
+                return Result.from_dict(pending.state["result"])
+            if not _current(history, pending.state["head"], key):
+                raise ValueError("investigation baseline or monitoring context is stale")
+            selector = self.search_selector
+            journal.bind(self.directory, selector)
+            config = lifecycle.initialize(selector.name, selector.initial)
+            with DiscoveryLibrary(
+                self.directory / "knowledge.sqlite", context="profile"
+            ) as library:
+                survey = Survey(request, pending, evaluator)
+                try:
+                    return engine.run(
+                        survey, library, lifecycle, dict(sorted((strategies or {}).items())), config
+                    )
+                finally:
+                    # finish() atomically published the immutable completed
+                    # record. A second save would alter its elapsed-time digest.
+                    if "result" not in pending.state:
+                        pending.save()
+
+    def reconcile_selector(
+        self,
+        target: Target,
+        run_id: str,
+        *,
+        operation_id: str,
+        additional_usage: Mapping[str, int | float],
+    ) -> None:
+        """Settle an interrupted selector callback without accepting a result.
+
+        Record only usage missing from the saved ledger. Resubmission of the
+        same investigation will skip the interrupted comparison entirely.
+        """
+        with journal.owner(self.directory, target.name) as db:
+            reconcile(db, target, label(run_id), label(operation_id), additional_usage)
+
+    def history(self, target: Target | Procedure | None = None) -> tuple[dict[str, Any], ...]:
+        """Return fresh copies. Entries describe the decision at the time of each run."""
+        return journal.history(self.directory, None if target is None else target.name)
+
+    def active(self, target: Target | Procedure) -> FrozenMap:
+        from ..lifecycle import Lifecycle
+
+        if isinstance(target, Procedure):
+            target = Target.procedure(target)
+        journal.bind(self.directory, target)
+        with Lifecycle(self.directory / "lifecycle.sqlite", compress=True) as lifecycle:
+            return lifecycle.initialize(
+                target.name, target.initial, dependencies=target.dependencies
+            )
+
+    def execute(
+        self, target: Target | Procedure, case: Any, *, ledger: Ledger | None = None
+    ) -> Any:
+        """Pin the serving configuration for one call across concurrent improvement."""
+        if isinstance(target, Procedure):
+            target = Target.procedure(target)
+        return target.execute(self.active(target), case, ledger or Ledger(Budget()))
+
+    def maintain(
+        self,
+        *,
+        target: Target | Procedure,
+        objective: Objective | str,
+        evaluator: Evaluator,
+        policy: MaintenancePolicy,
+    ) -> dict[str, Any]:
+        if isinstance(target, Procedure):
+            target = Target.procedure(target)
+        return monitor(self, target, Objective.interpret(objective), evaluator, policy)

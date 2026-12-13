@@ -108,6 +108,8 @@ def replay_application_state(
         raise TypeError("application replay requires an ApplicationRequest")
     if type(state) is not RunState or state.run != request.canonical_run():
         raise ValueError("persisted application run envelope has drifted")
+    if request.verification_version == 2:
+        request.require_review_agreement()
     replay = RuntimeEngine.start(request.canonical_run()).state
     projection = ApplicationProjection()
     result_index = 0
@@ -122,7 +124,7 @@ def replay_application_state(
             replay = RuntimeEngine.request(replay, action).state
         if result_index < len(state.results) and state.results[result_index].action == action:
             result = state.results[result_index]
-            validator.validate(replay, result)
+            validator._validate(replay, result, legacy_replay=request.verification_version == 1)
             replay = RuntimeEngine.submit(replay, result).state
             if result.disposition == "succeeded":
                 if action.kind == APPLY_CANDIDATE_ACTION_KIND:

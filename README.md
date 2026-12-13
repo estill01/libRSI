@@ -2,19 +2,131 @@
 
 # libRSI
 
-**Give your application an improvement loop—and improve the loop itself.**
+**Try a change, measure its effect on fresh cases, and use it only if it earns adoption.**
 
-libRSI turns proposed changes into measured experiments. An LLM suggests a better
-search formula, prompt, or strategy; your workload measures it. libRSI compares
-candidates and manages review, adoption, verification, and recovery. The next task
-uses the accepted revision.
+libRSI searches for better configurations, programs and search strategies.
+You provide the target, a way to score its output, a workload and a budget.
+It records what it tried, why it chose a candidate and whether the change
+survived verification. By default, you get a recommendation.
 
-The same workflow can improve **the improver**: change its proposal instructions,
-measure whether they produce better candidates, and use accepted instructions on
-subsequent work. Repeat that idea on the process that writes those instructions
-for higher-level recursive self-improvement.
+**Python 3.12–3.14 · Typed API · MIT** · [Dependencies and migration](docs/dependencies.md)
 
-**Python 3.11+ · Dependency-free core · Typed API · MIT**
+## Run an offline experiment
+
+From a checkout in a fresh virtual environment, run
+
+```bash
+python -m pip install .
+python examples/adaptive_strategy.py --data-dir ./adaptive-demo
+```
+
+The [example](examples/adaptive_strategy.py) starts with one offset, `[1]`.
+Its first two guesses miss by 2 and 3. It pauses, reopens its store, compares
+two alternatives and runs an independent rule-based review. Verification
+remeasures the shadow cases. After a second restart the new task uses
+`[3, 4]` and gets zero error. This is a local demonstration with no model
+calls. Use a fresh directory to see the interruption again.
+
+## Decide when more search is worth buying
+
+A flat score can hide a valuable alternative. A search strategy learned on an
+earlier task can also become expensive when conditions change. Try the
+[offline examples and operating guide](docs/adaptive-search.md) to reserve
+a bounded number of probes or test a learned strategy on fresh tasks.
+Both features are opt-in. Compare [missed gains and wasted spending](docs/exploration-study.md)
+and [the cost of reusing an optimizer](docs/contextual-study.md) before
+choosing a policy.
+
+## Delegate a bounded investigation
+
+Register a system once, then give it a measurable goal. A
+[session](docs/sessions.md) checks the request before spending, tries
+authorized changes and compares them on independent cases. The
+[offline examples](docs/session-examples.md) run from a checkout after
+installation. All costs and customer responses are simulated.
+
+```bash
+python -I examples/session_support.py --directory ./support-study --summary
+python -I examples/session_support.py --accuracy --directory ./accuracy-study --summary
+python -I examples/session_math.py --directory ./math-study --summary
+```
+
+In the routing example, 80% accuracy means a 10% relative improvement
+requires 88%. The first round reaches that target. The next reaches 90%.
+After two forecasts of small additional gains, the session pauses with $83
+spent and $17 left. One more $10 round requires $13 of approval to include
+a fresh audit. Repeating the start request spends nothing.
+
+The [matched study of six policies](docs/benchmark-policies.md) includes
+failed attempts and costs. The plateau policy stopped before a late gain
+in all 16 runs on one family. Choose the stopping rule with that risk in mind.
+
+## Search your own space
+
+This example selects a calibration offset. The evaluator sees the actual
+prediction made by each configuration.
+
+```python
+from librsi.autonomous import RSI, Budget, Objective, Target
+
+def predict(reading, offset):
+    return reading + offset
+
+target = Target.function(
+    predict, initial={"offset": 0}, space={"offset": [-1, 0, 1, 2, 3]}, version="1"
+)
+profile = RSI.open("./calibration")
+result = profile.improve(
+    target=target,
+    objective=Objective(minimize="error"),
+    evaluator=lambda prediction, reading: abs(prediction - (reading + 2)),
+    development_cases=[1, 2, 3, 4],
+    qualification_cases=[5, 6, 7, 8],
+    budget=Budget(evaluations=16, model_calls=0),
+)
+print(result.disposition, result.best_candidate)  # qualified, offset 2
+print(profile.execute(target, 10))                # 10, still using offset 0
+```
+
+See the [operator guide](docs/autonomous.md) for preflight costs, automatic
+adoption, independent verification, incident recovery and maintenance.
+The [continuous example](examples/continuous_improvement.py) transfers a
+candidate to a second kitchen. When demand changes, the kitchen suspends
+the old policy, verifies a replacement and serves it after restart.
+
+## Does optimizing the optimizer help?
+
+libRSI can run a second search over the policy used to choose search methods.
+A revision must improve outcomes on unseen problems under a matched budget.
+On [1,344 offline trials](docs/qualification.md) the recursive arm spent
+more effort and showed no clear average advantage over direct adaptive search.
+No selector revision qualified in that study. The [full report](docs/benchmarks/qualification/report.md)
+includes the negative results, costs and uncertainty intervals.
+
+## Bind your own proposer and reviewer
+
+Supply an **adapter** that executes and measures a configuration, a **proposer**
+using your chosen model, and a **reviewer** that checks experimental evidence.
+Once those components, a store and a metric policy are supplied:
+
+```python
+from librsi import AdaptiveLoop, LearningCase
+
+loop = AdaptiveLoop(
+    store, adapter=adapter, proposer=proposer, proposer_id="my-model-proposer",
+    reviewer=reviewer, reviewer_id="my-reviewer", policy=policy,
+)
+loop.run_task(LearningCase("task-1", task_input))
+result = loop.learn(
+    "round-1", shadow_cases=held_out_tasks,
+    verification_cases=verification_tasks, activate=True,
+)
+```
+
+For meta use, make the configuration the proposer's instructions, and make its
+adapter measure the usefulness of generated candidates. The
+[complete recursive example](examples/benchmark_recursive_search.py) runs native
+root-policy experiments and checks that later tasks consume the saved decisions.
 
 ## Start with your coding agent
 
@@ -56,7 +168,7 @@ with your evaluator. Your coding agent can supply the LLM proposals using its
 existing model access. A configured [shared HTTP/MCP service](docs/goal-intake.md)
 can instead accept broad goals and return durable experiment runs.
 
-## A real LLM-driven example
+## Advanced benchmark using paid model access
 
 Search **5,183 scientific abstracts**, then improve the search and its improvers:
 
@@ -105,7 +217,7 @@ calls. Dollar billing is unavailable through subscription credentials, not zero.
 This is one corpus with five model samples, not a general performance guarantee.
 [Protocol, same-depth controls, rejected changes, costs and raw evidence](docs/recursive-search-benchmark.md).
 
-## Run it
+### Reproduce the model benchmark
 
 From a source checkout, install the benchmark dependencies and authenticate the
 public Codex CLI with access to the model you name:
@@ -125,38 +237,18 @@ Use a fresh output directory. This consumes model quota, with a hard ceiling of
 [deterministic companion](docs/search-benchmark.md) needs no model access and
 chooses among prewritten configurations and portfolios.
 
-## Use it in your application
-
-Supply an **adapter** that executes and measures a configuration, a **proposer**
-using your chosen model, and a **reviewer** that checks experimental evidence.
-Once those components, a store and a metric policy are supplied:
-
-```python
-from librsi import AdaptiveLoop, LearningCase
-
-loop = AdaptiveLoop(
-    store, adapter=adapter, proposer=proposer, proposer_id="my-model-proposer",
-    reviewer=reviewer, reviewer_id="my-reviewer", policy=policy,
-)
-loop.run_task(LearningCase("task-1", task_input))
-result = loop.learn(
-    "round-1", shadow_cases=held_out_tasks,
-    verification_cases=verification_tasks, activate=True,
-)
-```
-
-For meta use, make the configuration the proposer's instructions, and make its
-adapter measure the usefulness of generated candidates. The
-[complete recursive example](examples/benchmark_recursive_search.py) runs native
-root-policy experiments and checks that later tasks consume the saved decisions.
-
 ## Guides
 
+- [Autonomous profiles](docs/autonomous.md) · [Strategies and transfer](docs/search.md) · [Lifecycle](docs/lifecycle.md)
+- [JAZ, DSPy and GEPA](docs/computational-procedures.md) · [Symbolic programs](docs/symbolic.md) · [Discovery library](docs/discovery.md)
+- [Experimental design](docs/experimental-design.md) · [Paired comparisons](docs/paired-comparisons.md) · [Resources](docs/resources.md)
+- [Storage](docs/storage.md) · [Distributed execution](docs/distributed.md) · [Qualification](docs/qualification.md)
 - [Adaptive integration](docs/adaptive-operation.md) · [API](docs/api.md) · [Concurrent serving](docs/concurrent-adaptive-operation.md)
 - [Model providers](docs/providers.md) · [External agents](docs/external-agent-protocol.md) · [HTTP/MCP](docs/service-protocol.md)
 - [Consumer integration](docs/consumer-integration.md) · [Testing](docs/testing.md) · [Migration](docs/migration-0.2.md)
 
-Your application owns metric quality, execution isolation and effects. libRSI owns
-the experiment and decision records; proposals still have to earn adoption.
+Your application owns metric quality, execution isolation and external effects.
+libRSI owns the experiment and decision records. Maintainers can inspect the
+[implementation graph and verification register](https://github.com/estill01/libRSI/blob/main/docs/implementation/program.md).
 
 libRSI-owned material is [MIT licensed](LICENSE). [Separate upstream license boundaries](docs/license-decision.md).

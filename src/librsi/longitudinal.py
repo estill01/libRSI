@@ -72,7 +72,7 @@ class Observation:
                 c.criterion_kind == "guardrail" and c.disposition == "failed"
                 for c in assessment.criteria
             ),
-            independent_review=bool(reviews) and all(r.disposition == "accepted" for r in reviews),
+            independent_review=assessment.risk_policy.review(reviews).disposition == "accepted",
             stale=stale,
         )
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import tarfile
 import tomllib
 import zipfile
@@ -13,9 +14,51 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Literal, NoReturn
 
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.specifiers import SpecifierSet
+from packaging.utils import canonicalize_name
+
 ReleaseLicense = Literal["pending", "MIT", "Apache-2.0", "no-license"]
 
 EXPECTED_VERSION = "0.3.0"
+PYTHON_RANGE = SpecifierSet(">=3.12,<3.15")
+BUILD_SYSTEM = {
+    "requires": ["setuptools==84.2.1", "wheel==0.48.0"],
+    "build-backend": "setuptools.build_meta",
+}
+REQUIRED_SOURCES = (
+    "CHANGELOG.md",
+    "README.md",
+    "docs/api.md",
+    "docs/dependencies.md",
+    "docs/license-decision.md",
+    "docs/migration-0.2.md",
+    "docs/release-gate.md",
+    "docs/symbolic.md",
+    "docs/testing.md",
+    "examples/local_hypothesis.py",
+    "examples/local_validation.py",
+    "pyproject.toml",
+    "src/librsi/py.typed",
+    "tools/check_install.py",
+    "uv.lock",
+)
+# Any dependency or range change needs review in addition to a fresh lock.
+RUNTIME_REQUIREMENTS = frozenset(
+    Requirement(value)
+    for value in (
+        "jaz-lang>=0.2.1,<0.3",
+        "dspy>=3.5,<4",
+        "gepa>=0.1.4,<0.2",
+        "numpy>=2.5,<3",
+        "scipy>=1.18,<2",
+        "optuna>=5.1,<6",
+        "sympy>=1.14,<2",
+        "z3-solver>=5.5,<6",
+        "networkx>=3.6,<4",
+        "scikit-learn>=1.10,<2",
+    )
+)
 INTERNAL_DISTRIBUTIONS = (
     "codex-app-server-client",
     "embedded-service-contract",
@@ -74,11 +117,63 @@ def validate_requirements(requirements: list[str]) -> None:
     """Reject internal artifacts and non-registry public dependency locators."""
 
     for requirement in requirements:
-        normalized = requirement.lower().replace("_", "-")
-        if any(name in normalized for name in INTERNAL_DISTRIBUTIONS):
+        try:
+            parsed = Requirement(requirement)
+        except InvalidRequirement as exc:
+            _fail(f"public metadata contains a malformed requirement: {exc}")
+        if canonicalize_name(parsed.name) in INTERNAL_DISTRIBUTIONS:
             _fail(f"public metadata requires internal utility: {requirement}")
-        if " @ " in requirement or "git+" in normalized or "file:" in normalized:
+        if parsed.url:
             _fail(f"public metadata contains a direct dependency locator: {requirement}")
+
+
+def validate_runtime(requirements: list[str], python_range: str) -> None:
+    if SpecifierSet(python_range) != PYTHON_RANGE:
+        _fail("Python compatibility differs from the qualified range")
+    validate_requirements(requirements)
+    if (
+        len(requirements) != len(RUNTIME_REQUIREMENTS)
+        or {Requirement(value) for value in requirements} != RUNTIME_REQUIREMENTS
+    ):
+        _fail("runtime dependency set differs from qualified names or ranges")
+
+
+def validate_lock(lock: dict[str, Any]) -> None:
+    """Check critical source and hash properties alongside CI's uv lock check."""
+    if SpecifierSet(lock["requires-python"]) != PYTHON_RANGE:
+        _fail("lock has a different Python range")
+    expected = {canonicalize_name(req.name): req.specifier for req in RUNTIME_REQUIREMENTS}
+    seen = set()
+    projects = 0
+    for package in lock["package"]:
+        name = canonicalize_name(package["name"])
+        if name == "librsi":
+            projects += 1
+            if package["source"] != {"editable": "."} or package["version"] != EXPECTED_VERSION:
+                _fail("lock must refer to this checkout")
+            continue
+        if (
+            package["source"] != {"registry": "https://pypi.org/simple"}
+            or name in INTERNAL_DISTRIBUTIONS
+        ):
+            _fail(f"unexpected dependency source in lock for {name}")
+        artifacts = list(package.get("wheels", []))
+        if "sdist" in package:
+            artifacts.append(package["sdist"])
+        if not artifacts or any(
+            not re.fullmatch("sha256:[0-9a-f]{64}", item.get("hash", ""))
+            or not item.get("url", "").startswith("https://files.pythonhosted.org/")
+            for item in artifacts
+        ):
+            _fail(f"lock requires public, hashed artifacts for {name}")
+        if name in expected:
+            if package["version"] not in expected[name]:
+                _fail(f"locked version of {name} is outside the qualified range")
+            seen.add(name)
+    if projects != 1:
+        _fail("lock must include exactly one libRSI checkout")
+    if seen != set(expected):
+        _fail(f"lock omits runtime dependencies: {sorted(set(expected) - seen)}")
 
 
 def validate_public_exports(module: ModuleType) -> None:
@@ -105,14 +200,19 @@ def _license_classifier(classifiers: list[str]) -> str | None:
 
 
 def validate_project_document(document: dict[str, Any], license_choice: ReleaseLicense) -> None:
+    if document.get("build-system") != BUILD_SYSTEM:
+        _fail("release build backend or pinned requirements differ")
     project = document.get("project")
     if not isinstance(project, dict):
         _fail("pyproject has no project table")
     if project.get("name") != "libRSI" or project.get("version") != EXPECTED_VERSION:
         _fail("project name/version differs from the release contract")
     dependencies = project.get("dependencies")
-    if dependencies != []:
-        _fail("base distribution must have zero dependencies")
+    if not isinstance(dependencies, list) or any(
+        not isinstance(value, str) for value in dependencies
+    ):
+        _fail("runtime dependency set must be a list of requirements")
+    validate_runtime(dependencies, project.get("requires-python", ""))
     optional = project.get("optional-dependencies")
     if not isinstance(optional, dict) or set(optional) != PUBLIC_EXTRAS:
         _fail("public optional extras differ from the frozen release set")
@@ -161,21 +261,12 @@ def validate_source_tree(project_root: Path, license_choice: ReleaseLicense) -> 
     with (project_root / "pyproject.toml").open("rb") as source:
         document = tomllib.load(source)
     validate_project_document(document, license_choice)
-    required = (
-        "CHANGELOG.md",
-        "MANIFEST.in",
-        "README.md",
-        "docs/api.md",
-        "docs/license-decision.md",
-        "docs/migration-0.2.md",
-        "docs/release-gate.md",
-        "examples/local_hypothesis.py",
-        "examples/local_validation.py",
-        "src/librsi/py.typed",
-    )
+    required = ("MANIFEST.in", *REQUIRED_SOURCES)
     missing = [relative for relative in required if not (project_root / relative).is_file()]
     if missing:
         _fail(f"release source files are absent: {missing}")
+    with (project_root / "uv.lock").open("rb") as source:
+        validate_lock(tomllib.load(source))
     validate_public_texts(
         {
             relative: (project_root / relative).read_text(encoding="utf-8")
@@ -236,8 +327,7 @@ def _validate_wheel(path: Path, license_choice: ReleaseLicense) -> None:
         requirements = metadata.get_all("Requires-Dist", [])
         validate_requirements(requirements)
         unconditional = [item for item in requirements if "extra ==" not in item]
-        if unconditional:
-            _fail(f"wheel base install has dependencies: {unconditional}")
+        validate_runtime(unconditional, metadata.get("Requires-Python", ""))
         classifiers = metadata.get_all("Classifier", [])
         observed_classifier = _license_classifier(classifiers)
         observed_license = metadata.get("License-Expression")
@@ -297,18 +387,7 @@ def _validate_sdist(path: Path, license_choice: ReleaseLicense) -> None:
         if roots != {f"librsi-{EXPECTED_VERSION}"}:
             _fail(f"sdist root differs from version: {sorted(roots)}")
         root = next(iter(roots))
-        required = {
-            f"{root}/CHANGELOG.md",
-            f"{root}/README.md",
-            f"{root}/docs/api.md",
-            f"{root}/docs/license-decision.md",
-            f"{root}/docs/migration-0.2.md",
-            f"{root}/docs/release-gate.md",
-            f"{root}/examples/local_hypothesis.py",
-            f"{root}/examples/local_validation.py",
-            f"{root}/pyproject.toml",
-            f"{root}/src/librsi/py.typed",
-        }
+        required = {f"{root}/{relative}" for relative in REQUIRED_SOURCES}
         absent = sorted(required - members)
         if absent:
             _fail(f"sdist source surface is incomplete: {absent}")
@@ -333,6 +412,13 @@ def _validate_sdist(path: Path, license_choice: ReleaseLicense) -> None:
             _fail("sdist pyproject is unreadable")
         document = tomllib.loads(pyproject_file.read().decode("utf-8"))
         validate_project_document(document, license_choice)
+        lock_file = archive.extractfile(f"{root}/uv.lock")
+        if lock_file is None:
+            _fail("sdist dependency lock is unreadable")
+        lock = lock_file.read()
+        if lock != (Path(__file__).parents[1] / "uv.lock").read_bytes():
+            _fail("sdist dependency lock differs from this checkout")
+        validate_lock(tomllib.loads(lock.decode("utf-8")))
         public_texts: dict[str, str] = {}
         for relative in (
             "README.md",

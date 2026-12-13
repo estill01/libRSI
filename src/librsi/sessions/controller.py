@@ -1,0 +1,542 @@
+"""Plan, authorize, execute, inspect and continue one registered investigation."""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
+from typing import Self
+
+from ..autonomous import journal
+from ..autonomous.contracts import Target
+from ..identity import digest
+from ..lifecycle import Lifecycle
+from .execution import Data, UncertainCharge
+from .host import Host, amounts, final_reserve, total
+from .opportunities import report as exploration_report
+from .opportunities import review_room
+from .planning import Plan, Request, admit, plan
+from .rounds import Investigation, _best, _funded
+from .store import SessionStore
+
+
+def _checkpoint(token: Data) -> str:
+    return digest(
+        [
+            token[k]
+            for k in (
+                "session_id",
+                "binding",
+                "revision",
+                "status",
+                "spent",
+                "reserved",
+            )
+        ]
+    )
+
+
+def _difference(before: Data, after: Data) -> Data:
+    return {
+        k: {"before": before.get(k), "after": after.get(k)}
+        for k in sorted(before.keys() | after.keys())
+        if k not in before or k not in after or digest(before[k]) != digest(after[k])
+    }
+
+
+def continuation_amount(amount: float | Mapping[str, float]) -> dict[str, float]:
+    """Validate an approval before it can open a profile or change an account."""
+    if isinstance(amount, Mapping):
+        increment = dict(amounts(amount))
+        if not any(increment.values()):
+            raise ValueError("supply a positive increment or numeric zero to decline")
+        return increment
+    dollars = amounts({"dollars": amount})
+    return dict(dollars) if amount else {}
+
+
+class Sessions:
+    """A local profile, registered adapter and one durable account per request ID."""
+
+    def __init__(
+        self,
+        directory: str | Path,
+        host: Host,
+        *,
+        clock: Callable[[], float] = time.time,
+    ):
+        self.directory = Path(directory).expanduser().resolve()
+        self.host, self.clock = host, clock
+        self.store = SessionStore(self.directory / "sessions.sqlite", clock=clock)
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        self.store.close()
+
+    def plan(self, request: Request) -> Data:
+        return plan(self.host, request).to_dict()
+
+    def _open(self, sid: str) -> tuple[Data, Plan]:
+        token = self.store.load(sid)
+        return token, self._contract(token)
+
+    def _contract(self, token: Data) -> Plan:
+        if token["target"] != self.host.target_id:
+            raise ValueError("session belongs to a different registered target")
+        contract = admit(self.host, Request.from_dict(token["state"]["request"]), token["binding"])
+        return contract
+
+    def _worker(self, sid: str, contract: Plan, lease: str | None = None) -> Investigation:
+        return Investigation(self.store, sid, self.host, contract, clock=self.clock, lease=lease)
+
+    def _create(self, sid: str, contract: Plan) -> None:
+        host = self.host
+        journal.bind(
+            self.directory,
+            Target(
+                host.target_id,
+                host.initial,
+                host.scope.domain,
+                version=host.target_root,
+            ),
+        )
+        with Lifecycle(self.directory / "lifecycle.sqlite", compress=True) as registry:
+            active = registry.initialize(host.target_id, host.initial)
+            head = registry.history(host.target_id)[-1]["root"]
+        assert contract.goal is not None
+        state = {
+            "request": contract.request.to_dict(),
+            "progress_unit": "normalized utility"
+            if contract.goal.weights
+            else contract.goal.primary.unit,
+            "weighted_progress": bool(contract.goal.weights),
+            "head": head,
+            "active": active,
+            "baseline": active,
+            "proposals": host.candidates,
+            "rounds": [],
+            "looks": 0,
+            "after_review": 0,
+            "confirmation": 0,
+            "verification": 0,
+            "audit_index": 0,
+            "audits": [],
+            "monitoring": [],
+            "approvals": {},
+            "phase": "prepare" if host.prepare else "rounds",
+            "first_hit_cost": None,
+            "first_hit_round": None,
+            "accounted": 0,
+            "best": None,
+            "review": False,
+            "frontier": [],
+            "reason": None,
+        }
+        settings = host.schedule.to_dict() if host.schedule else {"expires_at": host.expires_at}
+        self.store.create(
+            sid,
+            target=host.target_id,
+            binding=contract.root,
+            state=state,
+            caps=dict(contract.caps),
+            mandatory=final_reserve(host, contract.mode),
+            **settings,
+        )
+
+    def _current(self, token: Data) -> None:
+        with Lifecycle(self.directory / "lifecycle.sqlite", compress=True) as registry:
+            head = registry.history(self.host.target_id)[-1]
+        state = token["state"]
+        if state["head"] != head["root"]:
+            # Local publication can have committed immediately before a crash.
+            if state["phase"] == "finish" and head.get("pass_id") == digest(
+                [token["session_id"], token["binding"], state["best"]]
+            ):
+                return
+            raise ValueError("stale serving revision, start a new plan")
+
+    def start(self, session_id: str, request: Request) -> Data:
+        contract = plan(self.host, request)
+        if not contract.ready:
+            return contract.to_dict()
+        contract = admit(self.host, request)
+        with journal.owner(self.directory, self.host.target_id):
+            try:
+                token = self.store.load(session_id, binding=contract.root)
+            except KeyError:
+                self._create(session_id, contract)
+                token = self.store.load(session_id)
+            if not self.host.schedule and token["status"] == "running":
+                self._current(token)
+                self._worker(session_id, contract).run()
+        return self.report(session_id)
+
+    def status(self, session_id: str) -> Data:
+        token, contract = self._open(session_id)
+        if contract.policy.exploration is None:
+            return self._status(token, contract)
+        token, receipts = self.store.snapshot(session_id)
+        return self._status(token, contract, receipts)
+
+    def _status(self, token: Data, contract: Plan, receipts: Sequence[Data] = ()) -> Data:
+        state = token["state"]
+        result = {
+            k: token[k]
+            for k in (
+                "session_id",
+                "target",
+                "status",
+                "caps",
+                "remaining",
+                "spent",
+                "reserved",
+                "available",
+                "expires_at",
+                "expired",
+                "next_at",
+            )
+        }
+        result.update(
+            checkpoint=_checkpoint(token),
+            plan_root=contract.root,
+            mode=contract.mode,
+            goal_root=contract.goal.root if contract.goal else None,
+            policy_root=digest(contract.policy.to_dict()),
+            reason=state["reason"],
+            round_count=len(state["rounds"]),
+            phase=state["phase"],
+        )
+        if contract.policy.exploration is not None:
+            result["exploration"] = exploration_report(
+                token, receipts, self.host.scope.domain, contract.policy.exploration
+            )
+        if token["status"] in ("paused", "cancelled") or token["expired"]:
+            # A remainder is not authorization to start more work.
+            result["available"] = dict.fromkeys(token["available"], 0)
+        if token["status"] == "cancelled":
+            result["reason"] = "cancelled"
+        elif token["status"] == "paused":
+            result["reason"] = state["reason"] or "user_pause"
+        elif token["expired"]:
+            result["reason"] = "expired"
+        elif token["now"] < token.get("defer_until", 0):
+            result["reason"] = "awaiting_renewal"
+            result["next_at"] = max(token["next_at"] or 0, token["defer_until"])
+        elif token["open"]:
+            result["reason"] = "pending_receipt"
+        return result
+
+    def report(self, session_id: str, *, prices: Sequence[float] = (0, 10, 25)) -> Data:
+        token, receipts = self.store.snapshot(session_id)
+        contract = self._contract(token)
+        state = token["state"]
+        result = self._status(token, contract, receipts)
+        best = None if state["review"] else _best(state)
+        recommendation = best["config"] if best else None
+        decision = state.get("decision", {})
+        remaining = token["remaining"].get("dollars", 0)
+        target_gain = None
+        assert contract.goal is not None
+        if len(contract.goal.objectives) == 1 and not state.get("weighted_progress"):
+            for row in state["rounds"]:
+                report = row.get("verification", row.get("confirmation", {}))
+                if "metrics" in report:
+                    stat = report["metrics"][contract.goal.primary.key]
+                    if stat["target"] is not None and stat["threshold"] is not None:
+                        target_gain = contract.goal.primary.sign * (
+                            stat["threshold"] - stat["baseline"]
+                        )
+                    break
+        quotes = contract.policy.preview(
+            state["rounds"], prices, remaining=remaining, target_gain=target_gain
+        )
+        # Compare complete, still possible continuations under every cap.
+        runner = self._worker(session_id, contract)
+        costs = state.get("next_costs", ())
+        required = final_reserve(self.host, contract.mode)
+        explore = contract.policy.exploration is not None
+        limits = review_room(token, dollars_only=True)
+        for quote in quotes:
+            quote["sunk"] = token["spent"].get("dollars", 0)
+            quote["mandatory_cost"] = (
+                final_reserve(self.host, contract.mode).get("dollars", 0) if quote["price"] else 0
+            )
+            quote["total_to_authorize"] = total(
+                {"dollars": quote["mandatory_cost"]}, {"dollars": quote["price"]}
+            )["dollars"]
+            quote["dollars_funded"] = quote["total_to_authorize"] <= remaining
+            quote["funded"] = not quote["price"] or (
+                quote["dollars_funded"]
+                and not token["expired"]
+                and token["status"] == "paused"
+                and not state["review"]
+                and ((explore and self.host.exploratory) or runner._has_evidence(state))
+                and any(
+                    _funded(total(cost, required), limits)
+                    and cost.get("dollars", 0) <= quote["price"]
+                    for cost in costs
+                )
+            )
+            quote["requires_approval"] = bool(quote["price"])
+            quote["authorized"] = not quote["price"]
+            if quote["net"] is not None:
+                quote["net"] -= quote["mandatory_cost"]
+        audits = state["audits"]
+        active = state["active"]
+        if (self.directory / "lifecycle.sqlite").exists():
+            with Lifecycle(self.directory / "lifecycle.sqlite", compress=True) as registry:
+                active = registry.active(self.host.target_id).to_dict()
+        result.update(
+            baseline=state["baseline"],
+            active=active,
+            recommended=recommendation,
+            baseline_version=digest([self.host.target_root, state["baseline"]]),
+            active_version=digest([self.host.target_root, active]),
+            recommended_version=digest([self.host.target_root, recommendation])
+            if recommendation is not None
+            else None,
+            progress_unit=state.get("progress_unit", contract.goal.primary.unit),
+            diff=_difference(state["baseline"], recommendation) if recommendation else {},
+            best=best["verification"] if best else None,
+            target_met=bool(best and best["target_met"]),
+            first_hit_cost=state["first_hit_cost"],
+            first_hit_round=state["first_hit_round"],
+            first_hit_usage=state.get("first_hit_usage"),
+            rounds=state["rounds"],
+            decision=decision,
+            forecast=decision.get("forecast"),
+            options=quotes,
+            looks=state["looks"],
+            exploratory=self.host.exploratory,
+            plan=contract.to_dict(),
+            preparation=state.get("preparation"),
+            frontier=[state["rounds"][i]["config"] for i in state["frontier"]],
+            audit=audits[-1]["result"] if audits else None,
+            audit_supported=bool(
+                audits
+                and best
+                and audits[-1]["round"] == best["index"]
+                and audits[-1]["result"].get("target_met")
+            ),
+            recommendation_current=(
+                not state["monitoring"]
+                or state["monitoring"][-1]["report"].get("target_met", False)
+            )
+            if best
+            else None,
+            audits=audits,
+            monitoring=state["monitoring"],
+            publication=state.get("publication"),
+            receipts=[
+                {
+                    **{
+                        key: r[key] for key in ("action_id", "stage", "status", "actual", "maximum")
+                    },
+                    **(
+                        {"probe_round": r["request"]["probe_round"]}
+                        if isinstance(r.get("request"), Mapping) and r["request"].get("probe_round")
+                        else {}
+                    ),
+                    **(
+                        {"minimum": r["minimum"]}
+                        if r["status"] == "dispatched" and "minimum" in r
+                        else {}
+                    ),
+                    **({"lifetime_hold": r["lifetime_hold"]} if "lifetime_hold" in r else {}),
+                }
+                for r in receipts
+            ],
+        )
+        if self.host.operating_cost_metric is not None:
+            name = self.host.operating_cost_metric
+            metric = next(m for m in contract.goal.metrics if m.key == name)
+            result["operating_cost"] = {
+                "metric": name,
+                "unit": metric.unit,
+                "verified": best["verification"]["metrics"][name] if best else None,
+                "audit": result["audit"].get("metrics", {}).get(name)
+                if result["audit"] and best and audits[-1]["round"] == best["index"]
+                else None,
+            }
+        result["outcome_root"] = digest(
+            [
+                contract.root,
+                result["status"],
+                result["reason"],
+                recommendation,
+                active,
+                result["target_met"],
+                result["best"],
+                result["spent"],
+                result["audit"],
+            ]
+        )
+        return result
+
+    def pause(self, session_id: str) -> Data:
+        self._open(session_id)
+        self.store.pause(session_id)
+        return self.status(session_id)
+
+    def cancel(self, session_id: str) -> Data:
+        self._open(session_id)
+        self.store.cancel(session_id)
+        return self.report(session_id)
+
+    def resume(
+        self,
+        session_id: str,
+        checkpoint: str,
+        approval_id: str,
+        amount: float | Mapping[str, float],
+    ) -> Data:
+        """Approve dollars or a complete per-meter increment. Numeric zero declines."""
+        increment = continuation_amount(amount)
+        with journal.owner(self.directory, self.host.target_id):
+            token, contract = self._open(session_id)
+            state = token["state"]
+            identity = digest([checkpoint, amount])
+            previous = state["approvals"].get(approval_id)
+            if previous is not None:
+                if previous != identity:
+                    raise ValueError("approval id already used for another decision")
+            else:
+                if token["status"] != "paused" or checkpoint != _checkpoint(token):
+                    raise ValueError("stale or unpaused checkpoint")
+                self._current(token)
+                if isinstance(amount, Mapping) and set(increment) != set(token["caps"]):
+                    raise ValueError("include exactly the session's capped meters")
+                if not increment:
+                    if not isinstance(approval_id, str) or not approval_id.strip():
+                        raise ValueError("supply a decision id")
+                    state["approvals"][approval_id] = identity
+                    self.store.cas(
+                        session_id,
+                        token["revision"],
+                        state,
+                        status="cancelled",
+                        mandatory={},
+                    )
+                    return self.report(session_id)
+                if state["review"]:
+                    raise ValueError("a new plan must resolve the trade-off before spending")
+                if state["phase"] == "stopped" and token["resume_status"] != "completed":
+                    proxy_only = self.host.exploratory and contract.policy.exploration is not None
+                    if not proxy_only and not self._worker(session_id, contract)._has_evidence(
+                        state
+                    ):
+                        raise ValueError("need fresh confirmation, verification and audit cohorts")
+                    state.update(
+                        phase="rounds",
+                        after_review=len(state["rounds"]),
+                        reason=None,
+                        accounted=token["spent"].get("dollars", 0),
+                    )
+                mandatory = self._worker(session_id, contract).continuation(token, increment)
+                state["approvals"][approval_id] = identity
+                token = self.store.resume(
+                    session_id,
+                    revision=token["revision"],
+                    approval_id=approval_id,
+                    state=state,
+                    increment=increment,
+                    mandatory=mandatory,
+                    defer_to_renewal=contract.policy.exploration is not None
+                    and self.host.schedule is not None,
+                )
+            if not previous and not self.host.schedule and token["status"] == "running":
+                self._worker(session_id, contract).run()
+        return self.report(session_id)
+
+    def reconcile(self, session_id: str, action_id: str, actual: Mapping[str, float]) -> Data:
+        """Record a known bill without trusting a caller-provided assessment."""
+        with journal.owner(self.directory, self.host.target_id):
+            self._open(session_id)
+            receipt = self.store.receipt(session_id, action_id)
+            if receipt is None:
+                raise KeyError(action_id)
+            if receipt["stage"] == "adoption":
+                raise ValueError("recover local adoption through its native proof")
+            self.store.settle(
+                session_id,
+                action_id,
+                dict(actual),
+                result={"error": "reconciled_without_result"},
+                failed=True,
+            )
+        return self.status(session_id)
+
+    def monitor(self, session_id: str) -> Data:
+        with journal.owner(self.directory, self.host.target_id):
+            token, contract = self._open(session_id)
+            if self.host.schedule or token["status"] != "completed":
+                raise ValueError("manual monitoring requires a completed unscheduled session")
+            self._monitor(self._worker(session_id, contract), token)
+        return self.report(session_id)
+
+    @staticmethod
+    def _monitor(runner: Investigation, token: Data) -> None:
+        from .publication import monitor
+
+        try:
+            monitor(runner, token)
+        except UncertainCharge:
+            # Like a disputed search operation, the durable hold must remain
+            # visible for explicit reconciliation before new dispatch.
+            return
+
+    def trigger(self, session_id: str, trigger_id: str) -> Data:
+        self._open(session_id)
+        if not self.host.schedule:
+            raise ValueError("no schedule authorized")
+        self.store.trigger(session_id, trigger_id)
+        return self.status(session_id)
+
+    def run_due(self, session_id: str, *, worker: str, ttl: float = 300) -> Data:
+        """Run at most one scheduled slot, using fresh evidence at every invocation."""
+        _, contract = self._open(session_id)
+        lease = self.store.claim_due(session_id, worker=worker, ttl=ttl)
+        if lease:
+            with journal.owner(self.directory, self.host.target_id):
+                runner = self._worker(session_id, contract, lease["token"])
+                token = runner.load()
+                state = token["state"]
+                if state.get("slot") != lease["run_id"]:
+                    state.update(slot=lease["run_id"], cycle_complete=False)
+                    token = runner.save(
+                        token,
+                        mandatory=final_reserve(self.host, contract.mode)
+                        if token["status"] == "running"
+                        else {},
+                    )
+                if not state.get("cycle_complete") or state["phase"] in (
+                    "finish",
+                    "audit",
+                ):
+                    if token["status"] == "completed":
+                        if _best(state) and len(state["monitoring"]) < len(
+                            self.host.cohorts.monitoring
+                        ):
+                            quote = self.host.costs.get("monitoring")
+                            index = len(state["monitoring"])
+                            receipt = self.store.receipt(session_id, f"monitoring:{index}")
+                            # An existing hold or paid result has already
+                            # reduced available funds. Recover it even when
+                            # it consumed the final dollar of the grant.
+                            paid_or_held = receipt is not None and receipt["status"] != "released"
+                            if quote is not None and (
+                                paid_or_held or _funded(quote, token["available"])
+                            ):
+                                self._monitor(runner, token)
+                    else:
+                        self._current(token)
+                        runner.run()
+                latest = runner.load()
+                if not latest["open"] and latest["status"] not in (
+                    "paused",
+                    "cancelled",
+                ):
+                    self.store.finish(session_id, lease["token"])
+        return self.report(session_id)

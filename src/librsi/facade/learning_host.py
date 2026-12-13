@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from statistics import fmean
-from typing import Literal
+from typing import Any, Literal
 
 from ..application import (
     APPLY_CANDIDATE_ACTION_KIND,
@@ -14,10 +14,12 @@ from ..application import (
     make_verification_result,
     rollback_input_from_action,
     verification_input_from_action,
+    verification_inputs,
 )
 from ..comparison import CandidateTrialBatch
+from ..errors import MeasurementStorageError
 from ..evaluation import ExperimentEvaluator
-from ..identity import thaw
+from ..identity import digest, thaw
 from ..intent import Baseline, EvaluationContract, Guardrail, Objective, StoppingRule
 from ..interventions import CandidateSnapshot, InterventionImplementationRequest, InterventionSpec
 from ..investigation import (
@@ -41,7 +43,7 @@ from ..records import (
     record_from_dict,
 )
 from ..rsi import evaluation_command_from_action, make_evaluation_result
-from ..runtime import Action, ActionResult
+from ..runtime import Action, ActionResult, RuntimeFailure
 from .learning_records import LearningAdapter, LearningCase, LearningPolicy, TaskMeasurement
 from .learning_store import LearningStore
 from .learning_telemetry import clock, elapsed
@@ -54,6 +56,10 @@ def case_from_record(record: Observation) -> LearningCase:
     if case.record != record:
         raise ValueError("learning case has unexpected data or lineage")
     return case
+
+
+class _AdapterFailure(RuntimeError):
+    """A failed measurement, distinct from an unknown store or execution state."""
 
 
 class LearningHost:
@@ -94,18 +100,29 @@ class LearningHost:
             ):
                 raise ValueError("cached measurement does not match its exact inputs")
             if cached.kind == "learning.measurement-failure":
-                raise RuntimeError(cached.value["message"])
+                raise _AdapterFailure(cached.value["message"])
             self._scores(cached)
             return cached
-        timed = self.inputs.value.get("learning_version") == 2
+        version = self.inputs.value.get("learning_version")
         started = clock()
         try:
-            measured = self.adapter.evaluate(snapshot.state, case)
+            evaluate_stage = getattr(self.adapter, "evaluate_stage", None)
+            measured = (
+                evaluate_stage(snapshot.state, case, stage=stage)
+                if callable(evaluate_stage) and version == 3
+                else self.adapter.evaluate(snapshot.state, case)
+            )
             if not isinstance(measured, TaskMeasurement):
                 raise TypeError("learning adapter must return TaskMeasurement")
             measured.scores(self.policy.metric_ids)
+        except MeasurementStorageError:
+            # Unknown persistence state requires recovery, not a terminal
+            # measurement failure or a change to the active configuration.
+            raise
         except Exception as error:
-            if timed:
+            message = str(error) or type(error).__name__
+            if version in (2, 3):
+                operation = elapsed(started, scope="adapter-call")
                 self.store.remember(
                     self.pass_id,
                     key,
@@ -115,20 +132,27 @@ class LearningHost:
                         source_refs=expected_refs,
                         value={
                             "adapter_id": self.adapter.adapter_id,
-                            "message": str(error),
-                            "operation": elapsed(started, scope="adapter-call"),
+                            "message": message,
+                            **({"operation": operation} if version == 2 else {}),
                         },
+                        metadata={"operation": operation} if version == 3 else {},
                     ),
                 )
+            if stage == "verification":
+                raise _AdapterFailure(message) from error
             raise
+        telemetry = (
+            {"operation": elapsed(started, scope="adapter-call")} if version in (2, 3) else {}
+        )
         observation = Observation(
             kind="learning.measurement",
             value={
                 "output": measured.output,
                 "value": measured.value,
                 "adapter_id": self.adapter.adapter_id,
-                **({"operation": elapsed(started, scope="adapter-call")} if timed else {}),
+                **(telemetry if version == 2 else {}),
             },
+            metadata=telemetry if version == 3 else {},
             target_snapshot=snapshot,
             source_refs=expected_refs,
         )
@@ -225,9 +249,12 @@ class LearningHost:
                 else new[m.metric_id] < old[m.metric_id]
                 for m, _ in self.policy.objectives
             )
+            tie = self.inputs.value.get("learning_version") == 3 and all(
+                old[m.metric_id] == new[m.metric_id] for m, _ in self.policy.objectives
+            )
             evidence.append(
                 Evidence(
-                    evidence_type="support" if favorable else "counterexample",
+                    evidence_type="support" if favorable else "null" if tie else "counterexample",
                     data={
                         "case": case.case_id,
                         "baseline": before.value["value"],
@@ -237,7 +264,7 @@ class LearningHost:
                     source_refs=(request.experiment.ref,),
                     lineage=(request.experiment.ref, before.ref, after.ref),
                     target_snapshot=self.baseline,
-                    weight=1,
+                    weight=0 if tie else 1,
                 )
             )
         return make_investigation_experiment_result(
@@ -281,6 +308,8 @@ class LearningHost:
         contract: EvaluationContract,
         candidate: CandidateSnapshot,
         stage: str,
+        *,
+        verification_action: Action | None = None,
     ) -> CandidateTrialBatch:
         cases: Sequence[LearningCase] = {
             "training": self.training,
@@ -289,6 +318,24 @@ class LearningHost:
             "verification": self.verification,
         }[stage]
         evaluator = ExperimentEvaluator()
+        inputs = {} if verification_action is None else verification_inputs(verification_action)
+        validity: dict[str, Any] = {"require_all_metrics": True}
+        if self.policy.paired:
+            inputs.update(
+                workload_id=digest([case.record.root for case in cases]),
+                scorer_id=digest([self.adapter.adapter_id, *[m.root for m in self.policy.metrics]]),
+            )
+            validity["pairs"] = [
+                {
+                    "pair_id": case.record.root,
+                    "cluster_id": (
+                        case.record.root
+                        if self.policy.group_key is None
+                        else digest(case.payload[self.policy.group_key])
+                    ),
+                }
+                for case in cases
+            ]
         experiment = evaluator.design(
             experiment_id=f"{self.pass_id}:{stage}:{candidate.snapshot.root}",
             subject=Hypothesis(
@@ -311,7 +358,8 @@ class LearningHost:
             candidate_snapshot=candidate.snapshot,
             repetitions=len(cases),
             seeds=tuple(range(len(cases))),
-            validity_requirements={"require_all_metrics": True},
+            validity_requirements=validity,
+            inputs=inputs,
         )
         results = []
         roles: tuple[Literal["baseline", "candidate"], ...] = ("baseline", "candidate")
@@ -379,9 +427,24 @@ class LearningHost:
         application = verification_input_from_action(action)
         command = application_command_from_action(application.action)
         observed = self.store.active
+        if observed != application.produced_snapshot:
+            raise ValueError("cannot verify a drifted applied strategy")
         actual = CandidateSnapshot.prepared(request=command.candidate.request, snapshot=observed)
+        failure = None
+        batch = None
+        try:
+            batch = self.compare(
+                command.contract, actual, "verification", verification_action=action
+            )
+        except _AdapterFailure as error:
+            failure = RuntimeFailure(
+                classification="execution", message=str(error), retryable=False
+            )
+        if self.store.active != observed:
+            raise ValueError("applied strategy changed during verification")
         return make_verification_result(
             action=action,
             observed_snapshot=observed,
-            batch=self.compare(command.contract, actual, "verification"),
+            batch=batch,
+            operational_failure=failure,
         )

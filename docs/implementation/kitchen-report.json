@@ -1,0 +1,33 @@
+{
+  "north": {
+    "extra": 4,
+    "mean_saving": 8.0,
+    "verification": "verified",
+    "native_root": "5b68237d93ef9f9947984661f2dbc1dc934b5b0cabe34f4d94c31dc3bf675388"
+  },
+  "south": {
+    "extra": 4,
+    "mean_saving": 8.0,
+    "verification": "verified",
+    "native_root": "9efd6de1f8460ac87de5bded2719327acd865bc4cf554e59947379437072145d",
+    "transferred_from_north": true
+  },
+  "monitoring": {
+    "before": "retain",
+    "after": "deactivate",
+    "reason": "protected_failure",
+    "violations": [
+      "surplus"
+    ]
+  },
+  "replacement": {
+    "extra": 1,
+    "mean_saving": 2.0,
+    "verification": "verified",
+    "native_root": "b79e2ecc69f66b41d9d7135086dbc8b1927c7d91920d03d13756a212e3ed80f8"
+  },
+  "packed_after_restart": {
+    "north": 64,
+    "south": 61
+  }
+}

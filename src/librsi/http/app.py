@@ -65,6 +65,14 @@ class KnowledgeQueryBody(_StrictBody):
     query: dict[str, Any] = Field(default_factory=dict)
 
 
+class AutonomousPlanBody(_StrictBody):
+    adopt: bool = Field(default=False, strict=True)
+
+
+class AutonomousRunBody(AutonomousPlanBody):
+    run_id: str = Field(min_length=1, max_length=128)
+
+
 def _status_for(error: Exception) -> int:
     if isinstance(error, PermissionError):
         return 403
@@ -182,6 +190,65 @@ def create_http_app(
     async def capabilities(request: Request) -> dict[str, Any]:
         authorize(request, "read")
         return service.capabilities()
+
+    if service.sessions_enabled:
+
+        @app.post("/v1/sessions/{name}/{operation}")
+        def session(
+            name: str, operation: str, body: dict[str, Any], request: Request
+        ) -> dict[str, Any]:
+            # Anonymous access is read-only. Permission is never a request field.
+            role = "read"
+            if token_policy is not None:
+                if operation in ("plan", "status", "report"):
+                    authorize(request, "read")
+                # Explicit custom credentials need not grant every lower permission.
+                for permission in ("mutate", "apply"):
+                    try:
+                        authorize(request, permission)
+                    except PermissionError:
+                        break
+                    role = permission
+            return service.session(operation, name, body, role=role)
+
+    if service.autonomous_enabled:
+
+        @app.post("/v1/autonomous/{name}/plan")
+        def autonomous_plan(
+            name: str, body: AutonomousPlanBody, request: Request
+        ) -> dict[str, Any]:
+            authorize(request, "read")
+            return service.autonomous("plan", name, adopt=body.adopt)
+
+        @app.post("/v1/autonomous/{name}/improve")
+        def autonomous_improve(
+            name: str, body: AutonomousRunBody, request: Request
+        ) -> dict[str, Any]:
+            authorize(request, "apply" if body.adopt else "mutate")
+            return service.autonomous(
+                "improve",
+                name,
+                run_id=body.run_id,
+                adopt=body.adopt,
+                allow_application=body.adopt and token_policy is not None,
+            )
+
+        @app.get("/v1/autonomous/{name}/history")
+        def autonomous_history(name: str, request: Request) -> dict[str, Any]:
+            authorize(request, "read")
+            return service.autonomous("history", name)
+
+        @app.post("/v1/autonomous/{name}/maintain")
+        def autonomous_maintain(
+            name: str, body: AutonomousPlanBody, request: Request
+        ) -> dict[str, Any]:
+            authorize(request, "apply" if body.adopt else "mutate")
+            return service.autonomous(
+                "maintain",
+                name,
+                adopt=body.adopt,
+                allow_application=body.adopt and token_policy is not None,
+            )
 
     @app.post("/v1/targets")
     async def submit_target(

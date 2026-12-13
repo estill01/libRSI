@@ -115,6 +115,7 @@ def system_cycle_proposal(
         else hypotheses(cycle.improvement.question, f"replacement-{cycle.directive.iteration}")
     )
     investigation = investigate(
+        aggregation="ordered-v1",  # Match the archived system demonstration.
         question=cycle.improvement.question,
         target_snapshot=cycle.improvement.baseline,
         investigation_id=f"system-cycle-{cycle.directive.iteration}",

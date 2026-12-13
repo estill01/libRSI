@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import ClassVar
 
 from ..application import ApplicationResult
@@ -229,8 +229,11 @@ class RSIRequest(SemanticRecord):
     governance: SelfChangeGovernancePolicy
     requested_by: str
     activate: bool = False
+    verification_version: int = field(default=2, metadata={"legacy_default": 1})
 
     def __post_init__(self) -> None:
+        if type(self.verification_version) is not int or self.verification_version not in (1, 2):
+            raise ValueError("unsupported application verification version")
         object.__setattr__(self, "rsi_id", _text(self.rsi_id, "RSI request id"))
         if type(self.declaration) is not MetaTargetDeclaration:
             raise TypeError("RSI requests require an explicit MetaTargetDeclaration")
@@ -590,6 +593,10 @@ class SelfChangeApproval(ApplicationGovernanceAuthority):
     governance: SelfChangeGovernanceResult
     rollback_snapshot: TargetSnapshot
     risk_tier: str
+
+    @property
+    def minimum_verification_version(self) -> int:
+        return self.request.verification_version
 
     def __post_init__(self) -> None:
         if type(self.request) is not RSIRequest or not self.request.activate:

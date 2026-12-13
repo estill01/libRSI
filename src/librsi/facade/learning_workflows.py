@@ -9,6 +9,9 @@ from ..application import (
     APPLY_CANDIDATE_ACTION_KIND,
     ROLLBACK_APPLICATION_ACTION_KIND,
     VERIFY_APPLICATION_ACTION_KIND,
+    make_verification_result,
+    verification_from_result,
+    verification_input_from_action,
 )
 from ..application.replay import replay_application_state
 from ..capabilities import CapabilityRegistry, CapabilityRoute, Reviewer
@@ -51,18 +54,68 @@ def recorded_action(
 ) -> ActionResult:
     key = f"action:{action.root}"
     cached = store.cached(pass_id, key)
+    inputs = store.pass_input(pass_id)
+    version = None if inputs is None else inputs.value.get("learning_version")
+    verify = action.kind == VERIFY_APPLICATION_ACTION_KIND
     if cached is not None:
         if not isinstance(cached, ActionResult) or cached.action != action:
             raise ValueError("cached result does not answer the exact pending action")
-        return cached
-    inputs = store.pass_input(pass_id)
-    timed = inputs is not None and inputs.value.get("learning_version") == 2
+        if not verify or (
+            cached.disposition == "succeeded"
+            and verification_from_result(cached).binding_version == 2
+        ):
+            return cached
+        # Previous hosts cached generic failures before submission. Keep that
+        # evidence intact and reconcile only at this exact live frontier.
+        receipt = verification_input_from_action(action)
+        if (
+            inputs is None
+            or version not in (None, 2)
+            or store.pending_pass != pass_id
+            or inputs.target_snapshot != receipt.prior_snapshot
+            or store.active != receipt.produced_snapshot
+        ):
+            raise ValueError("cannot reconcile verification outside its original pending pass")
+        if (
+            cached.disposition == "failed"
+            and cached.failure is not None
+            and not cached.output_refs
+            and not cached.payload
+        ):
+            failure = cached.failure
+        elif cached.disposition == "succeeded":
+            failure = RuntimeFailure(
+                classification="execution", message="Pending verification lacks a receipt binding"
+            )
+        else:
+            raise ValueError("unknown legacy verification outcome")
+        recovered = make_verification_result(
+            action=action, observed_snapshot=store.active, operational_failure=failure
+        )
+        recovery_key = key + ":verification-v2"
+        recorded = store.cached(pass_id, recovery_key)
+        if recorded is None:
+            store.remember(pass_id, recovery_key, recovered)
+        elif recorded != recovered:
+            raise ValueError("reconciliation conflicts with the original verifier result")
+        return recovered
+    timed = version in (2, 3)
     started = clock()
     try:
         result = execute(action)
         if not isinstance(result, ActionResult) or result.action != action:
             raise ValueError("provider did not answer the exact pending action")
+        if verify and verification_from_result(result).binding_version != 2:
+            raise ValueError("verification requires a receipt-bound report")
     except Exception as error:
+        # The adapter handles known measurement failures. A lost storage
+        # response cannot tell us whether a local effect committed.
+        if action.kind in (
+            VERIFY_APPLICATION_ACTION_KIND,
+            APPLY_CANDIDATE_ACTION_KIND,
+            ROLLBACK_APPLICATION_ACTION_KIND,
+        ):
+            raise
         result = ActionResult(
             action=action,
             disposition="failed",

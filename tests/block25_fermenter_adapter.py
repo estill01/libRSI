@@ -177,6 +177,7 @@ class FermenterAdapter:
         self.actions.append(action)
         cycle = cycle_request_from_action(action)
         investigation = investigate(
+            aggregation="ordered-v1",  # Archived proof fixture.
             question=cycle.improvement.question,
             target_snapshot=cycle.improvement.baseline,
             investigation_id=f"{cycle.improvement.request_id}:investigation:1",

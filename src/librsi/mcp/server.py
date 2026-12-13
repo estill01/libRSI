@@ -150,6 +150,49 @@ def create_mcp_server(
         require_admission(admission_id)
         return service.start(cast(Any, record), admission_id=admission_id)
 
+    if service.sessions_enabled:
+
+        @server.tool(name="librsi_session", structured_output=True)
+        @tool_errors
+        def session(name: str, operation: str, payload: dict[str, Any]) -> dict[str, Any]:
+            """Plan, start, status, report, pause, resume or cancel a registered session.
+
+            Plan takes request, start adds session_id. Other actions use session_id.
+            Resume adds checkpoint, approval_id and amount. Application stays disabled.
+            """
+            bound([name, operation, payload], "session operation")
+            return service.session(operation, name, payload, role="mutate")
+
+    if service.autonomous_enabled:
+
+        @server.tool(name="librsi_autonomous_plan", structured_output=True)
+        @tool_errors
+        def autonomous_plan(name: str) -> dict[str, Any]:
+            """Inspect the registered limits and splits without executing the target."""
+            bound({"name": name}, "autonomous plan")
+            return service.autonomous("plan", name)
+
+        @server.tool(name="librsi_autonomous_improve", structured_output=True)
+        @tool_errors
+        def autonomous_improve(name: str, run_id: str) -> dict[str, Any]:
+            """Evaluate a registered target under its bound policy, with adoption disabled."""
+            bound({"name": name, "run_id": run_id}, "autonomous improve")
+            return service.autonomous("improve", name, run_id=run_id)
+
+        @server.tool(name="librsi_autonomous_history", structured_output=True)
+        @tool_errors
+        def autonomous_history(name: str) -> dict[str, Any]:
+            """Read bounded historical reports for one registered target profile."""
+            bound({"name": name}, "autonomous history")
+            return service.autonomous("history", name)
+
+        @server.tool(name="librsi_autonomous_maintain", structured_output=True)
+        @tool_errors
+        def autonomous_maintain(name: str) -> dict[str, Any]:
+            """Run a preconfigured monitoring policy without authority to change the target."""
+            bound({"name": name}, "autonomous maintain")
+            return service.autonomous("maintain", name)
+
     if service.intake_enabled:
 
         @server.tool(name="librsi_intake", structured_output=True)

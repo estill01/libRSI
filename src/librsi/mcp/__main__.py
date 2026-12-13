@@ -85,9 +85,10 @@ def main(argv: list[str] | None = None) -> int:
         auth = AuthSettings(
             issuer_url=args.auth_issuer_url,
             resource_server_url=args.auth_resource_url,
+            validate_token_resource=True,
             required_scopes=["librsi"],
         )
-        verifier = StaticTokenVerifier(token)
+        verifier = StaticTokenVerifier(token, resource=str(auth.resource_server_url))
     limits = ServiceLimits(max_request_bytes=args.max_request_bytes)
     if args.factory:
         from ..service.factory import load_service_factory

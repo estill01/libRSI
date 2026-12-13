@@ -127,6 +127,7 @@ def cycle_proposal(
     accepted: bool,
     guardrail_failure: bool = False,
     hypothesis_seeds: tuple[Hypothesis, Hypothesis] | None = None,
+    aggregation: str = "batch-v2",
 ) -> ImprovementCycleProposal:
     cycle = cycle_request_from_action(action)
     seeds = (
@@ -137,6 +138,7 @@ def cycle_proposal(
         else hypotheses(cycle.improvement.question, f"replacement-{cycle.directive.iteration}")
     )
     investigation = investigate(
+        aggregation=aggregation,
         question=cycle.improvement.question,
         target_snapshot=cycle.improvement.baseline,
         investigation_id=f"cycle-{cycle.directive.iteration}",
@@ -185,7 +187,14 @@ def cycle_proposal(
 
 
 class DeterministicCycleProvider:
-    def __init__(self, context: ComparisonContext, outcomes: tuple[bool, ...]) -> None:
+    def __init__(
+        self,
+        context: ComparisonContext,
+        outcomes: tuple[bool, ...],
+        *,
+        aggregation: str = "batch-v2",
+    ) -> None:
+        self.aggregation = aggregation
         self.context = context
         self.outcomes = outcomes
         self.actions: list[Action] = []
@@ -200,5 +209,6 @@ class DeterministicCycleProvider:
             action,
             context=self.context,
             accepted=self.outcomes[len(self.actions) - 1],
+            aggregation=self.aggregation,
         )
         return make_cycle_result(action=action, proposal=proposal, resource_units=1)

@@ -67,6 +67,11 @@ class ApplicationGovernanceAuthority(SemanticRecord):
     candidate: CandidateSnapshot
     current_snapshot: TargetSnapshot
 
+    @property
+    def minimum_verification_version(self) -> int:
+        """Permit historical replay unless this approval requires a stronger contract."""
+        return 1
+
     def __post_init__(self) -> None:
         if type(self.requirement) is not ApplicationGovernanceRequirement:
             raise TypeError("application authority requires its exact governance requirement")

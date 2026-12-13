@@ -23,6 +23,27 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--data-dir", default=".librsi", help="durable local state directory")
     commands = parser.add_subparsers(dest="command", required=True)
 
+    autonomous = commands.add_parser(
+        "autonomous", help="Investigate a registered target or run the bundled offline example"
+    )
+    autonomous.add_argument("operation", choices=("plan", "improve", "history", "maintain"))
+    autonomous.add_argument("name", nargs="?", default="offline")
+    autonomous.add_argument("--run-id", help="Durable identifier required for improve")
+    autonomous.add_argument("--adopt", action="store_true", help="Request authorized application")
+    autonomous.add_argument("--factory", help="Trusted startup service factory as module:callable")
+
+    session = commands.add_parser("session", help="Manage a registered improvement session")
+    session.add_argument("operation", help="plan, start, status, report, pause, resume or cancel")
+    session.add_argument("name", help="Registered session host")
+    session.add_argument(
+        "--factory", required=True, help="Trusted startup factory as module:callable"
+    )
+    session.add_argument("--input", required=True, help="JSON operation payload, or - for stdin")
+    session.add_argument("--apply", action="store_true", help="Permit verified application")
+    session.add_argument(
+        "--human", action="store_true", help="Print the decision in plain language"
+    )
+
     target = commands.add_parser("target")
     target_commands = target.add_subparsers(dest="target_command", required=True)
     target_submit = target_commands.add_parser("submit")
@@ -64,6 +85,24 @@ def _record(path: str) -> SemanticRecord:
 
 
 def _run(args: argparse.Namespace) -> dict[str, object]:
+    if args.command == "autonomous":
+        from .autonomous import registered
+
+        return registered(args)
+    if args.command == "session":
+        from ..service import ServiceLimits
+        from ..service.factory import load_service_factory
+
+        text = (
+            sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
+        )
+        payload = json.loads(text)
+        with load_service_factory(
+            args.factory, data_directory=args.data_dir, limits=ServiceLimits()
+        ) as service:
+            return service.session(
+                args.operation, args.name, payload, role="apply" if args.apply else "mutate"
+            )
     controller = ExternalAgentController.local(args.data_dir)
     try:
         if args.command == "target":
@@ -118,7 +157,12 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as error:
         sys.stderr.write(serialize_response(error_document(error)) + "\n")
         return 2
-    sys.stdout.write(serialize_response(document) + "\n")
+    if args.command == "session" and args.human:
+        data = document["data"]
+        assert isinstance(data, dict)
+        sys.stdout.write(data["summary"] + "\n")
+    else:
+        sys.stdout.write(serialize_response(document) + "\n")
     return 0
 
 

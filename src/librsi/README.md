@@ -67,6 +67,20 @@ The current implementation owns portable primitives including:
   result reconstruction, metadata-neutral semantic roots, published JSON Schemas, and
   a replaceable exact-byte persistence contract.
 
+## Computational improvement
+
+Use `librsi.autonomous.RSI` for a persistent configuration profile. The
+profile runs finalists through the existing `AdaptiveLoop` and publishes
+verified outcomes through the managed lifecycle. The root `Objective`
+remains the semantic record used by existing evaluation contracts.
+
+- `autonomous/`, `objectives.py` and `evaluators.py` bind cases and protected measurements to independently checked decisions.
+- `representations/`, `reasoning/jaz/`, `reasoning/dspy/` and `symbolic/` represent and execute versioned procedures.
+- `search/` and `recursion.py` run bounded optimization and test revised selectors on downstream problems.
+- `experimental/`, `comparison/paired.py` and `components.py` own design, exposure histories, inference and ablations.
+- `discovery/`, `longitudinal.py` and `lifecycle/` track proposals, evidence, monitored revisions and fallback configurations.
+- `resources/` and `distributed/` meter nested work and coordinate resumable worker evaluations.
+
 ## Package structure
 
 - `checkpoints.py` — material-change detection;

@@ -1,0 +1,147 @@
+{
+  "adaptive": {
+    "development_evaluations": 0,
+    "mean_improvement": 0.8481158275987677,
+    "mean_online_score": -0.006963157770915122,
+    "mean_score": -0.006654549198874871,
+    "total_evaluations": 360
+  },
+  "comparisons": {
+    "adaptive over evolution": {
+      "alpha": 0.005555555555555556,
+      "losses": 1,
+      "lower": 0.0032766304179894234,
+      "mean": 0.024948166941806613,
+      "method": "student",
+      "n": 24,
+      "ties": 1,
+      "upper": 0.0466197034656238,
+      "wins": 22
+    },
+    "adaptive over local": {
+      "alpha": 0.005555555555555556,
+      "losses": 7,
+      "lower": -0.009579956300123425,
+      "mean": -0.0027224208193075412,
+      "method": "student",
+      "n": 24,
+      "ties": 0,
+      "upper": 0.004135114661508343,
+      "wins": 17
+    },
+    "adaptive over random": {
+      "alpha": 0.005555555555555556,
+      "losses": 2,
+      "lower": -0.004679940751545212,
+      "mean": 0.030567142117519455,
+      "method": "student",
+      "n": 24,
+      "ties": 0,
+      "upper": 0.06581422498658412,
+      "wins": 22
+    },
+    "adaptive over scipy": {
+      "alpha": 0.005555555555555556,
+      "losses": 14,
+      "lower": -0.008280864256883074,
+      "mean": 0.013498233496838171,
+      "method": "student",
+      "n": 24,
+      "ties": 1,
+      "upper": 0.035277331250559416,
+      "wins": 9
+    },
+    "transferred over adaptive": {
+      "alpha": 0.005555555555555556,
+      "losses": 9,
+      "lower": -0.0165316286925973,
+      "mean": -0.004946122004253505,
+      "method": "student",
+      "n": 24,
+      "ties": 7,
+      "upper": 0.006639384684090287,
+      "wins": 8
+    },
+    "transferred over evolution": {
+      "alpha": 0.005555555555555556,
+      "losses": 2,
+      "lower": -0.004672853514400159,
+      "mean": 0.020002044937553105,
+      "method": "student",
+      "n": 24,
+      "ties": 2,
+      "upper": 0.04467694338950637,
+      "wins": 20
+    },
+    "transferred over local": {
+      "alpha": 0.005555555555555556,
+      "losses": 8,
+      "lower": -0.020789211767840883,
+      "mean": -0.007668542823561046,
+      "method": "student",
+      "n": 24,
+      "ties": 0,
+      "upper": 0.0054521261207187924,
+      "wins": 16
+    },
+    "transferred over random": {
+      "alpha": 0.005555555555555556,
+      "losses": 2,
+      "lower": -0.006984481058314767,
+      "mean": 0.02562102011326595,
+      "method": "student",
+      "n": 24,
+      "ties": 1,
+      "upper": 0.05822652128484666,
+      "wins": 21
+    },
+    "transferred over scipy": {
+      "alpha": 0.005555555555555556,
+      "losses": 12,
+      "lower": -0.010086100110399596,
+      "mean": 0.008552111492584665,
+      "method": "student",
+      "n": 24,
+      "ties": 1,
+      "upper": 0.027190323095568927,
+      "wins": 11
+    }
+  },
+  "evolution": {
+    "development_evaluations": 0,
+    "mean_improvement": 0.823167660656961,
+    "mean_online_score": -0.044956555988939606,
+    "mean_score": -0.03160271614068148,
+    "total_evaluations": 360
+  },
+  "local": {
+    "development_evaluations": 0,
+    "mean_improvement": 0.8508382484180751,
+    "mean_online_score": -0.004799876101861455,
+    "mean_score": -0.00393212837956733,
+    "total_evaluations": 360
+  },
+  "random": {
+    "development_evaluations": 0,
+    "mean_improvement": 0.8175486854812481,
+    "mean_online_score": -0.07299182853162448,
+    "mean_score": -0.03722169131639432,
+    "total_evaluations": 360
+  },
+  "reuse_supported": false,
+  "revision": "627ef7c1413d5b5abe4a71ba2aa5692be0ece1b64f81e38e8c2c7598b485498d",
+  "scipy": {
+    "development_evaluations": 0,
+    "mean_improvement": 0.8346175941019295,
+    "mean_online_score": -0.023064702741369153,
+    "mean_score": -0.02015278269571304,
+    "total_evaluations": 360
+  },
+  "transferred": {
+    "development_evaluations": 72,
+    "mean_improvement": 0.8431697055945141,
+    "mean_online_score": -0.011600671203128375,
+    "mean_score": -0.011600671203128375,
+    "total_evaluations": 360
+  }
+}

@@ -15,6 +15,7 @@ from .actions import (
     rollback_receipt_from_result,
     verification_from_result,
     verification_input_from_action,
+    verification_inputs,
 )
 from .policy import ApplicationPolicy
 from .records import (
@@ -70,4 +71,5 @@ __all__ = [
     "rollback_receipt_from_result",
     "verification_from_result",
     "verification_input_from_action",
+    "verification_inputs",
 ]

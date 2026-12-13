@@ -45,6 +45,16 @@ class LearningResult:
         return isinstance(self.native, RSIResult) and self.native.disposition == "verified"
 
 
+def verification_version(inputs: Observation) -> int:
+    """Choose the activation contract declared by the saved learning pass."""
+    version = inputs.value.get("learning_version")
+    if version is None:
+        return 1
+    if type(version) is not int or version not in (2, 3):
+        raise ValueError("unsupported learning pass version")
+    return 2 if version == 3 else 1
+
+
 def learning_result(
     store: LearningStore, inputs: Observation, native: LearningTerminal
 ) -> LearningResult:
@@ -59,6 +69,7 @@ def learning_result(
         matches = (
             native.request.rsi_id == pass_id
             and native.request.declaration.target_snapshot == baseline
+            and native.request.verification_version == verification_version(inputs)
         )
     elif isinstance(native, ImprovementResult):
         matches = native.request.request_id == pass_id and native.request.baseline == baseline

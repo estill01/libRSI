@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, ClassVar, cast
 
-from ..epistemics import EVIDENCE_RELATIONSHIPS, EpistemicPolicy
+from ..epistemics import EVIDENCE_RELATIONSHIPS, EpistemicPolicy, _BatchEvidenceAggregator
 from ..identity import FrozenMap
 from ..records import (
     BeliefState,
@@ -114,12 +114,18 @@ def _initial_belief(
 def _canonical_belief(
     hypothesis: Hypothesis,
     evidence: Sequence[Evidence],
-    target_snapshot: TargetSnapshot | None,
+    investigation: InvestigationRequest,
 ) -> BeliefState:
+    target_snapshot = investigation.target_snapshot
     items = tuple(sorted(evidence, key=lambda item: item.root))
     if not items:
         return _initial_belief(hypothesis, target_snapshot)
-    return EpistemicPolicy().aggregate(
+    policy = (
+        EpistemicPolicy(_BatchEvidenceAggregator())
+        if investigation.aggregation == "batch-v2"
+        else EpistemicPolicy()
+    )
+    return policy.aggregate(
         subject=hypothesis,
         evidence=items,
         prior=_initial_belief(hypothesis, target_snapshot),
@@ -142,8 +148,11 @@ class InvestigationRequest(SemanticRecord):
     max_hypotheses: int = 4
     max_experiments: int = 6
     max_redesigns_per_hypothesis: int = 1
+    aggregation: str = field(default="batch-v2", metadata={"legacy_default": "ordered-v1"})
 
     def __post_init__(self) -> None:
+        if self.aggregation not in ("ordered-v1", "batch-v2"):
+            raise ValueError("unknown investigation aggregation policy")
         object.__setattr__(
             self,
             "investigation_id",
@@ -224,6 +233,7 @@ class InvestigationRequest(SemanticRecord):
         max_hypotheses: int = 4,
         max_experiments: int = 6,
         max_redesigns_per_hypothesis: int = 1,
+        aggregation: str = "batch-v2",
         metadata: Mapping[str, Any] | None = None,
     ) -> InvestigationRequest:
         if not isinstance(question, Question):
@@ -243,6 +253,7 @@ class InvestigationRequest(SemanticRecord):
             max_hypotheses=max_hypotheses,
             max_experiments=max_experiments,
             max_redesigns_per_hypothesis=max_redesigns_per_hypothesis,
+            aggregation=aggregation,
             lineage=lineage,
             metadata=FrozenMap(metadata),
         )
@@ -349,7 +360,7 @@ class InvestigationBranch(SemanticRecord):
         expected_belief = _canonical_belief(
             self.hypothesis,
             evidence,
-            self.investigation.target_snapshot,
+            self.investigation,
         )
         if self.belief != expected_belief:
             raise ValueError("investigation branch belief is not canonically evidence-derived")
@@ -616,7 +627,7 @@ class InvestigationEvidenceBatch(SemanticRecord):
             _canonical_belief(
                 branch.hypothesis,
                 (item,),
-                self.request.investigation.target_snapshot,
+                self.request.investigation,
             )
         object.__setattr__(self, "evidence", evidence)
         if disposition == "collected":

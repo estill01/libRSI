@@ -77,6 +77,7 @@ _SUCCESS_CONTRACTS: dict[
             "reason",
             "assessment",
             "operational_failure",
+            "binding_version",
         ),
         ("application_verification", "target_snapshot"),
     ),
@@ -201,6 +202,9 @@ def _success_field_constants(action: Action) -> dict[str, Any]:
         return {
             "request": application_data["request"],
             "application": application,
+            # All live submissions require a fresh receipt-bound verification,
+            # including when the request itself predates this field.
+            "binding_version": 2,
         }
     if action.kind == "rollback-applied-target":
         verification = _action_payload(action, "verification")

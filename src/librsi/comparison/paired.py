@@ -9,6 +9,7 @@ from functools import lru_cache
 from random import Random
 from statistics import fmean, stdev
 
+from ..identity import digest
 from ..intent import Guardrail, Objective
 from .records import (
     CandidateAssessment,
@@ -22,8 +23,16 @@ _Triple = tuple[float, float, float]
 
 
 @lru_cache(maxsize=128)
-def _student_multiplier(df: int, alpha: float) -> float:
-    """Invert central Student mass, using its integer-df cosine integral.
+def _student_multiplier(df: int, alpha: float, version: int) -> float:
+    if version == 2:
+        from scipy.special import stdtrit  # type: ignore[import-untyped]
+
+        return -float(stdtrit(df, alpha / 2))
+    return _legacy_multiplier(df, alpha)
+
+
+def _legacy_multiplier(df: int, alpha: float) -> float:
+    """Reproduce the exact floating point results in historical v1 records.
 
     Under t = sqrt(df) tan(theta) the density is proportional to cos(theta)^(df-1).
     Integration by parts adds one positive term for each two degrees of freedom.
@@ -81,7 +90,9 @@ def _interval(
         means = sorted(fmean(rng.choices(values, k=n)) for _ in range(design.resamples))
         lower, upper = min(estimate, means[rank - 1]), max(estimate, means[-rank])
     else:
-        radius = _student_multiplier(n - 1, alpha) * stdev(values) / math.sqrt(n)
+        radius = (
+            _student_multiplier(n - 1, alpha, design.student_version) * stdev(values) / math.sqrt(n)
+        )
         lower, upper = estimate - radius, estimate + radius
     return UncertaintyInterval(
         estimate=estimate, lower=lower, upper=upper, sample_count=n, method=method
@@ -157,9 +168,45 @@ def paired_intervals(
     return interval(0), interval(1), interval(2)
 
 
+def cohort(batch: CandidateTrialBatch) -> str:
+    """Fingerprint assignments, validity masks and observed baseline by sampling unit."""
+    inputs = batch.experiment.inputs
+    for name in ("workload_id", "scorer_id"):
+        if not isinstance(inputs.get(name), str) or not inputs[name].strip():
+            raise ValueError("common cohort requires workload_id and scorer_id")
+    paired = "pairs" in batch.experiment.validity_requirements
+    case_ids = inputs.get("case_ids", ())
+    if not paired and (
+        not isinstance(case_ids, tuple)
+        or len(case_ids) != batch.experiment.repetitions
+        or not all(isinstance(k, str) and k.strip() for k in case_ids)
+        or len(set(case_ids)) != len(case_ids)
+    ):
+        raise ValueError("common cohort requires unique case_ids or matched assignments")
+    assignments = {}
+    for result in batch.results:
+        trial = result.trial
+        unit = (
+            (trial.data["cluster_id"], trial.data["pair_id"], trial.data["sample_id"])
+            if paired
+            else case_ids[trial.index]
+        )
+        key = digest([trial.role, unit, trial.seed])
+        assignments[key] = (
+            result.disposition,
+            {m.metric: m.value if trial.role == "baseline" else None for m in result.measurements},
+        )
+    return digest([inputs["workload_id"], inputs["scorer_id"], assignments])
+
+
 def validate_parallel(assessments: Sequence[CandidateAssessment]) -> None:
     """Candidates compared in one decision must cover the same matched assignments."""
-    design = assessments[0].risk_policy.paired
+    risk = assessments[0].risk_policy
+    if risk.require_common_cohort and len({cohort(item.batch) for item in assessments}) != 1:
+        raise ValueError(
+            "common cohort requires the same workload, scorer, assignments and measured baselines"
+        )
+    design = risk.paired
     if design is None:
         return
     if len(assessments) > design.comparisons:

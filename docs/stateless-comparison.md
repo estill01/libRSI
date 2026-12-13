@@ -18,7 +18,7 @@ It compares x=1 and x=3 against x=0 using actual distance from 4, sharing the
 measurement implementation with the embedded example. It demonstrates the wire
 contract, not improved production quality or statistical generalization.
 
-This zero-dependency process reads one JSON document from stdin, recomputes the
+This stateless process reads one JSON document from stdin, recomputes the
 ordinary `ComparativeSelectionPolicy.select` decision, writes one JSON document
 to stdout, and exits. It performs no experiments, provider calls, application,
 rollback, scheduling, or persistence. Repeating an identical request in another

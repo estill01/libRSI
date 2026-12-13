@@ -1,0 +1,443 @@
+"""Publish only verified native revisions and govern their continued use."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any, Self
+
+from ..components import Direction
+from ..facade.learning_results import LearningResult
+from ..identity import FrozenMap, digest
+from ..longitudinal import EffectivenessDecision, EffectivenessPolicy, Observation
+from ..records import deserialize_record, serialize_record
+from ..resources import Ledger
+from ..rsi import RSIResult
+from .components import Simplification, investigate_components
+from .journal import Journal
+
+
+class RequalificationRequired(RuntimeError):
+    """An unavailable revision has no usable fallback under current dependencies."""
+
+
+def _name(value: str) -> str:
+    if not isinstance(value, str) or not value or value != value.strip():
+        raise ValueError("provide a normalized nonempty lifecycle name")
+    return value
+
+
+def _config(value: Mapping[str, Any]) -> FrozenMap:
+    if not isinstance(value, Mapping) or not value:
+        raise ValueError("a configuration must be a nonempty JSON object")
+    return FrozenMap(value)
+
+
+def _native(
+    proof: str,
+    *,
+    name: str,
+    expected: Mapping[str, Any],
+    configuration: Mapping[str, Any],
+) -> LearningResult:
+    # Reconstruct the complete native governance and application projections.
+    # A caller-provided status or comparison alone never grants publication.
+    result = deserialize_record(proof)
+    if not isinstance(result, RSIResult) or result.disposition != "verified":
+        raise ValueError("publication requires a verified native result")
+    baseline = result.request.declaration.target_snapshot
+    applied = result.authoritative_snapshot
+    if (
+        baseline.target.target_id != name
+        or applied is None
+        or applied.target != baseline.target
+        or digest(baseline.state) != digest(expected)
+        or digest(applied.state) != digest(configuration)
+    ):
+        raise ValueError("native result belongs to a different target or configuration")
+    if (
+        result.application is None
+        or result.application.verification is None
+        or result.application.verification.binding_version != 2
+        or result.application.verification.assessment is None
+        or result.governance.independent_review is None
+        or result.governance.independent_review.disposition != "accepted"
+    ):
+        raise ValueError("publication requires independent review and receipt-bound verification")
+    return LearningResult(result.request.rsi_id, result, applied)
+
+
+class Lifecycle:
+    """Durable configuration registry with explicit publication and rollback authority.
+
+    Calling code authenticates reviewers, observation sources and authorization.
+    Changes affect this serving registry only, never external application effects.
+    """
+
+    def __init__(self, path: str | Path = ":memory:", *, compress: bool = False) -> None:
+        self._journal = Journal(path, compress=compress)
+
+    def __enter__(self) -> Self:
+        return self
+
+    def close(self) -> None:
+        self._journal.close()
+
+    def __exit__(self, *args: object) -> None:
+        self.close()
+
+    def _history(self, name: str) -> list[dict[str, Any]]:
+        items = self._journal.read(_name(name))
+        if not items:
+            raise KeyError(name)
+        return items
+
+    def history(self, name: str) -> tuple[FrozenMap, ...]:
+        with self._journal.transaction():
+            return tuple(FrozenMap(row) for row in self._history(name))
+
+    def _active(self, name: str) -> FrozenMap:
+        config = self._history(name)[-1]["state"]["active"]
+        if config is None:
+            raise RequalificationRequired(f"{name} has no qualified revision")
+        return FrozenMap(config)
+
+    def active(self, name: str) -> FrozenMap:
+        with self._journal.transaction():
+            return self._active(name)
+
+    def subject(self, name: str) -> str:
+        """Exact monitored revision, even after rollback to a serving fallback."""
+        with self._journal.transaction():
+            return self._history(name)[-1]["state"]["subject"]
+
+    def _dependencies(self, name: str, requested: Mapping[str, str]) -> None:
+        if not isinstance(requested, Mapping):
+            raise TypeError("dependencies must name configuration digests")
+        pending = list(requested)
+        seen = set()
+        while pending:
+            component = _name(pending.pop())
+            if component == name:
+                raise ValueError("cyclic lifecycle dependency")
+            if component in seen:
+                continue
+            seen.add(component)
+            pending.extend(self._history(component)[-1]["state"]["dependencies"])
+        for component, version in requested.items():
+            if digest(self._active(component)) != version:
+                raise RequalificationRequired(f"{component} dependency has changed")
+
+    def _cascade(self, changed: str, now: int) -> None:
+        """Suspend stale dependents within the same transaction as the change."""
+        pending = [changed]
+        while pending:
+            component = pending.pop()
+            for name in self._journal.names():
+                latest = self._history(name)[-1]
+                state = latest["state"]
+                if component not in state["dependencies"] or state["rebind"]:
+                    continue
+                tick = max(now, latest["now"])
+                status = "retired" if state["status"] == "retired" else "inactive"
+                state.update(active=None, status=status, since=tick, rebind=True)
+                self._journal.append(
+                    name,
+                    latest,
+                    kind="dependency-changed",
+                    now=tick,
+                    state=state,
+                    dependency=component,
+                )
+                pending.append(name)
+
+    def initialize(
+        self,
+        name: str,
+        configuration: Mapping[str, Any],
+        dependencies: Mapping[str, str] | None = None,
+    ) -> FrozenMap:
+        """Register an externally authorized baseline once and return the serving revision."""
+        name = _name(name)
+        config = _config(configuration)
+        original = {} if dependencies is None else dependencies
+        with self._journal.transaction(write=True):
+            history = self._journal.read(name)
+            if history:
+                initial = history[0]["state"]
+                if digest(initial["tracked"]) != digest(config):
+                    raise ValueError("lifecycle seed differs from initial configuration")
+                latest = history[-1]["state"]
+                if latest["rebind"]:
+                    raise RequalificationRequired("changed dependencies require fresh review")
+                if dependencies is not None and latest["dependencies"] != dependencies:
+                    raise ValueError("current dependency pins differ")
+                return self._active(name)
+            self._dependencies(name, original)
+            self._journal.append(
+                name,
+                None,
+                now=0,
+                kind="initialized",
+                state={
+                    "active": config,
+                    "tracked": config,
+                    "subject": digest((name, config)),
+                    "status": "active",
+                    "since": 0,
+                    "context": None,
+                    "fallback": None,
+                    "dependencies": original,
+                    "rebind": False,
+                    "epoch": 0,
+                },
+            )
+            return config
+
+    def adopt(
+        self,
+        name: str,
+        *,
+        expected: Mapping[str, Any],
+        configuration: Mapping[str, Any],
+        result: LearningResult,
+        authorized: bool = False,
+        dependencies: Mapping[str, str] | None = None,
+        context: str = "default",
+        now: int | None = None,
+        expected_head: str | None = None,
+    ) -> FrozenMap:
+        """Promote a verified revision against the baseline and optional lifecycle head."""
+        if authorized is not True:
+            raise PermissionError("publication requires explicit authority")
+        _name(name)
+        _name(context)
+        expected, configuration = _config(expected), _config(configuration)
+        if (
+            not isinstance(result, LearningResult)
+            or not isinstance(result.native, RSIResult)
+            or not result.adopted
+        ):
+            raise ValueError("publication requires an adopted LearningResult")
+        if (
+            result.pass_id != result.native.request.rsi_id
+            or result.strategy_after != result.native.authoritative_snapshot
+        ):
+            raise ValueError("learning result is not its native projection")
+        proof = serialize_record(result.native)
+        verified = _native(proof, name=name, expected=expected, configuration=configuration)
+        if verified != result or digest(configuration) == digest(expected):
+            raise ValueError("result does not describe the requested change")
+        native = verified.native
+        assert isinstance(native, RSIResult) and native.application is not None
+        report = native.application.verification
+        assert report is not None and report.assessment is not None
+        with self._journal.transaction(write=True):
+            history = self._history(name)
+            prior = history[-1]
+            last = prior["state"]
+            pins = last["dependencies"] if dependencies is None else dependencies
+            tick = prior["now"] if now is None else now
+            previous = next((row for row in history if row.get("native_root") == native.root), None)
+            if previous is not None:
+                if (
+                    previous["sequence"] == last["epoch"]
+                    and last["status"] == "active"
+                    and pins == last["dependencies"]
+                    and context == last["context"]
+                    and self._journal.proof(previous) == proof
+                ):
+                    return self._active(name)
+                raise ValueError(
+                    "a retired or suspended result cannot authorize another activation"
+                )
+            if expected_head is not None and expected_head != prior["root"]:
+                raise ValueError("lifecycle head is stale")
+            if any(row.get("pass_id") == result.pass_id for row in history):
+                raise ValueError("pass id already names a different lifecycle decision")
+            if digest(self._active(name)) != digest(expected):
+                raise ValueError("lifecycle baseline is stale")
+            self._dependencies(name, pins)
+            subject = verified.strategy_after.root
+            approval = Observation(
+                evidence_id=report.assessment.batch.evaluation.root,
+                subject=subject,
+                context=context,
+                observed_at=tick,
+                disposition="accepted",
+                independent_review=True,
+            )
+            # Only a prior revision qualified under the same dependencies is a safe fallback.
+            fallback = expected if pins == last["dependencies"] else None
+            state = {
+                "active": configuration,
+                "tracked": configuration,
+                "subject": subject,
+                "status": "active",
+                "since": tick,
+                "context": context,
+                "fallback": fallback,
+                "dependencies": pins,
+                "rebind": False,
+                "epoch": len(history),
+            }
+            self._journal.append(
+                name,
+                prior,
+                now=tick,
+                kind="adopted",
+                state=state,
+                proof=proof,
+                native_root=native.root,
+                baseline=expected,
+                pass_id=result.pass_id,
+                observations=[asdict(approval)],
+                authorized=True,
+            )
+            self._cascade(name, tick)
+            return FrozenMap(configuration)
+
+    def adoption_result(self, name: str, *, pass_id: str) -> LearningResult:
+        """Reconstruct a verified activation from its retained native proof."""
+        with self._journal.transaction():
+            event = next(
+                (row for row in self._history(name) if row.get("pass_id") == pass_id), None
+            )
+            if event is None:
+                raise KeyError(pass_id)
+            proof = self._journal.proof(event)
+        result = _native(
+            proof, name=name, expected=event["baseline"], configuration=event["state"]["tracked"]
+        )
+        if result.native.root != event["native_root"] or result.pass_id != pass_id:
+            raise ValueError("lifecycle proof belongs to another decision")
+        return result
+
+    def monitor(
+        self,
+        name: str,
+        *,
+        observations: Sequence[Observation] = (),
+        policy: EffectivenessPolicy,
+        now: int,
+        context: str = "default",
+        authorized: bool = False,
+        dependencies: Mapping[str, str] | None = None,
+        expected_head: str | None = None,
+    ) -> EffectivenessDecision:
+        """Persist evidence, optionally requiring an unchanged head since sampling."""
+        if type(policy) is not EffectivenessPolicy or type(authorized) is not bool:
+            raise TypeError(
+                "monitoring requires an effectiveness policy and explicit boolean authority"
+            )
+        with self._journal.transaction(write=True):
+            history = self._history(name)
+            prior = history[-1]
+            if expected_head is not None and expected_head != prior["root"]:
+                raise ValueError("monitoring evidence was superseded before publication")
+            state = prior["state"]
+            known = {
+                item["evidence_id"]: Observation(**item)
+                for event in history[state["epoch"] :]
+                for item in event.get("observations", ())
+            }
+            new = []
+            if state["context"] not in (None, context):
+                new.append(
+                    Observation(
+                        evidence_id=digest(("context-change", prior["root"], context)),
+                        subject=state["subject"],
+                        context=context,
+                        observed_at=now,
+                        disposition="inconclusive",
+                        stale=True,
+                    )
+                )
+            for row in observations:
+                if type(row) is not Observation:
+                    raise TypeError("monitoring requires longitudinal observations")
+                if row.evidence_id in known:
+                    if row != known[row.evidence_id]:
+                        raise ValueError("conflicting monitoring evidence")
+                    continue
+                new.append(row)
+            decision = policy.assess(
+                [*known.values(), *new],
+                subject=state["subject"],
+                context=context,
+                status=state["status"],
+                now=now,
+                since=state["since"],
+            )
+            previous = digest(state["active"])
+            state["context"] = context
+            if authorized and decision.action != "retain":
+                if decision.action == "reactivate":
+                    if state["rebind"] and dependencies is None:
+                        raise RequalificationRequired("fresh dependency pins required")
+                    pins = state["dependencies"] if dependencies is None else dependencies
+                    if set(pins) != set(state["dependencies"]):
+                        raise ValueError("requalification cannot change the component graph")
+                    self._dependencies(name, pins)
+                    if pins != state["dependencies"]:
+                        state["fallback"] = None
+                    state.update(active=state["tracked"], dependencies=pins, rebind=False)
+                else:
+                    state["active"] = state["fallback"]
+                state.update(status=decision.status, since=now)
+            self._journal.append(
+                name,
+                prior,
+                now=now,
+                state=state,
+                kind=decision.action if authorized else "recommendation",
+                observations=[asdict(row) for row in new],
+                authorized=authorized,
+                decision=decision.to_dict(),
+                policy=asdict(policy),
+            )
+            if previous != digest(state["active"]):
+                self._cascade(name, now)
+            return decision
+
+    def investigate(
+        self,
+        name: str,
+        *,
+        components: Sequence[str],
+        cases: Sequence[Mapping[str, Any]],
+        evaluate: Callable[[FrozenMap, FrozenMap], tuple[float, bool]],
+        ledger: Ledger,
+        direction: Direction = "increase",
+        costs: Mapping[str, float] | None = None,
+        tolerance: float = 0.0,
+        exhaustive: bool = False,
+    ) -> Simplification:
+        """Measure possible removals on the monitored revision, even when suspended."""
+        with self._journal.transaction():
+            observed = self._history(name)[-1]
+        study = investigate_components(
+            observed["state"]["tracked"],
+            components=components,
+            cases=cases,
+            evaluate=evaluate,
+            ledger=ledger,
+            direction=direction,
+            costs=costs,
+            tolerance=tolerance,
+            exhaustive=exhaustive,
+        )
+        with self._journal.transaction(write=True):
+            prior = self._history(name)[-1]
+            if observed["root"] != prior["root"]:
+                raise ValueError("revision changed during simplification study")
+            self._journal.append(
+                name,
+                prior,
+                now=prior["now"],
+                state=prior["state"],
+                kind="investigated",
+                study=study.to_dict(),
+            )
+        return study

@@ -6,9 +6,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, cast
 
-from ..identity import thaw
+from ..comparison import CandidateAssessment
+from ..identity import FrozenMap, thaw
+from ..improvement import ImprovementResult
 from ..reasoning import ReasoningResult, reasoning_result_from_action_result
 from ..records import Metric, Observation, record_from_dict
+from ..rsi import RSIResult
 from ..runtime import ActionResult
 from .learning_host import case_from_record
 from .learning_records import TaskMeasurement, metric_binding
@@ -49,9 +52,9 @@ def ordered_inputs(store: LearningStore) -> tuple[Observation, ...]:
             raise ValueError("learning history input belongs to another pass or profile")
         sequence = inputs.value.get("sequence")
         version = inputs.value.get("learning_version")
-        if version is not None and (type(version) is not int or version != 2):
+        if version is not None and (type(version) is not int or version not in (2, 3)):
             raise ValueError("unsupported learning history version")
-        if version == 2 or "sequence" in inputs.value:
+        if version is not None or "sequence" in inputs.value:
             if type(sequence) is not int or sequence <= 0 or sequence in sequences:
                 raise ValueError("learning history sequence is invalid or ambiguous")
             sequences.add(sequence)
@@ -87,6 +90,55 @@ class LearningAttempt:
     @property
     def disposition(self) -> str:
         return "pending" if self.result is None else self.result.disposition
+
+    def report(self) -> FrozenMap:
+        """Read-only operator evidence. Never include this projection in proposals."""
+        native = self.result.native if self.result else None
+        stages: list[dict[str, Any]] = []
+        application = None
+        review = None
+        improvement = native.request.improvement if isinstance(native, RSIResult) else native
+        if isinstance(improvement, ImprovementResult):
+            for iteration in improvement.iterations:
+                for assessment in iteration.selection.assessments:
+                    stages.extend(_criteria("training", assessment))
+        if isinstance(native, RSIResult):
+            for gate in (native.governance.historical, native.governance.forward_shadow):
+                if gate is not None:
+                    stages.extend(_criteria(gate.stage, gate.assessment))
+            if native.governance.independent_review is not None:
+                review = native.governance.independent_review.reason
+            application = native.application
+        verification = application.verification if application else None
+        if verification and verification.assessment:
+            stages.extend(_criteria("verification", verification.assessment))
+        configuration = self.inputs.value["configuration"]
+        shadow = {row["root"] for row in self.inputs.value["shadow"]}
+        return FrozenMap(
+            {
+                "pass_id": self.pass_id,
+                "decision": self.disposition,
+                "criteria": stages,
+                "review": review,
+                "verification_mode": configuration.get("verification_mode", "legacy"),
+                "repeated_cases": sum(
+                    row["root"] in shadow for row in self.inputs.value["verification"]
+                ),
+                "verification": None if verification is None else verification.disposition,
+                "reason": verification.reason if verification else review or self.disposition,
+                "activation_requested": configuration["activate"],
+                "active_changed": None
+                if self.result is None
+                else self.inputs.target_snapshot != self.result.strategy_after,
+                "rolled_back": application is not None and application.rollback is not None,
+                "reasoning_usage": [
+                    op.metadata["reasoning_usage"]
+                    for op in self.operations
+                    if "reasoning_usage" in op.metadata
+                ],
+                "historical_only": True,
+            }
+        )
 
     @property
     def feedback(self) -> Observation:
@@ -145,6 +197,11 @@ class LearningAttempt:
                 "failure_classes": sorted(
                     {item.failure.classification for item in self.operations if item.failure}
                 ),
+                "reasoning_usage": [
+                    op.metadata["reasoning_usage"]
+                    for op in self.operations
+                    if "reasoning_usage" in op.metadata
+                ],
                 "historical_only": True,
             },
             source_refs=tuple(refs),
@@ -245,3 +302,49 @@ def history(store: LearningStore, *, limit: int = 2) -> tuple[LearningAttempt, .
     if limit == 0:
         return ()
     return tuple(attempt(store, inputs) for inputs in ordered_inputs(store)[-limit:])
+
+
+def _criteria(stage: str, assessment: CandidateAssessment) -> list[dict[str, Any]]:
+    batch = assessment.batch
+    thresholds = {item.metric.metric_id: item.minimum_effect for item in batch.contract.objectives}
+    thresholds.update(
+        {item.metric.metric_id: -item.allowed_regression for item in batch.contract.guardrails}
+    )
+    rows = []
+    for criterion in assessment.criteria:
+        metric = criterion.metric_id
+        scores: dict[str, dict[int, float]] = {"baseline": {}, "candidate": {}}
+        for result in batch.results:
+            for measurement in result.measurements:
+                if measurement.metric == metric:
+                    scores[result.trial.role][result.trial.index] = measurement.value
+        direction = next(
+            item.direction for item in batch.experiment.metrics if item.metric_id == metric
+        )
+        sign = 1 if direction == "increase" else -1
+        deltas = [
+            sign * (scores["candidate"][idx] - scores["baseline"][idx])
+            for idx in sorted(scores["baseline"].keys() & scores["candidate"].keys())
+        ]
+        effect = criterion.favorable_effect
+        rows.append(
+            {
+                "stage": stage,
+                "candidate_root": batch.candidate.snapshot.root,
+                "metric": metric,
+                "baseline": criterion.baseline.estimate if criterion.baseline else None,
+                "candidate": criterion.candidate.estimate if criterion.candidate else None,
+                "method": effect.method if effect else None,
+                "units": effect.sample_count if effect else 0,
+                "effect_lower": effect.lower if effect else None,
+                "effect_upper": effect.upper if effect else None,
+                "threshold": thresholds[metric],
+                "deltas": deltas,
+                "wins": sum(x > 0 for x in deltas),
+                "ties": deltas.count(0),
+                "losses": sum(x < 0 for x in deltas),
+                "decision": criterion.disposition,
+                "reason": criterion.reason,
+            }
+        )
+    return rows

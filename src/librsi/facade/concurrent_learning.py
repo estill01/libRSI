@@ -10,6 +10,7 @@ from ..records import Observation
 from .concurrent_store import ConcurrentLearningStore
 from .learning import AdaptiveLoop
 from .learning_history import LearningAttempt
+from .learning_inputs import LearningPlan
 from .learning_records import LearningAdapter, LearningCase, LearningPolicy, TaskMeasurement
 from .learning_results import LearningResult
 
@@ -99,6 +100,18 @@ class ConcurrentAdaptiveLoop(AdaptiveLoop):
                 verification_cases=verification_cases,
                 activate=activate,
                 follow_up_to=follow_up_to,
+            )
+
+    def preflight(
+        self,
+        *,
+        shadow_count: int = 2,
+        verification_count: int | None = None,
+        activate: bool = False,
+    ) -> LearningPlan:
+        with self.concurrent_store.learning_owner():
+            return super().preflight(
+                shadow_count=shadow_count, verification_count=verification_count, activate=activate
             )
 
     def history(self, *, limit: int = 2) -> tuple[LearningAttempt, ...]:

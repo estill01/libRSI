@@ -69,11 +69,11 @@ def test_exact_qualified_shared_package_set_and_descriptive_manifest_are_consume
     assert "shared-utilities.json" in ADAPTER_RUNTIME_FILES
     assert adapter_root == "b8bff636687b34fecb6a5fbea6cfda28c53e6866df8a1fa9264eb5b569a300bf"
     assert (
-        protocol_schema_root == "89edd647d75977f1b33dba9173118ae5490f1699a9e5725e28207961b8fd4e1a"
+        protocol_schema_root == "421fa9fd713250c7d7f63324bfb7d20554513c9b7aab752e382a12a7b3df7249"
     )
     assert (
         hashlib.sha256(document.encode()).hexdigest()
-        == "f826048537680971c04c596c996e84e6de4a2954ace84c36ff7cab0f4a860505"
+        == "2ff28a2387ee8092618e751b4bbcc3ebc5d6d761e2173f0ecbf3068551ddd82b"
     )
     assert manifest_api.parse_manifest(document) == manifest
     assert manifest.component.name == "librsi"

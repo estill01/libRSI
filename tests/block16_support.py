@@ -19,6 +19,7 @@ from librsi import (
     rollback_input_from_action,
     verification_input_from_action,
 )
+from librsi.application import verification_inputs
 from tests.block14_support import ComparisonContext, comparison_context, trial_batch
 
 
@@ -114,7 +115,12 @@ class DeterministicApplicationTarget:
         return make_verification_result(
             action=action,
             observed_snapshot=self.snapshot,
-            batch=trial_batch(self.context, actual_candidate, candidate_rows=rows),
+            batch=trial_batch(
+                self.context,
+                actual_candidate,
+                candidate_rows=rows,
+                inputs=verification_inputs(action),
+            ),
         )
 
 

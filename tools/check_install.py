@@ -1,0 +1,79 @@
+"""Inspect an isolated wheel installation and import each computational backend."""
+
+from __future__ import annotations
+
+import importlib
+import importlib.metadata
+import json
+import os
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import perf_counter
+
+BACKENDS = {
+    "jaz-lang": "jaz",
+    "dspy": "dspy",
+    "gepa": "gepa",
+    "numpy": "numpy",
+    "scipy": "scipy",
+    "optuna": "optuna",
+    "sympy": "sympy",
+    "z3-solver": "z3",
+    "networkx": "networkx",
+    "scikit-learn": "sklearn",
+}
+
+
+def main() -> None:
+    os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
+    start = perf_counter()
+    import librsi
+
+    elapsed = perf_counter() - start
+    if not Path(librsi.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()):
+        raise SystemExit(f"Expected a wheel in the isolated environment, got {librsi.__file__}")
+    loaded = set(sys.modules).intersection(
+        {*BACKENDS.values(), "openai", "fastapi", "mcp", "uvicorn", "litellm"}
+    )
+    if loaded:
+        raise SystemExit(f"Root import eagerly loaded backends: {sorted(loaded)}")
+    versions = {}
+    for distribution, module in BACKENDS.items():
+        importlib.import_module(module)
+        versions[distribution] = importlib.metadata.version(distribution)
+    from librsi.autonomous import RSI, Budget, Objective, Target
+
+    with TemporaryDirectory() as profile:
+        target = Target("wheel", {"k": 0}, {"k": [0, 1, 2]})
+        result = RSI.open(profile).improve(
+            target=target,
+            objective=Objective(minimize="loss"),
+            evaluator=lambda config, x: abs(config["k"] - 1) + x,
+            development_cases=[1, 2],
+            qualification_cases=[3, 4],
+            budget=Budget(evaluations=5, model_calls=0),
+            search="grid",
+        )
+        reopened = RSI.open(profile)
+        if (
+            result.disposition != "qualified"
+            or result.best_candidate != {"k": 1}
+            or reopened.active(target) != target.initial
+            or reopened.history() != (result.to_dict(),)
+        ):
+            raise SystemExit("Installed recommendation or its persisted history failed")
+    print(
+        json.dumps(
+            {
+                "backend_versions": versions,
+                "import_seconds": elapsed,
+                "recommendation": result.disposition,
+            },
+            sort_keys=True,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

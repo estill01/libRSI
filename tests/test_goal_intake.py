@@ -276,6 +276,68 @@ def test_target_drift_during_planning_is_rejected(tmp_path):
         assert engine.controller.agent_store.get_admission("drift:admission") is None
 
 
+@pytest.mark.parametrize(
+    "change",
+    ["floor", "baseline", "definition", "removed", "constraint", "guardrail", "measurement"],
+)
+def test_intake_rechecks_protected_criteria_even_after_restart(tmp_path, change):
+    from librsi import Constraint, Guardrail
+
+    original = observed()
+    criterion = original.metrics[0]
+    latency = Constraint(statement="Protect latency", target=original.snapshot.target)
+    guard = Guardrail.create(
+        guardrail_id="latency",
+        metric=Metric(metric_id="latency", direction="decrease", role="guardrail", unit="ms"),
+        semantics="no-regression",
+        constraint=latency,
+    )
+    before = replace(
+        original,
+        constraints=(latency,),
+        guardrails=(guard,),
+        guardrail_measurements={"latency": 30},
+    )
+    changes = {
+        "floor": {"metrics": (replace(criterion, minimum_effect=0.2),)},
+        "baseline": {"metrics": (replace(criterion, baseline=0.6),)},
+        "definition": {
+            "metrics": (replace(criterion, metric=replace(criterion.metric, unit="%")),)
+        },
+        "removed": {
+            "metrics": (replace(criterion, metric=replace(criterion.metric, metric_id="other")),)
+        },
+        "constraint": {"constraints": ()},
+        "guardrail": {"guardrails": ()},
+        "measurement": {"guardrail_measurements": {"latency": 15}},
+    }
+    after = replace(before, **changes[change])
+    request = IntakeRequest("criteria", "Improve accuracy")
+    reads = iter([before, after])
+    with service(tmp_path, collect=lambda _: next(reads)) as engine:
+        with pytest.raises(ValueError, match="changed.*new request id"):
+            engine.intake(request)
+        assert engine.controller.agent_store.get_admission("criteria:admission") is None
+    backend = Proposer()
+    with service(tmp_path, backend, lambda _: after) as restarted:
+        with pytest.raises(ValueError, match="changed.*new request id"):
+            restarted.intake(request)
+        assert not backend.calls
+        assert restarted.controller.agent_store.get_admission("criteria:admission") is None
+
+
+def test_rechecking_intake_ignores_volatile_facts_and_unselected_metric_changes(tmp_path):
+    before = observed()
+    other = replace(before.metrics[0], metric=replace(before.metrics[0].metric, metric_id="other"))
+    after = replace(before, metrics=(other, *before.metrics), facts={"note": "fresh"})
+    reads = iter([before, after])
+    with service(tmp_path, collect=lambda _: next(reads)) as engine:
+        assert (
+            engine.intake(IntakeRequest("volatile", "Improve accuracy"))["data"]["disposition"]
+            == "started"
+        )
+
+
 def test_completed_reasoning_is_reused_after_provider_failure(tmp_path):
     first = Proposer(overrides={"hypothesis-generation": RuntimeError("provider unavailable")})
     request = IntakeRequest("resume", "Improve accuracy")

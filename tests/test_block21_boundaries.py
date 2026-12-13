@@ -217,6 +217,8 @@ def test_mcp_auth_and_server_construction_boundaries(tmp_path) -> None:
     for token, scopes in (("", ("librsi",)), ("token", ()), ("token", ("",))):
         with pytest.raises(ValueError):
             StaticTokenVerifier(token, scopes=scopes)
+    with pytest.raises(ValueError, match="resource"):
+        StaticTokenVerifier("token", resource="")
     verifier = StaticTokenVerifier("token", scopes=(" librsi ",))
     assert asyncio.run(verifier.verify_token("wrong")) is None
     accepted = asyncio.run(verifier.verify_token("token"))
@@ -257,7 +259,23 @@ def test_executable_entrypoints_compose_and_close_without_real_servers(
             runs.append((transport, kwargs))
 
     monkeypatch.setattr(mcp_main.LibRSIService, "local", lambda *args, **kwargs: FakeService())
-    monkeypatch.setattr(mcp_main, "create_mcp_server", lambda *args, **kwargs: FakeServer())
+
+    def fake_server(service, *, auth, token_verifier):
+        from mcp.server.auth.middleware.bearer_auth import BearerAuthBackend
+        from pydantic import AnyHttpUrl
+        from starlette.requests import HTTPConnection
+
+        assert auth.validate_token_resource is True
+        conn = HTTPConnection({"type": "http", "headers": [(b"authorization", b"Bearer token")]})
+        matching = BearerAuthBackend(token_verifier, resource_server_url=auth.resource_server_url)
+        other = BearerAuthBackend(
+            token_verifier, resource_server_url=AnyHttpUrl("https://other.example")
+        )
+        assert asyncio.run(matching.authenticate(conn)) is not None
+        assert asyncio.run(other.authenticate(conn)) is None
+        return FakeServer()
+
+    monkeypatch.setattr(mcp_main, "create_mcp_server", fake_server)
     monkeypatch.setenv("LIBRSI_MCP_TOKEN", "token")
     auth = [
         "--auth-issuer-url",

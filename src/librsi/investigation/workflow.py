@@ -617,6 +617,7 @@ def investigate(
     max_hypotheses: int = 4,
     max_experiments: int = 6,
     max_redesigns_per_hypothesis: int = 1,
+    aggregation: str = "batch-v2",
     knowledge_store: KnowledgeStore | None = None,
     reasoner: Reasoner | None = None,
     experimenter: Experimenter | None = None,
@@ -635,6 +636,7 @@ def investigate(
         max_hypotheses=max_hypotheses,
         max_experiments=max_experiments,
         max_redesigns_per_hypothesis=max_redesigns_per_hypothesis,
+        aggregation=aggregation,
     )
     workflow = InvestigationWorkflow(policy)
     started = workflow.start(request, knowledge_store=knowledge_store)

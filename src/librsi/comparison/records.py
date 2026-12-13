@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
 from ..identity import FrozenMap
@@ -18,6 +18,7 @@ from ..records import (
     TrialResult,
     register_record_type,
 )
+from ..reviews import ReviewDecision, ReviewPolicy
 
 ASSESSMENT_DISPOSITIONS = frozenset({"accepted", "rejected", "inconclusive"})
 CRITERION_KINDS = frozenset({"objective", "guardrail"})
@@ -101,10 +102,15 @@ class PairedDesign(SemanticRecord):
     comparisons: int = 1
     looks: int = 1
     look: int = 1
+    student_version: int = field(default=2, metadata={"legacy_default": 1})
 
     def __post_init__(self) -> None:
         if self.method not in ("standard-error", "bootstrap", "finite"):
             raise ValueError("unsupported paired method")
+        if type(self.student_version) is not int or self.student_version not in (1, 2):
+            raise ValueError("unsupported paired Student version")
+        if self.method != "standard-error":
+            object.__setattr__(self, "student_version", 1)
         alpha = _finite(self.alpha, "paired alpha")
         if not 0 < alpha < 1:
             raise ValueError("paired alpha must be strictly between zero and one")
@@ -149,7 +155,13 @@ class RiskPolicy(SemanticRecord):
     maximum_invalid_fraction: float = 0.0
     confidence_multiplier: float = 1.96
     require_independent_review: bool = False
-    paired: PairedDesign | None = None
+    # cf8dbc3 wrote paired=null into action payloads without changing policy roots.
+    paired: PairedDesign | None = field(
+        default=None, metadata={"omit_default": True, "preserve_explicit_default": True}
+    )
+    require_common_cohort: bool = field(default=False, metadata={"omit_default": True})
+    review_policy: ReviewPolicy | None = field(default=None, metadata={"omit_default": True})
+    review_version: int = field(default=2, metadata={"legacy_default": 1})
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "policy_id", _require_text(self.policy_id, "risk policy id"))
@@ -169,13 +181,35 @@ class RiskPolicy(SemanticRecord):
             raise TypeError("require_independent_review must be a boolean")
         if self.paired is not None and type(self.paired) is not PairedDesign:
             raise TypeError("paired comparisons require a PairedDesign")
+        if type(self.require_common_cohort) is not bool:
+            raise TypeError("require_common_cohort must be a boolean")
+        if self.review_policy is not None:
+            if type(self.review_policy) is not ReviewPolicy:
+                raise TypeError("independent reviews require a ReviewPolicy")
+            object.__setattr__(self, "require_independent_review", True)
+        if type(self.review_version) is not int or self.review_version not in (1, 2):
+            raise ValueError("unsupported candidate review version")
+        if not self.require_independent_review:
+            # Enabling review via dataclasses.replace must opt into agreement.
+            object.__setattr__(self, "review_version", 2)
+        elif self.review_version == 1 and self.review_policy is not None:
+            raise ValueError("a role policy cannot use legacy reviews")
         super().__post_init__()
 
     def identity_data(self) -> dict[str, Any]:
         data = super().identity_data()
-        if self.paired is None:
-            data.pop("paired")
+        if not self.require_independent_review:
+            data.pop("review_version")
         return data
+
+    def to_dict(self) -> dict[str, Any]:
+        result = super().to_dict()
+        if not self.require_independent_review:
+            result["data"].pop("review_version")
+        return result
+
+    def review(self, reviews: Sequence[CandidateReview]) -> ReviewDecision:
+        return (self.review_policy or ReviewPolicy()).assess(reviews)
 
 
 @register_record_type
@@ -474,6 +508,15 @@ class CandidateAssessment(SemanticRecord):
     @property
     def candidate_ref(self) -> RecordRef:
         return self.batch.candidate.ref
+
+    @property
+    def unresolved_review(self) -> str | None:
+        """An earlier recommendation may have counted a vote despite an objection."""
+        if self.risk_policy.require_independent_review and self.disposition == "accepted":
+            agreement = self.risk_policy.review(self.batch.independent_reviews)
+            if agreement.disposition != "accepted":
+                return agreement.reason
+        return None
 
 
 @register_record_type

@@ -105,10 +105,15 @@ wall-clock limits. Native history validation has noticeable CPU/storage cost, so
 run learning as a small background batch, outside ordinary request latency.
 
 Provide at least two distinct cases per evaluation set, up to `max_cases`.
-Forward-shadow case IDs **and payloads** must differ from training inputs; renaming
-training data does not make it held out. Optional `verification_cases` run after
-application; otherwise verification executes the shadow cases again with fresh
-measurements. Every new pass requires evaluation IDs and payloads disjoint from
+Forward-shadow case IDs **and payloads** must differ from training inputs.
+Renaming training data does not make it held out. Supply `verification_cases`
+disjoint from both training and shadow for an independent assessment. The
+default `None` executes the shadow cases again with fresh measurements after
+application. This checks the applied state without adding independent cases.
+Set `LearningPolicy(group_key="source", ...)` for correlated rows. The key
+must occur in each case payload and a group cannot cross stages. Enable
+`paired=True` to estimate differences within each case and average within
+groups. See [paired comparisons](paired-comparisons.md). Every new pass requires evaluation IDs and payloads disjoint from
 all earlier training/evaluation sets. Earlier held-out cases also cannot become
 later proposal training, including through selected legacy history. These checks
 apply even when history is disabled; exact replay of a saved pass is unchanged.
@@ -120,6 +125,28 @@ failed post-application verification attempts native rollback. A result with
 unresolved strategy authority leaves the pass pending and ordinary work blocked
 in this serialized API.
 Inspect and reconcile the native result/actual target before resuming that profile.
+
+## Before and after a pass
+
+`engine.preflight(shadow_count=4, verification_count=4, activate=True)`
+reports unused, duplicate, protected, incompatible, eligible and selected
+feedback counts. It calculates maximum adapter, proposer and reviewer calls
+without reserving a pass. Eligible feedback is filtered before applying the
+limit. Unknown model calls and costs remain `None`.
+
+`engine.history(limit=1)[0].report().to_dict()` shows the measurements,
+thresholds, uncertainty bounds, paired wins and ties where available,
+repeated verification inputs, review, decision, activation and rollback.
+Metered backends can report `reasoning_usage` in the action metadata.
+Supply only `attempt.feedback` to a proposer. The operator report can include
+protected evidence and describes the historical state at decision time.
+
+An adapter exception while verifying an intact applied snapshot now produces
+an operationally unavailable report. Native rollback restores the prior
+revision. A persistence fault or uncertain external effect instead requires
+recovery of its exact state. For external verifiers, bind fresh trial inputs
+with `librsi.application.verification_inputs(action)`. See the
+[migration notes](migration-0.2.md) for earlier actions and profiles.
 
 ## Multiple objectives and protected metrics
 
@@ -291,7 +318,12 @@ Changing any frozen options, identities or cases under the same pass ID rejects.
 Old persisted passes recover with their old request/policy shape when the new
 options have default values; finish their replay before enabling different options.
 
-New learning-pass host calls retain wall and process CPU durations. Action timing
+New passes keep wall and process CPU durations in `metadata["operation"]`.
+Version 2 adapter records retain the older `value["operation"]` encoding.
+New unordered investigation batches sum signed evidence weights before
+clipping once. A tied measurement adds no directional evidence. Older
+ordered runs replay using the aggregation recorded for their version.
+ Action timing
 is inclusive `host-action-inclusive` metadata; adapter measurement/failure timing
 has `adapter-call` scope. These durations overlap and must not be added together.
 Provider usage and child-process CPU remain unknown unless supplied elsewhere by

@@ -168,7 +168,7 @@ class CascadeCache:
         for row in generated:
             configs = [BASE_FORMULA, *(choice["configuration"] for choice in row["candidates"])]
             values = [
-                self.index.measure(config, self.index.resolve(self.generation_ids)).value
+                self.index.measure(config, self.index.resolve(self.generation_ids)).scalar
                 for config in configs
             ]
             best = max(range(len(values)), key=values.__getitem__)
@@ -196,10 +196,10 @@ class CascadeCache:
                 "sample_key": row["sample_key"],
                 "selected": row["selected"],
                 "tuning_mrr": row["tuning_mrr"],
-                "mrr_at_5": measured.value,
+                "mrr_at_5": measured.scalar,
                 "ranking_digest": digest(measured.output),
             },
-            measured.value,
+            measured.scalar,
         )
 
 
@@ -217,7 +217,7 @@ class CascadeAdapter:
         reference = self.cache.measure(self.depth, self.baseline, sample, ids)
         return TaskMeasurement(
             {"measurement": dict(measured.output), "reference": dict(reference.output)},
-            measured.value - reference.value,
+            measured.scalar - reference.scalar,
         )
 
 

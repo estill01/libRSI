@@ -114,3 +114,11 @@ backend supplies model timeouts and token/cost controls. The example sets a
 Intake preserves the existing serialized service execution model. It does not add
 a background scheduler, parallel job queue, or worker deployment. Independent jobs
 retain separate durable run IDs and can be advanced through the existing API.
+
+### Admission currentness
+
+Admission rechecks the target and selected metric definition, baseline,
+minimum effect floor, constraints, guardrails and guardrail measurements.
+This also applies when a prepared request resumes after a restart. A material
+change requires a new request identifier and a new plan. Unselected metrics
+and volatile context facts may change without invalidating the contract.

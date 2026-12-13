@@ -147,6 +147,13 @@ def test_accepted_self_change_uses_approval_bound_ordinary_application(
     assert result.approval.risk_tier == "critical"
     assert result.application is not None
     assert result.application.request.governance_authority == result.approval
+    assert (
+        result.application.request.verification_version == enabled_request.verification_version == 2
+    )
+    with pytest.raises(ValueError, match="verification version"):
+        replace(enabled_request, verification_version=False)
+    with pytest.raises(ValueError, match="cannot weaken"):
+        replace(result.application.request, verification_version=1)
     assert result.application.authoritative_snapshot == target.snapshot
     assert result.authoritative_snapshot == target.snapshot
     assert result.authoritative_snapshot != enabled_request.candidate.snapshot
@@ -642,6 +649,7 @@ def test_unregistered_and_equality_spoofed_approvals_fail_before_effects(
         ),
     )
     for authority in authorities:
+        assert authority.minimum_verification_version == 1
         with pytest.raises(ValueError, match="not a canonical record"):
             apply_improvement(
                 improvement=enabled_request.improvement,

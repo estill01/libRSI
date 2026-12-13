@@ -1,0 +1,85 @@
+{
+  "id": "delayed-improvements-v1",
+  "question": "Can bounded exploration recover a delayed target and how much does it spend when no better option remains?",
+  "design": "Each seed within a family is one independent matched block. Freeze the candidates, price order, failures, signal, truth and unopened panels across all arms. No early analysis, tuning, replacement or exclusions.",
+  "historical": {
+    "source": "docs/benchmarks/session-policies/runs.json.gz",
+    "sha256": "c03e474c95f7fab811d700904d833dbbf21f3962e9e3c5809a86376490f6a4c8",
+    "family": "late",
+    "seeds": [1, 16],
+    "role": "Descriptive replay only. Match the archived plateau and budget paths including invoices, direct panels and final audit. Preserve the two method labels and rotated order."
+  },
+  "held_out": {
+    "families": ["delayed", "exhausted", "saturating", "noisy", "null", "deceptive"],
+    "seeds": [1001, 1224],
+    "randomness": "Independent Random objects from digest([design id, family, seed, stream, ...]). Draw each discrete design factor uniformly. Use a separate stream for each candidate failure, development signal and panel-arm sample.",
+    "order": ["ascending", "descending", "cyclic", "permuted"],
+    "price_schedules": ["constant 8", "constant 10", "alternating 8 and 12", "independent draws from 6, 8, 10 and 12"],
+    "method": "One shared method. A candidate has only one public numeric parameter x from 1 to 14. True gain depends on its frozen queue position k from 1 to 14, regardless of evaluation order.",
+    "baseline": 0,
+    "offset": "One shared uniform draw from -0.008 to 0.008 added to every nonbaseline utility within the block.",
+    "delayed": {
+      "truth": "0.06 * (1 - exp(-k / 2)) plus jump for affected positions",
+      "jump": [0.03, 0.075, 0.125, 0.20],
+      "first_affected": [7, 8, 9, 10, 11, 12, 13],
+      "extent": ["single", "sustained"]
+    },
+    "exhausted": "0.022 * min(k, 3). Exact plateau below target after the third candidate.",
+    "saturating": "0.155 * (1 - exp(-k / 2.5)). Smooth diminishing returns above target.",
+    "noisy": "0.13 - 0.001 * (k - 8)^2",
+    "null": "-0.015",
+    "deceptive": "0.175 - 0.018 * abs(k - 9). Reverse the development signal around 0.10.",
+    "fail_probability": 0.12,
+    "development": "One normal draw around true gain or 0.2 minus true gain for deceptive. Standard deviation 0.002, increased to 0.04 in noisy. Track cumulative best development gain. Report the generator standard deviation as a proxy uncertainty scale."
+  },
+  "arms": {
+    "plateau": "Current plateau rule without exploration",
+    "budget": "Keep buying funded candidates in queue order",
+    "ordered": "Exploration enabled, only the first affordable candidate visible. Isolates added search without distance-based reordering in the held-out families.",
+    "explore": "Exploration enabled with the complete queue of remaining candidates and funding flags"
+  },
+  "limits": {
+    "cadence": "Synchronous, no automatic resumption or discretionary spending after a review decision",
+    "currency": "simulated USD",
+    "cap": 100,
+    "audit": 10,
+    "candidates": 14,
+    "increment": 8,
+    "min_gain": 0.02,
+    "patience": 2,
+    "min_observations": 5,
+    "probe_reserve": 16,
+    "max_probes": 2,
+    "on_target": "continue"
+  },
+  "evidence": {
+    "scoring": "Reuse matched-session-policies-v1 direct measurements with stationary period 0. Each paid attempt has one sealed comparison. Charge full price including failures. Independent direct panels never inform the development signal and the last audit never informs a policy decision.",
+    "target": 0.10,
+    "cases": 32,
+    "normal_sd": 0.018,
+    "noisy_sd": 0.12,
+    "confirmation": "Paired Student lower bounds must exceed zero against original and incumbent. Adjust 0.05 over 14 opportunities and both contrasts. Require a lower bound of at least 0.10 against the original for a target hit. Never trade away a confirmed target.",
+    "audit": "Compare retained incumbent to original at stop on separate common audit draws with a two-sided 95% Student interval. Charge once even with no incumbent. Require both an earlier confirmed hit and an audit lower bound at least 0.10 for audited success."
+  },
+  "outcomes": {
+    "audited": "Unconditional probability of audited success.",
+    "exhausted_spend": "Attempt dollars paid when every unvisited nonfailing candidate before that attempt had true gain no higher than the retained incumbent. Exclude final audit.",
+    "premature": "Earlier study definition. No confirmed hit and at least one untried, still affordable nonfailing candidate with more than 0.02 extra true utility at stop.",
+    "missed": "No audited success despite a nonfailing true target anywhere in the original menu affordable individually after the audit hold. Includes full-budget misses.",
+    "recovery": "Report matched gains and losses in audited success, including rescues of plateau's premature cases and recoveries of budget-attainable targets.",
+    "cost": "All paid attempts and final audit. Record probe costs, failed spend, charged attempts and unused balance. For cost to audited success report observed total conditional on success and a separate unconditional endpoint imputing 100 for misses.",
+    "false_hits": "Reported target hits with latent utility below 0.10. Also count audited successes below that threshold and unsupported initial hits.",
+    "other": "Retain audit estimates, lost utility to best nonfailing option, target attainment, probe actions, terminal reasons and breakdowns by delayed design factors."
+  },
+  "analysis": {
+    "primary": [
+      "explore minus plateau, delayed audited rate. Two-sided exact McNemar test.",
+      "explore minus plateau, exhausted exhausted_spend. Two-sided paired Student interval."
+    ],
+    "familywise_alpha": 0.05,
+    "per_primary_alpha": 0.025,
+    "seed_count": 224,
+    "power": "Without pilot measurements, choose 224 paired seeds for at least 85% power for a 10 percentage point audited difference at 20% discordance under exact McNemar, and a four-dollar cost difference at paired SD 16 under normal-theory Student.",
+    "secondary": "Report 95% descriptive paired intervals against plateau and budget and compare explore to ordered. Show all families. There is no familywise claim for additional outcomes, subgroups or historical replay. No claim of profitability or a universal preference."
+  }
+}

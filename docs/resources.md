@@ -1,0 +1,84 @@
+# Shared budgets and spending decisions
+
+A Ledger meters an investigation tree under one owner. Pass the same root, or
+a named child of that root, into search, JAZ, DSPy and GEPA. Each real provider
+call consumes one model call even inside a single high-level backend invocation.
+
+```python
+import json
+from librsi.resources import Budget, Ledger
+
+ledger = Ledger(Budget(evaluations=40, model_calls=12, tokens=8192, max_cost_usd=1.00))
+optimizer = ledger.child("search", Budget(evaluations=30, model_calls=9))
+model = optimizer.child("reflection")
+with model.reserve(model_calls=1, tokens=2048, cost_usd=.15) as hold:
+    # Invoke a provider that enforces these maxima, then enter its actual bill.
+    hold.settle(model_calls=1, tokens=623, cost_usd=.04)
+assert optimizer.remaining_model_calls == 8 and ledger.remaining_model_calls == 11
+
+assert optimizer.charge(evaluations=1, operation_id="case-a:revision-5:seed-9")
+assert not ledger.child("reuse").charge(evaluations=1, operation_id="case-a:revision-5:seed-9")
+saved = json.dumps(ledger.checkpoint())
+restored = Ledger.resume(json.loads(saved))
+assert restored.child("search").remaining_evaluations == 29
+```
+
+- Count evaluations, tokens and model calls as whole numbers. Use the same
+  explicit unit for compute across participating methods. Monetary amounts
+  use decimal accumulation. Memory is the largest reported working set in MB.
+  Concurrent memory reservations share the cap. A ledger observes the amounts
+  the host supplies and cannot impose an OS memory limit.
+- Check time and cancellation at operation boundaries with `check()`. Elapsed
+  time uses one monotonic clock, including pauses within a running process.
+  Suspending at a checkpoint excludes offline time. Enforce external deadlines
+  and process limits in the executor. Cancelling an ancestor stops descendants
+  at their next check. Siblings of a cancelled branch remain eligible.
+- Charge known work before dispatch. Use a reservation when a call has a
+  variable bill. A failed operation without settlement retains the maximum.
+  Settlement replaces **all** reserved amounts, including the call count.
+  An overrun records the actual bill and cancels the tree. A cap requires a
+  credible upper bound that the provider enforces. Absent telemetry is unknown.
+  Totals for uncapped meters include reported usage only.
+- A repeated operation ID with the same charge returns false. Reuse the saved
+  output at that point. Different charges at one ID fail. Keep operation IDs
+  unique across the whole investigation. Owner checkpoints preserve the tree,
+  deduplication and caps and carry a digest for accidental damage. Save them
+  atomically with the matching progress, between operations. Resume a trusted
+  snapshot with a single owner. Distributed execution has its own
+  [transactional coordinator](distributed.md).
+- `Budget.runtime_budget()` projects additive limits into a native RunBudget.
+  `ledger.account_result(action_result)` imports an already incurred, fully
+  metered native invoice once by action root. Use this for legacy providers
+  with independent admission controls. Avoid importing work already charged
+  directly against the tree. A legacy `calls` unit counts backend invocations
+  and carries no information about nested model calls. A participating adaptive
+  backend exposes `ledger` and charges the request under `ledger.child(request.root)`.
+  Its inclusive report survives replay as `ActionResult.metadata["reasoning_usage"]`.
+  Sum disjoint accounts only.
+
+## Choose the next investigation or stop
+
+```python
+from librsi.resources import AllocationPolicy, Opportunity, Return
+
+policy = AllocationPolicy(periods=3, window=4, patience=3, depth_discount=.9)
+candidate = Opportunity(
+    target="selector", strategy="simplify", depth=1,
+    recent_uses=(400, 510, 480), next_cost=20, remaining_gain_per_use=.05,
+    returns=(Return(gain_per_use=0, saving_per_use=.02,
+                    investigation_cost=15, qualified=True),),
+)
+plan = policy.choose([candidate], available=30)
+assert plan and plan.expected_net > 0
+```
+
+Express benefits, savings and costs in one utility unit. The forecast uses
+mean recent traffic over equal periods, recent marginal returns bounded by
+the remaining opportunity, and an explicit discount per recursive level.
+Supply downstream changes for a recursive strategy. A cheaper equivalent
+earns credit only after independent qualification. Unsuccessful attempts
+contribute zero gain and retain their historical cost. The decision compares
+incremental future benefit with the next cost. A new strategy uses the
+declared initial fraction of headroom. Recompute after each round. The policy
+returns no selection on insufficient funds, low value or stagnation. These are
+planning assumptions to calibrate with host data, without application authority.

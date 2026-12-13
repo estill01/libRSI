@@ -1,0 +1,435 @@
+"""Thread-safe accounting shared by nested experiments and reasoning adapters."""
+
+from __future__ import annotations
+
+import math
+import time
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass, fields
+from decimal import Decimal, InvalidOperation
+from threading import RLock
+from typing import Any
+
+from ..identity import digest
+from ..runtime import ActionResult, RunBudget
+
+
+class BudgetExceeded(RuntimeError):
+    """An operation would exceed at least one ancestor's allowance."""
+
+
+class Cancelled(BudgetExceeded):
+    """An owner cancelled this investigation or one of its ancestors."""
+
+
+def _number(name: str, value: float, *, count: bool = False) -> None:
+    if type(value) not in (int, float) or (count and type(value) is not int):
+        raise TypeError(f"{name} requires a {'count' if count else 'number'}")
+    if not math.isfinite(value) or value < 0:
+        raise ValueError(f"{name} must be finite and nonnegative")
+
+
+def _text(name: str) -> str:
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("ledger identities must be nonempty strings")
+    return name
+
+
+_COUNTS = ("evaluations", "model_calls", "tokens")
+_ADDITIVE = (*_COUNTS, "cost_usd", "compute_units")
+_METERED = (*_ADDITIVE, "memory_mb")
+
+
+@dataclass(frozen=True)
+class Budget:
+    """Hard caps. A missing cap is unrestricted locally, never at an ancestor."""
+
+    evaluations: int = 32
+    model_calls: int | None = None
+    tokens: int | None = None
+    seconds: float | None = None
+    max_cost_usd: float | None = None
+    memory_mb: float | None = None
+    compute_units: float | None = None
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if value is not None or field.name == "evaluations":
+                _number(field.name, value, count=field.name in _COUNTS)
+
+    def limits(self) -> dict[str, float]:
+        """Return meter names used by the ledger, independent of the deadline."""
+        return {
+            name: value
+            for name in _METERED
+            if (value := getattr(self, "max_cost_usd" if name == "cost_usd" else name)) is not None
+        }
+
+    def runtime_budget(
+        self, *, max_actions: int = 100, max_failures: int = 10, max_retries: int = 3
+    ) -> RunBudget:
+        """Project additive caps onto a native run. The ledger enforces peak and wall time."""
+        limits = self.limits()
+        limits.pop("memory_mb", None)
+        return RunBudget(
+            max_actions=max_actions,
+            max_failures=max_failures,
+            max_retries=max_retries,
+            resource_limits=limits,
+        )
+
+
+def _amounts(
+    *,
+    evaluations: int = 0,
+    model_calls: int = 0,
+    tokens: int = 0,
+    cost_usd: float = 0,
+    compute_units: float = 0,
+    memory_mb: float = 0,
+) -> dict[str, Decimal]:
+    amounts = dict(
+        evaluations=evaluations,
+        model_calls=model_calls,
+        tokens=tokens,
+        cost_usd=cost_usd,
+        compute_units=compute_units,
+        memory_mb=memory_mb,
+    )
+    for name, value in amounts.items():
+        _number(name, value, count=name in _COUNTS)
+    # Do not let repeated binary floating-point additions make 0.1 + 0.2 exceed 0.3.
+    return {k: Decimal(str(v)) for k, v in amounts.items()}
+
+
+def _report(amounts: Mapping[str, Decimal]) -> dict[str, int | float]:
+    return {k: int(v) if k in _COUNTS else float(v) for k, v in amounts.items()}
+
+
+class _Reservation:
+    """A preauthorized upper bound. Unsettled reservations cost their full amount."""
+
+    def __init__(self, ledger: Ledger, maximum: dict[str, Decimal]) -> None:
+        self._ledger = ledger
+        self._maximum = maximum
+        self._closed = False
+
+    def settle(self, **actual: Any) -> None:
+        """Reconcile all meters once, including any actual overrun, before exiting."""
+        with self._ledger._lock:
+            if self._closed:
+                raise ValueError("reservation already closed")
+            usage = _amounts(**actual)
+            self._closed = True
+            self._ledger._apply(usage, refund=self._maximum)
+            if any(usage[k] > self._maximum[k] for k in _METERED):
+                # The provider broke its declared bound. Preserve the real bill.
+                self._ledger._root.cancel()
+                raise BudgetExceeded("actual usage exceeded the authorized reservation")
+
+
+class Ledger:
+    """A node in one shared accounting tree, with optional tighter local limits.
+
+    Checks and updates are atomic across siblings. An operation ID identifies one
+    physical computation across the whole tree. The first claimant owns its cost.
+    Use reserve() for work whose exact bill is only available after execution.
+    """
+
+    def __init__(self, budget: Budget, *, clock: Callable[[], float] = time.monotonic) -> None:
+        if not isinstance(budget, Budget):
+            raise TypeError("ledger requires a Budget")
+        self._budget: Budget | None = budget
+        self._clock = clock
+        self._started = clock()
+        self._elapsed = 0.0
+        self._lock = RLock()
+        self._root = self
+        self._parent: Ledger | None = None
+        self._children: dict[str, Ledger] = {}
+        self._seen: dict[str, dict[str, Decimal]] = {}
+        self._total = _amounts()
+        self._cancelled = False
+        self._reserved_mb = Decimal(0)
+        self._reservations = 0
+
+    @property
+    def budget(self) -> Budget:
+        """Nearest declared budget. Check remaining allowances for inherited caps."""
+        return next(node._budget for node in self._ancestors() if node._budget is not None)
+
+    def child(self, label: str, budget: Budget | None = None) -> Ledger:
+        """Obtain a durable named subaccount. Reopening a label never resets its limits."""
+        _text(label)
+        with self._lock:
+            child = self._children.get(label)
+            if child is None:
+                child = Ledger(self.budget if budget is None else budget, clock=self._clock)
+                child._root, child._parent = self._root, self
+                child._lock = self._lock
+                child._budget = budget
+                self._children[label] = child
+            elif budget is not None and budget != child._budget:
+                raise ValueError("a subaccount cannot change its budget")
+            return child
+
+    def _ancestors(self) -> Iterator[Ledger]:
+        node: Ledger | None = self
+        while node is not None:
+            yield node
+            node = node._parent
+
+    def _duration(self) -> float:
+        return self._elapsed + self._clock() - self._started
+
+    @property
+    def usage(self) -> dict[str, int | float]:
+        """Snapshot inclusive usage, with elapsed wall time counted once."""
+        with self._lock:
+            return dict(_report(self._total), seconds=self._duration())
+
+    def _remaining(self, meter: str) -> Decimal | None:
+        with self._lock:
+            return min(
+                (
+                    Decimal(str(cap)) - node._total[meter]
+                    for node in self._ancestors()
+                    if node._budget and (cap := node._budget.limits().get(meter)) is not None
+                ),
+                default=None,
+            )
+
+    @property
+    def remaining_evaluations(self) -> int:
+        return max(0, int(self._remaining("evaluations") or 0))
+
+    @property
+    def remaining_tokens(self) -> int | None:
+        remaining = self._remaining("tokens")
+        return None if remaining is None else max(0, int(remaining))
+
+    @property
+    def remaining_model_calls(self) -> int | None:
+        remaining = self._remaining("model_calls")
+        return None if remaining is None else max(0, int(remaining))
+
+    @property
+    def remaining_cost_usd(self) -> float | None:
+        remaining = self._remaining("cost_usd")
+        return None if remaining is None else max(0.0, float(remaining))
+
+    @property
+    def remaining_compute_units(self) -> float | None:
+        remaining = self._remaining("compute_units")
+        return None if remaining is None else max(0.0, float(remaining))
+
+    @property
+    def remaining_seconds(self) -> float | None:
+        with self._lock:
+            return min(
+                (
+                    max(0.0, node._budget.seconds - node._duration())
+                    for node in self._ancestors()
+                    if node._budget and node._budget.seconds is not None
+                ),
+                default=None,
+            )
+
+    def cancel(self) -> None:
+        """Cancel this branch cooperatively. Siblings can still run."""
+        with self._lock:
+            self._cancelled = True
+
+    def check(self) -> None:
+        """Check cancellation and wall time. Consumable caps are enforced on charge."""
+        with self._lock:
+            if any(node._cancelled for node in self._ancestors()):
+                raise Cancelled("investigation cancelled")
+            if self.remaining_seconds == 0:
+                raise BudgetExceeded("seconds exhausted")
+
+    def _apply(
+        self,
+        amounts: dict[str, Decimal],
+        *,
+        reserve: bool = False,
+        refund: dict[str, Decimal] | None = None,
+    ) -> None:
+        # Validate the entire path before mutating any node. Settlement must
+        # still record actual usage when a deadline expired during execution.
+        if refund is None:
+            self.check()
+            for node in self._ancestors():
+                if node._budget:
+                    for meter, cap in node._budget.limits().items():
+                        prior = node._reserved_mb if meter == "memory_mb" else node._total[meter]
+                        if prior + amounts[meter] > Decimal(str(cap)):
+                            raise BudgetExceeded(f"{meter} allowance exceeded")
+        for node in self._ancestors():
+            for key in _ADDITIVE:
+                node._total[key] += amounts[key] - (refund[key] if refund else 0)
+            if refund:
+                node._reserved_mb -= refund["memory_mb"]
+            if reserve:
+                node._reserved_mb += amounts["memory_mb"]
+            else:
+                # Concurrent reservations are upper bounds, not observations.
+                node._total["memory_mb"] = max(node._total["memory_mb"], amounts["memory_mb"])
+
+    def charge(
+        self,
+        *,
+        evaluations: int = 0,
+        model_calls: int = 0,
+        tokens: int = 0,
+        cost_usd: float = 0,
+        compute_units: float = 0,
+        memory_mb: float = 0,
+        operation_id: str | None = None,
+    ) -> bool:
+        """Charge once before execution. False means this exact invoice already exists."""
+        amounts = _amounts(
+            evaluations=evaluations,
+            model_calls=model_calls,
+            tokens=tokens,
+            cost_usd=cost_usd,
+            compute_units=compute_units,
+            memory_mb=memory_mb,
+        )
+        with self._lock:
+            if operation_id is not None:
+                existing = self._root._seen.get(_text(operation_id))
+                if existing is not None:
+                    if existing != amounts:
+                        raise ValueError("one operation cannot report conflicting usage")
+                    return False
+            self._apply(amounts)
+            if operation_id is not None:
+                self._root._seen[operation_id] = amounts
+            return True
+
+    def account_result(self, result: ActionResult) -> bool:
+        """Import one native invoice. The legacy backend invocation count is separate."""
+        amounts: dict[str, Any] = {}
+        for key, value in result.resource_usage.items():
+            if key == "calls":
+                continue
+            if key not in _METERED or (key in _COUNTS and not value.is_integer()):
+                raise ValueError(f"unsupported resource usage for {key!r}")
+            amounts[key] = int(value) if key in _COUNTS else value
+        return self.charge(operation_id=result.action.root, **amounts)
+
+    @contextmanager
+    def reserve(self, **maximum: Any) -> Iterator[_Reservation]:
+        """Atomically preauthorize a maximum and reconcile after a nested operation."""
+        amounts = _amounts(**maximum)
+        with self._lock:
+            self._apply(amounts, reserve=True)
+            self._root._reservations += 1
+        reservation = _Reservation(self, amounts)
+        try:
+            yield reservation
+        finally:
+            with self._lock:
+                if not reservation._closed:
+                    self._apply(amounts, refund=amounts)
+                    reservation._closed = True
+                self._root._reservations -= 1
+
+    def checkpoint(self) -> dict[str, Any]:
+        """Produce a JSON checkpoint between operations. Suspended time is excluded."""
+        with self._lock:
+            if self is not self._root or self._reservations:
+                raise RuntimeError("checkpoint a root ledger without outstanding reservations")
+            nodes: list[dict[str, Any]] = []
+            pending: list[tuple[Ledger, int | None, str]] = [(self, None, "root")]
+            for node, parent, label in pending:
+                index = len(nodes)
+                nodes.append(
+                    dict(
+                        parent=parent,
+                        label=label,
+                        budget=asdict(node._budget) if node._budget else None,
+                        elapsed=node._duration(),
+                        cancelled=node._cancelled,
+                        usage={k: str(v) for k, v in node._total.items()},
+                    )
+                )
+                pending.extend((child, index, key) for key, child in node._children.items())
+            body = dict(
+                version=1, nodes=nodes, operations={k: _report(v) for k, v in self._seen.items()}
+            )
+            return {"body": body, "digest": digest(body)}
+
+    @classmethod
+    def resume(
+        cls, document: Mapping[str, Any], *, clock: Callable[[], float] = time.monotonic
+    ) -> Ledger:
+        """Restore a trusted owner checkpoint and verify its version and content digest."""
+        try:
+            body = document["body"]
+            if (
+                type(body["version"]) is not int
+                or body["version"] != 1
+                or digest(body) != document["digest"]
+                or not body["nodes"]
+            ):
+                raise ValueError("invalid resource checkpoint")
+            nodes: list[Ledger] = []
+            for row in body["nodes"]:
+                budget = Budget(**row["budget"]) if row["budget"] is not None else None
+                parent = row["parent"]
+                if not nodes:
+                    if budget is None or parent is not None or row["label"] != "root":
+                        raise ValueError("invalid ledger root")
+                    node = cls(budget, clock=clock)
+                else:
+                    if (
+                        type(parent) is not int
+                        or not 0 <= parent < len(nodes)
+                        or row["label"] in nodes[parent]._children
+                    ):
+                        raise ValueError("invalid ledger ancestry")
+                    node = nodes[parent].child(row["label"], budget)
+                _number("elapsed", row["elapsed"])
+                node._elapsed = row["elapsed"]
+                node._cancelled = row["cancelled"]
+                if type(node._cancelled) is not bool or set(row["usage"]) != set(_METERED):
+                    raise ValueError("invalid ledger meters or state")
+                node._total = {key: Decimal(row["usage"][key]) for key in _METERED}
+                for key, amount in node._total.items():
+                    if (
+                        not amount.is_finite()
+                        or amount < 0
+                        or (key in _COUNTS and amount != amount.to_integral_value())
+                    ):
+                        raise ValueError("invalid resource total")
+                # An overrun is retained for audit, but must never regain authority.
+                if (
+                    budget
+                    and not node._root._cancelled
+                    and any(
+                        node._total[k] > Decimal(str(limit)) for k, limit in budget.limits().items()
+                    )
+                ):
+                    raise ValueError("uncancelled ledger exceeds its budget")
+                nodes.append(node)
+            root = nodes[0]
+            root._seen = {_text(k): _amounts(**v) for k, v in body["operations"].items()}
+            # An inclusive amount cannot be less than its children or than
+            # its named invoices. Anonymous charges can account for the rest.
+            for node in nodes:
+                node._verify_inclusive([child._total for child in node._children.values()])
+            root._verify_inclusive(list(root._seen.values()))
+            return root
+        except (AttributeError, KeyError, TypeError, InvalidOperation) as error:
+            raise ValueError("malformed resource checkpoint") from error
+
+    def _verify_inclusive(self, rows: list[dict[str, Decimal]]) -> None:
+        for key, total in self._total.items():
+            values = (row[key] for row in rows)
+            amount = max(values, default=Decimal(0)) if key == "memory_mb" else sum(values)
+            if amount > total:
+                raise ValueError("inconsistent resource totals")

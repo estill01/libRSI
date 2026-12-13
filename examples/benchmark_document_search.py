@@ -297,7 +297,7 @@ def run(output: Path, dataset_path: Path) -> dict[str, Any]:
     sweep = [BASE_RANKER, *unique.values()]
     sweep_before = index.ranked_queries
     sweep_training = [
-        index.measure(item, index.resolve(splits["ordinary_train"])).value for item in sweep
+        index.measure(item, index.resolve(splits["ordinary_train"])).scalar for item in sweep
     ]
     sweep_best = max(range(len(sweep)), key=lambda i: sweep_training[i])
     sweep_queries = index.ranked_queries - sweep_before

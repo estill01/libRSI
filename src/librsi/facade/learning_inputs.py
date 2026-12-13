@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Any, cast
 
 from ..identity import FrozenMap, digest, thaw
@@ -41,11 +42,111 @@ def cases(policy: LearningPolicy, values: Sequence[LearningCase]) -> tuple[Learn
     return items
 
 
-def _disjoint(new: Sequence[LearningCase], old: Sequence[LearningCase]) -> None:
-    if {case.case_id for case in new} & {case.case_id for case in old} or {
-        digest(case.payload) for case in new
-    } & {digest(case.payload) for case in old}:
-        raise ValueError("evaluation cases must be fresh held-out ids and payloads")
+def _keys(policy: LearningPolicy, case: LearningCase) -> set[tuple[str, str]]:
+    keys = {("case", case.case_id), ("payload", digest(case.payload))}
+    if policy.group_key:
+        group = case.payload.get(policy.group_key)
+        if group is None or (isinstance(group, str) and not group.strip()):
+            raise ValueError("every case needs a nonempty grouping key")
+        keys.add(("group", digest(group)))
+    return keys
+
+
+def _disjoint(
+    policy: LearningPolicy, new: Sequence[LearningCase], old: Sequence[LearningCase]
+) -> None:
+    blocked = {key for case in old for key in _keys(policy, case)}
+    if any(blocked & _keys(policy, case) for case in new):
+        raise ValueError("evaluation cases must be fresh held-out ids, payloads and groups")
+
+
+def _heldout(previous: Sequence[Observation]) -> tuple[LearningCase, ...]:
+    return tuple(
+        case_from_record(row)
+        for inputs in previous
+        for key in ("shadow", "verification")
+        for row in _records(inputs, key)
+    )
+
+
+@dataclass(frozen=True)
+class LearningPlan:
+    """Upper bounds for a new pass. Backend and evaluator internals are host-owned."""
+
+    unused: int
+    duplicates: int
+    protected: int
+    incompatible: int
+    eligible: int
+    selected: int
+    due: bool
+    adapter_calls: int
+    proposer_calls: int
+    reviewer_calls: int
+    model_calls: int | None = None
+    cost_usd: float | None = None
+
+
+def selection(
+    store: LearningStore,
+    policy: LearningPolicy,
+    adapter_id: str,
+    previous: Sequence[Observation],
+    *,
+    shadow_count: int,
+    verification_count: int,
+    activate: bool,
+) -> tuple[tuple[Observation, ...], LearningPlan]:
+    if type(activate) is not bool or any(
+        type(n) is not int or n < 2 or n > policy.max_cases
+        for n in (shadow_count, verification_count)
+    ):
+        raise ValueError("invalid case count or activation choice")
+    consumed = {item["root"] for row in previous for item in row.value["feedback"]}
+    protected = {key for case in _heldout(previous) for key in _keys(policy, case)}
+    seen: set[str] = set()
+    eligible: list[Observation] = []
+    unused = duplicate = blocked = incompatible = 0
+    # Indexed stores avoid materializing previously consumed task artifacts.
+    # External stores retain the original portable feedback contract.
+    fetch_unused = getattr(store, "unused_feedback", None)
+    available = store.feedback() if fetch_unused is None else fetch_unused(consumed)
+    for row in reversed(available):
+        if row.root in consumed:
+            continue
+        unused += 1
+        if row.value["adapter_id"] != adapter_id or not policy.accepts(row):
+            incompatible += 1
+            continue
+        case = case_from_record(cast(Observation, record_from_dict(thaw(row.value["case"]))))
+        if protected & _keys(policy, case):
+            blocked += 1
+            continue
+        payload = digest(case.payload)
+        if payload in seen:
+            duplicate += 1
+            continue
+        seen.add(payload)
+        eligible.append(row)
+    chosen = tuple(reversed(eligible[: min(policy.max_feedback, policy.max_cases)]))
+    n = len(chosen)
+    due = n >= policy.min_new_feedback and store.pending_pass is None
+    return chosen, LearningPlan(
+        unused,
+        duplicate,
+        blocked,
+        incompatible,
+        len(eligible),
+        n,
+        due,
+        (policy.max_candidates + 3) * n
+        + 2 * shadow_count
+        + (2 * verification_count if activate else 0)
+        if due
+        else 0,
+        1 + int(policy.reflect_on_failure and bool(previous)) if due else 0,
+        int(due),
+    )
 
 
 def _records(inputs: Observation, key: str) -> tuple[Observation, ...]:
@@ -63,6 +164,7 @@ def prepare(
     shadow: tuple[LearningCase, ...],
     verification: tuple[LearningCase, ...],
     activate: bool,
+    repeat_verification: bool = False,
     follow_up_to: str | None,
 ) -> Observation | None:
     if not isinstance(pass_id, str) or not pass_id.strip() or type(activate) is not bool:
@@ -80,6 +182,7 @@ def prepare(
         "follow_up_to": follow_up_to,
         "shadow": [item.record.to_dict() for item in shadow],
         "verification": [item.record.to_dict() for item in verification],
+        "verification_mode": "repeat" if repeat_verification else "disjoint",
     }
     existing = store.pass_input(pass_id)
     if existing is not None:
@@ -91,11 +194,18 @@ def prepare(
                 configuration["policy"].pop(key)
         if "follow_up_to" not in saved and follow_up_to is None:
             configuration.pop("follow_up_to")
+        if existing.value.get("learning_version") != 3:
+            configuration.pop("verification_mode")
         if digest(saved) != digest(configuration):
             raise ValueError("pass id already names different configuration or cases")
         return existing
     if store.pending_pass is not None:
         raise RuntimeError("another learning pass is pending")
+    if repeat_verification:
+        if shadow != verification:
+            raise ValueError("repeat verification must remeasure the shadow cases")
+    else:
+        _disjoint(policy, verification, shadow)
     previous = ordered_inputs(store)
     baseline = store.active
     scoring = FrozenMap(policy.scoring())
@@ -138,11 +248,21 @@ def prepare(
         feedback = _records(predecessor, "feedback")
     else:
         allowance = policy.max_followups
-        consumed = {item["root"] for row in previous for item in row.value["feedback"]}
-        feedback = tuple(row for row in store.feedback() if row.root not in consumed)
-        if len(feedback) < policy.min_new_feedback:
+        feedback, plan = selection(
+            store,
+            policy,
+            adapter_id,
+            previous,
+            shadow_count=len(shadow),
+            verification_count=len(verification),
+            activate=activate,
+        )
+        if not plan.due:
+            if plan.incompatible and plan.unused >= policy.min_new_feedback:
+                raise ValueError("feedback scoring semantics changed; use a separate profile")
+            if plan.protected and plan.unused >= policy.min_new_feedback:
+                raise ValueError("insufficient feedback outside protected held-out cases")
             return None
-        feedback = feedback[-min(policy.max_feedback, policy.max_cases) :]
     if any(row.value["adapter_id"] != adapter_id or not policy.accepts(row) for row in feedback):
         raise ValueError("feedback scoring semantics changed; use a separate profile")
     training = cases(
@@ -152,27 +272,20 @@ def prepare(
             for row in feedback
         ),
     )
-    _disjoint(shadow, training)
-    _disjoint(verification, training)
-    # Historical outcomes influence the next proposal even without revealing
-    # held-out payloads. Reusing any previously assessed set is not fresh proof.
-    old_heldout = tuple(
-        case_from_record(row)
-        for inputs in previous
-        for key in ("shadow", "verification")
-        for row in _records(inputs, key)
-    )
-    _disjoint(training, old_heldout)
+    old_heldout = _heldout(previous)
+    _disjoint(policy, training, old_heldout)
     _disjoint(
+        policy,
         tuple(case_from_record(row) for inputs in selected for row in _records(inputs, "training")),
         old_heldout,
     )
     old_cases = (
+        *training,
         *old_heldout,
         *(case_from_record(row) for inputs in previous for row in _records(inputs, "training")),
     )
-    _disjoint(shadow, old_cases)
-    _disjoint(verification, old_cases)
+    _disjoint(policy, shadow, old_cases)
+    _disjoint(policy, verification, old_cases)
     historical = tuple(
         (inspected[row.root] if row.root in inspected else attempt(store, row)).feedback
         for row in selected
@@ -182,7 +295,7 @@ def prepare(
         target_snapshot=baseline,
         value={
             "pass_id": pass_id,
-            "learning_version": 2,
+            "learning_version": 3,
             "sequence": 1 + max((row.value.get("sequence", 0) for row in previous), default=0),
             "configuration": configuration,
             "feedback": [row.to_dict() for row in feedback],

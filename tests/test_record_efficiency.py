@@ -72,14 +72,14 @@ def test_serialization_reuses_shared_records_without_changing_public_documents(m
     source = _shared_outcome()
     expected = canonical_json(source.to_dict())
     calls = []
-    original = records.fields
+    original = records._data
 
-    def counted(value):
+    def counted(value, convert):
         if isinstance(value, ArtifactRef):
             calls.append(value.artifact_id)
-        return original(value)
+        return original(value, convert)
 
-    monkeypatch.setattr(records, "fields", counted)
+    monkeypatch.setattr(records, "_data", counted)
     assert serialize_record(source) == expected
     assert len(calls) == 2
     assert serialize_record(source) == expected

@@ -1,0 +1,4825 @@
+{
+  "blocks": 520,
+  "jsonl_sha256": "18b815ede7fd2b39fd2ed2cc7564a3bd2cf6ce08d976dae8a2876935b91248c8",
+  "power": {
+    "minimum_n": 102,
+    "n": 104,
+    "power": 0.9116582016,
+    "power_by_sd": {
+      "1": 0.9999999998,
+      "2": 0.9116582016,
+      "3": 0.3842687197,
+      "4": 0.1319281864
+    }
+  },
+  "protocol_root": "705a06f69d5b49e1c6cc4173b85b3fa321b9bc28532c25763db20e9a09943f66",
+  "runs": 12480,
+  "settings": {
+    "capacity": {
+      "matched-cap": {
+        "128": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 0.0,
+              "gain": 0.7029776142,
+              "history": 0.0,
+              "n": 104,
+              "net": 2.3422761418,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 600.0,
+              "test_calls": 600.0,
+              "test_failures": 52.1442307692,
+              "unused": 0.0,
+              "zero_gain_tasks": 5.5673076923
+            },
+            "contextual": {
+              "confirmation": 1.3846153846,
+              "cost_per_use": 4.6875,
+              "development": 36.0,
+              "gain": 0.6699627404,
+              "history": 36.0,
+              "n": 104,
+              "net": 2.0121274038,
+              "qualification": 33.2307692308,
+              "reasons": {
+                "confirmation-failed": 2,
+                "no-development-gain": 56,
+                "qualification-failed": 46
+              },
+              "setup": 106.6153846154,
+              "setup_failures": 8.4903846154,
+              "spent": 600.0,
+              "test_calls": 493.3846153846,
+              "test_failures": 42.8557692308,
+              "unused": 0.0,
+              "zero_gain_tasks": 6.9807692308
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 0.0,
+              "gain": 0.6924683744,
+              "history": 36.0,
+              "n": 104,
+              "net": 2.237183744,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 102,
+                "not-worthwhile": 2
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0673076923,
+              "spent": 600.0,
+              "test_calls": 564.0,
+              "test_failures": 48.8846153846,
+              "unused": 0.0,
+              "zero_gain_tasks": 6.0
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 0.0,
+              "gain": 0.6582859075,
+              "history": 36.0,
+              "n": 104,
+              "net": 1.8953590745,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0673076923,
+              "spent": 600.0,
+              "test_calls": 564.0,
+              "test_failures": 49.6442307692,
+              "unused": 0.0,
+              "zero_gain_tasks": 6.8173076923
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.3858478106,
+              "mean": -0.330148738,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.153003642,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.2744496654,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 33,
+              "lower": 0.0161225655,
+              "mean": 0.1167683293,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.2764708226,
+              "status": "positive",
+              "ties": 0,
+              "upper": 0.2174140932,
+              "wins": 71
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.1228163372,
+              "mean": -0.1050923978,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0486871171,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.0873684585,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.1715817086,
+              "mean": 0.2250563401,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.1468931707,
+              "status": "positive",
+              "ties": 0,
+              "upper": 0.2785309717,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 102,
+              "lower": -0.5313226869,
+              "mean": -0.4469170673,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.2318596451,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.3625114477,
+              "wins": 2
+            }
+          }
+        },
+        "32": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.7936439303,
+              "history": 0.0,
+              "n": 104,
+              "net": -1.8135606971,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 312.0,
+              "test_calls": 312.0,
+              "test_failures": 27.1346153846,
+              "unused": 0.0,
+              "zero_gain_tasks": 1.1057692308
+            },
+            "contextual": {
+              "confirmation": 1.3846153846,
+              "cost_per_use": 9.75,
+              "development": 36.0,
+              "gain": 0.7330880409,
+              "history": 36.0,
+              "n": 104,
+              "net": -2.4191195913,
+              "qualification": 33.2307692308,
+              "reasons": {
+                "confirmation-failed": 2,
+                "no-development-gain": 56,
+                "qualification-failed": 46
+              },
+              "setup": 106.6153846154,
+              "setup_failures": 8.4903846154,
+              "spent": 312.0,
+              "test_calls": 205.3846153846,
+              "test_failures": 17.7403846154,
+              "unused": 0.0,
+              "zero_gain_tasks": 1.3076923077
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.7707445913,
+              "history": 36.0,
+              "n": 104,
+              "net": -2.0425540865,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 102,
+                "not-worthwhile": 2
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0673076923,
+              "spent": 312.0,
+              "test_calls": 276.0,
+              "test_failures": 23.9134615385,
+              "unused": 0.0,
+              "zero_gain_tasks": 1.1730769231
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.769383113,
+              "history": 36.0,
+              "n": 104,
+              "net": -2.0561688702,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0673076923,
+              "spent": 312.0,
+              "test_calls": 276.0,
+              "test_failures": 24.5480769231,
+              "unused": 0.0,
+              "zero_gain_tasks": 1.1346153846
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.7044455862,
+              "mean": -0.6055588942,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.271638706,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.5066722023,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 89,
+              "lower": -0.5021821873,
+              "mean": -0.3629507212,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.3824645618,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.223719255,
+              "wins": 15
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.2715860581,
+              "mean": -0.2289933894,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.117000753,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.1864007207,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.2871700273,
+              "mean": 0.3765655048,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.2455666314,
+              "status": "positive",
+              "ties": 0,
+              "upper": 0.4659609823,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 83,
+              "lower": -0.3406936849,
+              "mean": -0.2426081731,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.2694378889,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.1445226613,
+              "wins": 21
+            }
+          }
+        },
+        "8": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 25.8774038462,
+              "development": 0.0,
+              "gain": 0.8582007212,
+              "history": 0.0,
+              "n": 104,
+              "net": -17.2953966346,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 207.0192307692,
+              "test_calls": 207.0192307692,
+              "test_failures": 16.9423076923,
+              "unused": 32.9807692308,
+              "zero_gain_tasks": 0.3076923077
+            },
+            "contextual": {
+              "confirmation": 1.3846153846,
+              "cost_per_use": 29.6442307692,
+              "development": 36.0,
+              "gain": 0.82965625,
+              "history": 36.0,
+              "n": 104,
+              "net": -21.3476682692,
+              "qualification": 33.2307692308,
+              "reasons": {
+                "confirmation-failed": 2,
+                "no-development-gain": 56,
+                "qualification-failed": 46
+              },
+              "setup": 106.6153846154,
+              "setup_failures": 8.4903846154,
+              "spent": 237.1538461538,
+              "test_calls": 130.5384615385,
+              "test_failures": 11.5673076923,
+              "unused": 2.8461538462,
+              "zero_gain_tasks": 0.3173076923
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 28.0973557692,
+              "development": 0.0,
+              "gain": 0.8567247596,
+              "history": 36.0,
+              "n": 104,
+              "net": -19.5301081731,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 102,
+                "not-worthwhile": 2
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0673076923,
+              "spent": 224.7788461538,
+              "test_calls": 188.7788461538,
+              "test_failures": 15.8365384615,
+              "unused": 15.2211538462,
+              "zero_gain_tasks": 0.3076923077
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 23.4723557692,
+              "development": 0.0,
+              "gain": 0.8429146635,
+              "history": 36.0,
+              "n": 104,
+              "net": -15.0432091346,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0673076923,
+              "spent": 187.7788461538,
+              "test_calls": 151.7788461538,
+              "test_failures": 11.9615384615,
+              "unused": 52.2211538462,
+              "zero_gain_tasks": 0.3269230769
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -4.6603955742,
+              "mean": -4.0522716346,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.6704977872,
+              "status": "negative",
+              "ties": 0,
+              "upper": -3.444147695,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 103,
+              "lower": -7.0576464263,
+              "mean": -6.3044591346,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 2.0689823606,
+              "status": "negative",
+              "ties": 0,
+              "upper": -5.5512718429,
+              "wins": 1
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -2.5192308228,
+              "mean": -2.2347115385,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.7815657368,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.9501922541,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 1.4129934518,
+              "mean": 1.8175600962,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.1113321483,
+              "status": "positive",
+              "ties": 0,
+              "upper": 2.2221267406,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 16,
+              "lower": 1.4612043386,
+              "mean": 2.2521875,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 2.1728064541,
+              "status": "positive",
+              "ties": 1,
+              "upper": 3.0431706614,
+              "wins": 87
+            }
+          }
+        }
+      },
+      "matched-depth": {
+        "128": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.6334190204,
+              "history": 0.0,
+              "n": 104,
+              "net": 3.3341902043,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 384.0,
+              "test_calls": 384.0,
+              "test_failures": 33.0576923077,
+              "unused": 216.0,
+              "zero_gain_tasks": 8.6057692308
+            },
+            "contextual": {
+              "confirmation": 1.3846153846,
+              "cost_per_use": 3.8329326923,
+              "development": 36.0,
+              "gain": 0.6334190204,
+              "history": 36.0,
+              "n": 104,
+              "net": 2.501257512,
+              "qualification": 33.2307692308,
+              "reasons": {
+                "confirmation-failed": 2,
+                "no-development-gain": 56,
+                "qualification-failed": 46
+              },
+              "setup": 106.6153846154,
+              "setup_failures": 8.4903846154,
+              "spent": 490.6153846154,
+              "test_calls": 384.0,
+              "test_failures": 33.0576923077,
+              "unused": 109.3846153846,
+              "zero_gain_tasks": 8.6057692308
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.28125,
+              "development": 0.0,
+              "gain": 0.6334190204,
+              "history": 36.0,
+              "n": 104,
+              "net": 3.0529402043,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 102,
+                "not-worthwhile": 2
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0673076923,
+              "spent": 420.0,
+              "test_calls": 384.0,
+              "test_failures": 33.0576923077,
+              "unused": 180.0,
+              "zero_gain_tasks": 8.6057692308
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.28125,
+              "development": 0.0,
+              "gain": 0.5613260968,
+              "history": 36.0,
+              "n": 104,
+              "net": 2.3320109675,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0673076923,
+              "spent": 420.0,
+              "test_calls": 384.0,
+              "test_failures": 34.4326923077,
+              "unused": 180.0,
+              "zero_gain_tasks": 12.2884615385
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.9433741588,
+              "mean": -0.8329326923,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.303379317,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.7224912258,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 38,
+              "lower": -0.0034476944,
+              "mean": 0.1692465445,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.4743857708,
+              "status": "inconclusive",
+              "ties": 0,
+              "upper": 0.3419407833,
+              "wins": 66
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.28125,
+              "mean": -0.28125,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.28125,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.4412412258,
+              "mean": 0.5516826923,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.303379317,
+              "status": "positive",
+              "ties": 0,
+              "upper": 0.6621241588,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -1.1260966797,
+              "mean": -1.0021792368,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.3403974104,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.8782617938,
+              "wins": 0
+            }
+          }
+        },
+        "32": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.6345805288,
+              "history": 0.0,
+              "n": 104,
+              "net": 3.3458052885,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 96.0,
+              "test_calls": 96.0,
+              "test_failures": 8.0961538462,
+              "unused": 216.0,
+              "zero_gain_tasks": 2.1153846154
+            },
+            "contextual": {
+              "confirmation": 1.3846153846,
+              "cost_per_use": 6.3317307692,
+              "development": 36.0,
+              "gain": 0.6345805288,
+              "history": 36.0,
+              "n": 104,
+              "net": 0.0140745192,
+              "qualification": 33.2307692308,
+              "reasons": {
+                "confirmation-failed": 2,
+                "no-development-gain": 56,
+                "qualification-failed": 46
+              },
+              "setup": 106.6153846154,
+              "setup_failures": 8.4903846154,
+              "spent": 202.6153846154,
+              "test_calls": 96.0,
+              "test_failures": 8.0961538462,
+              "unused": 109.3846153846,
+              "zero_gain_tasks": 2.1153846154
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.125,
+              "development": 0.0,
+              "gain": 0.6345805288,
+              "history": 36.0,
+              "n": 104,
+              "net": 2.2208052885,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 102,
+                "not-worthwhile": 2
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0673076923,
+              "spent": 132.0,
+              "test_calls": 96.0,
+              "test_failures": 8.0961538462,
+              "unused": 180.0,
+              "zero_gain_tasks": 2.1153846154
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.125,
+              "development": 0.0,
+              "gain": 0.5613308293,
+              "history": 36.0,
+              "n": 104,
+              "net": 1.4883082933,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0673076923,
+              "spent": 132.0,
+              "test_calls": 96.0,
+              "test_failures": 8.6730769231,
+              "unused": 180.0,
+              "zero_gain_tasks": 3.1346153846
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -3.7734966354,
+              "mean": -3.3317307692,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.213517268,
+              "status": "negative",
+              "ties": 0,
+              "upper": -2.8899649031,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 91,
+              "lower": -1.9657545181,
+              "mean": -1.474233774,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.3501923897,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.98271303,
+              "wins": 13
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -1.125,
+              "mean": -1.125,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.125,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 1.7649649031,
+              "mean": 2.2067307692,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.213517268,
+              "status": "positive",
+              "ties": 0,
+              "upper": 2.6484966354,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -2.0608494353,
+              "mean": -1.8574969952,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.5586029081,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.6541445551,
+              "wins": 0
+            }
+          }
+        },
+        "8": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.6409615385,
+              "history": 0.0,
+              "n": 104,
+              "net": 3.4096153846,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 24.0,
+              "test_calls": 24.0,
+              "test_failures": 2.2692307692,
+              "unused": 216.0,
+              "zero_gain_tasks": 0.5769230769
+            },
+            "contextual": {
+              "confirmation": 1.3846153846,
+              "cost_per_use": 16.3269230769,
+              "development": 36.0,
+              "gain": 0.6409615385,
+              "history": 36.0,
+              "n": 104,
+              "net": -9.9173076923,
+              "qualification": 33.2307692308,
+              "reasons": {
+                "confirmation-failed": 2,
+                "no-development-gain": 56,
+                "qualification-failed": 46
+              },
+              "setup": 106.6153846154,
+              "setup_failures": 8.4903846154,
+              "spent": 130.6153846154,
+              "test_calls": 24.0,
+              "test_failures": 2.2692307692,
+              "unused": 109.3846153846,
+              "zero_gain_tasks": 0.5769230769
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 7.5,
+              "development": 0.0,
+              "gain": 0.6409615385,
+              "history": 36.0,
+              "n": 104,
+              "net": -1.0903846154,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 102,
+                "not-worthwhile": 2
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0673076923,
+              "spent": 60.0,
+              "test_calls": 24.0,
+              "test_failures": 2.2692307692,
+              "unused": 180.0,
+              "zero_gain_tasks": 0.5769230769
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 7.5,
+              "development": 0.0,
+              "gain": 0.5739459135,
+              "history": 36.0,
+              "n": 104,
+              "net": -1.7605408654,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0673076923,
+              "spent": 60.0,
+              "test_calls": 24.0,
+              "test_failures": 2.4423076923,
+              "unused": 180.0,
+              "zero_gain_tasks": 0.8076923077
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -15.0939865415,
+              "mean": -13.3269230769,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 4.8540690721,
+              "status": "negative",
+              "ties": 0,
+              "upper": -11.5598596124,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -10.0017655723,
+              "mean": -8.1567668269,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 5.0681548952,
+              "status": "negative",
+              "ties": 0,
+              "upper": -6.3117680816,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -4.5,
+              "mean": -4.5,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -4.5,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 7.0598596124,
+              "mean": 8.8269230769,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 4.8540690721,
+              "status": "positive",
+              "ties": 0,
+              "upper": 10.5939865415,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -5.5187207419,
+              "mean": -5.17015625,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.957495955,
+              "status": "negative",
+              "ties": 0,
+              "upper": -4.8215917581,
+              "wins": 0
+            }
+          }
+        }
+      }
+    },
+    "early-reversal": {
+      "matched-cap": {
+        "128": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 0.0,
+              "gain": 0.4097246845,
+              "history": 0.0,
+              "n": 104,
+              "net": -0.590253155,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 600.0,
+              "test_calls": 600.0,
+              "test_failures": 51.5673076923,
+              "unused": 0.0,
+              "zero_gain_tasks": 42.7596153846
+            },
+            "contextual": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 36.0,
+              "gain": 0.3713541166,
+              "history": 36.0,
+              "n": 104,
+              "net": -0.9739588341,
+              "qualification": 16.6153846154,
+              "reasons": {
+                "no-development-gain": 80,
+                "qualification-failed": 24
+              },
+              "setup": 88.6153846154,
+              "setup_failures": 7.8942307692,
+              "spent": 600.0,
+              "test_calls": 511.3846153846,
+              "test_failures": 43.9038461538,
+              "unused": 0.0,
+              "zero_gain_tasks": 51.3173076923
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 2.7692307692,
+              "gain": 0.3905105168,
+              "history": 36.0,
+              "n": 104,
+              "net": -0.7823948317,
+              "qualification": 0.6923076923,
+              "reasons": {
+                "insufficient-support": 5,
+                "no-development-gain": 7,
+                "not-worthwhile": 91,
+                "qualification-failed": 1
+              },
+              "setup": 39.4615384615,
+              "setup_failures": 3.4519230769,
+              "spent": 600.0,
+              "test_calls": 560.5384615385,
+              "test_failures": 48.2019230769,
+              "unused": 0.0,
+              "zero_gain_tasks": 47.3173076923
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 0.0,
+              "gain": 0.2644716797,
+              "history": 36.0,
+              "n": 104,
+              "net": -2.0427832031,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1346153846,
+              "spent": 600.0,
+              "test_calls": 564.0,
+              "test_failures": 49.2884615385,
+              "unused": 0.0,
+              "zero_gain_tasks": 69.5192307692
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.4425836907,
+              "mean": -0.3837056791,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.1617360899,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.3248276674,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 9,
+              "lower": 0.8168246777,
+              "mean": 1.068824369,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.6922354132,
+              "status": "positive",
+              "ties": 0,
+              "upper": 1.3208240602,
+              "wins": 95
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 102,
+              "lower": -0.233450771,
+              "mean": -0.1921416767,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.1134748135,
+              "status": "negative",
+              "ties": 2,
+              "upper": -0.1508325824,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.1460161334,
+              "mean": 0.1915640024,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.1251185975,
+              "status": "positive",
+              "ties": 8,
+              "upper": 0.2371118714,
+              "wins": 96
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -1.6977988407,
+              "mean": -1.4525300481,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.6737458414,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.2072612554,
+              "wins": 0
+            }
+          }
+        },
+        "32": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.6439549279,
+              "history": 0.0,
+              "n": 104,
+              "net": -3.3104507212,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 312.0,
+              "test_calls": 312.0,
+              "test_failures": 26.6538461538,
+              "unused": 0.0,
+              "zero_gain_tasks": 2.9423076923
+            },
+            "contextual": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 36.0,
+              "gain": 0.5400414663,
+              "history": 36.0,
+              "n": 104,
+              "net": -4.3495853365,
+              "qualification": 16.6153846154,
+              "reasons": {
+                "no-development-gain": 80,
+                "qualification-failed": 24
+              },
+              "setup": 88.6153846154,
+              "setup_failures": 7.8942307692,
+              "spent": 312.0,
+              "test_calls": 223.3846153846,
+              "test_failures": 19.3269230769,
+              "unused": 0.0,
+              "zero_gain_tasks": 5.5576923077
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.6188449519,
+              "history": 36.0,
+              "n": 104,
+              "net": -3.5615504808,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 5,
+                "not-worthwhile": 99
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1346153846,
+              "spent": 312.0,
+              "test_calls": 276.0,
+              "test_failures": 23.5096153846,
+              "unused": 0.0,
+              "zero_gain_tasks": 3.1730769231
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.5395234375,
+              "history": 36.0,
+              "n": 104,
+              "net": -4.354765625,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1346153846,
+              "spent": 312.0,
+              "test_calls": 276.0,
+              "test_failures": 23.5865384615,
+              "unused": 0.0,
+              "zero_gain_tasks": 5.5480769231
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -1.284912525,
+              "mean": -1.0391346154,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.6751443701,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.7933567058,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 56,
+              "lower": -0.3546788188,
+              "mean": 0.0051802885,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.9885219166,
+              "status": "inconclusive",
+              "ties": 0,
+              "upper": 0.3650393957,
+              "wins": 48
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 97,
+              "lower": -0.310290434,
+              "mean": -0.2510997596,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.1625949649,
+              "status": "negative",
+              "ties": 7,
+              "upper": -0.1919090852,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.5493859781,
+              "mean": 0.7880348558,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.6555611382,
+              "status": "positive",
+              "ties": 0,
+              "upper": 1.0266837334,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 95,
+              "lower": -1.3141128377,
+              "mean": -1.0443149038,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.7411266391,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.77451697,
+              "wins": 9
+            }
+          }
+        },
+        "8": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 22.2572115385,
+              "development": 0.0,
+              "gain": 0.8352800481,
+              "history": 0.0,
+              "n": 104,
+              "net": -13.9044110577,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 178.0576923077,
+              "test_calls": 178.0576923077,
+              "test_failures": 13.9423076923,
+              "unused": 61.9423076923,
+              "zero_gain_tasks": 0.2403846154
+            },
+            "contextual": {
+              "confirmation": 0.0,
+              "cost_per_use": 29.4122596154,
+              "development": 36.0,
+              "gain": 0.7938725962,
+              "history": 36.0,
+              "n": 104,
+              "net": -21.4735336538,
+              "qualification": 16.6153846154,
+              "reasons": {
+                "no-development-gain": 80,
+                "qualification-failed": 24
+              },
+              "setup": 88.6153846154,
+              "setup_failures": 7.8942307692,
+              "spent": 235.2980769231,
+              "test_calls": 146.6826923077,
+              "test_failures": 11.9326923077,
+              "unused": 4.7019230769,
+              "zero_gain_tasks": 0.2692307692
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 26.7572115385,
+              "development": 0.0,
+              "gain": 0.8352800481,
+              "history": 36.0,
+              "n": 104,
+              "net": -18.4044110577,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 5,
+                "not-worthwhile": 99
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1346153846,
+              "spent": 214.0576923077,
+              "test_calls": 178.0576923077,
+              "test_failures": 13.9423076923,
+              "unused": 25.9423076923,
+              "zero_gain_tasks": 0.2403846154
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 22.5024038462,
+              "development": 0.0,
+              "gain": 0.7214783654,
+              "history": 36.0,
+              "n": 104,
+              "net": -15.2876201923,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1346153846,
+              "spent": 180.0192307692,
+              "test_calls": 144.0192307692,
+              "test_failures": 10.5480769231,
+              "unused": 59.9807692308,
+              "zero_gain_tasks": 0.9519230769
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -7.9278467672,
+              "mean": -7.5691225962,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.9854042817,
+              "status": "negative",
+              "ties": 0,
+              "upper": -7.2103984251,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -6.8999485531,
+              "mean": -6.1859134615,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.9614324691,
+              "status": "negative",
+              "ties": 0,
+              "upper": -5.47187837,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -4.5,
+              "mean": -4.5,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -4.5,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 2.7103984251,
+              "mean": 3.0691225962,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.9854042817,
+              "status": "positive",
+              "ties": 0,
+              "upper": 3.4278467672,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 77,
+              "lower": -2.0229169486,
+              "mean": -1.3832091346,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.7572577203,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.7435013206,
+              "wins": 27
+            }
+          }
+        }
+      },
+      "matched-depth": {
+        "128": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.3487790715,
+              "history": 0.0,
+              "n": 104,
+              "net": 0.4877907151,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 384.0,
+              "test_calls": 384.0,
+              "test_failures": 33.1538461538,
+              "unused": 216.0,
+              "zero_gain_tasks": 52.625
+            },
+            "contextual": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.6923076923,
+              "development": 36.0,
+              "gain": 0.3487790715,
+              "history": 36.0,
+              "n": 104,
+              "net": -0.2045169772,
+              "qualification": 16.6153846154,
+              "reasons": {
+                "no-development-gain": 80,
+                "qualification-failed": 24
+              },
+              "setup": 88.6153846154,
+              "setup_failures": 7.8942307692,
+              "spent": 472.6153846154,
+              "test_calls": 384.0,
+              "test_failures": 33.1538461538,
+              "unused": 127.3846153846,
+              "zero_gain_tasks": 52.625
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.3082932692,
+              "development": 2.7692307692,
+              "gain": 0.3487790715,
+              "history": 36.0,
+              "n": 104,
+              "net": 0.1794974459,
+              "qualification": 0.6923076923,
+              "reasons": {
+                "insufficient-support": 5,
+                "no-development-gain": 7,
+                "not-worthwhile": 91,
+                "qualification-failed": 1
+              },
+              "setup": 39.4615384615,
+              "setup_failures": 3.4519230769,
+              "spent": 423.4615384615,
+              "test_calls": 384.0,
+              "test_failures": 33.1538461538,
+              "unused": 176.5384615385,
+              "zero_gain_tasks": 52.625
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.28125,
+              "development": 0.0,
+              "gain": 0.1589658954,
+              "history": 36.0,
+              "n": 104,
+              "net": -1.6915910457,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1346153846,
+              "spent": 420.0,
+              "test_calls": 384.0,
+              "test_failures": 33.3269230769,
+              "unused": 180.0,
+              "zero_gain_tasks": 91.5384615385
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.7790006969,
+              "mean": -0.6923076923,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.2381430213,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.6056146877,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 5,
+              "lower": 1.1764765148,
+              "mean": 1.4870740685,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.8532019419,
+              "status": "positive",
+              "ties": 0,
+              "upper": 1.7976716222,
+              "wins": 99
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.3474153386,
+              "mean": -0.3082932692,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.1074671232,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.2691711998,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.2903961798,
+              "mean": 0.3840144231,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.2571664392,
+              "status": "positive",
+              "ties": 8,
+              "upper": 0.4776326663,
+              "wins": 96
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -2.4707686637,
+              "mean": -2.1793817608,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.8004308741,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.8879948579,
+              "wins": 0
+            }
+          }
+        },
+        "32": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.3453951322,
+              "history": 0.0,
+              "n": 104,
+              "net": 0.4539513221,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 96.0,
+              "test_calls": 96.0,
+              "test_failures": 8.1153846154,
+              "unused": 216.0,
+              "zero_gain_tasks": 13.0865384615
+            },
+            "contextual": {
+              "confirmation": 0.0,
+              "cost_per_use": 5.7692307692,
+              "development": 36.0,
+              "gain": 0.3453951322,
+              "history": 36.0,
+              "n": 104,
+              "net": -2.3152794471,
+              "qualification": 16.6153846154,
+              "reasons": {
+                "no-development-gain": 80,
+                "qualification-failed": 24
+              },
+              "setup": 88.6153846154,
+              "setup_failures": 7.8942307692,
+              "spent": 184.6153846154,
+              "test_calls": 96.0,
+              "test_failures": 8.1153846154,
+              "unused": 127.3846153846,
+              "zero_gain_tasks": 13.0865384615
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.125,
+              "development": 0.0,
+              "gain": 0.3453951322,
+              "history": 36.0,
+              "n": 104,
+              "net": -0.6710486779,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 5,
+                "not-worthwhile": 99
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1346153846,
+              "spent": 132.0,
+              "test_calls": 96.0,
+              "test_failures": 8.1153846154,
+              "unused": 180.0,
+              "zero_gain_tasks": 13.0865384615
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.125,
+              "development": 0.0,
+              "gain": 0.1596772837,
+              "history": 36.0,
+              "n": 104,
+              "net": -2.5282271635,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1346153846,
+              "spent": 132.0,
+              "test_calls": 96.0,
+              "test_failures": 8.2692307692,
+              "unused": 180.0,
+              "zero_gain_tasks": 22.875
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -3.1160027875,
+              "mean": -2.7692307692,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.9525720851,
+              "status": "negative",
+              "ties": 0,
+              "upper": -2.422458751,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 42,
+              "lower": -0.2994976454,
+              "mean": 0.2129477163,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.407671672,
+              "status": "inconclusive",
+              "ties": 0,
+              "upper": 0.7253930781,
+              "wins": 62
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -1.125,
+              "mean": -1.125,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.125,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 1.297458751,
+              "mean": 1.6442307692,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.9525720851,
+              "status": "positive",
+              "ties": 0,
+              "upper": 1.9910027875,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -3.3392469406,
+              "mean": -2.9821784856,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.9808560807,
+              "status": "negative",
+              "ties": 0,
+              "upper": -2.6251100305,
+              "wins": 0
+            }
+          }
+        },
+        "8": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.3472872596,
+              "history": 0.0,
+              "n": 104,
+              "net": 0.4728725962,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 24.0,
+              "test_calls": 24.0,
+              "test_failures": 2.1538461538,
+              "unused": 216.0,
+              "zero_gain_tasks": 3.2788461538
+            },
+            "contextual": {
+              "confirmation": 0.0,
+              "cost_per_use": 14.0769230769,
+              "development": 36.0,
+              "gain": 0.3472872596,
+              "history": 36.0,
+              "n": 104,
+              "net": -10.6040504808,
+              "qualification": 16.6153846154,
+              "reasons": {
+                "no-development-gain": 80,
+                "qualification-failed": 24
+              },
+              "setup": 88.6153846154,
+              "setup_failures": 7.8942307692,
+              "spent": 112.6153846154,
+              "test_calls": 24.0,
+              "test_failures": 2.1538461538,
+              "unused": 127.3846153846,
+              "zero_gain_tasks": 3.2788461538
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 7.5,
+              "development": 0.0,
+              "gain": 0.3472872596,
+              "history": 36.0,
+              "n": 104,
+              "net": -4.0271274038,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 5,
+                "not-worthwhile": 99
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1346153846,
+              "spent": 60.0,
+              "test_calls": 24.0,
+              "test_failures": 2.1538461538,
+              "unused": 180.0,
+              "zero_gain_tasks": 3.2788461538
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 7.5,
+              "development": 0.0,
+              "gain": 0.1617860577,
+              "history": 36.0,
+              "n": 104,
+              "net": -5.8821394231,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1346153846,
+              "spent": 60.0,
+              "test_calls": 24.0,
+              "test_failures": 2.1442307692,
+              "unused": 180.0,
+              "zero_gain_tasks": 5.5865384615
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -12.46401115,
+              "mean": -11.0769230769,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 3.8102883404,
+              "status": "negative",
+              "ties": 0,
+              "upper": -9.6898350039,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 102,
+              "lower": -6.2271506665,
+              "mean": -4.7219110577,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 4.1348469809,
+              "status": "negative",
+              "ties": 0,
+              "upper": -3.2166714488,
+              "wins": 2
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -4.5,
+              "mean": -4.5,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -4.5,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 5.1898350039,
+              "mean": 6.5769230769,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 3.8102883404,
+              "status": "positive",
+              "ties": 0,
+              "upper": 7.96401115,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -6.9179141868,
+              "mean": -6.3550120192,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.5462749682,
+              "status": "negative",
+              "ties": 0,
+              "upper": -5.7921098516,
+              "wins": 0
+            }
+          }
+        }
+      }
+    },
+    "late-reversal": {
+      "matched-cap": {
+        "128": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 0.0,
+              "gain": 0.4087642728,
+              "history": 0.0,
+              "n": 104,
+              "net": -0.5998572716,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 600.0,
+              "test_calls": 600.0,
+              "test_failures": 52.5,
+              "unused": 0.0,
+              "zero_gain_tasks": 42.8846153846
+            },
+            "contextual": {
+              "confirmation": 49.8461538462,
+              "cost_per_use": 4.6875,
+              "development": 36.0,
+              "gain": 0.2674661959,
+              "history": 36.0,
+              "n": 104,
+              "net": -2.0128380409,
+              "qualification": 69.9230769231,
+              "reasons": {
+                "confirmation-failed": 24,
+                "no-development-gain": 3,
+                "qualification-failed": 29,
+                "qualified": 48
+              },
+              "setup": 191.7692307692,
+              "setup_failures": 16.9519230769,
+              "spent": 600.0,
+              "test_calls": 408.2307692308,
+              "test_failures": 35.4903846154,
+              "unused": 0.0,
+              "zero_gain_tasks": 69.2596153846
+            },
+            "economic": {
+              "confirmation": 1.3846153846,
+              "cost_per_use": 4.6875,
+              "development": 1.5,
+              "gain": 0.3880079627,
+              "history": 36.0,
+              "n": 104,
+              "net": -0.8074203726,
+              "qualification": 2.7692307692,
+              "reasons": {
+                "confirmation-failed": 1,
+                "insufficient-support": 14,
+                "no-development-gain": 1,
+                "not-worthwhile": 85,
+                "qualification-failed": 2,
+                "qualified": 1
+              },
+              "setup": 41.6538461538,
+              "setup_failures": 3.3269230769,
+              "spent": 600.0,
+              "test_calls": 558.3461538462,
+              "test_failures": 49.1346153846,
+              "unused": 0.0,
+              "zero_gain_tasks": 47.3653846154
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 0.0,
+              "gain": 0.2695039062,
+              "history": 36.0,
+              "n": 104,
+              "net": -1.9924609375,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 2.9519230769,
+              "spent": 600.0,
+              "test_calls": 564.0,
+              "test_failures": 49.6442307692,
+              "unused": 0.0,
+              "zero_gain_tasks": 68.0769230769
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -1.809329144,
+              "mean": -1.4129807692,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.0887568139,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.0166323945,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 51,
+              "lower": -0.398068919,
+              "mean": -0.0203771034,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.0375078188,
+              "status": "inconclusive",
+              "ties": 0,
+              "upper": 0.3573147122,
+              "wins": 53
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 102,
+              "lower": -0.3046332764,
+              "mean": -0.207563101,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.2666487911,
+              "status": "negative",
+              "ties": 2,
+              "upper": -0.1104929255,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.8118424302,
+              "mean": 1.2054176683,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.0811390925,
+              "status": "positive",
+              "ties": 3,
+              "upper": 1.5989929063,
+              "wins": 101
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -1.6141154242,
+              "mean": -1.3926036659,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.6084859976,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.1710919076,
+              "wins": 0
+            }
+          }
+        },
+        "32": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.6522457933,
+              "history": 0.0,
+              "n": 104,
+              "net": -3.2275420673,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 312.0,
+              "test_calls": 312.0,
+              "test_failures": 25.9230769231,
+              "unused": 0.0,
+              "zero_gain_tasks": 3.0576923077
+            },
+            "contextual": {
+              "confirmation": 49.8461538462,
+              "cost_per_use": 9.75,
+              "development": 36.0,
+              "gain": 0.3026829928,
+              "history": 36.0,
+              "n": 104,
+              "net": -6.7231700721,
+              "qualification": 69.9230769231,
+              "reasons": {
+                "confirmation-failed": 24,
+                "no-development-gain": 3,
+                "qualification-failed": 29,
+                "qualified": 48
+              },
+              "setup": 191.7692307692,
+              "setup_failures": 16.9519230769,
+              "spent": 312.0,
+              "test_calls": 120.2307692308,
+              "test_failures": 9.9615384615,
+              "unused": 0.0,
+              "zero_gain_tasks": 15.8269230769
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.6235522837,
+              "history": 36.0,
+              "n": 104,
+              "net": -3.5144771635,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 14,
+                "not-worthwhile": 90
+              },
+              "setup": 36.0,
+              "setup_failures": 2.9519230769,
+              "spent": 312.0,
+              "test_calls": 276.0,
+              "test_failures": 23.0192307692,
+              "unused": 0.0,
+              "zero_gain_tasks": 3.4038461538
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.5487028245,
+              "history": 36.0,
+              "n": 104,
+              "net": -4.2629717548,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 2.9519230769,
+              "spent": 312.0,
+              "test_calls": 276.0,
+              "test_failures": 23.7307692308,
+              "unused": 0.0,
+              "zero_gain_tasks": 5.2403846154
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -4.0760669733,
+              "mean": -3.4956280048,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.5944480217,
+              "status": "negative",
+              "ties": 0,
+              "upper": -2.9151890363,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 100,
+              "lower": -3.015279999,
+              "mean": -2.4601983173,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.5247923336,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.9051166356,
+              "wins": 4
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 97,
+              "lower": -0.3533069629,
+              "mean": -0.2869350962,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.1823214797,
+              "status": "negative",
+              "ties": 7,
+              "upper": -0.2205632294,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 2.6372089818,
+              "mean": 3.2086929087,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.5698487972,
+              "status": "positive",
+              "ties": 0,
+              "upper": 3.7801768355,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 97,
+              "lower": -1.2799502121,
+              "mean": -1.0354296875,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.671690372,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.7909091629,
+              "wins": 7
+            }
+          }
+        },
+        "8": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 22.2175480769,
+              "development": 0.0,
+              "gain": 0.8477163462,
+              "history": 0.0,
+              "n": 104,
+              "net": -13.7403846154,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 177.7403846154,
+              "test_calls": 177.7403846154,
+              "test_failures": 12.9711538462,
+              "unused": 62.2596153846,
+              "zero_gain_tasks": 0.1923076923
+            },
+            "contextual": {
+              "confirmation": 49.8461538462,
+              "cost_per_use": 29.9831730769,
+              "development": 36.0,
+              "gain": 0.3916358173,
+              "history": 36.0,
+              "n": 104,
+              "net": -26.0668149038,
+              "qualification": 69.9230769231,
+              "reasons": {
+                "confirmation-failed": 24,
+                "no-development-gain": 3,
+                "qualification-failed": 29,
+                "qualified": 48
+              },
+              "setup": 191.7692307692,
+              "setup_failures": 16.9519230769,
+              "spent": 239.8653846154,
+              "test_calls": 48.0961538462,
+              "test_failures": 3.5769230769,
+              "unused": 0.1346153846,
+              "zero_gain_tasks": 3.4903846154
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 26.7175480769,
+              "development": 0.0,
+              "gain": 0.8477163462,
+              "history": 36.0,
+              "n": 104,
+              "net": -18.2403846154,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 14,
+                "not-worthwhile": 90
+              },
+              "setup": 36.0,
+              "setup_failures": 2.9519230769,
+              "spent": 213.7403846154,
+              "test_calls": 177.7403846154,
+              "test_failures": 12.9711538462,
+              "unused": 26.2596153846,
+              "zero_gain_tasks": 0.1923076923
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 22.7944711538,
+              "development": 0.0,
+              "gain": 0.7368978365,
+              "history": 36.0,
+              "n": 104,
+              "net": -15.4254927885,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 2.9519230769,
+              "spent": 182.3557692308,
+              "test_calls": 146.3557692308,
+              "test_failures": 10.25,
+              "unused": 57.6442307692,
+              "zero_gain_tasks": 0.8653846154
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -13.3097116231,
+              "mean": -12.3264302885,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 2.7010436304,
+              "status": "negative",
+              "ties": 0,
+              "upper": -11.3431489539,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -11.6546082031,
+              "mean": -10.6413221154,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 2.7834657658,
+              "status": "negative",
+              "ties": 0,
+              "upper": -9.6280360277,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -4.5,
+              "mean": -4.5,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -4.5,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 6.8431489539,
+              "mean": 7.8264302885,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 2.7010436304,
+              "status": "positive",
+              "ties": 0,
+              "upper": 8.8097116231,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 85,
+              "lower": -2.2925812835,
+              "mean": -1.6851081731,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.6687099793,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.0776350627,
+              "wins": 19
+            }
+          }
+        }
+      },
+      "matched-depth": {
+        "128": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.3468161809,
+              "history": 0.0,
+              "n": 104,
+              "net": 0.4681618089,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 384.0,
+              "test_calls": 384.0,
+              "test_failures": 33.5288461538,
+              "unused": 216.0,
+              "zero_gain_tasks": 52.4230769231
+            },
+            "contextual": {
+              "confirmation": 49.8461538462,
+              "cost_per_use": 4.4981971154,
+              "development": 36.0,
+              "gain": 0.2630760968,
+              "history": 36.0,
+              "n": 104,
+              "net": -1.8674361478,
+              "qualification": 69.9230769231,
+              "reasons": {
+                "confirmation-failed": 24,
+                "no-development-gain": 3,
+                "qualification-failed": 29,
+                "qualified": 48
+              },
+              "setup": 191.7692307692,
+              "setup_failures": 16.9519230769,
+              "spent": 575.7692307692,
+              "test_calls": 384.0,
+              "test_failures": 33.5,
+              "unused": 24.2307692308,
+              "zero_gain_tasks": 69.3173076923
+            },
+            "economic": {
+              "confirmation": 1.3846153846,
+              "cost_per_use": 3.3254206731,
+              "development": 1.5,
+              "gain": 0.3446420523,
+              "history": 36.0,
+              "n": 104,
+              "net": 0.1209998498,
+              "qualification": 2.7692307692,
+              "reasons": {
+                "confirmation-failed": 1,
+                "insufficient-support": 14,
+                "no-development-gain": 1,
+                "not-worthwhile": 85,
+                "qualification-failed": 2,
+                "qualified": 1
+              },
+              "setup": 41.6538461538,
+              "setup_failures": 3.3269230769,
+              "spent": 425.6538461538,
+              "test_calls": 384.0,
+              "test_failures": 33.5288461538,
+              "unused": 174.3461538462,
+              "zero_gain_tasks": 52.8653846154
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.28125,
+              "development": 0.0,
+              "gain": 0.1619831731,
+              "history": 36.0,
+              "n": 104,
+              "net": -1.6614182692,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 2.9519230769,
+              "spent": 420.0,
+              "test_calls": 384.0,
+              "test_failures": 34.1346153846,
+              "unused": 180.0,
+              "zero_gain_tasks": 90.7307692308
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -2.7820778394,
+              "mean": -2.3355979567,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.2264665266,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.8891180741,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 60,
+              "lower": -0.628853737,
+              "mean": -0.2060178786,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.1615171181,
+              "status": "inconclusive",
+              "ties": 0,
+              "upper": 0.2168179798,
+              "wins": 44
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.4895392221,
+              "mean": -0.3471619591,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.3911059691,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.2047846962,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 1.5281518959,
+              "mean": 1.9884359976,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.2643862925,
+              "status": "positive",
+              "ties": 3,
+              "upper": 2.4487200993,
+              "wins": 101
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -2.4214031972,
+              "mean": -2.1295800781,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.8016291466,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.837756959,
+              "wins": 0
+            }
+          }
+        },
+        "32": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.3521808894,
+              "history": 0.0,
+              "n": 104,
+              "net": 0.5218088942,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 96.0,
+              "test_calls": 96.0,
+              "test_failures": 7.7019230769,
+              "unused": 216.0,
+              "zero_gain_tasks": 13.0288461538
+            },
+            "contextual": {
+              "confirmation": 49.8461538462,
+              "cost_per_use": 8.9927884615,
+              "development": 36.0,
+              "gain": 0.2682076322,
+              "history": 36.0,
+              "n": 104,
+              "net": -6.3107121394,
+              "qualification": 69.9230769231,
+              "reasons": {
+                "confirmation-failed": 24,
+                "no-development-gain": 3,
+                "qualification-failed": 29,
+                "qualified": 48
+              },
+              "setup": 191.7692307692,
+              "setup_failures": 16.9519230769,
+              "spent": 287.7692307692,
+              "test_calls": 96.0,
+              "test_failures": 7.9038461538,
+              "unused": 24.2307692308,
+              "zero_gain_tasks": 17.2019230769
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.125,
+              "development": 0.0,
+              "gain": 0.3521808894,
+              "history": 36.0,
+              "n": 104,
+              "net": -0.6031911058,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 14,
+                "not-worthwhile": 90
+              },
+              "setup": 36.0,
+              "setup_failures": 2.9519230769,
+              "spent": 132.0,
+              "test_calls": 96.0,
+              "test_failures": 7.7019230769,
+              "unused": 180.0,
+              "zero_gain_tasks": 13.0288461538
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.125,
+              "development": 0.0,
+              "gain": 0.1622653245,
+              "history": 36.0,
+              "n": 104,
+              "net": -2.5023467548,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 2.9519230769,
+              "spent": 132.0,
+              "test_calls": 96.0,
+              "test_failures": 8.5673076923,
+              "unused": 180.0,
+              "zero_gain_tasks": 22.7788461538
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -7.5676595508,
+              "mean": -6.8325210337,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 2.0194029311,
+              "status": "negative",
+              "ties": 0,
+              "upper": -6.0973825165,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 102,
+              "lower": -4.4950409782,
+              "mean": -3.8083653846,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.8862767684,
+              "status": "negative",
+              "ties": 0,
+              "upper": -3.121689791,
+              "wins": 2
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -1.125,
+              "mean": -1.125,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.125,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 4.9723825165,
+              "mean": 5.7075210337,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 2.0194029311,
+              "status": "positive",
+              "ties": 0,
+              "upper": 6.4426595508,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -3.4020995566,
+              "mean": -3.024155649,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.0382003078,
+              "status": "negative",
+              "ties": 0,
+              "upper": -2.6462117414,
+              "wins": 0
+            }
+          }
+        },
+        "8": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.3677644231,
+              "history": 0.0,
+              "n": 104,
+              "net": 0.6776442308,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 24.0,
+              "test_calls": 24.0,
+              "test_failures": 1.8557692308,
+              "unused": 216.0,
+              "zero_gain_tasks": 3.2211538462
+            },
+            "contextual": {
+              "confirmation": 49.8461538462,
+              "cost_per_use": 26.9711538462,
+              "development": 36.0,
+              "gain": 0.2836814904,
+              "history": 36.0,
+              "n": 104,
+              "net": -24.1343389423,
+              "qualification": 69.9230769231,
+              "reasons": {
+                "confirmation-failed": 24,
+                "no-development-gain": 3,
+                "qualification-failed": 29,
+                "qualified": 48
+              },
+              "setup": 191.7692307692,
+              "setup_failures": 16.9519230769,
+              "spent": 215.7692307692,
+              "test_calls": 24.0,
+              "test_failures": 1.8173076923,
+              "unused": 24.2307692308,
+              "zero_gain_tasks": 4.2884615385
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 7.5,
+              "development": 0.0,
+              "gain": 0.3677644231,
+              "history": 36.0,
+              "n": 104,
+              "net": -3.8223557692,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 14,
+                "not-worthwhile": 90
+              },
+              "setup": 36.0,
+              "setup_failures": 2.9519230769,
+              "spent": 60.0,
+              "test_calls": 24.0,
+              "test_failures": 1.8557692308,
+              "unused": 180.0,
+              "zero_gain_tasks": 3.2211538462
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 7.5,
+              "development": 0.0,
+              "gain": 0.1632079327,
+              "history": 36.0,
+              "n": 104,
+              "net": -5.8679206731,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 2.9519230769,
+              "spent": 60.0,
+              "test_calls": 24.0,
+              "test_failures": 2.0480769231,
+              "unused": 180.0,
+              "zero_gain_tasks": 5.75
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -26.8165199199,
+              "mean": -24.8119831731,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 5.5064008859,
+              "status": "negative",
+              "ties": 0,
+              "upper": -22.8074464263,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -20.198661262,
+              "mean": -18.2664182692,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 5.3078121637,
+              "status": "negative",
+              "ties": 0,
+              "upper": -16.3341752764,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -4.5,
+              "mean": -4.5,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -4.5,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 18.3074464263,
+              "mean": 20.3119831731,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 5.5064008859,
+              "status": "positive",
+              "ties": 0,
+              "upper": 22.3165199199,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -7.0907833705,
+              "mean": -6.5455649038,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.4976983847,
+              "status": "negative",
+              "ties": 0,
+              "upper": -6.0003464372,
+              "wins": 0
+            }
+          }
+        }
+      }
+    },
+    "ranked": {
+      "matched-cap": {
+        "128": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 0.0,
+              "gain": 0.6344909856,
+              "history": 0.0,
+              "n": 104,
+              "net": 1.6574098558,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 600.0,
+              "test_calls": 600.0,
+              "test_failures": 50.875,
+              "unused": 0.0,
+              "zero_gain_tasks": 10.7115384615
+            },
+            "contextual": {
+              "confirmation": 48.4615384615,
+              "cost_per_use": 4.6875,
+              "development": 36.0,
+              "gain": 0.5565395883,
+              "history": 36.0,
+              "n": 104,
+              "net": 0.8778958834,
+              "qualification": 69.9230769231,
+              "reasons": {
+                "confirmation-failed": 25,
+                "no-development-gain": 3,
+                "qualification-failed": 31,
+                "qualified": 45
+              },
+              "setup": 190.3846153846,
+              "setup_failures": 17.0769230769,
+              "spent": 600.0,
+              "test_calls": 409.6153846154,
+              "test_failures": 34.5288461538,
+              "unused": 0.0,
+              "zero_gain_tasks": 25.2788461538
+            },
+            "economic": {
+              "confirmation": 2.0769230769,
+              "cost_per_use": 4.6875,
+              "development": 1.7307692308,
+              "gain": 0.6058372897,
+              "history": 36.0,
+              "n": 104,
+              "net": 1.3708728966,
+              "qualification": 3.4615384615,
+              "reasons": {
+                "insufficient-support": 6,
+                "not-worthwhile": 93,
+                "qualification-failed": 2,
+                "qualified": 3
+              },
+              "setup": 43.2692307692,
+              "setup_failures": 3.6538461538,
+              "spent": 600.0,
+              "test_calls": 556.7307692308,
+              "test_failures": 46.9903846154,
+              "unused": 0.0,
+              "zero_gain_tasks": 11.6730769231
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 0.0,
+              "gain": 0.8048232422,
+              "history": 36.0,
+              "n": 104,
+              "net": 3.3607324219,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0288461538,
+              "spent": 600.0,
+              "test_calls": 564.0,
+              "test_failures": 48.0192307692,
+              "unused": 0.0,
+              "zero_gain_tasks": 5.9134615385
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 61,
+              "lower": -1.3683841119,
+              "mean": -0.7795139724,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.6176081896,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.1906438328,
+              "wins": 43
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -3.0505198163,
+              "mean": -2.4828365385,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.5594085311,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.9151532607,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 101,
+              "lower": -0.3865017841,
+              "mean": -0.2865369591,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.2746003044,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.1865721342,
+              "wins": 3
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 41,
+              "lower": -0.0860390841,
+              "mean": 0.4929770132,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.5905394382,
+              "status": "inconclusive",
+              "ties": 5,
+              "upper": 1.0719931105,
+              "wins": 58
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 1.5363773345,
+              "mean": 1.7033225661,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.4585934244,
+              "status": "positive",
+              "ties": 0,
+              "upper": 1.8702677977,
+              "wins": 104
+            }
+          }
+        },
+        "32": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.7999642428,
+              "history": 0.0,
+              "n": 104,
+              "net": -1.7503575721,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 312.0,
+              "test_calls": 312.0,
+              "test_failures": 25.5673076923,
+              "unused": 0.0,
+              "zero_gain_tasks": 0.9326923077
+            },
+            "contextual": {
+              "confirmation": 48.4615384615,
+              "cost_per_use": 9.75,
+              "development": 36.0,
+              "gain": 0.6278239183,
+              "history": 36.0,
+              "n": 104,
+              "net": -3.4717608173,
+              "qualification": 69.9230769231,
+              "reasons": {
+                "confirmation-failed": 25,
+                "no-development-gain": 3,
+                "qualification-failed": 31,
+                "qualified": 45
+              },
+              "setup": 190.3846153846,
+              "setup_failures": 17.0769230769,
+              "spent": 312.0,
+              "test_calls": 121.6153846154,
+              "test_failures": 9.7980769231,
+              "unused": 0.0,
+              "zero_gain_tasks": 4.7115384615
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.3461538462,
+              "gain": 0.7844657452,
+              "history": 36.0,
+              "n": 104,
+              "net": -1.9053425481,
+              "qualification": 0.6923076923,
+              "reasons": {
+                "insufficient-support": 6,
+                "not-worthwhile": 97,
+                "qualification-failed": 1
+              },
+              "setup": 37.0384615385,
+              "setup_failures": 3.0865384615,
+              "spent": 312.0,
+              "test_calls": 274.9615384615,
+              "test_failures": 22.3269230769,
+              "unused": 0.0,
+              "zero_gain_tasks": 1.1923076923
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.8601763822,
+              "history": 36.0,
+              "n": 104,
+              "net": -1.1482361779,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0288461538,
+              "spent": 312.0,
+              "test_calls": 276.0,
+              "test_failures": 22.9230769231,
+              "unused": 0.0,
+              "zero_gain_tasks": 0.7692307692
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 103,
+              "lower": -2.2982388786,
+              "mean": -1.7214032452,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.584549771,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.1445676117,
+              "wins": 1
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -2.9104192013,
+              "mean": -2.3235246394,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.6121813385,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.7366300775,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 88,
+              "lower": -0.2245284826,
+              "mean": -0.154984976,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.1910338772,
+              "status": "negative",
+              "ties": 16,
+              "upper": -0.0854414693,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 5,
+              "lower": 0.9797650174,
+              "mean": 1.5664182692,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.6115184672,
+              "status": "positive",
+              "ties": 1,
+              "upper": 2.1530715211,
+              "wins": 98
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 2,
+              "lower": 0.4960313315,
+              "mean": 0.6021213942,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.2914261444,
+              "status": "positive",
+              "ties": 0,
+              "upper": 0.708211457,
+              "wins": 102
+            }
+          }
+        },
+        "8": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 21.7680288462,
+              "development": 0.0,
+              "gain": 0.8615444712,
+              "history": 0.0,
+              "n": 104,
+              "net": -13.1525841346,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 174.1442307692,
+              "test_calls": 174.1442307692,
+              "test_failures": 13.4519230769,
+              "unused": 65.8557692308,
+              "zero_gain_tasks": 0.2019230769
+            },
+            "contextual": {
+              "confirmation": 48.4615384615,
+              "cost_per_use": 29.9831730769,
+              "development": 36.0,
+              "gain": 0.6672860577,
+              "history": 36.0,
+              "n": 104,
+              "net": -23.3103125,
+              "qualification": 69.9230769231,
+              "reasons": {
+                "confirmation-failed": 25,
+                "no-development-gain": 3,
+                "qualification-failed": 31,
+                "qualified": 45
+              },
+              "setup": 190.3846153846,
+              "setup_failures": 17.0769230769,
+              "spent": 239.8653846154,
+              "test_calls": 49.4807692308,
+              "test_failures": 4.0096153846,
+              "unused": 0.1346153846,
+              "zero_gain_tasks": 1.1346153846
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 26.2680288462,
+              "development": 0.0,
+              "gain": 0.8615444712,
+              "history": 36.0,
+              "n": 104,
+              "net": -17.6525841346,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 6,
+                "not-worthwhile": 98
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0288461538,
+              "spent": 210.1442307692,
+              "test_calls": 174.1442307692,
+              "test_failures": 13.4519230769,
+              "unused": 29.8557692308,
+              "zero_gain_tasks": 0.2019230769
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 18.1189903846,
+              "development": 0.0,
+              "gain": 0.863484375,
+              "history": 36.0,
+              "n": 104,
+              "net": -9.4841466346,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0288461538,
+              "spent": 144.9519230769,
+              "test_calls": 108.9519230769,
+              "test_failures": 8.3846153846,
+              "unused": 95.0480769231,
+              "zero_gain_tasks": 0.2019230769
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -10.9286283182,
+              "mean": -10.1577283654,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 2.1176384966,
+              "status": "negative",
+              "ties": 0,
+              "upper": -9.3868284126,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -14.6479770633,
+              "mean": -13.8261658654,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 2.2574901237,
+              "status": "negative",
+              "ties": 0,
+              "upper": -13.0043546674,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -4.5,
+              "mean": -4.5,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -4.5,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 4.8868284126,
+              "mean": 5.6577283654,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 2.1176384966,
+              "status": "positive",
+              "ties": 0,
+              "upper": 6.4286283182,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 3,
+              "lower": 3.19134273,
+              "mean": 3.6684375,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.3105646822,
+              "status": "positive",
+              "ties": 0,
+              "upper": 4.14553227,
+              "wins": 101
+            }
+          }
+        }
+      },
+      "matched-depth": {
+        "128": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.3483158804,
+              "history": 0.0,
+              "n": 104,
+              "net": 0.4831588041,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 384.0,
+              "test_calls": 384.0,
+              "test_failures": 32.0961538462,
+              "unused": 216.0,
+              "zero_gain_tasks": 52.1442307692
+            },
+            "contextual": {
+              "confirmation": 48.4615384615,
+              "cost_per_use": 4.4873798077,
+              "development": 36.0,
+              "gain": 0.5141995944,
+              "history": 36.0,
+              "n": 104,
+              "net": 0.6546161358,
+              "qualification": 69.9230769231,
+              "reasons": {
+                "confirmation-failed": 25,
+                "no-development-gain": 3,
+                "qualification-failed": 31,
+                "qualified": 45
+              },
+              "setup": 190.3846153846,
+              "setup_failures": 17.0769230769,
+              "spent": 574.3846153846,
+              "test_calls": 384.0,
+              "test_failures": 32.4711538462,
+              "unused": 25.6153846154,
+              "zero_gain_tasks": 32.9423076923
+            },
+            "economic": {
+              "confirmation": 2.0769230769,
+              "cost_per_use": 3.3380408654,
+              "development": 1.7307692308,
+              "gain": 0.3597263371,
+              "history": 36.0,
+              "n": 104,
+              "net": 0.259222506,
+              "qualification": 3.4615384615,
+              "reasons": {
+                "insufficient-support": 6,
+                "not-worthwhile": 93,
+                "qualification-failed": 2,
+                "qualified": 3
+              },
+              "setup": 43.2692307692,
+              "setup_failures": 3.6538461538,
+              "spent": 427.2692307692,
+              "test_calls": 384.0,
+              "test_failures": 32.1153846154,
+              "unused": 172.7307692308,
+              "zero_gain_tasks": 50.9326923077
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.28125,
+              "development": 0.0,
+              "gain": 0.71633128,
+              "history": 36.0,
+              "n": 104,
+              "net": 3.8820628005,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0288461538,
+              "spent": 420.0,
+              "test_calls": 384.0,
+              "test_failures": 32.6057692308,
+              "unused": 180.0,
+              "zero_gain_tasks": 9.0
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 59,
+              "lower": -0.4770630401,
+              "mean": 0.1714573317,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.7814655459,
+              "status": "inconclusive",
+              "ties": 0,
+              "upper": 0.8199777036,
+              "wins": 45
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -3.8261751071,
+              "mean": -3.2274466647,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.6446886449,
+              "status": "negative",
+              "ties": 0,
+              "upper": -2.6287182223,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 101,
+              "lower": -0.3877166155,
+              "mean": -0.2239362981,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.4498995024,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.0601559806,
+              "wins": 3
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 42,
+              "lower": -1.0277063236,
+              "mean": -0.3953936298,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.736943552,
+              "status": "inconclusive",
+              "ties": 5,
+              "upper": 0.236919064,
+              "wins": 57
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 3.1891174251,
+              "mean": 3.3989039964,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.576277269,
+              "status": "positive",
+              "ties": 0,
+              "upper": 3.6086905677,
+              "wins": 104
+            }
+          }
+        },
+        "32": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.3488179087,
+              "history": 0.0,
+              "n": 104,
+              "net": 0.4881790865,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 96.0,
+              "test_calls": 96.0,
+              "test_failures": 7.5865384615,
+              "unused": 216.0,
+              "zero_gain_tasks": 13.0673076923
+            },
+            "contextual": {
+              "confirmation": 48.4615384615,
+              "cost_per_use": 8.9495192308,
+              "development": 36.0,
+              "gain": 0.5168575721,
+              "history": 36.0,
+              "n": 104,
+              "net": -3.7809435096,
+              "qualification": 69.9230769231,
+              "reasons": {
+                "confirmation-failed": 25,
+                "no-development-gain": 3,
+                "qualification-failed": 31,
+                "qualified": 45
+              },
+              "setup": 190.3846153846,
+              "setup_failures": 17.0769230769,
+              "spent": 286.3846153846,
+              "test_calls": 96.0,
+              "test_failures": 7.6634615385,
+              "unused": 25.6153846154,
+              "zero_gain_tasks": 8.2596153846
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.1574519231,
+              "development": 0.3461538462,
+              "gain": 0.3488179087,
+              "history": 36.0,
+              "n": 104,
+              "net": -0.6692728365,
+              "qualification": 0.6923076923,
+              "reasons": {
+                "insufficient-support": 6,
+                "not-worthwhile": 97,
+                "qualification-failed": 1
+              },
+              "setup": 37.0384615385,
+              "setup_failures": 3.0865384615,
+              "spent": 133.0384615385,
+              "test_calls": 96.0,
+              "test_failures": 7.5865384615,
+              "unused": 178.9615384615,
+              "zero_gain_tasks": 13.0673076923
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.125,
+              "development": 0.0,
+              "gain": 0.7229468149,
+              "history": 36.0,
+              "n": 104,
+              "net": 3.104468149,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0288461538,
+              "spent": 132.0,
+              "test_calls": 96.0,
+              "test_failures": 7.9326923077,
+              "unused": 180.0,
+              "zero_gain_tasks": 2.1442307692
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -4.8714764031,
+              "mean": -4.2691225962,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.65464741,
+              "status": "negative",
+              "ties": 0,
+              "upper": -3.6667687892,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -7.4508813945,
+              "mean": -6.8854116587,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.5533279993,
+              "status": "negative",
+              "ties": 0,
+              "upper": -6.3199419228,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -1.2779286897,
+              "mean": -1.1574519231,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.330945978,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.0369751565,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 2.4990209852,
+              "mean": 3.1116706731,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.6829298787,
+              "status": "positive",
+              "ties": 1,
+              "upper": 3.724320361,
+              "wins": 103
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 2.3202646495,
+              "mean": 2.6162890625,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.8131699717,
+              "status": "positive",
+              "ties": 0,
+              "upper": 2.9123134755,
+              "wins": 104
+            }
+          }
+        },
+        "8": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.3537776442,
+              "history": 0.0,
+              "n": 104,
+              "net": 0.5377764423,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 24.0,
+              "test_calls": 24.0,
+              "test_failures": 2.0480769231,
+              "unused": 216.0,
+              "zero_gain_tasks": 3.1442307692
+            },
+            "contextual": {
+              "confirmation": 48.4615384615,
+              "cost_per_use": 26.7980769231,
+              "development": 36.0,
+              "gain": 0.5099098558,
+              "history": 36.0,
+              "n": 104,
+              "net": -21.6989783654,
+              "qualification": 69.9230769231,
+              "reasons": {
+                "confirmation-failed": 25,
+                "no-development-gain": 3,
+                "qualification-failed": 31,
+                "qualified": 45
+              },
+              "setup": 190.3846153846,
+              "setup_failures": 17.0769230769,
+              "spent": 214.3846153846,
+              "test_calls": 24.0,
+              "test_failures": 1.9134615385,
+              "unused": 25.6153846154,
+              "zero_gain_tasks": 2.1442307692
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 7.5,
+              "development": 0.0,
+              "gain": 0.3537776442,
+              "history": 36.0,
+              "n": 104,
+              "net": -3.9622235577,
+              "qualification": 0.0,
+              "reasons": {
+                "insufficient-support": 6,
+                "not-worthwhile": 98
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0288461538,
+              "spent": 60.0,
+              "test_calls": 24.0,
+              "test_failures": 2.0480769231,
+              "unused": 180.0,
+              "zero_gain_tasks": 3.1442307692
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 7.5,
+              "development": 0.0,
+              "gain": 0.7140444712,
+              "history": 36.0,
+              "n": 104,
+              "net": -0.3595552885,
+              "qualification": 0.0,
+              "reasons": {
+                "unqualified-transfer": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.0288461538,
+              "spent": 60.0,
+              "test_calls": 24.0,
+              "test_failures": 1.9903846154,
+              "unused": 180.0,
+              "zero_gain_tasks": 0.6538461538
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -23.7675915306,
+              "mean": -22.2367548077,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 4.2051614671,
+              "status": "negative",
+              "ties": 0,
+              "upper": -20.7059180848,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -22.8499031645,
+              "mean": -21.3394230769,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 4.1492424151,
+              "status": "negative",
+              "ties": 0,
+              "upper": -19.8289429893,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -4.5,
+              "mean": -4.5,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -4.5,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 16.2059180848,
+              "mean": 17.7367548077,
+              "meaningful": true,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 4.2051614671,
+              "status": "positive",
+              "ties": 0,
+              "upper": 19.2675915306,
+              "wins": 104
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 76,
+              "lower": -1.4047881759,
+              "mean": -0.8973317308,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 1.3939672711,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.3898752857,
+              "wins": 28
+            }
+          }
+        }
+      }
+    },
+    "unrelated": {
+      "matched-cap": {
+        "128": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 0.0,
+              "gain": 0.7038834886,
+              "history": 0.0,
+              "n": 104,
+              "net": 2.3513348858,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 600.0,
+              "test_calls": 600.0,
+              "test_failures": 52.7692307692,
+              "unused": 0.0,
+              "zero_gain_tasks": 5.5
+            },
+            "contextual": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 0.0,
+              "gain": 0.693166241,
+              "history": 36.0,
+              "n": 104,
+              "net": 2.2441624099,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 600.0,
+              "test_calls": 564.0,
+              "test_failures": 49.8557692308,
+              "unused": 0.0,
+              "zero_gain_tasks": 5.7884615385
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 0.0,
+              "gain": 0.693166241,
+              "history": 36.0,
+              "n": 104,
+              "net": 2.2441624099,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 600.0,
+              "test_calls": 564.0,
+              "test_failures": 49.8557692308,
+              "unused": 0.0,
+              "zero_gain_tasks": 5.7884615385
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.6875,
+              "development": 0.0,
+              "gain": 0.693166241,
+              "history": 36.0,
+              "n": 104,
+              "net": 2.2441624099,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 600.0,
+              "test_calls": 564.0,
+              "test_failures": 49.8557692308,
+              "unused": 0.0,
+              "zero_gain_tasks": 5.7884615385
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.1251041174,
+              "mean": -0.107172476,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0492576684,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.0892408345,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.0,
+              "mean": 0.0,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "inconclusive",
+              "ties": 104,
+              "upper": 0.0,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.1251041174,
+              "mean": -0.107172476,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0492576684,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.0892408345,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.0,
+              "mean": 0.0,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "inconclusive",
+              "ties": 104,
+              "upper": 0.0,
+              "wins": 0
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.1251041174,
+              "mean": -0.107172476,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0492576684,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.0892408345,
+              "wins": 0
+            }
+          }
+        },
+        "32": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.7946634615,
+              "history": 0.0,
+              "n": 104,
+              "net": -1.8033653846,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 312.0,
+              "test_calls": 312.0,
+              "test_failures": 27.7596153846,
+              "unused": 0.0,
+              "zero_gain_tasks": 1.0576923077
+            },
+            "contextual": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.7722785457,
+              "history": 36.0,
+              "n": 104,
+              "net": -2.0272145433,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 312.0,
+              "test_calls": 276.0,
+              "test_failures": 24.5384615385,
+              "unused": 0.0,
+              "zero_gain_tasks": 1.1057692308
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.7722785457,
+              "history": 36.0,
+              "n": 104,
+              "net": -2.0272145433,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 312.0,
+              "test_calls": 276.0,
+              "test_failures": 24.5384615385,
+              "unused": 0.0,
+              "zero_gain_tasks": 1.1057692308
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 9.75,
+              "development": 0.0,
+              "gain": 0.7722785457,
+              "history": 36.0,
+              "n": 104,
+              "net": -2.0272145433,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 312.0,
+              "test_calls": 276.0,
+              "test_failures": 24.5384615385,
+              "unused": 0.0,
+              "zero_gain_tasks": 1.1057692308
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.257615752,
+              "mean": -0.2238491587,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0927557949,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.1900825653,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.0,
+              "mean": 0.0,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "inconclusive",
+              "ties": 104,
+              "upper": 0.0,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.257615752,
+              "mean": -0.2238491587,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0927557949,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.1900825653,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.0,
+              "mean": 0.0,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "inconclusive",
+              "ties": 104,
+              "upper": 0.0,
+              "wins": 0
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.257615752,
+              "mean": -0.2238491587,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0927557949,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.1900825653,
+              "wins": 0
+            }
+          }
+        },
+        "8": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 26.3004807692,
+              "development": 0.0,
+              "gain": 0.8637692308,
+              "history": 0.0,
+              "n": 104,
+              "net": -17.6627884615,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 210.4038461538,
+              "test_calls": 210.4038461538,
+              "test_failures": 15.9423076923,
+              "unused": 29.5961538462,
+              "zero_gain_tasks": 0.2884615385
+            },
+            "contextual": {
+              "confirmation": 0.0,
+              "cost_per_use": 28.4206730769,
+              "development": 0.0,
+              "gain": 0.8625949519,
+              "history": 36.0,
+              "n": 104,
+              "net": -19.7947235577,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 227.3653846154,
+              "test_calls": 191.3653846154,
+              "test_failures": 14.8846153846,
+              "unused": 12.6346153846,
+              "zero_gain_tasks": 0.2884615385
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 28.4206730769,
+              "development": 0.0,
+              "gain": 0.8625949519,
+              "history": 36.0,
+              "n": 104,
+              "net": -19.7947235577,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 227.3653846154,
+              "test_calls": 191.3653846154,
+              "test_failures": 14.8846153846,
+              "unused": 12.6346153846,
+              "zero_gain_tasks": 0.2884615385
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 28.4206730769,
+              "development": 0.0,
+              "gain": 0.8625949519,
+              "history": 36.0,
+              "n": 104,
+              "net": -19.7947235577,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 227.3653846154,
+              "test_calls": 191.3653846154,
+              "test_failures": 14.8846153846,
+              "unused": 12.6346153846,
+              "zero_gain_tasks": 0.2884615385
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -2.3869871623,
+              "mean": -2.1319350962,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.7006201934,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.87688303,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.0,
+              "mean": 0.0,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "inconclusive",
+              "ties": 104,
+              "upper": 0.0,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -2.3869871623,
+              "mean": -2.1319350962,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.7006201934,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.87688303,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.0,
+              "mean": 0.0,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "inconclusive",
+              "ties": 104,
+              "upper": 0.0,
+              "wins": 0
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -2.3869871623,
+              "mean": -2.1319350962,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.7006201934,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.87688303,
+              "wins": 0
+            }
+          }
+        }
+      },
+      "matched-depth": {
+        "128": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.6327283654,
+              "history": 0.0,
+              "n": 104,
+              "net": 3.3272836538,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 384.0,
+              "test_calls": 384.0,
+              "test_failures": 33.9903846154,
+              "unused": 216.0,
+              "zero_gain_tasks": 8.5288461538
+            },
+            "contextual": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.28125,
+              "development": 0.0,
+              "gain": 0.6327283654,
+              "history": 36.0,
+              "n": 104,
+              "net": 3.0460336538,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 420.0,
+              "test_calls": 384.0,
+              "test_failures": 33.9903846154,
+              "unused": 180.0,
+              "zero_gain_tasks": 8.5288461538
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.28125,
+              "development": 0.0,
+              "gain": 0.6327283654,
+              "history": 36.0,
+              "n": 104,
+              "net": 3.0460336538,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 420.0,
+              "test_calls": 384.0,
+              "test_failures": 33.9903846154,
+              "unused": 180.0,
+              "zero_gain_tasks": 8.5288461538
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.28125,
+              "development": 0.0,
+              "gain": 0.6327283654,
+              "history": 36.0,
+              "n": 104,
+              "net": 3.0460336538,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 420.0,
+              "test_calls": 384.0,
+              "test_failures": 33.9903846154,
+              "unused": 180.0,
+              "zero_gain_tasks": 8.5288461538
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.28125,
+              "mean": -0.28125,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.28125,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.0,
+              "mean": 0.0,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "inconclusive",
+              "ties": 104,
+              "upper": 0.0,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.28125,
+              "mean": -0.28125,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.28125,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.0,
+              "mean": 0.0,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "inconclusive",
+              "ties": 104,
+              "upper": 0.0,
+              "wins": 0
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -0.28125,
+              "mean": -0.28125,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -0.28125,
+              "wins": 0
+            }
+          }
+        },
+        "32": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.6339281851,
+              "history": 0.0,
+              "n": 104,
+              "net": 3.339281851,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 96.0,
+              "test_calls": 96.0,
+              "test_failures": 8.8365384615,
+              "unused": 216.0,
+              "zero_gain_tasks": 2.1442307692
+            },
+            "contextual": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.125,
+              "development": 0.0,
+              "gain": 0.6339281851,
+              "history": 36.0,
+              "n": 104,
+              "net": 2.214281851,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 132.0,
+              "test_calls": 96.0,
+              "test_failures": 8.8365384615,
+              "unused": 180.0,
+              "zero_gain_tasks": 2.1442307692
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.125,
+              "development": 0.0,
+              "gain": 0.6339281851,
+              "history": 36.0,
+              "n": 104,
+              "net": 2.214281851,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 132.0,
+              "test_calls": 96.0,
+              "test_failures": 8.8365384615,
+              "unused": 180.0,
+              "zero_gain_tasks": 2.1442307692
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 4.125,
+              "development": 0.0,
+              "gain": 0.6339281851,
+              "history": 36.0,
+              "n": 104,
+              "net": 2.214281851,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 132.0,
+              "test_calls": 96.0,
+              "test_failures": 8.8365384615,
+              "unused": 180.0,
+              "zero_gain_tasks": 2.1442307692
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -1.125,
+              "mean": -1.125,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.125,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.0,
+              "mean": 0.0,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "inconclusive",
+              "ties": 104,
+              "upper": 0.0,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -1.125,
+              "mean": -1.125,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.125,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.0,
+              "mean": 0.0,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "inconclusive",
+              "ties": 104,
+              "upper": 0.0,
+              "wins": 0
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -1.125,
+              "mean": -1.125,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -1.125,
+              "wins": 0
+            }
+          }
+        },
+        "8": {
+          "arms": {
+            "adaptive": {
+              "confirmation": 0.0,
+              "cost_per_use": 3.0,
+              "development": 0.0,
+              "gain": 0.6364014423,
+              "history": 0.0,
+              "n": 104,
+              "net": 3.3640144231,
+              "qualification": 0.0,
+              "reasons": {
+                "default": 104
+              },
+              "setup": 0.0,
+              "setup_failures": 0.0,
+              "spent": 24.0,
+              "test_calls": 24.0,
+              "test_failures": 2.2403846154,
+              "unused": 216.0,
+              "zero_gain_tasks": 0.5192307692
+            },
+            "contextual": {
+              "confirmation": 0.0,
+              "cost_per_use": 7.5,
+              "development": 0.0,
+              "gain": 0.6364014423,
+              "history": 36.0,
+              "n": 104,
+              "net": -1.1359855769,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 60.0,
+              "test_calls": 24.0,
+              "test_failures": 2.2403846154,
+              "unused": 180.0,
+              "zero_gain_tasks": 0.5192307692
+            },
+            "economic": {
+              "confirmation": 0.0,
+              "cost_per_use": 7.5,
+              "development": 0.0,
+              "gain": 0.6364014423,
+              "history": 36.0,
+              "n": 104,
+              "net": -1.1359855769,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 60.0,
+              "test_calls": 24.0,
+              "test_failures": 2.2403846154,
+              "unused": 180.0,
+              "zero_gain_tasks": 0.5192307692
+            },
+            "transfer": {
+              "confirmation": 0.0,
+              "cost_per_use": 7.5,
+              "development": 0.0,
+              "gain": 0.6364014423,
+              "history": 36.0,
+              "n": 104,
+              "net": -1.1359855769,
+              "qualification": 0.0,
+              "reasons": {
+                "no-proposals": 104
+              },
+              "setup": 36.0,
+              "setup_failures": 3.1442307692,
+              "spent": 60.0,
+              "test_calls": 24.0,
+              "test_failures": 2.2403846154,
+              "unused": 180.0,
+              "zero_gain_tasks": 0.5192307692
+            }
+          },
+          "effects": {
+            "contextual vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -4.5,
+              "mean": -4.5,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -4.5,
+              "wins": 0
+            },
+            "contextual vs transfer": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.0,
+              "mean": 0.0,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "inconclusive",
+              "ties": 104,
+              "upper": 0.0,
+              "wins": 0
+            },
+            "economic vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -4.5,
+              "mean": -4.5,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -4.5,
+              "wins": 0
+            },
+            "economic vs contextual": {
+              "alpha": 0.0003333333,
+              "losses": 0,
+              "lower": 0.0,
+              "mean": 0.0,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "inconclusive",
+              "ties": 104,
+              "upper": 0.0,
+              "wins": 0
+            },
+            "transfer vs adaptive": {
+              "alpha": 0.0003333333,
+              "losses": 104,
+              "lower": -4.5,
+              "mean": -4.5,
+              "meaningful": false,
+              "method": "student",
+              "n": 104,
+              "paired_sd": 0.0,
+              "status": "negative",
+              "ties": 0,
+              "upper": -4.5,
+              "wins": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

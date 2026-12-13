@@ -1,0 +1,110 @@
+# Reusable discoveries
+
+`librsi.discovery.DiscoveryLibrary` wraps a native `KnowledgeStore`. Each
+observation records the versioned procedure, family, run, signed gain,
+provenance, limitations and intended operating conditions. The same
+representation works for an implementation, selector, evaluator or protocol.
+A positive gain means the measured outcome improved. Pass `None` for an open
+hypothesis and use a short `failure` code for negative results.
+
+## Measure transfer on new cases
+
+This example learns a useful multiplier in one family and tests it in a
+different family. Its deterministic evaluator returns higher utility for a
+smaller error. Each case costs two evaluations on the shared ledger.
+
+```python
+from tempfile import TemporaryDirectory
+from pathlib import Path
+
+from librsi.discovery import DiscoveryLibrary
+from librsi.resources import Budget, Ledger
+
+with TemporaryDirectory() as directory, DiscoveryLibrary(
+    Path(directory) / "knowledge.sqlite", context="lab"
+) as library:
+    first = library.record(
+        kind="algorithm",
+        family="scaling",
+        procedure={"multiplier": 2},
+        features={"input": "scalar"},
+        requirements={"input": "scalar"},
+        dependencies={"scorer": "absolute-error-v1"},
+        run_id="first-study",
+        gain=1.5,
+        limitations=("Measured on positive inputs",),
+        share_with=("review",),
+    )
+    candidates = library.recommend(
+        kind="algorithm",
+        family="conversion",
+        features={"input": "scalar"},
+        dependencies={"scorer": "absolute-error-v1"},
+    )
+    assert candidates == (first,)
+    result = library.test_transfer(
+        first,
+        family="conversion",
+        run_id="held-out-1",
+        baseline={"multiplier": 1},
+        features={"input": "scalar"},
+        cases=({"x": 5, "y": 10}, {"x": 7, "y": 14}),
+        evaluate=lambda p, c: -abs(p["multiplier"] * c["x"] - c["y"]),
+        ledger=Ledger(Budget(evaluations=4)),
+    )
+    assert result.gain == 6 and result.uncertainty == 1
+    assert library.consolidate()[0].families == ("conversion", "scaling")
+    package = library.export([first.root], destination="review")
+
+with DiscoveryLibrary(context="review") as reviewer:
+    received, = reviewer.import_bundle(package, trusted_source="lab")
+    assert received.root == first.root
+```
+
+The transfer test counterbalances arm order, stores paired results with
+case digests and reports the mean utility difference with its standard error.
+The host owns fresh sampling and the evaluator version. External experiments
+can use `replicate` with their gain, uncertainty, cost and typed evidence
+references. An exact retry of a recorded replication is idempotent.
+
+## Inspect history and apply limits
+
+- `history()` includes negative and uncertain findings. `get(root)` resolves
+  an exact visible discovery. `retrieve` ranks applicable entries by family,
+  matching feature values, query term overlap and nested program structure.
+  Supply a `semantic_similarity(query, description)` function for a domain
+  vocabulary or embedding model.
+- `recommend` withholds nonpositive results, failures, gains no greater than
+  their reported uncertainty and records with unmet requirements or stale
+  dependencies. The latest local measurement of the same procedure in the
+  requested family takes precedence over a successful transfer from elsewhere.
+  A recommendation remains a search proposal. Independent qualification and
+  activation authority come from the normal application workflow.
+- `consolidate()` groups matching procedure identities, dependencies and
+  requirements. It reports common features of successful runs, recurring
+  failure counts, unresolved alternatives and sample statistics in the
+  supplied gain units. Duplicate runs and overlapping sources are flagged and
+  excluded from the pooled estimate. Only pool comparable utility scales.
+- `invalidate(entry_or_evidence_ref, reason=...)` excludes supporting evidence
+  and every dependent conclusion in the current context. A fresh independent
+  replication records its parent as lineage and can establish new evidence.
+  Inspect the original history with `history(include_invalid=True)`.
+
+## Share a procedure deliberately
+
+Export only from the owning context and only to named recipients in
+`share_with`. An imported procedure cannot be forwarded by the recipient.
+The payload includes its full procedure, features, limitations and provenance
+references. Keep private case data out of these fields. The receiver checks
+the source, destination, grant and canonical bytes of every entry before
+storing a batch of local receipts.
+
+The caller must authenticate the source over a trusted channel. An optional
+`expected_digest` checks an independently obtained SHA-256 of the exact UTF-8
+bundle. A self-reported source name or checksum does not prove authorship.
+Context names bound retrieval in this API. Database file permissions and
+access to underlying stores remain host responsibilities. Invalidation in one
+context has no automatic effect on a previously exported copy.
+
+Run `python -m pytest tests/test_discovery.py` for transfer, disagreement,
+permission and requalification tests.

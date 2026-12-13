@@ -9,8 +9,8 @@ authority.
 
 ## Installation and entrypoints
 
-The core library and `librsi.service` have no third-party runtime dependency.
-Install optional projections from a checkout with one of:
+The [computational stack](dependencies.md) ships with the core library.
+Install the desired transport from a checkout using its named extra.
 
 ```console
 python -m pip install -e '.[server]'
@@ -131,7 +131,12 @@ reach libRSI state.
 
 Loopback Streamable HTTP may be used without auth for disposable local composition.
 Non-loopback binding requires all of `LIBRSI_MCP_TOKEN`, `--auth-issuer-url`, and
-`--auth-resource-url`; partial configuration is rejected. The server uses stateless
+`--auth-resource-url`. Partial configuration is rejected. Issue a distinct
+static bearer for this resource only. The CLI binds it to the configured URL
+and enables the MCP SDK's resource check. A static bearer is a configured
+secret and carries no independently signed audience. For federated tokens,
+supply a verifier that validates the issuer and token audience.
+The server uses stateless
 Streamable HTTP, so protocol sessions do not become libRSI run state.
 
 ## Operational boundary
@@ -143,3 +148,84 @@ Streamable HTTP, so protocol sessions do not become libRSI run state.
 - Never treat a successful provider call as evidence, candidate acceptance, or target
   mutation. Canonical workflow policy derives those meanings from typed results.
 - Close the service or use its context manager so SQLite resources shut down cleanly.
+
+## Registered autonomous operations
+
+The service exposes autonomous investigations only when the process owner
+supplies `improvement_bindings`. One binding describes one named profile.
+Code, case sets, objectives, resource caps, search and recursion settings,
+permissions and monitoring policy are frozen at startup. Remote calls cannot
+load executable objects, choose paths, raise limits or change protected criteria.
+
+A trusted process factory can bind the following local example.
+
+```python
+from librsi.autonomous import Budget, MaintenancePolicy, Objective, Target
+from librsi.service import ImprovementBinding, LibRSIService
+
+def service(*, data_directory, limits):
+    correction = ImprovementBinding(
+        name="correction",
+        target=Target("correction", {"offset": 0}, {"offset": [0, 1, 2, 3]}),
+        objective=Objective(minimize="error"),
+        evaluator=lambda config, case: {"error": abs(case + config["offset"] - (case + 2))},
+        development_cases=(1, 2, 3, 4),
+        qualification_cases=(5, 6, 7, 8),
+        verification_cases=(9, 10, 11, 12),
+        budget=Budget(evaluations=20, model_calls=0, max_cost_usd=0),
+        maintenance=MaintenancePolicy(qualification_cases=(13, 14, 15), now=1),
+        search="grid",
+    )
+    return LibRSIService.local(
+        data_directory, limits=limits, improvement_bindings=(correction,)
+    )
+```
+
+Use the same `--factory module:service` with the CLI, HTTP or MCP executable.
+This flag loads trusted process code. Keep it under operator control. The
+binding above is recommendation-only. Set `recursive=True` and choose adaptive
+search for bounded recursive experiments. Update `scorer_id` and target
+`version` when their implementations change. Rotate protected cases and
+monitoring ticks before new investigations.
+
+| CLI operation | HTTP route under `/v1/autonomous/{name}` | MCP tool | HTTP permission |
+|---|---|---|---|
+| `plan` | `POST /plan` | `librsi_autonomous_plan` | read |
+| `improve` | `POST /improve` | `librsi_autonomous_improve` | mutate or apply |
+| `history` | `GET /history` | `librsi_autonomous_history` | read |
+| `maintain` | `POST /maintain` | `librsi_autonomous_maintain` | mutate or apply |
+
+Get binding names from the capabilities response. The improvement request
+requires a durable `run_id`, e.g. `{"run_id":"study-1"}`. Use `{}` for other
+POST requests. Names and run IDs start with an ASCII letter or digit and use
+at most 128 letters, digits, dots, colons, underscores or hyphens. Replaying
+the exact request returns the persisted result. History returns the most
+recent reports up to the service query limit. These are operator reports and
+can contain held-out results. Restrict access accordingly.
+
+Adoption requires an explicit host declaration `allow_adoption=True`, a request
+with `"adopt": true`, and an HTTP apply credential. A plan can preview this
+budget with read permission. Monitoring that delegates changes likewise
+requires both permissions and the request flag. The MCP projection has no
+application permission. It can only request recommendations and non-applying
+monitoring. A local CLI operator uses `--adopt` for delegated changes. Every
+application still has to pass the native qualification and verification checks.
+
+### Bundled CLI example
+
+With no factory the CLI has one local, deterministic binding named `offline`.
+Run the following commands in a fresh directory to verify local adoption,
+restart and monitoring. They use no model calls.
+
+```bash
+librsi --data-dir ./offline-profile autonomous plan --adopt
+librsi --data-dir ./offline-profile autonomous improve --run-id estimate-1 --adopt
+librsi --data-dir ./offline-profile autonomous history
+librsi --data-dir ./offline-profile autonomous maintain
+```
+
+The measured offset moves from 0 to 2. The monitoring tick compares the
+new revision with its predecessor on fresh cases. Omit `--adopt` for a
+recommendation only, using a separate fresh directory for that experiment.
+The example intentionally fixes the split identities, so a new run cannot
+present the same qualification cases as fresh proof.

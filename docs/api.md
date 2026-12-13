@@ -1,7 +1,17 @@
 # Public API guide
 
-libRSI has one semantic engine with three public altitudes. Use the highest altitude
-that exposes the control you need.
+Choose the interface that matches the work your host owns.
+
+| Goal | Import and guide |
+| --- | --- |
+| Optimize a bounded target and monitor the result | [`librsi.autonomous.RSI`](autonomous.md) |
+| Supply an adapter, proposer and reviewer | [`librsi.AdaptiveLoop`](adaptive-operation.md) |
+| Step through or dispatch a native workflow | [`librsi.LibRSI`](#facade-first-use) |
+| Run a development search without application | [`librsi.search`](search.md) |
+| Build a computational procedure | [`librsi.representations`](computational-procedures.md) |
+| Estimate effects and develop an evaluator | [`librsi.experimental` and `librsi.evaluators`](experimental-design.md) |
+| Schedule metered workers | [`librsi.distributed`](distributed.md) |
+| Reuse or retire a qualified revision | [`librsi.lifecycle`](lifecycle.md) |
 
 ## Small embedded improvement
 
@@ -36,10 +46,9 @@ Use one serialized owner per working database, small run histories, and a small
 knowledge corpus. Avoid overlapping managed calls: there are no cross-owner action
 leases or exactly-once provider effects. SQLite appends still validate the full
 history; knowledge queries can scan the corpus and make repeated lookups. Optional
-HTTP/service use is serialized and can block during managed work. Long histories,
-concurrent service operation, storage redesign, broader search policies, provider
-lifecycle redesign, and broad API cleanup remain deferred until a concrete use case
-needs them. Local command root restrictions validate cwd only; they do not sandbox
+HTTP/service use is serialized and can block during managed work. See [storage](storage.md) for optional compression and indexed task histories,
+[concurrent serving](concurrent-adaptive-operation.md) for the separate learning
+owner, and [distributed experimentation](distributed.md) for leased jobs. Local command root restrictions validate cwd only; they do not sandbox
 filesystem access. POSIX timeouts clean up owned process groups, but cannot contain
 descendants that deliberately leave the group.
 
@@ -77,8 +86,8 @@ silently converted into success.
 
 `librsi.service.LibRSIService`, the `librsi` CLI, HTTP, and MCP projections wrap the same
 external-agent controller and persistence contracts. They do not own another state
-machine. The base wheel installs the core CLI and zero dependencies. HTTP and MCP are
-separate extras:
+machine. The base wheel installs the CLI and [computational dependencies](dependencies.md).
+Use the named extras to request HTTP and MCP support explicitly.
 
 ```bash
 python -m pip install 'libRSI[server]'  # FastAPI and Uvicorn
@@ -109,8 +118,7 @@ Typed records, capability protocols, and projection codecs remain in their ownin
 modules and in the documented top-level exports; `librsi.expert` does not duplicate
 them. Top-level `librsi.__all__` retains every `0.2.0` compatibility export and the
 additive `0.3.0` surface. The distribution includes `py.typed`; public records,
-protocols, and facade methods are statically typed and checked on Python 3.11, 3.12,
-and 3.13.
+protocols and facade methods are statically typed. CI targets Python 3.12–3.14.
 
 Canonical records are immutable and content-addressed. Hosts own filesystems,
 subprocesses, providers, credentials, deployment, authoritative target observation, and
@@ -119,4 +127,4 @@ improvement; verification evaluates the actual host-observed state.
 
 ## Adaptive operation through consumer use
 
-`AdaptiveLoop`, `LearningPolicy`, `LearningCase`, `LearningAdapter`, `TaskMeasurement`, `LearningResult`, and `LearningStore` provide the public opt-in composition for measured feedback, bounded strategy revisions, durable restart and governed next-task adoption. `LocalLearningStore` implements the replaceable persistence contract with local files and SQLite; consumers own serialization, fencing, and the lifecycle of custom stores. See the [adapter contract and scheduling guide](adaptive-operation.md) and [executable template](../examples/adaptive_strategy.py). Core dependencies remain empty.
+`AdaptiveLoop`, `LearningPolicy`, `LearningCase`, `LearningAdapter`, `TaskMeasurement`, `LearningResult`, and `LearningStore` provide the public opt-in composition for measured feedback, bounded strategy revisions, durable restart and governed next-task adoption. `LocalLearningStore` implements the replaceable persistence contract with local files and SQLite; consumers own serialization, fencing, and the lifecycle of custom stores. See the [adapter contract and scheduling guide](adaptive-operation.md) and [executable template](../examples/adaptive_strategy.py).

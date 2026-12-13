@@ -18,6 +18,7 @@ from .records import (
     ApplicationRequest,
     ApplicationVerification,
     RollbackReceipt,
+    _verification_outcome,
 )
 
 
@@ -181,6 +182,12 @@ def verification_input_from_action(
     return application
 
 
+def verification_inputs(action: Action) -> dict[str, str]:
+    """Bind a new experiment to the receipt and the exact pending verifier action."""
+    receipt = verification_input_from_action(action)
+    return {"application_receipt": receipt.root, "verification_action": action.root}
+
+
 def make_verification_result(
     *,
     action: Action,
@@ -203,9 +210,9 @@ def make_verification_result(
             batch,
             risk_policy=command.risk_policy,
         )
-        disposition = "verified" if assessment.disposition == "accepted" else "rejected"
-        reason = "; ".join(assessment.reasons)
+        disposition, reason = _verification_outcome(assessment, binding_version=2)
     verification = ApplicationVerification(
+        binding_version=2,
         request=application.request,
         application=application,
         action=action,
@@ -382,6 +389,9 @@ class ApplicationActionResultValidator:
     action_kind = APPLY_CANDIDATE_ACTION_KIND
 
     def validate(self, state: RunState, result: ActionResult) -> None:
+        self._validate(state, result, legacy_replay=False)
+
+    def _validate(self, state: RunState, result: ActionResult, *, legacy_replay: bool) -> None:
         if type(state) is not RunState:
             raise TypeError("application validation requires a RunState")
         if type(result) is not ActionResult:
@@ -399,7 +409,9 @@ class ApplicationActionResultValidator:
                 raise ValueError(
                     "verifier infrastructure failures require a typed unavailable report"
                 )
-            verification_from_result(result)
+            report = verification_from_result(result)
+            if not legacy_replay and report.binding_version != 2:
+                raise ValueError("new verification requires a receipt-bound experiment")
         elif result.action.kind == ROLLBACK_APPLICATION_ACTION_KIND:
             application, _ = rollback_input_from_action(result.action)
             command = application_command_from_action(application.action)

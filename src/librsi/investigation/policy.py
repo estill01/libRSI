@@ -19,6 +19,7 @@ from .records import (
     InvestigationFinding,
     InvestigationRequest,
     InvestigationResult,
+    _canonical_belief,
     _investigation_stop_reason,
     investigation_unresolved,
 )
@@ -148,21 +149,7 @@ class InvestigationPolicy:
             raise TypeError("investigation belief requires an InvestigationRequest")
         if not isinstance(hypothesis, Hypothesis):
             raise TypeError("investigation belief requires a Hypothesis")
-        items = tuple(sorted(evidence, key=lambda item: item.root))
-        prior = BeliefState(
-            subject_ref=hypothesis.ref,
-            status="proposed",
-            confidence=0.5,
-            target_snapshot=investigation.target_snapshot,
-        )
-        if not items:
-            return prior
-        return self.epistemics.aggregate(
-            subject=hypothesis,
-            evidence=items,
-            prior=prior,
-            current_snapshot=investigation.target_snapshot,
-        )
+        return _canonical_belief(hypothesis, evidence, investigation)
 
     def initial_branch(
         self,

@@ -155,6 +155,14 @@ class ApplicationWorkflow:
             current_snapshot,
             rollback_failed=rollback_failed,
         )
+        # A historical prefix can be inspected, but pending application still
+        # needs current authority before issuing or executing any effect.
+        if (
+            request.verification_version == 1
+            and projection.application is None
+            and state.status in {"active", "waiting"}
+        ):
+            request.require_review_agreement()
         if state.status == "waiting":
             if len(state.pending_actions) != 1:
                 raise ValueError("waiting application state requires one pending action")

@@ -1,0 +1,196 @@
+"""Trusted evaluation bindings for in-process workers and authenticated transports."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from threading import Event, Thread
+from typing import Any
+
+from ..application import APPLICATION_ACTION_KINDS
+from ..capabilities import Experimenter
+from ..identity import FrozenMap, thaw
+from ..records import record_from_dict
+from ..resources import Ledger
+from ..runtime import Action, ActionResult
+from .contracts import Coordinator, Evaluator, Experiment, Lease, LostLease, Worker
+
+
+def native_experimenter(provider: Experimenter, *, action_kind: str) -> Evaluator:
+    """Adapt an existing pure Experimenter for one owner-approved action kind."""
+    if action_kind in APPLICATION_ACTION_KINDS:
+        raise ValueError("workers have no application authority")
+
+    def evaluate(job: Experiment, account: Ledger) -> Mapping[str, Any]:
+        action = record_from_dict(thaw(job.inputs["action"]))
+        if type(action) is not Action or action.kind != action_kind:
+            raise ValueError("experiment requires the declared runtime action")
+        result = provider.experiment(action)
+        if type(result) is not ActionResult or result.action != action:
+            raise ValueError("provider did not answer the exact assigned action")
+        # run_one has charged the first evaluation. A legacy 'calls' meter
+        # measures backend invocations, not the number of nested model calls.
+        usage = dict(result.resource_usage)
+        usage["evaluations"] = max(0, usage.get("evaluations", 0) - 1)
+        account.account_result(replace(result, resource_usage=usage))
+        return result.to_dict()
+
+    return evaluate
+
+
+def run_one(
+    coordinator: Coordinator,
+    worker: Worker,
+    evaluators: Mapping[str, Evaluator],
+    *,
+    heartbeat_seconds: float = 10,
+) -> bool:
+    """Execute one attempt. Return False on idle. Heartbeat loss cancels nested work."""
+    if not math.isfinite(heartbeat_seconds) or heartbeat_seconds <= 0:
+        raise ValueError("heartbeat interval must be positive")
+    if not set(worker.capabilities) <= evaluators.keys():
+        raise ValueError("every advertised capability needs a local binding")
+    lease = coordinator.claim(worker)
+    if lease is None:
+        return False
+    job = lease.experiment
+    account = Ledger(job.budget)
+    done = Event()
+    revoked = Event()
+
+    def heartbeat() -> None:
+        while not done.wait(heartbeat_seconds):
+            try:
+                coordinator.renew(lease)
+            except Exception:
+                # Unknown connectivity cannot extend a lease. Stop local work
+                # and let the owner decide whether to retry after expiry.
+                revoked.set()
+                account.cancel()
+                return
+
+    thread = Thread(target=heartbeat, daemon=True)
+    thread.start()
+    output: Mapping[str, Any] | None = None
+    error = None
+    retryable = False
+    try:
+        account.charge(evaluations=1)
+        output = evaluators[job.capability](job, account)
+        account.check()
+        if not isinstance(output, Mapping):
+            raise TypeError("evaluation must return a JSON object")
+        output = FrozenMap(output).to_dict()
+    except Exception as exc:
+        output = None
+        error = str(exc) or type(exc).__name__
+        retryable = isinstance(exc, (TimeoutError, ConnectionError))
+    finally:
+        done.set()
+        thread.join()
+    if revoked.is_set():
+        raise LostLease("worker could not confirm continued ownership")
+    coordinator.finish(lease, usage=account.usage, output=output, error=error, retryable=retryable)
+    return True
+
+
+def run_workers(
+    coordinator: Coordinator,
+    workers: Sequence[Worker],
+    evaluators: Mapping[str, Evaluator],
+    *,
+    heartbeat_seconds: float = 10,
+) -> int:
+    """Drain ready work in parallel. One execution slot per advertised worker slot."""
+
+    def drain(worker: Worker) -> int:
+        completed = 0
+        while run_one(coordinator, worker, evaluators, heartbeat_seconds=heartbeat_seconds):
+            completed += 1
+        return completed
+
+    slots = [worker for worker in workers for _ in range(worker.slots)]
+    if not slots:
+        raise ValueError("supply at least one worker")
+    with ThreadPoolExecutor(len(slots)) as pool:
+        return sum(pool.map(drain, slots))
+
+
+class RemoteCoordinator:
+    """JSON RPC client over a host-authenticated, timeout-bounded transport.
+
+    The transport must map lease conflicts to LostLease. No Python objects or
+    arbitrary method names are sent. No operator control methods are exposed.
+    """
+
+    def __init__(self, request: Callable[[dict[str, Any]], dict[str, Any]]) -> None:
+        self._request = request
+
+    def claim(self, worker: Worker) -> Lease | None:
+        data = self._request({"op": "claim", "worker": worker.to_dict()})["lease"]
+        if data is None:
+            return None
+        lease = Lease.from_dict(data)
+        job = lease.experiment
+        if (
+            lease.worker != worker
+            or job.environment != worker.environment
+            or job.capability not in worker.capabilities
+            or (
+                worker.investigations is not None and job.investigation not in worker.investigations
+            )
+        ):
+            raise LostLease("assignment names another worker or environment")
+        return lease
+
+    def renew(self, lease: Lease) -> float:
+        return self._request({"op": "renew", "lease": lease.to_dict()})["expires_at"]
+
+    def finish(
+        self,
+        lease: Lease,
+        *,
+        usage: Mapping[str, float],
+        output: Mapping[str, Any] | None = None,
+        error: str | None = None,
+        retryable: bool = False,
+    ) -> None:
+        self._request(
+            dict(
+                op="finish",
+                lease=lease.to_dict(),
+                usage=usage,
+                output=output,
+                error=error,
+                retryable=retryable,
+            )
+        )
+
+
+def handle_worker(
+    coordinator: Coordinator, authorized: Worker, message: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Server half. Resolve *authorized* from service authentication, outside the message."""
+    op = message["op"]
+    if op == "claim":
+        if Worker(**message["worker"]) != authorized:
+            raise PermissionError("worker differs from its authenticated identity")
+        lease = coordinator.claim(authorized)
+        return {"lease": lease.to_dict() if lease else None}
+    if op not in ("renew", "finish"):
+        raise ValueError("unsupported worker operation")
+    supplied = Lease.from_dict(message["lease"])
+    if supplied.worker != authorized:
+        raise PermissionError("lease belongs to a different worker")
+    if op == "renew":
+        return {"expires_at": coordinator.renew(supplied)}
+    coordinator.finish(
+        supplied,
+        usage=message["usage"],
+        output=message["output"],
+        error=message["error"],
+        retryable=message["retryable"],
+    )
+    return {}

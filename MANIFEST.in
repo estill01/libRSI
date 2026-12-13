@@ -2,23 +2,14 @@ include CHANGELOG.md
 include LICENSE
 include README.md
 include pyproject.toml
-include docs/api.md
-include docs/consumer-integration.md
-include docs/cross-domain-agnosticism.md
-include docs/external-agent-protocol.md
-include docs/license-decision.md
-include docs/migration-0.2.md
-include docs/providers.md
-include docs/release-gate.md
-include docs/service-protocol.md
-include docs/goal-intake.md
+include uv.lock
+include tools/check_install.py
+include tools/qualify_sessions.py
+include docs/*.md
 recursive-include skills *.md
-include docs/search-benchmark.md
-include docs/llm-search-benchmark.md
-include docs/recursive-search-benchmark.md
-include docs/system-dogfoods.md
 recursive-include docs/assets *.webp *.png *.svg
-recursive-include docs/benchmarks *.json *.gz *.txt
+recursive-include docs/benchmarks *.json *.gz *.txt *.md
+recursive-include benchmarks *.py
 recursive-include examples *.py
 include examples/data/scifact-split.json
 prune docs/implementation

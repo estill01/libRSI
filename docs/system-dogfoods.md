@@ -38,10 +38,11 @@ Immutable behavioral roots cover executed function code/defaults/closures and
 class-owned methods, descriptors, annotations, and fields. They are revalidated
 before use, so in-place mutation of an otherwise identical function or class
 object also fails closed.
-The external-agent schema source root is
-`89edd647d75977f1b33dba9173118ae5490f1699a9e5725e28207961b8fd4e1a`.
+The external-agent success schema requires `binding_version=2` on new application
+verifications. The schema source root is
+`421fa9fd713250c7d7f63324bfb7d20554513c9b7aab752e382a12a7b3df7249`.
 The canonical descriptive manifest SHA-256 is
-`f826048537680971c04c596c996e84e6de4a2954ace84c36ff7cab0f4a860505`;
+`2ff28a2387ee8092618e751b4bbcc3ebc5d6d761e2173f0ecbf3068551ddd82b`;
 its component version is the `0.3.0` release candidate.
 
 The lifecycle package checks only host shape, process ownership, run references,

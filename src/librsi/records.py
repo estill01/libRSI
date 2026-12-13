@@ -5,7 +5,7 @@ import json
 import math
 import string
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field, fields
+from dataclasses import MISSING, dataclass, field, fields
 from typing import Any, ClassVar, TypeVar
 
 from ._operation import decoding_scope
@@ -246,17 +246,47 @@ def _serialize_value(value: Any) -> Any:
     raise TypeError(f"unsupported record value type: {type(value).__name__}")
 
 
+_FIELD_CACHE: dict[type[SemanticRecord], tuple[tuple[str, Any, bool], ...]] = {}
+
+
+def _record_fields(record_type: type[SemanticRecord]) -> tuple[tuple[str, Any, bool], ...]:
+    """Old envelopes omit the old default even when new constructors change it."""
+    if record_type not in _FIELD_CACHE:
+        _FIELD_CACHE[record_type] = tuple(
+            (
+                item.name,
+                item.metadata.get(
+                    "legacy_default", item.default if item.metadata.get("omit_default") else MISSING
+                ),
+                item.metadata.get("preserve_explicit_default", False),
+            )
+            for item in fields(record_type)
+            if item.name not in {"metadata", "root"}
+        )
+    return _FIELD_CACHE[record_type]
+
+
+def _data(record: SemanticRecord, convert: Callable[[Any], Any]) -> dict[str, Any]:
+    result = {}
+    for name, legacy, _ in _record_fields(type(record)):
+        value = getattr(record, name)
+        if legacy is MISSING or value != legacy:
+            result[name] = convert(value)
+    return result
+
+
 def _record_document(record: SemanticRecord, convert: Callable[[Any], Any]) -> dict[str, Any]:
+    data = _data(record, convert)
+    # Some historical envelopes wrote explicit defaults outside semantic
+    # identity. Action payloads embed the full envelope, including those keys.
+    for name in record._explicit_defaults:
+        data[name] = convert(getattr(record, name))
     return {
         "$schema": _RECORD_SCHEMA,
         "record_type": record.record_type,
         "schema_version": record.schema_version,
         "root": record.root,
-        "data": {
-            item.name: convert(getattr(record, item.name))
-            for item in fields(record)
-            if item.name not in {"metadata", "root"}
-        },
+        "data": data,
         "metadata": thaw(_freeze_map(record.metadata)),
     }
 
@@ -288,6 +318,7 @@ def _decode_value(value: Any, cache: _DecodeCache) -> Any:
 class SemanticRecord:
     """Immutable, self-identifying, durably serializable semantic record."""
 
+    _explicit_defaults: ClassVar[tuple[str, ...]] = ()
     RECORD_TYPE: ClassVar[str] = "record"
     SCHEMA_VERSION: ClassVar[int] = 1
 
@@ -322,11 +353,7 @@ class SemanticRecord:
         return RecordRef.from_record(self)
 
     def identity_data(self) -> dict[str, Any]:
-        return {
-            item.name: _identity_value(getattr(self, item.name))
-            for item in fields(self)
-            if item.name not in {"metadata", "root"}
-        }
+        return _data(self, _identity_value)
 
     def identity_payload(self) -> dict[str, Any]:
         return {
@@ -1359,7 +1386,16 @@ def _record_from_dict(payload: Mapping[str, Any], cache: _DecodeCache) -> Semant
     decoded = _decode_value(data, cache)
     if not isinstance(decoded, Mapping):
         raise ValueError("serialized semantic record data must be a mapping")
-    record = record_cls(**dict(decoded), metadata=dict(metadata))
+    arguments = dict(decoded)
+    explicit = []
+    for name, legacy, preserve in _record_fields(record_cls):
+        if legacy is not MISSING:
+            if preserve and name in arguments and arguments[name] == legacy:
+                explicit.append(name)
+            arguments.setdefault(name, legacy)
+    record = record_cls(**arguments, metadata=dict(metadata))
+    if explicit:
+        object.__setattr__(record, "_explicit_defaults", tuple(explicit))
     if record.root != expected_root:
         raise ValueError("serialized semantic record root does not match its identity-bearing data")
     if cache_key is not None and len(cache.records) < 2048:

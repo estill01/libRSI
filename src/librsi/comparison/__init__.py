@@ -1,5 +1,6 @@
 """Evidence-bound comparative evaluation, selection, and search proposals."""
 
+from ..reviews import ReviewDecision, ReviewPolicy
 from .policy import ComparativeSelectionPolicy
 from .records import (
     ASSESSMENT_DISPOSITIONS,
@@ -42,6 +43,8 @@ __all__ = [
     "CriterionAssessment",
     "PairedDesign",
     "RankedCandidate",
+    "ReviewDecision",
+    "ReviewPolicy",
     "RiskPolicy",
     "SearchProposal",
     "SearchRequest",

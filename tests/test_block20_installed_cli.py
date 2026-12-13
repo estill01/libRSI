@@ -61,7 +61,7 @@ def test_built_wheel_installs_and_drives_the_external_cli(tmp_path: Path) -> Non
         assert "Provides-Extra: mcp" in metadata_text
         assert "Provides-Extra: service" in metadata_text
         assert 'Requires-Dist: fastapi<1,>=0.141; extra == "server"' in metadata_text
-        assert 'Requires-Dist: mcp<3,>=2; extra == "mcp"' in metadata_text
+        assert 'Requires-Dist: mcp<3,>=2.3; extra == "mcp"' in metadata_text
         archive.extractall(site_packages)
 
     isolated = os.environ.copy()

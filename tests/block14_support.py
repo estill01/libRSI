@@ -177,6 +177,7 @@ def trial_batch(
     baseline_snapshot: TargetSnapshot | None = None,
     sparse_metrics: bool = False,
     experiment_suffix: str = "",
+    inputs: dict[str, str] | None = None,
 ) -> CandidateTrialBatch:
     evaluator = ExperimentEvaluator()
     metrics = (
@@ -230,6 +231,7 @@ def trial_batch(
         baseline_snapshot=baseline_snapshot or context.baseline_snapshot,
         candidate_snapshot=candidate.snapshot,
         repetitions=3,
+        inputs=inputs,
         seeds=(1, 2, 3),
         validity_requirements={"require_all_metrics": not sparse_metrics},
     )

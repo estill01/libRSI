@@ -1,0 +1,100 @@
+# Persistent experiment workers
+
+One coordinator host owns a local SQLite file. Several threads or processes
+on that host may open the same file. Remote workers use the restricted JSON
+protocol below. Keep the database on the coordinator, with normal local
+filesystem locking and durability.
+
+```python
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from librsi.distributed import ExperimentQueue, Experiment, Worker, run_workers
+from librsi.resources import Budget
+
+def evaluate(job, ledger):
+    ledger.charge(compute_units=1)
+    return {"error": abs(job.inputs["value"] - 4)}
+
+with TemporaryDirectory() as directory:
+    queue = ExperimentQueue(Path(directory) / "experiments.db")
+    queue.start("development", Budget(evaluations=10, compute_units=10, seconds=60))
+    worker = Worker("cpu-1", "scorer-v1", ("measure",), slots=2,
+                    capacity={"cores": 2}, investigations=("development",))
+    keys = [queue.submit(Experiment(
+        "development", f"setting-{i}", "measure", "scorer-v1", {"value": i},
+        budget=Budget(evaluations=1, compute_units=1), requirements={"cores": 1},
+    )) for i in range(5)]
+    assert run_workers(queue, [worker], {"measure": evaluate}) == 5
+    assert queue.inspect(keys[4])["attempts"][0]["outcome"]["output"] == {"error": 0}
+    assert queue.usage("development")["charged"]["evaluations"] == 5
+```
+
+Use the experiment inputs to pin the procedure and workload, seed, task
+assignment and scorer revision. Name an immutable execution environment
+including dependencies. The owner binds capabilities to trusted local
+functions. `native_experimenter(provider, action_kind=...)` adapts an existing
+pure Experimenter whose input is an action document under `inputs["action"]`.
+The native result still requires its usual validation before submission.
+An externally metered provider must enforce its own limits before executing.
+
+The scheduler matches environment, capability, scope and available resources
+across active attempts. Higher priorities precede earlier submissions at
+equal capacity. A new worker identity is required for changed capabilities.
+`workers(max_age=...)` lists recently polling or renewing workers. Submit
+and inspect can continue during computation. Separate investigations may run
+concurrently. `run_workers` drains ready work and returns the number of attempts.
+A persistent worker can poll `run_one` and back off when it returns false.
+
+## Remote transport
+
+On the coordinator wrap `handle_worker(queue, authorized_worker, message)` in a
+mutually authenticated service. Derive the worker and its permitted
+`investigations` from the authenticated peer. An empty tuple grants no access.
+Omitting the scope means all matching investigations, appropriate only for
+trusted local workers. Never trust a caller to choose its permissions. On the
+worker pass `RemoteCoordinator(request)` into `run_one`. The host supplies a
+bounded request function that sends and receives JSON objects and translates
+lease conflicts to `LostLease`. Only claim, renew and finish cross this boundary.
+Protect trial material and lease tokens in storage and transit. The library
+does not open a listening socket or distribute executable code.
+
+## Recovery and authority
+
+- Atomically reserve a worst-case budget on claim. Supply explicit per-attempt
+  caps for each constrained meter, including zero if unused. The worker charges
+  one evaluation on entry and passes a shared ledger to the evaluator for
+  nested calls. A settled receipt bills actual usage. Loss of a worker bills
+  its full declared allowance. Uncapped usage for a missing worker remains
+  unknown. Group deadlines count offline time.
+- Pick a heartbeat well inside the lease duration. Cancellation fences results
+  immediately and workers cancel cooperatively on renewal failure. Use executor
+  limits for blocking operations. A later claim, inspection or usage read
+  recovers expired leases. Timeouts and connection failures retry within the
+  declared allowance. A stale generation cannot publish. A duplicate final
+  acknowledgement is safe only for the exact same receipt.
+- An interrupted attempt may execute again. Require pure evaluations or an
+  external idempotency barrier keyed by `experiment.root`. Each experiment has
+  one published outcome. Keep application outside worker execution.
+- For native applications the authorized controller first calls
+  `queue.register_target(snapshot)`. Only the first successful
+  `queue.begin_application(request)` grants ownership at that exact snapshot.
+  False means reconcile the original request instead of repeating an effect.
+  `queue.finish_application(result)` advances or restores the fence using a
+  settled native receipt-bound verification or rollback. After an application
+  failure, also pass a fresh unchanged `observed_snapshot`. Unknown effects
+  and failed rollback leave the target fenced for operator reconciliation. The
+  actual effect adapter must independently check current state and persist
+  idempotent receipts. The database fence cannot transact a third-party effect.
+
+## Execution comparison
+
+Run `python -m benchmarks.worker_comparison` from a checkout with libRSI
+installed. In a separate environment including `distributed==2026.11.0`, add
+`--dask` for an optional two-process Dask LocalCluster comparison. The
+[retained run](benchmarks/qualification/workers.json) evaluated 48 CPU-bound
+jobs with 100,000 integer residuals each. All three arms produced the same
+score digest and charged 4.8 million compute units. Warm Dask processes
+drained the batch faster than the serial owner in this run. Adding cluster
+startup made the total slower. These are single-host observations under
+concurrent load. The comparison motivates keeping the bounded native worker
+available and measuring actual workload size before introducing a cluster.

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import ClassVar
 
 from ..comparison import CandidateAssessment, RiskPolicy
@@ -70,8 +70,11 @@ class ApplicationRequest(SemanticRecord):
     current_snapshot: TargetSnapshot
     apply: bool = False
     governance_authority: ApplicationGovernanceAuthority | None = None
+    verification_version: int = field(default=2, metadata={"legacy_default": 1})
 
     def __post_init__(self) -> None:
+        if type(self.verification_version) is not int or self.verification_version not in (1, 2):
+            raise ValueError("unsupported application verification version")
         object.__setattr__(
             self,
             "application_id",
@@ -108,6 +111,8 @@ class ApplicationRequest(SemanticRecord):
                 ) from error
             if type(authority) is not authority_class:
                 raise ValueError("application governance authority is not a canonical record")
+            if self.verification_version < authority.minimum_verification_version:
+                raise ValueError("application cannot weaken the approved verification version")
             if (
                 authority.requirement != requirement
                 or authority.candidate != self.candidate
@@ -152,6 +157,16 @@ class ApplicationRequest(SemanticRecord):
         if len(matches) != 1:  # pragma: no cover - SelectionDecision invariant
             raise RuntimeError("selected application candidate disappeared")
         return matches[0]
+
+    def require_review_agreement(self) -> None:
+        """A recommendation with outstanding objections cannot authorize an effect."""
+        if self.apply:
+            selection = self.handoff.selection
+            for assessment in selection.assessments:
+                if assessment.candidate_ref in selection.selected and (
+                    reason := assessment.unresolved_review
+                ):
+                    raise ValueError(reason)
 
     def canonical_run(self) -> Run:
         return Run(
@@ -347,6 +362,18 @@ class ApplicationReceipt(SemanticRecord):
         super().__post_init__()
 
 
+def _verification_outcome(
+    assessment: CandidateAssessment, *, binding_version: int
+) -> tuple[str, str]:
+    """Historical recommendations cannot override fresh objections after application."""
+    if binding_version == 2 and (reason := assessment.unresolved_review):
+        return "rejected", reason
+    return (
+        "verified" if assessment.disposition == "accepted" else "rejected",
+        "; ".join(assessment.reasons),
+    )
+
+
 @register_record_type
 @dataclass(frozen=True, kw_only=True)
 class ApplicationVerification(SemanticRecord):
@@ -362,8 +389,12 @@ class ApplicationVerification(SemanticRecord):
     reason: str
     assessment: CandidateAssessment | None = None
     operational_failure: RuntimeFailure | None = None
+    # Version 1 is retained for reading historical reports only.
+    binding_version: int = field(default=2, metadata={"legacy_default": 1})
 
     def __post_init__(self) -> None:
+        if type(self.binding_version) is not int or self.binding_version not in (1, 2):
+            raise ValueError("unknown verification binding version")
         if (
             not isinstance(self.request, RecordRef)
             or self.request.record_type != "application_request"
@@ -378,6 +409,8 @@ class ApplicationVerification(SemanticRecord):
             raise ValueError("verification must observe the exact produced target snapshot")
         from .actions import application_command_from_action, make_verify_action
 
+        if self.action != make_verify_action(self.application):
+            raise ValueError("application verification does not cite the canonical verify action")
         command = application_command_from_action(self.application.action)
         if self.operational_failure is not None:
             if type(self.operational_failure) is not RuntimeFailure:
@@ -398,10 +431,18 @@ class ApplicationVerification(SemanticRecord):
                 raise ValueError(
                     "verification assessment does not evaluate the exact applied target"
                 )
-            expected_disposition = (
-                "verified" if self.assessment.disposition == "accepted" else "rejected"
+            if self.binding_version == 2:
+                inputs = self.assessment.batch.experiment.inputs
+                if (
+                    inputs.get("application_receipt") != self.application.root
+                    or inputs.get("verification_action") != self.action.root
+                ):
+                    raise ValueError(
+                        "verification experiment must bind the receipt and verification action"
+                    )
+            expected_disposition, expected_reason = _verification_outcome(
+                self.assessment, binding_version=self.binding_version
             )
-            expected_reason = "; ".join(self.assessment.reasons)
         disposition = _text(self.disposition, "verification disposition")
         if disposition not in APPLICATION_VERIFICATION_DISPOSITIONS:
             raise ValueError(f"unsupported application verification disposition: {disposition}")
@@ -413,8 +454,6 @@ class ApplicationVerification(SemanticRecord):
             raise ValueError("verification reason is not assessment-derived")
         object.__setattr__(self, "reason", reason)
 
-        if self.action != make_verify_action(self.application):
-            raise ValueError("application verification does not cite the canonical verify action")
         expected = (
             self.request,
             self.application.ref,

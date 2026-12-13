@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Sequence
+from functools import cache
 
 from ..errors import RSITransitionError
 from ..evaluation import ExperimentEvaluator
 from ..intent import EvaluationContract, Guardrail, Objective
 from ..records import RecordRef
-from .paired import paired_intervals, validate_parallel
+from .paired import cohort, paired_intervals, validate_parallel
 from .records import (
     CandidateAssessment,
     CandidateTrialBatch,
@@ -280,7 +282,10 @@ def _assessment_projection(
     _validate_comparability(batch)
     values, valid_counts, invalid_counts = _samples(batch)
     intervals = _intervals(batch, policy, values)
+    if policy.require_common_cohort:
+        cohort(batch)
     risk_reasons: list[str] = []
+    veto = False
     if any(count < policy.minimum_valid_trials for count in valid_counts.values()):
         risk_reasons.append("insufficient valid baseline or candidate trials")
     if batch.evaluation.disposition != "passed":
@@ -292,14 +297,26 @@ def _assessment_projection(
     if policy.require_independent_review:
         from ..selections import SelectionPolicy
 
-        accepting_review = any(item.disposition == "accepted" for item in batch.independent_reviews)
+        reviews = batch.independent_reviews
+        legacy_review = policy.review_version == 1
+        agreement = policy.review(reviews)
+        veto = agreement.disposition == "vetoed"
+        accepting_review = (
+            any(item.disposition == "accepted" for item in reviews)
+            if legacy_review
+            else agreement.disposition == "accepted"
+        )
         try:
             SelectionPolicy.require_selectable(
                 status=batch.candidate.status,
                 has_accepting_review=accepting_review,
             )
         except RSITransitionError:
-            risk_reasons.append("independent accepting review is required but absent")
+            risk_reasons.append(
+                "independent accepting review is required but absent"
+                if legacy_review or accepting_review
+                else agreement.reason
+            )
 
     criteria: list[CriterionAssessment] = []
     required: tuple[Objective | Guardrail, ...] = (
@@ -323,9 +340,9 @@ def _assessment_projection(
             criteria.append(_guardrail_assessment(guardrail, *intervals[guardrail.ref]))
 
     failed = [item for item in criteria if item.disposition == "failed"]
-    if failed:
+    if failed or veto:
         disposition = "rejected"
-        reasons = tuple(item.reason for item in failed)
+        reasons = tuple(item.reason for item in failed) + (tuple(risk_reasons) if veto else ())
     elif risk_reasons:
         disposition = "inconclusive"
         reasons = tuple(risk_reasons)
@@ -341,11 +358,22 @@ def _assessment_projection(
     )
 
 
+@cache
+def _warn_legacy_conflict() -> None:
+    """Issue one compatibility notice even during nested historical replay."""
+    warnings.warn(
+        "Legacy review_version=1 counted an acceptance despite an objection. "
+        "Use review_version=2 for new decisions. Application requires agreement.",
+        FutureWarning,
+        stacklevel=2,
+    )
+
+
 def _assessment(batch: CandidateTrialBatch, policy: RiskPolicy) -> CandidateAssessment:
     criteria, disposition, reasons, valid_trials, invalid_trials = _assessment_projection(
         batch, policy
     )
-    return CandidateAssessment(
+    assessment = CandidateAssessment(
         batch=batch,
         risk_policy=policy,
         criteria=criteria,
@@ -355,6 +383,9 @@ def _assessment(batch: CandidateTrialBatch, policy: RiskPolicy) -> CandidateAsse
         invalid_trials=invalid_trials,
         lineage=(batch.ref, policy.ref, *(item.ref for item in criteria)),
     )
+    if policy.review_version == 1 and assessment.unresolved_review:
+        _warn_legacy_conflict()
+    return assessment
 
 
 def _objective_vector(assessment: CandidateAssessment) -> tuple[float, ...]:

@@ -7,6 +7,37 @@ not been published or tagged by this tracker run.
 
 ### Added
 
+- Optional exploration reserves for sessions, with coverage estimates,
+  delayed-gain diagnostics, alternative probes and approval on exhaustion.
+- Contextual search revisions from development trials, explicit transfer
+  pools, prospective reuse economics and two independent comparisons.
+  Profiles preserve paid attempts and support local invoice reconciliation.
+- Matched stopping and strategy studies with replayable data. See
+  [adaptive search](docs/adaptive-search.md) for assumptions and examples.
+- `librsi.sessions` for registered, bounded multi-round investigations. The
+  host can delegate goal interpretation, case curation, scorer preparation,
+  candidate search and allocation. Each decision uses a versioned measurement
+  contract, fresh evidence and a durable invoice. Existing calls retain their
+  original defaults.
+- Mixed text and typed criteria, automatic study selection within authorized
+  designs, exact census comparisons and weighted progress tracking. The
+  customer example includes combined goals and rejection controls. Run
+  `python -I tools/qualify_sessions.py` in the source distribution to check
+  the complete offline workflows against an installation.
+- Six composable spending policies, forecasts with explicit abstention,
+  renewable schedules, checkpoint approvals and a common Python, CLI, HTTP
+  and MCP interface. Added simulated support and exact polynomial examples
+  and a matched 768-run policy study.
+- `librsi.autonomous.RSI` profiles with a recommendation default, opt-in
+  native adoption, drift monitoring, transfer and a bounded selector study.
+  Operators can expose registered investigations through CLI, HTTP and MCP.
+- Versioned procedures, bounded JAZ exploration, DSPy and GEPA optimization,
+  adaptive numerical and symbolic search, evaluation proxies, matched
+  experiments, a discovery library and metered worker queues.
+- Reproducible comparative studies on 14 synthetic families, including
+  equal-budget comparisons, costs, rejections and fresh final measurements.
+- Optional compressed stores, an indexed feedback backend, preflight
+  estimates and operator decision reports.
 - Opt-in `ConcurrentAdaptiveLoop`, `ConcurrentLearningStore` and
   `LocalConcurrentLearningStore` for concurrent ordinary tasks with one learning
   owner. Durable task admissions preserve producing revisions across publication
@@ -30,14 +61,22 @@ not been published or tagged by this tracker run.
 
 ### Changed
 
+- New investigations aggregate unordered evidence in a single batch.
+  Measurement timing is metadata. Tied scores carry no directional weight.
+- New application checks bind verification to its action and receipt. Known
+  adapter failures after application trigger rollback. Legacy result and
+  action formats remain readable. See the [migration notes](docs/migration-0.2.md).
+- Explicit verification cases must be disjoint from shadow cases. Omitting
+  them requests repeat measurements. Related cases can share a group key.
 - The recommended entry surface is `LibRSI`; the deterministic policy kernel remains
   available under `librsi.expert` and through the retained top-level compatibility
   exports.
 - Public extras contain only published third-party dependencies. The exact utils-backed
   Codex and conformance packages remain internal CI inputs and are absent from release
   dependency metadata.
-- Optional HTTP and MCP package exports and `--help` entrypoints load their third-party
-  stacks lazily, so the base wheel remains zero-dependency.
+- Python 3.12–3.14 is required. The [computational stack](docs/dependencies.md)
+  includes JAZ, DSPy, GEPA, numerical and symbolic libraries. HTTP and MCP
+  package exports and `--help` entrypoints still load their stacks lazily.
 - libRSI-owned source and distribution artifacts now carry the MIT License; separately
   owned unpublished utils artifacts remain excluded from the public distribution.
 

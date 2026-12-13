@@ -296,6 +296,15 @@ class LinearEvidenceAggregator:
         if self.rejected_threshold >= self.supported_threshold:
             raise ValueError("rejected threshold must be lower than supported threshold")
 
+    def _delta(self, relationship: str, strength: float) -> float:
+        if relationship == "support":
+            return strength * self.support_scale
+        if relationship == "counterexample":
+            return -strength * self.counterexample_scale
+        if relationship == "null" and self.null_is_neutral:
+            return 0.0
+        return -strength * self.qualification_scale
+
     def transition(
         self,
         *,
@@ -313,14 +322,7 @@ class LinearEvidenceAggregator:
         if current_status not in BELIEF_STATUSES:
             raise ValueError(f"unsupported prior belief status: {current_status}")
 
-        if relationship == "support":
-            delta = strength * self.support_scale
-        elif relationship == "counterexample":
-            delta = -strength * self.counterexample_scale
-        elif relationship == "null" and self.null_is_neutral:
-            delta = 0.0
-        else:
-            delta = -strength * self.qualification_scale
+        delta = self._delta(relationship, strength)
         updated = min(1.0, max(0.0, confidence + delta))
 
         if updated >= self.supported_threshold:
@@ -349,6 +351,9 @@ class LinearEvidenceAggregator:
             prior=prior,
             current_snapshot=current_snapshot,
         )
+        return self._aggregate(prepared)
+
+    def _aggregate(self, prepared: _AggregationInput) -> BeliefState:
         status = prepared.prior.status
         confidence = prepared.prior.confidence
         for item in prepared.evidence:
@@ -358,6 +363,10 @@ class LinearEvidenceAggregator:
                 weight=item.weight if item.weight is not None else 0.0,
                 current_status=status,
             )
+        return self._result(prepared, status, confidence)
+
+    @staticmethod
+    def _result(prepared: _AggregationInput, status: str, confidence: float) -> BeliefState:
         result = BeliefState(
             subject_ref=prepared.subject.ref,
             status=status,
@@ -368,6 +377,27 @@ class LinearEvidenceAggregator:
             lineage=(prepared.prior.ref, *(item.ref for item in prepared.evidence)),
         )
         return _validate_aggregation_output(prepared, result)
+
+
+class _BatchEvidenceAggregator(LinearEvidenceAggregator):
+    """Order-independent aggregation for versioned investigation batches."""
+
+    def _aggregate(self, prepared: _AggregationInput) -> BeliefState:
+        confidence = prepared.prior.confidence
+        # A roster of exchangeable observations has no temporal ordering.
+        # Clip once, so arbitrary hashes cannot determine the result.
+        deltas = [self._delta(item.evidence_type, item.weight or 0.0) for item in prepared.evidence]
+        confidence = min(1.0, max(0.0, math.fsum([confidence, *deltas])))
+        status = (
+            "supported"
+            if confidence >= self.supported_threshold
+            else "rejected"
+            if confidence <= self.rejected_threshold
+            else "weakened"
+            if confidence < prepared.prior.confidence
+            else "testing"
+        )
+        return self._result(prepared, status, confidence)
 
 
 @dataclass(frozen=True)

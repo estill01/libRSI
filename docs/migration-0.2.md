@@ -34,12 +34,35 @@ runtime state as reusable knowledge or a knowledge record as runtime authority.
 
 An accepted candidate is only an `ApplicationHandoff`. Application stays disabled by
 default and requires currentness plus explicit host authority. Verification evaluates
-the actual state returned by the host; rollback remains a separate action.
+the actual state returned by the host. Rollback remains a separate action.
+
+New `ApplicationRequest` and `RSIRequest` records include `verification_version=2`
+in their identity. Before collecting new verifier trials, include the fields
+returned by `librsi.application.verification_inputs(action)` in the experiment
+inputs. Both submission and replay check the receipt and verifier action.
+Retain original records when reopening old runs. Requests without a version
+preserve their original identity and can replay prior reports. New submissions
+on those runs still require a receipt binding. Adaptive passes created before
+learning version 3 reconstruct their original activation request. A current
+pass rejects a cached result for a legacy activation, even with the same pass
+ID and baseline.
+
+An unresolved independent review blocks application before any new effect,
+including resumption of a pending historical apply action. A recorded legacy
+receipt remains available to finish verification or rollback. Completed
+legacy results retain their historical interpretation.
 
 For self-change, declare the exact meta-target and class/risk rule, then use `RSIRequest`.
 Historical replay, forward shadow, independent review, and activation approval remain
 distinct gates. Calling ordinary application APIs does not bypass the approval carried
 by a classified handoff.
+
+## Interpreter and dependencies
+
+Recreate the environment with CPython 3.12–3.14 and review the
+[computational dependency and lock guide](dependencies.md). The base install
+includes JAZ, DSPy, GEPA, numerical and symbolic packages. No provider
+credentials are needed for local deterministic use.
 
 ## Optional dependencies
 

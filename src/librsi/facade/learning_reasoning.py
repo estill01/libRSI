@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from ..reasoning import (
     ReasoningBackend,
     ReasoningRequest,
@@ -13,7 +15,8 @@ from ..reasoning import (
     reasoning_result_from_action_result,
 )
 from ..records import Outcome
-from ..runtime import RuntimeEngine, RuntimeFailure
+from ..resources import BudgetExceeded, Cancelled, Ledger
+from ..runtime import Action, ActionResult, RuntimeEngine, RuntimeFailure
 from .learning_host import LearningHost
 from .learning_requests import reasoning_run
 from .learning_workflows import recorded_action
@@ -43,9 +46,19 @@ def reason(
     if state.status == "waiting":
         action = state.pending_actions[0]
 
-        def execute(item):
+        def execute(item: Action) -> ActionResult:
+            # The native run budgets backend invocations. Participating
+            # backends meter all nested operations in a separate shared ledger.
+            ledger = getattr(backend, "ledger", None)
+            account = ledger.child(request.root) if isinstance(ledger, Ledger) else None
+            calls = 0
             try:
+                if account is not None:
+                    account.check()
+                calls = 1
                 proposal = backend.respond(request)
+                if account is not None:
+                    account.check()
                 result = make_reasoning_action_result(
                     action=item, result=proposal, resource_usage={"calls": 1}
                 )
@@ -64,19 +77,27 @@ def reason(
                         if snapshot == host.baseline or snapshot.root in roots:
                             raise ValueError("proposals must be distinct revisions of the baseline")
                         roots.add(snapshot.root)
-                return result
             except Exception as error:
-                return make_reasoning_failure(
+                classification = "execution"
+                if isinstance(error, Cancelled):
+                    classification = "cancelled"
+                elif isinstance(error, BudgetExceeded):
+                    classification = "budget-exhausted"
+                elif isinstance(error, (ValueError, TypeError, KeyError)):
+                    classification = "invalid-result"
+                result = make_reasoning_failure(
                     action=item,
-                    resource_usage={"calls": 1},
+                    resource_usage={"calls": calls},
                     failure=RuntimeFailure(
-                        classification="invalid-result"
-                        if isinstance(error, (ValueError, TypeError, KeyError))
-                        else "execution",
+                        classification=classification,
                         message=str(error) or type(error).__name__,
                         retryable=False,
                     ),
                 )
+
+            if account is None:
+                return result
+            return replace(result, metadata={**result.metadata, "reasoning_usage": account.usage})
 
         result = recorded_action(host.store, host.pass_id, action, execute)
         ReasoningResultValidator().validate(state, result)

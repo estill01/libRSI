@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import replace
 
 from ..capabilities import Reviewer
-from ..comparison import ComparativeSelectionPolicy, SelectionDecision
+from ..comparison import ComparativeSelectionPolicy, PairedDesign, RiskPolicy, SelectionDecision
 from ..identity import digest
 from ..improvement import ImprovementBudget, ImprovementRequest
 from ..intent import OperationalizationPolicy, OperationalizationRequest
@@ -21,9 +22,9 @@ from ..rsi import (
     SelfChangePolicy,
 )
 from ..runtime import RuntimeStore
-from .learning_history import LearningAttempt, history
+from .learning_history import LearningAttempt, history, ordered_inputs
 from .learning_host import LearningHost
-from .learning_inputs import cases, prepare
+from .learning_inputs import LearningPlan, cases, prepare, selection
 from .learning_reasoning import reason
 from .learning_records import (
     LearningAdapter,
@@ -33,7 +34,12 @@ from .learning_records import (
     metric_binding,
 )
 from .learning_requests import proposal_request, reflection_request
-from .learning_results import LearningResult, LearningTerminal, learning_result
+from .learning_results import (
+    LearningResult,
+    LearningTerminal,
+    learning_result,
+    verification_version,
+)
 from .learning_store import LearningStore
 from .learning_workflows import improve, investigate, recurse
 
@@ -99,6 +105,24 @@ class AdaptiveLoop:
         self.store, self.adapter, self.proposer = store, adapter, proposer
         self.proposer_id, self.reviewer, self.reviewer_id = proposer_id, reviewer, reviewer_id
         self.policy = policy
+
+    def preflight(
+        self,
+        *,
+        shadow_count: int = 2,
+        verification_count: int | None = None,
+        activate: bool = False,
+    ) -> LearningPlan:
+        """Inspect eligible feedback and maximum calls without reserving a pass."""
+        return selection(
+            self.store,
+            self.policy,
+            self.adapter.adapter_id,
+            ordered_inputs(self.store),
+            shadow_count=shadow_count,
+            verification_count=shadow_count if verification_count is None else verification_count,
+            activate=activate,
+        )[1]
 
     def history(self, *, limit: int = 2) -> tuple[LearningAttempt, ...]:
         """Inspect bounded native attempts; use only attempt.feedback for reasoning."""
@@ -170,11 +194,13 @@ class AdaptiveLoop:
             pass_id=pass_id,
             shadow=shadow,
             verification=verification,
+            repeat_verification=verification_cases is None,
             activate=activate,
             follow_up_to=follow_up_to,
         )
         if inputs is None:
             return None
+        binding = verification_version(inputs)
         host = LearningHost(self.store, inputs, self.policy, self.adapter)
         cached = self.store.cached(pass_id, "result")
         if cached is not None:
@@ -217,17 +243,44 @@ class AdaptiveLoop:
                 max_hypotheses=len(hypotheses),
                 max_experiments=len(hypotheses),
                 max_redesigns_per_hypothesis=0,
+                aggregation="batch-v2"
+                if inputs.value.get("learning_version") == 3
+                else "ordered-v1",
             ),
         )
         candidates = host.candidates(investigation)
         if not candidates:
             return self._finish(host, investigation)
         contract = host.contract()
-        governance = SelfChangeGovernancePolicy.strict()
+        risk = None
+        if self.policy.paired:
+            risk = RiskPolicy(
+                policy_id="matched-self-change",
+                paired=PairedDesign(
+                    method="standard-error",
+                    alpha=self.policy.alpha,
+                    comparisons=self.policy.max_candidates,
+                ),
+                require_common_cohort=True,
+            )
+        governance = SelfChangeGovernancePolicy.strict(risk_policy=risk)
+        if inputs.value.get("learning_version") == 2:
+            # Version 2 spans both historical encodings of the unpaired default.
+            # Reuse its wire shape only. Recompute screening and all native gates.
+            saved = self.store.cached(pass_id, "screening")
+            if saved is not None:
+                if (
+                    not isinstance(saved, SelectionDecision)
+                    or saved.selection_id != f"{pass_id}:screen"
+                    or saved.risk_policy != governance.risk_policy
+                    or saved.risk_policy.metadata != governance.risk_policy.metadata
+                ):
+                    raise ValueError("saved screening differs from the required risk policy")
+                governance = SelfChangeGovernancePolicy.strict(risk_policy=saved.risk_policy)
         declaration = MetaTargetDeclaration.create(
             declaration_id=f"{pass_id}:strategy",
             target_snapshot=host.baseline,
-            change_classes=("reasoner",),
+            change_classes=(self.policy.change_class,),
             candidate_author_id=self.proposer_id,
         )
         batches = tuple(host.compare(contract, candidate, "training") for candidate in candidates)
@@ -262,18 +315,19 @@ class AdaptiveLoop:
         improvement = improve(host, request, investigation, batches)
         if improvement.handoff is None or len(improvement.handoff.selection.selected) != 1:
             return self._finish(host, improvement)
-        result = recurse(
-            host,
-            RSIRequest.create(
-                rsi_id=pass_id,
-                declaration=declaration,
-                improvement=improvement,
-                governance=governance,
-                requested_by=self.proposer_id,
-                activate=activate,
-            ),
-            self.reviewer,
+        activation = RSIRequest.create(
+            rsi_id=pass_id,
+            declaration=declaration,
+            improvement=improvement,
+            governance=governance,
+            requested_by=self.proposer_id,
+            activate=activate,
         )
+        # An interrupted historical pass must address its original actions.
+        # Live verification submissions still require a receipt binding.
+        if binding == 1:
+            activation = replace(activation, verification_version=binding)
+        result = recurse(host, activation, self.reviewer)
         return self._finish(host, result)
 
     @staticmethod

@@ -5,7 +5,10 @@ authorized.
 
 ## Candidate invariants
 
-- base wheel has zero dependencies and imports without optional provider/service stacks;
+- The wheel and source agree on the [computational dependencies](dependencies.md),
+  interpreter range and reviewed backend versions. The hash lock covers the complete
+  public resolution. Importing the package leaves computational and transport
+  backends unloaded.
 - public extras contain only published third-party requirements and no Git/path URL;
 - exact utils producer artifacts are CI-only inputs, never embedded or required by the
   wheel, sdist, examples, or dependency metadata;
@@ -25,7 +28,7 @@ authorized.
 ## Required evidence
 
 Ruff, formatting, mypy, full branch-covered tests, wheel/sdist audit, installed examples,
-independent semantic review, exact-head CI across Python 3.11–3.13, and merge evidence
+independent semantic review, exact-head CI across Python 3.12–3.14, and merge evidence
 must all pass. Artifact hashes and the final license posture are recorded only after the
 candidate tree and direct-user license choice are frozen.
 

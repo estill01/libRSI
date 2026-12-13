@@ -7,58 +7,94 @@ from dataclasses import dataclass
 from pathlib import Path
 
 GENERIC_TOP_LEVEL_MODULES = (
+    "_operation.py",
+    "_storage.py",
+    "_strategy_evidence.py",
     "checkpoints.py",
+    "components.py",
+    "contextual.py",
     "epistemics.py",
     "errors.py",
     "evaluation.py",
+    "evaluators.py",
     "experiments.py",
     "hypotheses.py",
     "identity.py",
     "kernel.py",
     "knowledge.py",
+    "longitudinal.py",
     "models.py",
+    "objectives.py",
     "portfolios.py",
     "ports.py",
     "programs.py",
     "records.py",
+    "recursion.py",
     "reviews.py",
     "selections.py",
     "selector_policies.py",
     "sqlite_knowledge.py",
     "sqlite_schema.py",
     "sqlite_support.py",
+    "strategy_memory.py",
     "targets.py",
 )
 GENERIC_PACKAGES = (
     "application",
     "capabilities",
     "comparison",
+    "discovery",
+    "distributed",
+    "experimental",
     "governance",
     "improvement",
     "intake",
     "intent",
     "interventions",
     "investigation",
+    "lifecycle",
     "projections",
     "protocol",
     "reasoning",
+    "representations",
+    "resources",
     "rsi",
     "runtime",
+    "search",
     "service",
+    "sessions",
+    "symbolic",
     "validation",
+)
+# Concrete composition joins the public facade and its local stores. Keep
+# algorithms in these same packages under the full domain-neutrality audit.
+COMPOSITION_FILES = frozenset(
+    {
+        "lifecycle/__init__.py",
+        "lifecycle/controller.py",
+        "representations/__init__.py",
+        "representations/learning.py",
+        "service/autonomous.py",
+        "sessions/controller.py",
+        "sessions/publication.py",
+        "sessions/studies.py",
+    }
 )
 FORBIDDEN_ADAPTER_IMPORTS = (
     "dulwich",
     "git",
     "gitpython",
+    "librsi.autonomous",
     "librsi.cli",
     "librsi.conformance",
     "librsi.expert",
     "librsi.facade",
     "librsi.http",
+    "librsi.lifecycle.controller",
     "librsi.local",
     "librsi.mcp",
     "librsi.providers",
+    "librsi.representations.learning",
     "pygit2",
 )
 SOFTWARE_TARGET_KINDS = {
@@ -274,7 +310,11 @@ def generic_source_paths(source_root: Path) -> tuple[Path, ...]:
     librsi_root = source_root / "librsi"
     paths = [librsi_root / name for name in GENERIC_TOP_LEVEL_MODULES]
     for package in GENERIC_PACKAGES:
-        paths.extend(sorted((librsi_root / package).rglob("*.py")))
+        paths.extend(
+            path
+            for path in (librsi_root / package).rglob("*.py")
+            if path.relative_to(librsi_root).as_posix() not in COMPOSITION_FILES
+        )
     return tuple(sorted(set(paths)))
 
 
@@ -296,3 +336,12 @@ def audit_generic_tree(source_root: Path) -> DomainAudit:
         source_root=source_root_hash,
         leaks=tuple(sorted(leaks)),
     )
+
+
+if __name__ == "__main__":
+    # Report the candidate digest for review. Never overwrite the accepted pin.
+    result = audit_generic_tree(Path(__file__).resolve().parents[1] / "src")
+    print(f"{len(result.paths)} modules, SHA-256 {result.source_root}")
+    for leak in result.leaks:
+        print(f"{leak.module}:{leak.line} {leak.detail}")
+    raise SystemExit(int(bool(result.leaks)))

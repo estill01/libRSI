@@ -75,3 +75,50 @@ remains approximate. The host must persist the planned schedule, advance
 `look` once per analysis, and prevent extra looks or adaptive reuse of the
 evaluation sample. The stateless policy validates the supplied plan, count
 and look index. It cannot observe unreported analyses.
+
+## Comparable baselines and independent review
+
+Set `RiskPolicy(require_common_cohort=True, ...)` to enforce the same measured
+baseline before ranking competitors. Supply versioned `workload_id` and
+`scorer_id` strings in the experiment inputs. Matched experiments use their
+declared assignments. For independent intervals supply one distinct string
+per repetition in `inputs["case_ids"]`. Paired or independent, the policy
+compares baseline measurements, assignment seeds, validity and available
+metric masks across lanes. The effect ranking remains a ranking of conservative
+improvements over that baseline.
+
+A required review now blocks on any unresolved objection. Use a host-owned
+registry for additional role checks.
+
+```python
+from librsi.comparison import ReviewPolicy, RiskPolicy
+
+review = ReviewPolicy(
+    reviewer_roles={"reviewer-a": "operations", "reviewer-b": "quality"},
+    required_roles=("operations", "quality"),
+    veto_roles=("operations",),
+)
+risk = RiskPolicy(policy_id="regulated-v1", review_policy=review)
+```
+
+The registry binds roles to reviewer identities. The host authenticates them.
+The same reviewer cannot count twice. Unlisted reviewers cannot fill a role.
+Their objections still require investigation. Any veto rejects the assessment.
+Other objections keep an otherwise passing candidate inconclusive until a new
+investigation. Inspect `risk.review(batch.independent_reviews)` for outstanding
+references and missing roles. Longitudinal renewal uses the same rule.
+
+Historical risk policies keep their previous review projection on decode.
+Construct a new policy for new decisions. To regrade past evidence, pass a
+copy of the original policy with `review_version=2`. Reusing a version 1
+policy on a disputed approval issues one compatibility notice. A new
+application cannot start from a disputed legacy selection, and fresh
+verification with a disputed legacy approval triggers rollback. Historical
+application states retain their original replay behavior.
+
+New Student intervals
+use SciPy's inverse t distribution. The previous implementation remains available
+to reproduce the precise floating point values in version 1 records.
+
+See [experimental design](experimental-design.md) for split isolation, planned
+interim analyses and external qualification of learned metrics.

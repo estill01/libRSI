@@ -93,7 +93,7 @@ def test_scope_qualified_costs_are_retained_not_assumed_total(rejected):
             assert cost["provider_usage"] is None and cost["child_cpu_seconds"] is None
             assert cost["additive"] is False
         assert all(
-            row.value["operation"]["scope"] == "adapter-call" for row in attempt.measurements
+            row.metadata["operation"]["scope"] == "adapter-call" for row in attempt.measurements
         )
         assert loop(store).history(limit=0) == ()
         for invalid in (True, -1, 1.5):
@@ -138,7 +138,7 @@ def test_failed_adapter_call_is_retained_without_inventing_a_score(tmp_path):
         failures = [
             row for row in attempt.measurements if row.kind == "learning.measurement-failure"
         ]
-        assert failures and failures[0].value["operation"]["scope"] == "adapter-call"
+        assert failures and failures[0].metadata["operation"]["scope"] == "adapter-call"
         safe_failures = [
             row for row in attempt.feedback.value["trials"] if row["status"] == "failed"
         ]
@@ -168,7 +168,7 @@ def test_ordering_is_explicit_and_never_inferred_from_pass_id_mapping(rejected):
         second = replace(second, value={**second.value, "sequence": 1})
         with pytest.raises(ValueError, match="ambiguous"):
             ordered_inputs(Reordered())
-        for version, sequence in ((2, None), (2, True), (2, 0), (3, 2), (True, 2)):
+        for version, sequence in ((2, None), (2, True), (2, 0), (3, 0), (4, 2), (True, 2)):
             second = replace(
                 second, value={**second.value, "learning_version": version, "sequence": sequence}
             )

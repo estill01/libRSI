@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path, PurePosixPath
-from urllib.parse import unquote, urlparse
+from urllib.parse import urlparse
 from urllib.request import url2pathname
 
 from ..records import ArtifactRef
@@ -67,9 +67,11 @@ class LocalArtifactStore:
                 raise ValueError("artifact id already names different content")
         else:
             temporary = path.with_name(f".{path.name}.tmp")
-            if temporary.exists():
-                raise ValueError("artifact temporary path is already occupied")
-            temporary.write_bytes(content)
+            try:
+                with temporary.open("xb") as stream:
+                    stream.write(content)
+            except FileExistsError as error:
+                raise ValueError("artifact temporary path is already occupied") from error
             temporary.replace(path)
         return ArtifactRef(
             artifact_id=artifact_id.strip(),
@@ -84,7 +86,7 @@ class LocalArtifactStore:
         parsed = urlparse(artifact.uri)
         if parsed.scheme != "file" or parsed.netloc not in {"", "localhost"}:
             raise ValueError("local artifact references require a local file URI")
-        path = Path(url2pathname(unquote(parsed.path))).resolve()
+        path = Path(url2pathname(parsed.path)).resolve()
         expected = _artifact_path(self._directory, artifact.artifact_id)
         if path != expected or not path.is_file():
             raise ValueError("artifact reference is outside the configured directory")

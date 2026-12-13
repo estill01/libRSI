@@ -74,6 +74,13 @@ class TaskMeasurement:
             object.__setattr__(self, "value", _number(self.value))
         object.__setattr__(self, "output", FrozenMap(self.output))
 
+    @property
+    def scalar(self) -> float:
+        """A single-objective adapter must not silently discard other axes."""
+        if isinstance(self.value, Mapping):
+            raise TypeError("expected a scalar task measurement")
+        return self.value
+
     def scores(self, metric_ids: Collection[str]) -> Mapping[str, float]:
         if isinstance(self.value, Mapping):
             if len(metric_ids) > 1 and set(self.value) == set(metric_ids):
@@ -115,8 +122,22 @@ class LearningPolicy:
     additional_objectives: tuple[tuple[Metric, float], ...] = ()
     guardrails: tuple[tuple[Metric, float], ...] = ()
     objective_priorities: tuple[str, ...] = ()
+    paired: bool = False
+    group_key: str | None = None
+    change_class: str = "reasoner"
+    alpha: float = 0.05
 
     def __post_init__(self) -> None:
+        from ..rsi import SELF_CHANGE_CLASSES
+
+        if self.change_class not in SELF_CHANGE_CLASSES or not 0 < _number(self.alpha) < 1:
+            raise ValueError("invalid change class or paired significance level")
+        if type(self.paired) is not bool:
+            raise ValueError("paired must be boolean")
+        if self.group_key is not None and (
+            not isinstance(self.group_key, str) or not self.group_key.strip()
+        ):
+            raise ValueError("group_key must name a payload field")
         if not isinstance(self.objective, str) or not self.objective.strip():
             raise ValueError("learning requires a measurable objective")
         if (
@@ -211,6 +232,10 @@ class LearningPolicy:
     def to_dict(self) -> dict[str, Any]:
         return {
             **self.scoring(),
+            **({"paired": True} if self.paired else {}),
+            **({"change_class": self.change_class} if self.change_class != "reasoner" else {}),
+            **({"alpha": self.alpha} if self.alpha != 0.05 else {}),
+            **({"group_key": self.group_key} if self.group_key is not None else {}),
             "min_new_feedback": self.min_new_feedback,
             "max_feedback": self.max_feedback,
             "max_candidates": self.max_candidates,

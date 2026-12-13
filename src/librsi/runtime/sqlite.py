@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TypeVar
 
+from .._storage import decode_text, encode_text
 from ..errors import RSITransitionError
 from ..records import SemanticRecord, _DecodeCache, _RecordEncoder
 from .engine import RuntimeEngine
@@ -68,9 +69,12 @@ class _RecordCodec:
         *,
         expected_root: str,
     ) -> _RecordT:
+        serialized = decode_text(serialized)
         record = self._decoded.get(serialized)
         if record is None:
             record = self._record_cache.deserialize(serialized)
+            if self.serialize(record) != serialized:
+                raise ValueError("stored runtime record is not canonical")
             self._decoded[serialized] = record
         if not isinstance(record, expected_class) or record.root != expected_root:
             raise ValueError("stored runtime type/root does not match canonical bytes")
@@ -112,7 +116,10 @@ class SQLiteRuntimeStore:
 
     SCHEMA_VERSION = RUNTIME_SCHEMA_VERSION
 
-    def __init__(self, path: str | Path = ":memory:") -> None:
+    def __init__(self, path: str | Path = ":memory:", *, compress: bool = False) -> None:
+        if type(compress) is not bool:
+            raise TypeError("compress must be a boolean")
+        self._compress = compress
         if not isinstance(path, (str, Path)):
             raise TypeError("SQLite runtime path must be text or a Path")
         self._connection = sqlite3.connect(str(path), check_same_thread=False)
@@ -140,6 +147,9 @@ class SQLiteRuntimeStore:
     def _ensure_open(self) -> None:
         if self._closed:
             raise RuntimeError("SQLite runtime store is closed")
+
+    def _encode(self, serialized: str) -> str:
+        return encode_text(serialized) if self._compress else serialized
 
     def _run_locked(self, run_id: str, codec: _RecordCodec) -> Run | None:
         row = self._connection.execute(
@@ -174,28 +184,22 @@ class SQLiteRuntimeStore:
             events.append(event)
         return tuple(events)
 
-    def _states_locked(self, run: Run, codec: _RecordCodec) -> tuple[RunState, ...]:
-        rows = self._connection.execute(
+    def _check_projections(
+        self, run: Run, transitions: tuple[Transition, ...], codec: _RecordCodec
+    ) -> None:
+        """Compare each materialized copy to the canonical bytes derived by replay.
+
+        The run and its events have already been decoded and validated. Decoding
+        the nested trees again would duplicate that work and allow noncanonical
+        encodings to pass through normalization unnoticed.
+        """
+        states = self._connection.execute(
             """
             SELECT state_root, run_id, sequence, serialized
             FROM runtime_states WHERE run_id = ? ORDER BY sequence
             """,
             (run.run_id,),
-        ).fetchall()
-        states: list[RunState] = []
-        for expected_sequence, row in enumerate(rows):
-            state = codec.decode(row["serialized"], RunState, expected_root=row["state_root"])
-            if (
-                row["run_id"] != run.run_id
-                or row["sequence"] != expected_sequence
-                or state.sequence != expected_sequence
-                or codec.serialize(state.run) != codec.serialize(run)
-            ):
-                raise ValueError("stored runtime state history has a gap or identity drift")
-            states.append(state)
-        return tuple(states)
-
-    def _transitions_locked(self, run: Run, codec: _RecordCodec) -> tuple[Transition, ...]:
+        )
         rows = self._connection.execute(
             """
             SELECT transition_root, run_id, sequence, event_root,
@@ -203,27 +207,32 @@ class SQLiteRuntimeStore:
             FROM runtime_transitions WHERE run_id = ? ORDER BY sequence
             """,
             (run.run_id,),
-        ).fetchall()
-        transitions: list[Transition] = []
-        for expected_sequence, row in enumerate(rows):
-            transition = codec.decode(
-                row["serialized"],
-                Transition,
-                expected_root=row["transition_root"],
-            )
-            prior_root = None if transition.prior_state is None else transition.prior_state.root
+        )
+        for sequence, transition in enumerate(transitions):
+            state_row, row = states.fetchone(), rows.fetchone()
+            if state_row is None or row is None:
+                raise ValueError("stored runtime history is incomplete")
+            state = transition.next_state
+            prior = transition.prior_state
+            if (
+                state_row["run_id"] != run.run_id
+                or state_row["sequence"] != sequence
+                or state_row["state_root"] != state.root
+                or decode_text(state_row["serialized"]) != codec.serialize(state)
+            ):
+                raise ValueError("stored runtime state type/root or bytes diverge from replay")
             if (
                 row["run_id"] != run.run_id
-                or row["sequence"] != expected_sequence
-                or transition.event.sequence != expected_sequence
-                or transition.event.run != run.ref
+                or row["sequence"] != sequence
+                or row["transition_root"] != transition.root
                 or row["event_root"] != transition.event.root
-                or row["prior_state_root"] != prior_root
-                or row["next_state_root"] != transition.next_state.root
+                or row["prior_state_root"] != (None if prior is None else prior.root)
+                or row["next_state_root"] != state.root
+                or decode_text(row["serialized"]) != codec.serialize(transition)
             ):
-                raise ValueError("stored runtime transition projection diverges from its bytes")
-            transitions.append(transition)
-        return tuple(transitions)
+                raise ValueError("stored runtime transition type/root or bytes diverge from replay")
+        if states.fetchone() is not None or rows.fetchone() is not None:
+            raise ValueError("stored runtime projections exceed event history")
 
     def _history_locked(
         self, run_id: str, codec: _RecordCodec | None = None
@@ -233,23 +242,17 @@ class SQLiteRuntimeStore:
         if run is None:
             return None
         events = self._events_locked(run, codec)
-        states = self._states_locked(run, codec)
-        transitions = self._transitions_locked(run, codec)
-        if not events or len(events) != len(states) or len(events) != len(transitions):
+        if not events:
             raise ValueError("stored runtime history is incomplete")
-
-        for sequence, (event, state, transition) in enumerate(
-            zip(events, states, transitions, strict=True)
+        transitions = codec.replay(run, events)
+        # Equality of SemanticRecord excludes metadata. Check the event bytes too.
+        if any(
+            codec.serialize(event) != codec.serialize(transition.event)
+            for event, transition in zip(events, transitions, strict=True)
         ):
-            expected_prior = None if sequence == 0 else states[sequence - 1].ref
-            expected_previous = None if sequence == 0 else events[sequence - 1].ref
-            if (
-                transition.prior_state != expected_prior
-                or event.previous_event != expected_previous
-                or codec.serialize(transition.event) != codec.serialize(event)
-                or codec.serialize(transition.next_state) != codec.serialize(state)
-            ):
-                raise ValueError("stored runtime transition chain is not exact")
+            raise ValueError("stored runtime transition chain is not exact")
+        self._check_projections(run, transitions, codec)
+        states = tuple(transition.next_state for transition in transitions)
 
         current = self._connection.execute(
             """
@@ -266,12 +269,6 @@ class SQLiteRuntimeStore:
         ):
             raise ValueError("stored runtime current-state projection is incomplete")
 
-        replayed = codec.replay(run, events)
-        if len(replayed) != len(transitions) or any(
-            codec.serialize(actual) != codec.serialize(stored)
-            for actual, stored in zip(replayed, transitions, strict=True)
-        ):
-            raise ValueError("stored runtime history diverges from deterministic replay")
         return _RuntimeHistory(run, events, states, transitions)
 
     def append(self, transition: Transition) -> RunState:
@@ -304,7 +301,7 @@ class SQLiteRuntimeStore:
                     and conflicts[0]["transition_root"] == transition.root
                     and conflicts[0]["run_id"] == run_id
                     and conflicts[0]["sequence"] == transition.event.sequence
-                    and conflicts[0]["serialized"] == transition_bytes
+                    and decode_text(conflicts[0]["serialized"]) == transition_bytes
                     and history is not None
                 ):
                     self._connection.commit()
@@ -317,7 +314,7 @@ class SQLiteRuntimeStore:
                     raise RSITransitionError("new runtime history must begin at transition zero")
                 self._connection.execute(
                     "INSERT INTO runtime_runs(run_id, run_root, serialized) VALUES (?, ?, ?)",
-                    (run_id, run.root, run_bytes),
+                    (run_id, run.root, self._encode(run_bytes)),
                 )
                 candidate_events = (transition.event,)
             else:
@@ -342,14 +339,24 @@ class SQLiteRuntimeStore:
                 INSERT INTO runtime_events(run_id, sequence, event_root, serialized)
                 VALUES (?, ?, ?, ?)
                 """,
-                (run_id, transition.event.sequence, transition.event.root, event_bytes),
+                (
+                    run_id,
+                    transition.event.sequence,
+                    transition.event.root,
+                    self._encode(event_bytes),
+                ),
             )
             self._connection.execute(
                 """
                 INSERT INTO runtime_states(state_root, run_id, sequence, serialized)
                 VALUES (?, ?, ?, ?)
                 """,
-                (transition.next_state.root, run_id, transition.event.sequence, state_bytes),
+                (
+                    transition.next_state.root,
+                    run_id,
+                    transition.event.sequence,
+                    self._encode(state_bytes),
+                ),
             )
             self._connection.execute(
                 """
@@ -365,7 +372,7 @@ class SQLiteRuntimeStore:
                     transition.event.root,
                     None if transition.prior_state is None else transition.prior_state.root,
                     transition.next_state.root,
-                    transition_bytes,
+                    self._encode(transition_bytes),
                 ),
             )
             if history is None:
@@ -405,9 +412,11 @@ class SQLiteRuntimeStore:
                 raise RuntimeError("runtime history disappeared during append")
             self._connection.commit()
             return stored.state
-        except Exception as error:
+        except BaseException as error:
             self._connection.rollback()
-            if isinstance(error, (TypeError, ValueError, RSITransitionError)):
+            if not isinstance(error, Exception) or isinstance(
+                error, (TypeError, ValueError, RSITransitionError)
+            ):
                 raise
             raise ValueError("SQLite runtime transition append failed") from error
 
@@ -420,7 +429,7 @@ class SQLiteRuntimeStore:
             history = self._history_locked(run_id)
             self._connection.commit()
             return history
-        except Exception:
+        except BaseException:
             self._connection.rollback()
             raise
 

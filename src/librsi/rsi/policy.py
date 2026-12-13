@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from ..application import ApplicationRequest, ApplicationResult
 from ..governance import ApplicationGovernanceRequirement
 from ..records import TargetSnapshot
@@ -115,13 +117,17 @@ class SelfChangePolicy:
         if type(approval) is not SelfChangeApproval:
             raise TypeError("self-change application requires a SelfChangeApproval")
         SelfChangePolicy.require_current(approval.request, current_snapshot)
-        return ApplicationRequest.create(
+        request = ApplicationRequest.create(
             application_id=f"{approval.request.rsi_id}:activation",
             improvement=approval.request.improvement,
             current_snapshot=current_snapshot,
             apply=True,
             governance_authority=approval,
         )
+        # Preserve the canonical activation run of a historical approval.
+        if approval.request.verification_version == 1:
+            return replace(request, verification_version=1)
+        return request
 
     @staticmethod
     def result_fields(

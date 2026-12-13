@@ -1,0 +1,291 @@
+"""Per-profile local admission, evidence reservations and crash recovery."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from collections.abc import Iterator, Mapping
+from contextlib import closing, contextmanager
+from pathlib import Path
+from typing import Any
+
+from ..errors import MeasurementStorageError
+from ..experimental import EvidenceLedger
+from ..identity import FrozenMap, canonical_json, digest
+from ..resources import Ledger
+from . import adaptation
+from .contracts import Request, Result, Target, label
+
+
+def bind(directory: Path, target: Target, criteria: str | None = None) -> None:
+    """Fence implementation and measurement drift across serving and learning."""
+    directory.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(directory / "bindings.sqlite")) as db, db:
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS bindings(name TEXT PRIMARY KEY, revision TEXT NOT NULL, criteria TEXT)"
+        )
+        db.execute(
+            "INSERT OR IGNORE INTO bindings VALUES (?,?,?)",
+            (target.name, target.binding_root, criteria),
+        )
+        revision, pinned = db.execute(
+            "SELECT revision,criteria FROM bindings WHERE name=?", (target.name,)
+        ).fetchone()
+        if revision != target.binding_root or (pinned and criteria and pinned != criteria):
+            raise ValueError(
+                "target revision or protected criteria changed, register a new versioned target name"
+            )
+        if pinned is None and criteria is not None:
+            db.execute("UPDATE bindings SET criteria=? WHERE name=?", (criteria, target.name))
+
+
+def _checked(raw: str, expected: str) -> dict[str, Any]:
+    data = json.loads(raw)
+    if digest(data) != expected:
+        raise ValueError("investigation journal integrity check failed")
+    return data
+
+
+def history(directory: Path, target: str | None = None) -> tuple[dict[str, Any], ...]:
+    path = directory / "investigations.sqlite"
+    if not path.exists():
+        return ()
+    with closing(sqlite3.connect(path)) as db:
+        rows = db.execute(
+            "SELECT body,root FROM runs WHERE (? IS NULL OR name=?) ORDER BY rowid",
+            (target, target),
+        )
+        return tuple(
+            item["result"] for item in (_checked(*row) for row in rows) if "result" in item
+        )
+
+
+class Journal:
+    def __init__(
+        self,
+        db: sqlite3.Connection,
+        directory: Path,
+        run_id: str,
+        request: Request,
+        baseline: FrozenMap,
+        head: FrozenMap,
+    ) -> None:
+        self.db = db
+        self.run_id = label(run_id)
+        self.directory = directory / "runs" / digest(run_id)
+        self.directory.mkdir(parents=True, exist_ok=True)
+        self.name = request.target.name
+        self.evidence = request.evidence
+        identity = digest(request.identity)
+        db.execute("BEGIN IMMEDIATE")
+        existing = db.execute("SELECT body,root FROM runs WHERE id=?", (run_id,)).fetchone()
+        if existing is None:
+            reserve(db, self.name, request.evidence, protect=request.contextual is not None)
+            self.state: dict[str, Any] = {
+                "run_id": run_id,
+                "identity": identity,
+                "baseline": baseline.to_dict(),
+                "head": head["root"],
+                "context": head["state"]["context"] or "default",
+                "request": request.identity,
+            }
+            if request.contextual is not None:
+                # Claim every group and pin the eligible source runs in this
+                # same admission transaction, before any callbacks execute.
+                scope = request.contextual.scope(request)
+                reserve(db, "librsi.contextual." + scope, request.evidence, protect=True)
+                records = adaptation.pin(db, request, scope)
+                self.state["learning"] = {
+                    "scope": scope,
+                    "records": records,
+                    "domain": request.target.domain.to_dict(),
+                }
+            self.ledger = Ledger(request.budget)
+            self.save()
+        else:
+            db.commit()
+            self.state = _checked(*existing)
+            if self.state["identity"] != identity or self.state["run_id"] != run_id:
+                raise ValueError("run id already names a different objective, workload or policy")
+            self.ledger = Ledger.resume(self.state["ledger"])
+            saved = EvidenceLedger.from_dict(self.state["evidence"])
+            self.evidence = saved
+        self.baseline = FrozenMap(self.state["baseline"])
+
+    def save(self) -> None:
+        self.state["ledger"] = self.ledger.checkpoint()
+        self.state["evidence"] = self.evidence.to_dict()
+        self.db.execute(
+            "INSERT INTO runs VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body,root=excluded.root",
+            (self.run_id, self.name, canonical_json(self.state), digest(self.state)),
+        )
+        self.db.commit()
+
+    def selector(self, active: Mapping[str, Any], request: Request) -> FrozenMap:
+        """Freeze active knobs and compatible development statistics before any calls."""
+        if "starting_selector" not in self.state:
+            selected = dict(active)
+            if request.transfer and request.search == "adaptive" and request.contextual is None:
+                fields = (
+                    "target",
+                    "objective",
+                    "group_key",
+                    "scorer",
+                    "calibration",
+                    "strategy_ids",
+                    "search",
+                )
+                identity = self.state["request"]
+                rows = self.db.execute(
+                    "SELECT body,root FROM runs WHERE name=? AND id!=? ORDER BY rowid DESC",
+                    (self.name, self.run_id),
+                )
+                for row in rows:
+                    old = _checked(*row)
+                    if (
+                        "learning" in old
+                        or "result" not in old
+                        or any(
+                            digest(old["request"][key]) != digest(identity[key]) for key in fields
+                        )
+                    ):
+                        continue
+                    prior = old["selector"]
+                    # Copy only rolling development gains and the corresponding
+                    # bounded program descriptions. Never restore tunable knobs
+                    # or measured outcomes from qualification/verification.
+                    selected["history"] = prior["history"]
+                    selected["programs"] = prior["programs"]
+                    self.state["method_source"] = old["run_id"]
+                    break
+            self.state["starting_selector"] = selected
+            self.save()
+        return FrozenMap(self.state["starting_selector"])
+
+    def inherit(self, source_id: str, discovery: str) -> bool:
+        """Fence transfers against reuse of the source's evidence, including ancestors."""
+        row = self.db.execute("SELECT name,body,root FROM runs WHERE id=?", (source_id,)).fetchone()
+        if row is None:
+            return False
+        name, body, root = row
+        previous = _checked(body, root)
+        if "learning" in previous:
+            # A scoped experiment must not become a back door into an
+            # unrelated profile through ordinary configuration transfer.
+            return False
+        if discovery not in previous.get("result", {}).get("discoveries", ()):
+            return False
+        if name == self.name:
+            return True
+        # This transaction is committed with the frozen proposal in save().
+        # Carry forward only fingerprints, including those from earlier transfers.
+        if not self.db.in_transaction:
+            self.db.execute("BEGIN IMMEDIATE")
+        for stage, split in self.evidence.to_dict()["splits"].items():
+            for kind in ("ids", "payloads", "families"):
+                for key in set(split[kind]):
+                    seen = self.db.execute(
+                        "SELECT protected FROM splits WHERE name=? AND kind=? AND key=?",
+                        (name, kind, key),
+                    ).fetchone()
+                    if seen and (seen[0] or stage != "development"):
+                        return False
+        self.db.execute(
+            """INSERT INTO splits SELECT ?,kind,key,protected FROM splits WHERE name=?
+               ON CONFLICT(name,kind,key) DO UPDATE SET protected=max(protected,excluded.protected)""",
+            (self.name, name),
+        )
+        return True
+
+    def measurement(self, key: str) -> FrozenMap | None:
+        """Check the run and observation identity as well as the stored content."""
+        try:
+            row = self.db.execute(
+                "SELECT body,root FROM measurements WHERE id=? AND key=?", (self.run_id, key)
+            ).fetchone()
+            if row is None:
+                return None
+            value = json.loads(row[0])
+            if digest([self.run_id, key, value]) != row[1]:
+                raise ValueError("measurement identity mismatch")
+            return FrozenMap(value)
+        except (sqlite3.Error, TypeError, ValueError) as exc:
+            raise MeasurementStorageError("cannot recover recorded measurement") from exc
+
+    def record(self, key: str, value: FrozenMap) -> None:
+        # Commit the measurement and the updated resource ledger together.
+        # Previous samples need never be rewritten as the cohort grows.
+        try:
+            self.db.execute(
+                "INSERT INTO measurements VALUES (?,?,?,?)",
+                (self.run_id, key, canonical_json(value), digest([self.run_id, key, value])),
+            )
+            self.save()
+        except sqlite3.Error as exc:
+            self.db.rollback()
+            raise MeasurementStorageError("cannot persist measurement") from exc
+
+    def finish(self, result: Result) -> Result:
+        if "learning" in self.state and self.state.get("trials"):
+            self.db.execute(
+                "INSERT INTO strategy_sources_v1 VALUES (?,?,?)",
+                (
+                    self.state["learning"]["scope"],
+                    self.run_id,
+                    canonical_json(self.state["learning"]["context"]),
+                ),
+            )
+        self.state["result"] = result.to_dict()
+        self.save()
+        return result
+
+
+@contextmanager
+def owner(directory: Path, name: str) -> Iterator[sqlite3.Connection]:
+    """A separate SQLite lease serializes one target while leaving reads available."""
+    directory.mkdir(parents=True, exist_ok=True)
+    lease = directory / "owners"
+    lease.mkdir(exist_ok=True)
+    with closing(sqlite3.connect(lease / digest(name), timeout=0)) as lock:
+        try:
+            lock.execute("BEGIN IMMEDIATE")
+        except sqlite3.OperationalError as error:
+            raise RuntimeError("another investigation owns this target") from error
+        with closing(sqlite3.connect(directory / "investigations.sqlite")) as db:
+            db.executescript("""
+            CREATE TABLE IF NOT EXISTS runs (
+                id TEXT PRIMARY KEY, name TEXT NOT NULL, body TEXT NOT NULL, root TEXT NOT NULL);
+            CREATE INDEX IF NOT EXISTS target_runs ON runs(name);
+            CREATE TABLE IF NOT EXISTS measurements (
+                id TEXT NOT NULL, key TEXT NOT NULL, body TEXT NOT NULL, root TEXT NOT NULL,
+                PRIMARY KEY(id,key));
+            CREATE TABLE IF NOT EXISTS splits (
+                name TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL,
+                protected INTEGER NOT NULL, PRIMARY KEY(name,kind,key));
+            """)
+            yield db
+
+
+def reserve(
+    db: sqlite3.Connection, name: str, evidence: EvidenceLedger, *, protect: bool = False
+) -> None:
+    if not db.in_transaction:
+        db.execute("BEGIN IMMEDIATE")
+    # Reusing exposed development cases for development is permitted.
+    # No earlier cohort may become a fresh independent test.
+    splits = evidence.to_dict()["splits"]
+    for stage, split in splits.items():
+        for kind in ("ids", "payloads", "families"):
+            for key in sorted(set(split[kind])):
+                seen = db.execute(
+                    "SELECT protected FROM splits WHERE name=? AND kind=? AND key=?",
+                    (name, kind, key),
+                ).fetchone()
+                if seen and (protect or seen[0] or stage != "development"):
+                    raise ValueError(
+                        "evidence already used by this target, supply fresh independent cases"
+                    )
+                db.execute(
+                    "INSERT OR IGNORE INTO splits VALUES (?,?,?,?)",
+                    (name, kind, key, int(protect or stage != "development")),
+                )

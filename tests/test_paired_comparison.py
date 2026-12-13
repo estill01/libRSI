@@ -22,7 +22,17 @@ from librsi.comparison import PairedDesign, RiskPolicy
 from tests.block14_support import candidate_for, comparison_context, trial_batch
 
 
-def _batch(before, after, *, pairs=None, invalid=(), candidate_id="a", target=False, guard=False):
+def _batch(
+    before,
+    after,
+    *,
+    pairs=None,
+    invalid=(),
+    candidate_id="a",
+    target=False,
+    guard=False,
+    inputs=None,
+):
     context = comparison_context()
     metric = context.energy_metric
     objective = context.contract.objectives[1]
@@ -70,6 +80,7 @@ def _batch(before, after, *, pairs=None, invalid=(), candidate_id="a", target=Fa
         baseline_snapshot=context.baseline_snapshot,
         candidate_snapshot=candidate.snapshot,
         repetitions=len(before),
+        inputs=inputs,
         validity_requirements={"pairs": pairs},
     )
     results = []
@@ -229,7 +240,9 @@ def test_pairing_is_explicit_on_both_experiment_and_selection():
     with pytest.raises(ValueError, match="together"):
         Policy.assess(_batch([2, 4], [1, 1]), risk_policy=context.risk_policy)
     legacy = context.risk_policy.to_dict()
-    legacy["data"].pop("paired")
+    assert "paired" not in legacy["data"]
+    assert record_from_dict(legacy) == context.risk_policy
+    legacy["data"]["paired"] = None
     assert record_from_dict(legacy) == context.risk_policy
 
 
@@ -279,3 +292,64 @@ def test_target_and_guardrail_use_the_same_matched_assignments():
     assert reviewed.disposition == "inconclusive"
     assert all(x.disposition == "passed" for x in reviewed.criteria)
     assert reviewed.criteria[0].favorable_effect == reviewed.criteria[1].favorable_effect
+
+
+def test_cohort_rejects_baseline_drift_and_workload_or_scorer_changes():
+    manifest = {"workload_id": "tasks-v1", "scorer_id": "score-v2"}
+    first = _batch([4, 14, 24, 34], [1, 11, 21, 31], inputs=manifest)
+    risk = replace(_risk(comparisons=2), require_common_cohort=True)
+    observed = Policy.assess(first, risk_policy=risk)
+    assert observed.criteria[0].favorable_effect.lower == 3.0
+
+    def select(base, inputs, invalid=()):
+        other = _batch(base, [0, 10, 20, 30], inputs=inputs, candidate_id="b", invalid=invalid)
+        return Policy.select(
+            selection_id="select", contract=first.contract, batches=[first, other], risk_policy=risk
+        )
+
+    matched = select([4, 14, 24, 34], manifest)
+    assert record_from_dict(matched.to_dict()) == matched
+    with pytest.raises(ValueError, match="measured baselines"):
+        select([4, 14, 24, 37], manifest)
+    with pytest.raises(ValueError, match="common cohort"):
+        select([4, 14, 24, 34], manifest, invalid=(("candidate", 0),))
+    for key in manifest:
+        with pytest.raises(ValueError, match="common cohort"):
+            select([4, 14, 24, 34], dict(manifest, **{key: "changed"}))
+    with pytest.raises(ValueError, match="workload_id"):
+        Policy.assess(_batch([4, 4], [0, 0]), risk_policy=risk)
+
+
+def test_independent_intervals_can_also_require_matching_baselines():
+    context = comparison_context()
+    policy = replace(context.risk_policy, require_common_cohort=True)
+
+    def batch(name, ids):
+        return trial_batch(
+            context,
+            candidate_for(context, name),
+            inputs={"workload_id": "x", "scorer_id": "y", "case_ids": ids},
+        )
+
+    ids = ["a", "b", "c"]
+    first, other = batch("first", ids), batch("second", ids)
+    assert Policy.select(
+        selection_id="common", contract=context.contract, batches=[first, other], risk_policy=policy
+    ).selected
+    with pytest.raises(ValueError, match="unique case_ids"):
+        Policy.assess(batch("bad", ["x", "x", "z"]), risk_policy=policy)
+
+
+@pytest.mark.parametrize("before", [[3, 5, 7], [3, 5, 7, 9]])
+def test_student_v1_preserves_old_bytes_while_scipy_has_matching_inference(before):
+    batch = _batch(before, [1] * len(before))
+    old = _risk(student_version=1)
+    legacy = Policy.assess(batch, risk_policy=old)
+    actual = Policy.assess(batch, risk_policy=_risk())
+    assert legacy.criteria[0].favorable_effect.lower == pytest.approx(
+        actual.criteria[0].favorable_effect.lower
+    )
+    assert "student_version" not in old.paired.to_dict()["data"]
+    assert record_from_dict(legacy.to_dict()) == legacy
+    with pytest.raises(ValueError, match="Student version"):
+        _risk(student_version=3)
