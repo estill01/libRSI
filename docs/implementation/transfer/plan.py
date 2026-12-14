@@ -53,21 +53,40 @@ def load() -> tuple[dict, dict[str, dict], list[list[str]]]:
             ):
                 raise ValueError(f"Unresolved check {ref}")
         rows[key] = task
-    graph = TopologicalSorter()
+    dependencies: dict[str, list[str]] = {}
     for key, task in rows.items():
         parents = task["depends_on"]
         if len(parents) != len(set(parents)) or set(parents) - rows.keys():
             raise ValueError(f"Repeated or unknown dependency on {key}")
         if task["status"] in CLOSED and any(rows[p]["status"] in OPEN for p in parents):
             raise ValueError(f"Cannot close {key} before its dependencies")
-        graph.add(key, *parents)
+        dependencies[key] = parents
+    return plan, rows, steps(dependencies)
+
+
+def steps(dependencies: dict[str, list[str]]) -> list[list[str]]:
+    graph: TopologicalSorter[str] = TopologicalSorter(dependencies)
     graph.prepare()
     waves = []
     while graph.is_active():
         wave = sorted(graph.get_ready())
         waves.append(wave)
         graph.done(*wave)
-    return plan, rows, waves
+    return waves
+
+
+def remaining(rows: dict[str, dict], targets: list[str]) -> list[list[str]]:
+    """Recompute the earliest parallel steps after removing completed work."""
+    pending = targets.copy()
+    needed: dict[str, list[str]] = {}
+    while pending:
+        key = pending.pop()
+        if key in needed or rows[key]["status"] in CLOSED:
+            continue
+        parents = rows[key]["depends_on"]
+        needed[key] = [p for p in parents if rows[p]["status"] in OPEN]
+        pending.extend(needed[key])
+    return steps(needed)
 
 
 def ready(rows: dict[str, dict]) -> list[str]:
@@ -89,7 +108,7 @@ def markdown(plan: dict, rows: dict[str, dict], waves: list[list[str]]) -> str:
         "",
         "Edit [register.json](register.json) and run `python plan.py` in this directory. "
         "Use `--check` to validate the graph, referenced evidence and generated view. "
-        "Use `--ready` for unblocked work or `--impact ID` for dependent tasks.",
+        "Use `--ready` for unblocked work, `--remaining ID` for unfinished steps or `--impact ID` for dependent tasks.",
         "",
         "[Interactive graph](graph.html) · [Scope and verification](method.md) · [Graph tool](plan.py)",
         "",
@@ -140,6 +159,12 @@ def main() -> None:
     mode.add_argument("--ready", action="store_true")
     mode.add_argument("--json", action="store_true")
     mode.add_argument("--impact", metavar="ID")
+    mode.add_argument(
+        "--remaining",
+        nargs="*",
+        metavar="ID",
+        help="List unfinished work in parallel steps for one or more goals. Defaults to all tasks.",
+    )
     args = parser.parse_args()
     plan, rows, waves = load()
     target = HERE / "README.md"
@@ -150,6 +175,9 @@ def main() -> None:
             "objective": plan["objective"],
             "ready": ready(rows),
             "waves": waves,
+            "remaining": {
+                key: remaining(rows, [key]) for key in rows if rows[key]["status"] in OPEN
+            },
             "items": rows,
         },
         sort_keys=True,
@@ -158,7 +186,24 @@ def main() -> None:
     if args.ready:
         for key in ready(rows):
             print(key, rows[key]["owner"], rows[key]["status"], rows[key]["title"], sep="\t")
-    elif args.impact:
+    elif args.remaining is not None:
+        targets = args.remaining or list(rows)
+        if missing := sorted(set(targets) - rows.keys()):
+            parser.error(f"Unknown task(s) {', '.join(missing)}")
+        for number, group in enumerate(remaining(rows, targets), start=1):
+            for key in group:
+                task = rows[key]
+                waiting = [p for p in task["depends_on"] if rows[p]["status"] in OPEN]
+                print(
+                    number,
+                    key,
+                    task["owner"],
+                    task["status"],
+                    ",".join(waiting) or "-",
+                    task["title"],
+                    sep="\t",
+                )
+    elif args.impact is not None:
         if args.impact not in rows:
             parser.error("Unknown task")
         affected = {args.impact}

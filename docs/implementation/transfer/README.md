@@ -4,7 +4,7 @@ Use a lesson from another project only when its assumptions survive local checks
 
 **20 tasks · 36 dependencies · 8 waves**
 
-Edit [register.json](register.json) and run `python plan.py` in this directory. Use `--check` to validate the graph, referenced evidence and generated view. Use `--ready` for unblocked work or `--impact ID` for dependent tasks.
+Edit [register.json](register.json) and run `python plan.py` in this directory. Use `--check` to validate the graph, referenced evidence and generated view. Use `--ready` for unblocked work, `--remaining ID` for unfinished steps or `--impact ID` for dependent tasks.
 
 [Interactive graph](graph.html) · [Scope and verification](method.md) · [Graph tool](plan.py)
 

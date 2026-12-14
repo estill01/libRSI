@@ -44,6 +44,8 @@ aside p{font-size:14px;margin:7px 0}aside a,aside code{font-size:12px;overflow-w
 #rows{padding:8px}#rows>button{width:100%;display:grid;grid-template-columns:65px 1fr 90px;gap:8px;align-items:center;text-align:left;background:white;border:0;border-left:5px solid var(--tone);border-bottom:1px solid #dfe8e7;padding:14px}
 #rows button[aria-pressed=true]{background:#e9f5f3}#rows small{font-size:12px;color:var(--tone)}
 [hidden]{display:none!important}@media(max-width:820px){.grid{display:block}aside{margin-top:14px;max-height:none}#map{max-height:48vh}header{padding:18px}.facts{gap:14px}.facts b{font-size:21px}.modes{width:100%}input{width:100%}}
+aside details{margin:14px 0 6px;padding:10px 12px;border:1px solid #d0dede;border-radius:8px}
+aside summary{cursor:pointer;font-size:14px;font-weight:600}aside details h3{margin:10px 0 5px}
 </style>
 <header><div class="kicker">Implementation register &nbsp; / &nbsp; Dependencies</div><h1 id="title"></h1><p id="objective"></p></header>
 <main>
@@ -100,7 +102,12 @@ function select(k){selected=k;location.hash=k;draw();if(!listing)cards[k].scroll
 function links(panel,label,values){
  put(panel,'h3',label);
  if(!values.length)put(panel,'p','None');
- for(const id of values){const b=put(panel,'button',id,'ref');b.title=items[id].title;b.onclick=()=>select(id);}
+ for(const id of values){const b=put(panel,'button',id,'ref');b.title=items[id].title;b.setAttribute('aria-label',id+' '+b.title);b.onclick=()=>{
+   if(cards[id].classList.contains('dim')){
+    filter=false;$('lane').value='';$('search').value='';
+   }
+   select(id);
+  };}
 }
 function draw(){
  const term=$('search').value.trim().toLowerCase(), lane=$('lane').value;
@@ -121,8 +128,15 @@ function draw(){
  for(const e of paths)e.curve.classList.toggle('on',e.p===selected||e.key===selected);
  const panel=$('details'),t=items[selected];panel.replaceChildren();panel.className=t.status;stamp(panel,t);
  put(panel,'h2',t.title);put(panel,'span',t.owner+' · Wave '+(waves.findIndex(w=>w.includes(selected))+1),'owner');
- put(panel,'h3','Acceptance');put(panel,'p',t.acceptance);put(panel,'h3','Limits');put(panel,'p',t.limit);
- links(panel,'Direct prerequisites',parents(selected));links(panel,'Downstream tasks',[...down]);
+ panel.scrollTop=0;put(panel,'h3','Acceptance');put(panel,'p',t.acceptance);put(panel,'h3','Limits');put(panel,'p',t.limit);
+ const path=data.remaining[selected];
+  if(path){
+    const box=put(panel,'details');
+    put(box,'summary','Remaining work · '+path.length+(path.length===1?' step':' steps'));
+    put(box,'p','Tasks in each step can run in parallel after their own prerequisites clear.');
+    path.forEach((ids,index)=>links(box,'Step '+(index+1),ids));
+  }
+  links(panel,'Direct prerequisites',parents(selected));links(panel,'Downstream tasks',[...down]);
  put(panel,'h3','Evidence');if(!t.evidence.length)put(panel,'p','Awaiting evidence');
  for(const ref of t.evidence) put(panel,'p',ref).style.cssText='font:12px/1.6 monospace;overflow-wrap:anywhere';
 }

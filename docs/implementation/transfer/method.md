@@ -78,10 +78,20 @@ From the repository root run
 ```sh
 python -IB docs/implementation/transfer/plan.py --ready
 python -IB docs/implementation/transfer/plan.py --impact T-02
+python -IB docs/implementation/transfer/plan.py --remaining T-15
 python -IB docs/implementation/transfer/plan.py --json
 python -IB docs/implementation/transfer/plan.py --check
 python -m pytest -q tests/test_exchange_transfer_contract.py
 ```
+
+For one unfinished goal, open **Remaining work** on its graph card or pass its
+ID to `--remaining`. The command accepts multiple IDs, counts shared prerequisites
+once and defaults to every task when no IDs are supplied. Completed goals have
+no remaining rows. Each tab-separated row lists the earliest step, task, owner,
+status, unfinished direct dependencies and title. A dash indicates that no
+prerequisite remains. For example, T-13 and T-14 can proceed in parallel before
+T-15. Recompute after a status change. Step numbers indicate dependencies and
+give no estimate of calendar time. External work still needs independent input.
 
 Each entry names an owner by function, its direct dependencies, acceptance
 condition, limit and source references. The JSON view includes the transitive
