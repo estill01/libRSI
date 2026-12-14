@@ -9,6 +9,11 @@ Only bounded operations and typed data are accepted. Bind facts on the recipient
 check the exact graph and release revisions, and keep a replayable private receipt.
 Existing releases and the original recipient workflow remain available.
 
+- [Evaluate a scoped claim](exchange-scoped.md) with exact scales and
+  independently sourced observations. A contradictory mapping, an excluded
+  context and an in-scope failure have different outcomes.
+- [Replay a historical assessment](exchange-report.md) in a separate process.
+  A positive gross gain can still lead to a hold after operating costs.
 - [Compare, test and monitor](exchange-recipient.md) with a local agent. A check
   can stop a trial. Only the host can authorize one.
 - [Learn where a transfer holds](exchange-conditions.md) from independent
