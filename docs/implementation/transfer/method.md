@@ -1,0 +1,97 @@
+# Transfer scope and verification
+
+The [active register](README.md) follows the [Exchange review](../exchange/README.md).
+The two earlier registers are pinned by SHA-256. Their evidence and historical counts
+stay attached to the revisions they measured. Start here for new work on
+cross-project transfer.
+
+## What the checks can establish
+
+1. A release attributes evidence to a method, source, workload, versions and time.
+   Recorded, generated and simulated observations have different meanings. Verify
+   the study design and source permissions separately.
+2. A [portable claim](../../exchange-portable.md) contains definitions, units, a
+   bounded computation, assumptions, exceptions and requirements. Replay detects
+   a changed input or derivation. Reviewers must still check the intended claim
+   against the original source and identify omissions.
+3. A recipient binds facts to those exact meanings. Unknown or inapplicable premises
+   block use. A claim about resolved cases cannot be silently recast as one about
+   requests. Fresh release evidence, a matching local profile and the host's existing
+   vetoes still govern.
+4. Only observations from an independent local comparison can qualify a proposed
+   action. Measure against the incumbent and the strongest feasible local alternative,
+   preserve failures, protect subgroups and price the full path. Keep forecast errors
+   and realized measures separate. Repeat the checks as conditions change.
+
+## Shared conformance vectors
+
+[The claim](fixtures/subgroup.json) asks whether an aggregate accuracy guarantees
+enough correct urgent requests. With `n` requests, `c` correct and `u` urgent,
+there can be at most `n − c` errors in the urgent subset. Thus the sharp lower
+bound is `max(0, u − (n − c))`. With 90 correct of 100 and ten urgent the bound
+is zero. With 99 correct it rises to nine, conditional on the declared subset and
+denominator. Neither result measures the actual subgroup performance.
+
+[Five panels](fixtures/panels.json) include the threshold, both sides and a
+changed population. Their expected bounds are 0, 8, 9, 10 and 18. The
+[contract check](../../../tests/test_exchange_transfer_contract.py) independently
+enumerates every feasible count and rejects stale replay. Conditional arithmetic
+and matching expected vectors provide a small interoperability check. Neither
+qualifies an entire evaluator or a general natural-language mapping.
+
+The [ten revision controls](fixtures/contexts.json) start from the threshold
+case. A source adapter projects just the four declared fields. Editing an
+unrelated source field leaves this projection intact. Changing only the revision
+of a referenced input invalidates the previous receipt even when the resulting
+count agrees. Losing the denominator, disputing a premise or letting one expire
+prevents a positive result. The forecast vector keeps the same conditional
+number with a different assurance level.
+
+## Updating the graph
+
+From the repository root run
+
+```sh
+python -IB docs/implementation/transfer/plan.py --ready
+python -IB docs/implementation/transfer/plan.py --impact T-02
+python -IB docs/implementation/transfer/plan.py --json
+python -IB docs/implementation/transfer/plan.py --check
+python -m pytest -q tests/test_exchange_transfer_contract.py
+```
+
+Each entry names an owner by function, its direct dependencies, acceptance
+condition, limit and source references. The JSON view includes the transitive
+schedule. The graph tool checks predecessor hashes, duplicate IDs, missing edges,
+cycles, premature closure, evidence files, named checks and generated Markdown.
+It never launches tests. For a changed node rerun its relevant checks and review
+downstream tasks before changing their status. Use `checked` for scoped behavior,
+`measured` for a study irrespective of the sign of its result, `active` for ongoing
+work, `external` for work that depends on outside inputs and `planned` for an
+unstarted task. Independent nodes can share a wave while requiring different
+external inputs.
+
+
+## Focused evidence
+
+Use the [conditions study](../../exchange-conditions.md) for the lookup
+experiment, and the [routing study](../../recipient-benchmark.md) for the
+cases in which a context rule rejected useful knowledge or missed a shift.
+Both are constructed studies. Their units, populations and statistical
+targets differ.
+
+The [wheel check](verify_installed.py) compares Python source bytes with
+the checkout, installs the wheel without fetching dependencies, copies
+three examples into a temporary directory and verifies their behavior
+using the installed modules. The check uses the current interpreter's
+dependencies. Run it in a prepared development environment with pip.
+
+```sh
+out=$(mktemp -d)
+python -m build --wheel --outdir "$out"
+python -IB docs/implementation/transfer/verify_installed.py "$out"/*.whl
+```
+
+The [recorded result](wheel.json) identifies the tested candidate by
+hash. It covers that local interpreter and the listed examples. A rebuilt
+wheel can differ in ZIP metadata. This record does not replace the
+earlier regression or distribution inventories.

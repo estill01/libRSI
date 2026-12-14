@@ -1,5 +1,10 @@
 # libRSI Internal Implementation Program
 
+The [transfer register](transfer/README.md) covers portable claims,
+recipient decisions and independent evidence about when knowledge transfers.
+Its [dependency graph](transfer/register.json) keeps the earlier
+implementation and Exchange checkpoints intact.
+
 The [review and sharing follow-up](exchange/README.md) tracks the
 whole-project audit, corrections and shared registry separately. The
 [exchange guide](../exchange.md) explains the public interfaces. Run

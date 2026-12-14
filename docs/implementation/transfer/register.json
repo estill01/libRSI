@@ -1,0 +1,252 @@
+{
+  "schema": 1,
+  "title": "Learning when a result transfers",
+  "objective": "Use a lesson from another project only when its assumptions survive local checks and its expected value clears the best available alternative. A shared claim can justify an investigation. The recipient still controls every measurement and every change.",
+  "predecessors": {
+    "docs/implementation/program.json": "306865346a3d6a7c4974c28232252e8a99f3ca3e94316e9404fd214a9e67bb42",
+    "docs/implementation/exchange/register.json": "edab9449223da67a73080dc04dc01dcf316a1366fccf52c2e90f08b321cc4db3"
+  },
+  "items": [
+    {
+      "id": "T-01",
+      "title": "Portable claim contract",
+      "owner": "Semantics",
+      "depends_on": [],
+      "status": "checked",
+      "acceptance": "Pin source identity, revision, input meanings and units. Reject cycles, arbitrary instructions, unbounded graphs and inconsistent types before evaluation.",
+      "limit": "The vocabulary handles bounded integers, booleans and explicit claims. A reviewer still has to check whether each premise was encoded correctly.",
+      "evidence": [
+        "tests/test_exchange_portable.py::test_wire_language_rejects_open_ended_or_ill_typed_constructs",
+        "tests/test_exchange_portable.py::test_bounds_on_documents_typed_nodes_and_unit_complexity",
+        "src/librsi/exchange/portable/_records.py"
+      ]
+    },
+    {
+      "id": "T-02",
+      "title": "Conditional evaluation",
+      "owner": "Semantics",
+      "depends_on": [
+        "T-01"
+      ],
+      "status": "checked",
+      "acceptance": "Resolve scoped assumptions, exceptions, requirements and effects. Distinguish a concrete failure from a missing premise, an expired source or a forecast.",
+      "limit": "A recomputation validates the derivation under the supplied inputs. It cannot establish source truth.",
+      "evidence": [
+        "tests/test_exchange_portable.py::test_missing_semantics_do_not_become_favorable_evidence",
+        "tests/test_exchange_portable.py::test_guard_failures_and_exceptions_are_scoped",
+        "tests/test_exchange_portable.py::test_two_domains_share_the_rule_and_produce_different_witnesses"
+      ]
+    },
+    {
+      "id": "T-03",
+      "title": "Revision and replay",
+      "owner": "Runtime",
+      "depends_on": [
+        "T-02"
+      ],
+      "status": "checked",
+      "acceptance": "Bind the graph, observations and current evidence. Invalidate only affected terms. Detect edits, expiry and arithmetic overflow even when using cached values.",
+      "limit": "A local receipt is neither a signature nor authorization to act.",
+      "evidence": [
+        "tests/test_exchange_portable.py::test_immutable_round_trip_and_canonical_replay_resist_edits",
+        "tests/test_exchange_portable.py::test_only_changed_dependencies_are_invalidated_and_expiry_is_a_dependency",
+        "tests/test_exchange_portable.py::test_integer_overflow_is_unresolved_even_with_a_warm_cache"
+      ]
+    },
+    {
+      "id": "T-04",
+      "title": "Independent subgroup checks",
+      "owner": "Conformance",
+      "depends_on": [
+        "T-02"
+      ],
+      "status": "checked",
+      "acceptance": "Enumerate feasible correct counts for five base panels. Check ten controlled edits including definitions, revision, units, forecast, disputed and missing premises, expiry and an unrelated change.",
+      "limit": "This finite example provides a reproducible interoperability target. Its scope is one aggregate inference.",
+      "evidence": [
+        "tests/test_exchange_transfer_contract.py::test_conditional_guarantee_against_independent_enumeration",
+        "docs/implementation/transfer/fixtures/subgroup.json",
+        "docs/implementation/transfer/fixtures/panels.json",
+        "tests/test_exchange_transfer_contract.py::test_frozen_revision_vectors_and_selective_replay",
+        "docs/implementation/transfer/fixtures/contexts.json"
+      ]
+    },
+    {
+      "id": "T-05",
+      "title": "Reviewed publications",
+      "owner": "Registry",
+      "depends_on": [
+        "T-01"
+      ],
+      "status": "checked",
+      "acceptance": "Keep original release compatibility, require the publisher and an authorized reviewer, bind each version and restrict private reads. Withdrawal disables later retrieval.",
+      "limit": "Old copies remain in recipients’ possession. Consumers must refresh current state.",
+      "evidence": [
+        "tests/test_exchange_portable_registry.py::test_pending_ownership_independent_review_and_visibility",
+        "tests/test_exchange_portable_registry.py::test_immutable_versions_review_rejection_and_backup",
+        "tests/test_exchange_portable_registry.py::test_live_parent_is_mandatory_even_after_a_successful_download"
+      ]
+    },
+    {
+      "id": "T-06",
+      "title": "Client and wire checks",
+      "owner": "Transport",
+      "depends_on": [
+        "T-05"
+      ],
+      "status": "checked",
+      "acceptance": "Read and compare published snapshots through both embedded access and HTTP. Refuse changed audiences, unexpected fields and inconsistent responses.",
+      "limit": "Registry identities are scoped to the configured source. Protect the origin and credentials independently.",
+      "evidence": [
+        "tests/test_exchange_portable_registry.py::test_real_http_client_and_registry_share_the_same_snapshots",
+        "tests/test_exchange_portable_registry.py::test_closed_http_and_openapi_boundaries",
+        "tests/test_exchange_portable_registry.py::test_client_rejects_inconsistent_responses_before_evaluation"
+      ]
+    },
+    {
+      "id": "T-07",
+      "title": "Compare local alternatives",
+      "owner": "Decisions",
+      "depends_on": [
+        "T-02"
+      ],
+      "status": "checked",
+      "acceptance": "Include the incumbent, independent local choices, trial failure, setup, fallback and monitoring costs in one prespecified comparison. Bound the slate and retain reasons to abstain.",
+      "limit": "Estimated success, future use and value per unit are local assumptions. An appealing estimate cannot override a failed evidence gate.",
+      "evidence": [
+        "tests/test_exchange_recipient.py::test_an_independent_local_choice_sets_the_hurdle_and_failure_fallback",
+        "tests/test_exchange_recipient.py::test_every_hold_is_visible_and_no_graph_overrides_v1"
+      ]
+    },
+    {
+      "id": "T-08",
+      "title": "Controlled trial",
+      "owner": "Recipient",
+      "depends_on": [
+        "T-03",
+        "T-07"
+      ],
+      "status": "checked",
+      "acceptance": "Require a distinct, unexpired grant and a fresh paired panel. Preserve charged work and interrupted exposures. Reject reused cases or altered evidence before further calls.",
+      "limit": "Trusted host hooks are responsible for measurements and real-world authority.",
+      "evidence": [
+        "tests/test_exchange_recipient.py::test_prespecification_and_grants_are_independent_and_cannot_be_rebound",
+        "tests/test_exchange_recipient.py::test_changed_report_snapshot_blocks_before_billing",
+        "tests/test_exchange_recipient.py::test_expiry_and_interruption_consume_actual_exposures_without_retries",
+        "tests/test_exchange_recipient.py::test_a_local_comparison_cannot_be_reused_or_outlive_its_evidence"
+      ]
+    },
+    {
+      "id": "T-09",
+      "title": "Monitor local impact",
+      "owner": "Recipient",
+      "depends_on": [
+        "T-06",
+        "T-08"
+      ],
+      "status": "checked",
+      "acceptance": "Record forecasts, measured changes and protected strata separately. Withdraw advice on adverse drift, missing authorization, canceled monitoring or lost publication.",
+      "limit": "A lease influences the next eligible research choice. The application controls deployment and rollback.",
+      "evidence": [
+        "tests/test_exchange_recipient.py::test_advice_tracks_projected_vs_observed_effect_and_falls_back_on_rare_harm",
+        "tests/test_exchange_recipient.py::test_package_and_knowledge_must_still_be_available_on_renewal",
+        "tests/test_exchange_recipient.py::test_cancelled_monitor_suspends_live_leases_and_cannot_be_reopened",
+        "tests/test_exchange_recipient.py::test_failures_and_breaches_remain_visible_without_complete_effect_estimates",
+        "tests/test_exchange_recipient.py::test_nonoverlapping_adverse_drift_withdraws_even_a_positive_effect"
+      ]
+    },
+    {
+      "id": "T-10",
+      "title": "Learn operating conditions",
+      "owner": "Inference",
+      "depends_on": [
+        "T-02",
+        "T-07"
+      ],
+      "status": "measured",
+      "acceptance": "Learn a bounded rule from signed advantage over local alternatives across independent families. Preserve adverse cases, compare against simpler rules and abstain without held-out support.",
+      "limit": "The check covers finite declared contexts. In the generated lookup study it saved an average of 46.97 probes per held-out panel over local selection. Probe counts do not measure runtime.",
+      "evidence": [
+        "tests/test_exchange_conditions.py::test_controlled_measurement_learns_the_crossover_and_abstains_between_observations",
+        "tests/test_exchange_conditions.py::test_no_search_on_holdout_even_when_another_feature_would_fit",
+        "tests/test_exchange_conditions.py::test_compilation_cannot_erase_preexisting_gates_or_change_contracts",
+        "tests/test_exchange_conditions.py::test_policy_comparison_charges_every_screen_and_declines_profitable_blanket_use",
+        "examples/learn_transfer_conditions.py",
+        "docs/exchange-conditions.md"
+      ]
+    },
+    {
+      "id": "T-11",
+      "title": "Equal-budget comparison",
+      "owner": "Study",
+      "depends_on": [
+        "T-04",
+        "T-09"
+      ],
+      "status": "measured",
+      "acceptance": "Freeze decisions and compare conditional transfer, blanket reuse and local selection under the same ceiling. Count errors, abstentions, fallback and costs using fresh groups.",
+      "limit": "The condition avoided two failed trials and missed a valuable transfer. Both net intervals included zero. The seven generated projects do not establish benefit on live workloads.",
+      "evidence": [
+        "tests/test_exchange_recipient.py::test_benchmark_charges_a_failed_trial_and_detects_hidden_shift",
+        "examples/recipient_study.py",
+        "docs/recipient-benchmark.md"
+      ]
+    },
+    {
+      "id": "T-12",
+      "title": "Installed consumer",
+      "owner": "Integration",
+      "depends_on": [
+        "T-06",
+        "T-09",
+        "T-10"
+      ],
+      "status": "checked",
+      "acceptance": "Run the critical path from a built wheel away from the source tree. Verify optional imports and the portable examples.",
+      "limit": "A focused installation check applies to the recorded interpreter and candidate. Historical release qualification remains attached to its original sources.",
+      "evidence": [
+        "docs/implementation/transfer/verify_installed.py",
+        "docs/implementation/transfer/wheel.json"
+      ]
+    },
+    {
+      "id": "T-13",
+      "title": "Independent field evidence",
+      "owner": "Study",
+      "depends_on": [
+        "T-10",
+        "T-11"
+      ],
+      "status": "external",
+      "acceptance": "Preregister independent project families, power, protected groups, censoring and cost ceilings. Compare against the strongest feasible local policy. Report every loss, hold and missed opportunity.",
+      "limit": "Needs consenting hosts with fresh observations. Repeated examples or synthetic panels cannot discharge this task.",
+      "evidence": []
+    },
+    {
+      "id": "T-14",
+      "title": "Independent compatibility review",
+      "owner": "Conformance",
+      "depends_on": [
+        "T-04",
+        "T-12"
+      ],
+      "status": "external",
+      "acceptance": "Have a separate implementation review and reproduce the published vectors. Keep version pins, unsupported semantics and counterexamples visible.",
+      "limit": "Requires an independent review of the proposed contract and agreement on supported operations.",
+      "evidence": []
+    },
+    {
+      "id": "T-15",
+      "title": "Generalization decision",
+      "owner": "Governance",
+      "depends_on": [
+        "T-13",
+        "T-14"
+      ],
+      "status": "planned",
+      "acceptance": "Evaluate benefit net of all measured costs and uncertainty on the target populations, review error strata, and either narrow or retire the conditions when evidence fails.",
+      "limit": "Evidence in one population cannot establish general applicability.",
+      "evidence": []
+    }
+  ]
+}

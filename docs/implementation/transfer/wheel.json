@@ -1,0 +1,26 @@
+{
+  "python": "3.12.14",
+  "wheel": "librsi-0.3.0-py3-none-any.whl",
+  "sha256": "055c66c4b57fa70d2bfe322bcf7950e38eb28132283ba5e2d307735f78205c97",
+  "runtime_sources": 322,
+  "screens": [
+    "Request routing clear 20000 ms forecast",
+    "Page transcription violated -3200 ms forecast",
+    "Changed definition inapplicable ('verified',)"
+  ],
+  "validation": [
+    "32 queries 64 panels 93.9375 mean net probes (36, 128)",
+    "1 query 64 panels -61.09375 mean net probes (-119, -4)",
+    "Per panel vs always local 46.96875",
+    "Per panel vs blanket transfer 30.546875",
+    "32 queries clear",
+    "1 query violated",
+    "16 queries inapplicable"
+  ],
+  "advice": [
+    "code",
+    "default"
+  ],
+  "trial": "eligible",
+  "monitor": "withdraw"
+}

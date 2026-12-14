@@ -60,6 +60,13 @@ baseline, budget and constraints. Other applications can record failures
 as well as successful trials. Only a fresh local comparison and an explicit
 approval can influence which registered method a discovery run tries first.
 
+A publisher can attach [computable conditions](docs/exchange-portable.md).
+The [recipient agent](docs/exchange-recipient.md) compares them with local
+options and monitors protected groups. [Learn a condition](docs/exchange-conditions.md)
+on one set of project families and challenge it on fresh ones. The
+[routing study](docs/recipient-benchmark.md) shows how a rule can avoid
+a wasted test and still miss an improvement.
+
 From a checkout or extracted source distribution, start with the
 [three-application packing example](examples/shared_learning.py). It serves
 a temporary private registry, executes real heuristics on generated problems

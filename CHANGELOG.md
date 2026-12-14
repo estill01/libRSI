@@ -7,6 +7,13 @@ not been published or tagged by this tracker run.
 
 ### Added
 
+- Added optional [portable claims](docs/exchange-portable.md) with explicit
+  definitions, bounded evaluation, review, current evidence and replay.
+- Added [recipient comparisons](docs/exchange-recipient.md) with local
+  alternatives, monitored grants and protected subgroups. The
+  [conditions study](docs/exchange-conditions.md) and [routing study](docs/recipient-benchmark.md)
+  illustrate different effects of selective reuse on constructed workloads.
+
 - Added [libRSI Exchange](docs/exchange.md) for reviewed, versioned research
   packages. A private service can collect evidence from one owner's
   applications. Public-read services require open distribution terms and

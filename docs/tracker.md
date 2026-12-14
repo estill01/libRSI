@@ -1,5 +1,10 @@
 # libRSI implementation tracker
 
+The [transfer register](implementation/transfer/README.md) covers portable claims,
+recipient decisions and independent evidence about when knowledge transfers.
+Its [dependency graph](implementation/transfer/register.json) keeps the earlier
+implementation and Exchange checkpoints intact.
+
 The [review and Exchange register](implementation/exchange/README.md)
 tracks the follow-up audit and the [shared registry](exchange.md). It
 retains the discovery release as a separate evidence baseline.
