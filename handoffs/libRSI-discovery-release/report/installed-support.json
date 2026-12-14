@@ -1,0 +1,1445 @@
+{
+  "active": {
+    "index": "base",
+    "probe": "off",
+    "reason": "first",
+    "style": 0
+  },
+  "analysis": {
+    "application": null,
+    "calibration": {
+      "decisions": 20,
+      "mean_regret": 0.0,
+      "observed_regret": 3,
+      "scope": "Observed selected development actions only",
+      "strata": [
+        {
+          "bands": 0,
+          "bias": -0.0062499999999999995,
+          "censored": 0,
+          "coverage": null,
+          "epoch": 0,
+          "family": "staged-routing",
+          "horizon": 1,
+          "kind": "tuning",
+          "measured": 12,
+          "offered": 13,
+          "regime": "405c9a77a5435eace9976a3fbbe1de46846c16d03a749986970a015ef9de8925",
+          "selected": 12,
+          "status": "estimated",
+          "unobserved": 1,
+          "width": 0.002
+        },
+        {
+          "bands": 0,
+          "bias": -0.0225,
+          "censored": 0,
+          "coverage": null,
+          "epoch": 0,
+          "family": "staged-routing",
+          "horizon": 1,
+          "kind": "probe",
+          "measured": 4,
+          "offered": 10,
+          "regime": "405c9a77a5435eace9976a3fbbe1de46846c16d03a749986970a015ef9de8925",
+          "selected": 4,
+          "status": "estimated",
+          "unobserved": 6,
+          "width": 0.023
+        },
+        {
+          "bands": 0,
+          "bias": -0.045,
+          "censored": 0,
+          "coverage": null,
+          "epoch": 0,
+          "family": "staged-routing",
+          "horizon": 1,
+          "kind": "invention",
+          "measured": 4,
+          "offered": 18,
+          "regime": "405c9a77a5435eace9976a3fbbe1de46846c16d03a749986970a015ef9de8925",
+          "selected": 4,
+          "status": "estimated",
+          "unobserved": 14,
+          "width": 0.0
+        }
+      ]
+    },
+    "ceilings": {
+      "evidence_root": "69dc34c277b97c39c2d9b966c18454fb54ad73f4e2491636bdd2339db11bd301",
+      "forecast": {
+        "backtests": [
+          {
+            "actual": 0.0,
+            "covered": true,
+            "end": 15,
+            "lower": 0.0,
+            "start": 14,
+            "upper": 0.014300536919216336
+          },
+          {
+            "actual": 0.0,
+            "covered": true,
+            "end": 16,
+            "lower": 0.0,
+            "start": 15,
+            "upper": 0.013446260556280624
+          },
+          {
+            "actual": 0.0,
+            "covered": true,
+            "end": 17,
+            "lower": 0.0,
+            "start": 16,
+            "upper": 0.012685818125261705
+          },
+          {
+            "actual": 0.0,
+            "covered": true,
+            "end": 18,
+            "lower": 0.0,
+            "start": 17,
+            "upper": 0.011117688572317756
+          },
+          {
+            "actual": 0.0,
+            "covered": true,
+            "end": 19,
+            "lower": 0.0,
+            "start": 18,
+            "upper": 0.009416169489220937
+          },
+          {
+            "actual": 0.0,
+            "covered": true,
+            "end": 20,
+            "lower": 0.0,
+            "start": 19,
+            "upper": 0.008516479370949303
+          }
+        ],
+        "bound": 0.2,
+        "calibration": 3,
+        "ceiling": null,
+        "ceiling_message": "No reliable ceiling estimate",
+        "conditions": [
+          "c595cab80afd144eb99d34dabe60537d9ceb53cb3753cb2f342f54901201c863",
+          "654cf00d31949c28a4daa69353e78aca22da1cae6db98955cd358e45bd204f82",
+          "405c9a77a5435eace9976a3fbbe1de46846c16d03a749986970a015ef9de8925"
+        ],
+        "coverage": 1.0,
+        "delayed": {
+          "gain": null,
+          "longest_recovery": 3,
+          "matches": 0,
+          "minimum": 0.01,
+          "probability": null,
+          "probability_interval": null,
+          "quiet_windows": 11,
+          "reason": "insufficient_matched_gaps",
+          "recoveries": 1,
+          "status": "unavailable",
+          "upper": null
+        },
+        "gain": 0.002016243709549881,
+        "improvements": 2,
+        "increment": 4,
+        "interval_method": "Range across local and saturation models plus temporal error and measurement widths",
+        "lower": 0.0,
+        "methods": [
+          "build-context-test",
+          "build-index-test",
+          "combine",
+          "context-test",
+          "ideal",
+          "index-test",
+          "irrelevant",
+          "premium",
+          "refine",
+          "rewrite",
+          "style"
+        ],
+        "models": {
+          "exponential": {
+            "gain": 0.002016243709549881,
+            "maximum_error": 0.004860346419859938
+          },
+          "hyperbolic": {
+            "gain": 0.002781480980514955,
+            "maximum_error": 0.0035338433222958047
+          },
+          "local": {
+            "gain": 0.0,
+            "maximum_error": 0.0
+          }
+        },
+        "observations": 20,
+        "probability": null,
+        "probability_trials": 0,
+        "reason": "temporal_backtest",
+        "status": "estimated",
+        "upper": 0.007641827400374893
+      },
+      "limits": {
+        "economic": {
+          "assumptions": "Declared effects, traffic, horizon, prices and risk",
+          "competing": [
+            "search",
+            "implementation",
+            "information",
+            "measurement",
+            "theoretical"
+          ],
+          "confidence": "conditional",
+          "contrasts": [],
+          "evidence_class": "priced scenarios",
+          "next_test": "Compare prices and forecast traffic with the break-even volume.",
+          "price": null,
+          "scope": "registered",
+          "status": "supported",
+          "unresolved": []
+        },
+        "implementation": {
+          "assumptions": "Same objective, conditions and matched comparisons",
+          "competing": [
+            "search",
+            "information",
+            "measurement",
+            "economic",
+            "theoretical"
+          ],
+          "confidence": "conditional",
+          "contrasts": [
+            {
+              "controlled": true,
+              "cost": 2,
+              "coverage": 1.0,
+              "gain": 0.1,
+              "idealized": false,
+              "interval": [
+                0.1,
+                0.1
+              ],
+              "kind": "implementation",
+              "method": "combine",
+              "resolution": 0,
+              "role": "development",
+              "scope": "registered"
+            },
+            {
+              "controlled": true,
+              "cost": 2,
+              "coverage": 1.0,
+              "gain": 0.02,
+              "idealized": false,
+              "interval": [
+                0.02,
+                0.02
+              ],
+              "kind": "implementation",
+              "method": "context-test",
+              "resolution": 0,
+              "role": "development",
+              "scope": "registered"
+            },
+            {
+              "controlled": true,
+              "cost": 2,
+              "coverage": 1.0,
+              "gain": 0.2,
+              "idealized": true,
+              "interval": [
+                0.2,
+                0.2
+              ],
+              "kind": "implementation",
+              "method": "ideal",
+              "resolution": 0,
+              "role": "development",
+              "scope": "registered"
+            },
+            {
+              "controlled": true,
+              "cost": 2,
+              "coverage": 1.0,
+              "gain": 0.08,
+              "idealized": false,
+              "interval": [
+                0.08,
+                0.08
+              ],
+              "kind": "implementation",
+              "method": "index-test",
+              "resolution": 0,
+              "role": "development",
+              "scope": "registered"
+            },
+            {
+              "controlled": true,
+              "cost": 2,
+              "coverage": 1.0,
+              "gain": 0.0,
+              "idealized": true,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "kind": "implementation",
+              "method": "irrelevant",
+              "resolution": 0,
+              "role": "development",
+              "scope": "registered"
+            }
+          ],
+          "evidence_class": "matched development",
+          "next_test": "Test an executable substitution on matched cases and spend.",
+          "price": 2,
+          "scope": "registered",
+          "status": "supported",
+          "unresolved": []
+        },
+        "information": {
+          "assumptions": "Same objective, conditions and matched comparisons",
+          "competing": [
+            "search",
+            "implementation",
+            "measurement",
+            "economic",
+            "theoretical"
+          ],
+          "confidence": "insufficient",
+          "contrasts": [],
+          "evidence_class": "missing",
+          "next_test": "Add an admissible input while holding evaluation fixed.",
+          "price": null,
+          "scope": "registered",
+          "status": "unresolved",
+          "unresolved": [
+            "Add an admissible input while holding evaluation fixed."
+          ]
+        },
+        "measurement": {
+          "assumptions": "Same objective, conditions and matched comparisons",
+          "competing": [
+            "search",
+            "implementation",
+            "information",
+            "economic",
+            "theoretical"
+          ],
+          "confidence": "insufficient",
+          "contrasts": [],
+          "evidence_class": "missing",
+          "next_test": "Independently rescore the frozen predictions on fresh cases.",
+          "price": null,
+          "scope": "registered",
+          "status": "unresolved",
+          "unresolved": [
+            "Independently rescore the frozen predictions on fresh cases."
+          ]
+        },
+        "search": {
+          "assumptions": "Same objective, conditions and matched comparisons",
+          "competing": [
+            "implementation",
+            "information",
+            "measurement",
+            "economic",
+            "theoretical"
+          ],
+          "confidence": "insufficient",
+          "contrasts": [
+            {
+              "controlled": true,
+              "cost": 2,
+              "coverage": 1.0,
+              "gain": 0.0,
+              "idealized": false,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "kind": "search",
+              "method": "rewrite",
+              "resolution": 0,
+              "role": "development",
+              "scope": "registered"
+            },
+            {
+              "controlled": true,
+              "cost": 2,
+              "coverage": 1.0,
+              "gain": 0.0,
+              "idealized": false,
+              "interval": [
+                0.0,
+                0.0
+              ],
+              "kind": "search",
+              "method": "style",
+              "resolution": 0,
+              "role": "development",
+              "scope": "registered"
+            }
+          ],
+          "evidence_class": "matched development",
+          "next_test": "Try another strategy on the same architecture and budget.",
+          "price": 2,
+          "scope": "registered",
+          "status": "unresolved",
+          "unresolved": [
+            "Try another strategy on the same architecture and budget."
+          ]
+        },
+        "theoretical": {
+          "assumptions": "Same objective, conditions and matched comparisons",
+          "competing": [
+            "search",
+            "implementation",
+            "information",
+            "measurement",
+            "economic"
+          ],
+          "confidence": "insufficient",
+          "contrasts": [],
+          "evidence_class": "missing",
+          "next_test": "Check a bound and an optimal witness in the registered domain.",
+          "price": null,
+          "scope": "registered",
+          "status": "unresolved",
+          "unresolved": [
+            "Check a bound and an optimal witness in the registered domain."
+          ]
+        }
+      },
+      "next_price": 2,
+      "next_test": "Try another strategy on the same architecture and budget.",
+      "observed_best": 0.1,
+      "qualified_best": 0.1,
+      "routes": {
+        "consult": {
+          "benefit_per_use": 0.002,
+          "break_even": 7500.0,
+          "cost": {
+            "dollars": 15.0
+          },
+          "eligible": false,
+          "gain": {
+            "accuracy": 0.002
+          },
+          "minimum_uses": 7501,
+          "net": -13.0,
+          "periods": 1,
+          "price": 15.0,
+          "reasons": [
+            "infeasible:consult"
+          ],
+          "uncertainty": {},
+          "uses": 1000.0
+        },
+        "refine": {
+          "benefit_per_use": 0.002,
+          "break_even": 2500.0,
+          "cost": {
+            "dollars": 5.0
+          },
+          "eligible": true,
+          "gain": {
+            "accuracy": 0.002
+          },
+          "minimum_uses": 2501,
+          "net": -3.0,
+          "periods": 1,
+          "price": 5.0,
+          "reasons": [],
+          "uncertainty": {},
+          "uses": 1000.0
+        }
+      },
+      "scope": "registered",
+      "status": "mixed",
+      "supported": [
+        "implementation",
+        "economic"
+      ],
+      "unresolved": [
+        "search",
+        "information",
+        "measurement",
+        "theoretical"
+      ]
+    },
+    "diagnosis": {
+      "cases": 100,
+      "confounded": false,
+      "distinct_fixes": 11,
+      "failures": 20,
+      "groups": 10,
+      "interactions": [
+        {
+          "attribution": {
+            "context-test": [
+              0.02,
+              0.020000000000000004
+            ],
+            "index-test": [
+              0.08,
+              0.08
+            ]
+          },
+          "interaction": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "joint": "combine",
+          "joint_gain": 0.1,
+          "joint_only_fixes": 0,
+          "overlap": 0,
+          "probes": [
+            "context-test",
+            "index-test"
+          ],
+          "union_fixes": 11
+        },
+        {
+          "interaction": null,
+          "overlap": 0,
+          "probes": [
+            "context-test",
+            "rewrite"
+          ],
+          "union_fixes": 2
+        },
+        {
+          "interaction": null,
+          "overlap": 0,
+          "probes": [
+            "context-test",
+            "style"
+          ],
+          "union_fixes": 2
+        },
+        {
+          "interaction": null,
+          "overlap": 0,
+          "probes": [
+            "index-test",
+            "rewrite"
+          ],
+          "union_fixes": 9
+        },
+        {
+          "interaction": null,
+          "overlap": 0,
+          "probes": [
+            "index-test",
+            "style"
+          ],
+          "union_fixes": 9
+        }
+      ],
+      "prevalence": 0.2,
+      "probes": {
+        "combine": {
+          "broken": 1,
+          "cost": 2,
+          "diagnostic_only": false,
+          "feasible": true,
+          "fixed": 11,
+          "gain": 0.1,
+          "intervals": {
+            "accuracy": [
+              0.1,
+              0.1
+            ]
+          },
+          "kind": "joint",
+          "stages": [
+            "index",
+            "reason"
+          ]
+        },
+        "context-test": {
+          "broken": 0,
+          "cost": 2,
+          "diagnostic_only": false,
+          "feasible": true,
+          "fixed": 2,
+          "gain": 0.02,
+          "intervals": {
+            "accuracy": [
+              0.02,
+              0.02
+            ]
+          },
+          "kind": "alternative",
+          "stages": [
+            "reason"
+          ]
+        },
+        "ideal": {
+          "broken": 0,
+          "cost": 2,
+          "diagnostic_only": true,
+          "feasible": false,
+          "fixed": 20,
+          "gain": 0.2,
+          "intervals": {
+            "accuracy": [
+              0.2,
+              0.2
+            ]
+          },
+          "kind": "ideal",
+          "stages": [
+            "final"
+          ]
+        },
+        "index-test": {
+          "broken": 1,
+          "cost": 2,
+          "diagnostic_only": false,
+          "feasible": true,
+          "fixed": 9,
+          "gain": 0.08,
+          "intervals": {
+            "accuracy": [
+              0.08,
+              0.08
+            ]
+          },
+          "kind": "alternative",
+          "stages": [
+            "index"
+          ]
+        },
+        "irrelevant": {
+          "broken": 0,
+          "cost": 2,
+          "diagnostic_only": true,
+          "feasible": false,
+          "fixed": 0,
+          "gain": 0.0,
+          "intervals": {
+            "accuracy": [
+              0.0,
+              0.0
+            ]
+          },
+          "kind": "negative",
+          "stages": [
+            "format"
+          ]
+        },
+        "rewrite": {
+          "broken": 0,
+          "cost": 2,
+          "diagnostic_only": false,
+          "feasible": true,
+          "fixed": 0,
+          "gain": 0.0,
+          "intervals": {
+            "accuracy": [
+              0.0,
+              0.0
+            ]
+          },
+          "kind": "alternative",
+          "stages": [
+            "template"
+          ]
+        },
+        "style": {
+          "broken": 0,
+          "cost": 2,
+          "diagnostic_only": false,
+          "feasible": true,
+          "fixed": 0,
+          "gain": 0.0,
+          "intervals": {
+            "accuracy": [
+              0.0,
+              0.0
+            ]
+          },
+          "kind": "alternative",
+          "stages": [
+            "template"
+          ]
+        }
+      },
+      "recommended": "combine",
+      "uncertainty": "finite census",
+      "unknown_loss": 9
+    },
+    "next": [
+      {
+        "authorized": false,
+        "basis": "assumed",
+        "cost": {
+          "dollars": 5.0
+        },
+        "expected_gain": 0.002,
+        "funded": true,
+        "kind": "tuning",
+        "name": "refine",
+        "reasons": [],
+        "requires_approval": true
+      },
+      {
+        "authorized": false,
+        "basis": "assumed",
+        "cost": {
+          "dollars": 15.0
+        },
+        "expected_gain": 0.002,
+        "funded": false,
+        "information": {
+          "buy": false,
+          "cost": 14.0,
+          "delay_cost": 0,
+          "gross": 2.0,
+          "net": -12.0,
+          "posterior": 11.0,
+          "prior": 9.0,
+          "reason": "low_value",
+          "risk": 0,
+          "sensitivity": [
+            -12.0,
+            -12.0
+          ]
+        },
+        "kind": "acquisition",
+        "name": "consult",
+        "reasons": [
+          "low_information_value"
+        ],
+        "requires_approval": true
+      }
+    ],
+    "questions": [],
+    "ranking": [
+      "refine",
+      "stop"
+    ],
+    "schema": 1,
+    "scope_decisions": [],
+    "scope_review": null
+  },
+  "artifact": "4f86fd3af947ad30b3fe35f380b291d7735b396db81ac3627ab313e1bf013fe4",
+  "attempts": [
+    {
+      "cost": 2.0,
+      "gain": 0.0,
+      "method": "style",
+      "qualified": false
+    },
+    {
+      "cost": 2.0,
+      "gain": 0.0,
+      "method": "rewrite",
+      "qualified": false
+    },
+    {
+      "cost": 2.0,
+      "gain": 0.0,
+      "method": "irrelevant",
+      "qualified": false
+    },
+    {
+      "cost": 2.0,
+      "gain": 0.2,
+      "method": "ideal",
+      "qualified": false
+    },
+    {
+      "cost": 2.0,
+      "gain": 0.08,
+      "method": "index-test",
+      "qualified": false
+    },
+    {
+      "cost": 2.0,
+      "gain": 0.02,
+      "method": "context-test",
+      "qualified": false
+    },
+    {
+      "cost": 2.0,
+      "gain": 0.2,
+      "method": "premium",
+      "qualified": false
+    },
+    {
+      "cost": 4.0,
+      "gain": 0.08,
+      "method": "build-index-test",
+      "qualified": true
+    },
+    {
+      "cost": 4.0,
+      "gain": 0.1,
+      "method": "combine",
+      "qualified": true
+    },
+    {
+      "cost": 4.0,
+      "gain": 0.1,
+      "method": "refine",
+      "qualified": true
+    },
+    {
+      "cost": 4.0,
+      "gain": 0.1,
+      "method": "refine",
+      "qualified": true
+    },
+    {
+      "cost": 4.0,
+      "gain": 0.1,
+      "method": "refine",
+      "qualified": true
+    },
+    {
+      "cost": 4.0,
+      "gain": 0.1,
+      "method": "refine",
+      "qualified": true
+    },
+    {
+      "cost": 4.0,
+      "gain": 0.1,
+      "method": "refine",
+      "qualified": true
+    },
+    {
+      "cost": 4.0,
+      "gain": 0.1,
+      "method": "refine",
+      "qualified": true
+    },
+    {
+      "cost": 4.0,
+      "gain": 0.1,
+      "method": "refine",
+      "qualified": true
+    },
+    {
+      "cost": 4.0,
+      "gain": 0.1,
+      "method": "refine",
+      "qualified": true
+    },
+    {
+      "cost": 4.0,
+      "gain": 0.1,
+      "method": "refine",
+      "qualified": true
+    },
+    {
+      "cost": 4.0,
+      "gain": 0.1,
+      "method": "refine",
+      "qualified": true
+    },
+    {
+      "cost": 4.0,
+      "gain": 0.02,
+      "method": "build-context-test",
+      "qualified": true
+    }
+  ],
+  "audit": {
+    "accuracy": {
+      "aggregation": "rate",
+      "alpha": 2.7557319223985893e-06,
+      "baseline": 0.8,
+      "baseline_interval": [
+        0.8,
+        0.8
+      ],
+      "baseline_numerator": 80,
+      "candidate": 0.9,
+      "candidate_interval": [
+        0.9,
+        0.9
+      ],
+      "contrast": 0.02,
+      "contrast_lower": 0.02,
+      "contrast_upper": 0.02,
+      "count": 100,
+      "denominator": 100,
+      "direction": "maximize",
+      "effective_n": 10.0,
+      "failed_cases": 0,
+      "feasible": true,
+      "gain": 0.1,
+      "hard_failed": false,
+      "increment": 0.1,
+      "increment_lower": 0.1,
+      "increment_upper": 0.1,
+      "incumbent": 0.8,
+      "incumbent_interval": [
+        0.8,
+        0.8
+      ],
+      "kind": "relative",
+      "lower": 0.1,
+      "method": "finite-census",
+      "metric": "308bfcb4d1cea2b52221f1163138e158e65752e6c1871d4d600b1af2a57765a8",
+      "n": 10,
+      "numerator": 90,
+      "relative": 0.125,
+      "relative_interval": [
+        0.125,
+        0.125
+      ],
+      "role": "objective",
+      "scope": "aggregate",
+      "subgroup": null,
+      "target": 0.1,
+      "target_failed": false,
+      "target_met": true,
+      "threshold": 0.88,
+      "tolerance": null,
+      "unit": "fraction",
+      "unstable_baseline": false,
+      "upper": 0.1
+    },
+    "behavior": {
+      "aggregation": "rate",
+      "alpha": 2.7557319223985893e-06,
+      "baseline": 1.0,
+      "baseline_interval": [
+        1.0,
+        1.0
+      ],
+      "baseline_numerator": 100,
+      "candidate": 1.0,
+      "candidate_interval": [
+        1.0,
+        1.0
+      ],
+      "contrast": 0.0,
+      "contrast_lower": 0.0,
+      "contrast_upper": 0.0,
+      "count": 100,
+      "denominator": 100,
+      "direction": "maximize",
+      "effective_n": 10.0,
+      "failed_cases": 0,
+      "feasible": true,
+      "gain": 0.0,
+      "hard_failed": false,
+      "increment": 0.0,
+      "increment_lower": 0.0,
+      "increment_upper": 0.0,
+      "incumbent": 1.0,
+      "incumbent_interval": [
+        1.0,
+        1.0
+      ],
+      "kind": "absolute",
+      "lower": 0.0,
+      "method": "finite-census",
+      "metric": "5c53367cdd38833d6dff20b820ef1c6b27fe133bf6f23ce66b37715789993a06",
+      "n": 10,
+      "numerator": 100,
+      "relative": 0.0,
+      "relative_interval": [
+        0.0,
+        0.0
+      ],
+      "role": "constraint",
+      "scope": "case",
+      "subgroup": null,
+      "target": null,
+      "target_failed": false,
+      "target_met": true,
+      "threshold": 1.0,
+      "tolerance": 0.0,
+      "unit": "fraction",
+      "unstable_baseline": false,
+      "upper": 0.0
+    },
+    "operating_cost": {
+      "aggregation": "mean",
+      "alpha": 2.7557319223985893e-06,
+      "baseline": 0.01,
+      "baseline_interval": [
+        0.01,
+        0.01
+      ],
+      "baseline_numerator": null,
+      "candidate": 0.01,
+      "candidate_interval": [
+        0.01,
+        0.01
+      ],
+      "contrast": 0.0,
+      "contrast_lower": 0.0,
+      "contrast_upper": 0.0,
+      "count": 100,
+      "denominator": null,
+      "direction": "minimize",
+      "effective_n": 10.0,
+      "failed_cases": 0,
+      "feasible": true,
+      "gain": 0.0,
+      "hard_failed": false,
+      "increment": 0.0,
+      "increment_lower": 0.0,
+      "increment_upper": 0.0,
+      "incumbent": 0.01,
+      "incumbent_interval": [
+        0.01,
+        0.01
+      ],
+      "kind": "absolute",
+      "lower": 0.0,
+      "method": "finite-census",
+      "metric": "d91d4f8049e0053cf65fb6df036d55024886e35d3bc9fa10181064738041c552",
+      "n": 10,
+      "numerator": null,
+      "relative": 0.0,
+      "relative_interval": [
+        0.0,
+        0.0
+      ],
+      "role": "constraint",
+      "scope": "aggregate",
+      "subgroup": null,
+      "target": null,
+      "target_failed": false,
+      "target_met": true,
+      "threshold": 0.01,
+      "tolerance": 0.0,
+      "unit": "USD/request",
+      "unstable_baseline": false,
+      "upper": 0.0
+    },
+    "p95_latency": {
+      "aggregation": "p95",
+      "alpha": 2.7557319223985893e-06,
+      "baseline": 23.0,
+      "baseline_interval": [
+        23.0,
+        23.0
+      ],
+      "baseline_numerator": null,
+      "candidate": 23.0,
+      "candidate_interval": [
+        23.0,
+        23.0
+      ],
+      "contrast": 0.0,
+      "contrast_lower": 0.0,
+      "contrast_upper": 0.0,
+      "count": 100,
+      "denominator": null,
+      "direction": "minimize",
+      "effective_n": 10.0,
+      "failed_cases": 0,
+      "feasible": true,
+      "gain": 0.0,
+      "hard_failed": false,
+      "increment": 0.0,
+      "increment_lower": 0.0,
+      "increment_upper": 0.0,
+      "incumbent": 23.0,
+      "incumbent_interval": [
+        23.0,
+        23.0
+      ],
+      "kind": "absolute",
+      "lower": 0.0,
+      "method": "finite-census",
+      "metric": "682691a5b8dbb755312d8ef7939e9f6254a41b6547381f7626fc424a69499c08",
+      "n": 10,
+      "numerator": null,
+      "relative": 0.0,
+      "relative_interval": [
+        0.0,
+        0.0
+      ],
+      "role": "constraint",
+      "scope": "aggregate",
+      "subgroup": null,
+      "target": null,
+      "target_failed": false,
+      "target_met": true,
+      "threshold": 23.0,
+      "tolerance": 0.0,
+      "unit": "ms",
+      "unstable_baseline": false,
+      "upper": 0.0
+    }
+  },
+  "continuation": {
+    "reason": "approval_exhausted",
+    "rounds": 21,
+    "spent": {
+      "dollars": 72
+    },
+    "status": "paused"
+  },
+  "controls": [
+    {
+      "method": "style",
+      "protected_failures": [],
+      "reason": "rejected",
+      "stage": "search"
+    },
+    {
+      "method": "rewrite",
+      "protected_failures": [],
+      "reason": "rejected",
+      "stage": "search"
+    },
+    {
+      "method": "irrelevant",
+      "protected_failures": [],
+      "reason": "rejected",
+      "stage": "search"
+    },
+    {
+      "method": "ideal",
+      "protected_failures": [],
+      "reason": "qualified",
+      "stage": "search"
+    },
+    {
+      "method": "index-test",
+      "protected_failures": [],
+      "reason": "qualified",
+      "stage": "search"
+    },
+    {
+      "method": "context-test",
+      "protected_failures": [],
+      "reason": "improved",
+      "stage": "search"
+    },
+    {
+      "method": "premium",
+      "protected_failures": [
+        "operating_cost",
+        "p95_latency"
+      ],
+      "reason": "infeasible",
+      "stage": "search"
+    }
+  ],
+  "decline": "cancelled",
+  "evidence_class": "finite offline simulation",
+  "increment": 5.0,
+  "invoice": {
+    "by_stage": {
+      "audit": {
+        "dollars": 1.0
+      },
+      "confirmation": {
+        "dollars": 13.0
+      },
+      "search": {
+        "dollars": 40.0
+      },
+      "verification": {
+        "dollars": 13.0
+      }
+    },
+    "complete": true,
+    "protected": {},
+    "reserved": {
+      "dollars": 0
+    },
+    "root": "a86ae6fb99003d2c58b6644cea144cedc6f66e42e447ea20695ba1e5334b2b16",
+    "spent": {
+      "dollars": 67.0
+    },
+    "unknown": []
+  },
+  "milestone": {
+    "accuracy": 0.88,
+    "cost": 18,
+    "method": "build-index-test",
+    "round": 8
+  },
+  "original": {
+    "index": "base",
+    "probe": "off",
+    "reason": "first",
+    "style": 0
+  },
+  "outcome": "817e0e13c2d8dba721f006b58f77be9c20ded27f1a97b1689e3a85a83cbc30c0",
+  "plan": "d12fb0213202aa537264ca9de191f60d23d09d0f9366c368b6bf7ed5b2142dae",
+  "publication": {
+    "after_activation": {
+      "dollars": 70
+    },
+    "after_regression": {
+      "dollars": 72
+    },
+    "verified": {
+      "approval_id": "local-only",
+      "artifact_root": "d37b70e3ae11958e9d976631a8647b1f36f0fc0d16ec7320a1bdb358afe0d5a3",
+      "intent": "521639ebe7bafeab4ef5750e89bf3e700411793fed34078a7bbc3e3f3fa4cce0",
+      "monitoring": "fda27186cc0f76c15c14433db524b49a812ad91e4a8aeb156b984a48fd1d3416",
+      "observed_head": "14fbce3e9dbe99adb14be11e083a8f707c7ebe79e7223a2218659881871c3f72",
+      "prior_head": "e8a6033db80c04698d3f49abea66e3dd5dbf40d25097a780816e9700af3799ec",
+      "receipt": "e129a90d50ab100f3027e274d6ffef44b94bbadc8b7c848cbf863f81050bcbe1",
+      "scope": "local",
+      "status": "verified",
+      "target_root": "c583a27fd09e696e71fcc2b5a9ed458c3d06fb0c526ca9ceaa3669e43fdf01fd"
+    },
+    "withdrawn": {
+      "approval_id": "local-only",
+      "artifact_root": "d37b70e3ae11958e9d976631a8647b1f36f0fc0d16ec7320a1bdb358afe0d5a3",
+      "intent": "521639ebe7bafeab4ef5750e89bf3e700411793fed34078a7bbc3e3f3fa4cce0",
+      "monitoring": "95e9eedc964203babc8b3940fb4bfdf74405828f538c7dd7b5a8044168d18332",
+      "observed_head": "c84996627c87ecd7edf5f465018d77a24f74bb86cee7fc80b643abae72ee4715",
+      "prior_head": "e8a6033db80c04698d3f49abea66e3dd5dbf40d25097a780816e9700af3799ec",
+      "receipt": "e129a90d50ab100f3027e274d6ffef44b94bbadc8b7c848cbf863f81050bcbe1",
+      "scope": "local",
+      "status": "rolled_back",
+      "target_root": "c583a27fd09e696e71fcc2b5a9ed458c3d06fb0c526ca9ceaa3669e43fdf01fd"
+    }
+  },
+  "reason": "diminishing_returns",
+  "recommended": {
+    "index": "expanded",
+    "probe": "off",
+    "reason": "context",
+    "style": 0
+  },
+  "restored": true,
+  "status": "paused",
+  "verified": {
+    "accuracy": {
+      "aggregation": "rate",
+      "alpha": 0.00010416666666666667,
+      "baseline": 0.8,
+      "baseline_interval": [
+        0.8,
+        0.8
+      ],
+      "baseline_numerator": 80,
+      "candidate": 0.9,
+      "candidate_interval": [
+        0.9,
+        0.9
+      ],
+      "contrast": 0.02,
+      "contrast_lower": 0.02,
+      "contrast_upper": 0.02,
+      "count": 100,
+      "denominator": 100,
+      "direction": "maximize",
+      "effective_n": 10.0,
+      "failed_cases": 0,
+      "feasible": true,
+      "gain": 0.1,
+      "hard_failed": false,
+      "increment": 0.1,
+      "increment_lower": 0.1,
+      "increment_upper": 0.1,
+      "incumbent": 0.8,
+      "incumbent_interval": [
+        0.8,
+        0.8
+      ],
+      "kind": "relative",
+      "lower": 0.1,
+      "method": "finite-census",
+      "metric": "308bfcb4d1cea2b52221f1163138e158e65752e6c1871d4d600b1af2a57765a8",
+      "n": 10,
+      "numerator": 90,
+      "relative": 0.125,
+      "relative_interval": [
+        0.125,
+        0.125
+      ],
+      "role": "objective",
+      "scope": "aggregate",
+      "subgroup": null,
+      "target": 0.1,
+      "target_failed": false,
+      "target_met": true,
+      "threshold": 0.88,
+      "tolerance": null,
+      "unit": "fraction",
+      "unstable_baseline": false,
+      "upper": 0.1
+    },
+    "behavior": {
+      "aggregation": "rate",
+      "alpha": 0.00010416666666666667,
+      "baseline": 1.0,
+      "baseline_interval": [
+        1.0,
+        1.0
+      ],
+      "baseline_numerator": 100,
+      "candidate": 1.0,
+      "candidate_interval": [
+        1.0,
+        1.0
+      ],
+      "contrast": 0.0,
+      "contrast_lower": 0.0,
+      "contrast_upper": 0.0,
+      "count": 100,
+      "denominator": 100,
+      "direction": "maximize",
+      "effective_n": 10.0,
+      "failed_cases": 0,
+      "feasible": true,
+      "gain": 0.0,
+      "hard_failed": false,
+      "increment": 0.0,
+      "increment_lower": 0.0,
+      "increment_upper": 0.0,
+      "incumbent": 1.0,
+      "incumbent_interval": [
+        1.0,
+        1.0
+      ],
+      "kind": "absolute",
+      "lower": 0.0,
+      "method": "finite-census",
+      "metric": "5c53367cdd38833d6dff20b820ef1c6b27fe133bf6f23ce66b37715789993a06",
+      "n": 10,
+      "numerator": 100,
+      "relative": 0.0,
+      "relative_interval": [
+        0.0,
+        0.0
+      ],
+      "role": "constraint",
+      "scope": "case",
+      "subgroup": null,
+      "target": null,
+      "target_failed": false,
+      "target_met": true,
+      "threshold": 1.0,
+      "tolerance": 0.0,
+      "unit": "fraction",
+      "unstable_baseline": false,
+      "upper": 0.0
+    },
+    "operating_cost": {
+      "aggregation": "mean",
+      "alpha": 0.00010416666666666667,
+      "baseline": 0.01,
+      "baseline_interval": [
+        0.01,
+        0.01
+      ],
+      "baseline_numerator": null,
+      "candidate": 0.01,
+      "candidate_interval": [
+        0.01,
+        0.01
+      ],
+      "contrast": 0.0,
+      "contrast_lower": 0.0,
+      "contrast_upper": 0.0,
+      "count": 100,
+      "denominator": null,
+      "direction": "minimize",
+      "effective_n": 10.0,
+      "failed_cases": 0,
+      "feasible": true,
+      "gain": 0.0,
+      "hard_failed": false,
+      "increment": 0.0,
+      "increment_lower": 0.0,
+      "increment_upper": 0.0,
+      "incumbent": 0.01,
+      "incumbent_interval": [
+        0.01,
+        0.01
+      ],
+      "kind": "absolute",
+      "lower": 0.0,
+      "method": "finite-census",
+      "metric": "d91d4f8049e0053cf65fb6df036d55024886e35d3bc9fa10181064738041c552",
+      "n": 10,
+      "numerator": null,
+      "relative": 0.0,
+      "relative_interval": [
+        0.0,
+        0.0
+      ],
+      "role": "constraint",
+      "scope": "aggregate",
+      "subgroup": null,
+      "target": null,
+      "target_failed": false,
+      "target_met": true,
+      "threshold": 0.01,
+      "tolerance": 0.0,
+      "unit": "USD/request",
+      "unstable_baseline": false,
+      "upper": 0.0
+    },
+    "p95_latency": {
+      "aggregation": "p95",
+      "alpha": 0.00010416666666666667,
+      "baseline": 23.0,
+      "baseline_interval": [
+        23.0,
+        23.0
+      ],
+      "baseline_numerator": null,
+      "candidate": 23.0,
+      "candidate_interval": [
+        23.0,
+        23.0
+      ],
+      "contrast": 0.0,
+      "contrast_lower": 0.0,
+      "contrast_upper": 0.0,
+      "count": 100,
+      "denominator": null,
+      "direction": "minimize",
+      "effective_n": 10.0,
+      "failed_cases": 0,
+      "feasible": true,
+      "gain": 0.0,
+      "hard_failed": false,
+      "increment": 0.0,
+      "increment_lower": 0.0,
+      "increment_upper": 0.0,
+      "incumbent": 23.0,
+      "incumbent_interval": [
+        23.0,
+        23.0
+      ],
+      "kind": "absolute",
+      "lower": 0.0,
+      "method": "finite-census",
+      "metric": "682691a5b8dbb755312d8ef7939e9f6254a41b6547381f7626fc424a69499c08",
+      "n": 10,
+      "numerator": null,
+      "relative": 0.0,
+      "relative_interval": [
+        0.0,
+        0.0
+      ],
+      "role": "constraint",
+      "scope": "aggregate",
+      "subgroup": null,
+      "target": null,
+      "target_failed": false,
+      "target_met": true,
+      "threshold": 23.0,
+      "tolerance": 0.0,
+      "unit": "ms",
+      "unstable_baseline": false,
+      "upper": 0.0
+    }
+  }
+}

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>libRSI • Discovery decisions and evidence</title>
+<style>
+:root{--ink:#182e34;--dim:#516368;--paper:#f7f7f2;--line:#d4dcd7;--teal:#116963;--gold:#93551a;--mist:#e7f2ed;--navy:#102d31}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1rem}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,footer{width:min(1170px,92vw);margin:auto}h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em;line-height:1.08}h1{font-size:clamp(39px,6vw,70px)}h2{font-size:clamp(29px,4vw,45px);margin:9px 0 15px}h3{font-size:19px;line-height:1.35;margin:.7em 0}p{max-width:78ch}a{color:inherit;text-underline-offset:5px}a:hover{text-decoration-thickness:2px}
+header{background:var(--navy);color:#fafff9;padding:19px 0 43px}.brand,nav,.topline,.legend,.controlrow,.numbers,.filters{display:flex;flex-wrap:wrap;align-items:center;gap:16px}.brand{font-weight:700;font-size:23px;letter-spacing:-.04em;gap:8px}.brand svg{display:block}nav{justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #ffffff30;font-size:14px}nav aside{display:flex;gap:20px;flex-wrap:wrap}
+.eyebrow,.kicker,dt{font:bold 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.105em;color:var(--teal)}.eyebrow{color:#9be1c8;margin:38px 0 10px}.topline{gap:6px 20px}.intro{font-size:18px;line-height:1.55;color:#dbe9e4;margin-top:17px;max-width:72ch}
+section{padding:43px 0;border-bottom:1px solid var(--line)}.board,.case,.figure,.results{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.numbers{margin:26px 0 0;align-items:stretch;gap:0;display:grid;grid-template-columns:repeat(3,1fr)}
+.numbers>div{padding:23px 26px}.numbers>div+div{border-left:1px solid var(--line)}
+.numbers dd{margin:3px 0 2px;font-size:clamp(29px,4vw,45px);font-weight:550;letter-spacing:-.04em;line-height:1.15}
+small,.small{color:var(--dim);font-size:14px;line-height:1.5}
+.support{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(245px,1fr);gap:18px;margin-top:20px}.figure,.case{padding:22px}.figure h3{margin:0 0 7px}
+.legend{gap:12px;margin:12px 0 14px}.legend span{display:flex;align-items:center;gap:6px;font-size:13px}
+.line,.point{display:inline-block;width:22px;height:4px;background:var(--teal)}.point{width:10px;height:10px;border:2px solid var(--gold);border-radius:50%;background:#fcf4e5}.chart{width:100%;height:auto;display:block;overflow:visible}.chart text{font:14px system-ui,sans-serif;fill:var(--dim)}
+#attempt{width:100%;accent-color:var(--teal);margin:5px auto 12px;cursor:pointer}.controlrow{justify-content:space-between;gap:6px}
+button,select{font:inherit;cursor:pointer;color:var(--ink);border:1px solid #9dafaa;background:#fff;border-radius:6px;padding:7px 13px}button:hover{background:var(--mist)}button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}:focus-visible{outline:3px solid #ec8e31;outline-offset:3px}
+#decision{margin:14px 0 0;padding:14px;background:var(--mist);border-radius:8px;min-height:104px}#decision b{display:block;margin-bottom:4px}#note{font-size:14px}dl{margin:0}.detail{display:flex;justify-content:space-between;gap:5px;border-bottom:1px solid var(--line);padding:8px 0}.detail dt{font:inherit;text-transform:none;letter-spacing:0;color:var(--dim)}.detail dd{font-weight:650;margin:0}
+.review p+p,.case p+p{margin-top:11px}.cases{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.case p{font-size:15px}.case h3{margin-top:6px;letter-spacing:-.02em}
+.filters{margin:22px 0 13px;gap:10px 16px;align-items:end}.filters label{font-size:14px;font-weight:600;display:grid;gap:4px}.filters button{margin-left:auto;font-size:14px}.filters select{font-weight:400;max-width:100%;min-height:40px}
+.tablearea{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;white-space:nowrap}
+th,td{padding:11px 15px;border-bottom:1px solid var(--line)}tbody th{font-weight:640}th:first-child{text-align:left}th small,td small{display:block;font-size:12px;font-weight:400;color:var(--dim)}thead{background:#edf2ee;color:#33434a}tbody tr:last-child>*{border-bottom:0}tbody tr:hover{background:#f7faf9}
+.badge{padding:3px 9px;font-size:12px;display:inline-block;font-weight:640;border-radius:5px;background:#f4eee3;color:#79461e}.gain{background:#def2e9;color:#0c5b49}.similar{color:#314d78;background:#e6eef8}
+#verdict{background:var(--navy);color:#f1fbf9;padding:14px 17px;font-size:15px}.fine{font-size:14px;color:var(--dim);max-width:none;margin-top:15px}
+details{padding:14px 0;border-top:1px solid var(--line)}summary{font-weight:620;cursor:pointer}details p{margin-top:9px}
+footer{padding:30px 0 54px;font-size:14px;color:var(--dim)}footer code{font-size:12px;overflow-wrap:anywhere}#files{overflow-wrap:anywhere}#files div{margin:8px 0}#files b{display:block}noscript{color:#713804;background:#feeed6;padding:12px}
+@media screen and (max-width:1000px){
+ table,tbody{display:block;white-space:normal}
+ thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:14px 16px;gap:12px;border-top:1px solid var(--line)}
+ tbody th{grid-column:1/-1;font-size:16px}
+ tbody td,tbody th{border:0;padding:0;text-align:left;overflow-wrap:anywhere}
+ tbody td:before{content:attr(data-label);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);font-weight:600;margin-bottom:3px}
+ tbody td .badge{padding:2px 7px}tbody tr:nth-child(even){background:#f8faf8}
+ tbody td small{font-size:12px}
+}
+@media(max-width:890px){.support{grid-template-columns:1fr}.cases{grid-template-columns:1fr}.numbers>div{padding:20px}.filters button{margin-left:0}}
+@media(max-width:590px){body{font-size:15px}.numbers{grid-template-columns:1fr}.numbers>div{padding:14px 16px}.numbers>div+div{border-top:1px solid var(--line);border-left:0}.numbers dd{font-size:31px}section{padding:31px 0}.figure,.case{padding:16px}.chart text{font-size:19px}.intro{font-size:16px}.filters label,.filters button{width:100%}.filters{display:grid;grid-template-columns:minmax(0,1fr)}nav aside{gap:14px}.eyebrow{margin:28px 0 9px}.figure{min-width:0}.legend{gap:8px}#decision{min-height:142px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body{font-size:10pt;background:white}header{color:var(--ink);background:white;padding:0}.intro,.eyebrow{color:var(--ink)}h1{font-size:31pt}nav,.controlrow,#attempt,.filters button{display:none}h2{font-size:22pt}main,header>div,footer{width:100%}section{padding:12pt 0}.case,.figure,.board,tr{break-inside:avoid}.tablearea{overflow:visible}table{font-size:8pt;white-space:normal}td,th{padding:5pt}th small,td small,.badge{font-size:7pt}.filters{display:flex}.filters label{width:auto}.results{overflow:visible}.badge,.filters select{padding:0}#verdict{background:white;color:var(--ink)}}
+</style>
+</head>
+<body>
+<header><div>
+<nav aria-label="Report sections">
+<div class="brand"><svg width="32" height="30" viewBox="0 0 32 30" aria-hidden="true"><path d="M2 26H10V18H18V10H26V2" stroke="#93e0c5" stroke-width="4" fill="none"/><circle cx="26" cy="4" r="4" fill="#f4bc79"/></svg>libRSI</div>
+<aside><a href="#support">Investigation</a><a href="#cases">Examples</a><a href="#study">Study</a><a href="#scope">Limits</a></aside>
+</nav>
+<div class="eyebrow">Release candidate &nbsp; / &nbsp; Offline evidence</div>
+<h1>What changed, and what paid off?</h1>
+<p class="intro">The support simulation reached its accuracy target and kept improving under the approved budget. Across seven benchmark domains, two gains replicated against specific comparators. Neither established an advantage over direct adaptive search.</p>
+</div></header>
+<main>
+<noscript>Enable JavaScript to explore the 20 recorded attempts and the comparison table. All data is stored in this file.</noscript>
+<section id="support">
+<div class="kicker">01 &nbsp; Customer support simulation</div>
+<h2>Keep the recommendation for review.</h2>
+<p>The request was to raise accuracy by 10% relative to an 80% baseline and preserve behavior, cost and p95 latency. The original configuration stayed active. All dollar amounts here are simulated.</p>
+<dl class="numbers board">
+<div><dt>First verified target</dt><dd>88%</dd><small>$18 through round 8</small></div>
+<div><dt>Independent final audit</dt><dd>90%</dd><small>$67 through closing audit</small></div>
+<div><dt>Next full trial</dt><dd>$5</dd><small>Requires an explicit decision</small></div>
+</dl>
+<div class="support">
+<article class="figure">
+<h3>Twenty decisions before the pause</h3>
+<div class="legend"><span><i class="line"></i>Best qualified accuracy</span><span><i class="point"></i>Development measurement</span></div>
+<svg id="trace" class="chart" role="img" aria-label="Qualified accuracy rises from 80 to 88 percent on round 8, to 90 percent on round 9 and stays there through round 20." viewBox="0 0 570 225"></svg>
+<label for="attempt" class="small">Explore a round and its cumulative spending</label>
+<input id="attempt" type="range" min="0" max="20" value="8" step="1">
+<div class="controlrow"><button data-step="7">Rejected</button><button data-step="8">Target</button><button data-step="9">Combined</button><button data-step="20">Pause</button></div>
+<div id="decision" aria-live="polite"><b id="measurement"></b><span id="note"></span></div>
+</article>
+<article class="case review">
+<div class="kicker">Guardrails met</div><h3>What the audit checked</h3>
+<dl><div class="detail"><dt>Required behavior</dt><dd>100%</dd></div><div class="detail"><dt>Operating cost</dt><dd>$0.01 / ticket</dd></div><div class="detail"><dt>p95 latency</dt><dd>23 ms</dd></div></dl>
+<p class="fine">Each direct cohort contained 100 tickets from ten accounts. Separate panels covered development, confirmation, verification, audit and monitoring.</p>
+<h3>What another $5 buys</h3>
+<p>Refinement costs $4 plus $1 for a new audit. The forecast for the $4 step was +0.20 percentage points, with a model range of 0 to +0.76. The available evidence did not establish a reliable ceiling.</p>
+<p>Declining ended the investigation at $67. In a separate branch, one approved trial brought spending to $72, then paused again. A separate local activation test rolled back after a protected regression.</p>
+</article>
+</div>
+</section>
+<section id="cases">
+<div class="kicker">02 &nbsp; Installed examples</div>
+<h2>Three more checks on the wheel</h2>
+<div class="cases">
+<article class="case"><div class="kicker">Exact computation</div><h3>97.8 → 73.05 work units</h3><p>The router returned 20 correct results in 20 cases, including one fallback. The 25.3% drop in average arithmetic work includes dispatch. Wall-clock speed depends on the environment.</p></article>
+<article class="case"><div class="kicker">Project onboarding</div><h3>81.6 → 23 comparisons</h3><p>The selector used a maximum operation in place of a full sort. A separate consumer verified the change and restored the source. This adapter handles a specific family of Python selectors.</p></article>
+<article class="case"><div class="kicker">Research memory</div><h3>1,829 fixture credits</h3><p>An initially useful transfer failed after a reversal. The system withdrew it, used the fallback and qualified a fresh proposal. The cost includes research and investigation. There were no external charges.</p></article>
+</div>
+</section>
+<section id="study">
+<div class="kicker">03 &nbsp; Frozen comparative study</div>
+<h2>Seven domains, two panels</h2>
+<p>The 18 primary comparisons produced four gains, six results within the registered equivalence margins and eight inconclusive results. The adaptive comparison changes the question. It asks whether discovery adds value over direct search under the same limits.</p>
+<div class="filters">
+<label>Panel<select id="panel"><option value="replication">Replication</option><option value="qualification">Qualification</option></select></label>
+<label>Comparator<select id="mode"><option value="primary">Registered primary</option><option value="adaptive">Direct adaptive search</option></select></label>
+<label>Amortize setup over<select id="horizon"><option value="1">1 use</option><option value="32">32 uses</option><option value="512">512 uses</option></select></label>
+<button id="export">Save visible data as CSV</button></div>
+<div class="results">
+<div id="verdict" aria-live="polite"></div>
+<div tabindex="0" role="region" aria-label="Workload results. Scroll horizontally on narrow displays." class="tablearea">
+<table role="table"><thead role="rowgroup"><tr><th scope="col">Workload<small>Quality measure</small></th><th scope="col">Scores<small>Candidate / comparator</small></th><th scope="col">Difference<small>Adjusted interval</small></th><th scope="col">Assessment<small>Quality only</small></th><th scope="col">Net per use<small id="uses"></small></th></tr></thead>
+<tbody role="rowgroup" id="rows"></tbody></table></div></div>
+<p class="fine">Scores list the candidate first, then the comparator. A positive difference favors the candidate. Quality scales vary across domains. The model completion task used a locally trained statistical token model. The three research rows compare the learner with direct adaptive search in both views. A constant tie provides insufficient evidence under the registered rule.</p>
+<p class="fine">The final column subtracts the estimated cost of serving and the share of setup for each use at 0.01 quality units per second. Changing the horizon leaves observed quality and its interval unchanged. The CSV includes net intervals, quality margins and setup time differences.</p>
+</section>
+<section id="scope">
+<div class="kicker">04 &nbsp; Reading the evidence</div>
+<h2>Where these results apply</h2>
+<details open><summary>Why the two gains need context</summary><p>Direct search also found the warm software cache. Its cold latency worsened. The scheduling incumbent already outperformed the designated comparator. Predictive quality fell on replication and its interval still allows a substantial loss. The large 0.33 equivalence margin on completion also permits a meaningful drop.</p></details>
+<details open><summary>What changed between measurement and release</summary><p>The registered study used a frozen earlier revision. A later run on the same public inputs checked the corrected candidate. No decline crossed the registered quality threshold, but four timing-sensitive scores fell. Aggregate arm time rose from 30.282 to 34.458 seconds on shared hardware. This second run supplies regression evidence only.</p></details>
+<details open><summary>What remains unproven</summary><p>The learner declined promotion and matched the adaptive policy on retained quality while adding setup cost. General returns from recursive improvement remain unproven. A new effect claim requires a fresh independent panel. Hosted-provider and live customer outcomes have not been measured. Any field trial needs separate authority.</p></details>
+<details><summary>Source fingerprints and reproduction</summary><p>Use the full implementation archive for the study records in <code>docs/benchmarks/discovery</code>. The release kit’s report folder contains the installed observations and a report generator. Each SHA-256 value below covers the exact input to this report.</p><div id="files"></div></details>
+</section>
+</main>
+<footer>libRSI &nbsp; / &nbsp; Discovery candidate &nbsp; • &nbsp; Local, read-only report. Exploring the data cannot authorize a trial or change an application.</footer>
+<script id="data" type="application/json">REPORT_DATA</script>
+<script>
+'use strict';
+const $ = name => document.getElementById(name);
+const data = JSON.parse($('data').textContent);
+const x = i => 46+24.9*i, y = n => 181-760*(n-.8);
+const percent = n => Math.round(n*100)+'%';
+const methods = {
+  'Original system':'Original system',style:'Style change',rewrite:'Prompt rewrite',
+  irrelevant:'Distractor',ideal:'Ideal substitution','index-test':'Index probe',
+  'context-test':'Context probe',premium:'Premium configuration',
+  'build-index-test':'Expanded index',combine:'Index and context',
+  refine:'Refinement','build-context-test':'Context alone'
+};
+const explain = {
+  0:'Baseline performance on the eligible tickets. The requested 10% relative improvement sets the target at 88%.',
+  1:'Changing the presentation left measured accuracy unchanged.',
+  2:'The second prompt-only change also left the baseline unchanged.',
+  3:'The distractor recovered no additional accuracy.',
+  4:'The diagnostic used known labels. Its 100% score cannot qualify for deployment.',
+  5:'A probe found nine corrections and one new error. It identified a promising change for an independent test.',
+  6:'The context probe added two percentage points. A deployable version still needed to pass the independent checks.',
+  7:'Rejected at 100% accuracy. This version raised both serving cost and p95 latency.',
+  8:'The expanded index met the target. Nine fixes offset one newly incorrect answer. Approval allowed investigation to continue.',
+  9:'Contextual reasoning with the expanded index reached 90%. This remained the best supported result.',
+  20:'Context on its own reached 82%. The combined result stayed at 90%. Spending reached $66 before the $1 final audit. The session paused at $67.'
+};
+function updateChart(){
+  const i=Number($('attempt').value),choice=data.line[i];
+  const parts=[];
+  for(const n of [1,.95,.9,.85,.8]){
+    parts.push('<path d="M46 '+y(n)+'H544" stroke="#d9e2df"/><text x="38" text-anchor="end" y="'+(y(n)+5)+'">'+percent(n)+'</text>');
+  }
+  for(const j of [0,5,10,15,20]) parts.push('<text x="'+x(j)+'" text-anchor="middle" y="207">'+j+'</text>');
+  parts.push('<path d="M46 '+y(.88)+'H544" stroke="#8fa39a" stroke-dasharray="5 5"/>');
+  parts.push('<path d="M'+x(i)+' 16V184" stroke="#243b43" stroke-width="2" stroke-dasharray="3 3"/>');
+  parts.push('<path d="M46 181'+data.line.slice(1).map((p,k)=>'H'+x(k+1)+'V'+y(p.best)).join('')+'" fill="none" stroke="#116963" stroke-width="4"/>');
+  data.line.forEach((p,j)=>{
+    parts.push('<circle cx="'+x(j)+'" cy="'+y(p.score)+'" r="'+(i===j?7:4)+'" stroke="#93551a" fill="'+(i===j?'#efaa5f':'#fcf4e5')+'" stroke-width="2"/>');
+  });
+  $('trace').innerHTML=parts.join('');
+  $('measurement').textContent='Round '+i+' · '+methods[choice.method]+' · $'+choice.price;
+  $('note').textContent=explain[i] || 'This refinement reached 90% again. It added $4 to the cumulative investigation cost without increasing the best supported accuracy.';
+  $('attempt').setAttribute('aria-valuetext',$('measurement').textContent+', best qualified '+percent(choice.best));
+  document.querySelectorAll('[data-step]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.step)===i)));
+}
+$('attempt').addEventListener('input',updateChart);
+document.querySelectorAll('[data-step]').forEach(el=>el.addEventListener('click',()=>{$('attempt').value=el.dataset.step;updateChart();}));
+updateChart();
+let current=[];
+function delta(n){
+  if(n===0) return '0';
+  const mag=Math.abs(n);
+  return (n>0?'+':'−')+(mag<.0001?mag.toPrecision(2):mag.toFixed(4));
+}
+function buildTable(){
+  const mode=$('mode').value, panel=$('panel').value, uses=$('horizon').value;
+  current=[['panel','group','quality_measure','independent_units','candidate','comparator','candidate_quality','comparator_quality','difference','lower','upper','margin','outcome','uses','net_difference','net_lower','net_upper','setup_difference_seconds','candidate_hits','comparator_hits']];
+  const body=$('rows');
+  body.replaceChildren();
+  const stats={'benefit':0,'practical equivalence':0,'insufficient evidence':0};
+  for(const item of data.panels[panel]){
+    const c=item[mode],e=c.effect,n=c.net[uses];
+    stats[e.outcome]++;
+    const row=document.createElement('tr');row.setAttribute('role','row');
+    function cell(a,b='',header=false){
+      const field=document.createElement(header?'th':'td');
+      if(header){field.scope='row';field.setAttribute('role','rowheader');}
+      else {
+        field.setAttribute('role','cell');
+        field.dataset.label=['','Scores','Difference','Assessment','Net per use'][row.childElementCount];
+      }
+      field.textContent=a;
+      if(b){
+        const caption=document.createElement('small');caption.textContent=b;field.append(caption);
+      }
+      row.append(field);return field;
+    }
+    cell(item.title,item.metric,true);
+    cell(c.scores.map(x=>x.toFixed(3)).join(' / '),'n = '+item.n);
+    cell(delta(e.mean),e.lower===e.upper?'Constant pairs':'['+delta(e.lower)+', '+delta(e.upper)+']');
+    const label=document.createElement('span');
+    const gain=e.outcome==='benefit',similar=e.outcome==='practical equivalence';
+    label.textContent=gain?'Benefit':similar?'Within margin':'Inconclusive';
+    label.className='badge '+(gain?'gain':similar?'similar':'');
+    cell('').append(label);
+    cell(delta(n.mean));
+    body.append(row);
+    current.push([panel,item.title,item.metric,item.n,item.target,c.arm,...c.scores,e.mean,e.lower,e.upper,e.margin,e.outcome,uses,n.mean,n.lower,n.upper,c.setup,...c.hits]);
+  }
+  $('uses').textContent=uses+(uses==='1'?' use':' uses');
+  const gains=stats.benefit;
+  $('verdict').textContent=(panel==='qualification'?'Qualification':'Replication')+' against '+(mode==='primary'?'the registered comparators':'direct adaptive search')+'  ·  '+gains+(gains===1?' gain':' gains')+'  /  '+stats['practical equivalence']+' within margin  /  '+stats['insufficient evidence']+' inconclusive';
+}
+for(const key of ['panel','mode','horizon']) $(key).addEventListener('change',buildTable);
+buildTable();
+$('export').addEventListener('click',()=>{
+  const csv=current.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='libRSI-'+$('panel').value+'-'+$('mode').value+'-'+$('horizon').value+'.csv';
+  document.body.append(link);link.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);link.remove();},1000);
+});
+for(const [key,value] of Object.entries({...data.files,'Measured source release':data.revision,'Regression source release':data.candidate})){
+  const div=document.createElement('div');
+  const title=document.createElement('b');title.textContent=key;
+  const digest=document.createElement('code');digest.textContent=value;
+  div.append(title,digest);$('files').append(div);
+}
+</script></body></html>

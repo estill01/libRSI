@@ -1,0 +1,350 @@
+{
+  "addendum_sha256": "8f23db50dac2f0585b0afdb91b177351f56092003b3946562c6c5cb9468b3f97",
+  "baseline": "993129b2a8d4509939cfa59d1d2c75cb25275ce8",
+  "checks": {
+    "design": {
+      "inputs_sha256": "a63ebd2c6d48a07a25ba56dcdc47b838db4359e77d0f9efe2a895601356e8d5d",
+      "junit_sha256": "08db84467f92cc4dd1db83e91229b1d149e70b54390108017fdbc8a47c2321b4",
+      "passed": 179
+    },
+    "ext2": {
+      "inputs_sha256": "74124a934df2c269ebb66144ece51cdb12753d6211a5b7d7e35f22c244b4e52c",
+      "junit_sha256": "627c1ca16be695e4a8a1cd1ee1f07b558f6a138fbae7fd078390deb8a38918ef",
+      "passed": 261
+    }
+  },
+  "distinct_tests": 268,
+  "installed_outcomes_sha256": "36041efe7f80889d252605b6ab2d537628a95441b24d7eb59c78ca0ea84cdd84",
+  "program_sha256": "18b306a09acea59683e609f4007d18d48d60623c9839c048cc174b276ac695e0",
+  "reconciled": "cf8dbc39ed5357da5a6d63a6efbf27300df05a38",
+  "requirements_sha256": "14d15acaf737f23a4fd8e91dd42a0ef35c38bc153efbc51cb95905ae333da6c4",
+  "tasks": {
+    "EXT-001": {
+      "block": "B17",
+      "passed": {
+        "tests/test_session_metrics.py::test_ext_001_metric_binding": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_session_metrics.py::test_ext_001_metric_binding"
+    },
+    "EXT-002": {
+      "block": "B17",
+      "passed": {
+        "tests/test_goal_contracts.py::test_ext_002_intent": "design"
+      },
+      "verify": "python -m pytest -q tests/test_goal_contracts.py::test_ext_002_intent"
+    },
+    "EXT-003": {
+      "block": "B17",
+      "passed": {
+        "tests/test_goal_contracts.py::test_ext_003_authority": "design"
+      },
+      "verify": "python -m pytest -q tests/test_goal_contracts.py::test_ext_003_authority"
+    },
+    "EXT-004": {
+      "block": "B17",
+      "passed": {
+        "tests/test_goal_contracts.py::test_ext_004_plan": "design"
+      },
+      "verify": "python -m pytest -q tests/test_goal_contracts.py::test_ext_004_plan"
+    },
+    "EXT-005": {
+      "block": "B18",
+      "passed": {
+        "tests/test_delegated_inputs.py::test_ext_005_scope": "design"
+      },
+      "verify": "python -m pytest -q tests/test_delegated_inputs.py::test_ext_005_scope"
+    },
+    "EXT-006": {
+      "block": "B18",
+      "passed": {
+        "tests/test_delegated_inputs.py::test_ext_006_splits": "design"
+      },
+      "verify": "python -m pytest -q tests/test_delegated_inputs.py::test_ext_006_splits"
+    },
+    "EXT-007": {
+      "block": "B18",
+      "passed": {
+        "tests/test_delegated_inputs.py::test_ext_007_proxy": "design"
+      },
+      "verify": "python -m pytest -q tests/test_delegated_inputs.py::test_ext_007_proxy"
+    },
+    "EXT-008": {
+      "block": "B18",
+      "passed": {
+        "tests/test_delegated_inputs.py::test_ext_008_study": "design"
+      },
+      "verify": "python -m pytest -q tests/test_delegated_inputs.py::test_ext_008_study"
+    },
+    "EXT-009": {
+      "block": "B19",
+      "passed": {
+        "tests/test_objective_vectors.py::test_ext_009_vector": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_objective_vectors.py::test_ext_009_vector"
+    },
+    "EXT-010": {
+      "block": "B19",
+      "passed": {
+        "tests/test_objective_vectors.py::test_ext_010_relative": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_objective_vectors.py::test_ext_010_relative"
+    },
+    "EXT-011": {
+      "block": "B19",
+      "passed": {
+        "tests/test_objective_vectors.py::test_ext_011_tradeoff": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_objective_vectors.py::test_ext_011_tradeoff"
+    },
+    "EXT-012": {
+      "block": "B19",
+      "passed": {
+        "tests/test_autonomy_acceptance.py::test_ext_029_support_agent[interruption]": "design",
+        "tests/test_objective_vectors.py::test_ext_012_gates": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_objective_vectors.py::test_ext_012_gates 'tests/test_autonomy_acceptance.py::test_ext_029_support_agent[interruption]'"
+    },
+    "EXT-013": {
+      "block": "B20",
+      "passed": {
+        "tests/test_autonomy_acceptance.py::test_ext_029_support_agent[interruption]": "design",
+        "tests/test_improvement_rounds.py::test_ext_013_controller[recorded]": "design",
+        "tests/test_improvement_rounds.py::test_ext_013_controller[reserved]": "design",
+        "tests/test_improvement_rounds.py::test_ext_013_controller[settled]": "design"
+      },
+      "verify": "python -m pytest -q tests/test_improvement_rounds.py::test_ext_013_controller 'tests/test_autonomy_acceptance.py::test_ext_029_support_agent[interruption]'"
+    },
+    "EXT-014": {
+      "block": "B20",
+      "passed": {
+        "tests/test_session_invoices.py::test_authority_is_rechecked_between_arms[cancel]": "design",
+        "tests/test_session_invoices.py::test_authority_is_rechecked_between_arms[expire]": "design",
+        "tests/test_session_invoices.py::test_authority_is_rechecked_between_arms[pause]": "design",
+        "tests/test_session_invoices.py::test_check_baseline_before_buying_candidate[0-unstable_baseline]": "design",
+        "tests/test_session_invoices.py::test_check_baseline_before_buying_candidate[0.95-infeasible]": "design",
+        "tests/test_session_invoices.py::test_first_paid_arm_requires_a_real_invoice[ConnectionError]": "design",
+        "tests/test_session_invoices.py::test_first_paid_arm_requires_a_real_invoice[None]": "design",
+        "tests/test_session_invoices.py::test_first_paid_arm_requires_a_real_invoice[TimeoutError]": "design",
+        "tests/test_session_invoices.py::test_itemized_nested_usage_is_inclusive_per_arm": "design",
+        "tests/test_session_invoices.py::test_lost_arm_response_after_an_itemized_control": "design",
+        "tests/test_session_invoices.py::test_malformed_meter_cannot_erase_a_valid_provider_charge": "design",
+        "tests/test_session_invoices.py::test_malformed_results_keep_real_invoices[baseline]": "design",
+        "tests/test_session_invoices.py::test_malformed_results_keep_real_invoices[metadata]": "design",
+        "tests/test_session_invoices.py::test_malformed_results_keep_real_invoices[observation]": "design",
+        "tests/test_session_invoices.py::test_receipt_recovery_never_reopens_independent_evidence": "design",
+        "tests/test_session_invoices.py::test_record_invoices_before_validation[1-2-3-completed]": "design",
+        "tests/test_session_invoices.py::test_record_invoices_before_validation[1-8-9-cancelled]": "design",
+        "tests/test_session_invoices.py::test_record_invoices_before_validation[9-2-9-cancelled]": "design",
+        "tests/test_session_invoices.py::test_unauthorized_prepared_candidates_consume_only_the_preparation_quote": "design",
+        "tests/test_session_invoices.py::test_unfinished_invoice_preserves_prior_arms_and_nested_usage[KeyboardInterrupt]": "design",
+        "tests/test_session_invoices.py::test_unfinished_invoice_preserves_prior_arms_and_nested_usage[RuntimeError]": "design",
+        "tests/test_session_invoices.py::test_unfinished_invoice_preserves_prior_arms_and_nested_usage[TimeoutError]": "design",
+        "tests/test_session_invoices.py::test_unusable_invoices_require_reconciliation[invoices0]": "design",
+        "tests/test_session_invoices.py::test_unusable_invoices_require_reconciliation[invoices1]": "design",
+        "tests/test_session_invoices.py::test_unusable_invoices_require_reconciliation[invoices2]": "design",
+        "tests/test_session_invoices.py::test_unusable_invoices_require_reconciliation[invoices3]": "design",
+        "tests/test_session_invoices.py::test_unusable_invoices_require_reconciliation[invoices4]": "design",
+        "tests/test_session_invoices.py::test_unusable_invoices_require_reconciliation[invoices5]": "design",
+        "tests/test_session_store.py::test_ext_014_budget": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_session_store.py::test_ext_014_budget tests/test_session_invoices.py"
+    },
+    "EXT-015": {
+      "block": "B20",
+      "passed": {
+        "tests/test_session_metrics.py::test_ext_015_repeated_testing": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_session_metrics.py::test_ext_015_repeated_testing"
+    },
+    "EXT-016": {
+      "block": "B20",
+      "passed": {
+        "tests/test_autonomy_acceptance.py::test_ext_029_support_agent[interruption]": "design",
+        "tests/test_improvement_rounds.py::test_ext_016_milestones": "design",
+        "tests/test_session_publication.py::test_local_effect_checks_current_authority": "design",
+        "tests/test_session_publication.py::test_no_publication_without_comparators_and_support[False]": "design",
+        "tests/test_session_publication.py::test_no_publication_without_comparators_and_support[True]": "design",
+        "tests/test_session_publication.py::test_recovery_never_treats_local_proof_as_external_bill": "design"
+      },
+      "verify": "python -m pytest -q tests/test_improvement_rounds.py::test_ext_016_milestones 'tests/test_autonomy_acceptance.py::test_ext_029_support_agent[interruption]' tests/test_session_publication.py"
+    },
+    "EXT-017": {
+      "block": "B21",
+      "passed": {
+        "tests/test_return_forecasts.py::test_ext_017_curve": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_return_forecasts.py::test_ext_017_curve"
+    },
+    "EXT-018": {
+      "block": "B21",
+      "passed": {
+        "tests/test_return_forecasts.py::test_ext_018_forecast": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_return_forecasts.py::test_ext_018_forecast"
+    },
+    "EXT-019": {
+      "block": "B21",
+      "passed": {
+        "tests/test_return_forecasts.py::test_ext_019_diminishing": "ext2",
+        "tests/test_session_uncertainty.py::test_hit_probability_counts_failures_and_requires_the_quoted_spend": "design",
+        "tests/test_session_uncertainty.py::test_losing_challenger_cannot_replace_retained_uncertainty": "design",
+        "tests/test_session_uncertainty.py::test_low_returns_try_each_affordable_method_once": "design",
+        "tests/test_session_uncertainty.py::test_proxy_gains_need_a_separate_downstream_estimate": "design"
+      },
+      "verify": "python -m pytest -q tests/test_return_forecasts.py::test_ext_019_diminishing tests/test_session_uncertainty.py"
+    },
+    "EXT-020": {
+      "block": "B21",
+      "passed": {
+        "tests/test_return_forecasts.py::test_ext_020_preview": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_return_forecasts.py::test_ext_020_preview"
+    },
+    "EXT-021": {
+      "block": "B22",
+      "passed": {
+        "tests/test_session_routes.py::test_low_fidelity_cannot_relax_confirmation_or_erase_failed_cost": "design",
+        "tests/test_session_routes.py::test_route_fidelity_and_confirmation_sizes_are_priced_before_outcomes": "design",
+        "tests/test_session_routes.py::test_route_samples_keep_all_cluster_members_and_required_strata": "design",
+        "tests/test_session_routes.py::test_session_caps_take_precedence_over_a_supported_plateau[102-diminishing_returns]": "design",
+        "tests/test_session_routes.py::test_session_caps_take_precedence_over_a_supported_plateau[91-budget_exhausted]": "design",
+        "tests/test_session_routes.py::test_session_discovery_and_caps_cover_every_stage": "design",
+        "tests/test_session_routes.py::test_session_economics_include_confirmation_and_verification": "design",
+        "tests/test_session_routes.py::test_session_least_cost_counts_failed_direct_evidence": "design",
+        "tests/test_session_routes.py::test_session_preflights_economic_value_before_paid_preparation[1-True]": "design",
+        "tests/test_session_routes.py::test_session_preflights_economic_value_before_paid_preparation[2-False]": "design",
+        "tests/test_spending_policies.py::test_ext_021_fixed": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_spending_policies.py::test_ext_021_fixed tests/test_session_routes.py"
+    },
+    "EXT-022": {
+      "block": "B22",
+      "passed": {
+        "tests/test_session_routes.py::test_low_fidelity_cannot_relax_confirmation_or_erase_failed_cost": "design",
+        "tests/test_session_routes.py::test_route_fidelity_and_confirmation_sizes_are_priced_before_outcomes": "design",
+        "tests/test_session_routes.py::test_route_samples_keep_all_cluster_members_and_required_strata": "design",
+        "tests/test_session_routes.py::test_session_caps_take_precedence_over_a_supported_plateau[102-diminishing_returns]": "design",
+        "tests/test_session_routes.py::test_session_caps_take_precedence_over_a_supported_plateau[91-budget_exhausted]": "design",
+        "tests/test_session_routes.py::test_session_discovery_and_caps_cover_every_stage": "design",
+        "tests/test_session_routes.py::test_session_economics_include_confirmation_and_verification": "design",
+        "tests/test_session_routes.py::test_session_least_cost_counts_failed_direct_evidence": "design",
+        "tests/test_session_routes.py::test_session_preflights_economic_value_before_paid_preparation[1-True]": "design",
+        "tests/test_session_routes.py::test_session_preflights_economic_value_before_paid_preparation[2-False]": "design",
+        "tests/test_spending_policies.py::test_ext_022_target": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_spending_policies.py::test_ext_022_target tests/test_session_routes.py"
+    },
+    "EXT-023": {
+      "block": "B22",
+      "passed": {
+        "tests/test_session_routes.py::test_low_fidelity_cannot_relax_confirmation_or_erase_failed_cost": "design",
+        "tests/test_session_routes.py::test_route_fidelity_and_confirmation_sizes_are_priced_before_outcomes": "design",
+        "tests/test_session_routes.py::test_route_samples_keep_all_cluster_members_and_required_strata": "design",
+        "tests/test_session_routes.py::test_session_caps_take_precedence_over_a_supported_plateau[102-diminishing_returns]": "design",
+        "tests/test_session_routes.py::test_session_caps_take_precedence_over_a_supported_plateau[91-budget_exhausted]": "design",
+        "tests/test_session_routes.py::test_session_discovery_and_caps_cover_every_stage": "design",
+        "tests/test_session_routes.py::test_session_economics_include_confirmation_and_verification": "design",
+        "tests/test_session_routes.py::test_session_least_cost_counts_failed_direct_evidence": "design",
+        "tests/test_session_routes.py::test_session_preflights_economic_value_before_paid_preparation[1-True]": "design",
+        "tests/test_session_routes.py::test_session_preflights_economic_value_before_paid_preparation[2-False]": "design",
+        "tests/test_spending_policies.py::test_ext_023_least_cost": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_spending_policies.py::test_ext_023_least_cost tests/test_session_routes.py"
+    },
+    "EXT-024": {
+      "block": "B22",
+      "passed": {
+        "tests/test_session_routes.py::test_low_fidelity_cannot_relax_confirmation_or_erase_failed_cost": "design",
+        "tests/test_session_routes.py::test_route_fidelity_and_confirmation_sizes_are_priced_before_outcomes": "design",
+        "tests/test_session_routes.py::test_route_samples_keep_all_cluster_members_and_required_strata": "design",
+        "tests/test_session_routes.py::test_session_caps_take_precedence_over_a_supported_plateau[102-diminishing_returns]": "design",
+        "tests/test_session_routes.py::test_session_caps_take_precedence_over_a_supported_plateau[91-budget_exhausted]": "design",
+        "tests/test_session_routes.py::test_session_discovery_and_caps_cover_every_stage": "design",
+        "tests/test_session_routes.py::test_session_economics_include_confirmation_and_verification": "design",
+        "tests/test_session_routes.py::test_session_least_cost_counts_failed_direct_evidence": "design",
+        "tests/test_session_routes.py::test_session_preflights_economic_value_before_paid_preparation[1-True]": "design",
+        "tests/test_session_routes.py::test_session_preflights_economic_value_before_paid_preparation[2-False]": "design",
+        "tests/test_spending_policies.py::test_ext_024_value": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_spending_policies.py::test_ext_024_value tests/test_session_routes.py"
+    },
+    "EXT-025": {
+      "block": "B22",
+      "passed": {
+        "tests/test_session_schedule.py::test_ext_025_continuous": "design",
+        "tests/test_session_store.py::test_ext_025_continuous": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_session_schedule.py::test_ext_025_continuous tests/test_session_store.py::test_ext_025_continuous"
+    },
+    "EXT-026": {
+      "block": "B22",
+      "passed": {
+        "tests/test_session_routes.py::test_low_fidelity_cannot_relax_confirmation_or_erase_failed_cost": "design",
+        "tests/test_session_routes.py::test_route_fidelity_and_confirmation_sizes_are_priced_before_outcomes": "design",
+        "tests/test_session_routes.py::test_route_samples_keep_all_cluster_members_and_required_strata": "design",
+        "tests/test_session_routes.py::test_session_caps_take_precedence_over_a_supported_plateau[102-diminishing_returns]": "design",
+        "tests/test_session_routes.py::test_session_caps_take_precedence_over_a_supported_plateau[91-budget_exhausted]": "design",
+        "tests/test_session_routes.py::test_session_discovery_and_caps_cover_every_stage": "design",
+        "tests/test_session_routes.py::test_session_economics_include_confirmation_and_verification": "design",
+        "tests/test_session_routes.py::test_session_least_cost_counts_failed_direct_evidence": "design",
+        "tests/test_session_routes.py::test_session_preflights_economic_value_before_paid_preparation[1-True]": "design",
+        "tests/test_session_routes.py::test_session_preflights_economic_value_before_paid_preparation[2-False]": "design",
+        "tests/test_spending_policies.py::test_ext_026_compose": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_spending_policies.py::test_ext_026_compose tests/test_session_routes.py"
+    },
+    "EXT-027": {
+      "block": "B23",
+      "passed": {
+        "tests/test_improvement_sessions.py::test_ext_027_interfaces": "design",
+        "tests/test_improvement_sessions.py::test_unmet_target_is_distinct_from_search_exhaustion": "design"
+      },
+      "verify": "python -m pytest -q tests/test_improvement_sessions.py::test_ext_027_interfaces tests/test_improvement_sessions.py::test_unmet_target_is_distinct_from_search_exhaustion"
+    },
+    "EXT-028": {
+      "block": "B23",
+      "passed": {
+        "tests/test_improvement_rounds.py::test_ext_028_resume": "design",
+        "tests/test_improvement_sessions.py::test_resume_compute_only_session_with_an_explicit_allowance": "design"
+      },
+      "verify": "python -m pytest -q tests/test_improvement_rounds.py::test_ext_028_resume tests/test_improvement_sessions.py::test_resume_compute_only_session_with_an_explicit_allowance"
+    },
+    "EXT-029": {
+      "block": "B24",
+      "passed": {
+        "tests/test_autonomy_acceptance.py::test_ext_029_support_agent[interruption]": "design",
+        "tests/test_autonomy_acceptance.py::test_ext_029_support_agent[missing]": "design",
+        "tests/test_autonomy_acceptance.py::test_ext_029_support_agent[tail]": "design",
+        "tests/test_autonomy_acceptance.py::test_ext_029_support_agent[win]": "design"
+      },
+      "verify": "python -m pytest -q tests/test_autonomy_acceptance.py::test_ext_029_support_agent"
+    },
+    "EXT-030": {
+      "block": "B24",
+      "passed": {
+        "tests/test_autonomy_acceptance.py::test_ext_030_math[timeout]": "design",
+        "tests/test_autonomy_acceptance.py::test_ext_030_math[training-only]": "design",
+        "tests/test_autonomy_acceptance.py::test_ext_030_math[unknown]": "design",
+        "tests/test_autonomy_acceptance.py::test_ext_030_math[verified]": "design"
+      },
+      "verify": "python -m pytest -q tests/test_autonomy_acceptance.py::test_ext_030_math"
+    },
+    "EXT-031": {
+      "block": "B24",
+      "passed": {
+        "tests/test_autonomy_acceptance.py::test_ext_031_benchmark[False]": "ext2",
+        "tests/test_autonomy_acceptance.py::test_ext_031_benchmark[True]": "ext2"
+      },
+      "verify": "python -m pytest -q tests/test_autonomy_acceptance.py::test_ext_031_benchmark && python -m benchmarks.session_policies --check"
+    },
+    "EXT-032": {
+      "block": "B24",
+      "passed": {
+        "tests/test_autonomy_acceptance.py::test_ext_032_compatibility": "design",
+        "tests/test_block24_system_dogfoods.py::test_exact_qualified_shared_package_set_and_descriptive_manifest_are_consumed": "ext2",
+        "tests/test_block25_cross_domain_agnosticism.py::test_generic_semantic_tree_has_no_software_types_or_adapter_dependencies": "design"
+      },
+      "verify": "python -m pytest -q tests/test_autonomy_acceptance.py::test_ext_032_compatibility tests/test_block24_system_dogfoods.py::test_exact_qualified_shared_package_set_and_descriptive_manifest_are_consumed tests/test_block25_cross_domain_agnosticism.py::test_generic_semantic_tree_has_no_software_types_or_adapter_dependencies && python docs/implementation/render.py --check"
+    }
+  }
+}

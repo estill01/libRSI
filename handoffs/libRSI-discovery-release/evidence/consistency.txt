@@ -1,0 +1,6 @@
+Correctly rejected ValueError: Changed acceptance for DSC-077
+Correctly rejected ValueError: Changed historical register or evidence
+Correctly rejected ValueError: changed execution record for DSC-090
+Correctly rejected ValueError: stale evidence for ['docs/benchmarks/discovery/retrieval.json.gz']
+Correctly rejected ValueError: invalid or changed qualification artifact full.xml.gz
+All five inconsistencies detected. Restored records passed.
