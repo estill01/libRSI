@@ -59,6 +59,25 @@ python -m librsi.exchange serve sample.sqlite
 
 Open [the registry](http://127.0.0.1:8700/). Select **Adaptive reranking**, then **Fit check**. Increase the trial price to see when the scenario stops paying for itself. Open **Priority triage** to see opposing outcomes. **Details** shows required versions, terms, content ID, history and a release download. The generated demonstration contains invented observations and allows anonymous reads on the serving origin. Keep it separate from operational databases.
 
+## Reserve a second comparison
+
+When an initial graph has a prespecified refinement, a host may reserve screening capacity for both at once. Use the same inputs, local alternatives and policy for both calls. Change only the study ID and the pinned graphs. For one candidate, using the [recipient setup](exchange-recipient.md) and a host-approved digest for the refinement, the first step is
+
+```python
+from librsi.exchange.recipient import FollowUp
+
+slate = dict(policy=policy, alternatives=[alternative])
+hold = FollowUp(study_id="routing-v2", knowledge_roots=(refined_root,))
+first = agent.screen(
+    source, host, profile, study_id="routing-v1", candidates=[current()],
+    followup=hold, **slate,
+)
+```
+
+Submit the second candidate with `study_id=hold.study_id` and the same `**slate`. Omit `followup` on that call. With one candidate and one local comparison each screen counts twice toward `max_screens`. Four slots must be free before the first screen. Other studies cannot consume the reserved slots. Restarting the agent or retrying either call preserves this limit. An unused reservation remains counted until the horizon expires, including when the first screen declines. The host can inspect the binding through `agent.audit("routing-v1")`.
+
+A reservation only sets aside comparison capacity. The second screen still checks current records, pinned observations and local vetoes. The host must separately authorize any actual trial. Use a fresh horizon if an assumption, workload or local alternative has changed.
+
 ## Check suitability on the recipient
 
 A registry never has to see your budget, version pins, allowed publishers or local observations. In Python, `shortlist` requests a task family, page size and cursor. It ranks locally. The browser's **Calculate fit** button explicitly submits its form to the registry for a single hypothetical calculation. It starts with example compatibility settings. Use Python for confidential scenarios.

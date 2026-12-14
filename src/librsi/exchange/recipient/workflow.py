@@ -41,6 +41,7 @@ from ..registry import ExchangeError, Source
 from ..scoring import Profile, assess
 from .choices import Alternative, Candidate, Decision, Policy, _compare, _slate
 from .impact import Impact, Pairs, summarize
+from .schedule import FollowUp, schedule
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -127,20 +128,6 @@ def _methods(host: Host, profile: Profile, decision: Decision, owner: str) -> No
             _validate(host, profile, option.method, owner)
 
 
-def _capacity(screens: dict[str, Row], scope: str, policy: Policy, now: int, count: int) -> None:
-    for row in screens.values():
-        if row["scope"] != scope:
-            continue
-        if now < row["decision"]["screened_at"]:
-            raise ValueError("screen clock regressed")
-        if now < row["policy"]["expires_at"]:
-            if digest(row["policy"]) != digest(policy.to_dict()):
-                raise ValueError("prespecify one policy per active screening horizon")
-            count += len(row["decision"]["options"]) - 1
-    if count > policy.max_screens:
-        raise ValueError("screen limit exhausted for this horizon")
-
-
 @dataclass(frozen=True, slots=True)
 class _Study:
     decision: Decision
@@ -174,23 +161,20 @@ class Agent(Journal):
         candidates: Sequence[Candidate],
         policy: Policy,
         alternatives: Sequence[Alternative] = (),
+        followup: FollowUp | None = None,
     ) -> Decision:
         """Fetch only named public records. Preserve losses, missing data and abstentions."""
         symbol(study_id)
         self._v1._binding(host)
         candidates, alternatives = tuple(candidates), tuple(alternatives)
         _slate(profile, candidates, policy, alternatives)
-        count = len(candidates) + len(alternatives)
         if not _active(host, self._now(), policy.expires_at):
             raise PermissionError("inactive host or screening horizon")
-        scope = digest(
-            [host.target_id, profile.stage, profile.workload.family, profile.workload.metric]
-        )
+        slots = schedule(host, profile, study_id, candidates, alternatives, policy, followup)
         # Check the limit before fetching any package and serialize it again at commit.
         with self._db() as db:
             screens = self._rows(db, "exchange_screens")
-            if study_id not in screens:
-                _capacity(screens, scope, policy, int(self._now()), count)
+            slots.check(screens, int(self._now()))
         releases = []
         publications: set[str] = set()
         for candidate in candidates:
@@ -237,6 +221,7 @@ class Agent(Journal):
         )
         with self._db(write=True) as db:
             screens = self._rows(db, "exchange_screens")
+            slots.check(screens, now)
             if study_id in screens:
                 previous = Decision.from_dict(screens[study_id]["decision"])
                 if (
@@ -246,13 +231,13 @@ class Agent(Journal):
                 ):
                     raise ValueError("conflicting or retired screen")
                 return previous
-            _capacity(screens, scope, policy, now, count)
             self._append(
                 db,
                 "exchange_screens",
                 study_id,
                 dict(
-                    scope=scope,
+                    scope=slots.scope,
+                    **({"followup": slots.reservation} if slots.reservation else {}),
                     host=host.root,
                     profile=digest(profile.to_dict()),
                     policy=policy.to_dict(),
