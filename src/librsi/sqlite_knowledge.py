@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Sequence
+from contextlib import closing
 from pathlib import Path
 
+from ._operation import decoding_scope
 from .knowledge import (
     KnowledgeQuery,
     KnowledgeWrite,
     StoredKnowledge,
+    _require_text,
     bound_target_snapshots,
     label_currentness,
     subject_refs,
@@ -19,10 +22,13 @@ from .knowledge import (
 from .records import (
     Evidence,
     KnowledgeRelationship,
+    Observation,
     RecordRef,
     SemanticRecord,
     TargetSnapshot,
+    _DecodeCache,
     deserialize_record,
+    serialize_record,
 )
 from .sqlite_schema import KNOWLEDGE_SCHEMA_VERSION, migrate_knowledge_schema
 
@@ -160,18 +166,20 @@ class SQLiteKnowledgeStore:
         *,
         expected_root: str,
         expected_type: str,
+        decoder: _DecodeCache | None = None,
     ) -> SemanticRecord:
-        record = deserialize_record(serialized)
+        record = decoder.deserialize(serialized) if decoder else deserialize_record(serialized)
         if record.root != expected_root or record.record_type != expected_type:
             raise ValueError("stored knowledge root/type does not match canonical bytes")
         return record
 
     @classmethod
-    def _decode_row(cls, row: sqlite3.Row) -> SemanticRecord:
+    def _decode_row(cls, row: sqlite3.Row, decoder: _DecodeCache | None = None) -> SemanticRecord:
         record = cls._decode_record(
             row["serialized"],
             expected_root=row["root"],
             expected_type=row["record_type"],
+            decoder=decoder,
         )
         if row["schema_version"] != record.schema_version:
             raise ValueError("stored knowledge schema version does not match canonical bytes")
@@ -248,10 +256,52 @@ class SQLiteKnowledgeStore:
                 "stored knowledge relationship projection diverges from canonical record"
             )
 
-    def _validated_row(self, row: sqlite3.Row) -> SemanticRecord:
-        record = self._decode_row(row)
+    def _validated_row(
+        self, row: sqlite3.Row, decoder: _DecodeCache | None = None
+    ) -> SemanticRecord:
+        record = self._decode_row(row, decoder)
         self._validate_projection(record)
         return record
+
+    @staticmethod
+    def _valid(row: sqlite3.Row) -> bool:
+        if type(row["valid"]) is not int or row["valid"] not in (0, 1):
+            raise ValueError("stored knowledge validity is not canonical")
+        return bool(row["valid"])
+
+    @decoding_scope()
+    def _observations(self) -> tuple[Observation, ...]:
+        """Verified valid observations in insertion order for a native library read."""
+        self._ensure_open()
+        decoder = _DecodeCache()
+        result = []
+        query = """
+            SELECT r.root, o.source_run_id, o.valid, o.stored_at,
+                   r.record_type, r.schema_version, r.serialized, r.evidence_type
+            FROM knowledge_occurrences AS o
+            JOIN knowledge_records AS r ON r.root = o.record_root
+            ORDER BY o.occurrence_id DESC
+        """
+        # Retain validation even for unrelated or invalid rows. No decoded
+        # record or database version is reused across operations.
+        with closing(self._connection.execute(query)) as rows:
+            for row in rows:
+                record = self._validated_row(row, decoder)
+                valid = self._valid(row)
+                if type(record) is Observation and serialize_record(record) == row["serialized"]:
+                    # Decoding these exact canonical bytes just reproduced
+                    # this root and type. Check both occurrence fields too.
+                    if row["source_run_id"] is not None:
+                        _require_text(row["source_run_id"], "source run id")
+                    _require_text(row["stored_at"], "stored at")
+                else:
+                    # Keep the ordinary round-trip for all other types and
+                    # accepted historical representations.
+                    StoredKnowledge(record, row["source_run_id"], valid, row["stored_at"])
+                if valid and isinstance(record, Observation):
+                    result.append(record)
+        result.reverse()
+        return tuple(result)
 
     def _stored(
         self,
@@ -272,12 +322,10 @@ class SQLiteKnowledgeStore:
         if row is None:  # pragma: no cover - internal transaction invariant
             raise RuntimeError("knowledge occurrence disappeared during retrieval")
         record = self._validated_row(row)
-        if type(row["valid"]) is not int or row["valid"] not in (0, 1):
-            raise ValueError("stored knowledge validity is not canonical")
         return StoredKnowledge(
             record=record,
             source_run_id=row["source_run_id"],
-            valid=row["valid"] == 1,
+            valid=self._valid(row),
             stored_at=row["stored_at"],
             currentness=label_currentness(record, current_snapshot),
         )

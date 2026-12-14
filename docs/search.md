@@ -161,6 +161,15 @@ The coordinator saves pending ticket identities before charging, then
 records outcomes atomically. Resume reconstructs the portfolio and forecasts
 from the observations available at each decision. Resume a parent ledger
 with `Ledger.resume(saved_checkpoint)` if it was persisted separately.
+With a checkpoint and multiple workers, the coordinator also saves
+out-of-order scores as the workers finish. Each score is bound to the
+specific ticket, operation ID and request. If one worker fails, the rest of
+the batch can finish and the earliest failure in issue order is reported.
+Resume asks the evaluator for missing scores only. Recorded scores enter the
+portfolio in issue order, before any new batch is proposed. A manual caller
+restoring this checkpoint can see `ask()` return `None` while earlier tickets
+are pending. Deliver those tickets with `tell()` before calling `ask()` again.
+
 A pending ticket can be reissued under its existing invoice. Evaluators must
 be idempotent or keep their own durable results, since a process may exit
 between executing a measurement and recording it. A new ledger is a fresh
@@ -186,8 +195,8 @@ Use `ProposalBackend(proposer, request_for)` as the reasoning backend of
 `SearchRequest` bound to that exact baseline. Provide an optional independent
 reflection backend for passes requesting reflection. The adaptive workflow
 requires at least two candidates and applies its own investigation, comparison,
-review and verification rules. See
-[the executable bridge test](../tests/test_search_bridges.py).
+review and verification rules. The checkout includes
+an executable bridge test in `tests/test_search_bridges.py`.
 
 ## Reproduce the offline studies
 

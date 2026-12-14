@@ -7,7 +7,7 @@ The revision must change whenever an executor or pure proposal function changes.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import KW_ONLY, asdict, dataclass, field
+from dataclasses import KW_ONLY, asdict, dataclass, field, replace
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
@@ -87,6 +87,43 @@ class Proposal:
             raise TypeError("expected a registered route")
 
 
+@dataclass(frozen=True, kw_only=True)
+class MethodAdvice:
+    """A locally approved ordering hint for one registered baseline comparison.
+
+    The host installs the permission callback. No caller-supplied document can
+    instantiate it. History stores only stable references to this approval.
+    """
+
+    root: str
+    package: str
+    host: str
+    metric: str
+    stage: str
+    baseline: str
+    method: str
+    permitted: Callable[[], bool] = field(repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        for value in (self.root, self.package, self.host, self.metric):
+            if (
+                not isinstance(value, str)
+                or len(value) != 64
+                or set(value) - set("0123456789abcdef")
+            ):
+                raise ValueError("advice requires exact release, host and approval digests")
+        if not callable(self.permitted) or _name(self.method) == _name(self.baseline):
+            raise ValueError("bind two distinct methods and a local permission check")
+
+    @staticmethod
+    def comparison(*, metric: str, baseline: str, stage: str) -> dict[str, str]:
+        """The extra context on findings prepared for this one comparison."""
+        return dict(exchange_stage=stage, exchange_baseline=baseline, exchange_metric=metric)
+
+    def to_dict(self) -> dict[str, str]:
+        return {k: v for k, v in vars(self).items() if k != "permitted"}
+
+
 @dataclass(frozen=True)
 class DiscoverySpec:
     """An opt-in registration extending the existing host's scope and meters."""
@@ -109,6 +146,7 @@ class DiscoverySpec:
     features: Mapping[str, Any] = field(default_factory=FrozenMap)
     policy_root: str | None = None
     dependencies: Mapping[str, str] = field(default_factory=FrozenMap)
+    advice: MethodAdvice | None = None
 
     def __post_init__(self) -> None:
         for key in (self.environment, self.actor, self.profile, self.revision, self.family):
@@ -159,6 +197,19 @@ class DiscoverySpec:
             if not ready:
                 raise ValueError("unknown or circular discovery prerequisites")
             pending -= ready
+        if self.advice is not None and (
+            not isinstance(self.advice, MethodAdvice)
+            or any(
+                key not in actions
+                or actions[key].stage != self.advice.stage
+                or actions[key].diagnostic
+                or actions[key].source is not None
+                or key in self.probes
+                or key in self.inquiries
+                for key in (self.advice.method, self.advice.baseline)
+            )
+        ):
+            raise PermissionError("advice needs two registered peer methods")
         object.__setattr__(self, "actions", MappingProxyType(actions))
 
     def to_dict(self) -> dict[str, Any]:
@@ -181,11 +232,16 @@ class DiscoverySpec:
                 features=self.features,
                 policy_root=self.policy_root,
                 dependencies=self.dependencies,
+                **({"advice": self.advice.to_dict()} if self.advice is not None else {}),
                 **({"parallelism": self.parallelism} if self.parallelism != 1 else {}),
             )
         ).to_dict()
 
     def contract(self, host: Host) -> FrozenMap:
+        if self.advice is not None:
+            unassisted = replace(host, discovery=replace(self, advice=None))
+            if unassisted.root != self.advice.host:
+                raise PermissionError("this approval belongs to a different host")
         if self.parallelism == 2:
             # Reject inexact funding before setup or acquisition can run.
             from .parallel import _split

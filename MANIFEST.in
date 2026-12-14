@@ -1,8 +1,12 @@
 include CHANGELOG.md
+include deploy/exchange/librsi-exchange.service
 include LICENSE
 include README.md
 include pyproject.toml
 include uv.lock
+include src/librsi/exchange/static/index.html
+include src/librsi/exchange/static/app.css
+include src/librsi/exchange/static/app.js
 include tools/check_install.py
 include tools/qualify_sessions.py
 include tools/qualify_discovery.py

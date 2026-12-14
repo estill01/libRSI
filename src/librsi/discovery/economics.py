@@ -6,6 +6,7 @@ controller retains responsibility for reservations, fresh evidence and execution
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass, field, fields, replace
 from decimal import Decimal
@@ -16,6 +17,7 @@ from ..experimental.statistics import _number
 from ..identity import FrozenMap, digest
 
 if TYPE_CHECKING:
+    from ..sessions.host import Host
     from ..sessions.policies import Policy
 
 type Vector = Mapping[str, float]
@@ -112,39 +114,73 @@ class Option:
         return cls(**data)
 
 
-def _route(
-    name: str, menu: Mapping[str, Option], completed: set[str]
-) -> tuple[list[Option], list[str]]:
-    """Resolve shared prerequisites in dependency order, without charging sunk work."""
+def _order(
+    name: str, dependencies: Mapping[str, Sequence[str]], completed: set[str]
+) -> tuple[list[str], list[str]]:
+    """Resolve shared prerequisites once in declared order, without recursion."""
     seen = set(completed)
     active: set[str] = set()
-    steps: list[Option] = []
-    reasons: list[str] = []
-
-    def include(key: str) -> None:
+    steps: list[str] = []
+    missing: list[str] = []
+    stack = [(name, False)]
+    while stack:
+        key, ready = stack.pop()
+        if ready:
+            active.remove(key)
+            seen.add(key)
+            steps.append(key)
+            continue
         if key in active:
             raise ValueError("cyclic action dependency")
         if key in seen:
-            return
-        if key not in menu:
-            reasons.append(f"missing:{key}")
+            continue
+        if key not in dependencies:
+            missing.append(key)
+            seen.add(key)
         else:
-            item = menu[key]
             active.add(key)
-            for dependency in item.requires:
-                include(dependency)
-            active.remove(key)
-            if not item.feasible:
-                reasons.append(f"infeasible:{key}")
-            if not item.funded:
-                reasons.append(f"unfunded:{key}")
-            steps.append(item)
-        seen.add(key)
+            stack.append((key, True))
+            stack.extend((k, False) for k in reversed(dependencies[key]))
+    return steps, missing
 
-    include(name)
-    if not steps:
-        reasons.append("already_completed")
-    return steps, reasons
+
+def static_paths(
+    host: Host, available: set[int], completed: set[str], rounds_left: int
+) -> dict[int, tuple[int, ...]]:
+    """Complete, uniquely bound future paths in a frozen menu.
+
+    A repeated method identifies no particular configuration. Keep such offers
+    available for ordinary single-step decisions without guessing a chain.
+    """
+    spec = host.discovery
+    if (
+        not spec
+        or spec.propose is not None
+        or not host.routes
+        or not spec.actions
+        or rounds_left < 2
+    ):
+        return {}
+    counts = Counter(r.method for r in host.routes)
+    bound = {
+        r.method: i
+        for i, r in enumerate(host.routes)
+        if i in available and counts[r.method] == 1 and r.method not in completed
+    }
+    dependencies = {k: spec.actions[k].requires for k in bound}
+    paths = {}
+    for name, requires in dependencies.items():
+        if not set(requires) - completed:
+            continue
+        steps, missing = _order(name, dependencies, completed)
+        if missing or len(steps) > rounds_left:
+            continue
+        if not host.exploratory:
+            gates = sum(not spec.actions[k].diagnostic for k in steps)
+            if gates > min(len(host.cohorts.confirmations), len(host.cohorts.verifications)):
+                continue
+        paths[bound[name]] = tuple(bound[k] for k in steps)
+    return paths
 
 
 def _adjust(value: Decimal, survival: Decimal) -> Decimal:
@@ -203,6 +239,7 @@ def rank(
     history: History = (),
     completed: Sequence[str] = (),
     mandatory: Vector = _EMPTY,
+    preparation: Vector = _EMPTY,
     prices: Vector = _EMPTY,
     after_review: int = 0,
     hard_stop: str | None = None,
@@ -217,7 +254,8 @@ def rank(
 
     Pass remaining *balances*, including any still unreserved mandatory costs.
     Already protected funds must be excluded from both amounts. Recompute after
-    each step. An option is an estimate, never a reservation or authorization.
+    each step. Price any outstanding one-time preparation separately from
+    the individual stages. An estimate grants no authority to dispatch.
     A registered search engine may supply a method per alternative. Preserve
     its order for equal offers and count diversity by method, not ticket ID.
     """
@@ -226,6 +264,7 @@ def rank(
 
     amounts(available)
     amounts(mandatory)
+    amounts(preparation)
     _amount(delay_price)
     if type(due) is not bool:
         raise ValueError("declare whether the scheduled slot is due")
@@ -247,9 +286,19 @@ def rank(
     quotes: dict[str, Report] = {}
     priority: dict[str, float] = {}
     plans = {}
+    dependencies = {k: item.requires for k, item in menu.items()}
     for name in menu:
-        steps, reasons = _route(name, menu, done)
-        quote = total(*(total(s.cost, s.checks) for s in steps))
+        keys, missing = _order(name, dependencies, done)
+        steps = [menu[key] for key in keys]
+        reasons = [f"missing:{key}" for key in missing]
+        for item in steps:
+            if not item.feasible:
+                reasons.append(f"infeasible:{item.name}")
+            if not item.funded:
+                reasons.append(f"unfunded:{item.name}")
+        if not steps:
+            reasons.append("already_completed")
+        quote = total(preparation, *(total(s.cost, s.checks) for s in steps))
         cost = total(quote, mandatory)
         for unit, amount in cost.items():
             if amount > available.get(unit, 0):

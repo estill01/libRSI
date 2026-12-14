@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, fields, replace
 from statistics import fmean, stdev
 
@@ -12,6 +12,7 @@ from ..identity import FrozenMap, canonical_json, digest, thaw
 from ..records import Observation, deserialize_record, serialize_record
 from ..representations.procedure import Environment, Procedure
 from ._journal import Data, Row
+from .lineage import research_key
 from .records import Discovery, label, labels, number, subset
 
 
@@ -106,12 +107,12 @@ class Principle:
         )
 
 
-def _families(rows: Sequence[Finding]) -> dict[str, str]:
-    """Link the entire development graph before splitting by operations.
+def _components(rows: Iterable[Finding], *, include_family: bool) -> dict[str, str]:
+    """Link declarations across operations before selecting observations.
 
-    A chain through another procedure still relates its endpoints. Family
-    IDs and observation IDs use different namespaces. A raw ID matching
-    some other task's family name does not join two unrelated experiments.
+    A chain through another procedure still relates its endpoints. Inferring
+    a principle also requires distinct task families. Keep those labels in
+    their own namespace so they never alias an observation identifier.
     """
     parent: dict[str, str] = {}
     seen: dict[tuple[str, str], str] = {}
@@ -125,7 +126,9 @@ def _families(rows: Sequence[Finding]) -> dict[str, str]:
     for row in rows:
         key = row.root
         parent.setdefault(key, key)
-        marks = [("family", row.discovery.family), *(("id", k) for k in row.ids)]
+        marks = [("id", research_key(k)) for k in row.ids]
+        if include_family:
+            marks.append(("family", row.discovery.family))
         for mark in marks:
             previous = seen.setdefault(mark, key)
             parent[leader(previous)] = leader(key)
@@ -133,7 +136,7 @@ def _families(rows: Sequence[Finding]) -> dict[str, str]:
 
 
 def infer(rows: Sequence[Finding]) -> tuple[Principle, ...]:
-    families = _families(rows)
+    families = _components(rows, include_family=True)
     groups: dict[str, list[Finding]] = defaultdict(list)
     for finding in rows:
         entry = finding.discovery

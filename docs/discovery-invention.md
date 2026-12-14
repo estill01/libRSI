@@ -156,5 +156,5 @@ syntax checks. The host controls filesystem safety, isolation and execution.
 See the [project handoff](discovery-guide.md) and the [integer routing
 example](discovery-routing.md).
 
-Run the [focused tests](../tests/test_dsc_invention.py) with
+From the project checkout, run the focused tests with
 `python -m pytest -q tests/test_dsc_invention.py`.

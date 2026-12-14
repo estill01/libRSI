@@ -1,0 +1,135 @@
+{
+  "cli": {
+    "root": "a7267c1b7e09e0e73415670dbc8a4f8e5464a19e9832d99b4b42e3b2db12c1bd",
+    "spent": {
+      "dollars": 83
+    },
+    "status": "paused"
+  },
+  "completed": "fc39a1eaefdb71fd93b7d7c6748bfecc43c4ee2f4a163dbec50c715fea984683",
+  "isolated": true,
+  "planned": "b875d7e3f8ee4d967b2af4d1f6db779e20e334f7e109052c6e4143fbe5ee421a",
+  "project": {
+    "active": {
+      "selector": "sorted"
+    },
+    "baseline": 80.2,
+    "behavior": 1.0,
+    "bundle_root": "f973f43cb82900e3d2a7b93c1c631663bf9b3df8ca8bb6fde6f0c649622b7cae",
+    "change": {
+      "selector": "max"
+    },
+    "consumer": {
+      "checks": [
+        {
+          "cases": 5,
+          "group": "development",
+          "saved": 286
+        },
+        {
+          "cases": 5,
+          "group": "confirmation",
+          "saved": 290
+        },
+        {
+          "cases": 5,
+          "group": "verification",
+          "saved": 286
+        },
+        {
+          "cases": 5,
+          "group": "audit",
+          "saved": 288
+        }
+      ],
+      "root": "ebf1d78ab4e602cd5087cccf6fd38327c0e727e1129b0c813fc1a28b8f89fd56",
+      "source_root": "2e8746ed4b1bca15affcca74a6f2c3947113a10c938c563b9c8be364db0adf9a",
+      "status": "verified"
+    },
+    "entry_points": [
+      "demand:peak"
+    ],
+    "existing_host_required_fields": [
+      "target_id",
+      "initial",
+      "scope",
+      "cohorts",
+      "evaluate",
+      "metrics",
+      "caps",
+      "costs"
+    ],
+    "first_verified_seconds": 1.5306856269999116,
+    "goal": "Reduce comparisons. Preserve existing behavior.",
+    "manual_bindings": 0,
+    "outcome_root": "4689e9754ab13688b57445fe3caa2982361b41442b7bd6e4b6237b5c652176c4",
+    "qualification": true,
+    "questions": 0,
+    "recommended": 23.0,
+    "rollback": {
+      "checks": [
+        {
+          "cases": 5,
+          "group": "development",
+          "saved": 286
+        },
+        {
+          "cases": 5,
+          "group": "confirmation",
+          "saved": 290
+        },
+        {
+          "cases": 5,
+          "group": "verification",
+          "saved": 286
+        },
+        {
+          "cases": 5,
+          "group": "audit",
+          "saved": 288
+        }
+      ],
+      "root": "cc55e1b2c963912e09eced0aa7129d25f57b2ab466825b7e1ede466677d2b276",
+      "source_root": "ad8aab8e75282bf46bf6664991275d73382b3e34506a55b57ae64f130e87641d",
+      "status": "restored"
+    },
+    "scope": "Finite supplied regression tests, comparison counts only. Consumer replay used 16 additional local panel evaluations.",
+    "seed": 4223219,
+    "setup_steps": [
+      "Install wheel with dependencies on a Linux host with libseccomp.",
+      "Point Discovery.project at a state directory and the authorized source.",
+      "Preview the request and run under the returned plan root."
+    ],
+    "source_root": "ad8aab8e75282bf46bf6664991275d73382b3e34506a55b57ae64f130e87641d",
+    "spent": {
+      "dollars": 0,
+      "evaluations": 10
+    },
+    "status": "completed"
+  },
+  "python": "3.12.14",
+  "regression": {
+    "before_ms": 204.0,
+    "rejected_ms": 289.0,
+    "root": "b4b7ca85ed2f79dc770e41d3087450821ed4f8905620ec77d07c27d269969182",
+    "spent": {
+      "dollars": 4
+    }
+  },
+  "rejected": "stale approval before effects",
+  "resumed": {
+    "amount": 13,
+    "invoice_root": "b527cad92eed69a06f45b4bdf0c3e0f33b3562dcf4efd4cca56c94bf6065bf64",
+    "spent": {
+      "dollars": 96
+    }
+  },
+  "scope": "Offline finite examples. No remote operations, serving changes or field claims.",
+  "service": {
+    "http": 200,
+    "mcp": "matched",
+    "read": "matched",
+    "read_only": 403
+  },
+  "version": "0.3.0"
+}

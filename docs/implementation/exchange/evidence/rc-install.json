@@ -1,0 +1,1 @@
+{"backend_versions": {"dspy": "3.5.0", "gepa": "0.1.4", "jaz-lang": "0.2.1", "networkx": "3.7", "numpy": "2.5.5", "optuna": "5.1.0", "scikit-learn": "1.10.0", "scipy": "1.18.1", "sympy": "1.14.0", "z3-solver": "5.5.0.0"}, "exchange": "private, 3 web assets, embedded", "import_seconds": 0.17569241000001057, "recommendation": "qualified", "verified_members": 317}

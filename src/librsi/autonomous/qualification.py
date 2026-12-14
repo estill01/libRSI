@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from statistics import fmean
 from typing import Any
 
 from ..comparison import CandidateReview
@@ -63,6 +64,30 @@ class Survey:
 
     def cohort(self, config: Config, stage: str) -> list[FrozenMap]:
         return [self.measure(config, case, stage) for case in getattr(self.request, stage)]
+
+    def secondary_regresses(
+        self, baseline: Sequence[FrozenMap], candidate: Sequence[FrozenMap]
+    ) -> bool:
+        """Screen directional point estimates on development observations only."""
+        if self.journal.secondary_losses is None:
+            return False
+        goal = self.request.objective
+        # A selector problem represents one independent development example.
+        # The full cohort must give equal weight to the groups used in review.
+        groups = self.request.groups(self.request.development) if len(candidate) > 1 else ()
+        for name in goal.priorities[1:]:
+            changes: dict[str | int, list[float]] = {}
+            for i, (old, new) in enumerate(zip(baseline, candidate, strict=True)):
+                key = groups[i] if groups else i
+                changes.setdefault(key, []).append(new[name] - old[name])
+            if goal.direction(name) * fmean(fmean(v) for v in changes.values()) < 0:
+                return True
+        return False
+
+    def selector_scores(self, baseline: FrozenMap, candidate: FrozenMap) -> tuple[float, ...]:
+        """The downstream selector earns no gain for a protected regression."""
+        row = baseline if self.secondary_regresses([baseline], [candidate]) else candidate
+        return self.request.objective.scores([row])
 
     def expose(self, stage: str, candidates: Sequence[Config]) -> None:
         ledger = self.journal.evidence

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fb">
+  <title>Package registry · libRSI Exchange</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232f56d9' d='m16 1 16 9-16 9L0 10Zm-12 15 12 7 12-7 4 2-16 10L0 18Z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="libRSI Exchange home">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M18 2 35 11.5 18 21 1 11.5Z" fill="#325cde"/>
+          <path d="m1 18 4.5-2.5 12.5 7 12.5-7L35 18l-17 9.5Z" fill="#658af3"/>
+          <path d="m1 24.5 4.5-2.5L18 29l12.5-7 4.5 2.5L18 34Z" fill="#183fbb"/>
+        </svg>
+        <span>libRSI</span><span class="word">Exchange</span>
+      </a>
+      <nav id="nav" aria-label="Collections">
+        <button data-view="published" aria-current="page">Browse</button>
+        <button data-view="mine" hidden>My packages</button>
+        <button data-view="pending" hidden>Review queue</button>
+      </nav>
+      <div class="account">
+        <button class="quiet" id="guide"><i data-icon="book"></i>Guide</button>
+        <button id="connect" class="button"><i data-icon="key"></i>Connect</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <noscript>Use the JSON API at /v1/packages or enable JavaScript to browse.</noscript>
+    <section id="locked" class="centered box" hidden>
+      <i data-icon="lock"></i>
+      <h1>This registry is private</h1>
+      <p>Connect with a key from the registry operator to view shared packages.</p>
+      <button class="button primary" id="unlock">Connect to registry</button>
+    </section>
+    <section id="offline" class="centered box" hidden>
+      <h1>Registry unavailable</h1><p id="problem"></p>
+      <button class="button" id="retry">Try again</button>
+    </section>
+    <section id="library" hidden>
+      <div class="heading">
+        <div>
+          <div class="row title-line">
+            <h1 id="headline">Package registry</h1>
+            <span id="example" class="tag sample" hidden>Sample data</span>
+          </div>
+          <div id="stats" aria-live="polite"></div>
+        </div>
+        <button id="add" class="button primary"><i data-icon="plus"></i>Submit package</button>
+      </div>
+      <div class="layout">
+        <div id="left">
+          <form id="filters" role="search" class="toolbar">
+            <label class="field search">
+              <i data-icon="search"></i>
+              <input id="query" type="search" placeholder="Search packages or publishers" maxlength="120" aria-label="Search packages or publishers" autocomplete="off">
+              <kbd>/</kbd>
+            </label>
+            <label class="field select">
+              <i data-icon="filter"></i>
+              <select id="family" aria-label="Filter by family"><option value="">All families</option></select>
+              <i data-icon="down"></i>
+            </label>
+          </form>
+          <section class="box directory" aria-label="Packages">
+            <div class="columns table-head" aria-hidden="true">
+              <span>Package</span><span>Mean gain</span><span>Groups</span><span>Reports</span><span></span>
+            </div>
+            <div id="list"></div>
+            <div class="pagination" id="pages" hidden>
+              <button id="previous" class="button small">Previous</button>
+              <span id="page"></span>
+              <button id="next" class="button small">Next</button>
+            </div>
+          </section>
+          <div class="registry-meta">
+            <span id="registry"></span>
+            <button class="text-button" id="audience">Copy destination</button>
+          </div>
+        </div>
+        <aside id="inspect" class="box inspector" aria-label="Package details" tabindex="-1">
+          <div class="phone-head"><button id="back" class="text-button"><i data-icon="left"></i>All packages</button>
+            <span id="mobile-example" class="tag sample" hidden>Sample data</span></div>
+          <div id="detail"></div>
+        </aside>
+      </div>
+    </section>
+    <div class="centered" id="loading" role="status">Connecting to the registry…</div>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div class="modal-head row">
+      <h2 id="modal-title"></h2>
+      <button class="quiet square" id="close" aria-label="Close dialog"><i data-icon="x"></i></button>
+    </div>
+    <div id="modal-body"></div>
+    <div id="modal-error" role="alert"></div>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

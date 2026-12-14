@@ -1,0 +1,72 @@
+{
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "inputs": "fe59ef09d9960bc1d29528173d206ea24a4d0615c01ac987b07e510078b16fd9",
+  "runs": {
+    "improvement": {
+      "size": 128,
+      "first": {
+        "start": {
+          "cpu_ms": 1064.901285,
+          "wall_ms": 1824.114124
+        },
+        "replay": {
+          "cpu_ms": 5.822472,
+          "wall_ms": 5.824474
+        },
+        "check": {
+          "calls": 640,
+          "order": "3aff261a5c5ec02898d4cb6fb04ac9caa6df83a74e046d230b08c180c44e0a0e",
+          "units": 640.0
+        }
+      },
+      "subsequent": [
+        {
+          "start": {
+            "cpu_ms": 859.194933,
+            "wall_ms": 1512.156712
+          },
+          "replay": {
+            "cpu_ms": 5.769833,
+            "wall_ms": 5.772346
+          },
+          "check": {
+            "calls": 640,
+            "order": "3aff261a5c5ec02898d4cb6fb04ac9caa6df83a74e046d230b08c180c44e0a0e",
+            "units": 640.0
+          }
+        },
+        {
+          "start": {
+            "cpu_ms": 865.316978,
+            "wall_ms": 1525.965046
+          },
+          "replay": {
+            "cpu_ms": 5.882872,
+            "wall_ms": 5.884674
+          },
+          "check": {
+            "calls": 640,
+            "order": "3aff261a5c5ec02898d4cb6fb04ac9caa6df83a74e046d230b08c180c44e0a0e",
+            "units": 640.0
+          }
+        },
+        {
+          "start": {
+            "cpu_ms": 872.462624,
+            "wall_ms": 1516.760749
+          },
+          "replay": {
+            "cpu_ms": 9.144935,
+            "wall_ms": 9.146641
+          },
+          "check": {
+            "calls": 640,
+            "order": "3aff261a5c5ec02898d4cb6fb04ac9caa6df83a74e046d230b08c180c44e0a0e",
+            "units": 640.0
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,303 @@
+{
+  "scope": "Synthetic, one reader, on-host storage and loopback HTTP without TLS. Client and service CPU combined.",
+  "first": "Initial selection on a new client after setup, including audience lookup. OS caches may be warm.",
+  "subsequent": "Same process and client, separate transactions. HTTP headers and setup excluded from byte counts.",
+  "ranking": "Complete matching-family scan. Top 20 checked for exact equality on every pass.",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "samples": 5,
+  "runs": [
+    {
+      "releases": 24,
+      "reports": 8,
+      "database_bytes": 143360,
+      "embedded": {
+        "first": {
+          "wall_ms": 8.838681,
+          "cpu_ms": 8.833551,
+          "requests": 0,
+          "body_bytes": 0
+        },
+        "subsequent": [
+          {
+            "wall_ms": 6.491253,
+            "cpu_ms": 6.424378,
+            "requests": 0,
+            "body_bytes": 0
+          },
+          {
+            "wall_ms": 6.026132,
+            "cpu_ms": 6.023832,
+            "requests": 0,
+            "body_bytes": 0
+          },
+          {
+            "wall_ms": 6.326865,
+            "cpu_ms": 6.323918,
+            "requests": 0,
+            "body_bytes": 0
+          },
+          {
+            "wall_ms": 8.377486,
+            "cpu_ms": 8.374829,
+            "requests": 0,
+            "body_bytes": 0
+          },
+          {
+            "wall_ms": 8.178176,
+            "cpu_ms": 8.176073,
+            "requests": 0,
+            "body_bytes": 0
+          }
+        ],
+        "warmed_median_ms": {
+          "wall": 6.491253,
+          "cpu": 6.424378
+        },
+        "warmed_requests": 0,
+        "warmed_bytes": 0,
+        "warmed_selects": 8
+      },
+      "http": {
+        "first": {
+          "wall_ms": 37.202277,
+          "cpu_ms": 35.211345,
+          "requests": 3,
+          "body_bytes": 30001
+        },
+        "subsequent": [
+          {
+            "wall_ms": 15.411757,
+            "cpu_ms": 15.401322,
+            "requests": 2,
+            "body_bytes": 29781
+          },
+          {
+            "wall_ms": 14.757872,
+            "cpu_ms": 14.718086,
+            "requests": 2,
+            "body_bytes": 29781
+          },
+          {
+            "wall_ms": 16.938758,
+            "cpu_ms": 16.890067,
+            "requests": 2,
+            "body_bytes": 29781
+          },
+          {
+            "wall_ms": 14.87649,
+            "cpu_ms": 14.868861,
+            "requests": 2,
+            "body_bytes": 29781
+          },
+          {
+            "wall_ms": 13.45636,
+            "cpu_ms": 13.447525,
+            "requests": 2,
+            "body_bytes": 29781
+          }
+        ],
+        "warmed_median_ms": {
+          "wall": 14.87649,
+          "cpu": 14.868861
+        },
+        "warmed_requests": 2,
+        "warmed_bytes": 29781,
+        "warmed_selects": 8
+      },
+      "separate_http": {
+        "first": {
+          "wall_ms": 61.379135,
+          "cpu_ms": 61.375708,
+          "requests": 26,
+          "body_bytes": 55813
+        },
+        "subsequent": [
+          {
+            "wall_ms": 76.885614,
+            "cpu_ms": 76.845101,
+            "requests": 25,
+            "body_bytes": 55593
+          },
+          {
+            "wall_ms": 76.788098,
+            "cpu_ms": 76.630642,
+            "requests": 25,
+            "body_bytes": 55593
+          },
+          {
+            "wall_ms": 63.141812,
+            "cpu_ms": 63.112412,
+            "requests": 25,
+            "body_bytes": 55593
+          },
+          {
+            "wall_ms": 55.561266,
+            "cpu_ms": 55.493247,
+            "requests": 25,
+            "body_bytes": 55593
+          },
+          {
+            "wall_ms": 72.310068,
+            "cpu_ms": 72.274773,
+            "requests": 25,
+            "body_bytes": 55593
+          }
+        ],
+        "warmed_median_ms": {
+          "wall": 72.310068,
+          "cpu": 72.274773
+        },
+        "warmed_requests": 25,
+        "warmed_bytes": 55593,
+        "warmed_selects": 103
+      }
+    },
+    {
+      "releases": 240,
+      "reports": 80,
+      "database_bytes": 757760,
+      "embedded": {
+        "first": {
+          "wall_ms": 62.407408,
+          "cpu_ms": 62.354645,
+          "requests": 0,
+          "body_bytes": 0
+        },
+        "subsequent": [
+          {
+            "wall_ms": 64.791602,
+            "cpu_ms": 64.788215,
+            "requests": 0,
+            "body_bytes": 0
+          },
+          {
+            "wall_ms": 71.960719,
+            "cpu_ms": 71.929058,
+            "requests": 0,
+            "body_bytes": 0
+          },
+          {
+            "wall_ms": 84.099535,
+            "cpu_ms": 83.970933,
+            "requests": 0,
+            "body_bytes": 0
+          },
+          {
+            "wall_ms": 63.560625,
+            "cpu_ms": 63.532848,
+            "requests": 0,
+            "body_bytes": 0
+          },
+          {
+            "wall_ms": 59.308138,
+            "cpu_ms": 59.304647,
+            "requests": 0,
+            "body_bytes": 0
+          }
+        ],
+        "warmed_median_ms": {
+          "wall": 64.791602,
+          "cpu": 64.788215
+        },
+        "warmed_requests": 0,
+        "warmed_bytes": 0,
+        "warmed_selects": 80
+      },
+      "http": {
+        "first": {
+          "wall_ms": 265.315141,
+          "cpu_ms": 265.145619,
+          "requests": 21,
+          "body_bytes": 298345
+        },
+        "subsequent": [
+          {
+            "wall_ms": 147.283131,
+            "cpu_ms": 147.197254,
+            "requests": 20,
+            "body_bytes": 298125
+          },
+          {
+            "wall_ms": 149.634204,
+            "cpu_ms": 148.768619,
+            "requests": 20,
+            "body_bytes": 298125
+          },
+          {
+            "wall_ms": 138.823646,
+            "cpu_ms": 138.733213,
+            "requests": 20,
+            "body_bytes": 298125
+          },
+          {
+            "wall_ms": 160.723034,
+            "cpu_ms": 160.517755,
+            "requests": 20,
+            "body_bytes": 298125
+          },
+          {
+            "wall_ms": 188.20412,
+            "cpu_ms": 188.135223,
+            "requests": 20,
+            "body_bytes": 298125
+          }
+        ],
+        "warmed_median_ms": {
+          "wall": 149.634204,
+          "cpu": 148.768619
+        },
+        "warmed_requests": 20,
+        "warmed_bytes": 298125,
+        "warmed_selects": 80
+      },
+      "separate_http": {
+        "first": {
+          "wall_ms": 726.205101,
+          "cpu_ms": 725.271623,
+          "requests": 246,
+          "body_bytes": 556359
+        },
+        "subsequent": [
+          {
+            "wall_ms": 742.745915,
+            "cpu_ms": 741.264961,
+            "requests": 245,
+            "body_bytes": 556139
+          },
+          {
+            "wall_ms": 704.57593,
+            "cpu_ms": 703.040343,
+            "requests": 245,
+            "body_bytes": 556139
+          },
+          {
+            "wall_ms": 632.099807,
+            "cpu_ms": 630.751933,
+            "requests": 245,
+            "body_bytes": 556139
+          },
+          {
+            "wall_ms": 640.058715,
+            "cpu_ms": 638.928883,
+            "requests": 245,
+            "body_bytes": 556139
+          },
+          {
+            "wall_ms": 691.535107,
+            "cpu_ms": 689.95784,
+            "requests": 245,
+            "body_bytes": 556139
+          }
+        ],
+        "warmed_median_ms": {
+          "wall": 691.535107,
+          "cpu": 689.95784
+        },
+        "warmed_requests": 245,
+        "warmed_bytes": 556139,
+        "warmed_selects": 995
+      }
+    }
+  ]
+}

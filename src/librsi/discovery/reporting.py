@@ -33,6 +33,58 @@ _CONFIGS = {
     "extensions",
 }
 
+# Numeric meters such as "labels" and "rows" can be part of a quote or bill.
+# Match the complete container path so a similarly named adapter field cannot
+# turn nested data into public accounting information. Lists keep their path.
+_AMOUNTS = {
+    (): {"caps", "remaining", "spent", "reserved", "available", "reserve", "first_hit_usage"},
+    ("projected_cost",): {"minimum", "maximum"},
+    ("projected_cost", "routes"): {
+        "search_cost",
+        "confirmation_cost",
+        "acquisition_cost",
+        "minimum",
+        "reserve",
+        "period_need",
+    },
+    ("resolution", "opening"): {"minimum", "reserve"},
+    ("discovery",): {"limits"},
+    ("discovery", "routes"): {"search_cost", "confirmation_cost"},
+    ("discovery", "scope_review"): {"cost", "final_reserve"},
+    ("discovery", "scope_decisions"): {"cost"},
+    ("discovery", "next"): {"cost"},
+    ("receipts",): {"maximum", "actual", "minimum"},
+    ("rounds",): {"quote", "confirmation_cost", "acquisition"},
+    ("rounds", "intent", "path"): {"cost"},
+    ("rounds", "exploration"): {"quote"},
+    ("rounds", "exploration", "selected"): {"quote"},
+    ("decision", "exploration", "selected"): {"quote"},
+    ("review",): {"spent"},
+    ("review", "milestone"): {"cost"},
+    ("review", "hypothetical", "actions"): {"cost"},
+    ("decisions", "path"): {"cost"},
+    ("invoice",): {"spent", "reserved", "protected"},
+}
+_NAMED_AMOUNTS = {
+    ("discovery", "inquiries"): {"maximum"},
+    ("decision", "discovery", "estimates"): {"attempt", "cost", "checks"},
+    ("discovery", "ceilings", "routes"): {"cost"},
+    ("review", "ceilings", "routes"): {"cost"},
+}
+
+
+def _amount_path(path: tuple[str, ...]) -> bool:
+    if path[:1] == ("plan",):
+        path = path[1:]
+    return bool(
+        path
+        and (
+            path[-1] in _AMOUNTS.get(path[:-1], ())
+            or path[-1] in _NAMED_AMOUNTS.get(path[:-2], ())
+            or path[:-1] in {("invoice", "by_stage"), ("review", "by_stage")}
+        )
+    )
+
 
 def _numeric(value: Any) -> bool:
     if isinstance(value, Mapping):
@@ -47,6 +99,10 @@ def _numeric(value: Any) -> bool:
 
 def public(value: Any, role: str, *, local: bool = False) -> Any:
     """Redact before formatting. Only explicitly public registration data belongs here."""
+    return _project(value, role, local, ())
+
+
+def _project(value: Any, role: str, local: bool, path: tuple[str, ...]) -> Any:
     if isinstance(value, Mapping):
         output: dict[str, Any] = {}
         decision = {"parent", "candidate", "id"} <= value.keys() and isinstance(
@@ -64,9 +120,8 @@ def public(value: Any, role: str, *, local: bool = False) -> Any:
                     and isinstance(item, str)
                     and re.fullmatch(r"[0-9a-f]{64}", item)
                 )
-                count = key in {"observations", "prompt_tokens", "prompt_calls"} and type(item) in (
-                    int,
-                    float,
+                count = type(item) in (int, float) and (
+                    key in {"observations", "prompt_tokens", "prompt_calls"} or _amount_path(path)
                 )
                 if sealed or count:
                     output[key] = item
@@ -87,7 +142,7 @@ def public(value: Any, role: str, *, local: bool = False) -> Any:
             elif decision and key in ("predictions", "costs") and isinstance(item, Mapping):
                 # These keys are public method names (e.g. "prompt-only").
                 output[key] = {
-                    name: public(estimate, role, local=local)
+                    name: _project(estimate, role, local, (*path, key, name))
                     for name, estimate in item.items()
                     if name in value["eligible"]
                 }
@@ -101,10 +156,10 @@ def public(value: Any, role: str, *, local: bool = False) -> Any:
                 # confidential inputs even when the keys look innocuous.
                 output[key] = {"root": digest(item)}
             else:
-                output[key] = public(item, role, local=local)
+                output[key] = _project(item, role, local, (*path, key))
         return output
     if isinstance(value, (list, tuple)):
-        return [public(item, role, local=local) for item in value]
+        return [_project(item, role, local, path) for item in value]
     return value
 
 

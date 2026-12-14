@@ -94,7 +94,7 @@ python -I examples/session_support.py --without-surveys --directory missing-stud
   latency falls. The development comparison rejects the change after $4.
 * With `--without-surveys`, the planner asks for a satisfaction measurement
   before opening a session or spending money.
-* A separate [eight-customer test](../tests/test_autonomy_acceptance.py)
+* An eight-customer test in the checkout's `tests/test_autonomy_acceptance.py`
   explicitly permits automatic adoption and
   evaluates an additional escalation-only challenger. It interrupts the
   process after publication and after a later latency regression triggers
@@ -168,7 +168,7 @@ The first round reaches the target at $10. The session continues until review,
 with $83 spent and depth 2 recommended. Here the 0.3 percentage point
 threshold per $10 applies to **satisfaction**. The 28 percentage points
 between 72% and 100% set the physical bound on improvement. The forecast
-does not establish an attainable ceiling. The [example tests](../tests/test_session_examples.py)
+does not establish an attainable ceiling. The checkout's example tests in `tests/test_session_examples.py`
 also replace survey answers with stale or altered responses and verify that
 the failed confirmation remains on the invoice without a recommendation.
 

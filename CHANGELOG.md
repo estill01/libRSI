@@ -7,6 +7,15 @@ not been published or tagged by this tracker run.
 
 ### Added
 
+- Added [libRSI Exchange](docs/exchange.md) for reviewed, versioned research
+  packages. A private service can collect evidence from one owner's
+  applications. Public-read services require open distribution terms and
+  review outside the publisher's organization. The HTTP API, Python client
+  and browser share the same storage, roles and quantitative assessments.
+- Added opt-in, metered local replications with independent panels, explicit
+  expiry and revocation, and per-decision attribution in discovery replay.
+  The [packing example](examples/shared_learning.py) demonstrates successful
+  reuse followed by contradictory internal evidence and withdrawal.
 - Introduced optional autonomous discovery for registered applications.
   The existing session journal now supports development-only probes,
   executable proposals, acquisition receipts, opt-in parallel trials,
@@ -75,6 +84,18 @@ not been published or tagged by this tracker run.
 
 ### Changed
 
+- Autonomous admission checks budget feasibility before taking evidence.
+  Search accounts for secondary regressions. Withdrawal and restart no
+  longer restore a known failing fallback or a stale dependent revision.
+- New recursive comparisons use the search family's development history,
+  registered strategies and target exclusions. Parallel checkpointed search
+  retains completed peer scores when another worker fails.
+- Static discovery paths price setup, prerequisites, independent checks
+  and the closing audit together. Each action retains its own approval.
+  Reports and dispatch recheck evidence after a pause.
+- Catalog sharing resolves ancestry and permissions in batches. Related
+  aliases cannot count twice as independent groups. Projection and
+  journal updates retain numeric meters while reducing repeated work.
 - New investigations aggregate unordered evidence in a single batch.
   Measurement timing is metadata. Tied scores carry no directional weight.
 - New application checks bind verification to its action and receipt. Known

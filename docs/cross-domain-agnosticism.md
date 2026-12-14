@@ -55,7 +55,9 @@ computational representations, resource accounting, search, recursion and
 symbolic verification. Session admission, metrics, cohort partitioning,
 policies, accounting, scheduling, exploration, strategy memory and
 contextual selector comparisons are included. JAZ and DSPy use the same generic reasoning envelope
-as other reasoning backends.
+as other reasoning backends. The exchange contracts, registry, scoring and
+package interface are reviewed alongside the other generic modules. The API,
+client, bridge, command entrypoint and demo are host integrations.
 
 The audit excludes concrete public and autonomous facade composition,
 local effects, provider bindings, CLI/HTTP/MCP transports, shared-utility
@@ -65,8 +67,9 @@ modules, the registered autonomous service binding and the session
 controller, publication and scorer adapters. Discovery keeps project inspection,
 registered bindings, the isolated worker, project execution, change export,
 consumer verification and the registered client and service outside the
-generic roster. The public package can expose its lazy `DiscoveryClient`
-alias. The audit rejects importing the client through this alias from
+generic roster. The public discovery package can expose `DiscoveryClient`.
+The exchange package can expose `Client`, `Observation`, `Recipient` and
+`shortlist`. The audit rejects importing these adapter aliases from
 generic owners. Generic owners cannot import these adapters or
 use subprocesses, sockets or native bindings directly. Algorithms in the
 same packages remain covered. The audit rejects the following dependencies
@@ -85,19 +88,23 @@ and assumptions.
 The historical 179-module roster is reconstructed from the retained
 `docs/implementation/session-integrated.sha256` inventory. Its SHA-256 remains
 `651c9c4ed968245983c76f6fe394577676de85219a8453bf1160676d42479e2a`.
-The current per-file pins are in `docs/implementation/discovery-domain.sha256`.
-Tests require every historical generic module to remain covered. Inspect the current
+The 216-module discovery release has per-file pins in
+`docs/implementation/discovery-domain.sha256`. Its SHA-256 over module names
+and file digests remains
+`413442dbbd49bfa12e690596685a9b1d9bb2bc52726aceb9b9937cd42fb53951`.
+Tests preserve both rosters, require every historical generic module and discover
+new generic modules in the audited packages automatically. Inspect the current
 file count, aggregate digest and violations from a checkout with
 `python -m tests.block25_domain_audit`. This command reports the current
-tree and exits unsuccessfully on leaks. It never changes the expected
-digest. Review any change in the roster and run
+tree and exits unsuccessfully on leaks. Record the new sources in the
+successor's release inventory. Review changes and run
 `python -m pytest tests/test_block25_cross_domain_agnosticism.py` before
-accepting a new pin. The physical-process proof above explicitly selects its
+qualifying a changed tree. The physical-process proof above explicitly selects its
 historical evidence aggregation so its frozen action, result, outcome and
 projection roots remain unchanged.
 
-Any generic source change invalidates the current pin and requires the
-cross-domain proof to be reviewed again. Negative tests inject each prohibited
+Any generic source change requires the cross-domain proof to be reviewed again.
+Negative tests inject each prohibited
 leak class and prove the audit fails closed. Runtime negatives independently
 prove that an adapter-supplied Outcome, forged comparative `Evaluation`,
 noncanonical runtime frontier, and improvement application-authority payload are
@@ -105,3 +112,18 @@ all rejected before selection or authoritative run-state mutation.
 
 The suite is part of the ordinary `tests/` discovery used by the maintained CI
 matrix. It uses no external process, provider, repository, or physical system.
+
+## Checking the earlier release
+
+From a source checkout run `python -IB docs/implementation/render.py --check`
+to validate the register and generated views. Run
+`python -IB docs/implementation/verify_predecessor.py` to restore the exact
+discovery inputs in a temporary directory, then run the original checks there.
+Add `--outcomes` to recalculate both retained scorecards with SciPy. Neither
+operation starts new trials. The measurements apply to the restored version only.
+
+If an edit replaces another historical input, rebuild the compact archive with
+`python -IB docs/implementation/verify_predecessor.py --refresh /path/to/libRSI-discovery-implementation.zip`.
+The helper requires the original handoff digest. It saves only original
+bytes for changed inputs in `docs/implementation/discovery-originals.zip`.
+The release records, studies and historical fixtures must stay intact.

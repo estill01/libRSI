@@ -84,6 +84,7 @@ EXPECTED_ACTION_ROOTS = (
     "30114d0c0aebbe4c9c059150f75aa34d2a0eb430a5701f93a7f80ef2834ecd93",
 )
 EXPECTED_GENERIC_SOURCE_ROOT = "651c9c4ed968245983c76f6fe394577676de85219a8453bf1160676d42479e2a"
+DISCOVERY_GENERIC_ROOT = "413442dbbd49bfa12e690596685a9b1d9bb2bc52726aceb9b9937cd42fb53951"
 
 
 def _run_fermenter_proof() -> CrossDomainProof:
@@ -237,16 +238,44 @@ def test_generic_semantic_tree_has_no_software_types_or_adapter_dependencies() -
     old = recorded_sources(directory / "session-integrated.sha256")
     assert len(old) == 179 and source_digest(old) == EXPECTED_GENERIC_SOURCE_ROOT
     audit = audit_generic_tree(repository_root / "src")
-    assert old.keys() <= set(audit.paths)
     assert audit.leaks == ()
     approved = recorded_sources(directory / "discovery-domain.sha256")
-    assert sorted(approved) == list(audit.paths)
-    assert audit.source_root == source_digest(approved)
+    assert len(approved) == 216 and source_digest(approved) == DISCOVERY_GENERIC_ROOT
+    assert approved == recorded_sources(directory / "discovery/inputs.sha256")
+    assert old.keys() <= approved.keys() <= set(audit.paths)
+    # Each release inventory binds the actual bytes. Preserve both historical
+    # rosters and automatically audit any new generic modules as they appear.
+    for module in ("__init__", "contracts", "registry", "scoring"):
+        assert f"librsi/exchange/{module}.py" in audit.paths
 
 
 @pytest.mark.parametrize(
     ("source", "message"),
     [
+        (
+            "from librsi.exchange import bridge\n",
+            "forbidden adapter import: librsi.exchange.bridge",
+        ),
+        (
+            "import librsi.exchange.client\n",
+            "forbidden adapter import: librsi.exchange.client",
+        ),
+        (
+            "from librsi.exchange import Client as Reader\n",
+            "forbidden adapter import: librsi.exchange.Client",
+        ),
+        (
+            "from librsi.exchange import shortlist\n",
+            "forbidden adapter import: librsi.exchange.shortlist",
+        ),
+        (
+            "from librsi.exchange import *\n",
+            "forbidden adapter import: librsi.exchange.*",
+        ),
+        (
+            "importlib.import_module('librsi.exchange.api')\n",
+            "forbidden dynamic adapter import: librsi.exchange.api",
+        ),
         (
             "from librsi.discovery.bindings import Binding\n",
             "forbidden adapter import: librsi.discovery.bindings",

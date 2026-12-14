@@ -1,0 +1,1636 @@
+{
+  "freeze_sha256": "f25e65ae53b1e39f19a34d9dbd0d95f358e74b003786dac0139440c0e239d9c0",
+  "measurements_sha256": "1687af2ac3666970090c6edcb5f81bc7398b5ca216ef0ba8b3c71d7ac7b895e9",
+  "planned_unique_cases": 40544,
+  "terminal_cases": 4096,
+  "decisions": 48,
+  "stages": {
+    "search": 48,
+    "confirmation": 42,
+    "verification": 41,
+    "audit": 40
+  },
+  "populations": {
+    "stable": {
+      "policies": {
+        "local": {
+          "mean_quality": 0.9031291035548653,
+          "mean_spend": 13.5175,
+          "total_spend": 108.14,
+          "evaluations": 20616,
+          "held": 1,
+          "tried": 1,
+          "eligible": 1,
+          "audited_fallback": 1
+        },
+        "unreserved": {
+          "mean_quality": 0.8805262081191265,
+          "mean_spend": 22.18,
+          "total_spend": 177.44,
+          "evaluations": 34016,
+          "held": 1,
+          "tried": 0,
+          "eligible": 0,
+          "audited_fallback": 0
+        },
+        "reserve": {
+          "mean_quality": 0.9025251531316223,
+          "mean_spend": 15.9925,
+          "total_spend": 127.94,
+          "evaluations": 24056,
+          "held": 3,
+          "tried": 3,
+          "eligible": 3,
+          "audited_fallback": 3
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "quality_delta": -0.0006039504232430832,
+          "campaign_wtl": {
+            "wins": 3,
+            "ties": 2,
+            "losses": 3
+          },
+          "terminal_wtl": {
+            "wins": 422,
+            "ties": 1170,
+            "losses": 456
+          },
+          "bonferroni_sign_p": 1,
+          "campaign_interval": [
+            -1,
+            1
+          ],
+          "conditional_interval": [
+            -0.07100440801365426,
+            0.06979650716716809
+          ],
+          "additional_usd": 2.475,
+          "net_usd": {
+            "128": {
+              "actual": -2.490461130835023,
+              "full_cap": -0.01546113083502293
+            },
+            "2000": {
+              "actual": -2.7165801692972336,
+              "full_cap": -0.24158016929723328
+            }
+          }
+        },
+        "unreserved": {
+          "quality_delta": 0.021998945012495736,
+          "campaign_wtl": {
+            "wins": 4,
+            "ties": 3,
+            "losses": 1
+          },
+          "terminal_wtl": {
+            "wins": 489,
+            "ties": 1217,
+            "losses": 342
+          },
+          "bonferroni_sign_p": 1,
+          "campaign_interval": [
+            -1,
+            1
+          ],
+          "conditional_interval": [
+            -0.048401512577915445,
+            0.09239940260290691
+          ],
+          "additional_usd": -6.1875,
+          "net_usd": {
+            "128": {
+              "actual": 6.750672992319891,
+              "full_cap": 0.5631729923198908
+            },
+            "2000": {
+              "actual": 14.987078004998294,
+              "full_cap": 8.799578004998294
+            }
+          }
+        }
+      },
+      "descriptive_hold_subsets": {
+        "both_held": {
+          "seeds": [
+            2
+          ],
+          "reserve_minus_unreserved": 0.17458779909458805
+        },
+        "same_method_held": {
+          "seeds": [
+            2
+          ],
+          "reserve_minus_unreserved": 0.17458779909458805
+        }
+      }
+    },
+    "mixed": {
+      "policies": {
+        "local": {
+          "mean_quality": 0.9554715567027721,
+          "mean_spend": 12.28,
+          "total_spend": 98.24,
+          "evaluations": 18656,
+          "held": 0,
+          "tried": 0,
+          "eligible": 0,
+          "audited_fallback": 0
+        },
+        "unreserved": {
+          "mean_quality": 0.7245145539621463,
+          "mean_spend": 21.52375,
+          "total_spend": 172.19,
+          "evaluations": 33512,
+          "held": 8,
+          "tried": 0,
+          "eligible": 0,
+          "audited_fallback": 0
+        },
+        "reserve": {
+          "mean_quality": 0.9554715567027721,
+          "mean_spend": 22.18,
+          "total_spend": 177.44,
+          "evaluations": 33856,
+          "held": 8,
+          "tried": 8,
+          "eligible": 8,
+          "audited_fallback": 8
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "quality_delta": 0.0,
+          "campaign_wtl": {
+            "wins": 0,
+            "ties": 8,
+            "losses": 0
+          },
+          "terminal_wtl": {
+            "wins": 0,
+            "ties": 2048,
+            "losses": 0
+          },
+          "bonferroni_sign_p": null,
+          "campaign_interval": [
+            -1,
+            1
+          ],
+          "conditional_interval": [
+            -0.07040045759041118,
+            0.07040045759041118
+          ],
+          "additional_usd": 9.9,
+          "net_usd": {
+            "128": {
+              "actual": -9.9,
+              "full_cap": 0.0
+            },
+            "2000": {
+              "actual": -9.9,
+              "full_cap": 0.0
+            }
+          }
+        },
+        "unreserved": {
+          "quality_delta": 0.23095700274062575,
+          "campaign_wtl": {
+            "wins": 8,
+            "ties": 0,
+            "losses": 0
+          },
+          "terminal_wtl": {
+            "wins": 1998,
+            "ties": 1,
+            "losses": 49
+          },
+          "bonferroni_sign_p": 0.03125,
+          "campaign_interval": [
+            -0.895450318705953,
+            1
+          ],
+          "conditional_interval": [
+            0.16055654515021456,
+            0.30135746033103694
+          ],
+          "additional_usd": 0.65625,
+          "net_usd": {
+            "128": {
+              "actual": 5.256249270160019,
+              "full_cap": 5.912499270160019
+            },
+            "2000": {
+              "actual": 91.7265510962503,
+              "full_cap": 92.3828010962503
+            }
+          }
+        }
+      },
+      "descriptive_hold_subsets": {
+        "both_held": {
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "reserve_minus_unreserved": 0.23095700274062575
+        },
+        "same_method_held": {
+          "seeds": [
+            0,
+            1,
+            3,
+            4,
+            6
+          ],
+          "reserve_minus_unreserved": 0.2303476909373406
+        }
+      }
+    }
+  },
+  "campaigns": [
+    {
+      "key": [
+        "stable",
+        0
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "balanced",
+          "held": false,
+          "fallback": null,
+          "retained": "balanced",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.90608588530531
+        },
+        "unreserved": {
+          "suggestion": "density",
+          "held": false,
+          "fallback": null,
+          "retained": "density",
+          "audited": true,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4252,
+          "quality": 0.9058751560338304
+        },
+        "reserve": {
+          "suggestion": "density",
+          "held": false,
+          "fallback": null,
+          "retained": "density",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2272,
+          "quality": 0.9058751560338304
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": -0.00021072927147964163,
+          "votes": {
+            "wins": 74,
+            "ties": 120,
+            "losses": 62
+          }
+        },
+        "unreserved": {
+          "delta": 0.0,
+          "votes": {
+            "wins": 0,
+            "ties": 256,
+            "losses": 0
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "stable",
+        1
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "density",
+          "held": false,
+          "fallback": null,
+          "retained": "density",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.90618138087348
+        },
+        "unreserved": {
+          "suggestion": "density",
+          "held": false,
+          "fallback": null,
+          "retained": "density",
+          "audited": true,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4252,
+          "quality": 0.90618138087348
+        },
+        "reserve": {
+          "suggestion": "balanced",
+          "held": false,
+          "fallback": null,
+          "retained": "balanced",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2272,
+          "quality": 0.908238398905293
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": 0.0020570180318129497,
+          "votes": {
+            "wins": 70,
+            "ties": 116,
+            "losses": 70
+          }
+        },
+        "unreserved": {
+          "delta": 0.0020570180318129497,
+          "votes": {
+            "wins": 70,
+            "ties": 116,
+            "losses": 70
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "stable",
+        2
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": "eligible",
+          "retained": "balanced",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 6.6,
+            "fallback_handling": 0.1,
+            "fallback_trial": 3.2,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4292,
+          "quality": 0.9085557636474769
+        },
+        "unreserved": {
+          "suggestion": "balanced",
+          "held": true,
+          "fallback": null,
+          "retained": "value",
+          "audited": true,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4252,
+          "quality": 0.7363228814555496
+        },
+        "reserve": {
+          "suggestion": "balanced",
+          "held": true,
+          "fallback": "eligible",
+          "retained": "density",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 6.6,
+            "fallback_handling": 0.1,
+            "fallback_trial": 3.2,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4232,
+          "quality": 0.9109106805501377
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": 0.002354916902660763,
+          "votes": {
+            "wins": 71,
+            "ties": 114,
+            "losses": 71
+          }
+        },
+        "unreserved": {
+          "delta": 0.17458779909458805,
+          "votes": {
+            "wins": 214,
+            "ties": 8,
+            "losses": 34
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "stable",
+        3
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "balanced",
+          "held": false,
+          "fallback": null,
+          "retained": "balanced",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.8937950610835376
+        },
+        "unreserved": {
+          "suggestion": "balanced",
+          "held": false,
+          "fallback": null,
+          "retained": "balanced",
+          "audited": true,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4252,
+          "quality": 0.8937950610835376
+        },
+        "reserve": {
+          "suggestion": "balanced",
+          "held": false,
+          "fallback": null,
+          "retained": "balanced",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2272,
+          "quality": 0.8937950610835376
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": 0.0,
+          "votes": {
+            "wins": 0,
+            "ties": 256,
+            "losses": 0
+          }
+        },
+        "unreserved": {
+          "delta": 0.0,
+          "votes": {
+            "wins": 0,
+            "ties": 256,
+            "losses": 0
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "stable",
+        4
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "density",
+          "held": false,
+          "fallback": null,
+          "retained": "density",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.8951285439014822
+        },
+        "unreserved": {
+          "suggestion": "density",
+          "held": false,
+          "fallback": null,
+          "retained": "density",
+          "audited": true,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4252,
+          "quality": 0.8951285439014822
+        },
+        "reserve": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": "eligible",
+          "retained": "balanced",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 6.6,
+            "fallback_handling": 0.1,
+            "fallback_trial": 3.2,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4232,
+          "quality": 0.8956722729414507
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": 0.0005437290399684858,
+          "votes": {
+            "wins": 84,
+            "ties": 92,
+            "losses": 80
+          }
+        },
+        "unreserved": {
+          "delta": 0.0005437290399684858,
+          "votes": {
+            "wins": 84,
+            "ties": 92,
+            "losses": 80
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "stable",
+        5
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "balanced",
+          "held": false,
+          "fallback": null,
+          "retained": "balanced",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.9058344292127628
+        },
+        "unreserved": {
+          "suggestion": "density",
+          "held": false,
+          "fallback": null,
+          "retained": "density",
+          "audited": true,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4252,
+          "quality": 0.8997127112312918
+        },
+        "reserve": {
+          "suggestion": "density",
+          "held": false,
+          "fallback": null,
+          "retained": "density",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2272,
+          "quality": 0.8997127112312918
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": -0.006121717981471047,
+          "votes": {
+            "wins": 67,
+            "ties": 99,
+            "losses": 90
+          }
+        },
+        "unreserved": {
+          "delta": 0.0,
+          "votes": {
+            "wins": 0,
+            "ties": 256,
+            "losses": 0
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "stable",
+        6
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "density",
+          "held": false,
+          "fallback": null,
+          "retained": "density",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.9080058302690389
+        },
+        "unreserved": {
+          "suggestion": "density",
+          "held": false,
+          "fallback": null,
+          "retained": "density",
+          "audited": true,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4252,
+          "quality": 0.9080058302690389
+        },
+        "reserve": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": "eligible",
+          "retained": "balanced",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 6.6,
+            "fallback_handling": 0.1,
+            "fallback_trial": 3.2,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4232,
+          "quality": 0.9045510101616027
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": -0.003454820107436175,
+          "votes": {
+            "wins": 56,
+            "ties": 117,
+            "losses": 83
+          }
+        },
+        "unreserved": {
+          "delta": -0.003454820107436175,
+          "votes": {
+            "wins": 56,
+            "ties": 117,
+            "losses": 83
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "stable",
+        7
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "density",
+          "held": false,
+          "fallback": null,
+          "retained": "density",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.9014459341458342
+        },
+        "unreserved": {
+          "suggestion": "balanced",
+          "held": false,
+          "fallback": null,
+          "retained": "balanced",
+          "audited": true,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4252,
+          "quality": 0.8991881001048017
+        },
+        "reserve": {
+          "suggestion": "density",
+          "held": false,
+          "fallback": null,
+          "retained": "density",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2272,
+          "quality": 0.9014459341458342
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": 0.0,
+          "votes": {
+            "wins": 0,
+            "ties": 256,
+            "losses": 0
+          }
+        },
+        "unreserved": {
+          "delta": 0.002257834041032575,
+          "votes": {
+            "wins": 65,
+            "ties": 116,
+            "losses": 75
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "mixed",
+        0
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "specialized",
+          "held": false,
+          "fallback": null,
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.9565951739184524
+        },
+        "unreserved": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": null,
+          "retained": "input",
+          "audited": false,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 0.5,
+            "terminal": 1.28
+          },
+          "total": 21.68,
+          "evaluations": 4204,
+          "quality": 0.7247721342959486
+        },
+        "reserve": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": "eligible",
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 6.6,
+            "fallback_handling": 0.1,
+            "fallback_trial": 3.2,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4232,
+          "quality": 0.9565951739184524
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": 0.0,
+          "votes": {
+            "wins": 0,
+            "ties": 256,
+            "losses": 0
+          }
+        },
+        "unreserved": {
+          "delta": 0.23182303962250383,
+          "votes": {
+            "wins": 251,
+            "ties": 0,
+            "losses": 5
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "mixed",
+        1
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "specialized",
+          "held": false,
+          "fallback": null,
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.9533438595264828
+        },
+        "unreserved": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": null,
+          "retained": "input",
+          "audited": false,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 0.25,
+            "terminal": 1.28
+          },
+          "total": 21.43,
+          "evaluations": 4180,
+          "quality": 0.7197494094561513
+        },
+        "reserve": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": "eligible",
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 6.6,
+            "fallback_handling": 0.1,
+            "fallback_trial": 3.2,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4232,
+          "quality": 0.9533438595264828
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": 0.0,
+          "votes": {
+            "wins": 0,
+            "ties": 256,
+            "losses": 0
+          }
+        },
+        "unreserved": {
+          "delta": 0.23359445007033144,
+          "votes": {
+            "wins": 248,
+            "ties": 0,
+            "losses": 8
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "mixed",
+        2
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "specialized",
+          "held": false,
+          "fallback": null,
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.9621032498015929
+        },
+        "unreserved": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": null,
+          "retained": "input",
+          "audited": false,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 0.25,
+            "terminal": 1.28
+          },
+          "total": 21.43,
+          "evaluations": 4180,
+          "quality": 0.7332466115617811
+        },
+        "reserve": {
+          "suggestion": "balanced",
+          "held": true,
+          "fallback": "eligible",
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 6.6,
+            "fallback_handling": 0.1,
+            "fallback_trial": 3.2,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4232,
+          "quality": 0.9621032498015929
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": 0.0,
+          "votes": {
+            "wins": 0,
+            "ties": 256,
+            "losses": 0
+          }
+        },
+        "unreserved": {
+          "delta": 0.22885663823981178,
+          "votes": {
+            "wins": 249,
+            "ties": 1,
+            "losses": 6
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "mixed",
+        3
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "specialized",
+          "held": false,
+          "fallback": null,
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.9521903674534602
+        },
+        "unreserved": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": null,
+          "retained": "input",
+          "audited": false,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 0.25,
+            "terminal": 1.28
+          },
+          "total": 21.43,
+          "evaluations": 4180,
+          "quality": 0.7245313427742356
+        },
+        "reserve": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": "eligible",
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 6.6,
+            "fallback_handling": 0.1,
+            "fallback_trial": 3.2,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4232,
+          "quality": 0.9521903674534602
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": 0.0,
+          "votes": {
+            "wins": 0,
+            "ties": 256,
+            "losses": 0
+          }
+        },
+        "unreserved": {
+          "delta": 0.22765902467922464,
+          "votes": {
+            "wins": 249,
+            "ties": 0,
+            "losses": 7
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "mixed",
+        4
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "specialized",
+          "held": false,
+          "fallback": null,
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.9607683181979152
+        },
+        "unreserved": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": null,
+          "retained": "input",
+          "audited": false,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 0.25,
+            "terminal": 1.28
+          },
+          "total": 21.43,
+          "evaluations": 4180,
+          "quality": 0.7366726666129576
+        },
+        "reserve": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": "eligible",
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 6.6,
+            "fallback_handling": 0.1,
+            "fallback_trial": 3.2,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4232,
+          "quality": 0.9607683181979152
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": 0.0,
+          "votes": {
+            "wins": 0,
+            "ties": 256,
+            "losses": 0
+          }
+        },
+        "unreserved": {
+          "delta": 0.22409565158495762,
+          "votes": {
+            "wins": 250,
+            "ties": 0,
+            "losses": 6
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "mixed",
+        5
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "specialized",
+          "held": false,
+          "fallback": null,
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.9497427591154529
+        },
+        "unreserved": {
+          "suggestion": "balanced",
+          "held": true,
+          "fallback": null,
+          "retained": "input",
+          "audited": false,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 0.25,
+            "terminal": 1.28
+          },
+          "total": 21.43,
+          "evaluations": 4180,
+          "quality": 0.7108633574147522
+        },
+        "reserve": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": "eligible",
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 6.6,
+            "fallback_handling": 0.1,
+            "fallback_trial": 3.2,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4232,
+          "quality": 0.9497427591154529
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": 0.0,
+          "votes": {
+            "wins": 0,
+            "ties": 256,
+            "losses": 0
+          }
+        },
+        "unreserved": {
+          "delta": 0.23887940170070068,
+          "votes": {
+            "wins": 251,
+            "ties": 0,
+            "losses": 5
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "mixed",
+        6
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "specialized",
+          "held": false,
+          "fallback": null,
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.9537158333955261
+        },
+        "unreserved": {
+          "suggestion": "balanced",
+          "held": true,
+          "fallback": null,
+          "retained": "input",
+          "audited": false,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 0.75,
+            "terminal": 1.28
+          },
+          "total": 21.93,
+          "evaluations": 4228,
+          "quality": 0.7191495446658408
+        },
+        "reserve": {
+          "suggestion": "balanced",
+          "held": true,
+          "fallback": "eligible",
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 6.6,
+            "fallback_handling": 0.1,
+            "fallback_trial": 3.2,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4232,
+          "quality": 0.9537158333955261
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": 0.0,
+          "votes": {
+            "wins": 0,
+            "ties": 256,
+            "losses": 0
+          }
+        },
+        "unreserved": {
+          "delta": 0.23456628872968535,
+          "votes": {
+            "wins": 251,
+            "ties": 0,
+            "losses": 5
+          }
+        }
+      }
+    },
+    {
+      "key": [
+        "mixed",
+        7
+      ],
+      "arms": {
+        "local": {
+          "suggestion": "specialized",
+          "held": false,
+          "fallback": null,
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.7,
+            "primary_handling": 0.1,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 12.28,
+          "evaluations": 2332,
+          "quality": 0.9553128922132939
+        },
+        "unreserved": {
+          "suggestion": "balanced",
+          "held": true,
+          "fallback": null,
+          "retained": "input",
+          "audited": false,
+          "bill": {
+            "primary_research": 16.3,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 0.0,
+            "fallback_handling": 0,
+            "fallback_trial": 0.0,
+            "validation": 0.25,
+            "terminal": 1.28
+          },
+          "total": 21.43,
+          "evaluations": 4180,
+          "quality": 0.7271313649155031
+        },
+        "reserve": {
+          "suggestion": "density",
+          "held": true,
+          "fallback": "eligible",
+          "retained": "specialized",
+          "audited": true,
+          "bill": {
+            "primary_research": 6.4,
+            "primary_handling": 0.4,
+            "primary_trial": 3.2,
+            "fallback_research": 6.6,
+            "fallback_handling": 0.1,
+            "fallback_trial": 3.2,
+            "validation": 1.0,
+            "terminal": 1.28
+          },
+          "total": 22.18,
+          "evaluations": 4232,
+          "quality": 0.9553128922132939
+        }
+      },
+      "reserve_minus": {
+        "local": {
+          "delta": 0.0,
+          "votes": {
+            "wins": 0,
+            "ties": 256,
+            "losses": 0
+          }
+        },
+        "unreserved": {
+          "delta": 0.22818152729779073,
+          "votes": {
+            "wins": 249,
+            "ties": 0,
+            "losses": 7
+          }
+        }
+      }
+    }
+  ]
+}

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from typing import Any
 
 from ..identity import digest
 from ..sessions.host import Config, Host, Route, total
+from ..sessions.inputs import Cohort
+from ..sessions.metrics import Goal, progress
 from ..sessions.planning import Plan
 from .contracts import Action, DiscoverySpec, Proposal
 from .economics import Option, information, rank
@@ -127,11 +130,36 @@ def decide(host: Host, plan: Plan, token: Data, options: list[Data], **context: 
         informed = state.get("diagnosis", {})
         probe = informed.get("probes", {}).get(action.impact)
         if probe and not informed.get("confounded") and probe["feasible"]:
-            prior = state["rounds"][-1]["gain"]
-            effect = max(0, probe["gain"] - prior)
-            quality = "matched_development"
+            last = state["rounds"][-1]
+            measured = probe["gain"]
+            if state.get("weighted_progress"):
+                # A primary-metric contrast cannot be subtracted from a
+                # normalized utility. Revisit only the matched, sealed trial.
+                key = state.get("probes", {}).get(action.impact)
+                trial = next(
+                    (
+                        r
+                        for r in reversed(state["rounds"])
+                        if r["method"] == action.impact and r["search_action"] == key
+                    ),
+                    None,
+                )
+                measured = (
+                    progress(plan.goal, development(trial)["search"])
+                    if trial and trial["distribution"] == last["distribution"]
+                    else None
+                )
+            if measured is not None:
+                effect = max(0, measured - last["gain"])
+                quality = "matched_development"
         if action.info:
-            info = information(action.info["prior"], action.info["posterior"], cost=opt["cost"])
+            price = opt["cost"]
+            if "path_quote" in opt:
+                price = total(
+                    opt["path_quote"],
+                    token["mandatory"] if state["best"] is None else {},
+                ).get("dollars", 0)
+            info = information(action.info["prior"], action.info["posterior"], cost=price)
             opt["information"] = info
             if not info["buy"]:
                 opt["funded"] = False
@@ -143,8 +171,9 @@ def decide(host: Host, plan: Plan, token: Data, options: list[Data], **context: 
             Option(
                 name,
                 action.kind,
-                opt["quote"],
+                opt["leg_quote"] if "leg_quote" in opt else opt["quote"],
                 {plan.goal.primary.key: effect} if effect is not None else {},
+                requires=opt.get("requires", ()),
                 probability=opt.get("probability"),
                 savings_per_use=opt.get("savings_per_use", 0),
                 quality=quality,
@@ -154,10 +183,11 @@ def decide(host: Host, plan: Plan, token: Data, options: list[Data], **context: 
         )
     available = dict(token["available"])
     # Metered observations may include uncapped non-monetary instrumentation.
-    for option in alternatives:
-        for key, value in option.cost.items():
+    for opt in options:
+        quote = opt["path_quote"] if "path_quote" in opt else opt["quote"]
+        for key, value in quote.items():
             if (key not in token["available"] and key != "dollars") or (
-                state["phase"] == "prepare" and token.get("renews_at") is not None and option.funded
+                state["phase"] == "prepare" and token.get("renews_at") is not None and opt["funded"]
             ):
                 # A funded preparation can precede renewal. The parent
                 # already checked the current slot, renewed slot and lifetime
@@ -174,6 +204,7 @@ def decide(host: Host, plan: Plan, token: Data, options: list[Data], **context: 
         alternatives,
         available=total(available, closing),
         mandatory=closing,
+        preparation=host.costs["preparation"] if any("leg_quote" in r for r in options) else {},
         history=trajectory(state["rounds"]),
         policy=plan.policy,
         prices=spec.prices,
@@ -182,9 +213,10 @@ def decide(host: Host, plan: Plan, token: Data, options: list[Data], **context: 
         **context,
     )
     decision = ranked.pop("decision")
+    executable = {item["steps"][0] for item in ranked["estimates"].values() if item["eligible"]}
     for row in options:
         estimate = ranked["estimates"][row["name"]]
-        estimate["attempt"] = row["quote"]
+        estimate["attempt"] = row.get("path_quote", row["quote"])
         if "information" in row:
             estimate["information"] = row["information"]
             if not row["information"]["buy"]:
@@ -192,7 +224,9 @@ def decide(host: Host, plan: Plan, token: Data, options: list[Data], **context: 
                     reason for reason in estimate["reasons"] if not reason.startswith("unfunded:")
                 ]
                 estimate["reasons"].append("low_information_value")
-        row["funded"] = estimate["eligible"]
+        # The terminal gain may justify its low-return prerequisite, never
+        # a jump over that prerequisite. Only first steps enter the journal.
+        row["funded"] = row["name"] in executable
     if (
         ranked["reason"] == "budget_exhausted"
         and options
@@ -208,10 +242,25 @@ def decide(host: Host, plan: Plan, token: Data, options: list[Data], **context: 
     choice = ranked["choice"]
     if (
         choice
+        and choice == ranked["route"]
         and decision["reason"] != "probe"
         and not (plan.policy.least_cost or plan.policy.economic)
     ):
-        choice = _research(spec, token, options, choice, decision)
+        choice = _research(
+            spec,
+            token,
+            options,
+            choice,
+            decision,
+            metric=(
+                plan.goal.primary.root
+                if spec.advice
+                and host.goal
+                and host.goal.root == plan.goal.root
+                and len(plan.goal.objectives) == 1
+                else None
+            ),
+        )
         if choice != ranked["choice"]:
             ranked["unassisted"] = ranked["choice"]
             ranked["choice"] = ranked["route"] = choice
@@ -225,10 +274,16 @@ def decide(host: Host, plan: Plan, token: Data, options: list[Data], **context: 
 
 
 def _research(
-    spec: DiscoverySpec, token: Data, options: list[Data], fallback: str, decision: Data
+    spec: DiscoverySpec,
+    token: Data,
+    options: list[Data],
+    fallback: str,
+    decision: Data,
+    *,
+    metric: str | None = None,
 ) -> str:
     """Limit learned advice to eligible actions with identical policy constraints."""
-    if not spec.memory and not spec.catalog:
+    if not spec.memory and not spec.catalog and not spec.advice:
         return fallback
     rows = {o["name"]: o for o in options if o["funded"]}
     stage = spec.actions.get(rows[fallback]["method"], Action("search")).stage
@@ -238,16 +293,45 @@ def _research(
         if spec.actions.get(r["method"], Action("search")).stage == stage
         and r["cost"] <= rows[fallback]["cost"]
     }
+    hint = spec.advice
+    veto: frozenset[str] = frozenset()
     if spec.catalog and not spec.policy_root:
-        suggestions = spec.catalog.suggest(
+        comparison = None
+        if hint and metric == hint.metric and stage == hint.stage and fallback == hint.baseline:
+            comparison = hint.comparison(metric=metric, baseline=fallback, stage=stage)
+        suggestions, veto = spec.catalog.screen(
             family=spec.family,
             features=spec.features,
             dependencies=spec.dependencies,
             alternatives=tuple(menu),
+            comparison=comparison,
         )
         if suggestions and suggestions[0] in menu:
             fallback = suggestions[0]
             decision["research"] = {"source": "catalog", "choice": fallback}
+    if (
+        hint
+        and not spec.policy_root
+        and "research" not in decision
+        and metric == hint.metric
+        and stage == hint.stage
+        and fallback == hint.baseline
+        and hint.method in menu
+        and all(sum(r["method"] == k for r in options) == 1 for k in (fallback, hint.method))
+        and all(
+            value <= rows[fallback]["quote"].get(unit, 0)
+            for unit, value in rows[hint.method]["quote"].items()
+        )
+        and hint.method not in veto
+        and hint.permitted()
+    ):
+        decision["research"] = {
+            "source": "exchange",
+            "package": hint.package,
+            "approval": hint.root,
+            "choice": hint.method,
+        }
+        return hint.method
     if spec.memory and spec.policy_root:
         policy = spec.memory.active(
             scope=spec.family, dependencies=spec.dependencies, expected=spec.policy_root
@@ -266,7 +350,15 @@ def _research(
     return fallback
 
 
-def learn(spec: DiscoverySpec, token: Data, row: Data) -> None:
+def learn(
+    spec: DiscoverySpec,
+    token: Data,
+    row: Data,
+    *,
+    cohort: Cohort,
+    weighted_goal: Goal | None = None,
+    usage: Mapping[str, float] | None = None,
+) -> None:
     """Record only measured development reward. Replay writes the same episode."""
     if spec.memory is None:
         return
@@ -275,6 +367,8 @@ def learn(spec: DiscoverySpec, token: Data, row: Data) -> None:
     intent = row["intent"]
     action = spec.actions.get(row["method"], Action("search"))
     search = development(row)["search"]
+    if row["distribution"] != cohort.root:
+        raise PermissionError("development cohort differs from the committed measurement")
     error = search.get("error")
     reward = search.get("gain") if search.get("feasible") and not error else None
     episode = Episode(
@@ -301,4 +395,25 @@ def learn(spec: DiscoverySpec, token: Data, row: Data) -> None:
         uncertainty=row.get("uncertainty"),
         reason=intent["reason"],
     )
-    spec.memory.record(episode, catalog=spec.catalog, dependencies=spec.dependencies)
+    # Learn the signed development outcome for this action, never the
+    # cumulative best or a direct gate's score. Older writers stored only
+    # the primary metric, which can even have the opposite sign.
+    previous = episode
+    if usage is not None:
+        if usage.get("dollars", 0) != row["development_cost"]:
+            raise ValueError("development bill differs from recorded charges")
+        episode = replace(episode, usage=usage)
+    if weighted_goal is not None and reward is not None:
+        measured = progress(weighted_goal, search)
+        episode = replace(
+            episode, reward=measured, status="observed" if measured is not None else "censored"
+        )
+    recorded = spec.memory._record(
+        episode,
+        catalog=spec.catalog,
+        dependencies=spec.dependencies,
+        cohort=cohort,
+        legacy=previous,
+    )
+    if recorded is None:
+        row["learning_withheld"] = "protected_overlap"

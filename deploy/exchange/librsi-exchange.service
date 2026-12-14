@@ -1,0 +1,26 @@
+[Unit]
+Description=libRSI Exchange
+After=local-fs.target
+RequiresMountsFor=/var/lib/librsi-exchange
+ConditionPathExists=/var/lib/librsi-exchange/registry.sqlite
+
+[Service]
+Type=exec
+User=librsi
+Group=librsi
+StateDirectory=librsi-exchange
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/librsi-exchange
+UMask=0077
+ExecStartPre=/usr/bin/env /opt/librsi/bin/python -IB -m librsi.exchange verify-log /var/lib/librsi-exchange/registry.sqlite
+ExecStart=/usr/bin/env /opt/librsi/bin/python -IB -m librsi.exchange serve /var/lib/librsi-exchange/registry.sqlite --host 127.0.0.1 --port 8700
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=45s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

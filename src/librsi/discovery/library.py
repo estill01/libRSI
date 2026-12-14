@@ -60,13 +60,20 @@ class DiscoveryLibrary:
 
     def history(self, *, include_invalid: bool = False) -> tuple[Discovery, ...]:
         """Inspect distinct attempts, including failures, in original recording order."""
-        records = self._store.query(KnowledgeQuery(record_types=("observation",), valid=True))
+        if type(self._store) is SQLiteKnowledgeStore:
+            records = self._store._observations()
+        else:
+            query = KnowledgeQuery(record_types=("observation",), valid=True)
+            records = tuple(
+                saved.record
+                for saved in reversed(self._store.query(query))
+                if isinstance(saved.record, Observation)
+            )
         entries: dict[str, Discovery] = {}
         invalid: set[RecordRef] = set()
         dependents: dict[RecordRef, list[RecordRef]] = defaultdict(list)
-        for saved in reversed(records):
-            record = saved.record
-            if not isinstance(record, Observation) or record.kind not in {
+        for record in records:
+            if record.kind not in {
                 DISCOVERY,
                 _IMPORT,
                 _INVALID,

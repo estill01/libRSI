@@ -47,9 +47,14 @@ print(plan["search_evaluations"], plan["planned_samples"], plan["cost_usd"])
 ```
 
 Planning validates the in-memory request, case splits and search options. It
-makes no provider calls and creates no files. `ready` checks the evaluation
-allowance. Profile history, live dependencies and available workers are
-checked at execution. One evaluation is a configuration scored over a cohort.
+makes no provider calls and creates no files. Check `ready` and `blockers` for
+the minimum evaluations, case execution allowance and a nonzero time budget.
+Automatic adoption also needs two distinct challengers in addition to the
+incumbent. Planning checks this for built-in discrete spaces. A binary switch
+can still receive a recommendation. A direct automatic run with only one
+eligible challenger returns `insufficient-competing-hypotheses`.
+Profile history, live dependencies and available workers are checked at
+execution. One evaluation is a configuration scored over a cohort.
 A case execution also consumes one compute unit. A bounded nested optimizer
 can set `evaluation_meter="compute_units"` to account for individual probes.
 
@@ -57,12 +62,20 @@ The plan reserves one development baseline and two comparisons per optional
 validation stage. Recommendation reserves two final evaluations. Automatic
 adoption reserves nine for the native gates, including time to compare both
 finalists on training. Unused recursive capacity returns to ordinary search.
-`planned_samples` counts full cohorts at that maximum search allocation.
-Optional rates multiply that count. Unknown calls or charges remain `None`.
-Actual costs vary with early stopping, retries and nested work.
+`minimum_samples` counts the case evaluations needed for one complete pass
+through the gates with the minimum number of challengers. `planned_samples`
+estimates the upper allocation under the evaluation and compute caps.
+Optional rates multiply that estimate. Planning flags a shortfall if the
+minimum exceeds the declared call or price allowance at those rates. Unknown
+calls or charges remain `None`. Actual costs vary with early stopping, retries
+and nested work. Check `verification_scheduled` to see whether the application
+gate will run if the challenger qualifies. In recommendation mode the
+verification cases remain reserved and unused.
 
 An implementation or evaluator that declares the keyword `ledger` receives
-the shared account. Meter its work there. For provider requests, reserve a
+the shared account. This includes `Target.function` adapters when that name
+is free of the case argument and configuration fields. Meter its work there.
+For provider requests, reserve a
 maximum bill and settle it when actual usage arrives. See [resources](resources.md).
 Enforcement is cooperative. Isolate untrusted execution outside the process.
 The host must supervise memory, enforce external timeouts and reconcile
@@ -121,6 +134,23 @@ earlier time never establishes that it is still active. Read
   required on the primary metric. Secondary lower bounds must be nonnegative.
   Absolute constraints apply to every candidate case. See [paired
   comparisons](paired-comparisons.md) for assumptions and uncertainty.
+- Development screens out a proposal whose mean change on any secondary
+  metric goes in the wrong direction. Declared groups receive equal weight.
+  Search and selector learning credit the incumbent's utility for such a
+  proposal. Each inner selector task checks its own development example.
+  `result.experiments` retains the measured trial scores, including losses.
+  A finalist still needs a fresh independent comparison to qualify.
+  For a calibrated evaluator in recommendation mode, if every feasible
+  option lost on a secondary metric and the owner supplied a separate
+  direct validation panel, the highest-ranked feasible option may receive
+  that check. It earns no search credit and stays off the development
+  frontier. Validation and qualification must both pass on independent
+  direct observations. The report retains the development warning.
+  Absolute violations always exclude the option. Automatic adoption
+  cannot use this exception.
+  Existing investigations resume with their original rule.
+  Earlier multi-metric strategy rewards stay separate from new ones while
+  both versions honor the same evidence reservations.
 - Strings like `"reduce loss"` set a named direction. Other free-form text
   requires a host-supplied scalar utility, maximized by default. Use [goal
   intake](goal-intake.md) for registered interpretations. For learned
@@ -135,7 +165,11 @@ records gains, revisits uncertain methods and can combine existing search
 operators into bounded new programs. For the same target and compatible
 scoring and strategy revisions, it can reload previous development statistics.
 A compatible configuration from a related target can earn a new trial. Neither
-path changes the active selector. Set `transfer=False` to disable both.
+path changes the active selector. Before proposing a transfer, the profile
+checks both lifecycle histories. Suspension, retirement, withdrawal of a
+failing fallback and stale dependency pins block reuse of that revision.
+The original discovery remains in the history. Fresh requalification may
+restore eligibility. Set `transfer=False` to disable both forms of reuse.
 Use versioned strategy keys and change the key whenever a binding changes.
 See [search](search.md) for the strategy interface and checkpoint format.
 
@@ -145,16 +179,45 @@ problems and adaptive search. Deeper levels require additional disjoint tasks
 and capacity for the outer comparison. A lower-level gain cannot be added
 to the downstream gain again. Inspect `result.recursion` for the stop reason,
 levels and selected settings. A change chosen here lasts for this investigation.
+For ordinary recursive search, check `plan["recursion"]["ready"]` separately
+from the readiness of direct search. With three development groups and the
+default policy, the smallest comparison needs 23 evaluations. A 32-evaluation
+recommendation without validation allocates 10 to recursion, so only direct
+search runs. A cap of 63 covers the comparison under those conditions. More
+groups, additional gates and tighter compute caps change the requirement.
+
+New profile comparisons use the same target family, compatible development
+history, registered methods and excluded configurations as the subsequent
+adaptive search. Both arms skip the incumbent and any configuration already
+reserved for a transfer trial. Inspect `result.recursion["target_search"]`
+for the method versions and commitments to the initial selector and
+exclusions. Each arm has the same seed and trial cap on each problem.
+These short trials use one example per independent development group.
+The final search evaluates whole cohorts with the remaining allowance.
+Searches over selector settings use native methods in their own space.
+
+Registered strategies must reconstruct their proposals from the supplied
+search context. Returning `None` lets the portfolio try another method.
+If a proposer raises `NotImplementedError` or spends extra evaluations
+inside a comparison, the profile records `unsupported-strategy` and keeps
+the original selector and the charges. Budget and evaluation errors still
+propagate. A restart after a partial comparison keeps the recorded bill
+and skips that comparison. A completed decision is reused. Older journals
+retain their original comparison rule.
 
 For repeated related tasks, [contextual search](adaptive-search.md) offers
 a separate opt-in path. It prices the study, learns from development history
 and compares one finalist on two independent panels. The default panel size
 requires at least six independent development problems. Explicit pool names
-permit transfer across compatible targets in the same profile.
+permit transfer across compatible targets in the same profile. This path
+uses only native strategies and excludes the incumbent in both arms.
 
 To change future searches, target `profile.search_selector` explicitly. The
 evaluator must measure downstream outcomes under the same allowance for all
 settings. The built-in selector is consumed by subsequent profile searches.
+When the selector has no qualified revision, adaptive and multi-method
+searches wait for requalification. An explicitly chosen single method such
+as `search="grid"` can still run on an independent target.
 Other internal targets use `profile.component(...)` and a host binding that
 executes their configuration. Authorization, qualification and accounting
 are outside the tuning surface.
@@ -174,7 +237,11 @@ assert tick["decision"]["action"] == "retain"
 
 Schedule one tick at a time with fresh observations and a monotonic integer
 clock. A protected failure may suspend an active revision and restore a
-qualified fallback. Where no safe fallback exists, serving stops pending
+qualified fallback. If the fallback also violates a protected constraint,
+inspect `fallback_review` for the revision digest, failed metrics and withdrawal
+decision. An authorized tick withdraws the failing fallback even if it was
+already serving. The withdrawn configuration remains a reference for fresh
+comparisons. Where no safe fallback exists, serving stops pending
 requalification. Set `replace_on_drift=True` with fresh `development_cases`,
 `replacement_cases` and `verification_cases` to investigate a replacement.
 Monitoring and replacement share the original resource limits. A host must

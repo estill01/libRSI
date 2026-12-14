@@ -148,6 +148,9 @@ def test_source_distribution_requires_the_exact_reviewed_lock(tmp_path):
     [
         "uv.lock",
         "tools/check_install.py",
+        "examples/shared_learning.py",
+        "docs/exchange.md",
+        "deploy/exchange/librsi-exchange.service",
         "docs/dependencies.md",
         "docs/symbolic.md",
         "docs/testing.md",

@@ -97,6 +97,7 @@ jobs:
           "$RUNNER_TEMP/librsi-release-venv/bin/python" -I "$GITHUB_WORKSPACE/tools/check_install.py"
           "$RUNNER_TEMP/librsi-release-venv/bin/python" -I "$GITHUB_WORKSPACE/examples/local_validation.py"
           "$RUNNER_TEMP/librsi-release-venv/bin/python" -I "$GITHUB_WORKSPACE/examples/local_hypothesis.py"
+          "$RUNNER_TEMP/librsi-release-venv/bin/python" -I "$GITHUB_WORKSPACE/examples/shared_learning.py"
           "$RUNNER_TEMP/librsi-release-venv/bin/librsi" --help
           "$RUNNER_TEMP/librsi-release-venv/bin/librsi-http" --help
           "$RUNNER_TEMP/librsi-release-venv/bin/librsi-mcp" --help

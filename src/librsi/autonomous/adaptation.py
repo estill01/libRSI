@@ -10,7 +10,7 @@ from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from ..identity import FrozenMap, canonical_json, digest
-from ..recursion import SelectorProblem
+from ..recursion import SelectorProblem, _TargetSearch
 from ..resources import Budget, BudgetExceeded, Ledger
 from ..search import Space
 
@@ -77,6 +77,12 @@ class ContextualPolicy:
         }
 
     def scope(self, request: Request) -> str:
+        scope = self._exposure_scope(request)
+        if len(request.objective.priorities) > 1:
+            return digest([scope, "secondary-v1"])
+        return scope
+
+    def _exposure_scope(self, request: Request) -> str:
         target = request.target
         group = ["pool", self.pool] if self.pool else ["target", target.root]
         return digest(
@@ -174,11 +180,19 @@ def _history(journal: Journal, request: Request) -> StrategyMemory:
             cost_weight=old["request"]["recursion_policy"]["cost_weight"],
             gain_index=int(bool(request.objective.constraints)),
         )
+        # Rebuild exactly the development credit seen by the native portfolio.
+        # The source journal always retains the unmodified observations.
+        trials = trials[: problem.trials]
+        if losses := old.get("secondary_losses_v1"):
+            trials = [
+                {**t, "scores": problem.baseline} if digest(t["config"]) in losses else t
+                for t in trials
+            ]
         memory.observe(
             problem,
             # Compare an outcome-independent prefix. Later trials and the
             # full invoice remain in the original immutable run.
-            trials[: problem.trials],
+            trials,
             selector=old["selector"],
             native_family=request.target.family,
             evidence_ids=old["evidence"]["splits"]["development"]["payloads"],
@@ -190,7 +204,11 @@ def _history(journal: Journal, request: Request) -> StrategyMemory:
 
 
 def select(
-    survey: Survey, initial: Mapping[str, Any], available: int, examples: Sequence[Any]
+    survey: Survey,
+    initial: Mapping[str, Any],
+    available: int,
+    examples: Sequence[Any],
+    target: _TargetSearch | None = None,
 ) -> dict[str, Any]:
     """Use one sealed, paid comparison and return an investigation-local selector."""
     from ..contextual import optimize_contextual
@@ -241,8 +259,11 @@ def select(
     callback = account.child("callback", Budget(evaluations=0))
     tasks = []
     for index, case in enumerate(examples):
+        baseline = survey.measure(journal.baseline, case, "development")
 
-        def evaluate(config: Mapping[str, Any], case: Any = case) -> tuple[float, ...]:
+        def evaluate(
+            config: Mapping[str, Any], case: Any = case, before: FrozenMap = baseline
+        ) -> tuple[float, ...]:
             # Native search charges the ledger before entering this callback.
             state["pending"] = digest(
                 [
@@ -263,9 +284,8 @@ def select(
                 raise
             del state["pending"]
             journal.save()
-            return request.objective.scores([row])
+            return survey.selector_scores(before, row)
 
-        baseline = survey.measure(journal.baseline, case, "development")
         tasks.append(
             SelectorProblem(
                 digest(case),
@@ -276,6 +296,7 @@ def select(
                 seed=request.seed + index,
                 gain_index=int(bool(request.objective.constraints)),
                 cost_weight=request.recursion_policy.cost_weight,
+                _target=target,
             )
         )
     context = dict(

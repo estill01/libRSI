@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "base": "2eaa70cfc76a8a990da292e39afd43ce7098b62c",
+  "epoch": 1797144790,
+  "inputs": "f4cce3c93a60bfce21c5eec5408a8d86513151850b5a7dd4cf4c4c3ccbbc545b",
+  "versions": "e17b7671fe86c4babcf82aa07704f6e81dd6dc829fa9e984a731fb542fe8977d",
+  "runtime": "c508abdee7ae594b8f0079ecdb147c7d8790ccde112342c0e110d20cf48cf8a8",
+  "versions_source": "uv export --locked --extra service --no-emit-project",
+  "first": {
+    "librsi-0.3.0-py3-none-any.whl": "f20b6b96f78c045147ebf8202d299afef1fe0c44f357da260a782508d6f4c311",
+    "librsi-0.3.0.tar.gz": "e37c3c86781c78219db26de2814874277deae409d5ac5fed00299956fdea002e"
+  },
+  "second": {
+    "librsi-0.3.0-py3-none-any.whl": "f20b6b96f78c045147ebf8202d299afef1fe0c44f357da260a782508d6f4c311",
+    "librsi-0.3.0.tar.gz": "e37c3c86781c78219db26de2814874277deae409d5ac5fed00299956fdea002e"
+  },
+  "previous": {
+    "librsi-0.3.0.tar.gz": "e81be2ddd2f7b2803b11a2d6a2f885aeab5658d5d0acd241de1309b8b87b1a9f",
+    "librsi-0.3.0-py3-none-any.whl": "86ff423abc80a8d632dbf800ec7e430d574e4631cb7545bd9258907c8185ba07"
+  },
+  "generic_modules": 223,
+  "module_identity": "f301a3c6255210570ae24e8d5b47b4607f9ed37e1cbc2129d009ad1517ad8667",
+  "tool_versions": {
+    "python": "3.12.14",
+    "3.13": "3.13.5",
+    "3.14": "3.14.10",
+    "ruff": "ruff 0.17.7",
+    "node": "v24.22.3",
+    "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)",
+    "tar": "tar (GNU tar) 1.35",
+    "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+    "mypy": "mypy 2.4.1 (compiled: yes)"
+  }
+}

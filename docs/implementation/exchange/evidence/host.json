@@ -1,0 +1,103 @@
+{
+  "archive": "b9c4d06eb72ebd4d9e6fb92361e06971c45b0d25ea17242b9397a6181722c253",
+  "archive_bytes": 875023,
+  "browser": {
+    "engine": "Chromium",
+    "errors": [],
+    "final": 10,
+    "flow": "browse, fit, history, download, submit, review, report, retract, withdraw",
+    "initial": 10,
+    "private": "manual submission, review, internal report, outside minimum, reload",
+    "reports": 11,
+    "resolutions": [
+      [
+        1440,
+        1060
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        1360,
+        1080
+      ]
+    ],
+    "synthetic": true
+  },
+  "measurements": [
+    {
+      "assets": 3,
+      "installed_bytes": 10895739,
+      "packages": {
+        "annotated-doc": "0.0.7",
+        "annotated-types": "0.8.0",
+        "anyio": "4.16.0",
+        "click": "8.5.1",
+        "fastapi": "0.168.0",
+        "h11": "0.16.0",
+        "idna": "3.22",
+        "opentelemetry-api": "1.46.1",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "starlette": "1.10.0",
+        "typing-extensions": "4.16.0",
+        "typing-inspection": "0.4.5",
+        "uvicorn": "0.56.0"
+      },
+      "python": "3.12.14",
+      "readers": 4,
+      "releases": 10,
+      "restored": true
+    },
+    {
+      "assets": 3,
+      "installed_bytes": 10896547,
+      "packages": {
+        "annotated-doc": "0.0.7",
+        "annotated-types": "0.8.0",
+        "anyio": "4.16.0",
+        "click": "8.5.1",
+        "fastapi": "0.168.0",
+        "h11": "0.16.0",
+        "idna": "3.22",
+        "opentelemetry-api": "1.46.1",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "starlette": "1.10.0",
+        "typing-extensions": "4.16.0",
+        "typing-inspection": "0.4.5",
+        "uvicorn": "0.56.0"
+      },
+      "python": "3.13.5",
+      "readers": 4,
+      "releases": 10,
+      "restored": true
+    },
+    {
+      "assets": 3,
+      "installed_bytes": 10915483,
+      "packages": {
+        "annotated-doc": "0.0.7",
+        "annotated-types": "0.8.0",
+        "anyio": "4.16.0",
+        "click": "8.5.1",
+        "fastapi": "0.168.0",
+        "h11": "0.16.0",
+        "idna": "3.22",
+        "opentelemetry-api": "1.46.1",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "starlette": "1.10.0",
+        "typing-extensions": "4.16.0",
+        "typing-inspection": "0.4.5",
+        "uvicorn": "0.56.0"
+      },
+      "python": "3.14.10",
+      "readers": 4,
+      "releases": 10,
+      "restored": true
+    }
+  ],
+  "requirements": "400ad004143520a8d8ba840a093b70157ba1f01f0d03d872fd962c2fe83ea9c2"
+}

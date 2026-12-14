@@ -224,8 +224,8 @@ The separate [concurrent API](concurrent-adaptive-operation.md) permits task
 execution during learning through durable admissions and a stable serving snapshot.
 It preserves one learning owner and does not weaken this legacy store contract.
 
-The consumer-adapter restart and rollback cases in
-[`tests/test_adaptive_loop.py`](../tests/test_adaptive_loop.py) exercise the same
+The checkout's consumer-adapter restart and rollback cases in
+`tests/test_adaptive_loop.py` exercise the same
 workflow assertions through a non-subclass adapter. That adapter delegates durable
 storage to the included local backend; it proves substitutability, not a remote
 backend's atomicity or fencing. Qualify those guarantees against the actual backend
@@ -372,6 +372,6 @@ out of two from the revised generator on each of two fresh held-out problems.
 After reopening, the revised generator achieved the same improvement on a new
 ordinary problem compared with the original on that identical problem. Removing
 the failure signal left all four control measurements at zero. The complete
-installed process took 60.61 seconds wall and 56.60 seconds CPU; this is a quality
-mechanism demonstration, not a speedup. Exact native roots, review and validation
-receipts are recorded in [the completed tracker](tracker.md#block-2--demonstrate-and-deliver-reusable-proposal-generator-improvement).
+installed process took 60.61 seconds wall and 56.60 seconds CPU. This exercise
+measured proposal quality. Block 2 of `docs/tracker.md` in the checkout records
+the exact native roots and the review and validation receipts.

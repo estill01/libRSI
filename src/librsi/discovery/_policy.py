@@ -14,6 +14,7 @@ from typing import Any, Self
 from ..identity import FrozenMap, digest, thaw
 from ..resources import BudgetExceeded, Ledger
 from ._journal import Data, Row, context, pins
+from .lineage import research_key
 from .records import label, labels, number
 
 _STAGES = ("diagnosis", "experiment", "generation", "persistence")
@@ -193,8 +194,10 @@ def _clusters(rows: Sequence[Episode]) -> dict[str, str]:
         return k
 
     for row in rows:
-        for ancestor in (row.key, row.root, *row.lineage):
-            parents[find(ancestor)] = find(row.run_id)
+        # A manually declared source and its opaque session commitment
+        # represent the same support, including across different panels.
+        for ancestor in row.evidence_ids:
+            parents[find(research_key(ancestor))] = find(row.run_id)
     return {row.run_id: find(row.run_id) for row in rows}
 
 

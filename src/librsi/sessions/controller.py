@@ -11,10 +11,10 @@ from ..autonomous import journal
 from ..autonomous.contracts import Target
 from ..identity import digest
 from ..lifecycle import Lifecycle
+from ..resources import BudgetExceeded
 from .execution import Data, UncertainCharge
 from .host import Host, amounts, final_reserve, total
 from .opportunities import report as exploration_report
-from .opportunities import review_room
 from .planning import Plan, Request, admit, plan
 from .rounds import Investigation, _best, _funded
 from .store import SessionStore
@@ -92,6 +92,13 @@ class Sessions:
         return Investigation(self.store, sid, self.host, contract, clock=self.clock, lease=lease)
 
     def _create(self, sid: str, contract: Plan) -> None:
+        """Reserve registered panels before a new session becomes resumable.
+
+        Only hosts sharing a durable discovery catalog and owner profile
+        coordinate exchange exclusions. The registration is conservative.
+        An interruption between the catalog and session commits leaves the
+        declared panels reserved for session use, without spending the grant.
+        """
         host = self.host
         journal.bind(
             self.directory,
@@ -139,6 +146,13 @@ class Sessions:
             from ..discovery.lineage import partitions, projection_root
 
             split_roles = partitions(host.cohorts)
+            if host.discovery.catalog is not None:
+                from ._account import number
+
+                expires = host.schedule.expires_at if host.schedule else host.expires_at
+                if expires is not None and number(self.clock()) >= number(expires):
+                    raise BudgetExceeded("session grant expired")
+                host.discovery.catalog._reserve_session(host.cohorts)
             state.update(
                 registration=digest(host.discovery.to_dict()),
                 discovery_schema=1,
@@ -290,35 +304,47 @@ class Sessions:
         )
         # Compare complete, still possible continuations under every cap.
         runner = self._worker(session_id, contract)
-        costs = state.get("next_costs", ())
-        required = final_reserve(self.host, contract.mode)
-        explore = contract.policy.exploration is not None
-        limits = review_room(token, dollars_only=True)
+        required = (
+            {}
+            if token.get("resume_status") == "completed"
+            else token["mandatory"]
+            if state["phase"] in ("audit", "finish")
+            else final_reserve(self.host, contract.mode)
+        )
+        may_resume = (
+            token["status"] == "paused"
+            and not token["expired"]
+            and not state["review"]
+            and not state.get("scope_review")
+        )
+        attempts = (
+            runner.preview_attempts(token)
+            if may_resume and any(0 < quote["price"] <= remaining for quote in quotes)
+            else ()
+        )
         for quote in quotes:
             quote["sunk"] = token["spent"].get("dollars", 0)
-            quote["mandatory_cost"] = (
-                final_reserve(self.host, contract.mode).get("dollars", 0) if quote["price"] else 0
-            )
+            quote["mandatory_cost"] = required.get("dollars", 0) if quote["price"] else 0
             quote["total_to_authorize"] = total(
                 {"dollars": quote["mandatory_cost"]}, {"dollars": quote["price"]}
             )["dollars"]
             quote["dollars_funded"] = quote["total_to_authorize"] <= remaining
-            quote["funded"] = not quote["price"] or (
-                quote["dollars_funded"]
-                and not token["expired"]
-                and token["status"] == "paused"
-                and not state["review"]
-                and ((explore and self.host.exploratory) or runner._has_evidence(state))
-                and any(
-                    _funded(total(cost, required), limits)
-                    and cost.get("dollars", 0) <= quote["price"]
-                    for cost in costs
-                )
-            )
+            quote["funded"] = not quote["price"]
+            if quote["price"] and quote["dollars_funded"] and may_resume:
+                try:
+                    runner.continuation(
+                        token, {"dollars": quote["total_to_authorize"]}, preview=attempts
+                    )
+                except (BudgetExceeded, ValueError):
+                    pass
+                else:
+                    quote["funded"] = True
             quote["requires_approval"] = bool(quote["price"])
             quote["authorized"] = not quote["price"]
             if quote["net"] is not None:
                 quote["net"] -= quote["mandatory_cost"]
+        if "evidence_warning" in state:
+            result["evidence_warning"] = state["evidence_warning"]
         audits = state["audits"]
         active = state["active"]
         if (self.directory / "lifecycle.sqlite").exists():
@@ -404,7 +430,7 @@ class Sessions:
                 from ..discovery.application import check
 
                 check(runner, state)
-            result["discovery"] = describe(self.host, contract, token, receipts)
+            result["discovery"] = describe(runner, token, receipts)
             if best and "question_id" in best:
                 from ..discovery.acquisition import reference
 

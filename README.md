@@ -51,6 +51,36 @@ The [seven-domain comparison](docs/discovery-studies.md) evaluates offline
 workloads against registered alternatives. The support prices and clocks
 are simulated. No example grants permission to deploy or contact customers.
 
+## Share lessons across applications
+
+[libRSI Exchange](docs/exchange.md) is a small package registry for measured
+research results. Run a private collection for your applications or a
+separate public-read collection. Compare each result with your task,
+baseline, budget and constraints. Other applications can record failures
+as well as successful trials. Only a fresh local comparison and an explicit
+approval can influence which registered method a discovery run tries first.
+
+From a checkout or extracted source distribution, start with the
+[three-application packing example](examples/shared_learning.py). It serves
+a temporary private registry, executes real heuristics on generated problems
+and shows why a promising result may fail to transfer.
+
+```bash
+python -m pip install '.[server]'
+python -I examples/shared_learning.py --http
+```
+
+For an interactive tour with invented data, use a new database and open
+http://127.0.0.1:8700 in your browser.
+
+```bash
+python -m librsi.exchange demo sample.sqlite
+python -m librsi.exchange serve sample.sqlite
+```
+
+See the [operator guide](docs/exchange-operations.md) for access, review,
+retirement, backups and a Linux service example.
+
 ## Decide when more search is worth buying
 
 A flat score can hide a valuable alternative. A search strategy learned on an

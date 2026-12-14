@@ -28,6 +28,7 @@ PYTHON_RANGE = SpecifierSet(">=3.12,<3.15")
 # The standalone archive audit runs before extraction or importing project tools.
 HISTORY_SHA256 = "e2a61f8b18f9e95a7a7e767270230432f48ec822fbdc7350ce08ee87f15f71f0"
 DISCOVERY_SHA256 = "3090b8853a4042e9250e6371e56eee3de9aed065df00e1a19a5465ba1483d45d"
+EXCHANGE_ASSETS = ("static/index.html", "static/app.css", "static/app.js")
 BUILD_SYSTEM = {
     "requires": ["setuptools==84.2.1", "wheel==0.48.0"],
     "build-backend": "setuptools.build_meta",
@@ -38,6 +39,10 @@ REQUIRED_SOURCES = (
     "docs/api.md",
     "docs/dependencies.md",
     "docs/discovery-guide.md",
+    "docs/exchange.md",
+    "docs/exchange-operations.md",
+    "deploy/exchange/librsi-exchange.service",
+    "examples/shared_learning.py",
     "docs/license-decision.md",
     "docs/migration-0.2.md",
     "docs/release-gate.md",
@@ -48,6 +53,7 @@ REQUIRED_SOURCES = (
     "examples/local_validation.py",
     "pyproject.toml",
     "src/librsi/py.typed",
+    *(f"src/librsi/exchange/{path}" for path in EXCHANGE_ASSETS),
     "tools/check_install.py",
     "tools/qualify_discovery.py",
     "tools/qualify_sessions.py",
@@ -212,6 +218,9 @@ def _license_classifier(classifiers: list[str]) -> str | None:
 def validate_project_document(document: dict[str, Any], license_choice: ReleaseLicense) -> None:
     if document.get("build-system") != BUILD_SYSTEM:
         _fail("release build backend or pinned requirements differ")
+    data = document.get("tool", {}).get("setuptools", {}).get("package-data", {})
+    if data.get("librsi.exchange") != list(EXCHANGE_ASSETS):
+        _fail("exchange package data must name the three reviewed browser assets")
     project = document.get("project")
     if not isinstance(project, dict):
         _fail("pyproject has no project table")
@@ -388,6 +397,8 @@ def _validate_wheel(path: Path, license_choice: ReleaseLicense) -> None:
             "librsi/__init__.py",
             "librsi/_version.py",
             "librsi/conformance/shared-utilities.json",
+            "librsi/exchange/__init__.py",
+            *(f"librsi/exchange/{name}" for name in EXCHANGE_ASSETS),
             "librsi/providers/compatibility.json",
             "librsi/py.typed",
         }
@@ -488,10 +499,11 @@ def _public_sources(project: Path) -> dict[str, str]:
         "MANIFEST.in",
         "examples/sequence_oracle.cpp",
         "examples/data/scifact-split.json",
+        "src/librsi/conformance/shared-utilities.json",
+        "src/librsi/providers/compatibility.json",
     }
     for pattern in (
         "src/librsi/**/*.py",
-        "src/librsi/**/*.json",
         "src/librsi/README.md",
         "examples/**/*.py",
         "benchmarks/**/*.py",
@@ -502,6 +514,13 @@ def _public_sources(project: Path) -> dict[str, str]:
         "docs/assets/**/*.webp",
     ):
         files.update(p.relative_to(project).as_posix() for p in project.glob(pattern))
+    # This is public distribution content. Never infer permission to ship a
+    # local submission or a user's exchange records from its file extension.
+    if any(
+        name.startswith("src/librsi/exchange/static/") and name not in REQUIRED_SOURCES
+        for name in files
+    ):
+        _fail("unapproved source in exchange static assets")
     files.discard("docs/tracker.md")
     recorded = {}
     history = project / "docs/implementation/discovery-history.sha256"

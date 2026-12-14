@@ -1,0 +1,12 @@
+{
+  "LICENSE": "83ba752879e330acb6fdb036472873f1ee0620f9220516885894d39f1a72c5f7",
+  "README.md": "937f1d4bcbc67c53a46544b84b2f6dbd3d0b17a39b3a150f6cff5084c897111f",
+  "SHA256SUMS": "353f6ec8999ec1aba4897b462bb97baea001e63b746b8c0cf4123a957331f9f1",
+  "deploy/exchange/librsi-exchange.service": "fb47b639945ede6ad6de438f094c5ded35d66da6f6f55efbd33e0bd12fb83a30",
+  "docs/exchange-operations.md": "5ebb5da617be974d90a750019e9cce5cb8b02ce551a8bfce3e101c40ecbe00b6",
+  "docs/exchange.md": "585d979c68e2de5001db613898a0604e164b0654c6bc7ff9de9e1d780fe45cb1",
+  "examples/shared_learning.py": "8cc4d76827bce5039067cc1e5cfb5ed00cbe77f34ffdbf0dd01c825eafaf8f28",
+  "librsi-exchange-server.service": "afb7d7e86ff36052c6639fa696ba11d33c2169b73804c6cd2bd508acbdf68751",
+  "librsi-exchange.pyz": "b9c4d06eb72ebd4d9e6fb92361e06971c45b0d25ea17242b9397a6181722c253",
+  "requirements.txt": "400ad004143520a8d8ba840a093b70157ba1f01f0d03d872fd962c2fe83ea9c2"
+}

@@ -1,6 +1,10 @@
 # libRSI implementation tracker
 
-The [current computational improvement program](implementation/program.md)
+The [review and Exchange register](implementation/exchange/README.md)
+tracks the follow-up audit and the [shared registry](exchange.md). It
+retains the discovery release as a separate evidence baseline.
+
+The [computational improvement program](implementation/program.md)
 contains the dependency graph, integration waves and verification results.
 Its [machine-readable register](implementation/program.json) retains each
 specification item, audit recommendation and acceptance scenario. Blocks

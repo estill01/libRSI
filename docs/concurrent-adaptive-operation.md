@@ -146,7 +146,9 @@ tasks until those tasks finish.
 Custom backends must implement the complete [concurrency contract](../src/librsi/facade/concurrent_store.py),
 including linearizable admission/completion, durable writes and whole-operation
 learning ownership. Structural protocol compatibility alone does not qualify these
-guarantees. The local behavior is exercised in
-[store tests](../tests/test_concurrent_learning_store.py),
-[durability fault-injection tests](../tests/test_concurrent_learning_durability.py)
-and [native workflow tests](../tests/test_concurrent_adaptive_loop.py).
+guarantees. To exercise local storage, failure recovery and native workflows, run
+the following command from the project checkout.
+
+```sh
+python -m pytest -q tests/test_concurrent_learning_store.py tests/test_concurrent_learning_durability.py tests/test_concurrent_adaptive_loop.py
+```

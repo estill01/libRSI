@@ -1,0 +1,73 @@
+{
+  "transport": "loopback",
+  "scope": "Synthetic packing instances and simulated prices. Exact local scores.",
+  "groups_per_study": 512,
+  "publisher_gain": 0.2483981603498286,
+  "north_gain": 0.2409720580689504,
+  "east_gain": -0.9155773121382661,
+  "net_scenario_usd": 38.93559624250713,
+  "ordinary_run": {
+    "first": "value",
+    "spent": {
+      "dollars": 4
+    },
+    "audited_quality": 0.7011434895682459,
+    "recommendation": {
+      "rule": "value"
+    },
+    "exchange_attribution": false
+  },
+  "approved_run": {
+    "first": "density",
+    "spent": {
+      "dollars": 4
+    },
+    "audited_quality": 0.983645152859985,
+    "recommendation": {
+      "rule": "density"
+    },
+    "exchange_attribution": true
+  },
+  "paired_final": {
+    "uniform": {
+      "groups": 512,
+      "gain": 0.26166433051089927,
+      "lower": 0.1308312630482167,
+      "upper": 0.39249739797358185,
+      "wins": 435,
+      "ties": 39,
+      "losses": 38,
+      "breaches": 0,
+      "comparison_cost_usd": 5.12,
+      "cohort": "13e4ba302611328eb81422f5c533114cff9751224c504769cefb598e735b7fde"
+    },
+    "one_large_item": {
+      "groups": 512,
+      "gain": -0.9160761826464148,
+      "lower": -1.0,
+      "upper": -0.7852431151837322,
+      "wins": 0,
+      "ties": 0,
+      "losses": 512,
+      "breaches": 0,
+      "comparison_cost_usd": 5.12,
+      "cohort": "b572cf18e2f5296ec5e2887f3cba7e32ebbea12823ae5f61085351817943d7b4"
+    }
+  },
+  "study_costs_usd": {
+    "publisher": 5.12,
+    "north": 5.12,
+    "east": 5.12,
+    "paired_final": 10.24
+  },
+  "after_disagreement": "hold",
+  "internal_reports": 2,
+  "external_reports": 0,
+  "reasons": [
+    "nonpositive_gain",
+    "gain_bound",
+    "net_value"
+  ],
+  "publisher_revoked": "withdrawn",
+  "remaining": 0
+}

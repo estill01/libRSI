@@ -11,7 +11,7 @@ from typing import Any
 from .experimental import paired_effect
 from .identity import FrozenMap, digest
 from .resources import Budget, Ledger
-from .search import Space, search, selector_defaults, selector_space
+from .search import Space, Strategy, search, selector_defaults, selector_space
 
 # These are tuning surfaces, never the authorization, qualification, or
 # accounting code. A host binds a real implementation and downstream workload.
@@ -44,6 +44,28 @@ type Evaluation = Callable[[Configuration], Sequence[float]]
 
 
 @dataclass(frozen=True)
+class _TargetSearch:
+    """A profile's frozen adaptive search contract, applied only to target points."""
+
+    family: str
+    initial: FrozenMap
+    exclude: tuple[FrozenMap, ...]
+    strategies: tuple[tuple[str, Strategy], ...]
+
+    @property
+    def identity(self) -> FrozenMap:
+        return FrozenMap(
+            dict(
+                version=1,
+                family=self.family,
+                initial=digest(self.initial),
+                excluded=[digest(point) for point in self.exclude],
+                strategy_ids=[key for key, _ in self.strategies],
+            )
+        )
+
+
+@dataclass(frozen=True)
 class SelectorProblem:
     """One versioned task. Its evaluator must maximize the first component.
 
@@ -60,6 +82,7 @@ class SelectorProblem:
     cost_weight: float = 0.0
     child: SelectorProblem | None = field(default=None, repr=False)
     gain_index: int = 0
+    _target: _TargetSearch | None = field(default=None, kw_only=True, repr=False)
 
     def __post_init__(self) -> None:
         if not isinstance(self.name, str) or not self.name.strip() or not callable(self.evaluate):
@@ -100,7 +123,13 @@ class SelectorProblem:
             self.seed,
             self.cost_weight,
             self,
+            _target=self._target,
         )
+
+
+def _knobs(selector: Configuration) -> Configuration:
+    """Selector-space experiments have no target history or custom programs."""
+    return {key: selector[key] for key in selector_space()}
 
 
 def evaluate_selector(
@@ -112,6 +141,20 @@ def evaluate_selector(
 
         raise BudgetExceeded("insufficient allowance for an equal-budget selector trial")
     before = ledger.usage["evaluations"]
+    target = problem._target
+    account = ledger
+    if target is not None:
+        if problem.child is not None:
+            selector = _knobs(selector)
+            family = ""
+            target = None
+        else:
+            # A lifted search proposes knobs alone. Restore the same frozen
+            # development history the production selector will have.
+            selector = {**target.initial, **selector}
+            family = target.family
+            if target.strategies:
+                account = ledger.child(f"trial-{before}", Budget(evaluations=problem.trials))
 
     def evaluate(config: Configuration) -> Sequence[float]:
         if problem.child is None:
@@ -124,9 +167,11 @@ def evaluate_selector(
     experiment = search(
         problem.space,
         evaluate,
-        ledger=ledger,
+        ledger=account,
         seed=problem.seed,
         family=family,
+        strategies=dict(target.strategies) if target else None,
+        exclude=target.exclude if target else (),
         selector=selector,
         baseline=problem.baseline,
         max_trials=problem.trials,
@@ -176,6 +221,11 @@ class RecursionPolicy:
             or self.minimum_gain < 0
         ):
             raise ValueError("invalid recursive threshold")
+
+
+def _minimum_cost(policy: RecursionPolicy, train_cost: int, test_cost: int) -> int:
+    """Reserve one complete selector comparison before funding deeper work."""
+    return train_cost * (policy.trials + 1) + policy.trials + 2 * test_cost
 
 
 @dataclass(frozen=True)
@@ -229,7 +279,7 @@ def optimize_selector(
         account.check()
         train_cost = sum(p.maximum for p in train)
         test_cost = sum(p.maximum for p in test)
-        minimum = train_cost * (policy.trials + 1) + policy.trials + 2 * test_cost
+        minimum = _minimum_cost(policy, train_cost, test_cost)
         remaining = account.remaining_evaluations - minimum
         if remaining < 0:
             return RecursiveStudy(current, (), "insufficient-budget")
@@ -262,7 +312,7 @@ def optimize_selector(
             space,
             score,
             ledger=account.child("candidates"),
-            selector=prior.selector,
+            selector=_knobs(prior.selector) if train[0]._target else prior.selector,
             seed=seed + depth,
             baseline=baseline,
             max_trials=policy.trials,

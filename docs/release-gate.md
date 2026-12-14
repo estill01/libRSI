@@ -75,3 +75,19 @@ selector rewrite and validate the
 consumer's rollback. The observations cover these controlled fixtures only.
 This local verification leaves publication and deployment to a separate
 decision.
+
+## Exchange follow-up
+
+The source distribution includes the [Exchange guides](exchange.md),
+[Linux unit](../deploy/exchange/librsi-exchange.service) and
+[executable sharing example](../examples/shared_learning.py).
+The wheel ships the API, CLI and the three reviewed static assets. Local
+databases, credentials and operator snapshots are outside the distribution.
+The installed check verifies an empty private registry and optional imports.
+
+With the server extra, run `"$py" -I examples/shared_learning.py --http` from
+the extracted distribution. Inspect `internal_reports`, `external_reports`,
+the replay attribution and the hold after the counterexample. Run the
+[optional browser check](testing.md#exchange-and-review-follow-up) against
+the same wheel. Keep these outputs and artifact hashes distinct from the
+archived discovery candidate even when the development version is unchanged.

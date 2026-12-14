@@ -7,10 +7,9 @@ from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 from ..identity import digest
-from ..sessions.host import Host, Rows, final_reserve, total
+from ..sessions.host import Rows, final_reserve, total
 from ..sessions.metrics import Goal
 from ..sessions.opportunities import review_room
-from ..sessions.planning import Plan
 from .acquisition import outstanding
 from .calibration import backtest
 from .ceilings import Contrast, analyze
@@ -133,8 +132,9 @@ def _diagnosis(report: Data) -> Data:
     return summary
 
 
-def describe(host: Host, plan: Plan, token: Data, receipts: Sequence[Data]) -> Data:
+def describe(run: Investigation, token: Data, receipts: Sequence[Data]) -> Data:
     """Explain the last committed decision without generating new proposals."""
+    host, plan = run.host, run.plan
     spec = host.discovery
     assert spec and plan.goal
     state = token["state"]
@@ -156,11 +156,21 @@ def describe(host: Host, plan: Plan, token: Data, receipts: Sequence[Data]) -> D
         # can ask for another increment, but only the exact pending proposal
         # can be approved while a scope decision is outstanding.
         offer = review if pending.get("intent", {}).get("chosen") == name else None
+        reasons = option["reasons"]
         if offer:
             cost = total(offer["cost"], offer["final_reserve"])
+            route = estimates.get(ranked.get("route"), option)
+            if route.get("steps", [])[:1] == [name] and route["eligible"]:
+                # Scope review covers the priced next step only. Eligibility
+                # can come from a funded path instead of standalone return.
+                reasons = route["reasons"]
+            from .consent import fresh_scope
+
+            if not fresh_scope(run, token):
+                reasons = [*reasons, "fresh_evidence_unavailable"]
             eligible = (
                 not token["open"]
-                and option["eligible"]
+                and not reasons
                 and offer["candidate_root"] == digest(option["config"])
                 and offer["method"] == pending["method"]
                 and offer["cost"] == option["attempt"]
@@ -171,7 +181,7 @@ def describe(host: Host, plan: Plan, token: Data, receipts: Sequence[Data]) -> D
         else:
             cost = total(option["attempt"], final_reserve(host, plan.mode))
             eligible = stopped and not review
-        feasible = all(reason.startswith(("unfunded:", "cap:")) for reason in option["reasons"])
+        feasible = all(reason.startswith(("unfunded:", "cap:")) for reason in reasons)
         supported = feasible and all(cost.get(k, 0) <= limit for k, limit in room.items())
         if not host.exploratory and not (offer and pending.get("diagnostic")):
             supported = supported and (
@@ -186,7 +196,8 @@ def describe(host: Host, plan: Plan, token: Data, receipts: Sequence[Data]) -> D
                 cost=cost,
                 expected_gain=option["gains"].get(plan.goal.primary.key),
                 basis=option["quality"],
-                reasons=option["reasons"],
+                reasons=reasons,
+                **({"steps": option["steps"]} if len(option["steps"]) > 1 else {}),
                 **({"information": option["information"]} if "information" in option else {}),
                 **({"scope_plan": offer["plan"]} if offer else {}),
                 funded=bool(

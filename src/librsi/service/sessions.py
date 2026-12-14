@@ -19,17 +19,79 @@ SESSION_OPERATIONS = ("plan", "start", "status", "report", "pause", "resume", "c
 _READ = {"plan", "status", "report"}
 # Arbitrary adapter metadata is for the operator on the Python host only.
 _PRIVATE = {"preparation", "notes", "evidence", "rows", "payload", "labels", "observations"}
+_PARAMETERS = {
+    ("active",),
+    ("baseline",),
+    ("recommended",),
+    ("diff",),
+    ("frontier",),
+    ("rounds", "config"),
+    ("scope", "space"),
+    ("scope", "expanded"),
+}
+_METERS = (
+    {
+        (name,)
+        for name in (
+            "caps",
+            "remaining",
+            "reserved",
+            "reserve",
+            "available",
+            "spent",
+            "first_hit_usage",
+        )
+    }
+    | {
+        ("projected_cost", "minimum"),
+        ("projected_cost", "maximum"),
+        ("resolution", "opening", "minimum"),
+        ("resolution", "opening", "reserve"),
+        ("rounds", "quote"),
+        ("rounds", "confirmation_cost"),
+        ("rounds", "exploration", "quote"),
+        ("receipts", "actual"),
+        ("receipts", "maximum"),
+        ("receipts", "minimum"),
+    }
+    | {
+        ("projected_cost", "routes", name)
+        for name in ("reserve", "minimum", "period_need", "search_cost", "confirmation_cost")
+    }
+)
 
 
-def _view(value: Any, role: str) -> Any:
+def _public_field(path: tuple[str, ...], key: str, value: Any) -> bool:
+    """Separate registered names from private fields with the same spelling."""
+    if key not in _PRIVATE:
+        return True
+    if path[:1] == ("plan",):
+        path = path[1:]
+    if path in _PARAMETERS or (path[:1] == ("scope",) and path[-1] == "when"):
+        return True
+    if (
+        path
+        and path[0] in {"best", "audit", "audits", "rounds", "monitoring"}
+        and path[-1] == "metrics"
+    ):
+        return True
+    if path == ("goal", "weights"):
+        return True
+    if path in _METERS:
+        return type(value) in (int, float)
+    return False
+
+
+def _view(value: Any, role: str, path: tuple[str, ...] = ()) -> Any:
     if isinstance(value, Mapping):
         return {
-            k: _view(v, role)
+            k: _view(v, role, (*path, k))
             for k, v in value.items()
-            if k not in _PRIVATE and (role != "read" or k not in {"checkpoint", "approval_id"})
+            if _public_field(path, k, v)
+            and (role != "read" or k not in {"checkpoint", "approval_id"})
         }
     if isinstance(value, (tuple, list)):
-        return [_view(v, role) for v in value]
+        return [_view(v, role, path) for v in value]
     return value
 
 
@@ -273,12 +335,20 @@ def _summary(document: Mapping[str, Any]) -> str:
     lines = [f"Session status is {document['status']}."]
     if document.get("reason"):
         lines.append(f"The decision was {document['reason'].replace('_', ' ')}.")
+    if document.get("evidence_warning"):
+        lines.append(document["evidence_warning"])
     contract = document.get("plan", document)
     lines.extend(_goal_lines(contract.get("goal") or {}))
     if contract.get("caps"):
         lines.append(f"The grant limits are {_resources(contract['caps'])}.")
     if contract.get("reserve"):
         lines.append(f"Independent checks require {_resources(contract['reserve'])}.")
+    opening = contract.get("resolution", {}).get("opening")
+    if opening:
+        lines.append(
+            f"The least expensive opening route with the required forecasts needs "
+            f"{_resources(opening['minimum'])}, including {_resources(opening['reserve']) or 'zero'} for checks."
+        )
     policy = contract.get("policy") or {}
     if policy.get("min_gain") is not None:
         lines.append(

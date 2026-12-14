@@ -14,6 +14,7 @@ from ._journal import Journal
 from ._routing_evidence import Arm, Outcome, Qualification, _identities, _observations, qualify
 from ._routing_policy import Expert, Observation, Router, Rule, Trace, learn_router
 from ._routing_runtime import Decision, HumanBudget, Reply, Request, Runtime
+from .lineage import research_key
 from .records import label, number
 
 __all__ = [
@@ -86,11 +87,9 @@ class RouteMonitor:
     ) -> FrozenMap:
         ids = sorted(set(cases) | set(clusters))
         claimed = self._journal._claimed(db)
-        if not claimed.isdisjoint(state["training"]):
+        if not claimed.isdisjoint(map(research_key, state["training"])):
             raise ValueError("protected evidence cannot train a router")
-        if not claimed.isdisjoint(ids) or not self._journal._sources(db).isdisjoint(
-            digest(k) for k in ids
-        ):
+        if self._journal._overlaps(db, ids):
             raise ValueError("requalification and monitoring require fresh independent groups")
         state["cohort"] = digest([cases, clusters])
         root = digest(state)

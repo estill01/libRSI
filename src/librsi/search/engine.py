@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from collections.abc import Callable, Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 from random import Random
@@ -122,6 +123,8 @@ class SearchSession:
         self._trials: list[Trial] = []
         self._pending: list[Ticket] = []
         self._queue: list[Ticket] = []
+        self._answers: dict[str, tuple[float, ...]] = {}
+        self._resume_end = 0
         self._best = scores(baseline) if baseline is not None else None
         self._stop = "paused"
         self._path = Path(checkpoint) if checkpoint is not None else None
@@ -203,12 +206,32 @@ class SearchSession:
                 if not isinstance(op, str) or len(op) != 32 or op in operations:
                     raise ValueError("invalid outstanding evaluation identity")
                 operations.add(op)
+                if "answer" in row:
+                    answer = row["answer"]
+                    if not isinstance(answer, dict) or not isinstance(answer.get("scores"), list):
+                        raise ValueError("invalid buffered answer")
+                    values = scores(answer["scores"])
+                    if self._receipt(ticket, values) != answer:
+                        raise ValueError("buffered answer does not match its ticket")
+                    self._answers[op] = values
             self._seen.add(self._key(ticket.config))
             issued.append(ticket)
         advance(len(completed))
         if policy.names != methods or digest(policy.config) != digest(data["selector"]):
             raise ValueError("selector state differs from recorded search observations")
         self._queue = issued[len(completed) :]
+        self._resume_end = len(issued)
+
+    def _receipt(self, ticket: Ticket, values: tuple[float, ...]) -> dict[str, Any]:
+        root = digest(["search.answer.v1", self._identity, ticket.to_dict(), values])
+        return {"scores": list(values), "root": root}
+
+    def _outstanding(self, ticket: Ticket) -> dict[str, Any]:
+        row = ticket.to_dict()
+        key = ticket.operation_id
+        if key is not None and key in self._answers:
+            row["answer"] = self._receipt(ticket, self._answers[key])
+        return row
 
     def _save(self) -> None:
         if not self._path:
@@ -216,7 +239,7 @@ class SearchSession:
         data = {
             "request": self._identity,
             "trials": [t.to_dict() for t in self._trials],
-            "outstanding": [ticket.to_dict() for ticket in (*self._pending, *self._queue)],
+            "outstanding": [self._outstanding(ticket) for ticket in (*self._pending, *self._queue)],
             "selector": self._portfolio.config,
             "methods": self._portfolio.names,
         }
@@ -224,7 +247,10 @@ class SearchSession:
         with NamedTemporaryFile(
             "w", encoding="utf-8", dir=self._path.parent, delete_on_close=False
         ) as stream:
-            stream.write(canonical_json({"root": digest(data), "data": data}))
+            # Keep the exact canonical envelope while encoding the history once.
+            body = canonical_json(data)
+            root = hashlib.sha256(body.encode("utf-8")).hexdigest()
+            stream.write('{"data":' + body + ',"root":"' + root + '"}')
             stream.flush()
             os.fsync(stream.fileno())
             stream.close()
@@ -289,11 +315,28 @@ class SearchSession:
     def ask(self) -> Ticket | None:
         """Reserve and issue one new evaluation. Abstention consumes no evaluation."""
         self.ledger.check()
-        index = len(self._trials) + len(self._pending)
-        if self._queue:
-            if self._max is not None and index >= self._max:
+        while self._queue:
+            if self._max is not None and self._max < self._resume_end:
                 raise ValueError("trial limit excludes outstanding search work")
-            return self._issue()
+            key = self._queue[0].operation_id
+            if key is None or key not in self._answers:
+                return self._issue()
+            if self._pending:
+                return None  # Apply this result only after its predecessors.
+            # Use the original invoice. A resumed ledger recognizes a charge
+            # already paid, while a new ledger must cover the pending batch.
+            ticket = self._issue()
+            values = self._answers.pop(key)
+            try:
+                self.tell(ticket, values)
+            except ValueError:
+                # A recovered first score can reveal a later shape error.
+                self._save()
+                raise
+            self.ledger.check()
+        if len(self._trials) < self._resume_end:
+            return None  # Finish the interrupted batch before proposing more.
+        index = len(self._trials) + len(self._pending)
         remaining = (
             self.ledger.remaining_evaluations if self._meter == "evaluations" else self._max or 0
         )
@@ -377,6 +420,48 @@ class SearchSession:
         self._save()
         return trial
 
+    def _batch(self, pool: ThreadPoolExecutor, evaluate: Evaluate, tickets: list[Ticket]) -> None:
+        """Save completed work in completion order. Learn only in issue order."""
+        if not self._path:
+            results = pool.map(evaluate, (ticket.config for ticket in tickets))
+            for ticket, result in zip(tickets, results, strict=True):
+                self.tell(ticket, result)
+            return
+        futures = {pool.submit(evaluate, ticket.config): ticket for ticket in tickets}
+        errors: dict[str, BaseException] = {}
+        for future in as_completed(futures):
+            done = futures[future]
+            key = done.operation_id
+            assert key is not None
+            error = future.exception()
+            if error is not None:
+                errors[key] = error
+                continue
+            try:
+                self._answers[key] = scores(future.result())
+            except (TypeError, ValueError) as exc:
+                errors[key] = exc
+                continue
+            while self._pending:
+                ticket = self._pending[0]
+                op = ticket.operation_id
+                assert op is not None
+                if op not in self._answers:
+                    break
+                values = self._answers.pop(op)
+                try:
+                    self._observe(ticket, values)
+                except ValueError as exc:
+                    errors[op] = exc
+                    break
+                self._pending.pop(0)
+            self._save()
+        # Do not cancel successful peers when the first callback raises.
+        # Keep deterministic exception selection independent of scheduling.
+        for ticket in tickets:
+            if ticket.operation_id is not None and ticket.operation_id in errors:
+                raise errors[ticket.operation_id]
+
     def result(self) -> SearchResult:
         return SearchResult(tuple(self._trials), self._portfolio.config, self._stop, self.space)
 
@@ -437,7 +522,5 @@ def search(
                     tickets.append(ticket)
                 if not tickets:
                     break
-                results = pool.map(evaluate, (ticket.config for ticket in tickets))
-                for ticket, result in zip(tickets, results, strict=True):
-                    session.tell(ticket, result)
+                session._batch(pool, evaluate, tickets)
     return session.result()

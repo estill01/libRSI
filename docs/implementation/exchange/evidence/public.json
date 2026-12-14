@@ -1,0 +1,113 @@
+{
+  "scope": "Loopback processes. Generated problems, simulated prices and affiliations.",
+  "kit": "f6d7013c4b5e0e95e5c6893c48e1810afd5b0ea35754a6b373812b2baa8c4f38",
+  "wheel": "64a55c850e7a66888a511e20e0aee831ec3373d09d42d6cacffad92c859a708f",
+  "actions": [
+    "create",
+    "grant",
+    "grant",
+    "grant",
+    "grant",
+    "submit",
+    "published",
+    "replicate",
+    "replicate",
+    "withdraw"
+  ],
+  "steps": {
+    "offer": {
+      "state": "pending",
+      "gain": 0.2342607043453449,
+      "groups": 512
+    },
+    "before": {
+      "total": 0,
+      "reports": 0,
+      "adverse": 0
+    },
+    "publish": {
+      "state": "published"
+    },
+    "wait": {
+      "decision": "hold",
+      "external": 0,
+      "reasons": [
+        "replications"
+      ],
+      "groups": 1
+    },
+    "corroborate": {
+      "gain": 0.2393099465572648,
+      "decision": "eligible",
+      "evaluations": 1024,
+      "spent": 5.12,
+      "own_external_count": 0
+    },
+    "estimate": {
+      "decision": "trial",
+      "external": 1,
+      "reasons": [],
+      "groups": 2
+    },
+    "use": {
+      "gain": 0.23113348813155277,
+      "decision": "eligible",
+      "evaluations": 1024,
+      "spent": 5.12,
+      "outcome": {
+        "first": "density",
+        "spent": {
+          "dollars": 4
+        },
+        "audited_quality": 0.9868398830771279,
+        "recommendation": {
+          "rule": "density"
+        },
+        "exchange_attribution": true
+      }
+    },
+    "restored": {
+      "total": 1,
+      "reports": 1,
+      "adverse": 0
+    },
+    "before_dispute": {
+      "permitted": true,
+      "history": 1
+    },
+    "dispute": {
+      "gain": -0.9171491798016727,
+      "decision": "hold",
+      "evaluations": 1024,
+      "spent": 5.12,
+      "own_external_count": 1
+    },
+    "contrary": {
+      "total": 1,
+      "reports": 2,
+      "adverse": 1
+    },
+    "estimate_after": {
+      "decision": "hold",
+      "external": 2,
+      "reasons": [
+        "nonpositive_gain",
+        "gain_bound",
+        "net_value"
+      ],
+      "groups": 3
+    },
+    "refresh": {
+      "permitted": false,
+      "history": 1
+    },
+    "close": {
+      "state": "withdrawn"
+    },
+    "retired": {
+      "total": 0,
+      "reports": 0,
+      "adverse": 0
+    }
+  }
+}

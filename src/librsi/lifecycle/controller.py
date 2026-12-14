@@ -98,8 +98,9 @@ class Lifecycle:
             return tuple(FrozenMap(row) for row in self._history(name))
 
     def _active(self, name: str) -> FrozenMap:
-        config = self._history(name)[-1]["state"]["active"]
-        if config is None:
+        state = self._history(name)[-1]["state"]
+        config = state["active"]
+        if config is None or state["rebind"]:
             raise RequalificationRequired(f"{name} has no qualified revision")
         return FrozenMap(config)
 
@@ -325,12 +326,21 @@ class Lifecycle:
         authorized: bool = False,
         dependencies: Mapping[str, str] | None = None,
         expected_head: str | None = None,
+        fallback_violations: Sequence[str] = (),
     ) -> EffectivenessDecision:
-        """Persist evidence, optionally requiring an unchanged head since sampling."""
+        """Persist evidence, optionally requiring an unchanged head since sampling.
+
+        A report of protected failures on the fallback identifies the exact
+        sampled head. An authorized withdrawal also covers a serving fallback.
+        The rejected revision remains available as a measurement reference.
+        """
         if type(policy) is not EffectivenessPolicy or type(authorized) is not bool:
             raise TypeError(
                 "monitoring requires an effectiveness policy and explicit boolean authority"
             )
+        if isinstance(fallback_violations, str):
+            raise TypeError("supply the violated fallback metrics as a sequence")
+        violations = sorted({_name(metric) for metric in fallback_violations})
         with self._journal.transaction(write=True):
             history = self._history(name)
             prior = history[-1]
@@ -372,6 +382,22 @@ class Lifecycle:
             )
             previous = digest(state["active"])
             state["context"] = context
+            details: dict[str, Any] = {}
+            if violations:
+                if expected_head is None or state["fallback"] is None:
+                    raise ValueError(
+                        "fallback evidence requires the exact monitored head and revision"
+                    )
+                details["fallback_review"] = {
+                    "configuration": digest(state["fallback"]),
+                    "violations": violations,
+                    "withdrawn": authorized,
+                }
+                if authorized:
+                    if previous == digest(state["fallback"]):
+                        state["active"] = None
+                    state["withdrawn_fallback"] = state["fallback"]
+                    state["fallback"] = None
             if authorized and decision.action != "retain":
                 if decision.action == "reactivate":
                     if state["rebind"] and dependencies is None:
@@ -382,9 +408,10 @@ class Lifecycle:
                     self._dependencies(name, pins)
                     if pins != state["dependencies"]:
                         state["fallback"] = None
+                        state.pop("withdrawn_fallback", None)
                     state.update(active=state["tracked"], dependencies=pins, rebind=False)
                 else:
-                    state["active"] = state["fallback"]
+                    state["active"] = None if state["rebind"] else state["fallback"]
                 state.update(status=decision.status, since=now)
             self._journal.append(
                 name,
@@ -396,6 +423,7 @@ class Lifecycle:
                 authorized=authorized,
                 decision=decision.to_dict(),
                 policy=asdict(policy),
+                **details,
             )
             if previous != digest(state["active"]):
                 self._cascade(name, now)

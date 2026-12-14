@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from collections.abc import Iterator, Mapping
 from contextlib import closing, contextmanager
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ..errors import MeasurementStorageError
 from ..experimental import EvidenceLedger
@@ -15,6 +16,24 @@ from ..identity import FrozenMap, canonical_json, digest
 from ..resources import Ledger
 from . import adaptation
 from .contracts import Request, Result, Target, label
+
+if TYPE_CHECKING:
+    from ..discovery import Discovery
+    from ..lifecycle import Lifecycle
+
+
+def _transferable(events: tuple[FrozenMap, ...], configuration: FrozenMap) -> bool:
+    """The latest applicable lifecycle decision supersedes an older positive result."""
+    revision = digest(configuration)
+    for event in reversed(events):
+        review = event.get("fallback_review")
+        if review and review["withdrawn"] and review["configuration"] == revision:
+            return False
+        state = event["state"]
+        if digest(state["tracked"]) == revision:
+            return state["status"] == "active" and not state["rebind"]
+    # A recommendation may never have been put into service.
+    return True
 
 
 def bind(directory: Path, target: Target, criteria: str | None = None) -> None:
@@ -89,11 +108,21 @@ class Journal:
                 "context": head["state"]["context"] or "default",
                 "request": request.identity,
             }
+            if len(request.objective.priorities) > 1:
+                # Pin the development rule before the first observation. Old
+                # journals may already have sealed finalists under the old rule.
+                self.state["secondary_losses_v1"] = {}
+            if request.recursive and request.search == "adaptive":
+                # Older investigations compared a generic portfolio. Never
+                # change their comparison rule partway through a replay.
+                self.state["selector_search_v1"] = {}
             if request.contextual is not None:
                 # Claim every group and pin the eligible source runs in this
                 # same admission transaction, before any callbacks execute.
+                # Share exposure fences across versions, never reward history.
+                fence = request.contextual._exposure_scope(request)
+                reserve(db, "librsi.contextual." + fence, request.evidence, protect=True)
                 scope = request.contextual.scope(request)
-                reserve(db, "librsi.contextual." + scope, request.evidence, protect=True)
                 records = adaptation.pin(db, request, scope)
                 self.state["learning"] = {
                     "scope": scope,
@@ -112,12 +141,20 @@ class Journal:
             self.evidence = saved
         self.baseline = FrozenMap(self.state["baseline"])
 
+    @property
+    def secondary_losses(self) -> dict[str, list[float]] | None:
+        return self.state.get("secondary_losses_v1")
+
     def save(self) -> None:
         self.state["ledger"] = self.ledger.checkpoint()
         self.state["evidence"] = self.evidence.to_dict()
+        # identity.digest hashes canonical UTF-8. Reuse the exact body about
+        # to be committed instead of encoding the entire run twice per case.
+        body = canonical_json(self.state)
+        root = hashlib.sha256(body.encode("utf-8")).hexdigest()
         self.db.execute(
             "INSERT INTO runs VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body,root=excluded.root",
-            (self.run_id, self.name, canonical_json(self.state), digest(self.state)),
+            (self.run_id, self.name, body, root),
         )
         self.db.commit()
 
@@ -145,6 +182,7 @@ class Journal:
                     if (
                         "learning" in old
                         or "result" not in old
+                        or ("secondary_losses_v1" in old) != (self.secondary_losses is not None)
                         or any(
                             digest(old["request"][key]) != digest(identity[key]) for key in fields
                         )
@@ -162,9 +200,11 @@ class Journal:
             self.save()
         return FrozenMap(self.state["starting_selector"])
 
-    def inherit(self, source_id: str, discovery: str) -> bool:
+    def inherit(self, entry: Discovery, lifecycle: Lifecycle) -> bool:
         """Fence transfers against reuse of the source's evidence, including ancestors."""
-        row = self.db.execute("SELECT name,body,root FROM runs WHERE id=?", (source_id,)).fetchone()
+        row = self.db.execute(
+            "SELECT name,body,root FROM runs WHERE id=?", (entry.run_id,)
+        ).fetchone()
         if row is None:
             return False
         name, body, root = row
@@ -173,10 +213,14 @@ class Journal:
             # A scoped experiment must not become a back door into an
             # unrelated profile through ordinary configuration transfer.
             return False
-        if discovery not in previous.get("result", {}).get("discoveries", ()):
+        if entry.root not in previous.get("result", {}).get("discoveries", ()):
+            return False
+        if not _transferable(lifecycle.history(name), entry.procedure):
             return False
         if name == self.name:
             return True
+        if not _transferable(lifecycle.history(self.name), entry.procedure):
+            return False
         # This transaction is committed with the frozen proposal in save().
         # Carry forward only fingerprints, including those from earlier transfers.
         if not self.db.in_transaction:

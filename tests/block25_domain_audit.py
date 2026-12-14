@@ -46,6 +46,7 @@ GENERIC_PACKAGES = (
     "comparison",
     "discovery",
     "distributed",
+    "exchange",
     "experimental",
     "governance",
     "improvement",
@@ -79,6 +80,11 @@ COMPOSITION_FILES = frozenset(
         "discovery/isolation.py",
         "discovery/onboarding.py",
         "discovery/project.py",
+        "exchange/__main__.py",
+        "exchange/api.py",
+        "exchange/bridge.py",
+        "exchange/client.py",
+        "exchange/demo.py",
         "lifecycle/__init__.py",
         "lifecycle/controller.py",
         "representations/__init__.py",
@@ -106,6 +112,11 @@ FORBIDDEN_ADAPTER_IMPORTS = (
     "librsi.discovery.consumer",
     "librsi.discovery.handoff",
     "librsi.discovery.client",
+    "librsi.exchange.__main__",
+    "librsi.exchange.api",
+    "librsi.exchange.bridge",
+    "librsi.exchange.client",
+    "librsi.exchange.demo",
     "librsi.expert",
     "librsi.facade",
     "librsi.http",
@@ -157,8 +168,27 @@ def _resolve_import(module_name: str, node: ast.ImportFrom) -> str:
 
 
 def _forbidden_import(name: str, module_name: str) -> bool:
-    # The package can expose the lazy public alias without allowing generic
-    # modules to reach an adapter through that alias.
+    # Public packages can expose the listed adapters. Generic owners cannot
+    # reach those adapters through either their modules or the public aliases.
+    if module_name == "librsi.exchange.__init__" and name in {
+        "librsi.exchange.client",
+        "librsi.exchange.client.Client",
+        "librsi.exchange.bridge",
+        "librsi.exchange.bridge.Observation",
+        "librsi.exchange.bridge.Recipient",
+        "librsi.exchange.bridge.Selection",
+        "librsi.exchange.bridge.shortlist",
+    }:
+        return False
+    if name.lower() in {
+        "librsi.exchange.*",
+        "librsi.exchange.client",
+        "librsi.exchange.observation",
+        "librsi.exchange.recipient",
+        "librsi.exchange.selection",
+        "librsi.exchange.shortlist",
+    }:
+        return True
     if module_name == "librsi.discovery.__init__" and name in {
         "librsi.discovery.client",
         "librsi.discovery.client.Discovery",

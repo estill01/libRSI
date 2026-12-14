@@ -12,6 +12,7 @@ from ..resources import Ledger
 from ._comparison import compare, preflight
 from ._journal import Data, Journal, Row, context, pins
 from ._policy import _STAGES, Episode, ResearchPolicy, _count, _options
+from .lineage import research_key
 from .records import label, labels, number
 
 
@@ -103,10 +104,10 @@ class Governance(Journal):
         if not report["qualified"] or report["root"] != policy.root:
             return False
         claim = self._rows(db, "protected")["test:" + report["evaluation_id"]]
-        consumed = set(claim["ids"])
+        consumed = {research_key(k) for k in claim["ids"]}
         return (
-            policy.root not in consumed
-            and all(e.evidence_ids.isdisjoint(consumed) for e in policy.episodes)
+            research_key(policy.root) not in consumed
+            and all(consumed.isdisjoint(map(research_key, e.evidence_ids)) for e in policy.episodes)
             and not _unexercised(policy, report["stages"], report["choices"])
         )
 
@@ -149,11 +150,7 @@ class Governance(Journal):
         self, db: sqlite3.Connection | None, key: str, ids: Sequence[str], request: str
     ) -> int:
         claims = self._rows(db, "protected")
-        if (
-            len(ids) != len(set(ids))
-            or not self._claimed(db).isdisjoint(ids)
-            or not self._sources(db).isdisjoint(digest(k) for k in ids)
-        ):
+        if len(ids) != len({research_key(k) for k in ids}) or self._overlaps(db, ids):
             raise ValueError(
                 "independent tasks cannot reuse development data, prior tests or descendants"
             )
@@ -212,7 +209,9 @@ class Governance(Journal):
                 return result["report"]
             if self._outstanding(db):
                 raise ValueError("reconcile interrupted research assessments first")
-            if policy.root in ids or policy.root in self._claimed(db):
+            if research_key(policy.root) in self._claimed(db) or research_key(policy.root) in map(
+                research_key, ids
+            ):
                 raise ValueError("independent tasks cannot derive from the evaluated policy")
             corpus = self._rows(db, "development")
             if any(

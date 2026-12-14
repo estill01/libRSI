@@ -15,6 +15,8 @@ from .opportunities import alternatives, approved_room, review_room, space_size
 from .planning import Plan
 from .store import SessionStore
 
+type _Claims = dict[tuple[str, int, int | None], bool]
+
 
 def _funded(quote: Cost, available: Cost) -> bool:
     return all(quote.get(k, 0) <= limit for k, limit in available.items())
@@ -103,7 +105,9 @@ class Investigation(Actions):
     def load(self) -> Data:
         return self.store.load(self.session_id, binding=self.plan.root)
 
-    def _options(self, token: Data) -> tuple[Sequence[Config], list[Data]]:
+    def _options(
+        self, token: Data, *, preview: bool = False, include_paths: bool = False
+    ) -> tuple[Sequence[Config], list[Data]]:
         state = token["state"]
         history = state["rounds"]
         excluded = [state["baseline"], *(row["config"] for row in history)]
@@ -164,9 +168,22 @@ class Investigation(Actions):
         if self.host.discovery:
             from ..discovery.decisions import allowed, extend
 
-            points, routes = extend(self.host, state, points)
+            if not preview:
+                points, routes = extend(self.host, state, points)
         options = []
         available = []
+        setup = self.host.costs["preparation"] if state["phase"] == "prepare" else {}
+        completed: set[str] = set()
+        pending: dict[int, Data] = {}
+        linked = bool(
+            include_paths
+            and self.host.discovery
+            and self.host.discovery.propose is None
+            and self.host.routes
+            and any(a.requires for a in self.host.discovery.actions.values())
+        )
+        if linked:
+            completed = {r["method"] for r in history if "scores" in r["search"]}
         if len(history) < self.host.max_rounds:
             for i, config in enumerate(points):
                 if digest(config) in seen:
@@ -185,12 +202,15 @@ class Investigation(Actions):
                 search = (
                     self.host.costs["search"] if route.search_cost is None else route.search_cost
                 )
-                setup = self.host.costs["preparation"] if state["phase"] == "prepare" else {}
                 features = route.to_dict()
                 if self.host.discovery:
                     spec = self.host.discovery
                     if not allowed(spec, route.method, history):
-                        continue
+                        if not linked:
+                            continue
+                        features["requires"] = tuple(
+                            k for k in spec.actions[route.method].requires if k not in completed
+                        )
                     inquiry = spec.inquiries.get(route.method)
                     if inquiry:
                         if not inquiry.available(token["now"]):
@@ -234,6 +254,33 @@ class Investigation(Actions):
                     }
                 )
                 available.append(config)
+                if linked:
+                    pending[i] = options[-1]
+        if any("requires" in item for item in pending.values()):
+            from ..discovery.economics import static_paths
+
+            paths = static_paths(
+                self.host, set(pending), completed, self.host.max_rounds - len(history)
+            )
+            # Remove speculative chains before ranking. The executable menu
+            # still contains the independent alternatives and prerequisites.
+            options = [item for i, item in pending.items() if "requires" not in item or i in paths]
+            available = [item["config"] for item in options]
+            claims: _Claims = {}
+            for i, indices in paths.items():
+                steps = [pending[k] for k in indices]
+                item = pending[i]
+                # Price all checks conservatively even though a failed
+                # experiment could stop before spending the full amount.
+                item["path_quote"] = total(setup, *(self._attempt(step) for step in steps))
+                item["funded"] = (
+                    item["funded"]
+                    and _funded(item["path_quote"], token["available"])
+                    and self._fresh_path(token, steps, claims)
+                )
+            if paths and setup:
+                for item in options:
+                    item["leg_quote"] = self._attempt(item)
         return available, options
 
     def _decide(self, token: Data, options: list[Data]) -> Data:
@@ -265,7 +312,13 @@ class Investigation(Actions):
         # slot could be funded after renewal, but never dispatch a second
         # round or postpone an already-required review until that renewal.
         view = {**token, "available": token["renewed_available"]} if check_only else token
-        points, options = self._options(view)
+        points, options = self._options(view, include_paths=True)
+        fresh = self._fresh_options(state, options)
+        if fresh and len(fresh) != len(options):
+            kept = {id(o) for o in fresh}
+            for option in options:
+                if id(option) not in kept:
+                    option["funded"] = False
         decision = self._decide(view, options)
         index = decision["choice"]
         if check_only and index is not None:
@@ -303,6 +356,11 @@ class Investigation(Actions):
             self.stop(token, reason)
             return
         opts = options[index]
+        if self.host.discovery:
+            from ..discovery.decisions import allowed
+
+            if not allowed(self.host.discovery, opts["method"], state["rounds"]):
+                raise PermissionError("unmet discovery prerequisite")
         if (
             not opts.get("diagnostic")
             and not self.host.exploratory
@@ -310,6 +368,16 @@ class Investigation(Actions):
         ):
             self.stop(token, "inadequate_evidence")
             return
+        if not fresh:
+            if state["rounds"] or "acquisition" in opts or self.host.prepare:
+                self.stop(token, "inadequate_evidence")
+                return
+            # A new investigation can repeat a development measurement. A
+            # previously exposed panel can never support a new conclusion.
+            state["evidence_warning"] = (
+                "Only a development measurement can repeat. Independent evidence "
+                "has already been used. Supply fresh cohorts for qualification."
+            )
         state["reason"] = None
         state.pop("next_costs", None)
         row: Data = {
@@ -339,6 +407,8 @@ class Investigation(Actions):
             if "acquisition" in opts:
                 row["question_id"] = "question:" + digest([self.session_id, row["intent"]["id"]])
                 row["acquisition"] = opts["acquisition"]
+        if not fresh:
+            row["development_only"] = True
         state["pending"] = row
         exploration = self.plan.policy.exploration
         if exploration is not None:
@@ -372,6 +442,81 @@ class Investigation(Actions):
             and state["audit_index"] < len(cohorts.audits)
         )
 
+    def _fresh_path(self, token: Data, steps: list[Data], claims: _Claims) -> bool:
+        """Check the scheduled windows, direct tests and single closing audit."""
+        if self.host.schedule:
+            # Only one action can run per slot. Never assume the user will
+            # add unscheduled triggers to beat a known expiry.
+            from ._account import future_tick
+
+            spec = self.host.discovery
+            assert spec is not None
+            tick = token["next_at"]
+            if tick is None:
+                return False
+            now = token["now"]
+            cadence = Decimal(str(token["cadence"]))
+            for step in steps[1:]:
+                if tick <= now:
+                    start = Decimal(str(tick))
+                    periods = 1 + (Decimal(str(now)) - start) // cadence
+                    tick = future_tick(now, start + periods * cadence)
+                grant = spec.inquiries.get(step["method"])
+                if (
+                    tick is None
+                    or tick >= token["expires_at"]
+                    or (grant and tick >= grant.expires_at)
+                ):
+                    return False
+                now = tick
+        if self.host.exploratory:
+            return True
+        view = token["state"].copy()
+        for item in steps:
+            if not item.get("diagnostic"):
+                if not self._fresh_options(view, [item], claims=claims):
+                    return False
+                for stage in ("confirmation", "verification"):
+                    if stage not in item:
+                        view[stage] += 1
+        return True
+
+    def _fresh_options(
+        self, state: Data, options: list[Data], *, claims: _Claims | None = None
+    ) -> list[Data]:
+        """Check exact protected panels without consuming them or seeing outcomes."""
+        if self.host.exploratory or not options:
+            return options
+        cache: _Claims = {} if claims is None else claims
+
+        def fresh(option: Data) -> bool:
+            if claims is None and "path_quote" in option:
+                return bool(option["funded"])  # Verified at each prospective offset.
+            if option.get("diagnostic"):
+                return True
+            for stage in ("confirmation", "verification", "audit"):
+                if stage in option:
+                    continue  # Already committed inside a paused round.
+                index = state["audit_index" if stage == "audit" else stage]
+                panels = getattr(self.host.cohorts, stage + "s")
+                if index >= len(panels):
+                    return False
+                size = option.get("confirmation_groups") if stage == "confirmation" else None
+                key = (stage, index, size)
+                if key not in cache:
+                    panel = panels[index]
+                    if size is not None:
+                        route = self.host.routes[option["route_index"]]
+                        panel = self.host.route_cohort(route, panel, stage)
+                    cache[key] = self.store.can_claim(
+                        self.session_id, f"{stage}:{index}", self._evidence_keys(panel)
+                    )
+                if not cache[key]:
+                    return False
+            return True
+
+        return [option for option in options if fresh(option)]
+
     def _pending_cost(self, state: Data) -> Cost:
         """Unbilled work still needed after a pause inside a frozen round."""
         row = state["pending"]
@@ -398,7 +543,7 @@ class Investigation(Actions):
                         price, failed = pending_cost(self, row)
                         due.append(price)
                         if failed:
-                            break
+                            return total(*due)
                     else:
                         due.append(self._price(row, stage))
                 elif receipt["status"] in ("settled", "failed"):
@@ -410,10 +555,102 @@ class Investigation(Actions):
                 and not result.get("qualified")
                 and not (stage == "search" and self.host.development and not result.get("error"))
             ):
+                if stage == "search" and "scores" not in result:
+                    return total(*due)
                 break
+        # Scope consent can be followed by a manual pause before dispatch.
+        # Retain the terminal legs that justified this frozen prerequisite.
+        # Only the current leg can already have receipts or outstanding holds.
+        path = row.get("intent", {}).get("path")
+        if path:
+            spec = self.host.discovery
+            assert spec is not None
+            routes = {route.method: route for route in self.host.routes}
+            for method in path["steps"][1:]:
+                route = routes[method]
+                grant = spec.inquiries.get(method)
+                option = route.to_dict()
+                if "search_cost" not in option:
+                    option["search_cost"] = self.host.costs["search"]
+                option["diagnostic"] = spec.actions[method].diagnostic
+                option["acquisition"] = grant.maximum if grant else {}
+                due.append(self._attempt(option))
         return total(*due)
 
-    def continuation(self, token: Data, increment: Cost) -> Cost:
+    def _review_attempts(self, token: Data, *, preview: bool) -> list[Cost]:
+        """Price possible continuations, excluding setup and the single final reserve."""
+        state = token["state"]
+        spec = self.host.discovery
+        policy = self.plan.policy
+        priced = bool(
+            spec
+            and spec.propose is None
+            and self.host.routes
+            and (policy.economic or policy.least_cost)
+        )
+        view = token
+        if priced:
+            # Consider the largest possible new approval. The old allowance
+            # may be exhausted. Each offered increment is checked separately.
+            closing = final_reserve(self.host, self.plan.mode)
+            room = review_room(token)
+            for key, value in closing.items():
+                if key in room and key != "memory_mb":
+                    less = Decimal(str(room[key])) - Decimal(str(value))
+                    room[key] = max(0.0, float(less))
+            view = dict(
+                token,
+                available=room,
+                renewed_available=room,
+                mandatory=closing,
+                allowance=token["caps"],
+            )
+            if state["phase"] == "prepare":
+                receipt = self.store.receipt(self.session_id, "preparation")
+                if receipt and receipt["status"] != "released":
+                    view["state"] = dict(state, phase="rounds")
+        _, options = self._options(view, preview=preview, include_paths=priced)
+        fresh = self._fresh_options(state, options)
+        if not preview and options and not fresh:
+            raise ValueError("need fresh confirmation, verification and audit cohorts")
+        if not priced or not fresh:
+            return [self._attempt(option) for option in fresh]
+
+        # A diagnostic can be justified only by a priced terminal outcome.
+        # Static economic decisions use the registered quotes and recorded
+        # development observations without invoking proposal or advice hooks.
+        estimates = self._decide(view, fresh)["discovery"]["estimates"]
+        legs = {item["name"]: self._attempt(item) for item in fresh}
+        return [
+            total(*(legs[key] for key in row["steps"]))
+            for row in estimates.values()
+            if row["eligible"]
+        ]
+
+    def preview_attempts(self, token: Data) -> Sequence[Cost]:
+        """Price all options at one report snapshot without running any host callbacks."""
+        state = token["state"]
+        if (
+            token["resume_status"] == "completed"
+            or state["phase"] in ("audit", "finish")
+            or "pending" in state
+        ):
+            return ()
+        attempts = self._review_attempts(token, preview=True)
+        # A generated route has the default panel sizes. Previously quoted
+        # attempts can supplement the fixed menu without invoking its author.
+        if (
+            self.host.discovery
+            and self.host.discovery.propose
+            and state.get("next_costs")
+            and self._fresh_options(state, [{}])
+        ):
+            attempts.extend(state["next_costs"])
+        return attempts
+
+    def continuation(
+        self, token: Data, increment: Cost, *, preview: Sequence[Cost] | None = None
+    ) -> Cost:
         """Preflight one complete path before restoring a paused account."""
         state = token["state"]
         room = review_room(token, dollars_only=set(increment) == {"dollars"})
@@ -427,6 +664,12 @@ class Investigation(Actions):
                 raise ValueError("no authorized monitoring remains")
             if not _funded(self.host.costs["monitoring"], limits):
                 raise BudgetExceeded("continuation must include monitoring")
+            index = len(state["monitoring"])
+            cohort = self.host.cohorts.monitoring[index]
+            if not self.store.can_claim(
+                self.session_id, f"monitoring:{index}", self._evidence_keys(cohort)
+            ):
+                raise ValueError("need a fresh monitoring cohort")
             return {}
         phase = state["phase"]
         mandatory = (
@@ -440,6 +683,14 @@ class Investigation(Actions):
             return mandatory
         held = 0.0
         if "pending" in state:
+            if state["pending"].get("intent", {}).get("path"):
+                from ..discovery.consent import fresh_scope
+
+                fresh = fresh_scope(self, token)
+            else:
+                fresh = bool(self._fresh_options(state, [state["pending"]]))
+            if not fresh:
+                raise ValueError("need fresh confirmation, verification and audit cohorts")
             pending = total(mandatory, self._pending_cost(state))
             quotes = [(pending, pending)]
             held = state["pending"].get("exploration", {}).get("held", 0)
@@ -449,11 +700,13 @@ class Investigation(Actions):
                 receipt = self.store.receipt(self.session_id, "preparation")
                 if receipt is None or receipt["status"] == "released":
                     preparation = self.host.costs["preparation"]
-            _, options = self._options(token)
+            if preview is not None:
+                attempts = preview
+            else:
+                attempts = self._review_attempts(token, preview=False)
             exploration = self.plan.policy.exploration
             quotes = []
-            for option in options:
-                attempt = self._attempt(option)
+            for attempt in attempts:
                 quote = total(mandatory, preparation, attempt)
                 peak = (
                     period_need(preparation, attempt, mandatory)
@@ -480,6 +733,19 @@ class Investigation(Actions):
     def _advance(self, token: Data) -> None:
         state = token["state"]
         row = state["pending"]
+        if "scope_plan" in row and "search" not in row:
+            # A scheduled run can wait between authorization and dispatch.
+            # Never discard a charge or an in-flight acquisition on recovery.
+            from ..discovery.consent import fresh_scope
+
+            first = row.get("question_id") if "acquisition_cost" not in row else None
+            prior = self.store.receipt(self.session_id, first or f"search:{row['index']}")
+            if (not prior or prior["status"] == "released") and not fresh_scope(self, token):
+                self.stop(token, "inadequate_evidence")
+                return
+        if row.get("development_only") and "search" in row:
+            self.stop(token, "inadequate_evidence")
+            return
         if "question_id" in row and "acquisition_cost" not in row:
             from ..discovery.acquisition import acquire
 
@@ -544,6 +810,29 @@ class Investigation(Actions):
             self.save(token)
             return
         self._record(token)
+
+    def _development_usage(self, row: Data) -> Cost:
+        """Only the acquisition and measured search inform a learning episode."""
+        charges: list[Cost] = []
+        question = row.get("question_id")
+        # A refused question is itself the failed development attempt. Its
+        # single receipt must not be charged a second time as a search.
+        for key in dict.fromkeys((row["search_action"], question)):
+            if key is None:
+                continue
+            receipt = self.store.receipt(self.session_id, key)
+            stage = "acquisition" if key == question else "search"
+            if (
+                not receipt
+                or receipt["stage"] != stage
+                or receipt["status"] not in ("settled", "failed")
+            ):
+                raise ValueError("missing development invoice")
+            # A parallel trial settles the two arms independently. The
+            # joined receipt records their bill including concurrent peak.
+            result = (receipt["result"] or {}) if stage == "search" else {}
+            charges.append(result["child_cost"] if "child_cost" in result else receipt["actual"])
+        return total(*charges)
 
     def _record(self, token: Data) -> None:
         state = token["state"]
@@ -611,7 +900,19 @@ class Investigation(Actions):
 
             row["development_root"] = development_root(row)
             compare(self, state, row)
-            learn(self.host.discovery, token, row)
+            development_cohort = self.host.cohorts.development
+            if self.host.discovery.memory is not None and "route_index" in row:
+                development_cohort = self.host.route_cohort(
+                    self.host.routes[row["route_index"]], development_cohort, "search"
+                )
+            learn(
+                self.host.discovery,
+                token,
+                row,
+                cohort=development_cohort,
+                weighted_goal=self.goal if weighted else None,
+                usage=self._development_usage(row) if self.host.discovery.memory else None,
+            )
         history.append(row)
         if self.host.discovery:
             from ..discovery.lineage import projection_root
@@ -738,7 +1039,19 @@ class Investigation(Actions):
                             state.update(cycle_complete=True, reason="awaiting_renewal")
                             self.save(token)
                             return
-                        _, options = self._options(token)
+                        _, options = self._options(token, include_paths=True)
+                        # A newly adopted baseline may remove the only
+                        # affordable route. Preserve the planner's budget
+                        # decision even when the prior panels are spent.
+                        if any(option["funded"] for option in options):
+                            options = self._fresh_options(state, options)
+                            if not options:
+                                state["evidence_warning"] = (
+                                    "Preparation requires fresh independent evidence. "
+                                    "No registered route has unused cohorts."
+                                )
+                                self.stop(token, "inadequate_evidence")
+                                continue
                         decision = self._decide(token, options)
                         if decision["choice"] is None:
                             state["decision"] = decision

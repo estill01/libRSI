@@ -188,3 +188,49 @@ retained study records. `python docs/implementation/discovery_evidence.py check`
 compares the archived qualification with the current checkout and reports
 changed inputs. Retain the previous record and explicitly requalify affected
 changes. The [release gate](release-gate.md) covers built and installed files.
+
+## Exchange and review follow-up
+
+The discovery inventory above describes the earlier candidate. Its original
+source can be reconstructed from the checkout and the stored differences
+without rerunning the experiments. Use the following checks in a development
+checkout. Choose the relevant commands for a change.
+
+```bash
+python -IB docs/implementation/verify_predecessor.py --outcomes
+python -m pytest -q tests/test_exchange_{contracts,bridge,eligibility,registry,http,operator,example}.py
+python -m pytest -q tests/test_exchange_{catalog,lineage,scope,sessions}.py tests/test_discovery_paths.py
+python -m pytest -q tests/test_exchange_{lifecycle,journal,session_codec,release}.py tests/test_discovery_library_reads.py
+python -m pytest -q tests/test_exchange_{selector,workers}.py tests/test_search_engine.py
+python -m tests.exchange_performance --packages 24 240 --samples 5
+```
+
+The last command compares local ranking and loopback reads against separate
+listing and detail calls. It asserts identical rankings. Request counts,
+response body bytes and untimed SQL read counts are separate from timings.
+The first sample includes the remote client identity check. Subsequent samples
+reuse the client. OS caches may be warm throughout. Use the data to diagnose
+overhead on that machine, without treating the generated data as evidence of
+usefulness in production.
+
+For the browser path, run `python tests/exchange_browser.py --runtime
+/path/to/env/bin/python --chromium /path/to/chromium --screens /tmp/exchange-inspection`
+with Playwright installed in the driving environment and `libRSI[server]` in the
+target environment. This optional Linux check uses ephemeral registry files,
+two loopback servers and local Chromium. It covers public and private roles,
+phone and desktop views, manual entry, conflicting evidence and removal.
+It requires neither external traffic nor published assets.
+
+To compare host costs, install the previous and current wheels under separate
+interpreters with the same locked dependencies. From the same checkout run
+`"$py" -I tests/exchange_baseline.py --samples 3` with each interpreter.
+Repeat in reverse order on the same idle core. This script uses synthetic,
+local workflows and records the Python source tree digest, operator checks,
+first sample, repeated process CPU time and wall time. Use `--cases catalog`,
+`--cases library`, `--cases sessions discovery` or `--cases improvement`
+to narrow a run. Assertions must be enabled. Keep physical callback counts,
+metered spend and result checks alongside the timing data.
+
+In a full checkout, `python -IB docs/implementation/exchange/verify.py`
+checks the separate follow-up inventory and execution receipts. The original
+discovery receipt continues to describe its own historical inputs.

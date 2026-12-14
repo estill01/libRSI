@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from decimal import Decimal
 from typing import Any
 
-from ..identity import FrozenMap, digest
+from ..identity import FrozenMap, canonical_json, digest
 from ..resources import BudgetExceeded
 from ._account import (
     Cost,
@@ -425,6 +425,27 @@ class SessionStore(Scheduler):
         with self._change(session_id) as (db, account):
             require(account, "monitoring")
             claim(db, session_id, action_id, fingerprints(keys), fingerprints(development))
+
+    def can_claim(self, session_id: str, action_id: str, keys: Sequence[str]) -> bool:
+        """Preview a protected split without reserving it. Dispatch still claims it atomically."""
+        protected = fingerprints(keys)
+        with self._db(read=True) as db:
+            prior = db.execute(
+                "SELECT identity FROM session_keys WHERE session=? AND kind='evidence' AND id=?",
+                (label(session_id), label(action_id)),
+            ).fetchone()
+            if prior is not None:
+                # A resumed reservation may see its own evidence, never that
+                # of a different action or a different selection of groups.
+                return bool(prior[0] == digest([protected, ()]))
+            return (
+                db.execute(
+                    """SELECT 1 FROM json_each(?) AS proposed
+                   JOIN session_evidence AS known ON known.key=proposed.value LIMIT 1""",
+                    (canonical_json(protected),),
+                ).fetchone()
+                is None
+            )
 
     def reserve(
         self,

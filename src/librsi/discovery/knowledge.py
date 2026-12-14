@@ -15,7 +15,8 @@ from ..resources import Ledger
 from ._comparison import compare, preflight
 from ._journal import Data, Journal, Row, context, pins
 from ._policy import Episode
-from ._principles import Finding, Principle, Template, infer
+from ._principles import Finding, Principle, Template, _components, infer
+from .lineage import research_key, source_fingerprints
 from .records import Discovery, label, labels, number, subset
 
 __all__ = ["Catalog", "Finding", "Principle", "Template", "KINDS"]
@@ -32,6 +33,56 @@ KINDS = (
     "principle",
 )
 _MANIFEST = "discovery.manifest.v1"
+
+
+def _eligible(
+    entries: dict[str, Finding],
+    invalid: set[str],
+    blocked: set[str],
+    *,
+    sharing: bool,
+) -> dict[str, Finding]:
+    """Propagate the shortest grant through ancestry, including run aliases.
+
+    A revoked or unavailable ancestor gives descendants no rights. A finite
+    grant must cover the requested finding's *own* expiry. A shorter-lived
+    derivative can therefore qualify even if its parent requested too long.
+    Visit the most restrictive sources first. Each edge is traversed once,
+    including for cycles and shared aliases.
+    """
+    links: dict[str, list[str]] = defaultdict(list)
+    bounds: list[tuple[float, str]] = []
+    for key, row in entries.items():
+        limit = (row.expires_at or 0) if sharing else math.inf
+        if key in invalid:
+            limit = 0
+        for parent in row.parents:
+            # Resolve both raw host IDs and opaque commitments without
+            # changing the issue-time manifest or import receipt.
+            mark = research_key(parent)
+            links[mark].append(key)
+            if blocked and not blocked.isdisjoint(source_fingerprints(mark)):
+                limit = 0
+        if limit != math.inf:
+            bounds.append((limit, key))
+
+    effective: dict[str, float] = {}
+    for limit, key in sorted(bounds):
+        pending = [key]
+        while pending:
+            root = pending.pop()
+            if root in effective:
+                continue
+            effective[root] = limit
+            if links:
+                pending.extend(links.pop(research_key(root), ()))
+                pending.extend(links.pop(research_key(entries[root].discovery.run_id), ()))
+    return {
+        key: row
+        for key, row in entries.items()
+        if effective.get(key, math.inf) > 0
+        and (not sharing or effective[key] >= (row.expires_at or 0))
+    }
 
 
 class Catalog(Journal):
@@ -54,7 +105,7 @@ class Catalog(Journal):
         if row.context != self.profile:
             raise PermissionError("foreign profile must use a current share")
         with self._db(write=True) as db:
-            if not finding.ids.isdisjoint(self._claimed(db)):
+            if not self._claimed(db).isdisjoint(map(research_key, finding.ids)):
                 raise ValueError("protected problem cannot enter shared knowledge")
             self._append(db, "catalog", finding.root, finding.to_dict())
         return finding.root
@@ -140,14 +191,14 @@ class Catalog(Journal):
             failure=episode.failure,
         )
 
-    def _readable(
+    def _snapshot(
         self,
         *,
         historical: bool = False,
-        sharing: tuple[str, str] | None = None,
+        sharing: str | None = None,
         retiring: str | None = None,
-    ) -> dict[str, Finding]:
-        """Resolve grants first, then propagate exclusions through explicit ancestry.
+    ) -> tuple[dict[str, Finding], dict[str, Finding]]:
+        """Return the source graph and eligible subset from the same snapshot.
 
         Release the local transaction before reading a trusted issuer. A share
         grants use to its named recipient only. A profile cannot pass imported
@@ -160,6 +211,20 @@ class Catalog(Journal):
             if retiring is not None:
                 withdrawn.add(retiring)
             revoked = self._rows(db, "revocations") if sharing else {}
+        # Check each trusted issuer once per operation, outside our own
+        # transaction. Never cache authorizations between reads. Preserve
+        # the recipient's import order even when issuers are interleaved.
+        requested: dict[str, list[str]] = defaultdict(list)
+        authorized: dict[str, Finding] = {}
+        if sharing is None:
+            for key, ref in imports.items():
+                if key not in withdrawn:
+                    requested[ref["source"]].append(key)
+            for issuer, keys in requested.items():
+                owner = self._owners.get(issuer)
+                if owner is not None:
+                    authorized.update(owner._shared(keys, self.profile, strict=False))
+
         now = self._now()
         invalid: set[str] = set()
         if not historical:
@@ -168,56 +233,35 @@ class Catalog(Journal):
                 for k, row in entries.items()
                 if k in withdrawn or row.expires_at is not None and now >= row.expires_at
             )
-        if sharing:
-            key, destination = sharing
-            if key not in entries or entries[key].expires_at is None:
-                return {}
-            expiry = entries[key].expires_at
-            assert expiry is not None
+        if sharing is not None:
             invalid.update(
                 k
                 for k, row in entries.items()
-                if destination not in row.discovery.share_with
+                if sharing not in row.discovery.share_with
                 or row.expires_at is None
-                or row.expires_at < expiry
-                or digest([k, destination]) in revoked
+                or digest([k, sharing]) in revoked
             )
 
         blocked = set()
         for name, ref in imports.items():
-            owner = self._owners.get(ref["source"])
-            if not sharing and owner is not None and name not in withdrawn:
-                try:
-                    shared = owner._shared(name, self.profile)
-                except PermissionError:
-                    pass
-                else:
-                    if digest(shared.to_dict()) != ref["finding"]:
-                        raise ValueError("imported observation changed")
-                    if shared.expires_at is not None and now < shared.expires_at:
-                        entries[name] = shared
-                        continue
+            shared = authorized.get(name)
+            if shared is not None:
+                if digest(shared.to_dict()) != ref["finding"]:
+                    raise ValueError("imported observation changed")
+                if shared.expires_at is not None and now < shared.expires_at:
+                    entries[name] = shared
+                    continue
             # Even an unavailable issuer leaves identity fingerprints. Match
             # both its native root and declared aliases across restarts.
             blocked.add(digest(name))
             blocked.update(ref["fingerprints"])
 
-        links: dict[str, list[str]] = defaultdict(list)
-        for key, row in entries.items():
-            for ref_id in row.parents:
-                links[digest(ref_id)].append(key)
-        for root in invalid:
-            blocked.update((digest(root), digest(entries[root].discovery.run_id)))
-        while blocked:
-            for child in links.pop(blocked.pop(), ()):
-                if child not in invalid:
-                    invalid.add(child)
-                    blocked.update((digest(child), digest(entries[child].discovery.run_id)))
-        return {k: row for k, row in entries.items() if k not in invalid}
+        return entries, _eligible(entries, invalid, blocked, sharing=sharing is not None)
 
     def history(self, *, historical: bool = False) -> tuple[Finding, ...]:
         """Retain local history. Missing or revoked owner access also hides derivatives."""
-        return tuple(self._readable(historical=historical).values())
+        _, readable = self._snapshot(historical=historical)
+        return tuple(readable.values())
 
     def principles(self, *, dependencies: Mapping[str, str]) -> tuple[Principle, ...]:
         return infer([r for r in self.history() if subset(r.discovery.dependencies, dependencies)])
@@ -231,40 +275,96 @@ class Catalog(Journal):
         alternatives: Sequence[str],
     ) -> tuple[str, ...]:
         """Offer scoped methods for fresh testing only. Negative local results veto reuse."""
+        return self.screen(
+            family=family, features=features, dependencies=dependencies, alternatives=alternatives
+        )[0]
+
+    def vetoed(
+        self,
+        *,
+        family: str,
+        features: Data,
+        dependencies: Mapping[str, str],
+        alternatives: Sequence[str],
+        comparison: Mapping[str, str] | None = None,
+    ) -> frozenset[str]:
+        """Return methods with current contrary evidence in this recipient's scope."""
+        return self.screen(
+            family=family,
+            features=features,
+            dependencies=dependencies,
+            alternatives=alternatives,
+            comparison=comparison,
+        )[1]
+
+    def screen(
+        self,
+        *,
+        family: str,
+        features: Data,
+        dependencies: Mapping[str, str],
+        alternatives: Sequence[str],
+        comparison: Mapping[str, str] | None = None,
+    ) -> tuple[tuple[str, ...], frozenset[str]]:
+        """Rank recommendations and identify contradictions in one permission snapshot.
+
+        A contribution's comparison pins narrow its scope. They may veto advice
+        for that exact comparison, never promote a method by themselves.
+        """
         allowed = set(labels(alternatives))
         before = context(features)
+        extended = None
+        if comparison:
+            if comparison.keys() & before.keys():
+                raise ValueError("comparison pins cannot replace task features")
+            extended = {**before, **context(comparison)}
         observed: dict[str, Discovery] = {}
         veto: set[str] = set()
         for finding in self.history():
             row = finding.discovery
             method = row.procedure.get("method")
             if (
-                method in allowed
-                and row.family == family
-                and subset(row.features, before)
-                and subset(row.dependencies, dependencies)
-                and finding.status in ("observed", "failed")
+                method not in allowed
+                or row.family != family
+                or not subset(row.dependencies, dependencies)
+                or finding.status not in ("observed", "failed")
             ):
-                if finding.status == "failed" or row.gain is not None and row.gain <= 0:
-                    # A still-current contrary finding cannot be erased by
-                    # the order of two profile journals. Supersede the old
-                    # evidence explicitly after fresh qualification.
+                continue
+            if finding.status == "failed" or row.gain is not None and row.gain <= 0:
+                # Exchange profiles match JSON 1 and 1.0, keeping bool distinct.
+                # Preserve the original stricter matching for ordinary suggestions.
+                if extended is not None:
+                    matches = all(
+                        key in extended
+                        and isinstance(value, bool) == isinstance(extended[key], bool)
+                        and value == extended[key]
+                        for key, value in row.features.items()
+                    )
+                else:
+                    matches = subset(row.features, before)
+                if matches:
                     veto.add(method)
-                elif row.promising and (method not in observed or row.context == self.profile):
-                    observed[method] = row
-        return tuple(
-            sorted(
-                (k for k in observed if k not in veto),
-                key=lambda k: (-(observed[k].gain or 0), observed[k].cost or 0, k),
-            )
+            elif (
+                row.promising
+                and (method not in observed or row.context == self.profile)
+                and subset(row.features, before)
+            ):
+                observed[method] = row
+        choices = sorted(
+            (k for k in observed if k not in veto),
+            key=lambda k: (-(observed[k].gain or 0), observed[k].cost or 0, k),
         )
+        return tuple(choices), frozenset(veto)
 
     def withdraw(self, root: str, *, reason: str, superseded_by: str | None = None) -> None:
         """Record a permanent retraction, optionally citing an independent successor."""
         event = dict(reason=label(reason), superseded_by=superseded_by)
         # Check live issuer permissions outside the write transaction. A
         # descendant losing its only support cannot replace its own ancestor.
-        eligible = superseded_by is None or superseded_by in self._readable(retiring=root)
+        eligible = True
+        if superseded_by is not None:
+            _, readable = self._snapshot(retiring=root)
+            eligible = superseded_by in readable
         with self._db(write=True) as db:
             withdrawn = self._rows(db, "withdrawals")
             if withdrawn.get(root) == event:
@@ -306,10 +406,8 @@ class Catalog(Journal):
                 dict(root=root, destination=label(destination)),
             )
 
-    def _shared(self, root: str, destination: str) -> Finding:
-        item = self._readable(sharing=(root, destination)).get(root)
-        if item is None:
-            raise PermissionError("absent, expired or revoked discovery share")
+    @staticmethod
+    def _curated(item: Finding) -> None:
         # Historical opaque procedures and arbitrary free text require explicit curation.
         row = item.discovery
         procedure = row.procedure
@@ -327,10 +425,57 @@ class Catalog(Journal):
         label(procedure["method"])
         for op in procedure["operations"]:
             label(op)
-        return item
+
+    def _shared(
+        self,
+        roots: Sequence[str],
+        destination: str,
+        *,
+        strict: bool,
+        require_independent: bool = False,
+    ) -> dict[str, Finding]:
+        entries, readable = self._snapshot(sharing=destination)
+        selected: dict[str, Finding] = {}
+        for root in roots:
+            try:
+                item = readable.get(root)
+                if item is None:
+                    raise PermissionError("absent, expired or revoked discovery share")
+                self._curated(item)
+            except PermissionError:
+                if strict:
+                    raise
+            else:
+                selected[root] = item
+        if require_independent and len(selected) > 1:
+            # An unselected intermediate may connect two otherwise disjoint
+            # findings, even when its own requested grant was too long.
+            groups = _components(entries.values(), include_family=False)
+            if len({groups[key] for key in selected}) != len(selected):
+                raise ValueError("require independent discovery findings")
+        return selected
+
+    def shared(
+        self, roots: Sequence[str], *, destination: str, require_independent: bool = False
+    ) -> tuple[Finding, ...]:
+        """Require a current, curated grant for every root in one issuer snapshot.
+
+        Return findings in canonical root order. Reject duplicates and mixed
+        authorized and unauthorized batches. A later use needs a fresh check.
+        With require_independent, selected roots must be in separate connected
+        components of the issuer's declared lineage. A shared family is allowed.
+        """
+        return tuple(
+            self._shared(
+                labels(roots),
+                label(destination),
+                strict=True,
+                require_independent=require_independent,
+            ).values()
+        )
 
     def export(self, roots: Sequence[str], *, destination: str) -> str:
-        selected = [self._shared(root, label(destination)).to_dict() for root in labels(roots)]
+        selected = [row.to_dict() for row in self.shared(roots, destination=destination)]
         if not selected:
             raise ValueError("empty manifest")
         return canonical_json(
@@ -355,7 +500,7 @@ class Catalog(Journal):
         with self._db(write=True) as db:
             prior = self._claimed(db)
             for item in items:
-                if not item.ids.isdisjoint(prior):
+                if not prior.isdisjoint(map(research_key, item.ids)):
                     raise ValueError("protected observation cannot be imported")
                 if item.expires_at is None or self._now() >= item.expires_at:
                     raise PermissionError("expired share")
@@ -439,12 +584,11 @@ class Catalog(Journal):
                 if result is None:
                     raise ValueError("unresolved recipient assessment")
                 return result
-            if (
-                not self._claimed(db).isdisjoint(identities)
-                or not identities.isdisjoint(
-                    (template.root, template.principle.root, *template.principle.source_ids)
-                )
-                or not self._sources(db).isdisjoint(digest(k) for k in identities)
+            if len(set(map(research_key, panel))) != len(panel):
+                raise ValueError("recipient cases need independent identities")
+            ancestry = (template.root, template.principle.root, *template.principle.source_ids)
+            if self._overlaps(db, identities) or not set(map(research_key, identities)).isdisjoint(
+                map(research_key, ancestry)
             ):
                 raise ValueError("recipient panel overlaps prior evidence or descendants")
             preflight(

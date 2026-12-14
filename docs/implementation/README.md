@@ -1,6 +1,13 @@
 # libRSI Internal Implementation Program
 
-The [current program](program.md) tracks the computational architecture,
+The [review and sharing follow-up](exchange/README.md) tracks the
+whole-project audit, corrections and shared registry separately. The
+[exchange guide](../exchange.md) explains the public interfaces. Run
+`python -IB docs/implementation/verify_predecessor.py --outcomes` to
+reconstruct and check the exact historical discovery candidate. Its
+evidence remains tied to that revision.
+
+The [preserved program](program.md) tracks the computational architecture,
 audit findings and integrated demonstrations. Edit [program.json](program.json)
 and run `python docs/implementation/render.py`. The `--check` mode validates
 the graph, evidence links and generated output in CI.

@@ -84,6 +84,35 @@ def request_review(run: Investigation, token: Data, selected: Data) -> bool:
     return True
 
 
+def fresh_scope(run: Investigation, token: Data) -> bool:
+    """Recheck the exact pending route without generating offers or reserving cases.
+
+    Scope review may have paused on a diagnostic whose value depends on
+    later direct measurements. Validate those panels at their actual offsets.
+    Linked routes are uniquely identified by method in the frozen menu.
+    """
+    state = token["state"]
+    pending = state["pending"]
+    path = pending["intent"].get("path")
+    if not path:
+        return bool(run._fresh_options(state, [pending]))
+    spec = run.host.discovery
+    assert spec is not None
+    routes = {route.method: (index, route) for index, route in enumerate(run.host.routes)}
+    steps = [pending]
+    for method in path["steps"][1:]:
+        index, route = routes[method]
+        steps.append(
+            {
+                "route_index": index,
+                "method": method,
+                "confirmation_groups": route.confirmation_groups,
+                "diagnostic": spec.actions[method].diagnostic,
+            }
+        )
+    return run._fresh_path(token, steps, {})
+
+
 def decide_review(
     controller: Sessions, sid: str, *, checkpoint: str, plan: str, approval_id: str, accept: bool
 ) -> None:
@@ -109,6 +138,8 @@ def decide_review(
         raise ValueError("stale or incorrect scope decision")
     controller._current(token)
     run = controller._worker(sid, contract)
+    if accept and not fresh_scope(run, token):
+        raise ValueError("scope approval requires a current route with fresh independent evidence")
     offer = state.pop("scope_review")
     authority = _authority(run, token, state.pop("scope_parent"))
     if digest(offer) != digest(_offer(run, token, authority, offer["cost"])):

@@ -78,6 +78,15 @@ def intent(
         reason=decision["reason"],
         policy=decision.get("research"),
     )
+    ranking = decision["discovery"]
+    if ranking["choice"] != ranking["route"]:
+        # Preserve the reason to fund a prerequisite without representing
+        # a terminal forecast as that first step's measured reward.
+        route = ranking["estimates"][ranking["route"]]
+        body["path"] = {
+            k: route[k] for k in ("steps", "gains", "probability", "net", "cost_per_success")
+        }
+        body["path"]["cost"] = total(route["attempt"], token["mandatory"])
     return {**body, "id": digest(body)}
 
 

@@ -10,7 +10,7 @@ from typing import Any
 from ..experimental import EvidenceLedger
 from ..identity import FrozenMap, digest, freeze
 from ..objectives import Objective
-from ..recursion import COMPONENTS, RecursionPolicy
+from ..recursion import COMPONENTS, RecursionPolicy, _minimum_cost
 from ..representations import Environment, Procedure
 from ..resources import Budget, Ledger
 from ..search import Space
@@ -127,11 +127,28 @@ class Target:
         name: str | None = None,
     ) -> Target:
         """Adapt function(case, **configuration) without mutating its defaults."""
+        try:
+            signature = inspect.signature(function)
+            parameter = signature.parameters.get("ledger")
+            metered = (
+                "ledger" not in space
+                and parameter is not None
+                and parameter.kind in (parameter.POSITIONAL_OR_KEYWORD, parameter.KEYWORD_ONLY)
+                and "ledger" not in signature.bind_partial(None).arguments
+            )
+        except (TypeError, ValueError):
+            metered = False
+
+        def run(config: Config, case: Any, *, ledger: Ledger) -> Any:
+            if metered:
+                return function(case, **config, ledger=ledger)
+            return function(case, **config)
+
         return cls(
             name or function.__name__,
             initial,
             space,
-            lambda config, case: function(case, **config),
+            run,
             version,
         )
 
@@ -258,31 +275,35 @@ class Request:
         # individual case executions separately as compute units.
         reserve = 1 + (2 if self.validation else 0) + (9 if self.automatic else 2)
         free = max(0, self.budget.evaluations - reserve)
+        size = len(self.development)
+        independent = len(set(self.groups(self.development))) if self.group_key else size
         minimum = 2 + 2 * self.contextual.panel_size if self.contextual else 3
         extra = (
             int(max(0, free - 2) * self.recursion_policy.fraction)
-            if self.recursive
-            and self.search == "adaptive"
-            and (
-                len(set(self.groups(self.development))) if self.group_key else len(self.development)
-            )
-            >= minimum
+            if self.recursive and self.search == "adaptive" and independent >= minimum
             else 0
         )
         # In the worst case the full recursive allowance is returned to
         # ordinary search. Each such trial visits the whole development set.
-        size = len(self.development)
         samples = (free + 1) * size + self.assessment_units
         minimum_search = 2 if self.automatic else 1
         direct = free - extra
-        if self.contextual and self.budget.compute_units is not None:
+        minimum_samples = (minimum_search + 1) * size + self.assessment_units
+        if self.budget.compute_units is not None:
             # One selector evaluation needs one sample. Direct evaluations
             # need the entire cohort. Protect both search and final checks.
             samples = min(samples, int(self.budget.compute_units))
             units = samples - size - self.assessment_units
             extra = min(extra, max(0, units - minimum_search * size))
             direct = max(0, min(free - extra, (units - extra) // size))
-        return dict(
+        blockers = []
+        if free < minimum_search:
+            blockers.append("insufficient-evaluations")
+        if self.budget.compute_units is not None and self.budget.compute_units < minimum_samples:
+            blockers.append("insufficient-compute")
+        if self.budget.seconds == 0:
+            blockers.append("no-time")
+        plan: dict[str, Any] = dict(
             target=self.target.name,
             **(
                 {
@@ -297,20 +318,35 @@ class Request:
                 else {}
             ),
             planned_samples=samples,
+            minimum_samples=minimum_samples,
             objective=asdict(self.objective),
             budget=asdict(self.budget),
             reserved_evaluations=reserve,
             recursive_evaluations=extra,
             search_evaluations=direct,
-            ready=direct >= minimum_search,
+            ready=not blockers,
+            blockers=blockers,
             cost_usd=None,
             model_calls=None,
             verification="independent" if self.verification else "repeat",
+            verification_scheduled=self.automatic,
             splits={
                 s: len(getattr(self, s))
                 for s in ("development", "validation", "qualification", "verification")
             },
         )
+        if self.recursive and self.contextual is None:
+            trials = self.recursion_policy.downstream_trials
+            price = _minimum_cost(
+                self.recursion_policy, max(1, independent - 2) * trials, 2 * trials
+            )
+            plan["recursion"] = {
+                "independent_groups": independent,
+                "minimum_groups": minimum,
+                "minimum_evaluations": price,
+                "ready": not blockers and extra >= price,
+            }
+        return plan
 
 
 @dataclass(frozen=True)

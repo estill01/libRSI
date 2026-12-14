@@ -129,10 +129,16 @@ def _measure(
 
     rows = sample("tracked")
     protected = any(goal.violations(row) for row in rows)
-    if state["fallback"] is not None:
-        comparison = goal.compare(
-            sample("fallback"), rows, groups=_groups(cohort, policy.group_key)
+    reference = "fallback" if state["fallback"] is not None else "withdrawn_fallback"
+    if state.get(reference) is not None:
+        prior = sample(reference)
+        comparison = goal.compare(prior, rows, groups=_groups(cohort, policy.group_key))
+        # Both revisions were measured. Never restore a fallback observed to
+        # violate the same absolute criteria on this very cohort.
+        comparison["fallback_violations"] = sorted(
+            {name for row in prior for name in goal.violations(row)}
         )
+        comparison["reference_role"] = reference
         passed = comparison["accepted"]
     else:
         # An initial baseline has no proven predecessor. Only explicit
@@ -143,7 +149,7 @@ def _measure(
         "accepted"
         if passed
         else "rejected"
-        if protected or state["fallback"] is not None
+        if protected or state.get(reference) is not None
         else "inconclusive"
     )
     observation = Observation(
@@ -172,6 +178,10 @@ def _decision(
     authorized = policy.authorized and observation.disposition != "inconclusive"
     criteria = EffectivenessPolicy(policy.max_age, policy.retire_after)
     index = tick.state["sequence"] + 1
+    comparison = tick.state["comparison"]
+    violations = (
+        comparison["fallback_violations"] if comparison.get("reference_role") == "fallback" else []
+    )
     if history[-1]["root"] == tick.state["prior"]:
         ledger.check()
         try:
@@ -184,6 +194,7 @@ def _decision(
                 authorized=authorized,
                 dependencies=target.dependencies,
                 expected_head=tick.state["prior"],
+                fallback_violations=violations,
             )
         finally:
             # A replacement must also pay for time spent committing the decision.
@@ -197,6 +208,7 @@ def _decision(
             and event.get("policy") == asdict(criteria)
             and event["authorized"] is authorized
             and tick.state["observation"] in event["observations"]
+            and event.get("fallback_review", {}).get("violations", ()) == tuple(violations)
         ):
             return event
     raise ValueError("monitoring evidence was superseded before publication")
@@ -263,7 +275,13 @@ def monitor(
             tick.begin(head, evidence, policy._replacement(), ledger)
         else:
             ledger = Ledger.resume(tick.state["ledger"])
-        if "observation" not in tick.state:
+        # A pre-upgrade tick may have persisted measurements without assessing
+        # the fallback. Rebuild that decision from its receipts before commit.
+        if "observation" not in tick.state or (
+            head["root"] == tick.state["prior"]
+            and head["state"]["fallback"] is not None
+            and "fallback_violations" not in tick.state["comparison"]
+        ):
             if head["root"] != tick.state["prior"]:
                 raise ValueError("monitoring evidence was superseded before publication")
             _measure(tick, ledger, target, goal, evaluator, policy, head["state"])
@@ -275,6 +293,8 @@ def monitor(
                 active=event["state"]["active"],
                 resource_usage=ledger.usage,
             )
+            if "fallback_review" in event:
+                summary["fallback_review"] = event["fallback_review"]
             if not (
                 policy.replace_on_drift
                 and summary["decision"]["requalify"]

@@ -122,6 +122,7 @@ class Plan:
     study: FrozenMap | None
     discovery: FrozenMap | None = field(default=None, kw_only=True)
     text_dollars: float | None = field(default=None, kw_only=True, repr=False)
+    opening: FrozenMap | None = field(default=None, kw_only=True, repr=False)
 
     @property
     def ready(self) -> bool:
@@ -162,7 +163,7 @@ class Plan:
         # This display is derived from already-bound request and source
         # identities. Preserve the historical digest of the executable plan.
         request = self.request
-        resolution = {
+        resolution: dict[str, Any] = {
             "objective": (
                 "text"
                 if isinstance(request.objective, str)
@@ -181,6 +182,8 @@ class Plan:
                 "A later serving version may change the eligible routes at execution."
             ),
         }
+        if self.opening is not None:
+            resolution["opening"] = self.opening.to_dict()
         return {**self._document(), "root": self.root, "resolution": resolution}
 
     def validate_proposal(self, proposal: Mapping[str, Any]) -> None:
@@ -340,7 +343,7 @@ def _route_sizes(host: Host, route: Route) -> dict[str, int]:
 
 def _estimate(
     host: Host, caps: Mapping[str, float], mode: str, policy: Policy, questions: list[str]
-) -> tuple[FrozenMap, FrozenMap, FrozenMap]:
+) -> tuple[FrozenMap, FrozenMap, FrozenMap, FrozenMap | None]:
     from .host import Route, period_need, total
 
     required = ["search"]
@@ -373,14 +376,14 @@ def _estimate(
     acquisitions: dict[int, Mapping[str, float]] = {}
     diagnostic: set[int] = set()
     unavailable: set[int] = set()
+    dependent: set[int] = set()
     if spec:
         for i, route in enumerate(routes):
             operation = spec.actions.get(route.method)
             if operation and operation.diagnostic:
                 diagnostic.add(i)
             if operation and operation.requires:
-                # A dependent action cannot establish the opening quote.
-                unavailable.add(i)
+                dependent.add(i)
             inquiry = spec.inquiries.get(route.method)
             if inquiry:
                 acquisitions[i] = inquiry.maximum
@@ -466,8 +469,9 @@ def _estimate(
             eligible.clear()
         elif host.routes:
             eligible = set(alternatives) | set(range(len(host.routes), len(routes)))
-    if unavailable:
-        eligible -= unavailable
+    bound = eligible - unavailable
+    if unavailable or dependent:
+        eligible = bound - dependent
         if not eligible:
             questions.append("Which authorized source or independent alternative is available?")
     needs = {}
@@ -507,6 +511,7 @@ def _estimate(
                         f"Can route {i + 1} ({routes[i].method}) include {short} more independent {stage} groups?"
                     )
                     eligible.discard(i)
+                    bound.discard(i)
 
     # Keep each route's search and confirmation prices paired throughout.
     # The minimum never combines the cheapest stages of different routes.
@@ -532,6 +537,62 @@ def _estimate(
     feasible = [
         i for i in affordable if all(period_quotes[i].get(k, 0) <= v for k, v in per_period.items())
     ]
+    # The first decision cannot borrow a forecast from a different route or
+    # from future trials. Dynamic discovery proposals remain unknown at plan
+    # time and are checked when their actual offer is made.
+    opening = feasible
+    linked_first: FrozenMap | None = None
+    if feasible and not generated and (policy.economic or policy.least_cost):
+        opening = []
+
+        def priced(i: int, *, linked: bool = False) -> bool:
+            route = routes[i]
+            operation = spec.actions.get(route.method) if spec else None
+            if (
+                policy.economic
+                and route.expected_gain is None
+                and not (operation and (operation.info or (operation.impact and not linked)))
+            ):
+                return False
+            return not policy.least_cost or bool(route.probability)
+
+        opening = [i for i in feasible if priced(i)]
+        if dependent:
+            # A diagnostic with no standalone price of success can still
+            # lead to the cheapest priced outcome even when a standalone
+            # forecast exists. Compare complete paths, including setup once.
+            from ..discovery.economics import static_paths
+
+            cheapest = min((quotes[i].get("dollars", 0) for i in opening), default=None)
+            paths = static_paths(host, bound, set(), host.max_rounds)
+            for i, steps in paths.items():
+                if not priced(i, linked=True) or steps[0] not in feasible:
+                    continue
+                amount = total(setup, final, *(path[j] for j in steps))
+                if cheapest is not None and amount.get("dollars", 0) >= cheapest:
+                    continue
+                if any(
+                    amount.get(unit, 0) > limit
+                    for limits in (caps, per_period)
+                    for unit, limit in limits.items()
+                ):
+                    continue
+                cheapest = amount.get("dollars", 0)
+                linked_first = FrozenMap(
+                    dict(
+                        route=steps[0],
+                        steps=steps,
+                        minimum=amount,
+                        reserve=total(final, *(checks[j] for j in steps)),
+                    )
+                )
+        if not opening and not linked_first and not questions:
+            requirements = []
+            if policy.economic:
+                requirements.append("an expected gain")
+            if policy.least_cost:
+                requirements.append("a positive success probability")
+            questions.append(f"Which affordable first route has {' and '.join(requirements)}?")
     index = min(
         feasible or affordable or sorted(eligible) or range(len(quotes)),
         key=lambda i: quotes[i].get("dollars", 0),
@@ -606,7 +667,21 @@ def _estimate(
             else None,
             "requires_review": True,
         }
-    return FrozenMap(needs), FrozenMap(projection), FrozenMap(reserve)
+    # The original projection is the physical minimum. Keep it in the pinned
+    # plan so an existing registration remains replayable, and expose any
+    # higher policy-specific opening price in the explanatory resolution.
+    first = linked_first
+    if linked_first and exploration:
+        amount = dict(linked_first["minimum"])
+        amount["dollars"] = max(amount.get("dollars", 0), projection["minimum"]["dollars"])
+        first = FrozenMap({**linked_first, "minimum": amount})
+    if first is None and opening and index not in opening:
+        selected = min(opening, key=lambda i: quotes[i].get("dollars", 0))
+        amount = dict(quotes[selected])
+        if exploration:
+            amount["dollars"] = max(amount.get("dollars", 0), projection["minimum"]["dollars"])
+        first = FrozenMap(dict(route=selected, minimum=amount, reserve=reserves[selected]))
+    return FrozenMap(needs), FrozenMap(projection), FrozenMap(reserve), first
 
 
 def plan(host: Host, request: Request) -> Plan:
@@ -725,7 +800,7 @@ def plan(host: Host, request: Request) -> Plan:
         digest([caps, policy.to_dict()]),
         "bounded-spend",
     )
-    needs, projected, reserve = _estimate(host, caps, request.mode, policy, questions)
+    needs, projected, reserve, opening = _estimate(host, caps, request.mode, policy, questions)
     return Plan(
         request,
         host_root,
@@ -742,6 +817,7 @@ def plan(host: Host, request: Request) -> Plan:
         tuple(questions),
         FrozenMap(host.study.to_dict()) if host.study is not None else None,
         text_dollars=dollars,
+        opening=opening,
         discovery=host.discovery.contract(host) if host.discovery else None,
     )
 

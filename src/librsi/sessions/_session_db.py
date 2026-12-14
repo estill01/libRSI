@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 import threading
@@ -31,11 +32,32 @@ CREATE TABLE IF NOT EXISTS session_leases (
 """
 
 
+def _encoded(body: Record, sid: str, *extra: str) -> tuple[str, str]:
+    """Store the same canonical body and digest([sid, *extra, body]) as before."""
+    text = canonical_json(body)
+    # The canonical list encoder uses commas without whitespace. Replace
+    # only the outer closing bracket to append the already validated body.
+    prefix = canonical_json([sid, *extra])[:-1]
+    envelope = f"{prefix},{text}]"
+    return text, hashlib.sha256(envelope.encode("utf-8")).hexdigest()
+
+
 def checked(row: tuple[str, str] | None, *key: str) -> Record | None:
     if row is None:
         return None
     body = json.loads(row[0])
-    if digest([*key, body]) != row[1]:
+    # json.loads returns plain JSON containers with string keys. Native
+    # encoding suffices here. Re-encode even historical noncanonical rows
+    # so the commitment always covers the decoded value and its exact key.
+    envelope = [*key, body]
+    try:
+        text = json.dumps(
+            envelope, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+        )
+    except (RecursionError, ValueError):
+        # Preserve the stack-safe encoder and rejection of non-finite numbers.
+        text = canonical_json(envelope)
+    if hashlib.sha256(text.encode("utf-8")).hexdigest() != row[1]:
         raise ValueError("session record integrity check failed")
     return body
 
@@ -97,7 +119,7 @@ def put_receipt(db: sqlite3.Connection, receipt: Record) -> None:
     db.execute(
         """INSERT INTO session_receipts VALUES (?,?,?,?)
            ON CONFLICT(session,action) DO UPDATE SET body=excluded.body,root=excluded.root""",
-        (sid, action, canonical_json(receipt), digest([sid, action, receipt])),
+        (sid, action, *_encoded(receipt, sid, action)),
     )
 
 
@@ -133,7 +155,7 @@ def save(db: sqlite3.Connection, account: Record) -> None:
     db.execute(
         """INSERT INTO session_accounts VALUES (?,?,?)
            ON CONFLICT(id) DO UPDATE SET body=excluded.body,root=excluded.root""",
-        (sid, canonical_json(body), digest([sid, body])),
+        (sid, *_encoded(body, sid)),
     )
 
 

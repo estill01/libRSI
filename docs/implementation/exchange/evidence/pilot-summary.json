@@ -1,0 +1,803 @@
+{
+  "freeze_sha256": "8efa59dc7f9329d11b3088c8dbd45f96dafb39b29e6d5cc78fbc774686804d87",
+  "measurements_sha256": "75ae0a80363bc306db2b447cf0fc689bcaaa15d73b0536a762d5524b84465489",
+  "unique_batches": 30696,
+  "paired_decisions": 24,
+  "terminal_batches": 6144,
+  "recipient_holds": 7,
+  "exchange_issued": 17,
+  "receipt_counts": {
+    "search": 48,
+    "confirmation": 42,
+    "verification": 42,
+    "audit": 42
+  },
+  "total_spend": {
+    "local": {
+      "coordination": 2.4000000000000004,
+      "research": 160.8,
+      "terminal": 30.72,
+      "trial": 76.80000000000001,
+      "validation": 24.0
+    },
+    "exchange": {
+      "coordination": 9.600000000000001,
+      "research": 153.60000000000002,
+      "terminal": 30.72,
+      "trial": 76.80000000000001,
+      "validation": 19.5
+    }
+  },
+  "comparisons": {
+    "packing_stable": {
+      "campaigns": {
+        "wins": 0,
+        "ties": 6,
+        "losses": 0
+      },
+      "bonferroni_sign_p": null,
+      "terminal": {
+        "wins": 0,
+        "ties": 1536,
+        "losses": 0
+      },
+      "quality": {
+        "local": 0.9870000335524344,
+        "exchange": 0.9870000335524344
+      },
+      "exchange_minus_local": 0.0,
+      "campaign_interval": [
+        -1.0,
+        1.0
+      ],
+      "conditional_interval": [
+        -0.08129144628179345,
+        0.08129144628179345
+      ],
+      "mean_spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      },
+      "net_usd": {
+        "128": {
+          "one_recipient": 0.0,
+          "eight_exchange_only": 5.8625,
+          "eight_both_share": 0.0
+        },
+        "2000": {
+          "one_recipient": 0.0,
+          "eight_exchange_only": 5.8625,
+          "eight_both_share": 0.0
+        }
+      }
+    },
+    "packing_shifted": {
+      "campaigns": {
+        "wins": 0,
+        "ties": 6,
+        "losses": 0
+      },
+      "bonferroni_sign_p": null,
+      "terminal": {
+        "wins": 0,
+        "ties": 1536,
+        "losses": 0
+      },
+      "quality": {
+        "local": 1.0,
+        "exchange": 1.0
+      },
+      "exchange_minus_local": 0.0,
+      "campaign_interval": [
+        -1.0,
+        1.0
+      ],
+      "conditional_interval": [
+        -0.08129144628179345,
+        0.08129144628179345
+      ],
+      "mean_spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      },
+      "net_usd": {
+        "128": {
+          "one_recipient": 0.0,
+          "eight_exchange_only": 5.8625,
+          "eight_both_share": 0.0
+        },
+        "2000": {
+          "one_recipient": 0.0,
+          "eight_exchange_only": 5.8625,
+          "eight_both_share": 0.0
+        }
+      }
+    },
+    "scheduling_stable": {
+      "campaigns": {
+        "wins": 2,
+        "ties": 3,
+        "losses": 1
+      },
+      "bonferroni_sign_p": 1.0,
+      "terminal": {
+        "wins": 181,
+        "ties": 1008,
+        "losses": 347
+      },
+      "quality": {
+        "local": 0.8996328866168071,
+        "exchange": 0.8722076433080092
+      },
+      "exchange_minus_local": -0.02742524330879799,
+      "campaign_interval": [
+        -1.0,
+        1.0
+      ],
+      "conditional_interval": [
+        -0.10871668959059144,
+        0.053866202972995464
+      ],
+      "mean_spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      },
+      "net_usd": {
+        "128": {
+          "one_recipient": -0.7020862287052285,
+          "eight_exchange_only": 5.160413771294771,
+          "eight_both_share": -0.7020862287052285
+        },
+        "2000": {
+          "one_recipient": -10.970097323519196,
+          "eight_exchange_only": -5.1075973235191965,
+          "eight_both_share": -10.970097323519196
+        }
+      }
+    },
+    "scheduling_shifted": {
+      "campaigns": {
+        "wins": 0,
+        "ties": 0,
+        "losses": 6
+      },
+      "bonferroni_sign_p": 0.125,
+      "terminal": {
+        "wins": 0,
+        "ties": 0,
+        "losses": 1536
+      },
+      "quality": {
+        "local": 1.0,
+        "exchange": 0.7764014474806848
+      },
+      "exchange_minus_local": -0.22359855251931512,
+      "campaign_interval": [
+        -1.0,
+        1.0
+      ],
+      "conditional_interval": [
+        -0.30488999880110856,
+        -0.14230710623752169
+      ],
+      "mean_spend": {
+        "local": 12.280000000000001,
+        "exchange": 11.530000000000001
+      },
+      "net_usd": {
+        "128": {
+          "one_recipient": -4.974122944494468,
+          "eight_exchange_only": 0.8883770555055319,
+          "eight_both_share": -4.974122944494468
+        },
+        "2000": {
+          "one_recipient": -88.68942100772605,
+          "eight_exchange_only": -82.82692100772606,
+          "eight_both_share": -88.68942100772605
+        }
+      }
+    }
+  },
+  "campaigns": [
+    {
+      "key": [
+        "packing",
+        "stable",
+        0
+      ],
+      "methods": [
+        "balanced",
+        "balanced"
+      ],
+      "quality": {
+        "local": 0.9859673703824239,
+        "exchange": 0.9859673703824239
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "packing",
+        "stable",
+        1
+      ],
+      "methods": [
+        "balanced",
+        "balanced"
+      ],
+      "quality": {
+        "local": 0.9853530545712169,
+        "exchange": 0.9853530545712169
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "packing",
+        "stable",
+        2
+      ],
+      "methods": [
+        "balanced",
+        "balanced"
+      ],
+      "quality": {
+        "local": 0.9861333978171021,
+        "exchange": 0.9861333978171021
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "packing",
+        "stable",
+        3
+      ],
+      "methods": [
+        "balanced",
+        "balanced"
+      ],
+      "quality": {
+        "local": 0.9893062219746012,
+        "exchange": 0.9893062219746012
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "packing",
+        "stable",
+        4
+      ],
+      "methods": [
+        "balanced",
+        "balanced"
+      ],
+      "quality": {
+        "local": 0.9870373739530581,
+        "exchange": 0.9870373739530581
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "packing",
+        "stable",
+        5
+      ],
+      "methods": [
+        "balanced",
+        "balanced"
+      ],
+      "quality": {
+        "local": 0.9882027826162046,
+        "exchange": 0.9882027826162046
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "packing",
+        "shifted",
+        0
+      ],
+      "methods": [
+        "balanced",
+        "balanced"
+      ],
+      "quality": {
+        "local": 1.0,
+        "exchange": 1.0
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "packing",
+        "shifted",
+        1
+      ],
+      "methods": [
+        "balanced",
+        "balanced"
+      ],
+      "quality": {
+        "local": 1.0,
+        "exchange": 1.0
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "packing",
+        "shifted",
+        2
+      ],
+      "methods": [
+        "balanced",
+        "balanced"
+      ],
+      "quality": {
+        "local": 1.0,
+        "exchange": 1.0
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "packing",
+        "shifted",
+        3
+      ],
+      "methods": [
+        "balanced",
+        "balanced"
+      ],
+      "quality": {
+        "local": 1.0,
+        "exchange": 1.0
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "packing",
+        "shifted",
+        4
+      ],
+      "methods": [
+        "balanced",
+        "balanced"
+      ],
+      "quality": {
+        "local": 1.0,
+        "exchange": 1.0
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "packing",
+        "shifted",
+        5
+      ],
+      "methods": [
+        "balanced",
+        "balanced"
+      ],
+      "quality": {
+        "local": 1.0,
+        "exchange": 1.0
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "scheduling",
+        "stable",
+        0
+      ],
+      "methods": [
+        "balanced",
+        "value"
+      ],
+      "quality": {
+        "local": 0.9023487102723635,
+        "exchange": 0.7277681136375846
+      },
+      "delta": -0.17458059663477887,
+      "cases": {
+        "wins": 18,
+        "ties": 26,
+        "losses": 212
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "scheduling",
+        "stable",
+        1
+      ],
+      "methods": [
+        "density",
+        "density"
+      ],
+      "quality": {
+        "local": 0.8940287449985796,
+        "exchange": 0.8940287449985796
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "scheduling",
+        "stable",
+        2
+      ],
+      "methods": [
+        "balanced",
+        "density"
+      ],
+      "quality": {
+        "local": 0.9029254769065275,
+        "exchange": 0.9084336226193199
+      },
+      "delta": 0.0055081457127924074,
+      "cases": {
+        "wins": 77,
+        "ties": 118,
+        "losses": 61
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "scheduling",
+        "stable",
+        3
+      ],
+      "methods": [
+        "balanced",
+        "density"
+      ],
+      "quality": {
+        "local": 0.8939389827251222,
+        "exchange": 0.8984599737943207
+      },
+      "delta": 0.004520991069198543,
+      "cases": {
+        "wins": 86,
+        "ties": 96,
+        "losses": 74
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "scheduling",
+        "stable",
+        4
+      ],
+      "methods": [
+        "density",
+        "density"
+      ],
+      "quality": {
+        "local": 0.905169661294455,
+        "exchange": 0.905169661294455
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "scheduling",
+        "stable",
+        5
+      ],
+      "methods": [
+        "density",
+        "density"
+      ],
+      "quality": {
+        "local": 0.899385743503795,
+        "exchange": 0.899385743503795
+      },
+      "delta": 0.0,
+      "cases": {
+        "wins": 0,
+        "ties": 256,
+        "losses": 0
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 12.280000000000001
+      }
+    },
+    {
+      "key": [
+        "scheduling",
+        "shifted",
+        0
+      ],
+      "methods": [
+        "specialized",
+        "input"
+      ],
+      "quality": {
+        "local": 1.0,
+        "exchange": 0.7790985312960408
+      },
+      "delta": -0.22090146870395916,
+      "cases": {
+        "wins": 0,
+        "ties": 0,
+        "losses": 256
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 11.530000000000001
+      }
+    },
+    {
+      "key": [
+        "scheduling",
+        "shifted",
+        1
+      ],
+      "methods": [
+        "specialized",
+        "input"
+      ],
+      "quality": {
+        "local": 1.0,
+        "exchange": 0.7737770020108151
+      },
+      "delta": -0.22622299798918485,
+      "cases": {
+        "wins": 0,
+        "ties": 0,
+        "losses": 256
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 11.530000000000001
+      }
+    },
+    {
+      "key": [
+        "scheduling",
+        "shifted",
+        2
+      ],
+      "methods": [
+        "specialized",
+        "input"
+      ],
+      "quality": {
+        "local": 1.0,
+        "exchange": 0.7768559160322077
+      },
+      "delta": -0.22314408396779223,
+      "cases": {
+        "wins": 0,
+        "ties": 0,
+        "losses": 256
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 11.530000000000001
+      }
+    },
+    {
+      "key": [
+        "scheduling",
+        "shifted",
+        3
+      ],
+      "methods": [
+        "specialized",
+        "input"
+      ],
+      "quality": {
+        "local": 1.0,
+        "exchange": 0.7739650978711139
+      },
+      "delta": -0.22603490212888613,
+      "cases": {
+        "wins": 0,
+        "ties": 0,
+        "losses": 256
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 11.530000000000001
+      }
+    },
+    {
+      "key": [
+        "scheduling",
+        "shifted",
+        4
+      ],
+      "methods": [
+        "specialized",
+        "input"
+      ],
+      "quality": {
+        "local": 1.0,
+        "exchange": 0.7745095338629937
+      },
+      "delta": -0.2254904661370063,
+      "cases": {
+        "wins": 0,
+        "ties": 0,
+        "losses": 256
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 11.530000000000001
+      }
+    },
+    {
+      "key": [
+        "scheduling",
+        "shifted",
+        5
+      ],
+      "methods": [
+        "specialized",
+        "input"
+      ],
+      "quality": {
+        "local": 1.0,
+        "exchange": 0.7802026038109381
+      },
+      "delta": -0.21979739618906194,
+      "cases": {
+        "wins": 0,
+        "ties": 0,
+        "losses": 256
+      },
+      "spend": {
+        "local": 12.280000000000001,
+        "exchange": 11.530000000000001
+      }
+    }
+  ]
+}

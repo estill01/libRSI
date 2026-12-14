@@ -61,6 +61,22 @@ def main() -> None:
     )
     if loaded:
         raise SystemExit(f"Root import eagerly loaded backends: {sorted(loaded)}")
+    from importlib.resources import files
+
+    from librsi.exchange import Registry
+
+    assets = files("librsi.exchange").joinpath("static")
+    for name in ("app.css", "app.js", "index.html"):
+        if not assets.joinpath(name).read_bytes():
+            raise SystemExit(f"Missing registry interface asset {name}")
+    with TemporaryDirectory() as exchange:
+        store = Registry.create(Path(exchange) / "registry.sqlite", name="Installation check")
+        reader = store.grant("reader", organization="local", role="reader")
+        if store.info.visibility != "private" or store.connect(reader).browse().total:
+            raise SystemExit("Expected an empty private exchange")
+        store.verify_log()
+    if {"fastapi", "uvicorn"} & sys.modules.keys():
+        raise SystemExit("Embedded exchange imported the optional server")
     versions = {}
     for distribution, module in BACKENDS.items():
         importlib.import_module(module)
@@ -91,6 +107,7 @@ def main() -> None:
             {
                 "backend_versions": versions,
                 "verified_members": installed_files(),
+                "exchange": "private, 3 web assets, embedded",
                 "import_seconds": elapsed,
                 "recommendation": result.disposition,
             },

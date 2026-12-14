@@ -150,6 +150,10 @@ def _tasks(tasks: Sequence[SelectorProblem]) -> tuple[list[str], list[dict[str, 
                     node.cost_weight,
                 ]
             )
+            if node._target is not None:
+                # Seal the actual incumbent exclusion and portfolio alongside
+                # the seeds and allowances of the matched downstream arms.
+                lineage[-1].append(node._target.identity)
             node = node.child
         descriptors.append(
             {"id": problem.name, "root": digest(lineage), "maximum": problem.maximum}

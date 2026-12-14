@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+from collections import deque
 from collections.abc import Callable, Mapping
 from decimal import Decimal
 from typing import Any
@@ -184,8 +185,19 @@ class Actions:
     ) -> None:
         self.store, self.session_id, self.host, self.plan = store, session_id, host, plan
         self.lease = lease
+        # The host and its cohorts are immutable for this worker. Reuse the
+        # fingerprints across previews and reservations, never a grant result.
+        self._panels: deque[tuple[Cohort, tuple[str, ...]]] = deque(maxlen=8)
         assert plan.goal is not None
         self.goal: Goal = plan.goal
+
+    def _evidence_keys(self, group: Cohort) -> tuple[str, ...]:
+        for panel, keys in self._panels:
+            if panel is group:
+                return keys
+        keys = tuple(evidence_keys(self.host, group))
+        self._panels.append((group, keys))
+        return keys
 
     def _dispatch(
         self,
@@ -233,7 +245,7 @@ class Actions:
         if receipt is not None and digest(receipt["request"]) != digest(request):
             raise ValueError("operation changed after reservation")
         if receipt is None or receipt["status"] == "released":
-            keys = evidence_keys(self.host, group) if group else []
+            keys = self._evidence_keys(group) if group else ()
             try:
                 receipt = store.reserve(
                     sid,

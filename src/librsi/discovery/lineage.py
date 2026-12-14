@@ -7,11 +7,63 @@ from one-use exposure claims at dispatch. These records are private.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ..identity import FrozenMap, digest
-from ..sessions.inputs import Case, Cohort, Cohorts
+
+if TYPE_CHECKING:
+    from ..sessions.inputs import Case, Cohort, Cohorts
+
+_RESEARCH = "discovery.research.id.v1:"
+
+
+def research_key(name: str) -> str:
+    """Compare a host-declared opaque identity with its private cohort commitment."""
+    if name.startswith(_RESEARCH) and re.fullmatch("[0-9a-f]{64}", name[len(_RESEARCH) :]):
+        return name
+    return _RESEARCH + digest(name)
+
+
+def source_fingerprints(key: str) -> tuple[str, str]:
+    """A journal may retain just the digest of a raw ID or of its opaque mark."""
+    return key.removeprefix(_RESEARCH), digest(key)
+
+
+def research_marks(cohort: Cohort) -> frozenset[str]:
+    """Track a panel's actual members across renames without retaining inputs.
+
+    Raw case, group and ancestor aliases share a namespace. A host can also
+    cite a versioned case root or the digest of a payload in a task lineage.
+    Keep the original panel commitment for older research records.
+    """
+    marks = {cohort.root}
+    for case in cohort.cases:
+        names = (case.case_id, case.group, *case.ancestors, case.root, digest(case.payload))
+        marks.update(research_key(name) for name in names)
+    return frozenset(marks)
+
+
+def session_marks(groups: Cohorts) -> tuple[set[str], set[str]]:
+    """Return opaque current and inherited exclusions for a profile's exchange.
+
+    A transformed input retains its original identity. Earlier exclusions are
+    unavailable for a new trial, but carrying an exclusion forward does not
+    constitute fresh use of that case by this session.
+    """
+    current = {research_key(k) for batch in groups.all for k in research_marks(batch)}
+    current.update(research_key(k) for k in groups.provenance.get("originals", ()))
+    prior, families = exclusions(
+        set(groups._prior.get("marks", ())), set(groups._prior.get("families", ()))
+    )
+    # The private manifest already contains digests of entity and case IDs.
+    # A payload is cited by its digest as an identifier in research_marks.
+    inherited = {research_key(_RESEARCH + key) for key in families}
+    inherited.update(
+        research_key(k.removeprefix("payload:")) for k in prior if k.startswith("payload:")
+    )
+    return current, inherited
 
 
 def aliases(case: Case) -> set[str]:

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from decimal import Decimal
+from itertools import islice
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +14,7 @@ from ..objectives import Objective
 from ..recursion import COMPONENTS, RecursionPolicy
 from ..representations import Procedure
 from ..resources import Budget, BudgetExceeded, Ledger
-from ..search import SearchSession, Strategy, selector_defaults, selector_space
+from ..search import Choice, Integer, SearchSession, Strategy, selector_defaults, selector_space
 from . import engine, journal
 from .adaptation import ContextualPolicy, reconcile
 from .calibration import CalibratedEvaluator
@@ -139,12 +141,31 @@ class RSI:
         """Validate splits and bound work without opening storage or calling providers."""
         if run_id is not None:
             label(run_id)
-        plan = self._request(**kwargs, strategies=strategies).plan()
+        request = self._request(**kwargs, strategies=strategies)
+        plan = request.plan()
         rates = Budget(max_cost_usd=cost_per_sample_usd, model_calls=model_calls_per_sample)
         if rates.max_cost_usd is not None:
             plan["cost_usd"] = rates.max_cost_usd * plan["planned_samples"]
+            cap = request.budget.max_cost_usd
+            if cap is not None and Decimal(str(rates.max_cost_usd)) * plan[
+                "minimum_samples"
+            ] > Decimal(str(cap)):
+                plan["blockers"].append("insufficient-estimated-cost-allowance")
         if rates.model_calls is not None:
             plan["model_calls"] = rates.model_calls * plan["planned_samples"]
+            calls = request.budget.model_calls
+            if calls is not None and rates.model_calls * plan["minimum_samples"] > calls:
+                plan["blockers"].append("insufficient-estimated-model-calls")
+        # Native automatic publication requires the baseline and two distinct
+        # challengers. Inspect at most three built-in discrete combinations.
+        domain = request.target.domain
+        if (
+            request.automatic
+            and all(type(dim) in (Integer, Choice) for dim in domain.values())
+            and len(tuple(islice(domain.grid(), 3))) < 3
+        ):
+            plan["blockers"].append("insufficient-competing-hypotheses")
+        plan["ready"] = not plan["blockers"]
         return plan
 
     def improve(
@@ -171,7 +192,7 @@ class RSI:
         strategies: Mapping[str, Strategy] | None = None,
         _expected_head: str | None = None,
     ) -> Result:
-        from ..lifecycle import Lifecycle
+        from ..lifecycle import Lifecycle, RequalificationRequired
 
         request = self._request(
             target=target,
@@ -196,7 +217,7 @@ class RSI:
         target = request.target
         if not request.plan()["ready"]:
             raise BudgetExceeded(
-                "allow enough evaluations for search and independent qualification, with sufficient compute"
+                "allow enough evaluations, time and compute for search and independent qualification"
             )
         key = digest(request.identity) if run_id is None else label(run_id)
         with (
@@ -220,14 +241,29 @@ class RSI:
                 raise ValueError("maintenance handoff is stale")
             if history[-1]["state"]["active"] != baseline:
                 raise ValueError("lifecycle changed during admission")
+            selector = self.search_selector
+            journal.bind(self.directory, selector)
+            try:
+                config: FrozenMap | None = lifecycle.initialize(selector.name, selector.initial)
+            except RequalificationRequired:
+                if request.search != "adaptive" and (
+                    isinstance(request.search, str) or len(request.search) == 1
+                ):
+                    # No selector chooses between methods in a single fixed search.
+                    config = FrozenMap()
+                elif db.execute("SELECT 1 FROM runs WHERE id=?", (key,)).fetchone():
+                    # A completed run is historical and may still be replayed.
+                    config = None
+                else:
+                    # Fail before reserving the evidence for a new investigation.
+                    raise
             pending = journal.Journal(db, self.directory, key, request, baseline, history[-1])
             if "result" in pending.state:
                 return Result.from_dict(pending.state["result"])
+            if config is None:
+                raise RequalificationRequired("the search selector needs fresh qualification")
             if not _current(history, pending.state["head"], key):
                 raise ValueError("investigation baseline or monitoring context is stale")
-            selector = self.search_selector
-            journal.bind(self.directory, selector)
-            config = lifecycle.initialize(selector.name, selector.initial)
             with DiscoveryLibrary(
                 self.directory / "knowledge.sqlite", context="profile"
             ) as library:

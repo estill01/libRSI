@@ -6,13 +6,17 @@ import json
 import sqlite3
 import threading
 import time
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Self
+from typing import TYPE_CHECKING, Any, Self
 
 from ..identity import FrozenMap, canonical_json, digest
+from .lineage import research_key, session_marks, source_fingerprints
 from .records import label, number
+
+if TYPE_CHECKING:
+    from ..sessions.inputs import Cohorts
 
 type Data = Mapping[str, Any]
 type Row = dict[str, Any]
@@ -185,9 +189,9 @@ class Journal:
         )
 
     def _claimed(self, db: sqlite3.Connection | None) -> set[str]:
-        """Exposure is shared by recipient and research evaluations in the same profile."""
+        """Normalize historical and opaque IDs across all protected panels."""
         return {
-            key
+            research_key(key)
             for stream in ("protected", "recipient_panels")
             for claim in self._rows(db, stream).values()
             for key in claim["ids"]
@@ -198,9 +202,48 @@ class Journal:
         from ._principles import Finding
 
         ids = {k for r in self._rows(db, "development").values() for k in Episode(**r).evidence_ids}
+        ids.update(k for r in self._rows(db, "development_lineage").values() for k in r["ids"])
         ids.update(r["root"] for r in self._rows(db, "research_intents").values())
         ids.update(k for r in self._rows(db, "routing-development").values() for k in r["ids"])
         ids.update(k for r in self._rows(db, "catalog").values() for k in Finding.from_dict(r).ids)
         keys = {digest(k) for k in ids}
         keys.update(k for r in self._rows(db, "imports").values() for k in r["fingerprints"])
         return keys
+
+    def _overlaps(self, db: sqlite3.Connection | None, ids: Iterable[str]) -> bool:
+        """Compare proposed claims with both exposure and development inside one transaction."""
+        keys = {research_key(k) for k in ids}
+        return not self._claimed(db).isdisjoint(keys) or not self._sources(db).isdisjoint(
+            fingerprint for key in keys for fingerprint in source_fingerprints(key)
+        )
+
+    def _overlaps_session(self, db: sqlite3.Connection | None, ids: Iterable[str]) -> bool:
+        """Check exchange admission against registered sessions, including unused splits."""
+        keys = {research_key(key) for key in ids}
+        return any(
+            not keys.isdisjoint(panel["ids"]) for panel in self._rows(db, "session_panels").values()
+        )
+
+    def _reserve_session(self, groups: Cohorts) -> None:
+        """Fence new exchange trials and new sessions in one profile journal.
+
+        A durable owner-installed catalog is the coordination point. This
+        private stream limits exchange use only. Ordinary development training
+        still follows measured cases and the research journal's own claims.
+        Reusing a registered panel creates no additional entries.
+        """
+        if self.path is None:
+            return
+        current, inherited = session_marks(groups)
+        ids = sorted(current | inherited)
+        with self._db(write=True) as db:
+            trials = self._rows(db, "exchange_trials")
+            if trials:
+                protected = self._rows(db, "protected")
+                for key, trial in trials.items():
+                    claim = protected.get("exchange:" + key)
+                    if not claim or claim["request"] != trial["request"]:
+                        raise ValueError("missing or inconsistent exchange trial reservation")
+                    if not current.isdisjoint(research_key(k) for k in claim["ids"]):
+                        raise ValueError("session cases overlap a protected exchange trial")
+            self._append(db, "session_panels", digest(ids), {"ids": ids})

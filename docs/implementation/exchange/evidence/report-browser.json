@@ -1,0 +1,14 @@
+{
+  "sha256": "97796e1d3cb3e2b73b1c8ba659be88b0b987e515d169e8bc9b302a0e1b359005",
+  "engine": "Chromium",
+  "sections": 6,
+  "widths": [
+    1440,
+    390,
+    320
+  ],
+  "downloads": 5,
+  "errors": [],
+  "requests": [],
+  "pending": false
+}
