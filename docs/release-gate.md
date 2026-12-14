@@ -34,3 +34,44 @@ candidate tree and direct-user license choice are frozen.
 
 PyPI publication, GitHub Release creation, release tagging, deployment, and announcement
 remain outside this gate and require separate authority.
+
+## Reproduce the offline consumer check
+
+Build from the candidate checkout and audit both distributions before
+unpacking. The audit checks every packaged module and schema against the
+source, verifies example and documentation bytes, and checks the licensed
+study inputs against the reviewed inventory. It rejects duplicate members,
+archive links, unexpected payloads and changed historical evidence.
+
+```bash
+release="$(mktemp -d)"
+export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+python -m build --outdir "$release/dist"
+python -m tests.block26_release_audit "$release/dist" --license MIT
+python -m venv "$release/env"
+py="$release/env/bin/python"
+uv export --locked --extra dev --no-emit-project > "$release/requirements.txt"
+"$py" -m pip install --require-hashes -r "$release/requirements.txt"
+"$py" -m pip install --no-deps "$release"/dist/*.whl
+"$py" -m pip check
+mkdir "$release/source"
+tar -xzf "$release"/dist/*.tar.gz --strip-components=1 -C "$release/source"
+cd "$release/source"
+"$py" -I tools/check_install.py
+"$py" -I tools/qualify_sessions.py --output "$release/session-outcomes.json"
+"$py" -I tools/qualify_discovery.py --clients --output "$release/installed.json"
+```
+
+Use Linux with `libseccomp.so.2` available. The development lock above
+provides the service clients and `httpx` for in-process HTTP and MCP checks.
+For a runtime-only installation omit `--extra dev` and `--clients`. No
+network connection is needed after dependency installation. The discovery
+check invokes the installed CLI, refuses a stale approval before work,
+reopens a paused investigation, checks an idempotent continuation and
+reconciles its invoice. A separate case rejects a tempting change that
+violates the tail latency constraint. The check also runs `examples/discovery_project.py` in a
+clean scratch directory with regression seed `4223219` to measure a
+selector rewrite and validate the
+consumer's rollback. The observations cover these controlled fixtures only.
+This local verification leaves publication and deployment to a separate
+decision.

@@ -10,12 +10,19 @@ B17–B24 extend the original 220 records with 32 items covering
 distinguishes functional checks from measured policy outcomes.
 The [integrated recheck](implementation/session-recheck.md) preserves that
 evidence and adds [per-task results](implementation/session-integrated.json)
-for all 32 requirements against the current implementation.
+for all 32 requirements against the recorded session revision.
 
 B25–B33 add 20 items on [bounded exploration and strategy reuse](adaptive-search.md).
 See [adaptive verification](implementation/adaptive-verification.md) for
 the study protocols, affected regressions and distribution checks.
 The register retains all 252 earlier records. Live validation is deferred.
+
+B34–B50 add 90 [discovery requirements](implementation/libRSI-discovery-plan.md).
+The [interactive tracker](implementation/program.html) includes all 362
+work items, dependencies and execution evidence. See [discovery qualification](implementation/discovery-verification.md)
+for the integrated checks and their limits. The first 272 records
+retain their historical conclusions. A study can measure a loss or give
+an inconclusive result even when its implementation passed all checks.
 
 ## Previous program · Failure-informed proposal learning
 

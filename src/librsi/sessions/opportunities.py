@@ -144,7 +144,9 @@ def report(token: Data, receipts: Sequence[Data], domain: Space, exploration: Ex
     eligible = (
         None
         if state["phase"] == "prepare"
-        else space_size(domain, state["baseline"], state["proposals"])
+        else space_size(
+            domain, state["baseline"], () if state.get("open_proposals") else state["proposals"]
+        )
     )
     running = token["status"] == "running" and not token["expired"]
     active = running and state["phase"] in ("prepare", "rounds")

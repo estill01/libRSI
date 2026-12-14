@@ -1,0 +1,94 @@
+{
+  "active": {
+    "method": "direct",
+    "solver": "product"
+  },
+  "audit": {
+    "alternative_units": 100.2,
+    "alternative_wins": 10,
+    "artifact": "f4ed4ee7dbb8b11e39aceee2c48529e986907dc847ac77efbe6d44b631b2c301",
+    "assumptions": [
+      "0 <= k <= n <= 240",
+      "exact integer products and divisions"
+    ],
+    "best_assignment_units": 71.9,
+    "checks": [
+      "72c08eb102853dbe381db9f8c51c4f9c2546dbbb3d3010506886c9f3a7cc6681"
+    ],
+    "claim": "Diagnostic gap to the better of these two measured fixed experts per audit case",
+    "control_seconds": {
+      "alternative": {
+        "median": 0.0017309380000369856,
+        "p95": 0.002806440999847837
+      },
+      "direct": {
+        "median": 0.0016329735008184798,
+        "p95": 0.0025043470013770275
+      }
+    },
+    "counts": {
+      "alternative": 9,
+      "direct": 11
+    },
+    "direct_units": 97.8,
+    "direct_wins": 10,
+    "dispatch_units": 2,
+    "elapsed_seconds": {
+      "median": 0.0015083655016496778,
+      "p95": 0.0018079420005960856
+    },
+    "eligible": 20,
+    "fallbacks": 1,
+    "gap_units": 1.15,
+    "matched": 20,
+    "policy": "cc218eb1098a2853b9c967d4b3328a6b265089d2d7ad0ae894addb5ac7030886",
+    "reformulation": "d597818b41152e9435e62ddd6d5a86e7c3e693ee7c92decaba375acd71af27c1",
+    "routed_units": 73.05,
+    "router_artifact": "7ddd29447706497d54cc909b14d775ef362f15e84dd7a677f1ebf519cb81fff6"
+  },
+  "audit_supported": true,
+  "development": {
+    "capped": {
+      "elapsed_seconds": {
+        "median": 0.0004710534994956106,
+        "p95": 0.0005724330003431533
+      },
+      "feasible": false,
+      "work": 10.0
+    },
+    "dispatch": {
+      "elapsed_seconds": {
+        "median": 0.0010956325004372047,
+        "p95": 0.001268267002160428
+      },
+      "feasible": true,
+      "work": 51.7
+    },
+    "product": {
+      "elapsed_seconds": {
+        "median": 0.001333081998382113,
+        "p95": 0.002098288001434412
+      },
+      "feasible": true,
+      "work": 72.5
+    },
+    "profile": {
+      "elapsed_seconds": {
+        "median": 0.0012395145004120423,
+        "p95": 0.0018899120004789438
+      },
+      "feasible": true,
+      "work": 69.5
+    }
+  },
+  "recommended": {
+    "cut": 3,
+    "method": "route",
+    "solver": "product"
+  },
+  "spent": {
+    "compute_units": 22695,
+    "seconds": 0.6069273910070478
+  },
+  "status": "completed"
+}

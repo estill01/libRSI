@@ -147,3 +147,44 @@ The [native study](native-sequence-benchmark.md) measures retained systems.
 Both used synthetic workloads. The [investigation of exact ties](meta-diagnosis.md)
 describes the historical gate. To check the current gate and frozen legacy
 replay, run `python -m pytest -q tests/test_learning_evidence.py`.
+
+## Discovery qualification
+
+Run the focused acceptance checks during development in a checkout with
+the locked development requirements. On Linux, project evaluation also
+requires `libseccomp.so.2`. The examples use local simulations and a generated
+selector project. No network, project credentials or serving authority
+are needed to exercise them.
+
+```bash
+python -m pytest -q tests/test_dsc_*.py
+python -m tests.block25_domain_audit
+python docs/implementation/discovery_evidence.py history
+python docs/implementation/render.py --check
+python -m benchmarks.discovery --check
+```
+
+The last command validates the archived protocol, attempts, costs and
+effects. A rerun on exposed data is a regression check. A scientific claim
+about a new population requires an independent panel.
+
+When the integrated run is due, capture the source before running the
+two-worker command above. Retain both the test cases and coverage counts
+by using these output options on that same run.
+
+```bash
+evidence="$(mktemp -d)"
+python docs/implementation/discovery_evidence.py snapshot "$evidence/inputs.sha256"
+COVERAGE_FILE="$evidence/.coverage" python -m pytest -n 2 --dist=loadfile \
+  --cov=librsi --cov-branch --cov-report=term-missing --durations=25 \
+  --cov-report="json:$evidence/coverage.json" --junitxml="$evidence/full.xml"
+```
+
+Record the Python version, command, exit status and log for each check.
+Keep the tested inputs and measured outputs together. The snapshot excludes
+the mutable work register, generated views and measurement outputs. It
+includes the requirements, checker, runtime, tests, examples, lock and
+retained study records. `python docs/implementation/discovery_evidence.py check`
+compares the archived qualification with the current checkout and reports
+changed inputs. Retain the previous record and explicitly requalify affected
+changes. The [release gate](release-gate.md) covers built and installed files.

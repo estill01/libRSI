@@ -27,6 +27,30 @@ remeasures the shadow cases. After a second restart the new task uses
 `[3, 4]` and gets zero error. This is a local demonstration with no model
 calls. Use a fresh directory to see the interruption again.
 
+## Investigate an application
+
+The [discovery guide](docs/discovery-guide.md) starts with a project folder
+and a short request. Preview the plan, approve a bounded investigation, then
+inspect the independent measurements and reversible handoff. The built-in
+adapter handles a small, documented class of Python projects on Linux.
+Register a host for other systems. Existing sessions keep their original
+behavior unless a discovery specification is supplied.
+
+Run the [complete examples](docs/discovery-workflow.md) from a checkout or
+source distribution. The support exercise inspects and runs a staged ticket
+router in isolation. It measures retrieval and decision errors separately,
+rejects an expensive alternative and pauses for an explicit decision. The
+math exercise learns when to switch algorithms under an exact checker.
+
+```bash
+python -I examples/discovery_support.py --output support.json
+python -I examples/discovery_math.py --directory math-profile
+```
+
+The [seven-domain comparison](docs/discovery-studies.md) evaluates offline
+workloads against registered alternatives. The support prices and clocks
+are simulated. No example grants permission to deploy or contact customers.
+
 ## Decide when more search is worth buying
 
 A flat score can hide a valuable alternative. A search strategy learned on an

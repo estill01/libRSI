@@ -1,0 +1,774 @@
+{
+  "root": "3f2ca9992514aa9f3b76b42bef794beabb09b90fdf83ea3a0d1052d4ecd582a6",
+  "schema": 1,
+  "studies": {
+    "llm": {
+      "alpha": 0.05,
+      "arms": [
+        "incumbent",
+        "expert",
+        "alternative",
+        "adaptive",
+        "grid",
+        "discovery"
+      ],
+      "caps": {
+        "calls": 1024,
+        "dollars": 0,
+        "remote_calls": 0,
+        "seconds": 180
+      },
+      "controls": {
+        "confounding": "require independent intervention",
+        "delayed": "retain early costs before a late return",
+        "infeasible": "retain incumbent",
+        "interaction": "check joint effects",
+        "misleading": "ignore proxy-only improvement",
+        "null": "seed 84942, 10000 normal panels, 4 looks x 3 candidates, family alpha .05",
+        "plateau": "stop or request review",
+        "rare": "retain protected strata",
+        "reversal": "report regression separately",
+        "stale": "exclude incompatible memory"
+      },
+      "domain": {
+        "comparators": [
+          "context-tuned masked language model",
+          "full-context model with syntax check"
+        ],
+        "domain": "llm",
+        "groups": 40,
+        "margin": 0.33,
+        "metric": "exact callable restoration and compilation",
+        "planned_sd": 0.5,
+        "protection": "no source execution, escalation and token charges",
+        "sampling_unit": "source file with a masked attribute call, group duplicate task contexts",
+        "seeds": [
+          7,
+          43,
+          101
+        ],
+        "source": "scikit-learn 1.10.0 Python test modules, BSD-3-Clause",
+        "target": 0.65
+      },
+      "exploratory": false,
+      "family": 18,
+      "horizons": [
+        1,
+        32,
+        512
+      ],
+      "inputs": "06bfe4cf88a3913d5ef36ca25468b096de3a5d38b75ee2471d89835f5c22d3ba",
+      "low_power": false,
+      "method": "local conditional n-gram model trained on other modules. One call context selected per seed per unseen file. Compare receiver-only, tuned context and uncertainty-triggered second prompt. Exact attribute and compile check.",
+      "panels": {
+        "audit": {
+          "n": 4,
+          "sha256": "50acbcbe7415a80fd1c16a4042cbfc380550395eff3e957347f485ec7f190b2e"
+        },
+        "confirmation": {
+          "n": 9,
+          "sha256": "8cbe216322ad29b9af32e7460416c4f71d81c7ebd6ebb8854e16d4a25de208bd"
+        },
+        "development": {
+          "n": 8,
+          "sha256": "28b37b0e9291285f7397bb0567b49d0fedf831ee33f1be4a0c2b341d29590173"
+        },
+        "qualification": {
+          "n": 40,
+          "sha256": "78a6e67ec20dd234694fda52968a5958b5e1e48f639f137183253a199309db5c"
+        },
+        "replication": {
+          "n": 40,
+          "sha256": "4c58427bce93d9a711471c15b77face18827c2097f5b3624f460cc957cc6369a"
+        },
+        "training": {
+          "n": 140,
+          "sha256": "b5bb10de155fda3d74a475a497ae72b25edc1a900794c79bf767c960ef5c6024"
+        },
+        "verification": {
+          "n": 9,
+          "sha256": "c5266d5da639b12e0150df2f6af5a8d77749c65b599628b61617db5ff77b4968"
+        }
+      },
+      "power": 0.82680555,
+      "root": "aafc95b2a9eb5604836263fbd7d6ad327bf0a761cb8d696c09877ec9ee9f1f30",
+      "rules": {
+        "analysis": "collapse seeds within entity, paired Student intervals Bonferroni over 18 primary claims",
+        "budget": "same wall and access ceilings, setup, trials, failures, checks and final inference metered",
+        "censoring": "unsuccessful attempts charged, timeout or invalid held-out output scores zero",
+        "checkpoint": "incumbent at entry and retained version at cap, no interpolation",
+        "comparison": "fixed comparator or tuning on development, current library adaptive and grid search, versus integrated discovery. Lock results before holdout.",
+        "equivalence": "both interval ends strictly inside the predeclared practical margin",
+        "estimand": "paired mean retained quality at common cap, loss and verification included",
+        "failure": "retain incumbent on rejected change, miss if target unsupported",
+        "gate": "8 development entities, 3 disjoint 3-entity confirmation/verification pairs, 4 audit entities. Each finite batch is a local gate only.",
+        "look": "one fixed analysis per panel, no feedback or sample replacement",
+        "power": "normal paired test, design effect is distance beyond practical boundary",
+        "primary": "discovery minus expert, learner minus adaptive by regime for self",
+        "replicates": "for repeated seeds, same entity, model class and development access. Average within entity before inference.",
+        "sampling": "seeded SHA-256 rank within source, whole entities, holdout labels unavailable to optimizers",
+        "utility": "one unit per point of quality, expense 0.01 units per second of elapsed work"
+      },
+      "seed": 173902,
+      "version": 1
+    },
+    "math": {
+      "alpha": 0.05,
+      "arms": [
+        "incumbent",
+        "expert",
+        "alternative",
+        "adaptive",
+        "grid",
+        "discovery"
+      ],
+      "caps": {
+        "calls": 1024,
+        "dollars": 0,
+        "remote_calls": 0,
+        "seconds": 180
+      },
+      "controls": {
+        "confounding": "require independent intervention",
+        "delayed": "retain early costs before a late return",
+        "infeasible": "retain incumbent",
+        "interaction": "check joint effects",
+        "misleading": "ignore proxy-only improvement",
+        "null": "seed 84942, 10000 normal panels, 4 looks x 3 candidates, family alpha .05",
+        "plateau": "stop or request review",
+        "rare": "retain protected strata",
+        "reversal": "report regression separately",
+        "stale": "exclude incompatible memory"
+      },
+      "domain": {
+        "comparators": [
+          "NumPy vectorized",
+          "reuse output allocation"
+        ],
+        "domain": "math",
+        "groups": 40,
+        "margin": 0.1,
+        "metric": "5000 / (5000 + nanoseconds per 128 element vector)",
+        "planned_sd": 0.15,
+        "protection": "original domain, reference ULP tolerance, report compilation",
+        "sampling_unit": "distinct finite validation input grouped by bit pattern",
+        "seeds": [
+          7
+        ],
+        "source": "NumPy 2.5.5 float64 validation vectors, BSD-3-Clause",
+        "target": 0.7
+      },
+      "exploratory": false,
+      "family": 18,
+      "horizons": [
+        1,
+        32,
+        512
+      ],
+      "inputs": "d4f1b1eb2ec9ffa59d96c2fda159780a0c36d9e3e8a0b3dc048836a0ca6bf973",
+      "low_power": false,
+      "method": "log1p, expm1, sin or tanh with finite 0<abs(x)<0.5. Warm, interleave, median of at least 5 repeated batches. Reject reference tolerance failures.",
+      "panels": {
+        "audit": {
+          "n": 4,
+          "sha256": "cd57bd7244e138800ba9c51f1f9ac6ec77c97ce310abb81900b2e14ccc5b6864"
+        },
+        "confirmation": {
+          "n": 9,
+          "sha256": "bd185589411fdf545e0d84252b2ffd679bf7f31464b8e4e4817d3503e52f8c85"
+        },
+        "development": {
+          "n": 8,
+          "sha256": "854ca90b81eb425a302da9f111a23cb5fdd047c56b8e9321537e4ce654b22858"
+        },
+        "qualification": {
+          "n": 40,
+          "sha256": "2cc590c21ade766477bc18c8ae6914a71d230d7fe9f64d48eed2638bc2ad8428"
+        },
+        "replication": {
+          "n": 40,
+          "sha256": "931623840d2291b95e54643cc1c4b43630e73968ef9a57d18d4819a660d6d0b0"
+        },
+        "training": {
+          "n": 1343,
+          "sha256": "490ec730609ba769fcd85792b99d6ffea9f357fafba82637d4f67c1df1a734e2"
+        },
+        "verification": {
+          "n": 9,
+          "sha256": "7119e8f3aed86228471625801ca255fdbbde232f3946a94359ce51c6720d1bde"
+        }
+      },
+      "power": 0.83675919,
+      "root": "295d48632d6c541e79fbf2ff0fe5a2202ea13fb7944542293553924ef460ff8b",
+      "rules": {
+        "analysis": "collapse seeds within entity, paired Student intervals Bonferroni over 18 primary claims",
+        "budget": "same wall and access ceilings, setup, trials, failures, checks and final inference metered",
+        "censoring": "unsuccessful attempts charged, timeout or invalid held-out output scores zero",
+        "checkpoint": "incumbent at entry and retained version at cap, no interpolation",
+        "comparison": "fixed comparator or tuning on development, current library adaptive and grid search, versus integrated discovery. Lock results before holdout.",
+        "equivalence": "both interval ends strictly inside the predeclared practical margin",
+        "estimand": "paired mean retained quality at common cap, loss and verification included",
+        "failure": "retain incumbent on rejected change, miss if target unsupported",
+        "gate": "8 development entities, 3 disjoint 3-entity confirmation/verification pairs, 4 audit entities. Each finite batch is a local gate only.",
+        "look": "one fixed analysis per panel, no feedback or sample replacement",
+        "power": "normal paired test, design effect is distance beyond practical boundary",
+        "primary": "discovery minus expert, learner minus adaptive by regime for self",
+        "replicates": "for repeated seeds, same entity, model class and development access. Average within entity before inference.",
+        "sampling": "seeded SHA-256 rank within source, whole entities, holdout labels unavailable to optimizers",
+        "utility": "one unit per point of quality, expense 0.01 units per second of elapsed work"
+      },
+      "seed": 173902,
+      "version": 1
+    },
+    "ml": {
+      "alpha": 0.05,
+      "arms": [
+        "incumbent",
+        "expert",
+        "alternative",
+        "adaptive",
+        "grid",
+        "discovery"
+      ],
+      "caps": {
+        "calls": 1024,
+        "dollars": 0,
+        "remote_calls": 0,
+        "seconds": 180
+      },
+      "controls": {
+        "confounding": "require independent intervention",
+        "delayed": "retain early costs before a late return",
+        "infeasible": "retain incumbent",
+        "interaction": "check joint effects",
+        "misleading": "ignore proxy-only improvement",
+        "null": "seed 84942, 10000 normal panels, 4 looks x 3 candidates, family alpha .05",
+        "plateau": "stop or request review",
+        "rare": "retain protected strata",
+        "reversal": "report regression separately",
+        "stale": "exclude incompatible memory"
+      },
+      "domain": {
+        "comparators": [
+          "tuned regularized logistic regression",
+          "random forest search"
+        ],
+        "domain": "ml",
+        "groups": 40,
+        "margin": 0.1,
+        "metric": "one minus half squared probability error",
+        "planned_sd": 0.15,
+        "protection": "no entity overlap, fit on training only, subgroup errors and calibration",
+        "sampling_unit": "distinct observation, equal numbers from each dataset per held-out panel",
+        "seeds": [
+          7,
+          43,
+          101
+        ],
+        "source": "UCI Wine and Wisconsin Diagnostic via scikit-learn 1.10.0, CC BY 4.0",
+        "target": 0.95
+      },
+      "exploratory": false,
+      "family": 18,
+      "horizons": [
+        1,
+        32,
+        512
+      ],
+      "inputs": "4c3f1134f7f56a6227ddb3b8a076fa8612043254efc729ed7432cf6b58d2f755",
+      "low_power": false,
+      "method": "train preprocessing within disjoint training set. Tune regularized logistic and forest models on development. Same final access, distinct seeds within each entity.",
+      "panels": {
+        "audit": {
+          "n": 4,
+          "sha256": "e88b3e99f6bd868bb93267dd95562267b389f2c66415ca90aaa8ccf1352ccc1e"
+        },
+        "confirmation": {
+          "n": 9,
+          "sha256": "423e87c536b6e5eb2d26985873d637755ef077c30bc4f27be07a76f002a4682c"
+        },
+        "development": {
+          "n": 8,
+          "sha256": "f240615a4b472956827066fd9cb157757f7ecfe69225941729f6e9f0c66d961c"
+        },
+        "qualification": {
+          "n": 40,
+          "sha256": "0a44217cedbdbb79f0177429e69667a5d08ee932e76c62770ec924ebea6f7ffe"
+        },
+        "replication": {
+          "n": 40,
+          "sha256": "aecd2e074f1faa632267d4e24969664acec5fa83405cbb17d0f3ab669e86f4b4"
+        },
+        "training": {
+          "n": 637,
+          "sha256": "ccd426b79beacff6d8424d4dfc27b7108bec87094cbde9570812e9566816d1d0"
+        },
+        "verification": {
+          "n": 9,
+          "sha256": "a6f4672b21d58cb3a019a1cce6f853e23112e18099af2638bd3fb65d1671c3b0"
+        }
+      },
+      "power": 0.83675919,
+      "root": "69f6ba17b8d937926e71bd4fc1cf25db5063be5685c2aacd25141f23a7532510",
+      "rules": {
+        "analysis": "collapse seeds within entity, paired Student intervals Bonferroni over 18 primary claims",
+        "budget": "same wall and access ceilings, setup, trials, failures, checks and final inference metered",
+        "censoring": "unsuccessful attempts charged, timeout or invalid held-out output scores zero",
+        "checkpoint": "incumbent at entry and retained version at cap, no interpolation",
+        "comparison": "fixed comparator or tuning on development, current library adaptive and grid search, versus integrated discovery. Lock results before holdout.",
+        "equivalence": "both interval ends strictly inside the predeclared practical margin",
+        "estimand": "paired mean retained quality at common cap, loss and verification included",
+        "failure": "retain incumbent on rejected change, miss if target unsupported",
+        "gate": "8 development entities, 3 disjoint 3-entity confirmation/verification pairs, 4 audit entities. Each finite batch is a local gate only.",
+        "look": "one fixed analysis per panel, no feedback or sample replacement",
+        "power": "normal paired test, design effect is distance beyond practical boundary",
+        "primary": "discovery minus expert, learner minus adaptive by regime for self",
+        "replicates": "for repeated seeds, same entity, model class and development access. Average within entity before inference.",
+        "sampling": "seeded SHA-256 rank within source, whole entities, holdout labels unavailable to optimizers",
+        "utility": "one unit per point of quality, expense 0.01 units per second of elapsed work"
+      },
+      "seed": 173902,
+      "version": 1
+    },
+    "operations": {
+      "alpha": 0.05,
+      "arms": [
+        "incumbent",
+        "expert",
+        "alternative",
+        "adaptive",
+        "grid",
+        "discovery"
+      ],
+      "caps": {
+        "calls": 1024,
+        "dollars": 0,
+        "remote_calls": 0,
+        "seconds": 180
+      },
+      "controls": {
+        "confounding": "require independent intervention",
+        "delayed": "retain early costs before a late return",
+        "infeasible": "retain incumbent",
+        "interaction": "check joint effects",
+        "misleading": "ignore proxy-only improvement",
+        "null": "seed 84942, 10000 normal panels, 4 looks x 3 candidates, family alpha .05",
+        "plateau": "stop or request review",
+        "rare": "retain protected strata",
+        "reversal": "report regression separately",
+        "stale": "exclude incompatible memory"
+      },
+      "domain": {
+        "comparators": [
+          "bounded beam search",
+          "most work remaining"
+        ],
+        "domain": "operations",
+        "groups": 40,
+        "margin": 0.05,
+        "metric": "published lower bound / feasible makespan",
+        "planned_sd": 0.075,
+        "protection": "independent non-overlap, precedence, duration checks, 250 ms per schedule",
+        "sampling_unit": "public job shop instance with at most 480 operations",
+        "seeds": [
+          7
+        ],
+        "source": "job-shop-lib 1.7.2 MIT, public benchmark_instances.json",
+        "target": 0.8
+      },
+      "exploratory": false,
+      "family": 18,
+      "horizons": [
+        1,
+        32,
+        512
+      ],
+      "inputs": "98254df6282cc9c7d8b44995d32d3edd9f59895cbb157c2b5be7f75c036edee8",
+      "low_power": false,
+      "method": "event dispatch, static priority alternatives, bounded beam and conditional routing. Only resource-limited runs enter arm means. No unlimited solver scores.",
+      "panels": {
+        "audit": {
+          "n": 4,
+          "sha256": "5e56bae12b57665d05582ef625b5fa5b2e3b5d96e2dd99b6e1adc9a9a7b02733"
+        },
+        "confirmation": {
+          "n": 9,
+          "sha256": "604ecb0e376b915a1aeac8d9e3fe583ba79e4ae186c24b155b536e7d4299239d"
+        },
+        "development": {
+          "n": 8,
+          "sha256": "64fe3a23f44d1c731d5b947f81ac1d8bddc5ecca1e0e02902950d90b40489454"
+        },
+        "qualification": {
+          "n": 40,
+          "sha256": "86955a93939d75256670460a4461a94b55af7153642b229dd4f683896fcc63bf"
+        },
+        "replication": {
+          "n": 40,
+          "sha256": "f3cbb8ced692f818b265a4be218616ea6cb015d694e33a0c3be3df2831a9c938"
+        },
+        "training": {
+          "n": 2,
+          "sha256": "c9e318940f9cef8bb71ddd902f770a8ced27877b479249dc07d76ef749b853ab"
+        },
+        "verification": {
+          "n": 9,
+          "sha256": "1477309c9808dc3adddbc62d0b8cc0e59ff02bfba49418243af6ff0b45a74e03"
+        }
+      },
+      "power": 0.83675919,
+      "root": "e3a53e5f259116ed7f8ad40418f1ef3d1478f581eb372f74cc61de7897cb4c61",
+      "rules": {
+        "analysis": "collapse seeds within entity, paired Student intervals Bonferroni over 18 primary claims",
+        "budget": "same wall and access ceilings, setup, trials, failures, checks and final inference metered",
+        "censoring": "unsuccessful attempts charged, timeout or invalid held-out output scores zero",
+        "checkpoint": "incumbent at entry and retained version at cap, no interpolation",
+        "comparison": "fixed comparator or tuning on development, current library adaptive and grid search, versus integrated discovery. Lock results before holdout.",
+        "equivalence": "both interval ends strictly inside the predeclared practical margin",
+        "estimand": "paired mean retained quality at common cap, loss and verification included",
+        "failure": "retain incumbent on rejected change, miss if target unsupported",
+        "gate": "8 development entities, 3 disjoint 3-entity confirmation/verification pairs, 4 audit entities. Each finite batch is a local gate only.",
+        "look": "one fixed analysis per panel, no feedback or sample replacement",
+        "power": "normal paired test, design effect is distance beyond practical boundary",
+        "primary": "discovery minus expert, learner minus adaptive by regime for self",
+        "replicates": "for repeated seeds, same entity, model class and development access. Average within entity before inference.",
+        "sampling": "seeded SHA-256 rank within source, whole entities, holdout labels unavailable to optimizers",
+        "utility": "one unit per point of quality, expense 0.01 units per second of elapsed work"
+      },
+      "seed": 173902,
+      "version": 1
+    },
+    "retrieval": {
+      "alpha": 0.05,
+      "arms": [
+        "incumbent",
+        "expert",
+        "alternative",
+        "adaptive",
+        "grid",
+        "discovery",
+        "without_diagnosis",
+        "without_invention",
+        "without_information",
+        "without_routing",
+        "without_ceiling",
+        "without_diagnosis_invention",
+        "shuffled_diagnosis"
+      ],
+      "caps": {
+        "calls": 1024,
+        "dollars": 0,
+        "remote_calls": 0,
+        "seconds": 180
+      },
+      "controls": {
+        "confounding": "require independent intervention",
+        "delayed": "retain early costs before a late return",
+        "infeasible": "retain incumbent",
+        "interaction": "check joint effects",
+        "misleading": "ignore proxy-only improvement",
+        "null": "seed 84942, 10000 normal panels, 4 looks x 3 candidates, family alpha .05",
+        "plateau": "stop or request review",
+        "rare": "retain protected strata",
+        "reversal": "report regression separately",
+        "stale": "exclude incompatible memory"
+      },
+      "domain": {
+        "comparators": [
+          "tuned BM25",
+          "character TF-IDF"
+        ],
+        "domain": "retrieval",
+        "groups": 40,
+        "margin": 0.13,
+        "metric": "binary nDCG@10",
+        "planned_sd": 0.2,
+        "protection": "keep empty rankings, recall@10, query latency, index build",
+        "sampling_unit": "source API with an independently authored See Also link, exclude self",
+        "seeds": [
+          7
+        ],
+        "source": "SciPy 1.18.1 special documentation, BSD-3-Clause",
+        "target": 0.5
+      },
+      "exploratory": false,
+      "family": 18,
+      "horizons": [
+        1,
+        32,
+        512
+      ],
+      "inputs": "b22f17160bdc915237c1ae770305a3e364804f159963a11519b95f41214fbf15",
+      "low_power": false,
+      "method": "BM25 k1 and length tuning, char TF-IDF, optional lexical expansion, score fusion and query routing. One-at-a-time removals, paired diagnosis/invention removal and shuffled control.",
+      "panels": {
+        "audit": {
+          "n": 4,
+          "sha256": "e4442ff99381c1610a6385ca1b7e1a582578a1fd71159122746dd69eb96a99f4"
+        },
+        "confirmation": {
+          "n": 9,
+          "sha256": "d96b93258616a4eac35d1276d22978086c14f3b0ca7adf42acebfbc181123018"
+        },
+        "development": {
+          "n": 8,
+          "sha256": "2500fa8dd173ea425e091447a7252f336b5b1b5eee0a0ace35844ef922021fd1"
+        },
+        "qualification": {
+          "n": 40,
+          "sha256": "9c4f5b64cb9d667969850c9ea1191dc090422b7eb50ba8cd393fc961327b8a6f"
+        },
+        "replication": {
+          "n": 40,
+          "sha256": "b290025a577951d7407819efdb0b038ce05ef6ea34d04cf4376f09ba54fd648b"
+        },
+        "training": {
+          "n": 67,
+          "sha256": "ac4ef168b5c2f7297d6fd8a66d2a5566cfd62dceb7d45c262191bb4aff1f61b9"
+        },
+        "verification": {
+          "n": 9,
+          "sha256": "d2cf9c535ac5026d1556bdf9722054ee54a599e53d797a5a64955921602e7e3a"
+        }
+      },
+      "power": 0.8111655,
+      "root": "82a63f64a891c0b6b9177990b60a72b19e2ebc6f723b9c83e9f757523affef1b",
+      "rules": {
+        "analysis": "collapse seeds within entity, paired Student intervals Bonferroni over 18 primary claims",
+        "budget": "same wall and access ceilings, setup, trials, failures, checks and final inference metered",
+        "censoring": "unsuccessful attempts charged, timeout or invalid held-out output scores zero",
+        "checkpoint": "incumbent at entry and retained version at cap, no interpolation",
+        "comparison": "fixed comparator or tuning on development, current library adaptive and grid search, versus integrated discovery. Lock results before holdout.",
+        "equivalence": "both interval ends strictly inside the predeclared practical margin",
+        "estimand": "paired mean retained quality at common cap, loss and verification included",
+        "failure": "retain incumbent on rejected change, miss if target unsupported",
+        "gate": "8 development entities, 3 disjoint 3-entity confirmation/verification pairs, 4 audit entities. Each finite batch is a local gate only.",
+        "look": "one fixed analysis per panel, no feedback or sample replacement",
+        "power": "normal paired test, design effect is distance beyond practical boundary",
+        "primary": "discovery minus expert, learner minus adaptive by regime for self",
+        "replicates": "for repeated seeds, same entity, model class and development access. Average within entity before inference.",
+        "sampling": "seeded SHA-256 rank within source, whole entities, holdout labels unavailable to optimizers",
+        "utility": "one unit per point of quality, expense 0.01 units per second of elapsed work"
+      },
+      "seed": 173902,
+      "version": 1
+    },
+    "self": {
+      "alpha": 0.05,
+      "arms": [
+        "prior",
+        "adaptive",
+        "transfer",
+        "frozen",
+        "learner",
+        "without_transfer"
+      ],
+      "caps": {
+        "calls": 1024,
+        "dollars": 0,
+        "remote_calls": 0,
+        "seconds": 180
+      },
+      "controls": {
+        "confounding": "require independent intervention",
+        "delayed": "retain early costs before a late return",
+        "infeasible": "retain incumbent",
+        "interaction": "check joint effects",
+        "misleading": "ignore proxy-only improvement",
+        "null": "seed 84942, 10000 normal panels, 4 looks x 3 candidates, family alpha .05",
+        "plateau": "stop or request review",
+        "rare": "retain protected strata",
+        "reversal": "report regression separately",
+        "stale": "exclude incompatible memory"
+      },
+      "domain": {
+        "comparators": [
+          "direct adaptive search",
+          "frozen research policy"
+        ],
+        "domain": "self",
+        "groups": 32,
+        "margin": 0.2,
+        "metric": "mean accuracy of retained search decisions under contrast shift",
+        "planned_sd": 0.25,
+        "protection": "no held-out training, report reversals, failures and recovery",
+        "sampling_unit": "stream of disjoint digit images with separately held outcomes, no writer IDs",
+        "seeds": [
+          7,
+          43
+        ],
+        "source": "UCI handwritten digits via scikit-learn 1.10.0, CC BY 4.0",
+        "target": 0.8
+      },
+      "exploratory": false,
+      "family": 18,
+      "horizons": [
+        1,
+        32,
+        512
+      ],
+      "inputs": "fdc59ff993ea7846d783efef46a41cf64b3ae0a2b8d3ec1c93ed7195405523ae",
+      "low_power": false,
+      "method": "6 images per stream, sequential decision under ordinary, attenuated or reversed contrast. Fixed training split only. Compare prior bounded library search, adaptive search, transfer, frozen method, learned method and learned policy without transfer. First and last steps reported.",
+      "panels": {
+        "audit": {
+          "n": 4,
+          "sha256": "ec91cd482f72ed41e8d538a6b7be643279718d7922cb4b47bd72bae36cef9cd1"
+        },
+        "confirmation": {
+          "n": 9,
+          "sha256": "1121847b1555ea56f2fc7092d2afb83a8a165645ca7396d672dfb0601a4e4191"
+        },
+        "development": {
+          "n": 8,
+          "sha256": "d0c1f5332d876fceb48fb9178c86ce82fb297a1be46911dcfa2f68928f614a39"
+        },
+        "qualification": {
+          "n": 96,
+          "sha256": "e0e373916cc58061d0d72f79c943b372c5b246016ed413c777691c1ba1bc699f"
+        },
+        "replication": {
+          "n": 96,
+          "sha256": "7a53f2ec12b484d296a2bd07d6ef7ce61e840dd9ef3f995a56c414fc69212ac4"
+        },
+        "training": {
+          "n": 77,
+          "sha256": "434e3a3d1b13177508fa7bde5e0be99fc7032f518e59cd7498363f94844ab89f"
+        },
+        "verification": {
+          "n": 9,
+          "sha256": "6f9e03251cca44f092050f9d3b749a9d8b3f34a65fdbb6d531fa30a99f5c2121"
+        }
+      },
+      "power": 0.88556179,
+      "root": "26d403ed1ac141da306eb7970d3a929d9865aa50a8bd53c441d90b5476bc09a7",
+      "rules": {
+        "analysis": "collapse seeds within entity, paired Student intervals Bonferroni over 18 primary claims",
+        "budget": "same wall and access ceilings, setup, trials, failures, checks and final inference metered",
+        "censoring": "unsuccessful attempts charged, timeout or invalid held-out output scores zero",
+        "checkpoint": "incumbent at entry and retained version at cap, no interpolation",
+        "comparison": "fixed comparator or tuning on development, current library adaptive and grid search, versus integrated discovery. Lock results before holdout.",
+        "equivalence": "both interval ends strictly inside the predeclared practical margin",
+        "estimand": "paired mean retained quality at common cap, loss and verification included",
+        "failure": "retain incumbent on rejected change, miss if target unsupported",
+        "gate": "8 development entities, 3 disjoint 3-entity confirmation/verification pairs, 4 audit entities. Each finite batch is a local gate only.",
+        "look": "one fixed analysis per panel, no feedback or sample replacement",
+        "power": "normal paired test, design effect is distance beyond practical boundary",
+        "primary": "discovery minus expert, learner minus adaptive by regime for self",
+        "replicates": "for repeated seeds, same entity, model class and development access. Average within entity before inference.",
+        "sampling": "seeded SHA-256 rank within source, whole entities, holdout labels unavailable to optimizers",
+        "utility": "one unit per point of quality, expense 0.01 units per second of elapsed work"
+      },
+      "seed": 173902,
+      "version": 1
+    },
+    "software": {
+      "alpha": 0.05,
+      "arms": [
+        "incumbent",
+        "expert",
+        "alternative",
+        "adaptive",
+        "grid",
+        "discovery"
+      ],
+      "caps": {
+        "calls": 1024,
+        "dollars": 0,
+        "remote_calls": 0,
+        "seconds": 180
+      },
+      "controls": {
+        "confounding": "require independent intervention",
+        "delayed": "retain early costs before a late return",
+        "infeasible": "retain incumbent",
+        "interaction": "check joint effects",
+        "misleading": "ignore proxy-only improvement",
+        "null": "seed 84942, 10000 normal panels, 4 looks x 3 candidates, family alpha .05",
+        "plateau": "stop or request review",
+        "rare": "retain protected strata",
+        "reversal": "report regression separately",
+        "stale": "exclude incompatible memory"
+      },
+      "domain": {
+        "comparators": [
+          "released optimized implementation",
+          "bounded memoization"
+        ],
+        "domain": "software",
+        "groups": 40,
+        "margin": 0.1,
+        "metric": "300 / (300 + nanoseconds per normalization)",
+        "planned_sd": 0.15,
+        "protection": "validation, name semantics and exceptions, latency, memory",
+        "sampling_unit": "independent distribution name in dependency manifest",
+        "seeds": [
+          7
+        ],
+        "source": "packaging 26.4, Apache-2.0 or BSD-2-Clause, libRSI uv.lock",
+        "target": 0.65
+      },
+      "exploratory": false,
+      "family": 18,
+      "horizons": [
+        1,
+        32,
+        512
+      ],
+      "inputs": "b6b82695b08bf64af3ac24aaae19e7424cdcfeadd288bdab9ca042fa290f4adb",
+      "low_power": false,
+      "method": "clean copies of packaging.utils, real lockfile names and independent invalid-name checks. Warm, interleave, median of at least 5 repeated batches. Reject semantic changes.",
+      "panels": {
+        "audit": {
+          "n": 4,
+          "sha256": "8e842e336df18381b95b3f85b5a6cb9eacf220ad67a86182a4f226737082c547"
+        },
+        "confirmation": {
+          "n": 9,
+          "sha256": "a45f9d3380d82dd9e2a0cf27a2234920cb8e7f6762e74f054a61f8161b5bd42a"
+        },
+        "development": {
+          "n": 8,
+          "sha256": "22f2ee63c155f99efab6ca79a27ea88ff574034267d82870fbcf9e58669bd42a"
+        },
+        "qualification": {
+          "n": 40,
+          "sha256": "39e7fb2ad57184c265f003dcdbb3d3ef0b771ca13725c0ace55b9a1f9abb123a"
+        },
+        "replication": {
+          "n": 40,
+          "sha256": "2d30b06f1ad6b473de8b0311b03182d6c91d9714014eb816d3d3f07355f68a66"
+        },
+        "training": {
+          "n": 17,
+          "sha256": "d707c17b9939dcbab2d04aa26cc6502fb61394e754dd06d67264cdac8ec74d15"
+        },
+        "verification": {
+          "n": 9,
+          "sha256": "c9c73d4cdf706ad311b9fcb9cf1b12cb0f1e94a970ad620c7a7bdb65344f35b6"
+        }
+      },
+      "power": 0.83675919,
+      "root": "1895b775d852af13f1a3f03374ebea27eeb2100a20da94c7b8b3c75d8677da99",
+      "rules": {
+        "analysis": "collapse seeds within entity, paired Student intervals Bonferroni over 18 primary claims",
+        "budget": "same wall and access ceilings, setup, trials, failures, checks and final inference metered",
+        "censoring": "unsuccessful attempts charged, timeout or invalid held-out output scores zero",
+        "checkpoint": "incumbent at entry and retained version at cap, no interpolation",
+        "comparison": "fixed comparator or tuning on development, current library adaptive and grid search, versus integrated discovery. Lock results before holdout.",
+        "equivalence": "both interval ends strictly inside the predeclared practical margin",
+        "estimand": "paired mean retained quality at common cap, loss and verification included",
+        "failure": "retain incumbent on rejected change, miss if target unsupported",
+        "gate": "8 development entities, 3 disjoint 3-entity confirmation/verification pairs, 4 audit entities. Each finite batch is a local gate only.",
+        "look": "one fixed analysis per panel, no feedback or sample replacement",
+        "power": "normal paired test, design effect is distance beyond practical boundary",
+        "primary": "discovery minus expert, learner minus adaptive by regime for self",
+        "replicates": "for repeated seeds, same entity, model class and development access. Average within entity before inference.",
+        "sampling": "seeded SHA-256 rank within source, whole entities, holdout labels unavailable to optimizers",
+        "utility": "one unit per point of quality, expense 0.01 units per second of elapsed work"
+      },
+      "seed": 173902,
+      "version": 1
+    }
+  }
+}

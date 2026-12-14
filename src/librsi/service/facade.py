@@ -21,12 +21,14 @@ from ..runtime import ActionResult
 from ..validation import ValidationRequest
 from .autonomous import OPERATIONS, ImprovementBinding, RegisteredImprovements
 from .codec import knowledge_query_to_dict, require_json_size
+from .discovery import DISCOVERY_OPERATIONS, RegisteredDiscovery
 from .managed import ManagedServiceRunner
 from .records import ManagedBounds, ManagedExecution, ServiceLimits
 from .sessions import SESSION_OPERATIONS, RegisteredSessions
 
 if TYPE_CHECKING:
     from ..sessions.host import Host
+    from .discovery import DiscoveryTarget
 
 ServiceRequest = ValidationRequest | InvestigationRequest | ImprovementRequest | RSIRequest
 
@@ -44,6 +46,7 @@ class LibRSIService:
         intake_agent: IntakeAgent | None = None,
         improvements: RegisteredImprovements | None = None,
         sessions: RegisteredSessions | None = None,
+        discovery: RegisteredDiscovery | None = None,
     ) -> None:
         if type(controller) is not ExternalAgentController:
             raise TypeError("service requires an ExternalAgentController")
@@ -57,6 +60,8 @@ class LibRSIService:
             raise TypeError("configure a registry of autonomous improvement bindings")
         if sessions is not None and type(sessions) is not RegisteredSessions:
             raise TypeError("configure a registry of session hosts")
+        if discovery is not None and type(discovery) is not RegisteredDiscovery:
+            raise TypeError("configure a registry of discovery targets")
         self.controller = controller
         self.registry = CapabilityRegistry() if registry is None else registry
         self.controller.configure_capabilities(self.registry)
@@ -75,6 +80,7 @@ class LibRSIService:
         self._intake = intake_agent
         self._improvements = improvements
         self._sessions = sessions
+        self._discovery = discovery
 
     @classmethod
     def local(
@@ -88,6 +94,7 @@ class LibRSIService:
         intake_adapters: tuple[IntakeAdapter, ...] = (),
         improvement_bindings: tuple[ImprovementBinding, ...] = (),
         session_hosts: Mapping[str, Host] | None = None,
+        discovery_targets: Mapping[str, Host | DiscoveryTarget] | None = None,
     ) -> LibRSIService:
         if (intake_backend is None) != (not intake_adapters):
             raise ValueError("configure both an intake backend and adapters")
@@ -104,6 +111,9 @@ class LibRSIService:
                 limits=limits,
                 current_snapshot_resolver=current_snapshot_resolver,
                 intake_agent=agent,
+                discovery=RegisteredDiscovery(data_directory, discovery_targets)
+                if discovery_targets is not None
+                else None,
                 sessions=(
                     RegisteredSessions(Path(data_directory) / "sessions", session_hosts)
                     if session_hosts is not None
@@ -122,6 +132,24 @@ class LibRSIService:
             if store is not None:
                 store.close()
             raise
+
+    @property
+    def discovery_enabled(self) -> bool:
+        return self._discovery is not None
+
+    def discovery(
+        self, operation: str, name: str, payload: Mapping[str, Any], *, role: str = "read"
+    ) -> dict[str, Any]:
+        """Use only registered discovery profiles. Permissions are supplied by the transport."""
+        from ..errors import RSICapabilityError
+
+        with self._lock:
+            self._ensure_open()
+            if self._discovery is None:
+                raise RSICapabilityError("no discovery profiles are configured")
+            self._require_request_size([operation, name, payload], "discovery request")
+            registry = self._discovery
+        return registry.request(operation, name, payload, role=role)
 
     @property
     def sessions_enabled(self) -> bool:
@@ -426,6 +454,11 @@ class LibRSIService:
                         "run.managed",
                         "knowledge.query",
                         *(
+                            [f"discovery.{item}" for item in DISCOVERY_OPERATIONS]
+                            if self.discovery_enabled
+                            else []
+                        ),
+                        *(
                             [f"session.{item}" for item in SESSION_OPERATIONS]
                             if self.sessions_enabled
                             else []
@@ -444,6 +477,11 @@ class LibRSIService:
                     **(
                         {"improvement_bindings": list(self._improvements.names)}
                         if self._improvements is not None
+                        else {}
+                    ),
+                    **(
+                        {"discovery_targets": list(self._discovery.names)}
+                        if self._discovery is not None
                         else {}
                     ),
                     "configured_families": list(families),

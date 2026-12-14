@@ -5,6 +5,7 @@ include pyproject.toml
 include uv.lock
 include tools/check_install.py
 include tools/qualify_sessions.py
+include tools/qualify_discovery.py
 include docs/*.md
 recursive-include skills *.md
 recursive-include docs/assets *.webp *.png *.svg

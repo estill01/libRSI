@@ -16,6 +16,64 @@ The subsequent PR #47 merge adds [historical scheduling evidence](../native-sequ
 and changes source archive contents. The original release measurements
 remain attached to the tested revision.
 
+## Discovery integration
+
+The [discovery plan](libRSI-discovery-plan.md) and [90 work items](libRSI-discovery-extension.json)
+extend the preserved 272-item register. Use the [integrated dashboard](program.html)
+offline to inspect priorities, dependencies, executed checks and study limits.
+The [supplied planning view](libRSI-discovery-tracker.html) records the original
+proposal. Current delivery states live in [program.json](program.json).
+The [discovery qualification](discovery-verification.md) describes the
+release gates and how to check the evidence.
+Run `python docs/implementation/discovery_evidence.py history` to check the
+retained benchmarks, release fixtures and original session measurements.
+The discovery audit reconstructs the historical 272-item input and verifies
+its raw JUnit measurements without rewriting the older qualification scripts.
+
+### Reconcile corrections after a study
+
+The [frozen study](../benchmarks/discovery/frozen.json) identifies every
+source used to measure effects. The [comparison](discovery-study-source/comparison.json)
+records which inputs changed before release, why they changed and which
+regression checks exercised the corrections. Each changed or removed
+original is preserved byte for byte under `discovery-study-source/` at
+its former relative path with `.txt` appended. Files with matching hashes
+can be read from the tested revision. Additions have no measured version.
+
+Keep these inputs and the original study immutable. Record a review before
+capturing the next qualification inventory. The evidence audit checks that
+every changed input is accounted for and every named regression check passed.
+The measured effects describe the earlier revision. Assessing the corrected
+release prospectively requires new, independent panels.
+
+### Reconcile a new qualification
+
+Review the DSC states, actual changed files, findings and scientific limits in
+a copy of the register outside the checkout. Keep the original requirement
+fields intact. A task with an unresolved blocker needs a specific next step.
+Collect the [tested inputs and reports](../testing.md) in a new external
+directory. Retain `inputs.sha256`, gzip the raw XML and coverage JSON
+as `full.xml.gz` and `coverage.json.gz`, and include `installed.json` from
+the isolated consumer check. Keep reviewed command logs in the same directory.
+
+Supply a commands JSON containing the base commit in `base` and the executed
+`checks`. Each check records `command`, `python`, `exit_code` and the names
+of its `artifacts`. The checks cover `fast`, `full`, `static`, `dependencies`,
+`3.13`, `3.14`, `study`, `build` and `installed`. Keep the commands and
+input versions tied to each actual run.
+
+```bash
+python docs/implementation/discovery_evidence.py prepare "$draft" "$commands" "$bundle"
+```
+
+This reconciles the reviewed draft against the measured cases, independent
+studies and all current inputs. It writes a candidate `qualification.json`
+and `program.json` beside the measurements. Review both before integrating.
+Place the register in this directory and the qualification and its referenced
+artifacts in `discovery/`. Preserve previous measurements. Regenerate the
+views and verify with `python docs/implementation/render.py --check` and
+`python docs/implementation/discovery_evidence.py check`.
+
 ## Canonical documents
 
 - [`adaptive-operation-20260906.md`](adaptive-operation-20260906.md) — exact accepted adaptive-operation predecessor, Blocks 0–2; historical after the proposal-learning successor was authored.

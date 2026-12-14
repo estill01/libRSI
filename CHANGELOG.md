@@ -7,6 +7,16 @@ not been published or tagged by this tracker run.
 
 ### Added
 
+- Introduced optional autonomous discovery for registered applications.
+  The existing session journal now supports development-only probes,
+  executable proposals, acquisition receipts, opt-in parallel trials,
+  scope review, fresh evidence and separately approved local activation.
+- Added a constrained Python project adapter, typed synthesis, conditional
+  routing, research memory, ceiling analysis and portable restoration bundles.
+  Python, CLI, HTTP and MCP clients share the same plan and spending controls.
+- Added four [discovery examples](docs/discovery-workflow.md), an offline
+  [comparison protocol and study archive](docs/discovery-studies.md) and
+  a field adapter that requires explicit authority and observed outcomes.
 - Archived the completed setup and native scheduling studies from PR #47,
   with offline plots, a deterministic scheduling example and regression
   checks for tied evidence. The historical meta pass retained its original

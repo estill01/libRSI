@@ -8,12 +8,15 @@ from dataclasses import KW_ONLY, dataclass, field
 from decimal import Decimal
 from functools import cached_property
 from types import MappingProxyType
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from ..identity import FrozenMap, digest
 from .inputs import Cohort, Cohorts, Scope
 from .metrics import Goal, Metric
 from .policies import Policy
+
+if TYPE_CHECKING:
+    from ..discovery.contracts import DiscoverySpec
 
 type Config = Mapping[str, Any]
 type Cost = Mapping[str, float]
@@ -188,8 +191,27 @@ class Host:
     schedule: Schedule | None = None
     expires_at: float | None = None
     operating_cost_metric: str | None = None
+    discovery: DiscoverySpec | None = None
 
     def __post_init__(self) -> None:
+        if self.discovery is not None:
+            from ..discovery.contracts import DiscoverySpec
+
+            if not isinstance(self.discovery, DiscoverySpec):
+                raise TypeError("expected a discovery registration")
+            if self.discovery.actions and any(
+                r.method not in self.discovery.actions for r in self.routes
+            ):
+                raise ValueError("undeclared discovery route")
+            if self.discovery.actions and self.candidates and not self.routes:
+                raise ValueError("bind each discovery candidate to its operation")
+            if (
+                self.discovery.actions
+                and not self.candidates
+                and self.discovery.propose is None
+                and "search" not in self.discovery.actions
+            ):
+                raise ValueError("register the native search operation or a proposal callback")
         for name in (self.target_id, self.version, self.evaluator_id, self.cases_id):
             _name(name)
         if not callable(self.evaluate) or not all(
@@ -339,6 +361,7 @@ class Host:
                 self.study.to_dict() if self.study else None,
                 self.schedule.to_dict() if self.schedule else None,
                 self.expires_at,
+                *([self.discovery.to_dict()] if self.discovery is not None else []),
                 *(
                     [{"operating_cost_metric": self.operating_cost_metric}]
                     if self.operating_cost_metric is not None

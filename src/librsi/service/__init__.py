@@ -7,6 +7,7 @@ from .codec import (
     knowledge_query_to_dict,
     require_json_size,
 )
+from .discovery import RegisteredDiscovery
 from .facade import LibRSIService, ServiceRequest
 from .managed import ManagedServiceRunner
 from .records import (
@@ -25,6 +26,7 @@ __all__ = [
     "LibRSIService",
     "ManagedBounds",
     "ManagedExecution",
+    "RegisteredDiscovery",
     "ManagedServiceRunner",
     "RegisteredImprovements",
     "RegisteredSessions",

@@ -120,6 +120,7 @@ class Plan:
     exploratory: bool
     questions: tuple[str, ...]
     study: FrozenMap | None
+    discovery: FrozenMap | None = field(default=None, kw_only=True)
     text_dollars: float | None = field(default=None, kw_only=True, repr=False)
 
     @property
@@ -136,6 +137,7 @@ class Plan:
 
     def _document(self) -> dict[str, Any]:
         return {
+            **({"discovery": self.discovery.to_dict()} if self.discovery is not None else {}),
             "request_root": digest(replace(self.request, expected_plan=None).to_dict()),
             "host_root": self.host_root,
             "goal": self.goal.to_dict() if self.goal else None,
@@ -348,16 +350,45 @@ def _estimate(
     if mode == "automatic_if_qualified" and "adoption" in host.costs:
         reserve_stages.append("adoption")
     stages = required + reserve_stages
-    routes = tuple(host.routes) or (Route(),)
-    detailed = any(
+    # A generator may offer any registered method at the host defaults,
+    # including a method with a different price on a fixed candidate. Preview
+    # its authority without invoking the generator or promising it will run.
+    spec = host.discovery
+    generated = (
+        tuple(Route(method) for method in sorted(spec.actions))
+        if spec and spec.propose is not None
+        else ()
+    )
+    routes = (*host.routes, *generated) or (Route(),)
+    detailed = bool(generated) or any(
         r.development_groups is not None
         or r.confirmation_groups is not None
         or r.confirmation_cost is not None
         for r in routes
     )
     per_period = host.schedule.period_caps if host.schedule else {}
-    search_prices = [
+    search = [
         host.costs.get("search", {}) if r.search_cost is None else r.search_cost for r in routes
+    ]
+    acquisitions: dict[int, Mapping[str, float]] = {}
+    diagnostic: set[int] = set()
+    unavailable: set[int] = set()
+    if spec:
+        for i, route in enumerate(routes):
+            operation = spec.actions.get(route.method)
+            if operation and operation.diagnostic:
+                diagnostic.add(i)
+            if operation and operation.requires:
+                # A dependent action cannot establish the opening quote.
+                unavailable.add(i)
+            inquiry = spec.inquiries.get(route.method)
+            if inquiry:
+                acquisitions[i] = inquiry.maximum
+                if not inquiry.permitted or inquiry.contains_answers:
+                    unavailable.add(i)
+    search_prices = [
+        total(price, acquisitions[i]) if i in acquisitions else price
+        for i, price in enumerate(search)
     ]
     confirmation_prices = [
         {}
@@ -367,34 +398,62 @@ def _estimate(
         else r.confirmation_cost
         for r in routes
     ]
-    if (
-        detailed
-        and not host.exploratory
-        and (policy.economic or policy.least_cost or policy.min_gain is not None)
-        and any("dollars" not in price for price in confirmation_prices)
-    ):
-        questions.append(
-            "What dollar price applies to each confirmation route, including free routes?"
-        )
+    if policy.economic or policy.least_cost or policy.min_gain is not None:
+        if "dollars" not in caps:
+            questions.append("What dollar ceiling authorizes the selected spending policy?")
+        if any("dollars" not in price for price in search):
+            questions.append(
+                "What dollar price applies to each search route, including free routes?"
+            )
+        if any("dollars" not in price for price in acquisitions.values()):
+            questions.append("What dollar price applies to each inquiry, including free ones?")
+        if (
+            detailed
+            and not host.exploratory
+            and any(
+                "dollars" not in price and i not in diagnostic
+                for i, price in enumerate(confirmation_prices)
+            )
+        ):
+            questions.append(
+                "What dollar price applies to each confirmation route, including free routes?"
+            )
     if "seconds" in caps or "seconds" in per_period:
         # Omitting seconds disables the provider's deadline. No stage, even
         # a free route, may implicitly opt out of an elapsed-time ceiling.
         timed = [stage for stage in stages if stage not in ("search", "confirmation")]
-        if mode == "automatic_if_qualified" and "adoption" not in timed:
+        if "adoption" not in timed and (
+            mode == "automatic_if_qualified"
+            or (
+                spec
+                and host.allow_adoption
+                and not host.schedule
+                and host.cohorts.monitoring
+                and "adoption" in host.costs
+            )
+        ):
             timed.append("adoption")
         if not host.exploratory and host.cohorts.monitoring and "monitoring" in host.costs:
             timed.append("monitoring")
         for stage in timed:
             if host.costs.get(stage, {}).get("seconds", 0) <= 0:
                 questions.append(f"What positive maximum in seconds applies to {stage}?")
-        for stage, prices in (("search", search_prices), ("confirmation", confirmation_prices)):
-            if stage in stages:
-                for i, price in enumerate(prices):
-                    if price.get("seconds", 0) <= 0:
-                        label = (
-                            f"{stage} route {i + 1} ({routes[i].method})" if host.routes else stage
-                        )
-                        questions.append(f"What positive maximum in seconds applies to {label}?")
+        # Each dispatch has its own deadline. An acquisition cannot lend its
+        # time allowance to a following search, even if both fit the total.
+        for i, route in enumerate(routes):
+            deadlines = {"search": search[i]}
+            if not host.exploratory and i not in diagnostic:
+                deadlines["confirmation"] = confirmation_prices[i]
+            if i in acquisitions:
+                deadlines["acquisition"] = acquisitions[i]
+            for stage, price in deadlines.items():
+                if price.get("seconds", 0) <= 0:
+                    label = stage
+                    if i < len(host.routes):
+                        label = f"{stage} route {i + 1} ({route.method})"
+                    elif generated:
+                        label = f"{stage} for generated method {route.method}"
+                    questions.append(f"What positive maximum in seconds applies to {label}?")
 
     eligible = set(range(len(routes)))
     if host.candidates:
@@ -402,11 +461,15 @@ def _estimate(
         # the registered baseline and recheck at the execution boundary.
         initial = digest(host.initial)
         alternatives = [i for i, point in enumerate(host.candidates) if digest(point) != initial]
-        if not alternatives:
+        if not alternatives and not generated:
             questions.append("Which distinct alternative to the registered baseline can be tried?")
             eligible.clear()
         elif host.routes:
-            eligible = set(alternatives)
+            eligible = set(alternatives) | set(range(len(host.routes), len(routes)))
+    if unavailable:
+        eligible -= unavailable
+        if not eligible:
+            questions.append("Which authorized source or independent alternative is available?")
     needs = {}
     for stage in stages:
         if stage not in host.costs and (
@@ -451,11 +514,13 @@ def _estimate(
     verification = {} if host.exploratory else host.costs.get("verification", {})
     closing = [host.costs.get(s, {}) for s in reserve_stages if s in ("audit", "adoption")]
     final = total(*closing)
-    reserves = [total(price, verification, *closing) for price in confirmation_prices]
-    quotes = [total(total(reserves[i], setup), price) for i, price in enumerate(search_prices)]
-    path = [
-        total(price, confirmation_prices[i], verification) for i, price in enumerate(search_prices)
+    checks = [
+        {} if i in diagnostic else total(price, verification)
+        for i, price in enumerate(confirmation_prices)
     ]
+    reserves = [total(cost, *closing) for cost in checks]
+    quotes = [total(total(reserves[i], setup), price) for i, price in enumerate(search_prices)]
+    path = [total(price, checks[i]) for i, price in enumerate(search_prices)]
     # A setup can occupy a separate period. The search and its evidence
     # still need to fit together while preserving the final obligations.
     period_quotes = [period_need(setup, attempt, final) for attempt in path]
@@ -498,8 +563,10 @@ def _estimate(
             {
                 "index": i,
                 "method": route.method,
+                **({"generated": True} if i >= len(host.routes) else {}),
                 **sizes[i],
-                "search_cost": search_prices[i],
+                "search_cost": search[i],
+                **({"acquisition_cost": acquisitions[i]} if i in acquisitions else {}),
                 "confirmation_cost": confirmation_prices[i],
                 "reserve": reserves[i],
                 "minimum": quotes[i],
@@ -530,7 +597,11 @@ def _estimate(
             "reserve": exploration.reserve,
             "max_probes": exploration.max_probes,
             "minimum_probe": minimum_probe,
-            "space_size": space_size(host.scope.domain, host.initial, host.candidates)
+            "space_size": space_size(
+                host.scope.domain,
+                host.initial,
+                () if host.discovery and host.discovery.propose else host.candidates,
+            )
             if host.prepare is None
             else None,
             "requires_review": True,
@@ -572,17 +643,27 @@ def plan(host: Host, request: Request) -> Plan:
         questions.append(
             "What round cost and minimum worthwhile gain authorize continuing beyond the target?"
         )
+    dynamic = host.discovery and host.discovery.propose is not None
     if policy.economic:
-        if policy.uses_per_period is None or policy.dollars_per_unit is None:
+        if policy.uses_per_period is None or (
+            policy.dollars_per_unit is None
+            and not (host.discovery and goal and goal.primary.key in host.discovery.prices)
+        ):
             questions.append("How many uses per period and how many dollars per performance unit?")
-        if not any(route.expected_gain is not None for route in host.routes):
+        if (
+            not dynamic
+            and not any(route.expected_gain is not None for route in host.routes)
+            and not (
+                host.discovery and any(a.info or a.impact for a in host.discovery.actions.values())
+            )
+        ):
             questions.append("Which route has a measured or assumed expected gain?")
     if policy.least_cost:
         if goal is None or not any(
             c.role == "objective" and c.target is not None for c in goal.criteria
         ):
             questions.append("Which improvement threshold must the least-cost search reach?")
-        if not any(
+        if not dynamic and not any(
             route.probability is not None and route.probability > 0 for route in host.routes
         ):
             questions.append("What chance of success does each affordable search route have?")
@@ -597,16 +678,11 @@ def plan(host: Host, request: Request) -> Plan:
             caps[key] = value
     if not caps:
         questions.append("What hard resource ceiling is authorized?")
-    if policy.economic or policy.least_cost or policy.min_gain is not None:
-        if "dollars" not in caps:
-            questions.append("What dollar ceiling authorizes the selected spending policy?")
-        default_price = host.costs.get("search", {})
-        routes = [r.search_cost for r in host.routes] or [None]
-        if any("dollars" not in (default_price if quote is None else quote) for quote in routes):
-            questions.append(
-                "What dollar price applies to each search route, including free routes?"
-            )
     if request.mode == "automatic_if_qualified":
+        if host.discovery:
+            questions.append(
+                "Review the exact discovery artifact and observed target before authorizing application."
+            )
         if not host.allow_adoption or host.exploratory:
             questions.append("Can the owner authorize verified application with direct evidence?")
         if host.candidates and sum(point != host.initial for point in host.candidates) < 2:
@@ -666,6 +742,7 @@ def plan(host: Host, request: Request) -> Plan:
         tuple(questions),
         FrozenMap(host.study.to_dict()) if host.study is not None else None,
         text_dollars=dollars,
+        discovery=host.discovery.contract(host) if host.discovery else None,
     )
 
 

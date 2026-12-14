@@ -1,0 +1,97 @@
+{
+  "active": {
+    "selector": "sorted"
+  },
+  "baseline": 81.6,
+  "behavior": 1.0,
+  "bundle_root": "b18e631d61574ee1eec407eed60ea453be0b9f2704f97690c35aa2114a22f40c",
+  "change": {
+    "selector": "max"
+  },
+  "consumer": {
+    "checks": [
+      {
+        "cases": 5,
+        "group": "development",
+        "saved": 287
+      },
+      {
+        "cases": 5,
+        "group": "confirmation",
+        "saved": 295
+      },
+      {
+        "cases": 5,
+        "group": "verification",
+        "saved": 293
+      },
+      {
+        "cases": 5,
+        "group": "audit",
+        "saved": 294
+      }
+    ],
+    "root": "ebf1d78ab4e602cd5087cccf6fd38327c0e727e1129b0c813fc1a28b8f89fd56",
+    "source_root": "f48550637deebe7113575a81d5eacf6f319a6e93942b7c5d30fc5706280ba012",
+    "status": "verified"
+  },
+  "entry_points": [
+    "demand:peak"
+  ],
+  "existing_host_required_fields": [
+    "target_id",
+    "initial",
+    "scope",
+    "cohorts",
+    "evaluate",
+    "metrics",
+    "caps",
+    "costs"
+  ],
+  "first_verified_seconds": 1.394407666000916,
+  "goal": "Reduce comparisons. Preserve existing behavior.",
+  "manual_bindings": 0,
+  "outcome_root": "d9ab3f0750be5c20dc2c0be7cbad205a08fd055b49bc1c9f5ea1e1ab1d0320a7",
+  "qualification": true,
+  "questions": 0,
+  "recommended": 23.0,
+  "rollback": {
+    "checks": [
+      {
+        "cases": 5,
+        "group": "development",
+        "saved": 287
+      },
+      {
+        "cases": 5,
+        "group": "confirmation",
+        "saved": 295
+      },
+      {
+        "cases": 5,
+        "group": "verification",
+        "saved": 293
+      },
+      {
+        "cases": 5,
+        "group": "audit",
+        "saved": 294
+      }
+    ],
+    "root": "cc55e1b2c963912e09eced0aa7129d25f57b2ab466825b7e1ede466677d2b276",
+    "source_root": "9ada8df9e1247bf4c7eecb7301bdbec4c8c10b50b240db24bd804098ab155df6",
+    "status": "restored"
+  },
+  "scope": "Finite supplied regression tests, comparison counts only. Consumer replay used 16 additional local panel evaluations.",
+  "setup_steps": [
+    "Install wheel with dependencies on a Linux host with libseccomp.",
+    "Point Discovery.project at a state directory and the authorized source.",
+    "Preview the request and run under the returned plan root."
+  ],
+  "source_root": "9ada8df9e1247bf4c7eecb7301bdbec4c8c10b50b240db24bd804098ab155df6",
+  "spent": {
+    "dollars": 0,
+    "evaluations": 10
+  },
+  "status": "completed"
+}

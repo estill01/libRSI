@@ -188,6 +188,25 @@ def _returns(document: Mapping[str, Any]) -> list[str]:
         lines.append("This authorization has expired. Further spending needs a new plan.")
         return lines
     if document.get("status") == "paused":
+        scope = (document.get("discovery") or {}).get("scope_review")
+        if scope:
+            lines.append(
+                f"The owner must review the {scope['space']['level']} change for "
+                f"{scope['method']} under plan {scope['plan']}. The budget stays fixed."
+            )
+            lines.extend(
+                (
+                    f"Risks include {', '.join(scope['risks'])}.",
+                    f"Required checks include {', '.join(scope['checks'])}.",
+                    f"Alternatives include {', '.join(scope['alternatives'])}.",
+                    f"The proposed action costs {_resources(scope['cost']) or 'zero'}. "
+                    f"The final reserve is {_resources(scope['final_reserve']) or 'zero'}.",
+                    "Rejecting expansion can still use the existing reserve for a final audit.",
+                )
+            )
+            if document.get("checkpoint"):
+                lines.append(f"Use review_scope at checkpoint {document['checkpoint']}.")
+            return lines
         for quote in document.get("options", ()):
             funding = "funded" if quote["funded"] else "unfunded"
             option = f"The ${quote['price']:g} option is {funding}."
@@ -301,7 +320,12 @@ def _summary(document: Mapping[str, Any]) -> str:
         for version in ("active", "recommended", "baseline"):
             if identity := document.get(version + "_version"):
                 lines.append(f"The {version} version is {identity}.")
-        if document.get("mode") == "recommend":
+        application = (document.get("discovery") or {}).get("application")
+        if application:
+            lines.append(
+                f"The local application status is {application['status'].replace('_', ' ')}."
+            )
+        elif document.get("mode") == "recommend":
             lines.append("Only a recommendation was authorized.")
     if document.get("exploratory"):
         lines.append("Results are exploratory because direct qualification is unavailable.")
@@ -318,6 +342,8 @@ class RegisteredSessions:
 
         if not hosts or any(type(host) is not Host for host in hosts.values()):
             raise TypeError("register at least one trusted session host")
+        if any(host.discovery is not None for host in hosts.values()):
+            raise ValueError("register discovery hosts via discovery_targets")
         self._hosts = MappingProxyType({_identifier(key): host for key, host in hosts.items()})
         self._directory = Path(directory).expanduser()
 

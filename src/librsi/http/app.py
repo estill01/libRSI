@@ -191,6 +191,23 @@ def create_http_app(
         authorize(request, "read")
         return service.capabilities()
 
+    if service.discovery_enabled:
+
+        @app.post("/v1/discovery/{name}/{operation}")
+        def discovery(
+            name: str, operation: str, body: dict[str, Any], request: Request
+        ) -> dict[str, Any]:
+            role = "read"
+            if token_policy is not None:
+                authorize(request, "read")
+                for permission in ("mutate", "apply"):
+                    try:
+                        authorize(request, permission)
+                    except PermissionError:
+                        break
+                    role = permission
+            return service.discovery(operation, name, body, role=role)
+
     if service.sessions_enabled:
 
         @app.post("/v1/sessions/{name}/{operation}")

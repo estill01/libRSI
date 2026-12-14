@@ -46,11 +46,14 @@ def create_mcp_server(
     *,
     auth: AuthSettings | None = None,
     token_verifier: TokenVerifier | None = None,
+    discovery_role: str = "mutate",
 ) -> MCPServer[Any]:
     """Build stdio/Streamable-HTTP MCP projections over one service instance."""
 
     if type(service) is not LibRSIService:
         raise TypeError("MCP projection requires a LibRSIService")
+    if discovery_role not in ("read", "mutate", "apply"):
+        raise ValueError("configure a discovery role on the trusted MCP host")
     if (auth is None) != (token_verifier is None):
         raise ValueError("MCP auth settings and token verifier must be configured together")
     server: MCPServer[Any] = MCPServer(
@@ -149,6 +152,19 @@ def create_mcp_server(
             raise client_fault(f"{workflow} requires a canonical {expected.__name__}")
         require_admission(admission_id)
         return service.start(cast(Any, record), admission_id=admission_id)
+
+    if service.discovery_enabled:
+
+        @server.tool(name="librsi_discovery", structured_output=True)
+        @tool_errors
+        def discovery(name: str, operation: str, payload: dict[str, Any]) -> dict[str, Any]:
+            """Inspect, run, review, continue or export an authorized registered investigation.
+
+            Preview takes request. Run adds request_id and plan_root. Lifecycle
+            actions depend on additional operator-installed permissions.
+            """
+            bound([name, operation, payload], "discovery operation")
+            return service.discovery(operation, name, payload, role=discovery_role)
 
     if service.sessions_enabled:
 

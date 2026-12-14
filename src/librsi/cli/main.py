@@ -32,8 +32,12 @@ def _parser() -> argparse.ArgumentParser:
     autonomous.add_argument("--adopt", action="store_true", help="Request authorized application")
     autonomous.add_argument("--factory", help="Trusted startup service factory as module:callable")
 
-    session = commands.add_parser("session", help="Manage a registered improvement session")
-    session.add_argument("operation", help="plan, start, status, report, pause, resume or cancel")
+    session = commands.add_parser(
+        "session",
+        aliases=["discovery"],
+        help="Manage registered improvement sessions or discovery investigations",
+    )
+    session.add_argument("operation", help="Session or discovery operation, e.g. plan or preview")
     session.add_argument("name", help="Registered session host")
     session.add_argument(
         "--factory", required=True, help="Trusted startup factory as module:callable"
@@ -89,7 +93,7 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
         from .autonomous import registered
 
         return registered(args)
-    if args.command == "session":
+    if args.command in ("session", "discovery"):
         from ..service import ServiceLimits
         from ..service.factory import load_service_factory
 
@@ -100,7 +104,8 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
         with load_service_factory(
             args.factory, data_directory=args.data_dir, limits=ServiceLimits()
         ) as service:
-            return service.session(
+            dispatch = service.discovery if args.command == "discovery" else service.session
+            return dispatch(
                 args.operation, args.name, payload, role="apply" if args.apply else "mutate"
             )
     controller = ExternalAgentController.local(args.data_dir)
@@ -157,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as error:
         sys.stderr.write(serialize_response(error_document(error)) + "\n")
         return 2
-    if args.command == "session" and args.human:
+    if args.command in ("session", "discovery") and args.human:
         data = document["data"]
         assert isinstance(data, dict)
         sys.stdout.write(data["summary"] + "\n")

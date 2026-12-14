@@ -81,12 +81,12 @@ class Investigation(Actions):
         return self.host.costs[stage]
 
     def _checks(self, row: Data) -> Cost:
-        if self.host.exploratory:
+        if self.host.exploratory or row.get("diagnostic"):
             return {}
         return total(self._price(row, "confirmation"), self._price(row, "verification"))
 
     def _attempt(self, option: Data) -> Cost:
-        return total(option["search_cost"], self._checks(option))
+        return total(option["search_cost"], option.get("acquisition", {}), self._checks(option))
 
     def save(
         self, token: Data, *, status: str | None = None, mandatory: Cost | None = None
@@ -112,7 +112,7 @@ class Investigation(Actions):
         exploration = self.plan.policy.exploration
         generated = not points
         methods: list[str] = []
-        if generated:
+        if generated and not (self.host.discovery and self.host.discovery.propose):
             # Search never receives a shadow, verification, or final audit row.
             observations = [
                 (r["config"], r["search"]["scores"]) for r in history if "scores" in r["search"]
@@ -160,6 +160,11 @@ class Investigation(Actions):
                 )
                 points = (*points, *(p for p, _ in extra))
                 methods.extend(method for _, method in extra)
+        routes = self.host.routes
+        if self.host.discovery:
+            from ..discovery.decisions import allowed, extend
+
+            points, routes = extend(self.host, state, points)
         options = []
         available = []
         if len(history) < self.host.max_rounds:
@@ -167,18 +172,36 @@ class Investigation(Actions):
                 if digest(config) in seen:
                     continue
                 route = (
-                    self.host.routes[i]
-                    if self.host.routes
-                    else Route(methods[i] if generated and exploration is not None else "search")
+                    routes[i]
+                    if routes
+                    else Route(
+                        methods[i]
+                        if generated
+                        and exploration is not None
+                        and not (self.host.discovery and self.host.discovery.actions)
+                        else "search"
+                    )
                 )
                 search = (
                     self.host.costs["search"] if route.search_cost is None else route.search_cost
                 )
                 setup = self.host.costs["preparation"] if state["phase"] == "prepare" else {}
                 features = route.to_dict()
+                if self.host.discovery:
+                    spec = self.host.discovery
+                    if not allowed(spec, route.method, history):
+                        continue
+                    inquiry = spec.inquiries.get(route.method)
+                    if inquiry:
+                        if not inquiry.available(token["now"]):
+                            continue
+                        features["acquisition"] = dict(inquiry.maximum)
+                    operation = spec.actions.get(route.method)
+                    if operation and operation.diagnostic:
+                        features["diagnostic"] = True
                 if route.development_groups is not None or route.confirmation_groups is not None:
                     features["route_index"] = i
-                attempt = total(search, self._checks(features))
+                attempt = total(search, features.get("acquisition", {}), self._checks(features))
                 quote = total(attempt, setup)
                 funded = _funded(quote, token["available"])
                 if not funded and setup and token["renews_at"]:
@@ -203,7 +226,11 @@ class Investigation(Actions):
                         "search_cost": dict(search),
                         "cost": total(quote, {"dollars": overhead})["dollars"],
                         "funded": funded,
-                        **({"config": config, "quote": quote} if exploration is not None else {}),
+                        **(
+                            {"config": config, "quote": quote}
+                            if exploration is not None or self.host.discovery
+                            else {}
+                        ),
                     }
                 )
                 available.append(config)
@@ -217,9 +244,17 @@ class Investigation(Actions):
             context = dict(
                 remaining=approved_room(token),
                 space_size=space_size(
-                    self.host.scope.domain, state["baseline"], state["proposals"]
+                    self.host.scope.domain,
+                    state["baseline"],
+                    ()
+                    if self.host.discovery and self.host.discovery.propose
+                    else state["proposals"],
                 ),
             )
+        if self.host.discovery:
+            from ..discovery.decisions import decide
+
+            return decide(self.host, self.plan, token, options, **context)
         return policy.decide(
             state["rounds"], options, after_review=state["after_review"], **context
         )
@@ -231,7 +266,7 @@ class Investigation(Actions):
         # round or postpone an already-required review until that renewal.
         view = {**token, "available": token["renewed_available"]} if check_only else token
         points, options = self._options(view)
-        decision = self._decide(token, options)
+        decision = self._decide(view, options)
         index = decision["choice"]
         if check_only and index is not None:
             return
@@ -268,7 +303,11 @@ class Investigation(Actions):
             self.stop(token, reason)
             return
         opts = options[index]
-        if not self.host.exploratory and not self._has_evidence(state):
+        if (
+            not opts.get("diagnostic")
+            and not self.host.exploratory
+            and not self._has_evidence(state)
+        ):
             self.stop(token, "inadequate_evidence")
             return
         state["reason"] = None
@@ -292,6 +331,14 @@ class Investigation(Actions):
                 if key in opts
             },
         }
+        if self.host.discovery:
+            from ..discovery.journal import intent
+
+            row["intent"] = intent(token, options, index, points[index], decision)
+            row["diagnostic"] = opts.get("diagnostic", False)
+            if "acquisition" in opts:
+                row["question_id"] = "question:" + digest([self.session_id, row["intent"]["id"]])
+                row["acquisition"] = opts["acquisition"]
         state["pending"] = row
         exploration = self.plan.policy.exploration
         if exploration is not None:
@@ -310,6 +357,11 @@ class Investigation(Actions):
                 ):
                     raise BudgetExceeded("probe exceeds the authorized reserve")
                 row["probe_cost"] = 0
+        if self.host.discovery:
+            from ..discovery.consent import request_review
+
+            if request_review(self, token, opts):
+                return
         self.save(token)
 
     def _has_evidence(self, state: Data) -> bool:
@@ -324,15 +376,31 @@ class Investigation(Actions):
         """Unbilled work still needed after a pause inside a frozen round."""
         row = state["pending"]
         due = []
+        if "question_id" in row:
+            claim = self.store.receipt(self.session_id, row["question_id"])
+            if claim is None or claim["status"] == "released":
+                due.append(row["acquisition"])
         for stage in ("search", "confirmation", "verification"):
-            if stage != "search" and self.host.exploratory:
+            if stage != "search" and (self.host.exploratory or row.get("diagnostic")):
                 break
             result = row.get(stage)
             if result is None:
                 index = row["index"] if stage == "search" else state[stage]
                 receipt = self.store.receipt(self.session_id, f"{stage}:{index}")
                 if receipt is None or receipt["status"] == "released":
-                    due.append(self._price(row, stage))
+                    if (
+                        stage == "search"
+                        and self.host.discovery
+                        and self.host.discovery.parallelism == 2
+                    ):
+                        from ..discovery.parallel import pending_cost
+
+                        price, failed = pending_cost(self, row)
+                        due.append(price)
+                        if failed:
+                            break
+                    else:
+                        due.append(self._price(row, stage))
                 elif receipt["status"] in ("settled", "failed"):
                     # Dispatch can have committed just before the pause. Open
                     # reservations already reduce remaining account capacity.
@@ -412,7 +480,16 @@ class Investigation(Actions):
     def _advance(self, token: Data) -> None:
         state = token["state"]
         row = state["pending"]
-        stages = ["search"] if self.host.exploratory else ["search", "confirmation", "verification"]
+        if "question_id" in row and "acquisition_cost" not in row:
+            from ..discovery.acquisition import acquire
+
+            acquire(self, token, row)
+            return
+        stages = (
+            ["search"]
+            if self.host.exploratory or row.get("diagnostic")
+            else ["search", "confirmation", "verification"]
+        )
         for stage in stages:
             if stage in row:
                 if not row[stage].get("qualified") and not (
@@ -451,12 +528,16 @@ class Investigation(Actions):
                 protect=protect,
             )
             result = _outcome(receipt)
+            details = receipt["result"] or {}
+            cost: Cost = details["child_cost"] if "child_cost" in details else receipt["actual"]
+            if dev and self.host.discovery:
+                row["development_cost"] = total(cost, {"dollars": row.get("acquisition_cost", 0)})[
+                    "dollars"
+                ]
             row[stage] = result
             row[stage + "_action"] = receipt["action_id"]
             if row["strategy"] == "probe":
-                row["probe_cost"] = total({"dollars": row["probe_cost"]}, receipt["actual"])[
-                    "dollars"
-                ]
+                row["probe_cost"] = total({"dollars": row["probe_cost"]}, cost)["dollars"]
             if not dev:
                 state["looks"] += 1
                 state[stage] += 1
@@ -487,7 +568,7 @@ class Investigation(Actions):
         # Earlier journals keep their original primary-metric trajectories.
         weighted = state.get("weighted_progress", False)
         gain = prior
-        if search.get("feasible"):
+        if search.get("feasible") and not row.get("diagnostic"):
             measured = progress(self.goal, search) if weighted else search["gain"]
             if measured is not None:
                 gain = max(prior, measured)
@@ -523,7 +604,19 @@ class Investigation(Actions):
             environment=self.host.target_root,
             distribution=distribution,
         )
+        if self.host.discovery:
+            from ..discovery.decisions import learn
+            from ..discovery.insights import compare
+            from ..discovery.lineage import development_root
+
+            row["development_root"] = development_root(row)
+            compare(self, state, row)
+            learn(self.host.discovery, token, row)
         history.append(row)
+        if self.host.discovery:
+            from ..discovery.lineage import projection_root
+
+            state["projection_root"] = projection_root(state)
         _select(self, state)
         if distribution == self.host.cohorts.development.root and search.get("error") in (
             "infeasible",
@@ -616,6 +709,13 @@ class Investigation(Actions):
         while True:
             token = self.load()
             state = token["state"]
+            if state["phase"] in ("application", "post_application", "withdrawal"):
+                # Committed local effects still require reconciliation or
+                # restoration after a grant expires or an invoice overruns.
+                from ..discovery.application import advance
+
+                advance(self, token)
+                return
             if token["status"] != "running":
                 return
             if token["expired"]:

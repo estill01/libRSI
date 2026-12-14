@@ -129,6 +129,7 @@ class SessionStore(Scheduler):
         expires_at: float | None = None,
         cadence: float | None = None,
         start_at: float | None = None,
+        partitions: Mapping[str, bool] | None = None,
         period_seconds: float | None = None,
         period_caps: Cost | None = None,
     ) -> Record:
@@ -162,12 +163,24 @@ class SessionStore(Scheduler):
                 start_at,
                 period_seconds,
                 period_caps,
+                *([digest(partitions)] if partitions is not None else []),
             ]
         )
         with self._db(create=True) as db:
             try:
                 account = self._read(db, session_id)
             except KeyError:
+                # Never treat an interrupted local activation as a stable
+                # baseline. The owner lock protects live callers, while this
+                # durable fence covers the interval across process restarts.
+                for (other,) in db.execute(
+                    """SELECT id FROM session_accounts WHERE json_extract(body,'$.target')=?
+                       AND json_extract(body,'$.state.phase') IN
+                       ('application','post_application','withdrawal')""",
+                    (target,),
+                ):
+                    self._read(db, other)
+                    raise ValueError("finish recovery of the active target first") from None
                 now = number(self.clock())
                 if expires_at is not None and now >= expires_at:
                     raise BudgetExceeded("session grant expired") from None
@@ -201,6 +214,22 @@ class SessionStore(Scheduler):
                     last_finished=None,
                 )
                 hold(account, {}, {}, False)
+                # Pin split roles even for protected cohorts not yet exposed.
+                # The dispatch keys remain separate so registering a role never
+                # consumes a comparison. The binding spans target renames.
+                for mark, protected_role in (partitions or {}).items():
+                    if type(protected_role) is not bool:
+                        raise TypeError("expected a boolean evidence role") from None
+                    key = "discovery.split:" + label(mark)
+                    prior = db.execute(
+                        "SELECT protected FROM session_evidence WHERE key=?", (key,)
+                    ).fetchone()
+                    if prior is None:
+                        db.execute(
+                            "INSERT INTO session_evidence VALUES (?,?)", (key, protected_role)
+                        )
+                    elif bool(prior[0]) != protected_role:
+                        raise ValueError("case lineage crosses protected evidence roles") from None
                 save(db, account)
             if account["identity"] != identity:
                 raise ValueError("session id already names a different plan or binding")
@@ -258,6 +287,8 @@ class SessionStore(Scheduler):
 
     def _stop(self, session_id: str, status: str) -> Record:
         with self._change(session_id) as (db, account):
+            if account["state"].get("phase") in ("application", "post_application", "withdrawal"):
+                raise ValueError("recover the outstanding application or withdrawal first")
             if account["status"] != status:
                 _status(db, account, status)
                 account["revision"] += 1
@@ -317,6 +348,70 @@ class SessionStore(Scheduler):
                     account["state"] = _state(state)
                 account["revision"] += 1
             return snapshot(account)
+
+    def begin_application(
+        self,
+        session_id: str,
+        *,
+        revision: int,
+        approval_id: str,
+        state: Record,
+        mandatory: Cost,
+        monitoring: Sequence[str],
+    ) -> Record:
+        """Open exactly one reviewed local application under the remaining grant."""
+        with self._change(session_id) as (db, account):
+            _revision(account, revision)
+            if (
+                account["status"] not in ("paused", "completed")
+                or account["scheduled"]
+                or account["state"].get("phase") != "stopped"
+                or account["open"]
+            ):
+                raise ValueError("settle outstanding work and reach a manual decision first")
+            for (other,) in db.execute(
+                """SELECT id FROM session_accounts WHERE id<>? AND
+                   json_extract(body,'$.target')=? AND
+                   (json_extract(body,'$.state.phase') IN ('application','post_application','withdrawal')
+                    OR json_extract(body,'$.open')>0)""",
+                (session_id, account["target"]),
+            ):
+                previous = self._read(db, other)
+                if previous["open"] or previous["state"].get("phase") in (
+                    "application",
+                    "post_application",
+                    "withdrawal",
+                ):
+                    raise ValueError("resolve outstanding effects on this target first")
+            # Reserve the *exact* next monitoring cohort atomically with
+            # consent, before any activation. Dispatch repeats the same claim.
+            if not monitoring:
+                raise ValueError("reserve a fresh monitoring cohort")
+            index = len(account["state"]["monitoring"])
+            claim(db, session_id, f"monitoring:{index}", fingerprints(monitoring), ())
+            remember(db, session_id, "approval", approval_id, digest(state["application"]))
+            account["status"] = "running"
+            account.pop("resume_status", None)
+            require(account, "adoption")
+            account["mandatory"] = meters(mandatory)
+            hold(account, {}, {}, False)
+            account["state"] = _state(state)
+            account["revision"] += 1
+            return snapshot(account)
+
+    @contextmanager
+    def restoring(self, session_id: str, revision: int, approval: str) -> Iterator[None]:
+        """Fence a previously approved local restoration, without paid work."""
+        with self._change(session_id) as (_, account):
+            _revision(account, revision)
+            state = account["state"]
+            if (
+                state["phase"] != "withdrawal"
+                or state.get("restore_intent") != approval
+                or account["open"]
+            ):
+                raise ValueError("restoration requires a settled withdrawal intent")
+            yield
 
     def claim_evidence(
         self,
@@ -464,6 +559,32 @@ class SessionStore(Scheduler):
         failed: bool = False,
     ) -> Record:
         """Reconcile an authoritative inclusive bill, even after cancellation or expiry."""
+        return self._settle(session_id, action_id, actual, result=result, failed=failed)
+
+    def _dispute(self, session_id: str, action_id: str, claimed: Cost) -> Record:
+        """Keep a disputed quote as evidence, leaving the full reservation open."""
+        quote = amounts(meters(claimed))
+        with self._change(session_id) as (db, account):
+            receipt = _action(db, session_id, action_id)
+            prior = receipt.get("disputes", [])
+            if any(item["claimed"] == quote for item in prior):
+                return receipt
+            if receipt["stage"] != "acquisition" or receipt["status"] != "dispatched":
+                raise ValueError("only outstanding requests may be disputed")
+            receipt["disputes"] = [*prior, {"at": account["now"], "claimed": quote}]
+            put_receipt(db, receipt)
+            return receipt
+
+    def _settle(
+        self,
+        session_id: str,
+        action_id: str,
+        actual: Cost,
+        *,
+        result: Any,
+        failed: bool,
+        answer_available: bool | None = None,
+    ) -> Record:
         if type(failed) is not bool or actual is None:
             raise TypeError("supply the actual charge and a boolean failure flag")
         costs = meters(actual)
@@ -479,11 +600,30 @@ class SessionStore(Scheduler):
                 if costs.setdefault(key, minimum) < minimum:
                     raise ValueError(f"invoice below the recorded {key} charge")
             identity = digest([amounts(costs), result, failed])
-            if receipt.get("invoice") == identity:
+            if receipt.get("submission", receipt.get("invoice")) == identity:
                 return receipt
             if receipt["status"] != "dispatched":
                 raise ValueError("action is not awaiting settlement or has a conflicting invoice")
-            overrun = invoice(account, receipt, costs, failed)
+            # Validate authority in the same transaction as invoicing. The
+            # host has checked source rights outside the transaction. Keep
+            # the digest of a rejected reply for retries, never its pointer.
+            rejected = None
+            if answer_available is not None:
+                if receipt["stage"] != "acquisition":
+                    raise ValueError("an answer requires an acquisition")
+                receipt["submission"] = identity
+                if not failed:
+                    if account["status"] == "cancelled":
+                        rejected = "cancelled"
+                    elif account["expired"] or account["now"] >= receipt["request"]["valid_before"]:
+                        rejected = "expired"
+                    elif not answer_available:
+                        rejected = "revoked"
+            overrun = invoice(account, receipt, costs, failed or rejected is not None)
+            if answer_available is not None and (rejected or overrun):
+                result = {**result, "reference": None, "disposition": rejected or "overrun"}
+                failed = True
+                identity = digest([amounts(costs), result, failed])
             receipt.update(
                 status="failed" if failed or overrun else "settled",
                 invoice=identity,
@@ -492,7 +632,21 @@ class SessionStore(Scheduler):
                 overrun=overrun,
                 settled_at=account["now"],
             )
+            if answer_available is not None:
+                # A detached answer must still bind its issue time, question
+                # and respondent to the exact release and inclusive invoice.
+                receipt["answer_root"] = digest(receipt)
             account["open"] -= 1
+            if (
+                receipt["stage"] == "search"
+                and action_id.startswith("search:")
+                and action_id.endswith((":baseline", ":challenger"))
+                and isinstance(receipt["request"], dict)
+                and "parallel_trial" in receipt["request"]
+            ):
+                from ._trials import concurrent_peak
+
+                concurrent_peak(db, account, receipt)
             if overrun and account["status"] != "cancelled":
                 _status(db, account, "cancelled")
                 account["revision"] += 1

@@ -3,6 +3,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -70,23 +71,41 @@ GENERIC_PACKAGES = (
 # algorithms in these same packages under the full domain-neutrality audit.
 COMPOSITION_FILES = frozenset(
     {
+        "discovery/_worker.py",
+        "discovery/bindings.py",
+        "discovery/client.py",
+        "discovery/consumer.py",
+        "discovery/handoff.py",
+        "discovery/isolation.py",
+        "discovery/onboarding.py",
+        "discovery/project.py",
         "lifecycle/__init__.py",
         "lifecycle/controller.py",
         "representations/__init__.py",
         "representations/learning.py",
         "service/autonomous.py",
+        "service/discovery.py",
         "sessions/controller.py",
         "sessions/publication.py",
         "sessions/studies.py",
     }
 )
 FORBIDDEN_ADAPTER_IMPORTS = (
+    "ctypes",
     "dulwich",
     "git",
     "gitpython",
     "librsi.autonomous",
     "librsi.cli",
     "librsi.conformance",
+    "librsi.discovery._worker",
+    "librsi.discovery.bindings",
+    "librsi.discovery.isolation",
+    "librsi.discovery.onboarding",
+    "librsi.discovery.project",
+    "librsi.discovery.consumer",
+    "librsi.discovery.handoff",
+    "librsi.discovery.client",
     "librsi.expert",
     "librsi.facade",
     "librsi.http",
@@ -96,6 +115,8 @@ FORBIDDEN_ADAPTER_IMPORTS = (
     "librsi.providers",
     "librsi.representations.learning",
     "pygit2",
+    "socket",
+    "subprocess",
 )
 SOFTWARE_TARGET_KINDS = {
     "git-repository",
@@ -135,7 +156,22 @@ def _resolve_import(module_name: str, node: ast.ImportFrom) -> str:
     return ".".join((*prefix, *suffix))
 
 
-def _forbidden_import(name: str) -> bool:
+def _forbidden_import(name: str, module_name: str) -> bool:
+    # The package can expose the lazy public alias without allowing generic
+    # modules to reach an adapter through that alias.
+    if module_name == "librsi.discovery.__init__" and name in {
+        "librsi.discovery.client",
+        "librsi.discovery.client.Discovery",
+    }:
+        return False
+    if name.lower() == "librsi.discovery.discoveryclient":
+        return True
+    # Only the public service boundary wires a registered discovery host.
+    if module_name not in {"librsi.service.facade", "librsi.service.__init__"} and (
+        name.lower() in {"librsi.service.discovery", "librsi.service.registereddiscovery"}
+        or name.startswith("librsi.service.discovery.")
+    ):
+        return True
     return any(
         name == prefix or name.startswith(f"{prefix}.") for prefix in FORBIDDEN_ADAPTER_IMPORTS
     )
@@ -191,7 +227,7 @@ def audit_source(source: str, *, module_name: str) -> tuple[DomainLeak, ...]:
                             "forbidden package aggregation import: librsi",
                         )
                     )
-                elif _forbidden_import(alias.name):
+                elif _forbidden_import(alias.name, module_name):
                     leaks.add(
                         DomainLeak(
                             module_name,
@@ -219,7 +255,7 @@ def audit_source(source: str, *, module_name: str) -> tuple[DomainLeak, ...]:
                 )
             candidates = (imported, *(f"{imported}.{alias.name}" for alias in node.names))
             for candidate in candidates:
-                if _forbidden_import(candidate):
+                if _forbidden_import(candidate, module_name):
                     leaks.add(
                         DomainLeak(
                             module_name,
@@ -273,7 +309,7 @@ def audit_source(source: str, *, module_name: str) -> tuple[DomainLeak, ...]:
                         "forbidden dynamic package aggregation import: librsi",
                     )
                 )
-            elif _forbidden_import(value):
+            elif _forbidden_import(value, module_name):
                 leaks.add(
                     DomainLeak(
                         module_name,
@@ -318,22 +354,41 @@ def generic_source_paths(source_root: Path) -> tuple[Path, ...]:
     return tuple(sorted(set(paths)))
 
 
+def recorded_sources(manifest: Path) -> dict[str, str]:
+    """Reconstruct the generic roster from one historical source manifest."""
+    entries = {}
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        fingerprint, path = line.split("  ", 1)
+        if not path.startswith("src/librsi/") or not path.endswith(".py"):
+            continue
+        relative = path.removeprefix("src/librsi/")
+        if relative in GENERIC_TOP_LEVEL_MODULES or (
+            relative.partition("/")[0] in GENERIC_PACKAGES and relative not in COMPOSITION_FILES
+        ):
+            entries[path.removeprefix("src/")] = fingerprint
+    return entries
+
+
+def source_digest(entries: Mapping[str, str]) -> str:
+    rows = (f"{name}\0{entries[name]}" for name in sorted(entries))
+    return hashlib.sha256("\n".join(rows).encode()).hexdigest()
+
+
 def audit_generic_tree(source_root: Path) -> DomainAudit:
     paths = generic_source_paths(source_root)
     missing = tuple(path for path in paths if not path.is_file())
     if missing:
         raise FileNotFoundError(f"generic source audit paths are missing: {missing}")
     leaks: list[DomainLeak] = []
-    source_entries: list[str] = []
+    source_entries = {}
     for path in paths:
         source = path.read_text(encoding="utf-8")
         relative = path.relative_to(source_root).as_posix()
-        source_entries.append(f"{relative}\0{hashlib.sha256(source.encode()).hexdigest()}")
+        source_entries[relative] = hashlib.sha256(source.encode()).hexdigest()
         leaks.extend(audit_source(source, module_name=_module_name(path, source_root)))
-    source_root_hash = hashlib.sha256("\n".join(source_entries).encode()).hexdigest()
     return DomainAudit(
         paths=tuple(path.relative_to(source_root).as_posix() for path in paths),
-        source_root=source_root_hash,
+        source_root=source_digest(source_entries),
         leaks=tuple(sorted(leaks)),
     )
 

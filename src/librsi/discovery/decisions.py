@@ -1,0 +1,304 @@
+"""Pure development proposals and priced alternatives for Investigation._choose."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Any
+
+from ..identity import digest
+from ..sessions.host import Config, Host, Route, total
+from ..sessions.planning import Plan
+from .contracts import Action, DiscoverySpec, Proposal
+from .economics import Option, information, rank
+from .lineage import development
+
+type Data = dict[str, Any]
+
+
+def trajectory(rows: Sequence[Data]) -> list[Data]:
+    """Only the authorized stop gate may consult a prior milestone bit."""
+    return [
+        {
+            **{
+                k: r[k]
+                for k in (
+                    "cost",
+                    "gain",
+                    "method",
+                    "config",
+                    "distribution",
+                    "objective",
+                    "environment",
+                    "uncertainty",
+                    "strategy",
+                    "probe_cost",
+                    "proxy",
+                    "operating_cost",
+                    "target_met",
+                )
+                if k in r
+            },
+            "successful": bool(r["search"].get("feasible")),
+            "confirmed": bool(r.get("target_met")),
+        }
+        for r in rows
+    ]
+
+
+def extend(
+    host: Host, state: Data, points: Sequence[Config]
+) -> tuple[Sequence[Config], list[Route]]:
+    spec = host.discovery
+    assert spec is not None
+    if spec.propose is None or len(state["rounds"]) >= host.max_rounds:
+        # Preserve the native search engine's method identities and probe diversity.
+        return points, list(host.routes)
+    routes = list(host.routes or (Route() for _ in points))
+    view = spec.project(state, profile=spec.profile)
+    batch = spec.propose(view)
+    if not isinstance(batch, Sequence) or len(batch) > 4096:
+        raise ValueError("a proposal batch may contain at most 4096 alternatives")
+    expanded = list(points)
+    # A configuration bound to a probe, grant or sampling plan cannot be
+    # re-labelled by a generated route, even before the first observation.
+    bindings = {digest(point): r.method for point, r in zip(points, routes, strict=True)}
+    bindings.update({digest(r["config"]): r["method"] for r in state["rounds"]})
+    # A generator can revise its forecasts, but cannot evade consent by
+    # relabeling an unselected offer on a later visit or after a restart.
+    prior = state.get("offer_methods", {})
+    for proposal in batch:
+        if not isinstance(proposal, Proposal) or proposal.route.method not in spec.actions:
+            raise PermissionError("unregistered discovery proposal")
+        route = proposal.route
+        if route.development_groups or route.confirmation_groups:
+            raise ValueError("bind sampling changes before discovery")
+        if route.search_cost is not None or route.confirmation_cost is not None:
+            raise ValueError("bind cost changes before discovery")
+        config = host.scope.validate(proposal.config)
+        root = digest(config)
+        if root in bindings:
+            if bindings[root] != route.method:
+                raise PermissionError("discovery configuration already bound to another operation")
+            continue
+        bindings[root] = route.method
+        expanded.append(config)
+        routes.append(route)
+    if any(root in prior and prior[root] != name for root, name in bindings.items()):
+        raise PermissionError("discovery configuration already bound to another operation")
+    state["offer_methods"] = {**prior, **bindings}
+    return expanded, routes
+
+
+def allowed(spec: DiscoverySpec, method: str, history: Sequence[Data]) -> bool:
+    """Only successful development measurements may unlock a dependent step."""
+    operation = spec.actions.get(method)
+    if operation is None:
+        if spec.actions:
+            raise PermissionError("unregistered method")
+        return True
+    completed = {row["method"] for row in history if "scores" in row["search"]}
+    return set(operation.requires) <= completed
+
+
+def _effect(row: Data, action: Action, history: Sequence[Data]) -> tuple[float | None, str]:
+    if action.impact:
+        for trial in reversed(history):
+            effects = trial["search"].get("evidence", {}).get("opportunities", {})
+            if action.impact in effects:
+                return effects[action.impact], "development"
+    return row.get("expected_gain"), "assumed"
+
+
+def decide(host: Host, plan: Plan, token: Data, options: list[Data], **context: Any) -> Data:
+    spec = host.discovery
+    assert spec is not None and plan.goal is not None
+    state = token["state"]
+    names = set()
+    alternatives = []
+    for opt in options:
+        method = opt["method"]
+        action = spec.actions.get(method, Action("search"))
+        name = method if method not in names else f"{method}@{digest(opt['config'])}"
+        if name in names:
+            raise ValueError("duplicate discovery alternative")
+        names.add(name)
+        opt["name"] = name
+        effect, quality = _effect(opt, action, state["rounds"])
+        informed = state.get("diagnosis", {})
+        probe = informed.get("probes", {}).get(action.impact)
+        if probe and not informed.get("confounded") and probe["feasible"]:
+            prior = state["rounds"][-1]["gain"]
+            effect = max(0, probe["gain"] - prior)
+            quality = "matched_development"
+        if action.info:
+            info = information(action.info["prior"], action.info["posterior"], cost=opt["cost"])
+            opt["information"] = info
+            if not info["buy"]:
+                opt["funded"] = False
+            uses = (plan.policy.uses_per_period or 1) * plan.policy.periods
+            rate = spec.prices.get(plan.goal.primary.key, plan.policy.dollars_per_unit or 1)
+            effect = info["gross"] / (uses * rate) if rate else None
+        opt.update(kind=action.kind, expected_gain=effect)
+        alternatives.append(
+            Option(
+                name,
+                action.kind,
+                opt["quote"],
+                {plan.goal.primary.key: effect} if effect is not None else {},
+                probability=opt.get("probability"),
+                savings_per_use=opt.get("savings_per_use", 0),
+                quality=quality,
+                config=opt["config"],
+                funded=opt["funded"],
+            )
+        )
+    available = dict(token["available"])
+    # Metered observations may include uncapped non-monetary instrumentation.
+    for option in alternatives:
+        for key, value in option.cost.items():
+            if (key not in token["available"] and key != "dollars") or (
+                state["phase"] == "prepare" and token.get("renews_at") is not None and option.funded
+            ):
+                # A funded preparation can precede renewal. The parent
+                # already checked the current slot, renewed slot and lifetime
+                # separately. Actual dispatch still requires its own hold.
+                available[key] = max(value, available.get(key, 0))
+    # The first feasible candidate also needs funding for the closing audit.
+    # Restore this single protected amount on both sides of the ranker ledger.
+    closing = (
+        {"dollars": token["mandatory"].get("dollars", 0)}
+        if (state["best"] is None and (plan.policy.economic or plan.policy.least_cost))
+        else {}
+    )
+    ranked = rank(
+        alternatives,
+        available=total(available, closing),
+        mandatory=closing,
+        history=trajectory(state["rounds"]),
+        policy=plan.policy,
+        prices=spec.prices,
+        methods={o["name"]: o["method"] for o in options},
+        after_review=state["after_review"],
+        **context,
+    )
+    decision = ranked.pop("decision")
+    for row in options:
+        estimate = ranked["estimates"][row["name"]]
+        estimate["attempt"] = row["quote"]
+        if "information" in row:
+            estimate["information"] = row["information"]
+            if not row["information"]["buy"]:
+                estimate["reasons"] = [
+                    reason for reason in estimate["reasons"] if not reason.startswith("unfunded:")
+                ]
+                estimate["reasons"].append("low_information_value")
+        row["funded"] = estimate["eligible"]
+    if (
+        ranked["reason"] == "budget_exhausted"
+        and options
+        and all(
+            "low_information_value" in estimate["reasons"]
+            for estimate in ranked["estimates"].values()
+        )
+    ):
+        ranked["reason"] = "low_value"
+        decision["rationale"] = (
+            "The expected value of additional information does not cover its cost."
+        )
+    choice = ranked["choice"]
+    if (
+        choice
+        and decision["reason"] != "probe"
+        and not (plan.policy.least_cost or plan.policy.economic)
+    ):
+        choice = _research(spec, token, options, choice, decision)
+        if choice != ranked["choice"]:
+            ranked["unassisted"] = ranked["choice"]
+            ranked["choice"] = ranked["route"] = choice
+            ranked["ranking"] = [choice, *(k for k in ranked["ranking"] if k != choice)]
+    decision.update(
+        reason=ranked["reason"],
+        discovery=ranked,
+        choice=next((i for i, row in enumerate(options) if row["name"] == choice), None),
+    )
+    return decision
+
+
+def _research(
+    spec: DiscoverySpec, token: Data, options: list[Data], fallback: str, decision: Data
+) -> str:
+    """Limit learned advice to eligible actions with identical policy constraints."""
+    if not spec.memory and not spec.catalog:
+        return fallback
+    rows = {o["name"]: o for o in options if o["funded"]}
+    stage = spec.actions.get(rows[fallback]["method"], Action("search")).stage
+    menu = {
+        k: r["cost"]
+        for k, r in rows.items()
+        if spec.actions.get(r["method"], Action("search")).stage == stage
+        and r["cost"] <= rows[fallback]["cost"]
+    }
+    if spec.catalog and not spec.policy_root:
+        suggestions = spec.catalog.suggest(
+            family=spec.family,
+            features=spec.features,
+            dependencies=spec.dependencies,
+            alternatives=tuple(menu),
+        )
+        if suggestions and suggestions[0] in menu:
+            fallback = suggestions[0]
+            decision["research"] = {"source": "catalog", "choice": fallback}
+    if spec.memory and spec.policy_root:
+        policy = spec.memory.active(
+            scope=spec.family, dependencies=spec.dependencies, expected=spec.policy_root
+        )
+        if policy:
+            advice = policy.choose(
+                stage=stage,
+                features=spec.features,
+                alternatives=menu,
+                fallback=fallback,
+                budget=token["available"].get("dollars", 0),
+            )
+            if not advice.abstained and advice.choice in menu:
+                decision["research"] = {"source": policy.root, **advice.to_dict()}
+                return advice.choice
+    return fallback
+
+
+def learn(spec: DiscoverySpec, token: Data, row: Data) -> None:
+    """Record only measured development reward. Replay writes the same episode."""
+    if spec.memory is None:
+        return
+    from .learning import Episode
+
+    intent = row["intent"]
+    action = spec.actions.get(row["method"], Action("search"))
+    search = development(row)["search"]
+    error = search.get("error")
+    reward = search.get("gain") if search.get("feasible") and not error else None
+    episode = Episode(
+        digest(
+            [spec.profile, spec.actor, spec.environment, token["session_id"], row["distribution"]]
+        ),
+        row["index"],
+        spec.family,
+        action.stage,
+        spec.features,
+        intent["costs"],
+        intent["chosen"],
+        reward,
+        row["development_cost"],
+        status="failed"
+        if error
+        else "observed"
+        if reward is not None
+        else "censored"
+        if search.get("feasible")
+        else "invalid",
+        failure=error or (None if search.get("feasible") else "infeasible"),
+        lineage=(row["distribution"],),
+        uncertainty=row.get("uncertainty"),
+        reason=intent["reason"],
+    )
+    spec.memory.record(episode, catalog=spec.catalog, dependencies=spec.dependencies)

@@ -30,7 +30,12 @@ from librsi import (
     serialize_projection,
     validation_outcome,
 )
-from tests.block25_domain_audit import audit_generic_tree, audit_source
+from tests.block25_domain_audit import (
+    audit_generic_tree,
+    audit_source,
+    recorded_sources,
+    source_digest,
+)
 from tests.block25_fermenter_adapter import (
     FermenterAdapter,
     fermenter_hypotheses,
@@ -228,16 +233,32 @@ def test_fermenter_actions_do_not_gain_software_or_repository_ontology(
 
 def test_generic_semantic_tree_has_no_software_types_or_adapter_dependencies() -> None:
     repository_root = Path(__file__).resolve().parents[1]
+    directory = repository_root / "docs/implementation"
+    old = recorded_sources(directory / "session-integrated.sha256")
+    assert len(old) == 179 and source_digest(old) == EXPECTED_GENERIC_SOURCE_ROOT
     audit = audit_generic_tree(repository_root / "src")
-
-    assert len(audit.paths) == 179
-    assert audit.source_root == EXPECTED_GENERIC_SOURCE_ROOT
+    assert old.keys() <= set(audit.paths)
     assert audit.leaks == ()
+    approved = recorded_sources(directory / "discovery-domain.sha256")
+    assert sorted(approved) == list(audit.paths)
+    assert audit.source_root == source_digest(approved)
 
 
 @pytest.mark.parametrize(
     ("source", "message"),
     [
+        (
+            "from librsi.discovery.bindings import Binding\n",
+            "forbidden adapter import: librsi.discovery.bindings",
+        ),
+        (
+            "import subprocess\n",
+            "forbidden adapter import: subprocess",
+        ),
+        (
+            "import importlib\nrun = importlib.import_module('librsi.discovery.isolation')\n",
+            "forbidden dynamic adapter import: librsi.discovery.isolation",
+        ),
         (
             "class GenericResult:\n    repository_path: str\n",
             "software-specific generic identifier: repository_path",

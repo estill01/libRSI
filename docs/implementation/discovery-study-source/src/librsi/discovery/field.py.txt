@@ -1,0 +1,293 @@
+"""An optional local host adapter for shadow scoring and matched controlled trials.
+
+No network or persistence backend is selected here. The host owns assignment
+integrity, routing, consent, outcome collection, storage and rollback capability.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from statistics import fmean
+from types import MappingProxyType
+from typing import Any
+
+from ..experimental import paired_effect
+from ..experimental.statistics import _number
+from ..identity import digest
+
+type Record = dict[str, Any]
+
+
+@dataclass(frozen=True)
+class Permission:
+    """Host-supplied capability, independent of an optimizer's request."""
+
+    population: str
+    reference: str
+    expires_at: float
+    authorized: Callable[[str, str], bool]
+    change: Callable[[str, str, str], None]
+    rollback: Callable[[str], None]
+    # Independent outcome store. An optimizer cannot authorize its own report.
+    observe: Callable[[str], tuple[float, float, float] | None] | None = None
+
+    def __post_init__(self) -> None:
+        if (
+            any(not callable(h) for h in (self.authorized, self.change, self.rollback))
+            or self.observe is not None
+            and not callable(self.observe)
+        ):
+            raise TypeError("bind host operations and an independent response store")
+
+
+class Comparison:
+    """One predeclared matched panel with one final analysis and a safety stop."""
+
+    def __init__(
+        self,
+        entities: Sequence[str],
+        *,
+        population: str,
+        baseline: str,
+        candidate: str,
+        reference: str,
+        seed: int,
+        due: float,
+        mode: str = "shadow",
+        permission: Permission | None = None,
+        max_attrition: float = 0,
+        minimum_baseline: float = 0,
+        simulation: bool = False,
+    ):
+        if (
+            isinstance(entities, str)
+            or len(entities) < 4
+            or len(entities) % 2
+            or len(set(entities)) != len(entities)
+            or any(not isinstance(x, str) or not x.strip() for x in entities)
+        ):
+            raise ValueError("supply at least two independent pairs")
+        if (
+            baseline == candidate
+            or type(seed) is not int
+            or not all(
+                isinstance(k, str) and k.strip()
+                for k in (baseline, candidate, population, reference)
+            )
+            or mode not in ("shadow", "controlled")
+        ):
+            raise ValueError("unknown method or mismatched candidate")
+        if (
+            type(simulation) is not bool
+            or not 0 <= _number(max_attrition) < 1
+            or not 0 <= _number(minimum_baseline) <= 1
+        ):
+            raise ValueError("declare a response floor and permitted attrition")
+        self.due = _number(due)
+        self.role = mode
+        self.reference = reference
+        self.baseline = baseline
+        self.candidate = candidate
+        self.minimum_baseline = minimum_baseline
+        self.max_attrition = max_attrition
+        self.simulation = simulation
+        assignment: dict[str, tuple[int, tuple[str, ...]]] = {}
+        self._receipts: dict[str, Record] = {}
+        self._pair_keys: dict[tuple[int, str], str] = {}
+        self.unsettled: dict[str, Record] = {}
+        self.closed = False
+        self.reverted = False
+        self.rollback_reason: str | None = None
+        self.permission = permission
+        if mode == "controlled" and (
+            permission is None
+            or permission.population != population
+            or permission.reference != reference
+            or _number(permission.expires_at) <= self.due
+        ):
+            raise PermissionError("a separate current field grant is required")
+        self.root = digest(
+            [
+                entities,
+                population,
+                baseline,
+                candidate,
+                mode,
+                seed,
+                due,
+                reference,
+                max_attrition,
+                minimum_baseline,
+                simulation,
+            ]
+        )
+        for i, entity in enumerate(entities):
+            pair = i // 2
+            flip = int(digest([self.root, pair, seed]), 16) % 2
+            both = (baseline, candidate)
+            methods = both if mode == "shadow" else (both[(i + flip) % 2],)
+            assignment[entity] = (pair, methods)
+            if mode == "controlled":
+                self._pair_keys[pair, methods[0]] = digest([self.root, entity, methods[0]])
+        self.assignment = MappingProxyType(assignment)
+
+    def expose(
+        self, entity: str, *, when: float, measure: Callable[[str, str], float]
+    ) -> list[str]:
+        """Shadow invokes the read-only measurement capability for both versions.
+
+        A controlled invocation additionally needs per-entity authorization.
+        Durably deduplicate the operation key at the host effect boundary.
+        """
+        if (
+            self.closed
+            or self.reverted
+            or _number(when) >= self.due
+            or entity not in self.assignment
+        ):
+            raise ValueError("expired, rolled back or unassigned")
+        pair, arms = self.assignment[entity]
+        operations = []
+        for method in arms:
+            op = digest([self.root, entity, method])
+            operations.append(op)
+            if op in self._receipts:
+                continue
+            if self.role == "controlled":
+                grant = self.permission
+                if grant is None or grant.authorized(entity, method) is not True:
+                    raise PermissionError("no permission for this assignment")
+            try:
+                if self.role == "controlled":
+                    assert self.permission
+                    self.permission.change(op, entity, method)
+                cost = _number(measure(op, method))
+                if cost < 0:
+                    raise ValueError("reconcile actual exposure charges")
+            except Exception:
+                self.unsettled[op] = dict(pair=pair, method=method, when=when)
+                self.closed = True
+                if self.role == "controlled":
+                    self.restore("unconfirmed exposure")
+                raise
+            self._receipts[op] = dict(pair=pair, method=method, exposed=when, cost=cost)
+        return operations
+
+    def respond(
+        self, op: str, *, when: float, source: str, outcome: float, charge: float = 0
+    ) -> None:
+        if source != self.reference or op not in self._receipts:
+            raise PermissionError("unknown or unexposed outcome")
+        row = self._receipts[op]
+        if (
+            not row["exposed"] <= _number(when) <= self.due
+            or not 0 <= _number(outcome) <= 1
+            or _number(charge) < 0
+            or self.reverted
+            or self.closed
+        ):
+            raise ValueError("invalid timing, outcome or charge")
+        response = dict(received=when, outcome=outcome, charge=charge)
+        if self.role == "controlled":
+            observe = self.permission.observe if self.permission else None
+            if observe is None or observe(op) != (when, outcome, charge):
+                raise PermissionError("no matching independent response")
+        if row.setdefault("response", response) != response:
+            raise ValueError("contradictory response")
+
+    def restore(self, reason: str) -> None:
+        if self.role != "controlled" or self.permission is None:
+            raise PermissionError("shadow changes no serving state")
+        if not self.reverted:
+            self.closed = True
+            self.rollback_reason = reason
+            self.permission.rollback(digest([self.root, "rollback"]))
+            self.reverted = True
+
+    def _current(self) -> bool:
+        grant = self.permission
+        if not grant or not grant.observe:
+            return False
+        for entity, (_, methods) in self.assignment.items():
+            for method in methods:
+                op = digest([self.root, entity, method])
+                row = self._receipts.get(op)
+                if not row:
+                    continue
+                if grant.authorized(entity, method) is not True:
+                    return False
+                response = row.get("response")
+                if response and grant.observe(op) != (
+                    response["received"],
+                    response["outcome"],
+                    response["charge"],
+                ):
+                    return False
+        return True
+
+    def report(self, *, now: float) -> Record:
+        finished = _number(now) >= self.due
+        self.closed |= finished
+        counts: Counter[str] = Counter()
+        complete: Counter[str] = Counter()
+        observed = {}
+        incurred = 0.0
+        for op, row in self._receipts.items():
+            if row["exposed"] > now:
+                continue
+            arm = row["method"]
+            counts[arm] += 1
+            incurred += row["cost"]
+            response = row.get("response")
+            if response and response["received"] <= now:
+                observed[op] = response["outcome"]
+                complete[arm] += 1
+                incurred += response["charge"]
+        expected = len(self.assignment) if self.role == "shadow" else len(self.assignment) // 2
+        attrition = {m: 1 - complete[m] / expected for m in (self.baseline, self.candidate)}
+        pairs = []
+        if self.role == "shadow":
+            keys = [
+                [digest([self.root, e, m]) for m in (self.baseline, self.candidate)]
+                for e in self.assignment
+            ]
+        else:
+            keys = [
+                [self._pair_keys[i, m] for m in (self.baseline, self.candidate)]
+                for i in range(expected)
+            ]
+        for control, treated in keys:
+            if control in observed and treated in observed:
+                pairs.append((observed[control], observed[treated]))
+        drift = bool(pairs and fmean(row[0] for row in pairs) < self.minimum_baseline)
+        ready = finished and len(pairs) >= 2 and max(attrition.values()) <= self.max_attrition
+        current = bool(
+            self.role == "controlled"
+            and self.rollback_reason is None
+            and self.permission
+            and now < self.permission.expires_at
+            and self._current()
+        )
+        allowed = ready and current and not drift and not self.simulation
+        # Never use an early look for a positive claim. Missing outcomes can
+        # erase the apparent gain. Give every missing pair the worst contrast.
+        deltas = [b - a for a, b in pairs] + [-1.0] * (expected - len(pairs))
+        effect = paired_effect(deltas, method="hoeffding", bounds=(-1, 1)) if ready else None
+        return dict(
+            root=self.root,
+            evidence="local control" if self.simulation else self.role,
+            authority_current=current,
+            exposed=dict(counts),
+            responses=dict(complete),
+            attrition=attrition,
+            pairs=len(pairs),
+            actual_cost=incurred if not self.unsettled else None,
+            unsettled=sorted(self.unsettled),
+            drift=drift,
+            reverted=self.reverted,
+            rollback_reason=self.rollback_reason,
+            effect=effect.to_dict() if effect else None,
+            customer_benefit=bool(allowed and effect and effect.lower > 0),
+        )

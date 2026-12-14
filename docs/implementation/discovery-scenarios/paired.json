@@ -1,0 +1,1357 @@
+{
+  "exhausted": {
+    "active": {
+      "index": "base",
+      "probe": "off",
+      "reason": "first",
+      "style": 0
+    },
+    "audit_supported": false,
+    "baseline": {
+      "index": "base",
+      "probe": "off",
+      "reason": "first",
+      "style": 0
+    },
+    "discovery": {
+      "application": null,
+      "calibration": {
+        "decisions": 7,
+        "mean_regret": 0.0,
+        "observed_regret": 4,
+        "scope": "Observed selected development actions only",
+        "strata": [
+          {
+            "bands": 0,
+            "bias": -0.0275,
+            "censored": 0,
+            "coverage": null,
+            "epoch": 0,
+            "family": "staged-routing",
+            "horizon": 1,
+            "kind": "tuning",
+            "measured": 2,
+            "offered": 2,
+            "regime": "e31180945a0a66b5ecced07ddd5a182674ae87d29e12b9b012bceaf6a27639d9",
+            "selected": 2,
+            "status": "insufficient_evidence",
+            "unobserved": 0,
+            "width": null
+          },
+          {
+            "bands": 0,
+            "bias": -0.0225,
+            "censored": 0,
+            "coverage": null,
+            "epoch": 0,
+            "family": "staged-routing",
+            "horizon": 1,
+            "kind": "probe",
+            "measured": 4,
+            "offered": 10,
+            "regime": "e31180945a0a66b5ecced07ddd5a182674ae87d29e12b9b012bceaf6a27639d9",
+            "selected": 4,
+            "status": "estimated",
+            "unobserved": 6,
+            "width": 0.023
+          },
+          {
+            "bands": 0,
+            "bias": -0.18,
+            "censored": 0,
+            "coverage": null,
+            "epoch": 0,
+            "family": "staged-routing",
+            "horizon": 1,
+            "kind": "invention",
+            "measured": 1,
+            "offered": 1,
+            "regime": "e31180945a0a66b5ecced07ddd5a182674ae87d29e12b9b012bceaf6a27639d9",
+            "selected": 1,
+            "status": "insufficient_evidence",
+            "unobserved": 0,
+            "width": null
+          }
+        ]
+      },
+      "ceilings": {
+        "evidence_root": "eac639ec1416e67f56040ccd7755c5c0bcf2dc0402c6bb2468c6639ba1ffe8bf",
+        "forecast": {
+          "backtests": [],
+          "bound": 0.2,
+          "calibration": 0,
+          "ceiling": null,
+          "ceiling_message": "No reliable ceiling estimate",
+          "conditions": [
+            "c595cab80afd144eb99d34dabe60537d9ceb53cb3753cb2f342f54901201c863",
+            "654cf00d31949c28a4daa69353e78aca22da1cae6db98955cd358e45bd204f82",
+            "e31180945a0a66b5ecced07ddd5a182674ae87d29e12b9b012bceaf6a27639d9"
+          ],
+          "coverage": null,
+          "delayed": {
+            "gain": null,
+            "longest_recovery": null,
+            "matches": 0,
+            "minimum": 0.01,
+            "probability": null,
+            "probability_interval": null,
+            "quiet_windows": 3,
+            "reason": "incomplete_window",
+            "recoveries": 0,
+            "status": "unavailable",
+            "upper": null
+          },
+          "gain": null,
+          "improvements": 0,
+          "increment": 4,
+          "interval_method": "Range across local and saturation models plus temporal error and measurement widths",
+          "lower": null,
+          "methods": [
+            "context-test",
+            "ideal",
+            "index-test",
+            "irrelevant",
+            "premium",
+            "rewrite",
+            "style"
+          ],
+          "models": {},
+          "observations": 7,
+          "probability": null,
+          "probability_trials": 0,
+          "reason": "stagnation",
+          "status": "unavailable",
+          "upper": null
+        },
+        "limits": {
+          "economic": {
+            "assumptions": "Declared effects, traffic, horizon, prices and risk",
+            "competing": [
+              "search",
+              "implementation",
+              "information",
+              "measurement",
+              "theoretical"
+            ],
+            "confidence": "insufficient",
+            "contrasts": [],
+            "evidence_class": "priced scenarios",
+            "next_test": "Compare prices and forecast traffic with the break-even volume.",
+            "price": null,
+            "scope": "registered",
+            "status": "unresolved",
+            "unresolved": [
+              "Compare prices and forecast traffic with the break-even volume."
+            ]
+          },
+          "implementation": {
+            "assumptions": "Same objective, conditions and matched comparisons",
+            "competing": [
+              "search",
+              "information",
+              "measurement",
+              "economic",
+              "theoretical"
+            ],
+            "confidence": "insufficient",
+            "contrasts": [
+              {
+                "controlled": true,
+                "cost": 2,
+                "coverage": 0.8,
+                "gain": 0.0,
+                "idealized": false,
+                "interval": [
+                  0.0,
+                  0.0
+                ],
+                "kind": "implementation",
+                "method": "context-test",
+                "resolution": 0,
+                "role": "development",
+                "scope": "registered"
+              },
+              {
+                "controlled": true,
+                "cost": 2,
+                "coverage": 0.8,
+                "gain": 0.2,
+                "idealized": true,
+                "interval": [
+                  0.2,
+                  0.2
+                ],
+                "kind": "implementation",
+                "method": "ideal",
+                "resolution": 0,
+                "role": "development",
+                "scope": "registered"
+              },
+              {
+                "controlled": true,
+                "cost": 2,
+                "coverage": 0.8,
+                "gain": -0.01,
+                "idealized": false,
+                "interval": [
+                  -0.01,
+                  -0.01
+                ],
+                "kind": "implementation",
+                "method": "index-test",
+                "resolution": 0,
+                "role": "development",
+                "scope": "registered"
+              },
+              {
+                "controlled": true,
+                "cost": 2,
+                "coverage": 0.8,
+                "gain": 0.0,
+                "idealized": true,
+                "interval": [
+                  0.0,
+                  0.0
+                ],
+                "kind": "implementation",
+                "method": "irrelevant",
+                "resolution": 0,
+                "role": "development",
+                "scope": "registered"
+              }
+            ],
+            "evidence_class": "matched development",
+            "next_test": "Test an executable substitution on matched cases and spend.",
+            "price": 2,
+            "scope": "registered",
+            "status": "unresolved",
+            "unresolved": [
+              "Test an executable substitution on matched cases and spend."
+            ]
+          },
+          "information": {
+            "assumptions": "Same objective, conditions and matched comparisons",
+            "competing": [
+              "search",
+              "implementation",
+              "measurement",
+              "economic",
+              "theoretical"
+            ],
+            "confidence": "insufficient",
+            "contrasts": [],
+            "evidence_class": "missing",
+            "next_test": "Add an admissible input while holding evaluation fixed.",
+            "price": null,
+            "scope": "registered",
+            "status": "unresolved",
+            "unresolved": [
+              "Add an admissible input while holding evaluation fixed."
+            ]
+          },
+          "measurement": {
+            "assumptions": "Same objective, conditions and matched comparisons",
+            "competing": [
+              "search",
+              "implementation",
+              "information",
+              "economic",
+              "theoretical"
+            ],
+            "confidence": "insufficient",
+            "contrasts": [],
+            "evidence_class": "missing",
+            "next_test": "Independently rescore the frozen predictions on fresh cases.",
+            "price": null,
+            "scope": "registered",
+            "status": "unresolved",
+            "unresolved": [
+              "Independently rescore the frozen predictions on fresh cases."
+            ]
+          },
+          "search": {
+            "assumptions": "Same objective, conditions and matched comparisons",
+            "competing": [
+              "implementation",
+              "information",
+              "measurement",
+              "economic",
+              "theoretical"
+            ],
+            "confidence": "insufficient",
+            "contrasts": [
+              {
+                "controlled": true,
+                "cost": 2,
+                "coverage": 1.0,
+                "gain": 0.0,
+                "idealized": false,
+                "interval": [
+                  0.0,
+                  0.0
+                ],
+                "kind": "search",
+                "method": "rewrite",
+                "resolution": 0,
+                "role": "development",
+                "scope": "registered"
+              },
+              {
+                "controlled": true,
+                "cost": 2,
+                "coverage": 1.0,
+                "gain": 0.0,
+                "idealized": false,
+                "interval": [
+                  0.0,
+                  0.0
+                ],
+                "kind": "search",
+                "method": "style",
+                "resolution": 0,
+                "role": "development",
+                "scope": "registered"
+              }
+            ],
+            "evidence_class": "matched development",
+            "next_test": "Try another strategy on the same architecture and budget.",
+            "price": 2,
+            "scope": "registered",
+            "status": "unresolved",
+            "unresolved": [
+              "Try another strategy on the same architecture and budget."
+            ]
+          },
+          "theoretical": {
+            "assumptions": "Same objective, conditions and matched comparisons",
+            "competing": [
+              "search",
+              "implementation",
+              "information",
+              "measurement",
+              "economic"
+            ],
+            "confidence": "insufficient",
+            "contrasts": [],
+            "evidence_class": "missing",
+            "next_test": "Check a bound and an optimal witness in the registered domain.",
+            "price": null,
+            "scope": "registered",
+            "status": "unresolved",
+            "unresolved": [
+              "Check a bound and an optimal witness in the registered domain."
+            ]
+          }
+        },
+        "next_price": 2,
+        "next_test": "Test an executable substitution on matched cases and spend.",
+        "observed_best": 0.0,
+        "qualified_best": null,
+        "routes": {
+          "consult": {
+            "benefit_per_use": null,
+            "break_even": null,
+            "cost": {
+              "dollars": 15.0
+            },
+            "eligible": false,
+            "gain": {
+              "accuracy": 0.002
+            },
+            "minimum_uses": null,
+            "net": null,
+            "periods": 1,
+            "price": 15.0,
+            "reasons": [
+              "infeasible:consult"
+            ],
+            "uncertainty": {},
+            "uses": null
+          }
+        },
+        "scope": "registered",
+        "status": "insufficient_evidence",
+        "supported": [],
+        "unresolved": [
+          "search",
+          "implementation",
+          "information",
+          "measurement",
+          "economic",
+          "theoretical"
+        ]
+      },
+      "diagnosis": {
+        "cases": 100,
+        "confounded": false,
+        "distinct_fixes": 0,
+        "failures": 20,
+        "groups": 10,
+        "interactions": [
+          {
+            "interaction": null,
+            "overlap": 0,
+            "probes": [
+              "index-test",
+              "rewrite"
+            ],
+            "union_fixes": 0
+          },
+          {
+            "interaction": null,
+            "overlap": 0,
+            "probes": [
+              "index-test",
+              "style"
+            ],
+            "union_fixes": 0
+          },
+          {
+            "interaction": null,
+            "overlap": 0,
+            "probes": [
+              "index-test",
+              "context-test"
+            ],
+            "union_fixes": 0
+          },
+          {
+            "interaction": null,
+            "overlap": 0,
+            "probes": [
+              "rewrite",
+              "context-test"
+            ],
+            "union_fixes": 0
+          },
+          {
+            "interaction": null,
+            "overlap": 0,
+            "probes": [
+              "style",
+              "context-test"
+            ],
+            "union_fixes": 0
+          }
+        ],
+        "prevalence": 0.2,
+        "probes": {
+          "context-test": {
+            "broken": 0,
+            "cost": 2,
+            "diagnostic_only": false,
+            "feasible": true,
+            "fixed": 0,
+            "gain": 0.0,
+            "intervals": {
+              "accuracy": [
+                0.0,
+                0.0
+              ]
+            },
+            "kind": "alternative",
+            "stages": [
+              "reason"
+            ]
+          },
+          "ideal": {
+            "broken": 0,
+            "cost": 2,
+            "diagnostic_only": true,
+            "feasible": false,
+            "fixed": 20,
+            "gain": 0.2,
+            "intervals": {
+              "accuracy": [
+                0.2,
+                0.2
+              ]
+            },
+            "kind": "ideal",
+            "stages": [
+              "final"
+            ]
+          },
+          "index-test": {
+            "broken": 1,
+            "cost": 2,
+            "diagnostic_only": false,
+            "feasible": true,
+            "fixed": 0,
+            "gain": -0.01,
+            "intervals": {
+              "accuracy": [
+                -0.01,
+                -0.01
+              ]
+            },
+            "kind": "alternative",
+            "stages": [
+              "index"
+            ]
+          },
+          "irrelevant": {
+            "broken": 0,
+            "cost": 2,
+            "diagnostic_only": true,
+            "feasible": false,
+            "fixed": 0,
+            "gain": 0.0,
+            "intervals": {
+              "accuracy": [
+                0.0,
+                0.0
+              ]
+            },
+            "kind": "negative",
+            "stages": [
+              "format"
+            ]
+          },
+          "rewrite": {
+            "broken": 0,
+            "cost": 2,
+            "diagnostic_only": false,
+            "feasible": true,
+            "fixed": 0,
+            "gain": 0.0,
+            "intervals": {
+              "accuracy": [
+                0.0,
+                0.0
+              ]
+            },
+            "kind": "alternative",
+            "stages": [
+              "template"
+            ]
+          },
+          "style": {
+            "broken": 0,
+            "cost": 2,
+            "diagnostic_only": false,
+            "feasible": true,
+            "fixed": 0,
+            "gain": 0.0,
+            "intervals": {
+              "accuracy": [
+                0.0,
+                0.0
+              ]
+            },
+            "kind": "alternative",
+            "stages": [
+              "template"
+            ]
+          }
+        },
+        "recommended": null,
+        "uncertainty": "finite census",
+        "unknown_loss": 20
+      },
+      "next": [
+        {
+          "authorized": false,
+          "basis": "assumed",
+          "cost": {
+            "dollars": 15.0
+          },
+          "expected_gain": 0.002,
+          "funded": false,
+          "information": {
+            "buy": false,
+            "cost": 14.0,
+            "delay_cost": 0,
+            "gross": 2.0,
+            "net": -12.0,
+            "posterior": 11.0,
+            "prior": 9.0,
+            "reason": "low_value",
+            "risk": 0,
+            "sensitivity": [
+              -12.0,
+              -12.0
+            ]
+          },
+          "kind": "acquisition",
+          "name": "consult",
+          "reasons": [
+            "low_information_value"
+          ],
+          "requires_approval": true
+        }
+      ],
+      "questions": [],
+      "ranking": [
+        "stop"
+      ],
+      "schema": 1,
+      "scope_decisions": [],
+      "scope_review": null
+    },
+    "first_hit_cost": null,
+    "first_hit_round": null,
+    "outcome_root": "e9d6e155d0c3e730cb0018a5f9d5505dd3ef2592f3849a6dd49565f2eec5c9f7",
+    "plan_root": "5b701c81c1494dc3f8638864e63345c0168090a31aa47e1c39de7de408c951dd",
+    "reason": "low_value",
+    "recommended": null,
+    "spent": {
+      "dollars": 14
+    },
+    "status": "completed"
+  },
+  "reason": {
+    "active": {
+      "index": "base",
+      "probe": "off",
+      "reason": "first",
+      "style": 0
+    },
+    "audit_supported": true,
+    "baseline": {
+      "index": "base",
+      "probe": "off",
+      "reason": "first",
+      "style": 0
+    },
+    "discovery": {
+      "application": null,
+      "calibration": {
+        "decisions": 20,
+        "mean_regret": 0.0,
+        "observed_regret": 3,
+        "scope": "Observed selected development actions only",
+        "strata": [
+          {
+            "bands": 0,
+            "bias": -0.0062499999999999995,
+            "censored": 0,
+            "coverage": null,
+            "epoch": 0,
+            "family": "staged-routing",
+            "horizon": 1,
+            "kind": "tuning",
+            "measured": 12,
+            "offered": 13,
+            "regime": "da1ad57e999085904fba9db71c1095d9d1e559d743d6a020cbd48d9651cbcccc",
+            "selected": 12,
+            "status": "estimated",
+            "unobserved": 1,
+            "width": 0.002
+          },
+          {
+            "bands": 0,
+            "bias": -0.0225,
+            "censored": 0,
+            "coverage": null,
+            "epoch": 0,
+            "family": "staged-routing",
+            "horizon": 1,
+            "kind": "probe",
+            "measured": 4,
+            "offered": 10,
+            "regime": "da1ad57e999085904fba9db71c1095d9d1e559d743d6a020cbd48d9651cbcccc",
+            "selected": 4,
+            "status": "estimated",
+            "unobserved": 6,
+            "width": 0.023
+          },
+          {
+            "bands": 0,
+            "bias": -0.0475,
+            "censored": 0,
+            "coverage": null,
+            "epoch": 0,
+            "family": "staged-routing",
+            "horizon": 1,
+            "kind": "invention",
+            "measured": 4,
+            "offered": 18,
+            "regime": "da1ad57e999085904fba9db71c1095d9d1e559d743d6a020cbd48d9651cbcccc",
+            "selected": 4,
+            "status": "estimated",
+            "unobserved": 14,
+            "width": 0.01
+          }
+        ]
+      },
+      "ceilings": {
+        "evidence_root": "cd0801636eace5a57b6e92955283e25c1b12c51e28979c35bdfb5f7b201a432c",
+        "forecast": {
+          "backtests": [
+            {
+              "actual": 0.0,
+              "covered": true,
+              "end": 15,
+              "lower": 0.0,
+              "start": 14,
+              "upper": 0.01452969299334059
+            },
+            {
+              "actual": 0.0,
+              "covered": true,
+              "end": 16,
+              "lower": 0.0,
+              "start": 15,
+              "upper": 0.013515723173404484
+            },
+            {
+              "actual": 0.0,
+              "covered": true,
+              "end": 17,
+              "lower": 0.0,
+              "start": 16,
+              "upper": 0.01220405225179804
+            },
+            {
+              "actual": 0.0,
+              "covered": true,
+              "end": 18,
+              "lower": 0.0,
+              "start": 17,
+              "upper": 0.010580425847900641
+            },
+            {
+              "actual": 0.0,
+              "covered": true,
+              "end": 19,
+              "lower": 0.0,
+              "start": 18,
+              "upper": 0.009484346421556978
+            },
+            {
+              "actual": 0.0,
+              "covered": true,
+              "end": 20,
+              "lower": 0.0,
+              "start": 19,
+              "upper": 0.008050116671857038
+            }
+          ],
+          "bound": 0.2,
+          "calibration": 3,
+          "ceiling": null,
+          "ceiling_message": "No reliable ceiling estimate",
+          "conditions": [
+            "c595cab80afd144eb99d34dabe60537d9ceb53cb3753cb2f342f54901201c863",
+            "654cf00d31949c28a4daa69353e78aca22da1cae6db98955cd358e45bd204f82",
+            "da1ad57e999085904fba9db71c1095d9d1e559d743d6a020cbd48d9651cbcccc"
+          ],
+          "coverage": 1.0,
+          "delayed": {
+            "gain": null,
+            "longest_recovery": 3,
+            "matches": 0,
+            "minimum": 0.01,
+            "probability": null,
+            "probability_interval": null,
+            "quiet_windows": 11,
+            "reason": "insufficient_matched_gaps",
+            "recoveries": 1,
+            "status": "unavailable",
+            "upper": null
+          },
+          "gain": 0.0020257799420446564,
+          "improvements": 2,
+          "increment": 4,
+          "interval_method": "Range across local and saturation models plus temporal error and measurement widths",
+          "lower": 0.0,
+          "methods": [
+            "build-context-test",
+            "build-index-test",
+            "combine",
+            "context-test",
+            "ideal",
+            "index-test",
+            "irrelevant",
+            "premium",
+            "refine",
+            "rewrite",
+            "style"
+          ],
+          "models": {
+            "exponential": {
+              "gain": 0.0020257799420446564,
+              "maximum_error": 0.004261021209245924
+            },
+            "hyperbolic": {
+              "gain": 0.0027946106283584394,
+              "maximum_error": 0.0035338433222958047
+            },
+            "local": {
+              "gain": 0.0,
+              "maximum_error": 0.0
+            }
+          },
+          "observations": 20,
+          "probability": null,
+          "probability_trials": 0,
+          "reason": "temporal_backtest",
+          "status": "estimated",
+          "upper": 0.007055631837604363
+        },
+        "limits": {
+          "economic": {
+            "assumptions": "Declared effects, traffic, horizon, prices and risk",
+            "competing": [
+              "search",
+              "implementation",
+              "information",
+              "measurement",
+              "theoretical"
+            ],
+            "confidence": "conditional",
+            "contrasts": [],
+            "evidence_class": "priced scenarios",
+            "next_test": "Compare prices and forecast traffic with the break-even volume.",
+            "price": null,
+            "scope": "registered",
+            "status": "supported",
+            "unresolved": []
+          },
+          "implementation": {
+            "assumptions": "Same objective, conditions and matched comparisons",
+            "competing": [
+              "search",
+              "information",
+              "measurement",
+              "economic",
+              "theoretical"
+            ],
+            "confidence": "conditional",
+            "contrasts": [
+              {
+                "controlled": true,
+                "cost": 2,
+                "coverage": 1.0,
+                "gain": 0.1,
+                "idealized": false,
+                "interval": [
+                  0.1,
+                  0.1
+                ],
+                "kind": "implementation",
+                "method": "combine",
+                "resolution": 0,
+                "role": "development",
+                "scope": "registered"
+              },
+              {
+                "controlled": true,
+                "cost": 2,
+                "coverage": 1.0,
+                "gain": 0.09,
+                "idealized": false,
+                "interval": [
+                  0.09,
+                  0.09
+                ],
+                "kind": "implementation",
+                "method": "context-test",
+                "resolution": 0,
+                "role": "development",
+                "scope": "registered"
+              },
+              {
+                "controlled": true,
+                "cost": 2,
+                "coverage": 1.0,
+                "gain": 0.2,
+                "idealized": true,
+                "interval": [
+                  0.2,
+                  0.2
+                ],
+                "kind": "implementation",
+                "method": "ideal",
+                "resolution": 0,
+                "role": "development",
+                "scope": "registered"
+              },
+              {
+                "controlled": true,
+                "cost": 2,
+                "coverage": 1.0,
+                "gain": 0.01,
+                "idealized": false,
+                "interval": [
+                  0.01,
+                  0.01
+                ],
+                "kind": "implementation",
+                "method": "index-test",
+                "resolution": 0,
+                "role": "development",
+                "scope": "registered"
+              },
+              {
+                "controlled": true,
+                "cost": 2,
+                "coverage": 1.0,
+                "gain": 0.0,
+                "idealized": true,
+                "interval": [
+                  0.0,
+                  0.0
+                ],
+                "kind": "implementation",
+                "method": "irrelevant",
+                "resolution": 0,
+                "role": "development",
+                "scope": "registered"
+              }
+            ],
+            "evidence_class": "matched development",
+            "next_test": "Test an executable substitution on matched cases and spend.",
+            "price": 2,
+            "scope": "registered",
+            "status": "supported",
+            "unresolved": []
+          },
+          "information": {
+            "assumptions": "Same objective, conditions and matched comparisons",
+            "competing": [
+              "search",
+              "implementation",
+              "measurement",
+              "economic",
+              "theoretical"
+            ],
+            "confidence": "insufficient",
+            "contrasts": [],
+            "evidence_class": "missing",
+            "next_test": "Add an admissible input while holding evaluation fixed.",
+            "price": null,
+            "scope": "registered",
+            "status": "unresolved",
+            "unresolved": [
+              "Add an admissible input while holding evaluation fixed."
+            ]
+          },
+          "measurement": {
+            "assumptions": "Same objective, conditions and matched comparisons",
+            "competing": [
+              "search",
+              "implementation",
+              "information",
+              "economic",
+              "theoretical"
+            ],
+            "confidence": "insufficient",
+            "contrasts": [],
+            "evidence_class": "missing",
+            "next_test": "Independently rescore the frozen predictions on fresh cases.",
+            "price": null,
+            "scope": "registered",
+            "status": "unresolved",
+            "unresolved": [
+              "Independently rescore the frozen predictions on fresh cases."
+            ]
+          },
+          "search": {
+            "assumptions": "Same objective, conditions and matched comparisons",
+            "competing": [
+              "implementation",
+              "information",
+              "measurement",
+              "economic",
+              "theoretical"
+            ],
+            "confidence": "insufficient",
+            "contrasts": [
+              {
+                "controlled": true,
+                "cost": 2,
+                "coverage": 1.0,
+                "gain": 0.0,
+                "idealized": false,
+                "interval": [
+                  0.0,
+                  0.0
+                ],
+                "kind": "search",
+                "method": "rewrite",
+                "resolution": 0,
+                "role": "development",
+                "scope": "registered"
+              },
+              {
+                "controlled": true,
+                "cost": 2,
+                "coverage": 1.0,
+                "gain": 0.0,
+                "idealized": false,
+                "interval": [
+                  0.0,
+                  0.0
+                ],
+                "kind": "search",
+                "method": "style",
+                "resolution": 0,
+                "role": "development",
+                "scope": "registered"
+              }
+            ],
+            "evidence_class": "matched development",
+            "next_test": "Try another strategy on the same architecture and budget.",
+            "price": 2,
+            "scope": "registered",
+            "status": "unresolved",
+            "unresolved": [
+              "Try another strategy on the same architecture and budget."
+            ]
+          },
+          "theoretical": {
+            "assumptions": "Same objective, conditions and matched comparisons",
+            "competing": [
+              "search",
+              "implementation",
+              "information",
+              "measurement",
+              "economic"
+            ],
+            "confidence": "insufficient",
+            "contrasts": [],
+            "evidence_class": "missing",
+            "next_test": "Check a bound and an optimal witness in the registered domain.",
+            "price": null,
+            "scope": "registered",
+            "status": "unresolved",
+            "unresolved": [
+              "Check a bound and an optimal witness in the registered domain."
+            ]
+          }
+        },
+        "next_price": 2,
+        "next_test": "Try another strategy on the same architecture and budget.",
+        "observed_best": 0.1,
+        "qualified_best": 0.1,
+        "routes": {
+          "consult": {
+            "benefit_per_use": 0.002,
+            "break_even": 7500.0,
+            "cost": {
+              "dollars": 15.0
+            },
+            "eligible": false,
+            "gain": {
+              "accuracy": 0.002
+            },
+            "minimum_uses": 7501,
+            "net": -13.0,
+            "periods": 1,
+            "price": 15.0,
+            "reasons": [
+              "infeasible:consult"
+            ],
+            "uncertainty": {},
+            "uses": 1000.0
+          },
+          "refine": {
+            "benefit_per_use": 0.002,
+            "break_even": 2500.0,
+            "cost": {
+              "dollars": 5.0
+            },
+            "eligible": true,
+            "gain": {
+              "accuracy": 0.002
+            },
+            "minimum_uses": 2501,
+            "net": -3.0,
+            "periods": 1,
+            "price": 5.0,
+            "reasons": [],
+            "uncertainty": {},
+            "uses": 1000.0
+          }
+        },
+        "scope": "registered",
+        "status": "mixed",
+        "supported": [
+          "implementation",
+          "economic"
+        ],
+        "unresolved": [
+          "search",
+          "information",
+          "measurement",
+          "theoretical"
+        ]
+      },
+      "diagnosis": {
+        "cases": 100,
+        "confounded": false,
+        "distinct_fixes": 11,
+        "failures": 20,
+        "groups": 10,
+        "interactions": [
+          {
+            "attribution": {
+              "context-test": [
+                0.09,
+                0.09000000000000001
+              ],
+              "index-test": [
+                0.01,
+                0.010000000000000009
+              ]
+            },
+            "interaction": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "joint": "combine",
+            "joint_gain": 0.1,
+            "joint_only_fixes": 0,
+            "overlap": 0,
+            "probes": [
+              "context-test",
+              "index-test"
+            ],
+            "union_fixes": 11
+          },
+          {
+            "interaction": null,
+            "overlap": 0,
+            "probes": [
+              "context-test",
+              "rewrite"
+            ],
+            "union_fixes": 9
+          },
+          {
+            "interaction": null,
+            "overlap": 0,
+            "probes": [
+              "context-test",
+              "style"
+            ],
+            "union_fixes": 9
+          },
+          {
+            "interaction": null,
+            "overlap": 0,
+            "probes": [
+              "index-test",
+              "rewrite"
+            ],
+            "union_fixes": 2
+          },
+          {
+            "interaction": null,
+            "overlap": 0,
+            "probes": [
+              "index-test",
+              "style"
+            ],
+            "union_fixes": 2
+          }
+        ],
+        "prevalence": 0.2,
+        "probes": {
+          "combine": {
+            "broken": 1,
+            "cost": 2,
+            "diagnostic_only": false,
+            "feasible": true,
+            "fixed": 11,
+            "gain": 0.1,
+            "intervals": {
+              "accuracy": [
+                0.1,
+                0.1
+              ]
+            },
+            "kind": "joint",
+            "stages": [
+              "index",
+              "reason"
+            ]
+          },
+          "context-test": {
+            "broken": 0,
+            "cost": 2,
+            "diagnostic_only": false,
+            "feasible": true,
+            "fixed": 9,
+            "gain": 0.09,
+            "intervals": {
+              "accuracy": [
+                0.09,
+                0.09
+              ]
+            },
+            "kind": "alternative",
+            "stages": [
+              "reason"
+            ]
+          },
+          "ideal": {
+            "broken": 0,
+            "cost": 2,
+            "diagnostic_only": true,
+            "feasible": false,
+            "fixed": 20,
+            "gain": 0.2,
+            "intervals": {
+              "accuracy": [
+                0.2,
+                0.2
+              ]
+            },
+            "kind": "ideal",
+            "stages": [
+              "final"
+            ]
+          },
+          "index-test": {
+            "broken": 1,
+            "cost": 2,
+            "diagnostic_only": false,
+            "feasible": true,
+            "fixed": 2,
+            "gain": 0.01,
+            "intervals": {
+              "accuracy": [
+                0.01,
+                0.01
+              ]
+            },
+            "kind": "alternative",
+            "stages": [
+              "index"
+            ]
+          },
+          "irrelevant": {
+            "broken": 0,
+            "cost": 2,
+            "diagnostic_only": true,
+            "feasible": false,
+            "fixed": 0,
+            "gain": 0.0,
+            "intervals": {
+              "accuracy": [
+                0.0,
+                0.0
+              ]
+            },
+            "kind": "negative",
+            "stages": [
+              "format"
+            ]
+          },
+          "rewrite": {
+            "broken": 0,
+            "cost": 2,
+            "diagnostic_only": false,
+            "feasible": true,
+            "fixed": 0,
+            "gain": 0.0,
+            "intervals": {
+              "accuracy": [
+                0.0,
+                0.0
+              ]
+            },
+            "kind": "alternative",
+            "stages": [
+              "template"
+            ]
+          },
+          "style": {
+            "broken": 0,
+            "cost": 2,
+            "diagnostic_only": false,
+            "feasible": true,
+            "fixed": 0,
+            "gain": 0.0,
+            "intervals": {
+              "accuracy": [
+                0.0,
+                0.0
+              ]
+            },
+            "kind": "alternative",
+            "stages": [
+              "template"
+            ]
+          }
+        },
+        "recommended": "combine",
+        "uncertainty": "finite census",
+        "unknown_loss": 9
+      },
+      "next": [
+        {
+          "authorized": false,
+          "basis": "assumed",
+          "cost": {
+            "dollars": 5.0
+          },
+          "expected_gain": 0.002,
+          "funded": true,
+          "kind": "tuning",
+          "name": "refine",
+          "reasons": [],
+          "requires_approval": true
+        },
+        {
+          "authorized": false,
+          "basis": "assumed",
+          "cost": {
+            "dollars": 15.0
+          },
+          "expected_gain": 0.002,
+          "funded": false,
+          "information": {
+            "buy": false,
+            "cost": 14.0,
+            "delay_cost": 0,
+            "gross": 2.0,
+            "net": -12.0,
+            "posterior": 11.0,
+            "prior": 9.0,
+            "reason": "low_value",
+            "risk": 0,
+            "sensitivity": [
+              -12.0,
+              -12.0
+            ]
+          },
+          "kind": "acquisition",
+          "name": "consult",
+          "reasons": [
+            "low_information_value"
+          ],
+          "requires_approval": true
+        }
+      ],
+      "questions": [],
+      "ranking": [
+        "refine",
+        "stop"
+      ],
+      "schema": 1,
+      "scope_decisions": [],
+      "scope_review": null
+    },
+    "first_hit_cost": 18,
+    "first_hit_method": "build-context-test",
+    "first_hit_round": 8,
+    "outcome_root": "6dec9cb36aed375c86f29f30f7ed328bb5dcc26c9a38187c99507caa5d6c09d4",
+    "plan_root": "5ee77bfe4563a3f2aa593d60f39fc208136dde22b1e0fae3223e95a11059ec6f",
+    "reason": "diminishing_returns",
+    "recommended": {
+      "index": "expanded",
+      "probe": "off",
+      "reason": "context",
+      "style": 0
+    },
+    "spent": {
+      "dollars": 67
+    },
+    "status": "paused"
+  }
+}

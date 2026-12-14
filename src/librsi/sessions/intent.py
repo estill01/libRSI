@@ -28,6 +28,10 @@ def _metric(registry: Mapping[str, Metric], words: str, supplied: tuple[Metric, 
     aliases = {
         "customer satisfaction": {"satisfaction", "csat"},
         "response latency": {"latency", "latency p95", "p95 latency"},
+        "existing behavior": {"behavior", "functionality"},
+        "functionality": {"behavior"},
+        "per request operating cost": {"operating cost"},
+        "p95 latency": {"latency p95"},
     }
     exact, partial = {}, {}
     for alias, metric in registry.items():
@@ -60,17 +64,18 @@ _TARGET = re.compile(
     rf"(?P<action>{_ACTION}) "
     r"(?P<name>.+?)(?: by (?:at least )?(?P<value>\d+(?:\.\d+)?)"
     r"(?P<units> ?%| percent| percentage points?| ms| milliseconds?| s| seconds?)"
-    r"(?P<relative> relative(?: to (?:the )?(?:current system|baseline))?)?)?"
+    r"(?P<relative> relative(?: to (?:the )?(?:current system|current version|baseline))?)?)?"
 )
 _UNITS = re.compile(r"\b(ms|milliseconds?|s|seconds?)\b")
 # These clauses are parsed separately so unsupported qualifiers cannot be
 # silently discarded. The numerical definition of "worthwhile" remains pinned
 # to the approved policy, never inferred from the wording.
 _REVIEW = re.compile(
-    r"(?:\. |, | and )(?:keep improving|continue improving|continue)"
-    r"(?: while (?:the )?gains (?:are|remain) worthwhile| until (?:returns diminish|diminishing returns))"
+    r"(?:\. |, | and )(?:keep improving|continue improving|continue|keep investigating(?: after the target)?)"
+    r"(?: while (?:the )?gains (?:are|remain) worthwhile| until (?:returns diminish|(?:sustained )?diminishing returns))"
     r"(?:\. when (?:further )?progress (?:becomes small|slows), "
     r"(?:show|report) what changed, how far we might get and what another round would cost)?"
+    r"(?:\. explain what another round could buy)?"
     r"(?:(?:\. |, | and )(?:wait for my decision|ask before continuing|pause for (?:my )?(?:approval|review)))?$"
 )
 
@@ -134,6 +139,7 @@ def interpret(
 ) -> Intent:
     """Resolve a complete supported sentence or ask. Never discard trailing qualifiers."""
     text = " ".join(request.goal.lower().split()).removesuffix(".")
+    text = text.removeprefix("here is my application. ")
     preface = re.match(
         r"(?:here is my (?:support )?agent, (?:ticket )?history and a )?\$(\d+(?:\.\d{1,2})?) (?:limit|budget)\. ",
         text,
@@ -149,6 +155,7 @@ def interpret(
     objectives = tuple(c.metric for c in supplied if c.role == "objective")
     constraints = tuple(c.metric for c in supplied if c.role == "constraint")
     criteria, guards = [], []
+    text, _, preserve = text.partition(". preserve ")
     for clause in _CLAUSES.split(text):
         objective, *protections = clause.split(" without ")
         criteria.append(_criterion(registry, objective, objectives, protect=False))
@@ -163,6 +170,25 @@ def interpret(
         else:
             raise IntakeNeedsInformation("Which measurement must not regress?")
         criteria.append(_criterion(registry, phrase, constraints, protect=True))
+    if preserve:
+        for term in re.split(r", (?:and )?| and ", preserve):
+            metric = _metric(registry, term, constraints)
+            if _words(term) == "p95 latency" and (
+                metric.aggregation != "p95" or metric.direction != "minimize"
+            ):
+                raise IntakeNeedsInformation("Which registered measurement defines p95 latency?")
+            if _words(term) == "per request operating cost" and (
+                metric.aggregation != "mean" or metric.direction != "minimize"
+            ):
+                raise IntakeNeedsInformation(
+                    "Which registered measurement defines mean operating cost per request?"
+                )
+            scope = (
+                "case"
+                if _words(term) in {"existing behavior", "behavior", "functionality"}
+                else "aggregate"
+            )
+            criteria.append(Criterion(metric, role="constraint", scope=scope))
     seen: dict[str, Criterion] = {}
     for c in criteria:
         if c.metric.key in seen:

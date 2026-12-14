@@ -1,0 +1,78 @@
+"""Digest-only provenance for authorized discovery sessions.
+
+Case ancestry, payload and entity identifiers share one namespace inside a
+session directory. Splits are registered before any provider call, separately
+from one-use exposure claims at dispatch. These records are private.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+from ..identity import FrozenMap, digest
+from ..sessions.inputs import Cohort, Cohorts
+
+
+def identifiers(cohort: Cohort) -> set[str]:
+    return {
+        digest(["discovery.case.v1", mark])
+        for case in cohort.cases
+        for mark in (*case._marks(), "group:" + digest(case.group))
+    }
+
+
+def partitions(groups: Cohorts) -> dict[str, bool]:
+    """Prevent an unexamined holdout becoming development on another branch."""
+    result: dict[str, bool] = {}
+    for batch in groups.all:
+        private = batch is not groups.development and batch not in groups.stress
+        for mark in identifiers(batch):
+            if result.setdefault(mark, private) != private:
+                raise ValueError("development aliases a protected family")
+    return result
+
+
+def development_root(row: Mapping[str, Any]) -> str:
+    return digest(
+        [
+            "discovery.development.v1",
+            row["intent"]["id"],
+            row["search_action"],
+            row["config"],
+            row["search"],
+            row["distribution"],
+            row["development_cost"],
+        ]
+    )
+
+
+def development(row: Mapping[str, Any]) -> FrozenMap:
+    """Check source, sealed evidence identity and permitted fields at each read."""
+    raw = row["search"]
+    if row.get("development_root") != development_root(row):
+        raise PermissionError("development evidence was replaced")
+    if "error" in raw:
+        # Do not propagate arbitrary exception messages or unvalidated evidence.
+        report = {"error": raw["error"]}
+    else:
+        if (
+            raw.get("source") != "development"
+            or raw.get("look") is not None
+            or raw.get("cohort") != row["distribution"]
+            or not raw.get("exposure")
+        ):
+            raise PermissionError("expected unmodified development evidence")
+        # A seal includes the host identity, which also pins independent data.
+        # A development-only consumer should not observe even a changed seal.
+        report = {k: v for k, v in raw.items() if k not in ("seal", "exposure", "look")}
+    return FrozenMap(
+        dict(
+            method=row["method"],
+            config=row["config"],
+            search=report,
+            cost=row["development_cost"],
+            gain=row["gain"],
+            uncertainty=row["uncertainty"],
+        )
+    )

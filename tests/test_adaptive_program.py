@@ -48,8 +48,23 @@ def test_preserved_program():
         digest({f"B{i}": program["blocks"][f"B{i}"] for i in range(25)})
         == "44af5df4728786411bf07cd21685b1e2abd54784cf043ffae1e98978ecdf2b99"
     )
-    assert [t["id"] for t in program["tasks"][252:]] == [f"ADP-{i:03d}" for i in range(1, 21)]
-    for task in program["tasks"][252:]:
+    adaptive = program["tasks"][252:272]
+    assert [t["id"] for t in adaptive] == [f"ADP-{i:03d}" for i in range(1, 21)]
+    for task in adaptive:
+        assert task["depends_on"] == program["blocks"][task["block"]]["depends_on"]
+    assert (
+        digest(program["tasks"][:272])
+        == "798bbd480c01b853c02b869a874fca565264a3c315c9c023102c6fc17397b399"
+    )
+    assert (
+        digest({f"B{i}": program["blocks"][f"B{i}"] for i in range(34)})
+        == "217c4ba5b271a010f0f8cf8b571bd427742dd443c49b7931e89fa090a665fe94"
+    )
+    assert len(program["tasks"]) == 362
+    assert set(program["blocks"]) == {f"B{i}" for i in range(51)}
+    discovery = program["tasks"][272:362]
+    assert [t["id"] for t in discovery] == [f"DSC-{i:03d}" for i in range(1, 91)]
+    for task in discovery:
         assert task["depends_on"] == program["blocks"][task["block"]]["depends_on"]
     assert (
         sha256(STUDIES / "session-policies/runs.json.gz")

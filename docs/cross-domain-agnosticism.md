@@ -48,7 +48,7 @@ Two complete executions must be byte-identical. The frozen roots are:
 
 ## Generic-code dependency audit
 
-`tests/block25_domain_audit.py` parses 179 modules. The roster includes
+`tests/block25_domain_audit.py` parses all modules in its generic roster. The roster includes
 canonical records, governance, runtime and workflow owners, knowledge
 retrieval, experimental design, evaluators, distributed scheduling,
 computational representations, resource accounting, search, recursion and
@@ -62,22 +62,31 @@ local effects, provider bindings, CLI/HTTP/MCP transports, shared-utility
 conformance and package entrypoints. Within mixed packages it explicitly
 separates the lifecycle controller and procedure adapter, their aggregation
 modules, the registered autonomous service binding and the session
-controller, publication and scorer adapters. Algorithms in the
+controller, publication and scorer adapters. Discovery keeps project inspection,
+registered bindings, the isolated worker, project execution, change export,
+consumer verification and the registered client and service outside the
+generic roster. The public package can expose its lazy `DiscoveryClient`
+alias. The audit rejects importing the client through this alias from
+generic owners. Generic owners cannot import these adapters or
+use subprocesses, sockets or native bindings directly. Algorithms in the
 same packages remain covered. The audit rejects the following dependencies
 and assumptions.
 
 - Git, repository/repo, worktree, patch, build-command, pull-request, commit-root,
   commit-id, or source-tree identifiers and fields in generic code, including
-  camelCase names, string-indexed fields, and reflective field access;
+  camelCase names, string-indexed fields and reflective field access.
 - target-kind comparisons, set membership, or structural matches that create
-  software-only branches; and
+  software-only branches.
 - static or dynamic imports from host adapters, providers, CLI, HTTP, MCP, or
-  local-effect modules into generic semantic ownership; software-shaped external
-  dependencies such as GitHub clients; and imports through the top-level package
-  aggregation surface rather than a lower-level generic owner.
+  local-effect modules into generic semantic ownership.
+- software-specific dependencies such as GitHub clients and imports through
+  the top-level package aggregation surface.
 
-The expected generic source SHA-256 is
-`651c9c4ed968245983c76f6fe394577676de85219a8453bf1160676d42479e2a`. Inspect the current
+The historical 179-module roster is reconstructed from the retained
+`docs/implementation/session-integrated.sha256` inventory. Its SHA-256 remains
+`651c9c4ed968245983c76f6fe394577676de85219a8453bf1160676d42479e2a`.
+The current per-file pins are in `docs/implementation/discovery-domain.sha256`.
+Tests require every historical generic module to remain covered. Inspect the current
 file count, aggregate digest and violations from a checkout with
 `python -m tests.block25_domain_audit`. This command reports the current
 tree and exits unsuccessfully on leaks. It never changes the expected
@@ -87,7 +96,7 @@ accepting a new pin. The physical-process proof above explicitly selects its
 historical evidence aggregation so its frozen action, result, outcome and
 projection roots remain unchanged.
 
-Any generic source change intentionally invalidates that root and requires the
+Any generic source change invalidates the current pin and requires the
 cross-domain proof to be reviewed again. Negative tests inject each prohibited
 leak class and prove the audit fails closed. Runtime negatives independently
 prove that an adapter-supplied Outcome, forged comparative `Evaluation`,

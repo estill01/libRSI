@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import importlib
 import importlib.metadata
 import json
@@ -23,6 +25,27 @@ BACKENDS = {
     "networkx": "networkx",
     "scikit-learn": "sklearn",
 }
+
+
+def installed_files() -> int:
+    """Validate installed Python and data files against wheel RECORD entries."""
+    dist = importlib.metadata.distribution("libRSI")
+    package = Path(str(dist.locate_file("librsi"))).resolve()
+    expected = set()
+    for member in dist.files or ():
+        if not member.parts or member.parts[0] != "librsi" or "__pycache__" in member.parts:
+            continue
+        path = Path(member.locate()).resolve()
+        if not path.is_relative_to(package) or not member.hash or member.hash.mode != "sha256":
+            raise ValueError(f"Unverifiable installed member {member}")
+        checksum = base64.urlsafe_b64encode(hashlib.sha256(path.read_bytes()).digest())
+        if checksum.decode().rstrip("=") != member.hash.value:
+            raise ValueError(f"Installed member differs from wheel {member}")
+        expected.add(path)
+    actual = {p for p in package.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+    if not expected or actual != expected:
+        raise ValueError("Unexpected or missing installed package files")
+    return len(expected)
 
 
 def main() -> None:
@@ -67,6 +90,7 @@ def main() -> None:
         json.dumps(
             {
                 "backend_versions": versions,
+                "verified_members": installed_files(),
                 "import_seconds": elapsed,
                 "recommendation": result.disposition,
             },

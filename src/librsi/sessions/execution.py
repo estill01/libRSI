@@ -39,12 +39,22 @@ def _budget(quote: Cost) -> Budget:
     )
 
 
-def _invoke(callback: Callable[..., Any], *args: Any, ledger: Ledger, key: str) -> Any:
+def _invoke(
+    callback: Callable[..., Any],
+    *args: Any,
+    ledger: Ledger,
+    key: str,
+    information: Config | None = None,
+) -> Any:
     try:
         params = dict(inspect.signature(callback).parameters)
     except (TypeError, ValueError):
         params = {}
     keywords = {k: v for k, v in {"ledger": ledger, "operation_id": key}.items() if k in params}
+    if information is not None:
+        if "information" not in params:
+            raise TypeError("the registered evaluator must explicitly accept information")
+        keywords["information"] = information
     ledger.check()
     return callback(*args, **keywords)
 
@@ -153,6 +163,15 @@ def _keys(target: str, group: Cohort) -> list[str]:
     )
 
 
+def evidence_keys(host: Host, group: Cohort) -> list[str]:
+    keys = _keys(host.target_id, group)
+    if host.discovery:
+        from ..discovery.lineage import identifiers
+
+        keys.extend(sorted(identifiers(group)))
+    return keys
+
+
 class Actions:
     def __init__(
         self,
@@ -181,6 +200,23 @@ class Actions:
         final: bool = False,
         group: Cohort | None = None,
     ) -> Data:
+        receipt = self._reserve(
+            token, action, stage, quote, request, protect=protect, final=final, group=group
+        )
+        return self._execute_reserved(token, receipt, run)
+
+    def _reserve(
+        self,
+        token: Data,
+        action: str,
+        stage: str,
+        quote: Cost,
+        request: Data,
+        *,
+        protect: Cost | None = None,
+        final: bool = False,
+        group: Cohort | None = None,
+    ) -> Data:
         store, sid = self.store, self.session_id
         request = {**request, "plan": self.plan.root}
         lifetime_hold = 0.0
@@ -196,12 +232,10 @@ class Actions:
         receipt = store.receipt(sid, action)
         if receipt is not None and digest(receipt["request"]) != digest(request):
             raise ValueError("operation changed after reservation")
-        if receipt is not None and receipt["status"] in {"settled", "failed"}:
-            return receipt
         if receipt is None or receipt["status"] == "released":
-            keys = _keys(self.host.target_id, group) if group else []
+            keys = evidence_keys(self.host, group) if group else []
             try:
-                store.reserve(
+                receipt = store.reserve(
                     sid,
                     action,
                     dict(quote),
@@ -219,9 +253,23 @@ class Actions:
                 if "evidence" in str(err).lower():
                     raise InadequateEvidence("evidence already exposed") from err
                 raise
+        return receipt
+
+    def _execute_reserved(
+        self,
+        token: Data,
+        receipt: Data,
+        run: Callable[[Ledger, str, _Invoices], Data],
+        *,
+        parent: Ledger | None = None,
+    ) -> Data:
+        if receipt["status"] in {"settled", "failed"}:
+            return receipt
+        store, sid = self.store, self.session_id
+        action, request, quote = receipt["action_id"], receipt["request"], receipt["maximum"]
         if not store.dispatch(sid, action, revision=token["revision"], lease=self.lease):
             raise UncertainCharge(action)
-        ledger = Ledger(_budget(quote))
+        ledger = Ledger(_budget(quote)) if parent is None else parent.child(action, _budget(quote))
         invoices = _Invoices(token, quote, lambda costs: store._record_minimum(sid, action, costs))
         try:
             result = FrozenMap(run(ledger, digest([sid, action, request]), invoices)).to_dict()
@@ -258,6 +306,9 @@ class Actions:
             points = self.host.scope.freeze(value.get("candidates", ()))
             if points and self.host.candidates:
                 raise ValueError("preparation cannot replace supplied candidates")
+            spec = self.host.discovery
+            if points and spec and spec.actions and "search" not in spec.actions:
+                raise ValueError("preparation candidates require a declared search operation")
             return {"candidates": points, "notes": value.get("notes")}
 
         return self._dispatch(token, "preparation", "preparation", quote, {}, execute)
@@ -297,51 +348,62 @@ class Actions:
             "alpha": alpha,
         }
 
-        def execute(account: Ledger, key: str, invoices: _Invoices) -> Data:
+        evaluator = host.development if dev and host.development else host.evaluate
+
+        def expose() -> None:
             evidence.expose(
                 cohort.name,
                 "optimizer" if dev else "independent-evaluator",
                 purpose="development" if dev else "audit" if stage == "audit" else "assessment",
             )
-            evaluator = host.development if dev and host.development else host.evaluate
-            observations: Data = {}
-            metadata: Data = {}
-            for ref, point in arms.items():
-                if observations:
-                    # A prior external call could outlive a grant or lease.
-                    # Release the short transaction before any provider code.
-                    with self.store.authorize(
-                        self.session_id, revision=token["revision"], stage=stage, lease=self.lease
-                    ):
-                        pass
-                executed = host.scope.execute(point)
-                arm = invoices.begin(account, ref)
-                data = _invoke(
-                    evaluator,
-                    executed,
-                    cohort,
-                    ledger=arm,
-                    key=digest([key, ref]),
-                )
-                batch = data if isinstance(data, Batch) else Batch(data)
-                invoices.record(batch.actual, arm)
-                observations[ref] = (
-                    host.study.validate(executed, cohort, batch.rows)
-                    if host.study and not dev
-                    else cohort.rows(batch.rows)
-                )
-                metadata[ref] = batch.evidence
-                if dev and ref == digest(baseline):
-                    try:
-                        thresholds(goal, measure(goal, observations[ref]))
-                    except ValueError as exc:
-                        if "impossible" in str(exc) or "unstable" in str(exc):
-                            return {
-                                "error": "infeasible"
-                                if "impossible" in str(exc)
-                                else "unstable_baseline"
-                            }
-                        raise
+
+        def observe(
+            ref: str, point: Config, account: Ledger, key: str, invoices: _Invoices
+        ) -> tuple[list[Data], Config]:
+            executed = host.scope.execute(point)
+            pointer = None
+            if self.host.discovery and ref == digest(config):
+                trial = state.get("pending")
+                if stage in {"audit", "monitoring"} and state.get("best") is not None:
+                    trial = state["rounds"][state["best"]]
+                if trial and "question_id" in trial:
+                    from ..discovery.acquisition import reference
+
+                    pointer = reference(self, trial, operational=not dev)
+            arm = invoices.begin(account, ref)
+            data = _invoke(
+                evaluator,
+                executed,
+                cohort,
+                ledger=arm,
+                key=digest([key, ref]),
+                information=pointer,
+            )
+            batch = data if isinstance(data, Batch) else Batch(data)
+            invoices.record(batch.actual, arm)
+            # A permission can expire during a paid observation. Retain
+            # the invoice but do not admit the result after revocation.
+            if pointer is not None and reference(self, trial, operational=not dev) != pointer:
+                raise PermissionError("the measured source changed")
+            rows = (
+                host.study.validate(executed, cohort, batch.rows)
+                if host.study and not dev
+                else cohort.rows(batch.rows)
+            )
+            return rows, batch.evidence
+
+        def baseline_error(rows: list[Data]) -> Data | None:
+            try:
+                thresholds(goal, measure(goal, rows))
+            except ValueError as exc:
+                if "impossible" in str(exc) or "unstable" in str(exc):
+                    return {
+                        "error": "infeasible" if "impossible" in str(exc) else "unstable_baseline"
+                    }
+                raise
+            return None
+
+        def summarize(observations: Data, metadata: Data) -> Data:
             control = observations[digest(baseline)]
             challenge = observations[digest(config)]
             previous = observations[digest(incumbent)]
@@ -379,11 +441,58 @@ class Actions:
             # application was authorized. Reports always expose aggregates only.
             private = (
                 observations
-                if self.plan.mode == "automatic_if_qualified"
+                if (
+                    self.plan.mode == "automatic_if_qualified"
+                    or (host.discovery is not None and host.allow_adoption)
+                )
                 and stage in ("search", "confirmation", "verification")
                 else {}
             )
-            return {"report": report, "observations": private}
+            result = {"report": report, "observations": private}
+            if dev and host.discovery and state["pending"]["method"] in host.discovery.probes:
+                from ..discovery.insights import panel
+
+                result["panel"] = {
+                    "reference": panel(goal, control),
+                    "trial": panel(goal, challenge, failed=not report["feasible"]),
+                }
+            return result
+
+        if dev and host.discovery and host.discovery.parallelism == 2 and len(arms) == 2:
+            from ..discovery.parallel import trial
+
+            expose()
+            return trial(
+                self,
+                token,
+                action=action,
+                request=request,
+                quote=quote,
+                cohort=cohort,
+                protect=protect,
+                observe=observe,
+                baseline_error=baseline_error,
+                summarize=summarize,
+            )
+
+        def execute(account: Ledger, key: str, invoices: _Invoices) -> Data:
+            expose()
+            observations: Data = {}
+            metadata: Data = {}
+            for ref, point in arms.items():
+                if observations:
+                    # A prior external call could outlive a grant or lease.
+                    # Release the short transaction before any provider code.
+                    with self.store.authorize(
+                        self.session_id, revision=token["revision"], stage=stage, lease=self.lease
+                    ):
+                        pass
+                observations[ref], metadata[ref] = observe(ref, point, account, key, invoices)
+                if dev and ref == digest(baseline):
+                    error = baseline_error(observations[ref])
+                    if error:
+                        return error
+            return summarize(observations, metadata)
 
         return self._dispatch(
             token,

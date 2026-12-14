@@ -134,6 +134,17 @@ class Sessions:
             "frontier": [],
             "reason": None,
         }
+        split_roles = None
+        if host.discovery is not None:
+            from ..discovery.lineage import partitions, projection_root
+
+            split_roles = partitions(host.cohorts)
+            state.update(
+                registration=digest(host.discovery.to_dict()),
+                discovery_schema=1,
+                open_proposals=host.discovery.propose is not None,
+            )
+            state["projection_root"] = projection_root(state)
         settings = host.schedule.to_dict() if host.schedule else {"expires_at": host.expires_at}
         self.store.create(
             sid,
@@ -142,6 +153,7 @@ class Sessions:
             state=state,
             caps=dict(contract.caps),
             mandatory=final_reserve(host, contract.mode),
+            partitions=split_roles,
             **settings,
         )
 
@@ -151,7 +163,7 @@ class Sessions:
         state = token["state"]
         if state["head"] != head["root"]:
             # Local publication can have committed immediately before a crash.
-            if state["phase"] == "finish" and head.get("pass_id") == digest(
+            if state["phase"] in ("finish", "application") and head.get("pass_id") == digest(
                 [token["session_id"], token["binding"], state["best"]]
             ):
                 return
@@ -169,6 +181,10 @@ class Sessions:
                 self._create(session_id, contract)
                 token = self.store.load(session_id)
             if not self.host.schedule and token["status"] == "running":
+                if token["state"]["phase"] in ("application", "post_application", "withdrawal"):
+                    raise PermissionError(
+                        "resume the exact application approval to recover this operation"
+                    )
                 self._current(token)
                 self._worker(session_id, contract).run()
         return self.report(session_id)
@@ -239,7 +255,11 @@ class Sessions:
         remaining = token["remaining"].get("dollars", 0)
         target_gain = None
         assert contract.goal is not None
-        if len(contract.goal.objectives) == 1 and not state.get("weighted_progress"):
+        if (
+            not self.host.discovery
+            and len(contract.goal.objectives) == 1
+            and not state.get("weighted_progress")
+        ):
             for row in state["rounds"]:
                 report = row.get("verification", row.get("confirmation", {}))
                 if "metrics" in report:
@@ -249,8 +269,24 @@ class Sessions:
                             stat["threshold"] - stat["baseline"]
                         )
                     break
+        history = state["rounds"]
+        if self.host.discovery:
+            from ..discovery.decisions import trajectory
+
+            history = trajectory(history)
+            # Use only a development baseline to estimate distance to target.
+            target_gain = None
+            if len(contract.goal.objectives) == 1 and not state.get("weighted_progress"):
+                for row in state["rounds"]:
+                    key = contract.goal.primary.key
+                    stat = row.get("search", {}).get("metrics", {}).get(key, {})
+                    if stat.get("threshold") is not None:
+                        target_gain = contract.goal.primary.sign * (
+                            stat["threshold"] - stat["baseline"]
+                        )
+                        break
         quotes = contract.policy.preview(
-            state["rounds"], prices, remaining=remaining, target_gain=target_gain
+            history, prices, remaining=remaining, target_gain=target_gain
         )
         # Compare complete, still possible continuations under every cap.
         runner = self._worker(session_id, contract)
@@ -344,6 +380,7 @@ class Sessions:
                         if r["status"] == "dispatched" and "minimum" in r
                         else {}
                     ),
+                    **({"peak_mb": r["peak_mb"]} if "peak_mb" in r else {}),
                     **({"lifetime_hold": r["lifetime_hold"]} if "lifetime_hold" in r else {}),
                 }
                 for r in receipts
@@ -360,6 +397,28 @@ class Sessions:
                 if result["audit"] and best and audits[-1]["round"] == best["index"]
                 else None,
             }
+        if self.host.discovery:
+            from ..discovery.insights import describe
+
+            if "application" in state:
+                from ..discovery.application import check
+
+                check(runner, state)
+            result["discovery"] = describe(self.host, contract, token, receipts)
+            if best and "question_id" in best:
+                from ..discovery.acquisition import reference
+
+                try:
+                    reference(runner, best, operational=True)
+                except PermissionError:
+                    result["recommendation_current"] = False
+                    result["discovery"]["source_unavailable"] = True
+            if "application" in state:
+                result["discovery"]["application_current"] = bool(
+                    state["application"]["status"] == "verified"
+                    and result["recommendation_current"]
+                    and digest(active) == state["application"]["artifact_root"]
+                )
         result["outcome_root"] = digest(
             [
                 contract.root,
@@ -374,6 +433,17 @@ class Sessions:
             ]
         )
         return result
+
+    def replay(self, session_id: str) -> Data:
+        """Read decisions and the reconciled invoice without executing the host."""
+        from ..discovery.journal import replay
+
+        token, receipts = self.store.snapshot(session_id)
+        self._contract(token)
+        return replay(token, receipts)
+
+    def decline(self, session_id: str, *, checkpoint: str) -> Data:
+        return self.resume(session_id, checkpoint, digest(["decline", checkpoint]), 0)
 
     def pause(self, session_id: str) -> Data:
         self._open(session_id)
@@ -397,6 +467,8 @@ class Sessions:
         with journal.owner(self.directory, self.host.target_id):
             token, contract = self._open(session_id)
             state = token["state"]
+            if state["phase"] in ("application", "post_application", "withdrawal"):
+                raise PermissionError("recover the previously approved application or withdrawal")
             identity = digest([checkpoint, amount])
             previous = state["approvals"].get(approval_id)
             if previous is not None:
@@ -420,6 +492,8 @@ class Sessions:
                         mandatory={},
                     )
                     return self.report(session_id)
+                if state.get("scope_review"):
+                    raise PermissionError("review the proposed scope before spending")
                 if state["review"]:
                     raise ValueError("a new plan must resolve the trade-off before spending")
                 if state["phase"] == "stopped" and token["resume_status"] != "completed":
@@ -450,6 +524,61 @@ class Sessions:
                 self._worker(session_id, contract).run()
         return self.report(session_id)
 
+    def review_scope(
+        self, session_id: str, *, checkpoint: str, plan: str, approval_id: str, accept: bool
+    ) -> Data:
+        """Approve one disclosed change in scope without granting additional spending."""
+        from ..discovery.consent import decide_review
+
+        with journal.owner(self.directory, self.host.target_id):
+            decide_review(
+                self,
+                session_id,
+                checkpoint=checkpoint,
+                plan=plan,
+                approval_id=approval_id,
+                accept=accept,
+            )
+        return self.report(session_id)
+
+    def answer(
+        self,
+        session_id: str,
+        question_id: str,
+        *,
+        source: str,
+        version: str,
+        respondent: str,
+        reference: str | None,
+        actual: Mapping[str, float],
+        disposition: str = "accepted",
+    ) -> Data:
+        """Settle a delayed, owner-attested answer and resume only existing authority."""
+        from ..discovery.acquisition import Answer, settle
+
+        with journal.owner(self.directory, self.host.target_id):
+            token, contract = self._open(session_id)
+            if self.host.discovery is None:
+                raise ValueError("the plan has no information authority")
+            receipt = settle(
+                self.store,
+                session_id,
+                question_id,
+                source=source,
+                version=version,
+                answer=Answer(respondent, reference, actual, disposition),
+                inquiries=self.host.discovery.inquiries,
+            )
+            if (
+                receipt["status"] != "dispatched"
+                and token["state"]["phase"] == "rounds"
+                and not self.host.schedule
+                and token["status"] == "running"
+            ):
+                self._current(token)
+                self._worker(session_id, contract).run()
+        return self.report(session_id)
+
     def reconcile(self, session_id: str, action_id: str, actual: Mapping[str, float]) -> Data:
         """Record a known bill without trusting a caller-provided assessment."""
         with journal.owner(self.directory, self.host.target_id):
@@ -468,6 +597,30 @@ class Sessions:
             )
         return self.status(session_id)
 
+    def apply(
+        self, session_id: str, *, artifact_root: str, target_root: str, approval_id: str
+    ) -> Data:
+        """Apply an exact audited proposal locally and verify on unused cases."""
+        from ..discovery.application import approve
+
+        with journal.owner(self.directory, self.host.target_id):
+            approve(
+                self,
+                session_id,
+                artifact_root=artifact_root,
+                target_root=target_root,
+                approval_id=approval_id,
+            )
+        return self.report(session_id)
+
+    def rollback(self, session_id: str, *, artifact_root: str, approval_id: str) -> Data:
+        """Explicitly withdraw a local activation, including recovery after interruption."""
+        from ..discovery.application import withdraw
+
+        with journal.owner(self.directory, self.host.target_id):
+            withdraw(self, session_id, artifact_root=artifact_root, approval_id=approval_id)
+        return self.report(session_id)
+
     def monitor(self, session_id: str) -> Data:
         with journal.owner(self.directory, self.host.target_id):
             token, contract = self._open(session_id)
@@ -480,6 +633,15 @@ class Sessions:
     def _monitor(runner: Investigation, token: Data) -> None:
         from .publication import monitor
 
+        if "application" in token["state"]:
+            from ..discovery.application import check
+
+            check(runner, token["state"])
+            if (
+                token["state"]["application"]["status"] != "verified"
+                or token["state"]["phase"] != "stopped"
+            ):
+                raise ValueError("no active application to monitor")
         try:
             monitor(runner, token)
         except UncertainCharge:
@@ -503,6 +665,10 @@ class Sessions:
                 runner = self._worker(session_id, contract, lease["token"])
                 token = runner.load()
                 state = token["state"]
+                if state["phase"] in ("application", "post_application", "withdrawal"):
+                    raise PermissionError(
+                        "recover the previously approved application or withdrawal"
+                    )
                 if state.get("slot") != lease["run_id"]:
                     state.update(slot=lease["run_id"], cycle_complete=False)
                     token = runner.save(

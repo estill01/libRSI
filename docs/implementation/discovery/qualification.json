@@ -1,0 +1,484 @@
+{
+  "checks": {
+    "3.13": {
+      "artifacts": [
+        "3.13.log.gz",
+        "3.13.xml.gz",
+        "inputs.sha256"
+      ],
+      "command": "python -m pip check\npython -m pytest -m \"not slow\" --durations=15 --junitxml=\"$L/3.13.xml\" -o cache_dir=\"$L/pytest-cache-13\" --basetemp=\"$L/tmp-13\"",
+      "deselected": 373,
+      "exit_code": 0,
+      "finished": "2026-12-13T08:52:36,980848372+00:00",
+      "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+      "manifest_sha256": {
+        "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65"
+      },
+      "passed": 1661,
+      "python": "3.13.5",
+      "scope": "fast",
+      "skipped": [],
+      "started": "2026-12-13T08:49:39,196515890+00:00",
+      "test_reports": {
+        "3.13.xml.gz": {
+          "junit_sha256": "6b242061c5e1b5eee30a6a0859df051cc2f74607dd0a1cd01307f1f0459127c7",
+          "passed": 1661,
+          "seconds": 174.566,
+          "skipped": []
+        }
+      }
+    },
+    "3.14": {
+      "artifacts": [
+        "3.14.log.gz",
+        "3.14.xml.gz",
+        "inputs.sha256"
+      ],
+      "command": "python -m pip check\npython -m pytest -m \"not slow\" --durations=15 --junitxml=\"$L/3.14.xml\" -o cache_dir=\"$L/pytest-cache-14\" --basetemp=\"$L/tmp-14\"",
+      "deselected": 373,
+      "exit_code": 0,
+      "finished": "2026-12-13T08:52:32,168177520+00:00",
+      "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+      "manifest_sha256": {
+        "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65"
+      },
+      "passed": 1661,
+      "python": "3.14.10",
+      "scope": "fast",
+      "skipped": [],
+      "started": "2026-12-13T08:49:39,892760681+00:00",
+      "test_reports": {
+        "3.14.xml.gz": {
+          "junit_sha256": "dcac8b0670647f65d448b82c74088b68c09c2706dde38664f7596d8c86cd58e3",
+          "passed": 1661,
+          "seconds": 168.834,
+          "skipped": []
+        }
+      }
+    },
+    "build": {
+      "artifacts": [
+        "build.log.gz",
+        "inputs.sha256"
+      ],
+      "command": "export SOURCE_DATE_EPOCH=\"$(git log -1 --format=%ct)\"\npython -m build --version\ngit ls-files --cached --others --exclude-standard -z > \"$L/build-inputs.z\"\nfor stage in build-1 build-2\ndo\n  mkdir \"$L/$stage\" \n  tar --null --no-recursion --mtime=\"@$SOURCE_DATE_EPOCH\" --files-from=\"$L/build-inputs.z\" -cf - | tar xf - -C \"$L/$stage\"\n  (cd \"$L/$stage\"; sha256sum --check --quiet \"$L/inputs.sha256\")\n  if test \"$stage\" = \"build-1\"; then out=\"$L/dist\"; else out=\"$L/rebuild\"; fi\n  umask 022\n  (cd \"$L/$stage\"; python -m build --outdir \"$out\")\n  python -m tests.block26_release_audit \"$out\" --license MIT\n  sha256sum \"$out\"/*\ndone\ncmp \"$L\"/dist/*.whl \"$L\"/rebuild/*.whl\npython - <<'PY'\nfrom pathlib import Path\nimport tarfile, hashlib, os\nroot = Path(os.environ[\"L\"])\ndef inventory(name):\n    archive = next((root/name).glob(\"*.tar.gz\"))\n    with tarfile.open(archive, \"r:gz\") as source:\n        contents = {m.name:hashlib.sha256(source.extractfile(m).read()).hexdigest() for m in source if m.isfile()}\n    return archive.read_bytes(),contents\nfirst, one = inventory(\"dist\")\nsecond, two = inventory(\"rebuild\")\nassert one == two\nprint(\"Rebuilt source distribution\",len(one),\"identical files including generated metadata. Identical container bytes\", first == second)\nPY",
+      "exit_code": 0,
+      "finished": "2026-12-13T08:50:36,975011618+00:00",
+      "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+      "manifest_sha256": {
+        "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65"
+      },
+      "python": "3.12.14",
+      "scope": "Two preliminary builds and audits of the source payload. See canonical for the artifacts used by consumers.",
+      "started": "2026-12-13T08:50:19,808461264+00:00"
+    },
+    "canonical": {
+      "artifacts": [
+        "canonical.log.gz",
+        "inputs.sha256",
+        "reproducible.log.gz"
+      ],
+      "command": "export SOURCE_DATE_EPOCH=\"$(git log -1 --format=%ct)\"\numask 022\ntar --version\ngzip --version\nfor stage in dist rebuild\ndo\n  src=\"$L/canonical-source-$stage\"\n  out=\"$L/canonical-$stage\"\n  mkdir \"$src\" \"$out\"\n  tar --sort=name --format=posix --pax-option=delete=atime,delete=ctime,exthdr.name=%d/PaxHeaders/%f --mtime=\"@$SOURCE_DATE_EPOCH\" --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w' -C \"$L/unpacked-$stage\" -cf - librsi-0.3.0 | gzip -n -9 > \"$out/librsi-0.3.0.tar.gz\"\n  cmp \"$L/normalized-$stage/librsi-0.3.0.tar.gz\" \"$out/librsi-0.3.0.tar.gz\"\n  tar -xzf \"$out/librsi-0.3.0.tar.gz\" -C \"$src\"\n  python -m build --wheel --outdir \"$out\" \"$src/librsi-0.3.0\"\n  python -m tests.block26_release_audit \"$out\" --license MIT\n  sha256sum \"$out\"/*\ndone\ncmp \"$L\"/canonical-dist/*.whl \"$L\"/canonical-rebuild/*.whl\ncmp \"$L\"/canonical-dist/*.tar.gz \"$L\"/canonical-rebuild/*.tar.gz\ncmp \"$L\"/canonical-dist/*.whl \"$L\"/from-archive/*.whl\npython -I - <<'PY'\nfrom pathlib import Path\nimport tarfile, hashlib, os, zipfile\nroot = Path(os.environ[\"L\"])\ndef inventory(name):\n    archive = next((root/name).glob(\"*.tar.gz\"))\n    with tarfile.open(archive, \"r:gz\") as source:\n        files = {m.name:hashlib.sha256(source.extractfile(m).read()).hexdigest() for m in source if m.isfile()}\n        assert len(files) == sum(m.isfile() for m in source)\n        if name.startswith(\"canonical\"):\n            assert all(m.uid == m.gid == 0 and m.mtime == int(os.environ[\"SOURCE_DATE_EPOCH\"]) for m in source)\n        return files\noriginal = inventory(\"dist\")\nfor name in [\"rebuild\",\"canonical-dist\",\"canonical-rebuild\"]:\n    assert inventory(name) == original\nprint(\"File checksums match for all four source archives\",len(original))\nwith zipfile.ZipFile(next((root/\"dist\").glob(\"*.whl\"))) as raw, zipfile.ZipFile(next((root/\"canonical-dist\").glob(\"*.whl\"))) as built:\n    assert raw.namelist() == built.namelist()\n    assert all(raw.read(n)==built.read(n) for n in raw.namelist())\n    diffs=[(a.filename,oct(a.external_attr>>16),oct(b.external_attr>>16)) for a,b in zip(raw.infolist(),built.infolist()) if a.external_attr!=b.external_attr]\n    assert all((a,b)==(\"0o100600\",\"0o100644\") for _,a,b in diffs)\n    print(\"All\",len(built.namelist()),\"wheel members byte-identical. Mode-only changes\",diffs)\nPY",
+      "distributions": {
+        "librsi-0.3.0-py3-none-any.whl": "86ff423abc80a8d632dbf800ec7e430d574e4631cb7545bd9258907c8185ba07",
+        "librsi-0.3.0.tar.gz": "e81be2ddd2f7b2803b11a2d6a2f885aeab5658d5d0acd241de1309b8b87b1a9f"
+      },
+      "earlier_attempt": {
+        "command": "export SOURCE_DATE_EPOCH=\"$(git log -1 --format=%ct)\"\numask 022\ntar --version\ngzip --version\nfor stage in dist rebuild\ndo\n  src=\"$L/unpacked-$stage\"\n  out=\"$L/normalized-$stage\"\n  mkdir \"$src\" \"$out\"\n  cp \"$L/$stage\"/*.whl \"$out/\"\n  tar -xzf \"$L/$stage\"/*.tar.gz -C \"$src\"\n  tar --sort=name --format=posix --pax-option=delete=atime,delete=ctime,exthdr.name=%d/PaxHeaders/%f --mtime=\"@$SOURCE_DATE_EPOCH\" --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w' -C \"$src\" -cf - librsi-0.3.0 | gzip -n -9 > \"$out/librsi-0.3.0.tar.gz\"\n  python -m tests.block26_release_audit \"$out\" --license MIT\n  sha256sum \"$out\"/*\ndone\ncmp \"$L\"/normalized-dist/*.whl \"$L\"/normalized-rebuild/*.whl\ncmp \"$L\"/normalized-dist/*.tar.gz \"$L\"/normalized-rebuild/*.tar.gz\npython -I - <<'PY'\nfrom pathlib import Path\nimport tarfile, hashlib, os\nroot = Path(os.environ[\"L\"])\ndef inventory(name):\n    archive = next((root/name).glob(\"*.tar.gz\"))\n    with tarfile.open(archive, \"r:gz\") as source:\n        files = {m.name:hashlib.sha256(source.extractfile(m).read()).hexdigest() for m in source if m.isfile()}\n        assert len(files) == sum(m.isfile() for m in source)\n        if name.startswith(\"normalized\"):\n            assert all(m.uid == m.gid == 0 and m.mtime == int(os.environ[\"SOURCE_DATE_EPOCH\"]) for m in source)\n        return files\noriginal = inventory(\"dist\")\nfor name in [\"rebuild\",\"normalized-dist\",\"normalized-rebuild\"]:\n    assert inventory(name) == original\nprint(\"File checksums match for all four source archives\",len(original))\nPY\nmkdir \"$L/from-archive\" \"$L/from-archive-src\"\ntar -xzf \"$L\"/normalized-dist/*.tar.gz -C \"$L/from-archive-src\"\npython -m build --wheel --outdir \"$L/from-archive\" \"$L/from-archive-src/librsi-0.3.0\"\ncmp \"$L\"/normalized-dist/*.whl \"$L\"/from-archive/*.whl\nsha256sum \"$L\"/from-archive/*.whl",
+        "exit_code": 1,
+        "finding": "Only ZIP file permissions differed for five wheel members. Building twice from canonical source permissions produced identical package bytes.",
+        "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+        "log": "reproducible.log.gz"
+      },
+      "exit_code": 0,
+      "finished": "2026-12-13T08:54:24,355971110+00:00",
+      "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+      "manifest_sha256": {
+        "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65"
+      },
+      "python": "3.12.14",
+      "scope": "These canonical artifacts were used for installed checks. Both normalized source archives and the wheels rebuilt from those sources were byte-identical.",
+      "started": "2026-12-13T08:54:13,233815615+00:00"
+    },
+    "consumer": {
+      "artifacts": [
+        "consumer.log.gz",
+        "inputs.sha256",
+        "installed-versions.txt",
+        "runtime.txt"
+      ],
+      "command": "test \"$(cat \"$L/canonical.exit\")\" = 0\nuv export --offline --locked --extra service --no-emit-project > \"$L/runtime.txt\"\ncmp \"$L/service.txt\" \"$L/runtime.txt\"\nsha256sum \"$L/runtime.txt\" \"$L\"/canonical-dist/*\npython -m venv \"$L/consumer\"\nmkdir \"$L/extracted\"\ntar -xzf \"$L\"/canonical-dist/*.tar.gz --strip-components=1 -C \"$L/extracted\"\ncd \"$L/extracted\"\npy=\"$L/consumer/bin/python\"\nunset PYTHONPATH\nexport PYTHONNOUSERSITE=1\n\"$py\" -Im pip --version\n\"$py\" -Im pip install --require-hashes -r \"$L/runtime.txt\"\n\"$py\" -Im pip install --no-deps \"$L\"/canonical-dist/*.whl\n\"$py\" -Im pip check\n\"$py\" -Im pip list --format=freeze > \"$L/installed-versions.txt\"\nsha256sum \"$L/installed-versions.txt\"\npy=\"$L/consumer/bin/python\"\nunset PYTHONPATH\nexport PYTHONNOUSERSITE=1\nexport VIRTUAL_ENV=\"$L/consumer\"\nexport PATH=\"$L/consumer/bin:/usr/bin:/bin\"\nexport MPLCONFIGDIR=\"$L/consumer-mpl\"\ncd \"$L/extracted\"\n\"$py\" -I - <<'PY'\nfrom pathlib import Path\nfrom importlib import metadata\nimport sys, librsi\nprint(sys.version, sys.path)\nprint(\"Consumer\",librsi.__file__,metadata.version(\"librsi\"))\nassert Path(librsi.__file__).resolve().is_relative_to(Path(sys.prefix))\nassert not any(Path(x).resolve().is_relative_to(Path(\"/workspace/libRSI\")) for x in sys.path)\nassert not any(Path(x).resolve().is_relative_to(Path.cwd()) for x in sys.path)\nPY",
+      "exit_code": 0,
+      "finished": "2026-12-13T08:55:31,768040475+00:00",
+      "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+      "manifest_sha256": {
+        "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65"
+      },
+      "python": "3.12.14",
+      "started": "2026-12-13T08:54:41,420851052+00:00"
+    },
+    "dependencies": {
+      "artifacts": [
+        "dependencies.log.gz",
+        "inputs.sha256"
+      ],
+      "command": "uv --version\nuv lock --check --offline\npython -m pip check\npython -c 'import importlib.metadata as m; print({k:m.version(k) for k in (\"numpy\", \"scipy\", \"scikit-learn\", \"mcp\", \"fastapi\", \"httpx\",\"build\",\"runtime-manifest\", \"codex-app-server-client\",\"embedded-service-contract\", \"pytest\", \"pytest-cov\", \"coverage\", \"pytest-xdist\")})'",
+      "exit_code": 0,
+      "finished": "2026-12-13T08:49:19,916536495+00:00",
+      "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+      "manifest_sha256": {
+        "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65"
+      },
+      "python": "3.12.14",
+      "started": "2026-12-13T08:49:18,657543494+00:00"
+    },
+    "fast": {
+      "artifacts": [
+        "fast.log.gz",
+        "fast.xml.gz",
+        "inputs.sha256"
+      ],
+      "command": "python -m pytest -m \"not slow\" --durations=15 --junitxml=\"$L/fast.xml\"",
+      "deselected": 373,
+      "exit_code": 0,
+      "finished": "2026-12-13T08:52:05,815004917+00:00",
+      "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+      "manifest_sha256": {
+        "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65"
+      },
+      "passed": 1661,
+      "python": "3.12.14",
+      "scope": "fast",
+      "skipped": [],
+      "started": "2026-12-13T08:49:09,060896335+00:00",
+      "test_reports": {
+        "fast.xml.gz": {
+          "junit_sha256": "a470208b7b4d859d1954b984473685a48365335e5a853c1933724914828f43f5",
+          "passed": 1661,
+          "seconds": 173.855,
+          "skipped": []
+        }
+      }
+    },
+    "full": {
+      "artifacts": [
+        "coverage.json.gz",
+        "full.log.gz",
+        "full.xml.gz",
+        "inputs.sha256"
+      ],
+      "command": "COVERAGE_FILE=\"$L/.coverage\" python -m pytest -n 2 --dist=loadfile --cov=librsi --cov-branch --cov-report=term-missing --durations=25 --cov-report=\"json:$L/coverage.json\" --junitxml=\"$L/full.xml\"",
+      "exit_code": 0,
+      "finished": "2026-12-13T09:34:44,276340075+00:00",
+      "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+      "manifest_sha256": {
+        "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65"
+      },
+      "passed": 2034,
+      "python": "3.12.14",
+      "scope": "complete",
+      "skipped": [],
+      "started": "2026-12-13T08:53:06,183846235+00:00",
+      "test_reports": {
+        "full.xml.gz": {
+          "junit_sha256": "e88341e55391bcb46e7b59d108156d164e42dbb2ef976e4a1c6d40db376aec5c",
+          "passed": 2034,
+          "seconds": 2496.938,
+          "skipped": []
+        }
+      }
+    },
+    "installed": {
+      "artifacts": [
+        "inputs.sha256",
+        "install-check.json",
+        "installed.json",
+        "installed.log.gz",
+        "session-outcomes.json"
+      ],
+      "command": "test \"$(cat \"$L/consumer.exit\")\" = 0\npy=\"$L/consumer/bin/python\"\nunset PYTHONPATH\nexport PYTHONNOUSERSITE=1\nexport VIRTUAL_ENV=\"$L/consumer\"\nexport PATH=\"$L/consumer/bin:/usr/bin:/bin\"\nexport MPLCONFIGDIR=\"$L/consumer-mpl\"\ncd \"$L/extracted\"\n\"$py\" -I - <<'PY'\nfrom pathlib import Path\nfrom importlib import metadata\nimport sys, librsi\nprint(sys.version, sys.path)\nprint(\"Consumer\",librsi.__file__,metadata.version(\"librsi\"))\nassert Path(librsi.__file__).resolve().is_relative_to(Path(sys.prefix))\nassert not any(Path(x).resolve().is_relative_to(Path(\"/workspace/libRSI\")) for x in sys.path)\nassert not any(Path(x).resolve().is_relative_to(Path.cwd()) for x in sys.path)\nPY\n\"$py\" -I tools/check_install.py | tee \"$L/install-check.json\"\n\"$py\" -I tools/qualify_sessions.py --output \"$L/session-outcomes.json\"\n\"$py\" -I tools/qualify_discovery.py --clients --output \"$L/installed.json\"\n\"$py\" -I examples/local_validation.py\n\"$py\" -I examples/local_hypothesis.py\nfor tool in librsi librsi-http librsi-mcp\ndo\n  \"$L/consumer/bin/$tool\" --help > \"$L/$tool-help.txt\"\n  head -2 \"$L/$tool-help.txt\"\ndone\nsha256sum \"$L/session-outcomes.json\" \"$L/installed.json\" \"$L/install-check.json\"",
+      "exit_code": 0,
+      "finished": "2026-12-13T08:55:58,320936655+00:00",
+      "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+      "manifest_sha256": {
+        "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65"
+      },
+      "python": "3.12.14",
+      "started": "2026-12-13T08:55:35,619846419+00:00"
+    },
+    "journeys": {
+      "artifacts": [
+        "inputs.sha256",
+        "installed-learning.json",
+        "installed-math.json",
+        "installed-project.json",
+        "installed-support.json",
+        "journeys.log.gz"
+      ],
+      "command": "test \"$(cat \"$L/consumer.exit\")\" = 0\npy=\"$L/consumer/bin/python\"\nunset PYTHONPATH\nexport PYTHONNOUSERSITE=1\nexport VIRTUAL_ENV=\"$L/consumer\"\nexport PATH=\"$L/consumer/bin:/usr/bin:/bin\"\nexport MPLCONFIGDIR=\"$L/consumer-mpl\"\ncd \"$L/extracted\"\n\"$py\" -I - <<'PY'\nfrom pathlib import Path\nfrom importlib import metadata\nimport sys, librsi\nprint(sys.version, sys.path)\nprint(\"Consumer\",librsi.__file__,metadata.version(\"librsi\"))\nassert Path(librsi.__file__).resolve().is_relative_to(Path(sys.prefix))\nassert not any(Path(x).resolve().is_relative_to(Path(\"/workspace/libRSI\")) for x in sys.path)\nassert not any(Path(x).resolve().is_relative_to(Path.cwd()) for x in sys.path)\nPY\n\"$py\" -I examples/discovery_math.py --directory \"$L/isolated-math\" > \"$L/installed-math.json\"\n\"$py\" -I examples/discovery_learning.py > \"$L/installed-learning.json\"\n\"$py\" -I examples/discovery_project.py \"$L/isolated-project\" --seed 91723 > \"$L/installed-project.json\"\nfor file in information studies\ndo\n  awk '/^\\x60\\x60\\x60python$/{on=1;next}/^\\x60\\x60\\x60$/{on=0;next}on' \"docs/discovery-$file.md\" > \"$L/consumer-$file.py\"\n  test -s \"$L/consumer-$file.py\"\n  \"$py\" -I \"$L/consumer-$file.py\"\ndone\n\"$py\" -I examples/discovery_support.py --activation --output \"$L/installed-support.json\"\nsha256sum \"$L\"/installed-*.json",
+      "exit_code": 0,
+      "finished": "2026-12-13T08:57:03,616432125+00:00",
+      "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+      "manifest_sha256": {
+        "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65"
+      },
+      "python": "3.12.14",
+      "started": "2026-12-13T08:55:36,269376312+00:00"
+    },
+    "public-regression": {
+      "artifacts": [
+        "discovery-regression-run.txt.gz"
+      ],
+      "command": "python --version && python -m benchmarks.discovery --freeze --output docs/implementation/discovery-regression --model-calls 0 --wheel /workspace/shared/librsi-0.3.0-py3-none-any.whl && python -m benchmarks.discovery --run --output docs/implementation/discovery-regression --model-calls 0 --wheel /workspace/shared/librsi-0.3.0-py3-none-any.whl && python -m benchmarks.discovery --check --output docs/implementation/discovery-regression --compare docs/benchmarks/discovery",
+      "execution": "f59ed93942a9274870710fb05f9d66e5dba77f216c4650c4e71c4924f70e9e65",
+      "exit_code": 0,
+      "manifest_sha256": "56d7e627f33a2d87e0f882e69b9dde466c2c2f319c9f1e0ffea271ea5a975ad7",
+      "python": "3.12.14",
+      "scope": "Exposed data. No new generalization evidence.",
+      "sources": "c1505bdaba39747363090cf2fa12810312edaceea57b24d394ae4537dfad1000"
+    },
+    "static": {
+      "artifacts": [
+        "inputs.sha256",
+        "static.log.gz"
+      ],
+      "command": "files=(src tests examples tools benchmarks docs/implementation/render.py docs/implementation/dashboard.py docs/implementation/discovery_evidence.py docs/implementation/verify_discovery_outcomes.py)\npython -m ruff --version\npython -m ruff check \"${files[@]}\"\npython -m ruff format --check \"${files[@]}\"\npython -m mypy --version\npython -m mypy src examples benchmarks\npython -m mypy docs/implementation/{verify_discovery_outcomes,discovery_evidence,dashboard}.py tools/qualify_discovery.py tests/test_dsc_*.py\npython docs/implementation/render.py --check\npython docs/implementation/discovery_evidence.py history\npython -m tests.block25_domain_audit\ngit diff --check",
+      "exit_code": 0,
+      "finished": "2026-12-13T08:49:33,425444019+00:00",
+      "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+      "manifest_sha256": {
+        "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65"
+      },
+      "python": "3.12.14",
+      "started": "2026-12-13T08:49:17,996350227+00:00"
+    },
+    "study": {
+      "artifacts": [
+        "discovery-canonical-verification.log.gz",
+        "discovery-canonical.log.gz"
+      ],
+      "command": ".venv/bin/python -m benchmarks.discovery --freeze --output docs/benchmarks/discovery --model-calls 0 --wheel /workspace/shared/librsi-0.3.0-py3-none-any.whl && .venv/bin/python -m benchmarks.discovery --run --output docs/benchmarks/discovery --model-calls 0 --wheel /workspace/shared/librsi-0.3.0-py3-none-any.whl && .venv/bin/python -m benchmarks.discovery --check && env COVERAGE_FILE=/tmp/disc-study-coverage .venv/bin/python -m coverage run -m pytest -q tests/test_dsc_design.py tests/test_dsc_workloads.py tests/test_dsc_outcomes.py && env COVERAGE_FILE=/tmp/disc-study-coverage .venv/bin/python -m coverage report --fail-under=0 src/librsi/discovery/field.py",
+      "execution": "ebce5a30b3906e9a8bb6765d9b9cb6c23483ea4d22745e24e61929606e2a6f1d",
+      "exit_code": 0,
+      "manifest_sha256": "3090b8853a4042e9250e6371e56eee3de9aed065df00e1a19a5465ba1483d45d",
+      "python": "3.12.14",
+      "scope": "Registered comparison, retained replay and focused workload checks. The final coverage report is descriptive for the field adapter. Release coverage is enforced separately by the full gate.",
+      "sources": "bdfe598f793be9ebf72ca7b3732024ed5ffb6136c9eb7adb64d5537927a4f1a8"
+    },
+    "study-audit": {
+      "artifacts": [
+        "inputs.sha256",
+        "study-audit.log.gz"
+      ],
+      "command": "python -m benchmarks.discovery --check\npython -m benchmarks.discovery --check --output docs/implementation/discovery-regression --compare docs/benchmarks/discovery > \"$L/replayed-comparison.json\"\ncmp docs/implementation/discovery-regression-comparison.json \"$L/replayed-comparison.json\"\n(\npython -B docs/implementation/verify_discovery_outcomes.py --prior-wheel /workspace/shared/librsi-0.3.0-py3-none-any.whl --check-environment\npython -B docs/implementation/verify_discovery_outcomes.py --prior-wheel /workspace/shared/librsi-0.3.0-py3-none-any.whl --check-environment --public-regression\n) > \"$L/study-audit.txt\"\ncmp docs/implementation/discovery-outcomes.txt \"$L/study-audit.txt\"\nsha256sum docs/benchmarks/discovery/manifest.json docs/implementation/discovery-regression/manifest.json docs/implementation/verify_discovery_outcomes.py \"$L/study-audit.txt\"\ngrep -E '^(Totals|Scope|Public regression)' \"$L/study-audit.txt\"",
+      "exit_code": 0,
+      "finished": "2026-12-13T08:49:58,504284403+00:00",
+      "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+      "manifest_sha256": {
+        "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65"
+      },
+      "python": "3.12.14",
+      "started": "2026-12-13T08:49:47,794872282+00:00",
+      "verified_output_sha256": "098eb4894aa1bc3e2d60c12fd4d5ab27f1a0e1d629b7feea33159570a528affc"
+    },
+    "workflow-audit": {
+      "artifacts": [
+        "inputs.sha256",
+        "installed-learning.json",
+        "installed-math.json",
+        "installed-project.json",
+        "installed-support.json",
+        "installed.json",
+        "workflow-audit.log.gz"
+      ],
+      "command": "test \"$(cat \"$L/installed.exit\")\" = 0\ntest \"$(cat \"$L/journeys.exit\")\" = 0\n\"$L/consumer/bin/python\" -I - <<'PY'\n\"\"\"Cross-check four installed workflows against the retained scenario records.\"\"\"\nfrom pathlib import Path\nimport json, os, math, re, hashlib\nroot = Path(os.environ[\"L\"])\nreference = Path(\"docs/implementation/discovery-scenarios\")\ndef load(path):\n    print(path.name,hashlib.sha256(path.read_bytes()).hexdigest())\n    return json.loads(path.read_bytes())\ndef compare(first,second,path):\n    if path.endswith((\".elapsed_seconds\",\".control_seconds\",\".first_verified_seconds\",\".spent.seconds\")):\n        def check(obj):\n            if isinstance(obj, dict):\n                for key,val in obj.items():\n                    check(val)\n                if \"p95\" in obj: assert 0 <= obj[\"median\"] <= obj[\"p95\"]\n            else:\n                assert type(obj) is float and math.isfinite(obj) and obj >= 0\n        check(first)\n        check(second)\n        if isinstance(first,dict): assert first.keys()==second.keys()\n        return int(first!=second)\n    if re.fullmatch(r'support\\.publication\\.(verified|withdrawn)\\.(observed_head|receipt)',path):\n        assert all(re.fullmatch(r'[0-9a-f]{64}',v) for v in (first,second))\n        return int(first!=second)\n    assert type(first)==type(second),path\n    if isinstance(first,dict):\n        assert first.keys()==second.keys(),path\n        return sum(compare(first[k],second[k],path+\".\"+k) for k in first)\n    if isinstance(first,list):\n        assert len(first)==len(second),path\n        return sum(compare(a,b,path+\"[]\") for a,b in zip(first,second))\n    assert first==second,path\n    return 0\nobserved={}\nfor name in (\"support\",\"math\",\"project\",\"learning\"):\n    first=load(reference/(name+\".json\"))\n    second=load(root/(\"installed-\"+name+\".json\"))\n    observed[name]=second\n    print(name,\"matched. Differences in timings or local publication identities\",compare(first,second,name))\ns=observed[\"support\"]\nassert s[\"status\"]==\"paused\" and s[\"reason\"]==\"diminishing_returns\" and s[\"active\"]==s[\"original\"]!=s[\"recommended\"]\nassert s[\"invoice\"][\"spent\"]=={\"dollars\":67} and s[\"invoice\"][\"complete\"] and not s[\"invoice\"][\"unknown\"]\nassert s[\"milestone\"][\"accuracy\"]==.88 and s[\"milestone\"][\"cost\"]==18\nassert s[\"audit\"][\"accuracy\"][\"baseline\"]==.8 and s[\"audit\"][\"accuracy\"][\"candidate\"]==.9\nfor k,t in ((\"behavior\",1.0),(\"operating_cost\",.01),(\"p95_latency\",23.0)):\n    assert s[\"audit\"][k][\"candidate\"]==s[\"audit\"][k][\"baseline\"]==t\nassert s[\"decline\"]==\"cancelled\" and s[\"continuation\"][\"spent\"]=={\"dollars\":72} and s[\"continuation\"][\"status\"]==\"paused\"\nassert s[\"publication\"][\"verified\"][\"status\"]==\"verified\" and s[\"publication\"][\"withdrawn\"][\"status\"]==\"rolled_back\"\nassert s[\"publication\"][\"verified\"][\"receipt\"]==s[\"publication\"][\"withdrawn\"][\"receipt\"]\nm=observed[\"math\"][\"audit\"]\nassert m[\"matched\"]==m[\"eligible\"]==20 and m[\"fallbacks\"]==1 and m[\"routed_units\"]==73.05 and m[\"direct_units\"]==97.8\np=observed[\"project\"]\nassert p[\"qualification\"] and p[\"baseline\"]==81.6 and p[\"recommended\"]==23 and p[\"rollback\"][\"source_root\"]==p[\"source_root\"]\nassert p[\"consumer\"][\"status\"]==\"verified\" and p[\"rollback\"][\"status\"]==\"restored\"\na=observed[\"learning\"][\"accounting\"]\nassert a[\"total\"]==a[\"sessions\"]+a[\"research\"]==1829 and not a[\"external_charges\"]\nreport=load(root/\"installed.json\")\nassert report[\"isolated\"] and report[\"service\"]=={\"http\":200,\"mcp\":\"matched\",\"read\":\"matched\",\"read_only\":403}\nassert report[\"resumed\"][\"spent\"][\"dollars\"]==report[\"cli\"][\"spent\"][\"dollars\"]+report[\"resumed\"][\"amount\"]==96\nprint(\"All four installed scenarios agree. Costs, protected outcomes, rollback, paused continuation and service client behavior verified.\")\nPY",
+      "exit_code": 0,
+      "finished": "2026-12-13T08:57:43,675761068+00:00",
+      "inputs_sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+      "manifest_sha256": {
+        "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65"
+      },
+      "python": "3.12.14",
+      "started": "2026-12-13T08:57:43,079870386+00:00"
+    }
+  },
+  "coverage": {
+    "covered_branches": 12943,
+    "covered_lines": 34034,
+    "modules": 298,
+    "num_branches": 14454,
+    "num_statements": 35637,
+    "percent": 93.7833
+  },
+  "files": {
+    "3.13.log.gz": "7858978791ea5c20b6fb60c8c1e3dbea85d1c80812f39f61789e89301d7c0299",
+    "3.13.xml.gz": "53b6e859db890a63ed5ee23f818dbd94a9b732414e241596abcec97e4f55e532",
+    "3.14.log.gz": "409f72849d04c33a8dd81f4cb3079252e3acf5d8aacfc4c80d51a0c51067d81f",
+    "3.14.xml.gz": "8beb8ed3e546f40e8560720be5e363c0d2934f5ee33982492d1741aca131fd6d",
+    "build.log.gz": "772f3316f54495071e465a257b43936e69d583e6392496965af399d84a405a66",
+    "canonical.log.gz": "723ba54993241233c8cd493bdef413e751ca6c69790c642fff8909783e99e2f7",
+    "consumer.log.gz": "0e4f669db31e9eadd2d2949aa0ddccc993b6ea9f8ad46b15d58434c4478a2abf",
+    "coverage.json.gz": "9a53f7a7c5849788e8489e390463fffd1307777a7194f97b73374e95165cc149",
+    "dependencies.log.gz": "b27d17871a71e230949c12cbbc26baf2ebae9574e72c172cd745d198c4327b7e",
+    "discovery-canonical-verification.log.gz": "3cc0935e7a14e1b7795b25d19b6c4f7c97bf1164cf0aa0955daae626b64ee564",
+    "discovery-canonical.log.gz": "a67ce17833d5c6615d019a6cae3abed62c44166d16f261a2767e7fe7dcd19ac9",
+    "discovery-regression-run.txt.gz": "cb38d65dbfe65fc62424eec567e7ebee05a268f07622e4a98793b467ed3f8d7c",
+    "fast.log.gz": "50aebbbbfc653cda6a75b8545ab4c43448f2eeff0da9ce9cce045a474311fa5c",
+    "fast.xml.gz": "dcfcd956d63b245bf494dee4821a8ead5769170f0a519028256b685ebd7a9c4f",
+    "full.log.gz": "9c96e3c6246ae66643da194907dbf8c7cbaa43ac5a433fec09056b16b7171504",
+    "full.xml.gz": "68a4f266cf06441b1d5c12cec6d2c26bf1b3143ea97715da657a0bdc8f5db421",
+    "inputs.sha256": "8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+    "install-check.json": "8f0f2ea2548c23ee8faca6e32d1fc2e0217067f4ff8c65b439a2e34e502bc653",
+    "installed-learning.json": "2a1f9e42659f99df1bfdfbf010a73f53bc340a7321a502b2c9a9e4cb14a099e8",
+    "installed-math.json": "3333cce8d486e417a1ff0405512df669088573c7b87b46ec9698421b03ac1a1a",
+    "installed-project.json": "02be9498affffd470abfcf30d3b44edfc7c1df3a6751855c5a3fecea4cff79f3",
+    "installed-support.json": "40a3e82d04ea200919c7448033fb511bc6e584e3f376b288006626ba7071d592",
+    "installed-versions.txt": "e17b7671fe86c4babcf82aa07704f6e81dd6dc829fa9e984a731fb542fe8977d",
+    "installed.json": "82b74f412cb0c8e24765afc6ff3a080279eff06623d03f775fac41f1184ac1ea",
+    "installed.log.gz": "9d91efcaf58aa8e53fc82492b1810ed0d6a54eb73c3be1117e3756a613d8257f",
+    "journeys.log.gz": "d5b29639087ff2a42bcbf8743f2f65d6dad597d5a4867a8419ff5eaea5ad24c0",
+    "reproducible.log.gz": "2979bef5796744f7327953fc6d086d06233e6298fb7d5fe7af060810b9ac9a3d",
+    "runtime.txt": "c508abdee7ae594b8f0079ecdb147c7d8790ccde112342c0e110d20cf48cf8a8",
+    "session-outcomes.json": "36041efe7f80889d252605b6ab2d537628a95441b24d7eb59c78ca0ea84cdd84",
+    "static.log.gz": "8bd176da8635942c0a1a3e5e3e9bbcef5461cbe9a3428639da7ff85f5c7bff7b",
+    "study-audit.log.gz": "37495dd316ae8305b9ebfbea381e9140d7bbd21bf4e735d7930f52a346757310",
+    "workflow-audit.log.gz": "0d6f78a9811a0af39b064fe22ae6c8a8b10cb7bdd3650fc67cbc086f923c634c"
+  },
+  "passed": 2034,
+  "revision": "2eaa70cfc76a8a990da292e39afd43ce7098b62c+8a6a875035d10caa6d843878be575da0084b736933d5fcf0221c652493fc2c65",
+  "schema": 1,
+  "skipped": [],
+  "study": {
+    "changed_since_freeze": [
+      "benchmarks/discovery/investigate.py",
+      "src/librsi/discovery/_architecture.py",
+      "src/librsi/discovery/_journal.py",
+      "src/librsi/discovery/_policy.py",
+      "src/librsi/discovery/_principles.py",
+      "src/librsi/discovery/_research_control.py",
+      "src/librsi/discovery/_routing_evidence.py",
+      "src/librsi/discovery/_spaces.py",
+      "src/librsi/discovery/acquisition.py",
+      "src/librsi/discovery/ceilings.py",
+      "src/librsi/discovery/contracts.py",
+      "src/librsi/discovery/decisions.py",
+      "src/librsi/discovery/diagnosis.py",
+      "src/librsi/discovery/economics.py",
+      "src/librsi/discovery/field.py",
+      "src/librsi/discovery/information.py",
+      "src/librsi/discovery/insights.py",
+      "src/librsi/discovery/knowledge.py",
+      "src/librsi/discovery/learning.py",
+      "src/librsi/discovery/lineage.py",
+      "src/librsi/discovery/preferences.py",
+      "src/librsi/discovery/reporting.py",
+      "src/librsi/discovery/routing.py",
+      "src/librsi/discovery/source_value.py",
+      "src/librsi/sessions/controller.py",
+      "src/librsi/sessions/execution.py",
+      "src/librsi/sessions/planning.py",
+      "src/librsi/sessions/publication.py",
+      "src/librsi/sessions/rounds.py",
+      "src/librsi/sessions/store.py"
+    ],
+    "comparison_sha256": "cc90c0bc019c184483bb353eee08215f50c434cd857e0228cc81dbd52d782514",
+    "complete": true,
+    "execution": "ebce5a30b3906e9a8bb6765d9b9cb6c23483ea4d22745e24e61929606e2a6f1d",
+    "field": "not-run",
+    "protocol": "3f2ca9992514aa9f3b76b42bef794beabb09b90fdf83ea3a0d1052d4ecd582a6",
+    "release": "bdfe598f793be9ebf72ca7b3732024ed5ffb6136c9eb7adb64d5537927a4f1a8",
+    "tested_sources": "c1505bdaba39747363090cf2fa12810312edaceea57b24d394ae4537dfad1000"
+  },
+  "tasks": {
+    "DSC-001": "9a3a5dada3eff40a28466ea233f0457368943e8bf951f2970bf0114869af722c",
+    "DSC-002": "63cc5b50a32171fb3fc8f8577351c71693d3cd7ca2fbeeee1b8886329f983f9d",
+    "DSC-003": "cff11d922b48cbbd223861167babd6e3800bcdae9d6d39979342cb3829600979",
+    "DSC-004": "0d77ea64efd1a84f3285a5be577799b419daae7e2d8cc79929c29084632cc2c6",
+    "DSC-005": "779e937cf7efa73c4cc3c1fb5ab5f0c0d62128a6c89c14946ec511ae2024c86a",
+    "DSC-006": "1d9d311e5c278e19919a108f85e605bd0151bc38c37d88686927864eceb3b170",
+    "DSC-007": "688d299d7afc046d87ab5769f0221d409effda509255c182463b882b9f0d1911",
+    "DSC-008": "cf4bc1f8e4850bc011efe03a1b8645ac19b99af1857611e660d1cd63a40dd873",
+    "DSC-009": "7d519b3ed682bad5d05890fcc7fbb97b32b023993f6a093de815daa0aa7d4625",
+    "DSC-010": "79df4471a5f996c3d16f697c8890d1b7635668424af7d749a9083a4eacaf5ba8",
+    "DSC-011": "0a67e41b3bd8285010cfe0a9dda618114e86c3186f254ae67062c16f3e13d579",
+    "DSC-012": "533513f06a6d1c5303fb7495ce5b836f38c0c74a307cdfb548221e9627a3cb2d",
+    "DSC-013": "fb2bc3eb1af5775fd792518892beff10516bda01967c97e95420ad37c80343ce",
+    "DSC-014": "d8b611d71c56a77ca4416c825c8570a81a86a7c1f62ae99d0e32f0f65ed52537",
+    "DSC-015": "9029241ada00f3442a246cb15b571077aead34fc3c083d970c067f853f2be51c",
+    "DSC-016": "dc5f1bd90e0619d23fce8b14fa5b0fb3e5c83420dfa4833272c2de02af8b0b0e",
+    "DSC-017": "ba74ea2a9296d4e88ceb32005601151b5d0ee5bfe1861c86391fe71f52b528b9",
+    "DSC-018": "2fb7d60df34d190c93ed6c52c4405b701ac87000d01b1f619fc672fa39e9f2ad",
+    "DSC-019": "2b13cb609fb214c930626225a6818c1dc95d868bf80d1b2767243a0ab9624db6",
+    "DSC-020": "7082dedd3f46ccc8fe502d53e442229093f620585e47e7a5d303d5be81cc40e5",
+    "DSC-021": "b232a3dd924810b8f8d49d4acf687fc75e76f0c877d09064ea76c39f21db4175",
+    "DSC-022": "abd5e512c899a193ab58570c3b99d290fe9867a6c39f2563fbdfac179d76d143",
+    "DSC-023": "fc90f6d5f63e69db329d05815e53dba1956983dda0709e7223ab4750f026d544",
+    "DSC-024": "0e47a9385fd3ebc165c9d72a438db49c7f13e43a7578fbe60c616476a3e5e711",
+    "DSC-025": "c33bc67f9781e6ced796aee11071b54d1f2ae617194dee353a98b9a157d8bf35",
+    "DSC-026": "7feb13d575bae4a6548fb6606925ff73b5d62bd7ed88ac62d9d7d14a85fb5e44",
+    "DSC-027": "82e1865c4ab72589d2ee2d6dc50c4f736734c6bb64f1df56e1b1358723e119f6",
+    "DSC-028": "01fc1bd4c59774baf6c3c0a39d6dc22edb58f3dcbc6e0e3bea830432e02b90d3",
+    "DSC-029": "9252370d792e9944992980eef5b1ea5e27df15e6ae1babe44f91d14f8bd2ca47",
+    "DSC-030": "0bdb8a3513102b27b139685c1787b1cdc78a7cc9d2245460317de757594bc400",
+    "DSC-031": "94fd8bfd9d5c442fa0ba738a4f82049a8f01eeb4c01b05ffe9ca98c477db75d1",
+    "DSC-032": "9adb1d84cd4781dfc260453bb592ed030128a4868e7b8ad05e545e5dd669ab2d",
+    "DSC-033": "82432a7db05beef640fe24e898584352c985d20b1218f1b7ebd6dd03d052b395",
+    "DSC-034": "9aeacdde5a8beb5b15e3c11441714e5d78e435982feb3ac48db6225510575345",
+    "DSC-035": "050f22bb8f31fa6f613904b83f139a4907c56df2463d62aa4d4c1c02437a7839",
+    "DSC-036": "b50d167e9da1d446f28c01dfb4a91f13ef2451618aacda8c80d6e9a3c8e2571e",
+    "DSC-037": "a209e6bd47f4966bda0b2235f5f690969e1e3229366cde6cab8569ce91541753",
+    "DSC-038": "c41de75be2fc602cb714c94fecd569f4d2c4804c5eb7fbcb3a264cb8ee5687bd",
+    "DSC-039": "58bb4278929373b44a1b1fbe751107a05557b7f6d555ea22d90321d5ac022227",
+    "DSC-040": "80355bfb685642a0dd9127db1a784e6e022d19658d8b793839cb1bf30007203c",
+    "DSC-041": "9df6bfb72b8b8279f2d8f9d63e09384ff45d2ecb406960fed32fa3702fee4fec",
+    "DSC-042": "8628e48bc93278f25f9c5707c8bccacc85bd6d0398f99dd2f4e71d16de463dce",
+    "DSC-043": "2d68a6cf1b4df294e85a202c564f3c0ef3f0e4a3e346f369e24f6ca18ced6198",
+    "DSC-044": "0c0dce75e4962c695ecde5a434ccfae5c44509300b47881c69c03b7924b972ed",
+    "DSC-045": "b14ea465791ef231f65c08dc54736ca8f798f93c933ae11a429c59ce183f91e1",
+    "DSC-046": "cbf7351591a691f319fcc82d915c7fe3d651506c2c6a91e4aef1eacd65bd2311",
+    "DSC-047": "08001a92e661d83c9b2b045e914ccb789ff943ea3f67892387eb333c4cf6495e",
+    "DSC-048": "884148e67aa5fee5abe6c6cafaa37967c6d934bde4d6fef540ce43e72ecbc992",
+    "DSC-049": "91ce68597dd51ca9775375098e59b1cba72dba139275da3228d5457274f36b39",
+    "DSC-050": "6ccee6e5832ee89fa28dded6194755349ae7c190231dead9fe732d92638cf058",
+    "DSC-051": "b0f9da615c5b43b021631c0491ed1f43946e66cc39fda9d60cc45ba13149ddae",
+    "DSC-052": "d31e9dc0ce5b8c165bca360aca80145de12b27685561f2fa9ae49b167c4a31a8",
+    "DSC-053": "5196d10367c9dda8ccad880aa8b14d77e1fba2632e3d46c2dfc74b731de06e3f",
+    "DSC-054": "dadf95edf6532778dc73d2688508ac4174534ed237a925f546bc42523e09ef9e",
+    "DSC-055": "9dcb9c019ce85bd32179eaa1d991b06b3ab3a147984c61d065ef570f0fa653f9",
+    "DSC-056": "cdf7203ce5ce4b8c0b1600f5e9c735abc92417cdaaba4d800e8febd1542acf41",
+    "DSC-057": "0daa7989b7f1d5619e75a57697c6fe71bf6c6756da746851d66c47b91e7ba088",
+    "DSC-058": "b8d4bb2a0a8462ce03c4b7eaf957df7dfec4cfca1c2c3c5a777ad7155f6ef23b",
+    "DSC-059": "c91bdc84363319c9938b940abacbde1686f857c1941d4895b27bd1b6ea2d3b28",
+    "DSC-060": "558115930e9171fadcc356358ab54c2dcb4f713579a404ef0733b5fe9ab7c709",
+    "DSC-061": "99a19937e9ce9db7c5388f19877174a6a78a8f92b4fe8ff0cf8a67c741345782",
+    "DSC-062": "e02c23950ffa60a782561c9f0308329b1f7ba0e92f498fdc0f4cdb18320f5909",
+    "DSC-063": "df64bbeaa754e5eda3cbcc71e2639e1df9db48ff7429af08f18eb9e6e7329fa3",
+    "DSC-064": "9b05691529914d3ff8a5f2fe4da865d2e3cf3dcbc24362961ceee2c0e3578689",
+    "DSC-065": "98d3c3c2ec418b9ac1c6eb6215f2674fb65a125a35af9fa9b58c9ac3e9c3f47c",
+    "DSC-066": "066ae618263137bc50e7147d520ce60ff9fb99f2fa5c5387b5421fc7b5393c13",
+    "DSC-067": "8e8d894ef688591f5d265b0fbf0c29ad2ebad7d016521f0f3e2198f90370ccf8",
+    "DSC-068": "0fc4be2c63935a82fa689bc96f3cad9c940aa9aef975a14f3e048975445e958b",
+    "DSC-069": "e3b52ae4f0b395e33ece141a1b69ef87a5e2ea83ef5f2494e899838c20e7b985",
+    "DSC-070": "b93c95a87bd3389d394ad4e54322bf42aa75af4d6edd5588707a1b074af104e7",
+    "DSC-071": "cb472b76e427a9663bdf5c04f7e2fd53d2a5952be45dc694fad2cacd52eaa7bb",
+    "DSC-072": "f503bd600f4800fa573ab6137e921f7cdc884f6d87b0e649e9afef07cff4de72",
+    "DSC-073": "923ca58582db3c87d698a3932c9063475afa4a99c31d5db72a0f1e59fb82209e",
+    "DSC-074": "125bac3975ec2a6bbebb355d5a1d851ef32941b2336c156404acc767e41f55ff",
+    "DSC-075": "0b1e7b70cdb92868b8f5a80fc0c0c9a3e5a646c7a22884747ea9ffdc5b92d497",
+    "DSC-076": "1d0c27d068acede6150ebb07fbbaf14f864fa946c928412ce1096762aa3c8287",
+    "DSC-077": "86a3d68a291dcd00846a689f6c963f2b29733562f064011f379ca02358ba5c7b",
+    "DSC-078": "61e217e368d6dfd8c7df1a8195c4f61291f434862ecd89954bb4bf53a0917cda",
+    "DSC-079": "8382c998ff87ad7b562e6c5f5d8f49a04b4099cab9074d43931e2fa8a938e3a8",
+    "DSC-080": "bc4bdab70b4e2ab372b43c49776924c0f36a061b3fc8f62a0a3a6a632f9a7783",
+    "DSC-081": "68e6cfcd6faf91e80d5077c63cefd2742cec08bcef3961c3c2e585972a5232f1",
+    "DSC-082": "2537dd04c129f2562037a328db0ce698eda8eecd3faae03ec00b69d176135f57",
+    "DSC-083": "f2eb6b2f379a8406727e64ae3fdeadd8d22e0b58275f809631cd1b52dc423c31",
+    "DSC-084": "05dfc8253c29f1e7efedc35f8d7be823db655b1b374de82d41976d209554ddf9",
+    "DSC-085": "af4476e4fd1f11b579da50c6002987004bf1fd3cbb2a33a5e9801277d281c4ef",
+    "DSC-086": "18d2d27a544a95b5cae33dc98edc7a5849dd6f4826c71531d695144c7eac6254",
+    "DSC-087": "b1717653922127d9016e852337bfd72bfdb91ce1a99d159ae4f925ba224eccf4",
+    "DSC-088": "64e475fdc289666c55d03e2e9900f1e2fcb9fc90efd6eac36ffdf75c301a1176",
+    "DSC-089": "1704bf236b865ed902f403d5826cf8af8a1546156f284be5d328786d553194d1",
+    "DSC-090": "c2b31521a893cf8247af639aadcee561e3e4b6772cd4c4deff67ee8e96351711"
+  }
+}

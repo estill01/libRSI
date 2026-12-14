@@ -1,0 +1,97 @@
+{
+  "previous": "bdfe598f793be9ebf72ca7b3732024ed5ffb6136c9eb7adb64d5537927a4f1a8",
+  "current": "c1505bdaba39747363090cf2fa12810312edaceea57b24d394ae4537dfad1000",
+  "changes": {
+    "retrieval/qualification/all": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "retrieval/replication/all": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "llm/qualification/all": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "llm/replication/all": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "math/qualification/all": {
+      "delta": -0.0036413838690692035,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "math/replication/all": {
+      "delta": -0.004531829185273062,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "software/qualification/all": {
+      "delta": -0.002229067973618326,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "software/replication/all": {
+      "delta": -0.003830005979428286,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "operations/qualification/all": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "operations/replication/all": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "ml/qualification/all": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "ml/replication/all": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "self/qualification/stable": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "self/qualification/novel": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "self/qualification/reversal": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "self/replication/stable": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "self/replication/novel": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    },
+    "self/replication/reversal": {
+      "delta": 0.0,
+      "change_in_failures": 0,
+      "regression": false
+    }
+  },
+  "regressions": []
+}

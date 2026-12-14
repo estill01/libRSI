@@ -1,0 +1,94 @@
+{
+  "status": "completed",
+  "audit_supported": true,
+  "active": {
+    "method": "direct",
+    "solver": "product"
+  },
+  "recommended": {
+    "cut": 3,
+    "method": "route",
+    "solver": "product"
+  },
+  "spent": {
+    "compute_units": 22695,
+    "seconds": 0.7905827659997158
+  },
+  "development": {
+    "profile": {
+      "work": 69.5,
+      "elapsed_seconds": {
+        "median": 0.0012264904980838764,
+        "p95": 0.0019370810005057137
+      },
+      "feasible": true
+    },
+    "capped": {
+      "work": 10.0,
+      "elapsed_seconds": {
+        "median": 0.00044996199903835077,
+        "p95": 0.0004931959992973134
+      },
+      "feasible": false
+    },
+    "product": {
+      "work": 72.5,
+      "elapsed_seconds": {
+        "median": 0.002397268499407801,
+        "p95": 0.003790639999351697
+      },
+      "feasible": true
+    },
+    "dispatch": {
+      "work": 51.7,
+      "elapsed_seconds": {
+        "median": 0.0019291194985271432,
+        "p95": 0.0022779030005040113
+      },
+      "feasible": true
+    }
+  },
+  "audit": {
+    "alternative_units": 100.2,
+    "alternative_wins": 10,
+    "artifact": "f4ed4ee7dbb8b11e39aceee2c48529e986907dc847ac77efbe6d44b631b2c301",
+    "assumptions": [
+      "0 <= k <= n <= 240",
+      "exact integer products and divisions"
+    ],
+    "best_assignment_units": 71.9,
+    "checks": [
+      "72c08eb102853dbe381db9f8c51c4f9c2546dbbb3d3010506886c9f3a7cc6681"
+    ],
+    "claim": "Diagnostic gap to the better of these two measured fixed experts per audit case",
+    "control_seconds": {
+      "alternative": {
+        "median": 0.002020128498770646,
+        "p95": 0.0048750660025689285
+      },
+      "direct": {
+        "median": 0.002774894501271774,
+        "p95": 0.004177288999926532
+      }
+    },
+    "counts": {
+      "alternative": 9,
+      "direct": 11
+    },
+    "direct_units": 97.8,
+    "direct_wins": 10,
+    "dispatch_units": 2,
+    "elapsed_seconds": {
+      "median": 0.0025921859978552675,
+      "p95": 0.0030621869991591666
+    },
+    "eligible": 20,
+    "fallbacks": 1,
+    "gap_units": 1.15,
+    "matched": 20,
+    "policy": "cc218eb1098a2853b9c967d4b3328a6b265089d2d7ad0ae894addb5ac7030886",
+    "reformulation": "d597818b41152e9435e62ddd6d5a86e7c3e693ee7c92decaba375acd71af27c1",
+    "routed_units": 73.05,
+    "router_artifact": "7ddd29447706497d54cc909b14d775ef362f15e84dd7a677f1ebf519cb81fff6"
+  }
+}

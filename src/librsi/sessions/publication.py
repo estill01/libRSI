@@ -98,6 +98,32 @@ class _Review:
 
     def cases(self, stage: str) -> tuple[LearningCase, ...]:
         rows = self.data[stage][digest(self.state["active"])]
+        # Discovery panels can contain many events per independent entity.
+        # For balanced additive panels one entity mean preserves both the
+        # estimand and the pairing. The original per-event gates above still
+        # apply to all observations, including quantiles and protections.
+        if (
+            self.run.host.discovery
+            and not self._weighted
+            and self.run.goal.primary.aggregation in ("mean", "rate")
+        ):
+            members: dict[str, list[int]] = {}
+            for i, item in enumerate(rows):
+                members.setdefault(item["_cluster"], []).append(i)
+            sizes = {len(indices) for indices in members.values()}
+            if len(members) >= 2 and len(sizes) == 1 and min(sizes) > 1:
+                return tuple(
+                    LearningCase(
+                        digest([stage, [rows[i]["_id"] for i in indices]]),
+                        {
+                            "stage": stage,
+                            "members": indices,
+                            "cluster": digest(entity),
+                            "seal": self.best[stage]["seal"],
+                        },
+                    )
+                    for entity, indices in members.items()
+                )
         return tuple(
             LearningCase(
                 digest([stage, row["_id"]]),
@@ -118,8 +144,15 @@ class _Review:
 
     def evaluate(self, configuration: Mapping[str, Any], case: LearningCase) -> TaskMeasurement:
         stage = case.payload["stage"]
-        row = self.data[stage][digest(configuration)][case.payload["index"]]
+        panel = self.data[stage][digest(configuration)]
         metric = self.run.goal.primary
+        if "members" in case.payload:
+            unit = [panel[i] for i in case.payload["members"]]
+            return TaskMeasurement(
+                {"observation": digest(unit), "contract": self.run.goal.root},
+                metric.measure(unit)["value"],
+            )
+        row = panel[case.payload["index"]]
         value = self.run.goal.utility(row) if self._weighted else metric.measure([row])["value"]
         return TaskMeasurement({"observation": digest(row), "contract": self.run.goal.root}, value)
 
@@ -159,7 +192,11 @@ class _Review:
         alternate = None
         for row in self.state["rounds"]:
             point = digest(row["config"])
-            if point in self.data["search"] or "scores" not in row["search"]:
+            if (
+                row.get("diagnostic")
+                or point in self.data["search"]
+                or "scores" not in row["search"]
+            ):
                 continue
             receipt = self.run.store.receipt(self.run.session_id, row["search_action"])
             if receipt is None or receipt["status"] != "settled":
@@ -212,7 +249,8 @@ def publish(run: Investigation, token: Data, best: Data) -> None:
         state["publication"] = {"pass_id": key, "status": "audit_not_supported"}
         return
     if not any(
-        row["config"] != best["config"]
+        not row.get("diagnostic")
+        and row["config"] != best["config"]
         and row["config"] != state["active"]
         and "scores" in row["search"]
         for row in state["rounds"]
@@ -262,6 +300,12 @@ def publish(run: Investigation, token: Data, best: Data) -> None:
                 raise ValueError("stale publication")
             result = _Review(run, state, best).govern(key)
             if result and result.adopted:
+                if run.host.discovery:
+                    # A local proof can take long enough for a data grant to change.
+                    # Never invoke a host callback inside the SQLite write fence.
+                    from ..discovery.acquisition import reference
+
+                    reference(run, best, operational=True)
                 with store.authorize(
                     sid, stage="adoption", revision=token["revision"], lease=run.lease
                 ):
@@ -300,8 +344,8 @@ def monitor(run: Investigation, token: Data) -> None:
     with Lifecycle(_directory(run) / "lifecycle.sqlite", compress=True) as registry:
         latest = registry.history(name)[-1]
         key = digest([run.session_id, "monitoring", index, run.goal.root])
-        recovered = any(
-            observation["evidence_id"] == key for observation in latest.get("observations", ())
+        recovered = next(
+            (v for v in latest.get("observations", ()) if v["evidence_id"] == key), None
         )
         if latest["root"] != state["head"] and not recovered:
             raise ValueError("stale monitored revision")
@@ -317,7 +361,32 @@ def monitor(run: Investigation, token: Data) -> None:
         report = _outcome(receipt)
         state["looks"] += 1
         valid = receipt["status"] == "settled" and "metrics" in report
-        if state.get("publication", {}).get("status") == "adopted" and not recovered and valid:
+        explicit = state.get("application")
+        if valid and "question_id" in best:
+            from ..discovery.acquisition import reference
+
+            # The receipt can be older than this attempt (a crash between
+            # settlement and publication). Respect the release at the CAS.
+            # If the CAS already committed, recover that exact observation.
+            try:
+                if recovered:
+                    if recovered["stale"]:
+                        raise PermissionError("source unavailable when monitoring committed")
+                else:
+                    reference(run, best, operational=True)
+            except PermissionError:
+                valid = False
+                report = {
+                    "error": "information_unavailable",
+                    "qualified": False,
+                    "inconclusive": True,
+                    "measurement_root": digest(report),
+                }
+        if (
+            state.get("publication", {}).get("status") == "adopted"
+            and not recovered
+            and (valid or explicit)
+        ):
             tick = latest["now"] + 1
             passed = report.get("target_met", False)
             observation = Observation(
@@ -325,8 +394,9 @@ def monitor(run: Investigation, token: Data) -> None:
                 subject=registry.subject(name),
                 context=run.goal.root,
                 observed_at=tick,
-                disposition="accepted" if passed else "rejected",
-                protected_failure=not report.get("feasible", False),
+                disposition="accepted" if passed else "rejected" if valid else "inconclusive",
+                stale=not valid,
+                protected_failure=valid and not report.get("feasible", False),
                 independent_review=True,
             )
             with run.store.authorize(
@@ -351,11 +421,23 @@ def monitor(run: Investigation, token: Data) -> None:
                 "action": "inconclusive"
                 if not valid
                 else latest["kind"]
-                if run.automatic
+                if run.automatic or explicit
                 else "observation",
             }
         )
         state.update(head=latest["root"], active=latest["state"]["active"])
+        if explicit:
+            explicit.update(
+                status="verified"
+                if digest(state["active"]) == explicit["artifact_root"]
+                else "rolled_back",
+                observed_head=state["head"],
+                monitoring=receipt["invoice"],
+            )
         if run.lease:
             state["cycle_complete"] = True
-        run.save(token)
+        if state["phase"] == "post_application":
+            state["phase"] = "stopped"
+            run.save(token, status="completed", mandatory={})
+        else:
+            run.save(token)

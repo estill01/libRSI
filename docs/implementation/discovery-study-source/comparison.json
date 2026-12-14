@@ -1,0 +1,296 @@
+{
+  "changes": {
+    "benchmarks/discovery/investigate.py": {
+      "measured": "43a2661b88f47aafab2db62b3ef6157f494700dc9b90b5f62e79d450c527a5bb",
+      "reason": "Reserve a one-second limit for the local retrieval snapshot on future runs. The original comparison retains its measured registration.",
+      "tested": "242ff88e716e3acb3b2b089b305bbf1de33be3a951c7486c95a674d142e2416d",
+      "tests": [
+        "tests/test_dsc_authority.py::test_dsc_retrieval_registration_deadline",
+        "tests/test_dsc_workloads.py::test_dsc_070_retrieval"
+      ]
+    },
+    "src/librsi/discovery/_architecture.py": {
+      "measured": "71246d2f7da4829dcaf873795b0daf56a3d65aca6a7dd17ec05ce6f669c6fbfd",
+      "reason": "Trace transitive graph inputs and individual output ports. Keep independent references out of the proposed answer path when an edit reuses a shared stage.",
+      "tested": "9e2884a7602740b7eff27a7012941dba0e464cd027afb01fdfcdb81c5db96932",
+      "tests": [
+        "tests/test_dsc_invention.py::test_graph_keeps_independent_reference_ports_private"
+      ]
+    },
+    "src/librsi/discovery/_journal.py": {
+      "measured": "f4ea80557ccd2836d5796fa2bdc4ef7aecdc2186137d2d7322cc7b3eda1813eb",
+      "reason": "Include development episode keys and roots and prior research policy roots when enforcing independent evaluation.",
+      "tested": "ca586f5177d6be1d074577927fc81eab211711f6de5e0507df4ba175df3adef2",
+      "tests": [
+        "tests/test_dsc_learning.py::test_episode_identity_and_descendant_guards",
+        "tests/test_dsc_release.py::test_post_study_lineage_preserves_fitted_identities"
+      ]
+    },
+    "src/librsi/discovery/_policy.py": {
+      "measured": "2f80401242e0ba79df3c16cefbd8a142157095d9a17ea5910cb70a6adc47e356",
+      "reason": "Group related episodes by their recorded identities, reject invalid rewards and keep retired proxies out of fallback and transfer decisions.",
+      "tested": "5053e7f452e076326d2d9a1464c81f3ff81cb13d17b32a76c033cf832a01ad0a",
+      "tests": [
+        "tests/test_dsc_learning.py::test_episode_identity_and_descendant_guards",
+        "tests/test_dsc_learning.py::test_retired_proxy_is_ineligible_for_fallback_or_transfer",
+        "tests/test_dsc_release.py::test_post_study_lineage_preserves_fitted_identities"
+      ]
+    },
+    "src/librsi/discovery/_principles.py": {
+      "measured": "9bc7034ffc0a0137887aaaef935c7945c82c6ea1a1495bccb2bc3f9568b382db",
+      "reason": "Treat related findings as one observation through their complete ancestry before inferring a reusable principle.",
+      "tested": "a5e6f1cf70013eae03823db643dd43fab23c9c080500352e0ef2565bb8f7c144",
+      "tests": [
+        "tests/test_dsc_knowledge.py::test_related_findings_are_one_observation"
+      ]
+    },
+    "src/librsi/discovery/_research_control.py": {
+      "measured": "a64300c6c3d124ff5d007d5a0143b757cc925e7d01c88b9c46687341d89fbaf1",
+      "reason": "Enforce independent policy evaluation and withhold promotion when the panel leaves a learned stage untested.",
+      "tested": "2f77e7c1e81c758e166eb80cc2ce927eac58b8ac71f79b445f8d9b0e4bf628d4",
+      "tests": [
+        "tests/test_dsc_learning.py::test_episode_identity_and_descendant_guards",
+        "tests/test_dsc_learning.py::test_composed_policy_requires_exercised_stages",
+        "tests/test_dsc_release.py::test_post_study_lineage_preserves_fitted_identities"
+      ]
+    },
+    "src/librsi/discovery/_routing_evidence.py": {
+      "measured": "2a6a37153aa1f2fb75cadc7a8b9462f010324d8120e47eedcee4b99311e4391f",
+      "reason": "Preserve incumbent mandatory checks and bind the exact measured policy to its qualification. Changed summaries or policies invalidate the record.",
+      "tested": "3577143691028f239b10c25d7a62382048ef71a58d709103918d795f005f0f69",
+      "tests": [
+        "tests/test_dsc_routing.py::test_routing_cannot_trade_away_mandatory_checks",
+        "tests/test_dsc_routing.py::test_route_monitor_rejects_mixed_qualification"
+      ]
+    },
+    "src/librsi/discovery/_spaces.py": {
+      "measured": "cdc65578419cf5335cb5d4622153ad22ffeca6b94a671c581720d55789d2b91d",
+      "reason": "Validate the approved current space before quoting the cost of moving to a different one.",
+      "tested": "052d6bee56bf3a0b375b6420dea971be417e94481c961e0adf5eaf6d886d67b4",
+      "tests": [
+        "tests/test_dsc_invention.py::test_dsc_031_scope"
+      ]
+    },
+    "src/librsi/discovery/acquisition.py": {
+      "measured": "0dddc129527b53e0a4c87a0f67b5b04d60ee3292ba90b6cbba39a4e12f09876a",
+      "reason": "Access checks deny use when the rights service raises an exception. Reports do not disclose the provider error. Match the exact request, acquisition release and inclusive invoice. A disputed or unusable response confers no permission to reuse its reference.",
+      "tested": "6f11bc4e74f62a08ce7af3e939250458c89dfdc59ea657485bee275fc9c94ae5",
+      "tests": [
+        "tests/test_dsc_controller.py::test_recheck_source_on_return_and_before_monitoring_commit",
+        "tests/test_dsc_controller.py::test_dsc_052_recheck",
+        "tests/test_dsc_information.py::test_dsc_034_acquire",
+        "tests/test_dsc_information.py::test_question_is_bound_to_session_expiry_and_invoice",
+        "tests/test_dsc_information.py::test_unusable_answers_never_reach_a_trial",
+        "tests/test_dsc_scenarios.py::test_deferred_concurrent_refusal"
+      ]
+    },
+    "src/librsi/discovery/ceilings.py": {
+      "measured": "770b91fef6c3b6ae1ca2897dc21aee0bcae8bbab08e1f4c0f5a060f5ee23408f",
+      "reason": "Retain failed spend without crediting a gain. Keep proxy trajectories and label-assisted rescoring from supporting a claim about achievable performance.",
+      "tested": "c2a289ac06a4044f29e8d88f3408c73266afa0617cbce298c869c5c4cf34d8b9",
+      "tests": [
+        "tests/test_dsc_ceilings.py::test_proxy_and_failed_trajectories_cannot_establish_a_ceiling",
+        "tests/test_dsc_ceilings.py::test_label_assisted_rescoring_only_supports_measurement"
+      ]
+    },
+    "src/librsi/discovery/contracts.py": {
+      "measured": "d518d3da3fad2cd13bf042be116e08a3dc4d04f2f5bf779097e75574265a9131",
+      "reason": "Verify the complete development projection before exposing a saved history to the proposer.",
+      "tested": "6768d2c694b27529f7a647b37393308134c6782cc8db1099d47a2ffc1feffbef",
+      "tests": [
+        "tests/test_dsc_contracts.py::test_dsc_003_evidence",
+        "tests/test_dsc_contracts.py::test_protected_entities_cannot_be_renamed_as_development_ancestors"
+      ]
+    },
+    "src/librsi/discovery/decisions.py": {
+      "measured": "7e3293511b72779f0a753366f455971eef7badf2845c7534e7066bac7dcdb780",
+      "reason": "Keep each proposed configuration tied to its original method, including previously unselected offers. Relabeling cannot bypass scope review after restart.",
+      "tested": "24d6fb40abc1c7f622bb3dad2be574700f690dd99598a40d10f1b1f37c66bdf6",
+      "tests": [
+        "tests/test_dsc_controller.py::test_proposals_cannot_override_scope_or_change_probe_identity",
+        "tests/test_dsc_controller.py::test_unselected_offers_stay_bound_to_their_original_scope"
+      ]
+    },
+    "src/librsi/discovery/diagnosis.py": {
+      "measured": "840a72aa0c1037d543fc48055c2abcd55de33ca6d7da521e60b042f38d8be5e0",
+      "reason": "Preserve sparse and uncertain measurements without recommending a change on the strength of repeated observations from one entity.",
+      "tested": "1026109df7d2391ed3425d8d3d4fe73474375ac232908ba895f155b630d33197",
+      "tests": [
+        "tests/test_dsc_diagnosis.py::test_repeated_entity_gain_is_descriptive_until_supported",
+        "tests/test_dsc_diagnosis.py::test_single_repair_can_conflict_with_retaining_the_incumbent"
+      ]
+    },
+    "src/librsi/discovery/economics.py": {
+      "measured": "99ab6c3f42b1bc69b61139558d3a0a7772577ebb0017e520ca014fb7792a4e16",
+      "reason": "Use common conversion factors across answer branches, include each pending prerequisite risk once and compare trade-offs with retaining the incumbent.",
+      "tested": "02394aa24f04d2b91052e471770c13c09400afc2949bc12dd65e5e0275d3b2f0",
+      "tests": [
+        "tests/test_dsc_diagnosis.py::test_single_repair_can_conflict_with_retaining_the_incumbent",
+        "tests/test_dsc_economics.py::test_information_prices_share_units_across_all_answer_menus",
+        "tests/test_dsc_economics.py::test_unpriced_route_risk_includes_each_unfinished_prerequisite_once"
+      ]
+    },
+    "src/librsi/discovery/field.py": {
+      "measured": "bc6adc30b97ee1a661f6ef9a3d946f4ce49ef646a4417f8fa40a5eeda94b1ba8",
+      "reason": "Freeze the field design, serialize local exposures and recheck consent before accepting responses. Keep interrupted exposures unresolved until the host reconciles them.",
+      "tested": "208aa37b7d4a1cb8f5d3d303aacc07cfb36b72c7575e6cbc62e76ee42c0a562d",
+      "tests": [
+        "tests/test_dsc_outcomes.py::test_dsc_086_field",
+        "tests/test_dsc_outcomes.py::test_field_withdrawn_authority_and_delayed_responses",
+        "tests/test_dsc_outcomes.py::test_field_immutable_consent_and_concurrent_retry",
+        "tests/test_dsc_outcomes.py::test_field_interruption_leaves_unsettled_exposure"
+      ]
+    },
+    "src/librsi/discovery/information.py": {
+      "measured": "3e8a12f96d797bbc1595df475b1aaa67d89284e76ee490fe36b7f26961e76735",
+      "reason": "Retain inherited evidence exclusions on refresh. Recheck aliases across development and protected cohorts before admitting new panels.",
+      "tested": "1eafb931388dc5b63e6a1050f442cc680189c1da5a6dc580453a94961764adbd",
+      "tests": [
+        "tests/test_dsc_information.py::test_dsc_035_stress",
+        "tests/test_dsc_contracts.py::test_protected_entities_cannot_be_renamed_as_development_ancestors",
+        "tests/test_dsc_information.py::test_dsc_037_value"
+      ]
+    },
+    "src/librsi/discovery/insights.py": {
+      "measured": "b3d0498485d62e5cc32ae6afa1a4596c8287c7f26d0d7209e0cc90a96a25b373",
+      "reason": "Calculate affordability for the precise pending scope offer after the closing audit hold. Distinguish scope consent from an additional budget grant.",
+      "tested": "501fd2065ee8dd20d2d4c4775009e0620cf6e77ef29566a47c10326b5957743f",
+      "tests": [
+        "tests/test_dsc_interfaces.py::test_discovery_scope_funding_is_offer_specific_and_expires"
+      ]
+    },
+    "src/librsi/discovery/knowledge.py": {
+      "measured": "cfbee3bc21f29d766acdae501cd0a5a5d15db99e5648762bf2d0276f2c9483b5",
+      "reason": "Recheck imported dependencies during reuse, preserve contrary local observations and withdraw claims after revocation. A replacement must survive withdrawal of the prior observation. Reject a superseding record that is a descendant, expired or already withdrawn.",
+      "tested": "833533f8eec2a2e79711220e7e87609612d87d95f6f556862bf7cc83b4082a37",
+      "tests": [
+        "tests/test_dsc_knowledge.py::test_import_dependencies_and_local_harm",
+        "tests/test_dsc_knowledge.py::test_supersession_requires_a_surviving_successor",
+        "tests/test_dsc_knowledge.py::test_related_findings_are_one_observation"
+      ]
+    },
+    "src/librsi/discovery/learning.py": {
+      "measured": "aa399fd07bbdbf5aa185564fb9dc33e2f758e2b17bc29a6b2dda04a42d5ade53",
+      "reason": "Reject development records whose own identities were already used as protected evidence.",
+      "tested": "c6a7084bae16589fbe2d1bbba528fe713f796a01c54db5682524d331aa795064",
+      "tests": [
+        "tests/test_dsc_learning.py::test_episode_identity_and_descendant_guards",
+        "tests/test_dsc_release.py::test_post_study_lineage_preserves_fitted_identities"
+      ]
+    },
+    "src/librsi/discovery/lineage.py": {
+      "measured": "e8be3f25ec66dea4033a3992e5cc9067a406e5fe52080a74c6609b237822b961",
+      "reason": "Treat case, entity and ancestor aliases as one evidence family. Bind the method, gain, uncertainty and full development view into the projection identity.",
+      "tested": "43c43479962b011e91a3be32f0201e08b01c78c5af389cf6fcb34f6e3facd985",
+      "tests": [
+        "tests/test_dsc_contracts.py::test_dsc_003_evidence",
+        "tests/test_dsc_contracts.py::test_protected_entities_cannot_be_renamed_as_development_ancestors",
+        "tests/test_dsc_information.py::test_dsc_035_stress",
+        "tests/test_dsc_information.py::test_dsc_037_value"
+      ]
+    },
+    "src/librsi/discovery/preferences.py": {
+      "measured": "bf270771f61285d7c28b26bb7b4dbad287d03a74cb21238f390b6364631d0fa6",
+      "reason": "Use the same rate and mean arithmetic as session decisions. Retrying an identical vote preserves one charge and a conflicting quote is rejected.",
+      "tested": "25b32368d06eaa255d85d2863f3e6edacbccca50829a74e3a50aaed2d474b9b3",
+      "tests": [
+        "tests/test_dsc_information.py::test_dsc_036_preferences",
+        "tests/test_dsc_information.py::test_dsc_info_preference_votes_match_session_utility"
+      ]
+    },
+    "src/librsi/discovery/reporting.py": {
+      "measured": "02e269213fc1540fa2c4ab5871159ff0331864bb885ec633f9ecf41a4ff2d9b6",
+      "reason": "Report the authorized offer, current grant and remaining scope accurately when methods coincide or the grant expires.",
+      "tested": "f4cc1507ea3365b7f50f525fd70919ac020b56ee60440a5d2bad76f0f0f69a75",
+      "tests": [
+        "tests/test_dsc_interfaces.py::test_discovery_scope_funding_is_offer_specific_and_expires"
+      ]
+    },
+    "src/librsi/discovery/routing.py": {
+      "measured": "524297949c9bc22303d90af46a061d35f6061f7ede10059a64305ec72114cf09",
+      "reason": "Require the registered policy and supporting evidence to match the submitted qualification before monitoring can act.",
+      "tested": "216c7bee760f749cad855b1c02f7a93acc3e59d2f9258424b0e044506714c0a2",
+      "tests": [
+        "tests/test_dsc_routing.py::test_routing_cannot_trade_away_mandatory_checks",
+        "tests/test_dsc_routing.py::test_route_monitor_rejects_mixed_qualification"
+      ]
+    },
+    "src/librsi/discovery/source_value.py": {
+      "measured": "24b33b2ea9efc245858eabe010f64e37a1f0cd914ecd423b60ccae38846f3c4a",
+      "reason": "Require a complete matching acquisition receipt and fresh, disjoint evaluation units before making a source-value claim. Check ancestry, timestamps and eligibility at the cutoff.",
+      "tested": "74e3f45c6d275990c3846d1cbdf860d8a5c6e74ec5498e6939a8fb99ddf7a85b",
+      "tests": [
+        "tests/test_dsc_information.py::test_dsc_037_value"
+      ]
+    },
+    "src/librsi/sessions/controller.py": {
+      "measured": "1a8a9c61645e4152a1d230b2b9b71e40afbf9dfc751c6825358a4b3cf27f6874",
+      "reason": "A revoked information source invalidates the current recommendation and the active application in a reopened report. Reconcile disputed and late answers against session authority before they can drive another trial. Bind the recorded development projection to the initial baseline and evidence restrictions.",
+      "tested": "43c841f15073bdb86fd8e225d33297123d5ffaa2fc03f5ab946b49d5bc4de4d2",
+      "tests": [
+        "tests/test_dsc_controller.py::test_recheck_source_on_return_and_before_monitoring_commit",
+        "tests/test_dsc_controller.py::test_dsc_052_recheck",
+        "tests/test_dsc_information.py::test_dsc_034_acquire",
+        "tests/test_dsc_information.py::test_question_is_bound_to_session_expiry_and_invoice",
+        "tests/test_dsc_information.py::test_unusable_answers_never_reach_a_trial",
+        "tests/test_dsc_scenarios.py::test_deferred_concurrent_refusal",
+        "tests/test_dsc_contracts.py::test_dsc_003_evidence",
+        "tests/test_dsc_contracts.py::test_protected_entities_cannot_be_renamed_as_development_ancestors"
+      ]
+    },
+    "src/librsi/sessions/execution.py": {
+      "measured": "ee12b8c00045c1af786ba1b0ccb784d4ae0ae5f565cbea246cf793740d6b9cf8",
+      "reason": "After a paid observation, retain the invoice but reject the measurement if the source changed or permission expired.",
+      "tested": "cc88e7241f82d29ebfa7cef400590d3034102f2e369a76849c6fb4a1bea2b01a",
+      "tests": [
+        "tests/test_dsc_controller.py::test_recheck_source_on_return_and_before_monitoring_commit",
+        "tests/test_dsc_controller.py::test_dsc_052_recheck"
+      ]
+    },
+    "src/librsi/sessions/planning.py": {
+      "measured": "666d33676eccad1b21351a4b808168b2a891748f35f77656dcc8bdbfefcd6ad6",
+      "reason": "Preview static and generated routes with their applicable quotes. Check initial funding and enforce the applicable deadlines for acquisition, search and application.",
+      "tested": "f7d1909b6f9956162474bfc46d69f4e597a107267db76c203c7e1c09462d44d4",
+      "tests": [
+        "tests/test_dsc_authority.py::test_dsc_route_quote_and_charge",
+        "tests/test_dsc_authority.py::test_dsc_generated_price_preflight",
+        "tests/test_dsc_authority.py::test_dsc_inquiry_and_search_deadlines",
+        "tests/test_dsc_authority.py::test_dsc_initial_funding_and_application_deadline"
+      ]
+    },
+    "src/librsi/sessions/publication.py": {
+      "measured": "4aa6741e2fdfffc9917d7370c425d4abed495ca9f714472d56a5eb187975346c",
+      "reason": "Recheck access between settlement and monitoring publication. Recover a committed observation after interruption. Treat an unavailable observation as inconclusive and restore the previous configuration when required.",
+      "tested": "1d87b91ede2e1708d36f3da822bc5ffde868b691f8c6882cbd51a73eb68d26c4",
+      "tests": [
+        "tests/test_dsc_controller.py::test_recheck_source_on_return_and_before_monitoring_commit",
+        "tests/test_dsc_controller.py::test_dsc_052_recheck"
+      ]
+    },
+    "src/librsi/sessions/rounds.py": {
+      "measured": "55a2b0247802e190d32a5c1fe2949730d50dbd1654c51483e9dc5ae2fd8ff16d",
+      "reason": "Persist the development projection after each discovery round so a changed history cannot be reused as the original.",
+      "tested": "c2989a80c2737a78e1cb578a4a009e4d77805e4386ad17bf00c712398cd3d582",
+      "tests": [
+        "tests/test_dsc_contracts.py::test_dsc_003_evidence",
+        "tests/test_dsc_controller.py::test_dsc_049_gates",
+        "tests/test_dsc_contracts.py::test_protected_entities_cannot_be_renamed_as_development_ancestors"
+      ]
+    },
+    "src/librsi/sessions/store.py": {
+      "measured": "774f374720213651a05bb5a5535ef18aa00eb8faa43865d6b2008f7dba2c6de1",
+      "reason": "Record a disputed charge without releasing the reservation. On settlement bind a final reply to the request and invoice, retaining charges but withholding unavailable references.",
+      "tested": "bdd4d191fea3b7de5663bdea5e04d3ce5a2c6120156983e6e4ec54e47323c440",
+      "tests": [
+        "tests/test_dsc_information.py::test_dsc_034_acquire",
+        "tests/test_dsc_information.py::test_question_is_bound_to_session_expiry_and_invoice",
+        "tests/test_dsc_information.py::test_unusable_answers_never_reach_a_trial",
+        "tests/test_dsc_scenarios.py::test_deferred_concurrent_refusal"
+      ]
+    }
+  },
+  "measured": "bdfe598f793be9ebf72ca7b3732024ed5ffb6136c9eb7adb64d5537927a4f1a8",
+  "schema": 1,
+  "scope": "Performance results belong to the measured revision. The corrections below require separate regression checks. A new effectiveness claim requires new independent panels.",
+  "tested": "c1505bdaba39747363090cf2fa12810312edaceea57b24d394ae4537dfad1000"
+}

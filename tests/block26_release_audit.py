@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import csv
 import hashlib
+import io
 import json
 import re
 import tarfile
@@ -22,6 +25,9 @@ ReleaseLicense = Literal["pending", "MIT", "Apache-2.0", "no-license"]
 
 EXPECTED_VERSION = "0.3.0"
 PYTHON_RANGE = SpecifierSet(">=3.12,<3.15")
+# The standalone archive audit runs before extraction or importing project tools.
+HISTORY_SHA256 = "e2a61f8b18f9e95a7a7e767270230432f48ec822fbdc7350ce08ee87f15f71f0"
+DISCOVERY_SHA256 = "3090b8853a4042e9250e6371e56eee3de9aed065df00e1a19a5465ba1483d45d"
 BUILD_SYSTEM = {
     "requires": ["setuptools==84.2.1", "wheel==0.48.0"],
     "build-backend": "setuptools.build_meta",
@@ -31,16 +37,20 @@ REQUIRED_SOURCES = (
     "README.md",
     "docs/api.md",
     "docs/dependencies.md",
+    "docs/discovery-guide.md",
     "docs/license-decision.md",
     "docs/migration-0.2.md",
     "docs/release-gate.md",
     "docs/symbolic.md",
     "docs/testing.md",
+    "examples/discovery_project.py",
     "examples/local_hypothesis.py",
     "examples/local_validation.py",
     "pyproject.toml",
     "src/librsi/py.typed",
     "tools/check_install.py",
+    "tools/qualify_discovery.py",
+    "tools/qualify_sessions.py",
     "uv.lock",
 )
 # Any dependency or range change needs review in addition to a fresh lock.
@@ -310,8 +320,28 @@ def _single(paths: list[Path], label: str) -> Path:
     return paths[0]
 
 
+def _validate_record(archive: zipfile.ZipFile) -> None:
+    """Wheel RECORD covers every member exactly once, including generated metadata."""
+    record = f"librsi-{EXPECTED_VERSION}.dist-info/RECORD"
+    if record not in archive.namelist():
+        _fail("wheel RECORD is absent")
+    rows = csv.reader(io.StringIO(archive.read(record).decode("utf-8")))
+    expected = {record: ("", "")}
+    for name in archive.namelist():
+        if name != record:
+            raw = archive.read(name)
+            value = base64.urlsafe_b64encode(hashlib.sha256(raw).digest()).decode().rstrip("=")
+            expected[name] = ("sha256=" + value, str(len(raw)))
+    for row in rows:
+        if len(row) != 3 or expected.pop(row[0], None) != (row[1], row[2]):
+            _fail("wheel RECORD contains an incorrect hash, size or path")
+    if expected:
+        _fail("wheel RECORD omitted a member")
+
+
 def _validate_wheel(path: Path, license_choice: ReleaseLicense) -> None:
     with zipfile.ZipFile(path) as archive:
+        _validate_record(archive)
         names = set(archive.namelist())
         metadata_name = _single(
             [Path(name) for name in names if name.endswith(".dist-info/METADATA")],
@@ -375,9 +405,11 @@ def _validate_wheel(path: Path, license_choice: ReleaseLicense) -> None:
         if embedded:
             _fail(f"wheel embeds internal utility packages: {embedded}")
         entrypoints = archive.read(entrypoints_name).decode("utf-8")
-        for name, target in PUBLIC_SCRIPTS.items():
-            if f"{name} = {target}" not in entrypoints:
-                _fail(f"wheel omits console entrypoint {name}")
+        if entrypoints.splitlines() != [
+            "[console_scripts]",
+            *(f"{key} = {target}" for key, target in PUBLIC_SCRIPTS.items()),
+        ]:
+            _fail("wheel console entrypoints differ from the approved commands")
 
 
 def _validate_sdist(path: Path, license_choice: ReleaseLicense) -> None:
@@ -448,9 +480,167 @@ def _validate_sdist(path: Path, license_choice: ReleaseLicense) -> None:
                 _fail("sdist LICENSE differs from the selected canonical MIT text")
 
 
+def _public_sources(project: Path) -> dict[str, str]:
+    """Expected public payload, including the reviewed historical evidence only."""
+    files = {
+        *REQUIRED_SOURCES,
+        "LICENSE",
+        "MANIFEST.in",
+        "examples/sequence_oracle.cpp",
+        "examples/data/scifact-split.json",
+    }
+    for pattern in (
+        "src/librsi/**/*.py",
+        "src/librsi/**/*.json",
+        "src/librsi/README.md",
+        "examples/**/*.py",
+        "benchmarks/**/*.py",
+        "docs/*.md",
+        "skills/**/*.md",
+        "docs/assets/**/*.png",
+        "docs/assets/**/*.svg",
+        "docs/assets/**/*.webp",
+    ):
+        files.update(p.relative_to(project).as_posix() for p in project.glob(pattern))
+    files.discard("docs/tracker.md")
+    recorded = {}
+    history = project / "docs/implementation/discovery-history.sha256"
+    if not history.is_file() or _sha256(history) != HISTORY_SHA256:
+        _fail("changed historical study inventory")
+    for line in history.read_text().splitlines():
+        value, name = line.split("  ", 1)
+        if name.startswith("docs/benchmarks/"):
+            recorded[name] = value
+    folder = "docs/benchmarks/discovery/"
+    archive = project / folder / "manifest.json"
+    if not archive.is_file() or _sha256(archive) != DISCOVERY_SHA256:
+        _fail("missing or changed discovery study inventory")
+    studies = {
+        "inputs/LICENSE.md",
+        "inputs/README.md",
+        "inputs/jobshop.json.gz",
+        "inputs/names.json",
+        "protocol.json",
+        "frozen.json",
+        "controls.json",
+        "summary.json",
+        *(
+            f"{domain}.{ext}"
+            for domain in ("retrieval", "llm", "math", "software", "operations", "ml", "self")
+            for ext in ("lock.json", "json.gz")
+        ),
+    }
+    included = json.loads(archive.read_bytes())
+    if set(included) != studies:
+        _fail("incomplete or unreviewed discovery study inventory")
+    for name, value in included.items():
+        recorded[folder + name] = value
+    files.update(recorded)
+    files.add(folder + "manifest.json")
+    # Pin the public job-shop data, its license and the dependency name list.
+    authorized = {
+        "inputs/jobshop.json.gz": "bec705c49d7731cb5cd38b1f32c4ef5b43046244c2950f015b2d9533ed0dd386",
+        "inputs/LICENSE.md": "f668208af306779b5a02edf16e60706b2f95419301ceeac1187a1f168a6f52c4",
+        "inputs/names.json": "d728e09a7198042dc72b2d84aaeeef6ed3f7f9cbca9259c03ee1ca62acb880ce",
+    }
+    if any(recorded.get(folder + k) != v for k, v in authorized.items()):
+        _fail("missing or altered discovery input or license")
+    result = {}
+    for name in sorted(files):
+        path = project / name
+        if (
+            Path(name).is_absolute()
+            or any(part.startswith(".") for part in Path(name).parts)
+            or not path.resolve().is_relative_to(project.resolve())
+            or path.is_symlink()
+            or not path.is_file()
+            or re.search(r"(?:^|/)(?:credentials?|secrets?|private[-_]key)(?:[./]|$)", name, re.I)
+        ):
+            _fail(f"unsafe or absent release source {name}")
+        result[name] = _sha256(path)
+        if name in recorded and result[name] != recorded[name]:
+            _fail(f"study data drift {name}")
+    return result
+
+
+def _compare_payload(label: str, actual: dict[str, str], expected: dict[str, str]) -> None:
+    if actual != expected:
+        drift = sorted(
+            k for k in actual.keys() | expected.keys() if actual.get(k) != expected.get(k)
+        )
+        _fail(f"{label} payload differs from reviewed sources: {drift}")
+
+
+def _audit_payloads(wheel: Path, sdist: Path, expected: dict[str, str]) -> None:
+    """Do not extract an archive before checking every path, type and payload."""
+    metadata = {
+        f"librsi-{EXPECTED_VERSION}.dist-info/{f}"
+        for f in (
+            "METADATA",
+            "WHEEL",
+            "RECORD",
+            "entry_points.txt",
+            "top_level.txt",
+            "licenses/LICENSE",
+        )
+    }
+    package = {
+        k.removeprefix("src/"): v for k, v in expected.items() if k.startswith("src/librsi/")
+    }
+    with zipfile.ZipFile(wheel) as whl:
+        if len(set(whl.namelist())) != len(whl.namelist()):
+            _fail("duplicate wheel member")
+        contents = {}
+        for entry in whl.infolist():
+            if (entry.external_attr >> 16) & 0o170000 not in (0, 0o100000):
+                _fail("non-regular wheel member")
+            if entry.filename not in metadata:
+                contents[entry.filename] = hashlib.sha256(whl.read(entry)).hexdigest()
+        _compare_payload("wheel", contents, package)
+    generated = {
+        "PKG-INFO",
+        "setup.cfg",
+        *(
+            f"src/libRSI.egg-info/{f}"
+            for f in (
+                "PKG-INFO",
+                "SOURCES.txt",
+                "dependency_links.txt",
+                "entry_points.txt",
+                "requires.txt",
+                "top_level.txt",
+            )
+        ),
+    }
+    with tarfile.open(sdist, mode="r:gz") as tar:
+        contents = {}
+        seen: set[str] = set()
+        for member in tar:
+            path = Path(member.name)
+            if (
+                member.name in seen
+                or path.as_posix() != member.name
+                or ".." in path.parts
+                or not path.parts
+                or path.parts[0] != f"librsi-{EXPECTED_VERSION}"
+                or not (member.isfile() or member.isdir())
+            ):
+                _fail(f"unsafe or duplicate source member {member.name}")
+            seen.add(member.name)
+            name = "/".join(path.parts[1:])
+            if member.isdir() or name in generated:
+                continue
+            stream = tar.extractfile(member)
+            if stream is None:
+                _fail(f"unreadable sdist source {name}")
+            contents[name] = hashlib.sha256(stream.read()).hexdigest()
+        _compare_payload("sdist", contents, expected)
+
+
 def audit_distributions(dist: Path, license_choice: ReleaseLicense) -> dict[str, str]:
     wheel = _single(sorted(dist.glob("*.whl")), "wheel")
     sdist = _single(sorted(dist.glob("*.tar.gz")), "sdist")
+    _audit_payloads(wheel, sdist, _public_sources(Path(__file__).resolve().parents[1]))
     _validate_wheel(wheel, license_choice)
     _validate_sdist(sdist, license_choice)
     return {wheel.name: _sha256(wheel), sdist.name: _sha256(sdist)}
