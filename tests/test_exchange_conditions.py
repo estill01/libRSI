@@ -301,6 +301,36 @@ def test_recipient_binding_requires_observed_net_values_on_a_common_panel() -> N
     with pytest.raises(ValueError, match="feasible"):
         from_decision(plan, decision, candidate, **{**actual, "local_net": {"absent": 12}})
 
+    # A low projection cannot screen the strongest measured control out of a study.
+    uncertain = compare(
+        settings,
+        releases=[parent],
+        candidates=[candidate],
+        policy=Policy(destination=DESTINATION, expires_at=NOW + 60, max_cost_usd=100),
+        alternatives=(
+            Alternative(
+                method="other",
+                workload=settings.workload,
+                evidence=evidence("local", gain=0.001, extra_cost=0),
+            ),
+        ),
+        now=NOW,
+    )
+    method = next(o for o in uncertain.options if o.kind == "local")
+    assert method.feasible_local and method.net_usd is None and "gain_bound" in method.reasons
+    for controls, expected in (({}, None), ({"other": 60}, -23)):
+        observed = from_decision(plan, uncertain, candidate, **{**actual, "local_net": controls})
+        assert observed.increment == expected
+    old = replace(
+        uncertain,
+        options=tuple(
+            replace(o, reasons=("already_tested",)) if o.kind == "local" else o
+            for o in uncertain.options
+        ),
+    )
+    with pytest.raises(ValueError, match="historical"):
+        from_decision(plan, old, candidate, **{**actual, "local_net": {}})
+
 
 def test_compilation_cannot_erase_preexisting_gates_or_change_contracts() -> None:
     parent = release()

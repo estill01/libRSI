@@ -200,6 +200,11 @@ class Option(Record):
         if self.evidence is not None:
             object.__setattr__(self, "evidence", nested(Evidence, self.evidence))
 
+    @property
+    def feasible_local(self) -> bool:
+        """Local options with weak projected value still need a measured comparison."""
+        return self.kind == "local" and set(self.reasons) <= {"gain_bound", "net_value"}
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Decision(Record):
@@ -256,7 +261,7 @@ def _value(profile: Profile, lower: float, extra: float) -> Fraction:
 
 def _local_ceiling(profile: Profile, option: Option) -> Fraction | None:
     """An inconclusive local effect can still rule out a claim of superiority."""
-    if option.kind != "local" or set(option.reasons) - {"gain_bound", "net_value"}:
+    if not option.feasible_local:
         return None
     assert option.upper is not None and option.operating_delta_usd is not None
     value = _value(profile, option.upper, option.operating_delta_usd) - _amount(option.setup_usd)

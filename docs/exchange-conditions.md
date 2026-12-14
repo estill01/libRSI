@@ -70,7 +70,7 @@ outcome = from_decision(
 )
 ```
 
-The decision root joins the lineage. A missing feasible local method in `local_net` stays unmeasured. An unknown or ineligible method in that map is rejected. Use an authorized independent measurement design that includes failed, held and counterfactual cases. Selecting only successful adoption records would bias the estimate.
+The decision root joins the lineage. A missing feasible local method in `local_net` stays unmeasured. Include methods that cleared the hard requirements but had an inconclusive gain or net projection. An uncertain forecast must not remove a strong measured comparator. Rescreen legacy decisions that excluded a local alternative solely as an already tested method. An unknown or ineligible method in that map is rejected. Use an authorized independent measurement design that includes failed, held and counterfactual cases. Selecting only successful adoption records would bias the estimate.
 
 ## Freeze, validate and compile
 

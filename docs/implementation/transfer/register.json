@@ -178,6 +178,7 @@
         "tests/test_exchange_conditions.py::test_no_search_on_holdout_even_when_another_feature_would_fit",
         "tests/test_exchange_conditions.py::test_compilation_cannot_erase_preexisting_gates_or_change_contracts",
         "tests/test_exchange_conditions.py::test_policy_comparison_charges_every_screen_and_declines_profitable_blanket_use",
+        "tests/test_exchange_conditions.py::test_recipient_binding_requires_observed_net_values_on_a_common_panel",
         "examples/learn_transfer_conditions.py",
         "docs/exchange-conditions.md"
       ]

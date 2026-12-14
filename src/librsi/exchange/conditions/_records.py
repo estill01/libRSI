@@ -233,10 +233,12 @@ def from_decision(
         if option.kind == "local":
             if option.method is None:
                 raise ValueError("unnamed local alternative")
+            if "already_tested" in option.reasons:
+                raise ValueError("rescreen an ambiguous historical local alternative")
             local.append(
                 Local(
                     method=option.method,
-                    feasible=not option.reasons and option.net_usd is not None,
+                    feasible=option.feasible_local,
                     net=local_net.get(option.method),
                 )
             )

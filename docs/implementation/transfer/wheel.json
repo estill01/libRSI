@@ -1,7 +1,7 @@
 {
   "python": "3.12.14",
   "wheel": "librsi-0.3.0-py3-none-any.whl",
-  "sha256": "c52fd3da570a18bc885cf2115d3d543cbe5f7581c0cbafb9abe4aa3844e8b2f8",
+  "sha256": "4a6a8004390a6d9afe641ad714e19a390d205cc1cdced0bcc840f34097b4f245",
   "runtime_sources": 326,
   "screens": [
     "Request routing clear 20000 ms forecast",
