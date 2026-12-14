@@ -1,0 +1,75 @@
+# libRSI development handoff
+
+**Start on `main`.** This directory brings the development reports and project history together for contributors working from a new machine or account. The implementation, tests and evidence are already in the repository. No files from the original cloud workspace are required.
+
+[Executive brief · PDF](reports/libRSI-exchange-brief.pdf) · [Detailed review · Markdown](../docs/implementation/exchange/README.md) · [Current implementation register](../docs/implementation/program.md) · [Exchange follow-up](../docs/implementation/exchange/register.json)
+
+## Continue from another account
+
+Give the next collaborator this instruction.
+
+> Open the public repository estill01/libRSI on main and read _dev/README.md. Check the current Git revision and any newer work before editing. Start with docs/implementation/exchange/README.md and use docs/implementation/program.json plus docs/implementation/exchange/register.json to locate the relevant requirements, source and tests. Preserve historical measurements. Follow AGENTS.md and docs/testing.md for focused validation. Record the changes, tests and commit for the next handoff.
+
+For a fresh local checkout that skips the large download archive, run
+
+```sh
+git clone --single-branch --branch main https://github.com/estill01/libRSI.git
+cd libRSI
+git log -3 --oneline
+```
+
+Reading requires no special repository access. Writing from another account requires that account's own GitHub authorization. The repository contains shared project records. It does not synchronize account-specific chat history, credentials or running services.
+
+## Read the results
+
+| Question | Start here |
+| --- | --- |
+| What should we invest in next? | [Five-page owner brief](reports/libRSI-exchange-brief.pdf) · [printable HTML](reports/libRSI-exchange-brief.html) · [ranked recommendations](../docs/implementation/exchange/README.md#where-to-invest-next) |
+| What was fixed and how was it tested? | [Full review](../docs/implementation/exchange/README.md) · [16 corrections and 12 follow-up tasks](studies/libRSI-exchange-register.json) · [qualification record](studies/libRSI-exchange-qualification.json) |
+| What did the earlier experiments show? | [Session recheck](../docs/implementation/session-recheck.md) · [adaptive search](../docs/implementation/adaptive-verification.md) · [seven-domain results](../docs/discovery-studies.md) · [independent review](../docs/implementation/discovery-qualification-review.md) |
+| What did the audits examine? | [Initial audit](reports/libRSI-audit.md) · [20 historical technical reviews](review/README.md) · [traceability by requirement](review/exchange/librsi-review-traceability.md) |
+| How do applications share learning? | [Exchange guide](../docs/exchange.md) · [server operations and API](../docs/exchange-operations.md) · [working example](../examples/shared_learning.py) · [registry screenshot](reports/libRSI-exchange-registry.png) |
+| Can I run it? | [Server kit](downloads/libRSI-exchange-server.zip) · [installation instructions](../docs/implementation/exchange/server.md) · [full source and distribution archive](https://github.com/estill01/libRSI/blob/archive/dev-handoffs/handoffs/libRSI-exchange-implementation.zip) |
+
+### Interactive reports
+
+Download the raw file and open it locally. GitHub's file viewer displays HTML source. All three reports work offline.
+
+- [Complete project review](reports/libRSI-exchange-review.html) includes the evidence explorer, runtime comparisons, sharing trials and next steps.
+- [Discovery decision report](reports/libRSI-discovery-report.html) includes the customer support timeline and seven-domain comparison.
+- [Implementation tracker](history/libRSI-discovery-implementation.html) includes 362 requirements, 51 blocks, 127 dependencies and 27 integration waves.
+
+## Status at this handoff
+
+- The original register marks 361 items verified. **E2E-009 remains inconclusive.** All 362 items have implementation references. For 196 items the strongest historical check covers a module. It does not isolate each acceptance clause.
+- The separate 12-task follow-up covers the review, fixes, registry and trials. The initial run passed 2,216 tests and found two failures. Both corrected cases passed on the final installed wheel. The combined count of 2,226 passing cases and 93.37% coverage uses focused follow-ups. See [how the evidence was combined](../docs/implementation/exchange/README.md#release-evidence-and-limits).
+- The [matched pilot](studies/libRSI-exchange-pilot.zip) found no general gain from sharing. In the [reserve experiment](studies/libRSI-exchange-reserve.zip), local screening matched the reserve strategy at lower cost on mixed demand. These generated workloads do not establish live effectiveness.
+- Exchange supports private groups and separate moderated public-read registries. It uses a single SQLite writer. Shared advice requires an eligible local method, a fresh comparison and explicit local approval before reordering a compatible single-objective search. No public service or package release accompanies this handoff.
+
+**Suggested next investigation.** Compare the price and benefit of an independent local screen with shared advice on unseen workloads. Include holds, repeated selection, context shifts and the cost of each trial. Preserve unfavorable evidence. See the [original program](../docs/implementation/README.md) before extending either register.
+
+## Requirements and checkpoints
+
+| Stage | Inputs and records |
+| --- | --- |
+| Initial program | [Architecture specification](inputs/architecture.md) · [original findings](reports/libRSI-audit.md) · [verification](../docs/implementation/verification.md) |
+| Sessions | [Overview](inputs/addendum-introduction.md) · [32-item addendum](../docs/implementation/libRSI-implementation-addendum.md) · [extension](../docs/implementation/libRSI-extension.json) · [252-item snapshot](history/252-items.html) |
+| Adaptive search | [Earlier 272-item snapshot](history/272-items.html) · [integrated 272-item tracker](history/libRSI-implementation.html) · [integrated data](history/libRSI-tasks.json) |
+| Discovery | [90-item plan](../docs/implementation/libRSI-discovery-plan.md) · [extension](../docs/implementation/libRSI-discovery-extension.json) · [original planning kit](inputs/libRSI-discovery-handoff.zip) · [362-item data](history/libRSI-discovery-implementation.json) |
+| Exchange | [Initial work plan](inputs/exchange-plan.md) · [follow-up register](../docs/implementation/exchange/register.json) · [evidence](../docs/implementation/exchange/evidence/) |
+
+The exact source checkpoints before adding this handoff directory are [Discovery at f8d87c0](https://github.com/estill01/libRSI/commit/f8d87c0a8387f072e0ca6f6a54f4683862c65274) and [Exchange at 69a4135](https://github.com/estill01/libRSI/commit/69a4135dba1c770c6d2101eb08e16274cb138ef4). Their Git trees match the [original tree identifiers](history/libRSI-exchange-trees.json). Historical review notes may describe earlier versions or temporary file paths. Use the final review to check how each issue was resolved.
+
+## Downloads and verification
+
+The [archive branch](https://github.com/estill01/libRSI/tree/archive/dev-handoffs) preserves the 79 original handoff files. Download individual files there or use its restore instructions to recover the complete directory. The archive is separate from active development. Historical patches have already been incorporated. Several builds use version 0.3.0, so identify them by the hashes in their respective records.
+
+From the repository root on Linux with Python 3.12, check the handoff snapshots and the original qualification without starting the test suite.
+
+```sh
+(cd _dev && sha256sum --check --quiet SHA256SUMS)
+python3.12 -IB docs/implementation/render.py --check
+python3.12 -IB docs/implementation/exchange/verify.py
+```
+
+The last command checks the qualified source inventory. For later changes, run that check against the Exchange checkpoint and record new evidence separately. Use the [testing guide](../docs/testing.md) to select relevant checks. The files under this directory are reference copies. The implementation and maintained registers live under [src](../src/librsi/) and [docs/implementation](../docs/implementation/).

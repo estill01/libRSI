@@ -1,0 +1,7 @@
+# Keep the archived handoffs byte-identical across operating systems.
+reports/** -text
+history/** -text
+inputs/** -text
+studies/** -text
+review/** -text
+downloads/** -text

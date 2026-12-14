@@ -1,0 +1,1687 @@
+{
+  "accounting": {
+    "external_charges": 0,
+    "invoices": [
+      "d4cdd2c2934f79a9c93b86ec0ba2f46ac95a3582b38171ada147fef5a2201f24",
+      "083c8496c16a343b295bf5f0241c573a2b4f213d7596dfca7dca5155d7f7b44a",
+      "c12181e1d67564c5963000f837073eef467e242172fb177675894ec4f5d86280",
+      "f4194184345beb058861e5d9be580451d1e33ddbbf22bfe15964aad73dbe18fe",
+      "ef34c74f35715db976537c37c987fc96402605db1ce4dcff528b2291fd941b4a",
+      "f0a705695bd5be19573b2b00169c1116142cca4db80af0392588d95e06ad0fd5",
+      "d6492ba6dd73557b948dd7e573d5c8c751ab0578a705b6bcbbe739ef2ad8a9f4",
+      "fb834a91f82f346477e5e00d97f6d93c472eacaba8c1f35aadd7e219f6cd25b1",
+      "f7ababcf2ebb558bcaad4895359516eb0db62e734b60f7964b6679fb8bcbc148",
+      "fee09a89c7bce9ccdcef3173ddfa8d95d08d4c98993e926af8daee7405927b52",
+      "df64047233736922e6eca67981e54e2e19c042a5ff67a3b7d285a74889793e0d"
+    ],
+    "research": 1657.0,
+    "sessions": 172.0,
+    "total": 1829.0,
+    "unit": "local fixture credits"
+  },
+  "fresh": {
+    "adapted": {
+      "action": "threshold",
+      "cost": 32,
+      "gain": 0.5,
+      "invoice": {
+        "by_stage": {
+          "audit": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          },
+          "confirmation": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          },
+          "search": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          },
+          "verification": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          }
+        },
+        "complete": true,
+        "protected": {},
+        "reserved": {
+          "compute_units": 0,
+          "dollars": 0
+        },
+        "root": "df64047233736922e6eca67981e54e2e19c042a5ff67a3b7d285a74889793e0d",
+        "spent": {
+          "compute_units": 32.0,
+          "dollars": 32.0
+        },
+        "unknown": []
+      },
+      "policy": {
+        "abstained": false,
+        "choice": "threshold",
+        "estimates": {
+          "direct": {
+            "attempts": 0,
+            "components": [],
+            "cost": 24.0,
+            "estimate": null,
+            "failures": 0,
+            "families": 0,
+            "historical_cost": 0.0,
+            "missing": 0,
+            "novel": true,
+            "retired": false,
+            "score": null,
+            "sources": [],
+            "support": 0,
+            "uncertainty": null
+          },
+          "threshold": {
+            "attempts": 3,
+            "components": [],
+            "cost": 24.0,
+            "estimate": 0.5,
+            "failures": 0,
+            "families": 3,
+            "historical_cost": 30.0,
+            "missing": 0,
+            "novel": false,
+            "retired": false,
+            "score": 0.5,
+            "sources": [
+              "a243049681da790ea413c7aa9f7012e58683b31433fef457cb2bc82bdd2500c7",
+              "a41a3dcac835fba40e0ad5e01db6486b67d6978da8b4c02e05c12fad805c30e4",
+              "f1bbe7bf491e3335bc3428b0a82b83aa1b0e99772186086bc7437e579609fd63"
+            ],
+            "support": 3,
+            "uncertainty": 0.0
+          }
+        },
+        "policy": "731521305b6f8d50c2cb4393586b7d5198b15942edecbc055e464c49e8c5406a",
+        "probability": 1.0,
+        "reason": "contextual",
+        "source": "731521305b6f8d50c2cb4393586b7d5198b15942edecbc055e464c49e8c5406a"
+      },
+      "selected": {
+        "method": "threshold"
+      }
+    },
+    "control": {
+      "action": "direct",
+      "cost": 8,
+      "gain": -0.25,
+      "invoice": {
+        "by_stage": {
+          "search": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          }
+        },
+        "complete": true,
+        "protected": {},
+        "reserved": {
+          "compute_units": 0,
+          "dollars": 0
+        },
+        "root": "fee09a89c7bce9ccdcef3173ddfa8d95d08d4c98993e926af8daee7405927b52",
+        "spent": {
+          "compute_units": 8.0,
+          "dollars": 8.0
+        },
+        "unknown": []
+      },
+      "policy": null,
+      "selected": null
+    },
+    "policy": "731521305b6f8d50c2cb4393586b7d5198b15942edecbc055e464c49e8c5406a",
+    "procedure": "7aa827b8fb841dbf543114fd580b0d05de007c8ec675f4932acb00fb40128a6d",
+    "qualification": {
+      "alpha": 0.008333333333333333,
+      "attempt": 2,
+      "choices": [
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        }
+      ],
+      "commitment": "cfe8d9ea5b85467ea6e55b01209fbadb0a3194a6b1b14bcbad76866de94684b6",
+      "cost": 385.0,
+      "effects": {
+        "adaptive": {
+          "break_even_uses": null,
+          "corrected_p": 0.000732421875,
+          "gross": 0.75,
+          "harm": 0,
+          "net": 0.75,
+          "net_from_now": 0.75,
+          "qualified": true,
+          "value_per_use": 0.75
+        },
+        "fixed": {
+          "break_even_uses": null,
+          "corrected_p": 0.000732421875,
+          "gross": 0.75,
+          "harm": 0,
+          "net": 0.75,
+          "net_from_now": 0.75,
+          "qualified": true,
+          "value_per_use": 0.75
+        },
+        "transfer": {
+          "break_even_uses": null,
+          "corrected_p": 0.000732421875,
+          "gross": 0.75,
+          "harm": 0,
+          "net": 0.75,
+          "net_from_now": 0.75,
+          "qualified": true,
+          "value_per_use": 0.75
+        }
+      },
+      "evaluation_id": "fresh",
+      "families": [
+        "unseen-0",
+        "unseen-1",
+        "unseen-2",
+        "unseen-3",
+        "unseen-4",
+        "unseen-5",
+        "unseen-6",
+        "unseen-7",
+        "unseen-8",
+        "unseen-9",
+        "unseen-10",
+        "unseen-11"
+      ],
+      "history_cost": {
+        "development": 76.0,
+        "fitting": 4.0,
+        "interrupted": 0.0,
+        "known_total": 481.0,
+        "monitoring": 16.0,
+        "qualification": 385.0,
+        "reserved": 0.0
+      },
+      "horizon": 1,
+      "lineage": [],
+      "margin": 0,
+      "method": "paired one-sided exact sign test with Bonferroni adjustment",
+      "n": 12,
+      "parent": null,
+      "price": 0.0,
+      "prior_cost": 481.0,
+      "qualified": true,
+      "quotes": [
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        }
+      ],
+      "root": "731521305b6f8d50c2cb4393586b7d5198b15942edecbc055e464c49e8c5406a",
+      "scores": [
+        {
+          "adaptive": 0.25,
+          "candidate": 1.0,
+          "fixed": 0.25,
+          "transfer": 0.25
+        },
+        {
+          "adaptive": 0.25,
+          "candidate": 1.0,
+          "fixed": 0.25,
+          "transfer": 0.25
+        },
+        {
+          "adaptive": 0.25,
+          "candidate": 1.0,
+          "fixed": 0.25,
+          "transfer": 0.25
+        },
+        {
+          "adaptive": 0.25,
+          "candidate": 1.0,
+          "fixed": 0.25,
+          "transfer": 0.25
+        },
+        {
+          "adaptive": 0.25,
+          "candidate": 1.0,
+          "fixed": 0.25,
+          "transfer": 0.25
+        },
+        {
+          "adaptive": 0.25,
+          "candidate": 1.0,
+          "fixed": 0.25,
+          "transfer": 0.25
+        },
+        {
+          "adaptive": 0.25,
+          "candidate": 1.0,
+          "fixed": 0.25,
+          "transfer": 0.25
+        },
+        {
+          "adaptive": 0.25,
+          "candidate": 1.0,
+          "fixed": 0.25,
+          "transfer": 0.25
+        },
+        {
+          "adaptive": 0.25,
+          "candidate": 1.0,
+          "fixed": 0.25,
+          "transfer": 0.25
+        },
+        {
+          "adaptive": 0.25,
+          "candidate": 1.0,
+          "fixed": 0.25,
+          "transfer": 0.25
+        },
+        {
+          "adaptive": 0.25,
+          "candidate": 1.0,
+          "fixed": 0.25,
+          "transfer": 0.25
+        },
+        {
+          "adaptive": 0.25,
+          "candidate": 1.0,
+          "fixed": 0.25,
+          "transfer": 0.25
+        }
+      ],
+      "setup": 1,
+      "stage_effects": {
+        "generation": {
+          "adaptive": 0.75,
+          "fixed": 0.75,
+          "transfer": 0.75
+        }
+      },
+      "stages": [
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation"
+      ],
+      "total_cost": 866.0,
+      "training_cost": 32.0,
+      "unexercised_stages": [],
+      "valid": true
+    },
+    "sources": [
+      "3e1c8e3976a16fe0a47b7dc50a0185052c58b08344f1afa11224ba37cb3f4e15",
+      "7c507c0a7efc3bef34f925df420705b11ce701710303aaa11861d9618930c357",
+      "7fa509062eadddc97a73817ed734703fb48d0803701f333b229c642ab2befef9"
+    ],
+    "training": [
+      {
+        "action": "threshold",
+        "cost": 10,
+        "development_root": "f1bbe7bf491e3335bc3428b0a82b83aa1b0e99772186086bc7437e579609fd63",
+        "finding": "7fa509062eadddc97a73817ed734703fb48d0803701f333b229c642ab2befef9",
+        "gain": 0.5,
+        "invoice": {
+          "by_stage": {
+            "acquisition": {
+              "dollars": 2.0
+            },
+            "search": {
+              "compute_units": 8.0,
+              "dollars": 8.0
+            }
+          },
+          "complete": true,
+          "protected": {},
+          "reserved": {
+            "compute_units": 0,
+            "dollars": 0
+          },
+          "root": "d6492ba6dd73557b948dd7e573d5c8c751ab0578a705b6bcbbe739ef2ad8a9f4",
+          "spent": {
+            "compute_units": 8.0,
+            "dollars": 10.0
+          },
+          "unknown": []
+        },
+        "policy": null,
+        "selected": null
+      },
+      {
+        "action": "threshold",
+        "cost": 10,
+        "development_root": "a243049681da790ea413c7aa9f7012e58683b31433fef457cb2bc82bdd2500c7",
+        "finding": "3e1c8e3976a16fe0a47b7dc50a0185052c58b08344f1afa11224ba37cb3f4e15",
+        "gain": 0.5,
+        "invoice": {
+          "by_stage": {
+            "acquisition": {
+              "dollars": 2.0
+            },
+            "search": {
+              "compute_units": 8.0,
+              "dollars": 8.0
+            }
+          },
+          "complete": true,
+          "protected": {},
+          "reserved": {
+            "compute_units": 0,
+            "dollars": 0
+          },
+          "root": "fb834a91f82f346477e5e00d97f6d93c472eacaba8c1f35aadd7e219f6cd25b1",
+          "spent": {
+            "compute_units": 8.0,
+            "dollars": 10.0
+          },
+          "unknown": []
+        },
+        "policy": null,
+        "selected": null
+      },
+      {
+        "action": "threshold",
+        "cost": 10,
+        "development_root": "a41a3dcac835fba40e0ad5e01db6486b67d6978da8b4c02e05c12fad805c30e4",
+        "finding": "7c507c0a7efc3bef34f925df420705b11ce701710303aaa11861d9618930c357",
+        "gain": 0.5,
+        "invoice": {
+          "by_stage": {
+            "acquisition": {
+              "dollars": 2.0
+            },
+            "search": {
+              "compute_units": 8.0,
+              "dollars": 8.0
+            }
+          },
+          "complete": true,
+          "protected": {},
+          "reserved": {
+            "compute_units": 0,
+            "dollars": 0
+          },
+          "root": "f7ababcf2ebb558bcaad4895359516eb0db62e734b60f7964b6679fb8bcbc148",
+          "spent": {
+            "compute_units": 8.0,
+            "dollars": 10.0
+          },
+          "unknown": []
+        },
+        "policy": null,
+        "selected": null
+      }
+    ],
+    "transfer": {
+      "alpha": 0.004166666666666667,
+      "attempt": 3,
+      "candidate": "7aa827b8fb841dbf543114fd580b0d05de007c8ec675f4932acb00fb40128a6d",
+      "cost": 289.0,
+      "dependencies": {
+        "evaluator": "balanced-1",
+        "source": "fresh"
+      },
+      "effects": {
+        "direct": {
+          "break_even_uses": null,
+          "corrected_p": 0.00048828125,
+          "gross": 0.75,
+          "harm": 0,
+          "net": 0.75,
+          "net_from_now": 0.75,
+          "qualified": true,
+          "value_per_use": 0.75
+        },
+        "reuse": {
+          "break_even_uses": null,
+          "corrected_p": 0.00048828125,
+          "gross": 0.75,
+          "harm": 0,
+          "net": 0.75,
+          "net_from_now": 0.75,
+          "qualified": true,
+          "value_per_use": 0.75
+        }
+      },
+      "family": "classifier",
+      "features": {
+        "input": "signed"
+      },
+      "horizon": 1,
+      "margin": 0,
+      "method": "paired one-sided exact sign test with Bonferroni adjustment",
+      "n": 12,
+      "price": 0,
+      "prior_cost": 0,
+      "qualified": true,
+      "quotes": [
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        }
+      ],
+      "request": "44d42fc4a3b2d4ff4a7c79971bac5d5523ed76b6bee1a85d1d28f7c41c78f602",
+      "scores": [
+        {
+          "candidate": 1.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        }
+      ],
+      "setup": 1,
+      "status": "supported",
+      "template": "a9c9e6ee59764c0c6a42fa8ec3b33220c2d9ad28896d539674a1d7a05e2dd642",
+      "total_cost": 289.0,
+      "valid": true
+    }
+  },
+  "initial": {
+    "adapted": {
+      "action": "threshold",
+      "cost": 32,
+      "gain": 0.5,
+      "invoice": {
+        "by_stage": {
+          "audit": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          },
+          "confirmation": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          },
+          "search": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          },
+          "verification": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          }
+        },
+        "complete": true,
+        "protected": {},
+        "reserved": {
+          "compute_units": 0,
+          "dollars": 0
+        },
+        "root": "ef34c74f35715db976537c37c987fc96402605db1ce4dcff528b2291fd941b4a",
+        "spent": {
+          "compute_units": 32.0,
+          "dollars": 32.0
+        },
+        "unknown": []
+      },
+      "policy": {
+        "abstained": false,
+        "choice": "threshold",
+        "estimates": {
+          "direct": {
+            "attempts": 0,
+            "components": [],
+            "cost": 24.0,
+            "estimate": null,
+            "failures": 0,
+            "families": 0,
+            "historical_cost": 0.0,
+            "missing": 0,
+            "novel": true,
+            "retired": false,
+            "score": null,
+            "sources": [],
+            "support": 0,
+            "uncertainty": null
+          },
+          "threshold": {
+            "attempts": 3,
+            "components": [],
+            "cost": 24.0,
+            "estimate": 0.5,
+            "failures": 0,
+            "families": 3,
+            "historical_cost": 30.0,
+            "missing": 0,
+            "novel": false,
+            "retired": false,
+            "score": 0.5,
+            "sources": [
+              "066520b92370432b7a273035a74a28fc7e8a154e158791b10c902cbae8cd4bd2",
+              "7b4c2e9b9d7763ff931b7760c7827de646f3e63b528a460480b3677c8ebb72b1",
+              "833bc6839f9ea4328857ac020f61ae185c5e63ed7a534e0b8221df9309470cc4"
+            ],
+            "support": 3,
+            "uncertainty": 0.0
+          }
+        },
+        "policy": "acc1a479484ab96b252dbd466a1e4e98b8d4955be245c44f6bd5951122e9c1a5",
+        "probability": 1.0,
+        "reason": "contextual",
+        "source": "acc1a479484ab96b252dbd466a1e4e98b8d4955be245c44f6bd5951122e9c1a5"
+      },
+      "selected": {
+        "method": "threshold"
+      }
+    },
+    "control": {
+      "action": "direct",
+      "cost": 32,
+      "gain": 0.25,
+      "invoice": {
+        "by_stage": {
+          "audit": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          },
+          "confirmation": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          },
+          "search": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          },
+          "verification": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          }
+        },
+        "complete": true,
+        "protected": {},
+        "reserved": {
+          "compute_units": 0,
+          "dollars": 0
+        },
+        "root": "f4194184345beb058861e5d9be580451d1e33ddbbf22bfe15964aad73dbe18fe",
+        "spent": {
+          "compute_units": 32.0,
+          "dollars": 32.0
+        },
+        "unknown": []
+      },
+      "policy": null,
+      "selected": {
+        "method": "direct"
+      }
+    },
+    "policy": "acc1a479484ab96b252dbd466a1e4e98b8d4955be245c44f6bd5951122e9c1a5",
+    "procedure": "287ec3c5e6d1517139478a7ac88d0921c647feb2f6532b716fb9b8d06e943988",
+    "qualification": {
+      "alpha": 0.025,
+      "attempt": 1,
+      "choices": [
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        },
+        {
+          "adaptive": "adaptive",
+          "candidate": "threshold",
+          "fixed": "direct",
+          "transfer": "reuse"
+        }
+      ],
+      "commitment": "a33a4f7c60c47f52a5da03263c57e9b6d8d25eb35661697195ebbdfbf3f0365d",
+      "cost": 385.0,
+      "effects": {
+        "adaptive": {
+          "break_even_uses": null,
+          "corrected_p": 0.000732421875,
+          "gross": 0.25,
+          "harm": 0,
+          "net": 0.25,
+          "net_from_now": 0.25,
+          "qualified": true,
+          "value_per_use": 0.25
+        },
+        "fixed": {
+          "break_even_uses": null,
+          "corrected_p": 0.000732421875,
+          "gross": 0.25,
+          "harm": 0,
+          "net": 0.25,
+          "net_from_now": 0.25,
+          "qualified": true,
+          "value_per_use": 0.25
+        },
+        "transfer": {
+          "break_even_uses": null,
+          "corrected_p": 0.000732421875,
+          "gross": 0.25,
+          "harm": 0,
+          "net": 0.25,
+          "net_from_now": 0.25,
+          "qualified": true,
+          "value_per_use": 0.25
+        }
+      },
+      "evaluation_id": "initial",
+      "families": [
+        "unseen-0",
+        "unseen-1",
+        "unseen-2",
+        "unseen-3",
+        "unseen-4",
+        "unseen-5",
+        "unseen-6",
+        "unseen-7",
+        "unseen-8",
+        "unseen-9",
+        "unseen-10",
+        "unseen-11"
+      ],
+      "history_cost": {
+        "development": 30.0,
+        "fitting": 2.0,
+        "interrupted": 0.0,
+        "known_total": 32.0,
+        "monitoring": 0.0,
+        "qualification": 0.0,
+        "reserved": 0.0
+      },
+      "horizon": 1,
+      "lineage": [],
+      "margin": 0,
+      "method": "paired one-sided exact sign test with Bonferroni adjustment",
+      "n": 12,
+      "parent": null,
+      "price": 0.0,
+      "prior_cost": 32.0,
+      "qualified": true,
+      "quotes": [
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        },
+        {
+          "adaptive": 8.0,
+          "candidate": 8.0,
+          "fixed": 8.0,
+          "transfer": 8.0
+        }
+      ],
+      "root": "acc1a479484ab96b252dbd466a1e4e98b8d4955be245c44f6bd5951122e9c1a5",
+      "scores": [
+        {
+          "adaptive": 0.75,
+          "candidate": 1.0,
+          "fixed": 0.75,
+          "transfer": 0.75
+        },
+        {
+          "adaptive": 0.75,
+          "candidate": 1.0,
+          "fixed": 0.75,
+          "transfer": 0.75
+        },
+        {
+          "adaptive": 0.75,
+          "candidate": 1.0,
+          "fixed": 0.75,
+          "transfer": 0.75
+        },
+        {
+          "adaptive": 0.75,
+          "candidate": 1.0,
+          "fixed": 0.75,
+          "transfer": 0.75
+        },
+        {
+          "adaptive": 0.75,
+          "candidate": 1.0,
+          "fixed": 0.75,
+          "transfer": 0.75
+        },
+        {
+          "adaptive": 0.75,
+          "candidate": 1.0,
+          "fixed": 0.75,
+          "transfer": 0.75
+        },
+        {
+          "adaptive": 0.75,
+          "candidate": 1.0,
+          "fixed": 0.75,
+          "transfer": 0.75
+        },
+        {
+          "adaptive": 0.75,
+          "candidate": 1.0,
+          "fixed": 0.75,
+          "transfer": 0.75
+        },
+        {
+          "adaptive": 0.75,
+          "candidate": 1.0,
+          "fixed": 0.75,
+          "transfer": 0.75
+        },
+        {
+          "adaptive": 0.75,
+          "candidate": 1.0,
+          "fixed": 0.75,
+          "transfer": 0.75
+        },
+        {
+          "adaptive": 0.75,
+          "candidate": 1.0,
+          "fixed": 0.75,
+          "transfer": 0.75
+        },
+        {
+          "adaptive": 0.75,
+          "candidate": 1.0,
+          "fixed": 0.75,
+          "transfer": 0.75
+        }
+      ],
+      "setup": 1,
+      "stage_effects": {
+        "generation": {
+          "adaptive": 0.25,
+          "fixed": 0.25,
+          "transfer": 0.25
+        }
+      },
+      "stages": [
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation",
+        "generation"
+      ],
+      "total_cost": 417.0,
+      "training_cost": 32.0,
+      "unexercised_stages": [],
+      "valid": true
+    },
+    "sources": [
+      "09c464e87195792de0b8b0b50ee0094c2373d7312d7faa17dd415a9e7d3e019e",
+      "10299d7917a17c9dd9ef720dc106aec2a4756453db7231a29148bae12eecdcf5",
+      "c892249376c88cf307800fbb4eed81aa85ef135e78a3f8791cb4b8c7e9863e73"
+    ],
+    "training": [
+      {
+        "action": "threshold",
+        "cost": 10,
+        "development_root": "833bc6839f9ea4328857ac020f61ae185c5e63ed7a534e0b8221df9309470cc4",
+        "finding": "10299d7917a17c9dd9ef720dc106aec2a4756453db7231a29148bae12eecdcf5",
+        "gain": 0.5,
+        "invoice": {
+          "by_stage": {
+            "acquisition": {
+              "dollars": 2.0
+            },
+            "search": {
+              "compute_units": 8.0,
+              "dollars": 8.0
+            }
+          },
+          "complete": true,
+          "protected": {},
+          "reserved": {
+            "compute_units": 0,
+            "dollars": 0
+          },
+          "root": "d4cdd2c2934f79a9c93b86ec0ba2f46ac95a3582b38171ada147fef5a2201f24",
+          "spent": {
+            "compute_units": 8.0,
+            "dollars": 10.0
+          },
+          "unknown": []
+        },
+        "policy": null,
+        "selected": null
+      },
+      {
+        "action": "threshold",
+        "cost": 10,
+        "development_root": "7b4c2e9b9d7763ff931b7760c7827de646f3e63b528a460480b3677c8ebb72b1",
+        "finding": "c892249376c88cf307800fbb4eed81aa85ef135e78a3f8791cb4b8c7e9863e73",
+        "gain": 0.5,
+        "invoice": {
+          "by_stage": {
+            "acquisition": {
+              "dollars": 2.0
+            },
+            "search": {
+              "compute_units": 8.0,
+              "dollars": 8.0
+            }
+          },
+          "complete": true,
+          "protected": {},
+          "reserved": {
+            "compute_units": 0,
+            "dollars": 0
+          },
+          "root": "083c8496c16a343b295bf5f0241c573a2b4f213d7596dfca7dca5155d7f7b44a",
+          "spent": {
+            "compute_units": 8.0,
+            "dollars": 10.0
+          },
+          "unknown": []
+        },
+        "policy": null,
+        "selected": null
+      },
+      {
+        "action": "threshold",
+        "cost": 10,
+        "development_root": "066520b92370432b7a273035a74a28fc7e8a154e158791b10c902cbae8cd4bd2",
+        "finding": "09c464e87195792de0b8b0b50ee0094c2373d7312d7faa17dd415a9e7d3e019e",
+        "gain": 0.5,
+        "invoice": {
+          "by_stage": {
+            "acquisition": {
+              "dollars": 2.0
+            },
+            "search": {
+              "compute_units": 8.0,
+              "dollars": 8.0
+            }
+          },
+          "complete": true,
+          "protected": {},
+          "reserved": {
+            "compute_units": 0,
+            "dollars": 0
+          },
+          "root": "c12181e1d67564c5963000f837073eef467e242172fb177675894ec4f5d86280",
+          "spent": {
+            "compute_units": 8.0,
+            "dollars": 10.0
+          },
+          "unknown": []
+        },
+        "policy": null,
+        "selected": null
+      }
+    ],
+    "transfer": {
+      "alpha": 0.025,
+      "attempt": 1,
+      "candidate": "287ec3c5e6d1517139478a7ac88d0921c647feb2f6532b716fb9b8d06e943988",
+      "cost": 289.0,
+      "dependencies": {
+        "evaluator": "balanced-1",
+        "source": "initial"
+      },
+      "effects": {
+        "direct": {
+          "break_even_uses": null,
+          "corrected_p": 0.00048828125,
+          "gross": 0.25,
+          "harm": 0,
+          "net": 0.25,
+          "net_from_now": 0.25,
+          "qualified": true,
+          "value_per_use": 0.25
+        },
+        "reuse": {
+          "break_even_uses": null,
+          "corrected_p": 0.00048828125,
+          "gross": 0.25,
+          "harm": 0,
+          "net": 0.25,
+          "net_from_now": 0.25,
+          "qualified": true,
+          "value_per_use": 0.25
+        }
+      },
+      "family": "classifier",
+      "features": {
+        "input": "signed"
+      },
+      "horizon": 1,
+      "margin": 0,
+      "method": "paired one-sided exact sign test with Bonferroni adjustment",
+      "n": 12,
+      "price": 0,
+      "prior_cost": 0,
+      "qualified": true,
+      "quotes": [
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        }
+      ],
+      "request": "8039d621f367e1202d51e1c2be926564dfc6397126313518ae7e52203f312f31",
+      "scores": [
+        {
+          "candidate": 1.0,
+          "direct": 0.75,
+          "reuse": 0.75
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.75,
+          "reuse": 0.75
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.75,
+          "reuse": 0.75
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.75,
+          "reuse": 0.75
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.75,
+          "reuse": 0.75
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.75,
+          "reuse": 0.75
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.75,
+          "reuse": 0.75
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.75,
+          "reuse": 0.75
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.75,
+          "reuse": 0.75
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.75,
+          "reuse": 0.75
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.75,
+          "reuse": 0.75
+        },
+        {
+          "candidate": 1.0,
+          "direct": 0.75,
+          "reuse": 0.75
+        }
+      ],
+      "setup": 1,
+      "status": "supported",
+      "template": "cabb552c5a87dd7aa914bb70645b5e877a5801f1f43ccc4a2a1c1f8d40a0e175",
+      "total_cost": 289.0,
+      "valid": true
+    }
+  },
+  "reversal": {
+    "fallback": {
+      "action": "direct",
+      "cost": 8,
+      "gain": -0.25,
+      "invoice": {
+        "by_stage": {
+          "search": {
+            "compute_units": 8.0,
+            "dollars": 8.0
+          }
+        },
+        "complete": true,
+        "protected": {},
+        "reserved": {
+          "compute_units": 0,
+          "dollars": 0
+        },
+        "root": "f0a705695bd5be19573b2b00169c1116142cca4db80af0392588d95e06ad0fd5",
+        "spent": {
+          "compute_units": 8.0,
+          "dollars": 8.0
+        },
+        "unknown": []
+      },
+      "policy": null,
+      "selected": null
+    },
+    "monitor": {
+      "approval": "initial-approval",
+      "cost": 16,
+      "dependencies": {
+        "evaluator": "balanced-1",
+        "source": "initial"
+      },
+      "expected": "acc1a479484ab96b252dbd466a1e4e98b8d4955be245c44f6bd5951122e9c1a5",
+      "forgetting": 0.25,
+      "gain": -0.25,
+      "lineage": [],
+      "lost_investment": 387.0,
+      "request": "96bda974762fbada46653958b486c119378bea04f3a902b471433be9ef4a7a31",
+      "retired": true,
+      "scope": "classifier",
+      "task_id": "monitor",
+      "tolerance": 0
+    },
+    "transfer": {
+      "alpha": 0.008333333333333333,
+      "attempt": 2,
+      "candidate": "287ec3c5e6d1517139478a7ac88d0921c647feb2f6532b716fb9b8d06e943988",
+      "cost": 289.0,
+      "dependencies": {
+        "evaluator": "balanced-1",
+        "source": "initial"
+      },
+      "effects": {
+        "direct": {
+          "break_even_uses": null,
+          "corrected_p": 1.0,
+          "gross": -0.25,
+          "harm": 12,
+          "net": -0.25,
+          "net_from_now": -0.25,
+          "qualified": false,
+          "value_per_use": -0.25
+        },
+        "reuse": {
+          "break_even_uses": null,
+          "corrected_p": 1.0,
+          "gross": -0.25,
+          "harm": 12,
+          "net": -0.25,
+          "net_from_now": -0.25,
+          "qualified": false,
+          "value_per_use": -0.25
+        }
+      },
+      "family": "classifier",
+      "features": {
+        "input": "signed"
+      },
+      "horizon": 1,
+      "margin": 0,
+      "method": "paired one-sided exact sign test with Bonferroni adjustment",
+      "n": 12,
+      "price": 0,
+      "prior_cost": 0,
+      "qualified": false,
+      "quotes": [
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        },
+        {
+          "candidate": 8,
+          "direct": 8,
+          "reuse": 8
+        }
+      ],
+      "request": "9ef4eb09d0e4bda6d1d7fe49509898f355d74b84a56197350a30a08613b02530",
+      "scores": [
+        {
+          "candidate": 0.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 0.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 0.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 0.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 0.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 0.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 0.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 0.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 0.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 0.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 0.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        },
+        {
+          "candidate": 0.0,
+          "direct": 0.25,
+          "reuse": 0.25
+        }
+      ],
+      "setup": 1,
+      "status": "rejected",
+      "template": "cabb552c5a87dd7aa914bb70645b5e877a5801f1f43ccc4a2a1c1f8d40a0e175",
+      "total_cost": 289.0,
+      "valid": true
+    },
+    "withdrawn": [
+      "10299d7917a17c9dd9ef720dc106aec2a4756453db7231a29148bae12eecdcf5",
+      "c892249376c88cf307800fbb4eed81aa85ef135e78a3f8791cb4b8c7e9863e73",
+      "09c464e87195792de0b8b0b50ee0094c2373d7312d7faa17dd415a9e7d3e019e"
+    ]
+  }
+}

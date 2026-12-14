@@ -1,0 +1,1453 @@
+{
+  "architecture": {
+    "areas": 36,
+    "edges": 1510,
+    "lines": 75440,
+    "module_level": 1390,
+    "modules": 310
+  },
+  "base": "2eaa70cfc76a8a990da292e39afd43ce7098b62c",
+  "checks": {
+    "benchmarks": {
+      "exit_code": 0,
+      "log": "evidence/benchmarks.log.gz"
+    },
+    "browser": {
+      "exit_code": 0,
+      "log": "evidence/browser.log.gz"
+    },
+    "build": {
+      "exit_code": 0,
+      "log": "evidence/build.log.gz"
+    },
+    "calibration-times": {
+      "exit_code": 0,
+      "log": "evidence/calibration-times.log.gz"
+    },
+    "certified-build": {
+      "exit_code": 0,
+      "log": "evidence/certified-build.log.gz"
+    },
+    "certified-consumer": {
+      "exit_code": 0,
+      "log": "evidence/certified-consumer.log.gz"
+    },
+    "certified-host": {
+      "exit_code": 0,
+      "log": "evidence/certified-host.log.gz"
+    },
+    "consumer": {
+      "exit_code": 0,
+      "log": "evidence/consumer.log.gz"
+    },
+    "delta-static": {
+      "exit_code": 0,
+      "log": "evidence/delta-static.log.gz"
+    },
+    "guide": {
+      "exit_code": 0,
+      "log": "evidence/guide.log.gz"
+    },
+    "historical": {
+      "exit_code": 0,
+      "log": "evidence/historical.log.gz"
+    },
+    "host": {
+      "exit_code": 0,
+      "log": "evidence/host.log.gz"
+    },
+    "public": {
+      "exit_code": 0,
+      "log": "evidence/public.log.gz"
+    },
+    "rc-consumer": {
+      "exit_code": 0,
+      "log": "evidence/rc-consumer.log.gz"
+    },
+    "rc-host": {
+      "exit_code": 0,
+      "log": "evidence/rc-host.log.gz"
+    },
+    "rebuild": {
+      "exit_code": 0,
+      "log": "evidence/rebuild.log.gz"
+    },
+    "static": {
+      "exit_code": 0,
+      "log": "evidence/static.log.gz"
+    },
+    "tutorial": {
+      "exit_code": 0,
+      "log": "evidence/tutorial.log.gz"
+    }
+  },
+  "compatibility": {
+    "changed": [
+      "CHANGELOG.md",
+      "docs/autonomous.md",
+      "docs/exchange.md",
+      "docs/implementation/discovery-originals.zip",
+      "docs/search.md",
+      "docs/testing.md",
+      "examples/shared_learning.py",
+      "src/librsi/autonomous/adaptation.py",
+      "src/librsi/autonomous/engine.py",
+      "src/librsi/autonomous/journal.py",
+      "src/librsi/contextual.py",
+      "src/librsi/recursion.py",
+      "src/librsi/search/engine.py",
+      "tests/test_exchange_example.py",
+      "tests/test_exchange_release.py",
+      "tests/test_exchange_selector.py",
+      "tests/test_exchange_workers.py"
+    ],
+    "versions": {
+      "3.13": {
+        "all_distinct": 231,
+        "calibration": 10,
+        "calibration_seconds": 1.418,
+        "correction": 8,
+        "correction_seconds": 53.215,
+        "distinct": 216,
+        "earlier": 153,
+        "earlier_seconds": 63.083,
+        "later": 88,
+        "later_seconds": 48.89
+      },
+      "3.14": {
+        "all_distinct": 231,
+        "calibration": 10,
+        "calibration_seconds": 1.409,
+        "correction": 8,
+        "correction_seconds": 46.963,
+        "distinct": 216,
+        "earlier": 153,
+        "earlier_seconds": 55.519,
+        "later": 88,
+        "later_seconds": 43.581
+      }
+    }
+  },
+  "correction_timings": {
+    "checks": {
+      "improvement": {
+        "calls": 640,
+        "order": "3aff261a5c5ec02898d4cb6fb04ac9caa6df83a74e046d230b08c180c44e0a0e",
+        "units": 640.0
+      }
+    },
+    "python_sqlite": [
+      "3.12.14",
+      "3.53.1"
+    ],
+    "samples": {
+      "improvement.replay": {
+        "new": {
+          "cpu_ms": {
+            "max": 9.630327,
+            "median": 6.592012,
+            "min": 5.953727
+          },
+          "wall_ms": {
+            "max": 9.632548,
+            "median": 6.5936975,
+            "min": 5.955483
+          }
+        },
+        "old": {
+          "cpu_ms": {
+            "max": 9.144935,
+            "median": 6.328014,
+            "min": 5.769833
+          },
+          "wall_ms": {
+            "max": 9.146641,
+            "median": 6.3300025,
+            "min": 5.772346
+          }
+        },
+        "primary": false
+      },
+      "improvement.start": {
+        "new": {
+          "cpu_ms": {
+            "max": 776.971169,
+            "median": 696.7108069999999,
+            "min": 684.492767
+          },
+          "wall_ms": {
+            "max": 1399.925345,
+            "median": 1293.6182545,
+            "min": 1279.745856
+          }
+        },
+        "old": {
+          "cpu_ms": {
+            "max": 930.367701,
+            "median": 889.310973,
+            "min": 859.194933
+          },
+          "wall_ms": {
+            "max": 1665.971816,
+            "median": 1554.230043,
+            "min": 1512.156712
+          }
+        },
+        "primary": true
+      }
+    }
+  },
+  "distributions": {
+    "librsi-0.3.0-py3-none-any.whl": "64a55c850e7a66888a511e20e0aee831ec3373d09d42d6cacffad92c859a708f",
+    "librsi-0.3.0.tar.gz": "2215c03aa2a9c1a6b5661f26ff2a8b9472308a804e186cb4f3442a8493966206"
+  },
+  "files": {
+    "README.md": "adbb84c4b4ccfd0a2061d87284ed6014c033e440ef99138f5d631f832b748b75",
+    "architecture.py": "b2d99d6fa6bab4f140678100e123c346a2c4036ce2c9067b1e6d53ef1a78480f",
+    "build.sh": "30dadd08496eadf647c0411f931051505a970723fa694d80d2520194c7c19acf",
+    "evidence/01-registry.png": "e8272e4cdd9876068849fbb05f15510fbe54fb4f9f70641b8080ff24460b1fc1",
+    "evidence/02-fit.png": "ae9137ab02a5e78d781b86034651c336d0b4553b0a84cec890fbb67f61081a11",
+    "evidence/03-contrary.png": "c589d4f2b722b255daba30bdd045b66334822dd81b60ebb807024f4d8696f8c1",
+    "evidence/04-phone.png": "237af06ed91897a50ed232fece7ea9ec8f4bedaf5a9f04dd4d532ff14f71145d",
+    "evidence/05-review.png": "f649e374d287443ed24f7d9be0eedc405ea37eaa5e8a98d0934c66817fc36baf",
+    "evidence/3.13.log.gz": "bf5b79299c44a57dbfebfd5852a4fcd38a23d626fc5552a0c779008272dc3752",
+    "evidence/3.13.xml.gz": "0449ea43cf7f898d6d209a731902b78cf5edf6dc203a7816603bc0d16ac5d5db",
+    "evidence/3.14.log.gz": "65063b432a34bed5d52f60e7aef59dfe7119bb405456fceb45ac777d7c990d76",
+    "evidence/3.14.xml.gz": "64de889dd8ec3eced4858f936b21817e1f91a7f9ceb04d82322d9e2c49df5a74",
+    "evidence/after-full.txt": "1163d4230637a1867fc22ff44c8e3349188e10c800baddaac8d4823dd19d1b8b",
+    "evidence/benchmarks.log.gz": "40c633f3e0c75f05eb96e4743d8f6cb0c7ede457b229b0c33c98079bd19b1142",
+    "evidence/browser.json": "3edc6b135a5729e81f16c34eb9f65665a7c67206fa10b604614722a60bf8fa95",
+    "evidence/browser.log.gz": "c3afe4b960680f1dfcd92f5721e55a79c32dbcf41399097b172f05fe6e8c712a",
+    "evidence/build.log.gz": "c9207717e239709c486c77b65b6d1ef2066bbcd1f3948eecdf2976f21967bfdc",
+    "evidence/builds.json": "0a1b6bd912e5424b9accc9e5684ca521f6b2bf132b8579ba759c1b1d7fd6ddd2",
+    "evidence/calibration-new-a.json": "aa29bcaf61a51fcc0adc736ef03ec95a9dbe05102f3fefe07f52072b3ad2ddbf",
+    "evidence/calibration-new-b.json": "c61452b4217eb197bb3adaf25e2ffb0f2a6f9b6ccd9cf0fe40c7864ece9d1dc8",
+    "evidence/calibration-old-a.json": "d885d51daceaac577325f9a8d76c1d2aada5207e88a06d19a572bcb919d3b30d",
+    "evidence/calibration-old-b.json": "817740afd400ee4391ff2ac77b4fca497752c7f01c5f4ce231d1da09f20d908e",
+    "evidence/calibration-times.log.gz": "6dcb790c30b56b86092703438cbda96e0f0d08fdc6f5bf79757a5f50b4a04b84",
+    "evidence/certified-build.log.gz": "e3b8d29f305b5086de8819362ceda91d5dad399cb212981da2db603996be2c9d",
+    "evidence/certified-consumer.log.gz": "ae83abc5bb49f1306469789d064d9479eaa1db5b92e4db6edfc1617798af642a",
+    "evidence/certified-discovery.json": "f7fd4ba255ed84e1edb7a26e8076c73891cbb049a2d097265578afaa2894b44c",
+    "evidence/certified-host.json": "94d14621587042d4b6da763fd3f7737fc6b925c8cba8c6d41c4845c288d7e442",
+    "evidence/certified-host.log.gz": "c2dd2dc6a511c5c1939ee8d28469e072168c7530342f4ceab7563da6147303ea",
+    "evidence/certified-install.json": "3eed1190e98bc7f5ad04de256c29b2dd6d2bfa7b7f5e0b38cc3777c6d2814554",
+    "evidence/certified-pack-http.json": "5e786c334bb0ba70cc09f194bf078731cc0d594eeb60cc513cc98eb1acd6839b",
+    "evidence/certified-sessions.json": "36041efe7f80889d252605b6ab2d537628a95441b24d7eb59c78ca0ea84cdd84",
+    "evidence/compatibility.sha256": "82f779816ebb08a25dff12d3cc2a56df5e22326f31374ffa3bc076f87a53d1f2",
+    "evidence/confirm-fix.log.gz": "94c11b7a3dfebcfdf940c6d92f331ee402ace2088d4863b0721f21bca0c59256",
+    "evidence/consumer.log.gz": "edf00372d10df0b4317f368e12c2908bd5ddcf865f9a5d4cb189cfbbd8473186",
+    "evidence/coverage.json.gz": "db918ce92ecf09070bc50e54215031198d2c17023d3e450ddca60f0ee1196dde",
+    "evidence/delta-static.log.gz": "cc70dd0c9093accbeca3f8f9a77a1bd53cfc7176366e3fc0779ed3a1785d4176",
+    "evidence/discovery.json": "1b19294f034105a2a0a679b2a89954a26228e85245d0b837b18a70793c9e55c3",
+    "evidence/engine.json.gz": "a129532f4f414eee6753e2a3cf023577742fe823bc70784e6285b24a805a6c41",
+    "evidence/fix.json.gz": "a66a622bcb11c3b242953aaaf86e391109c4fe0f643bb538247f1e5ba004c30d",
+    "evidence/fix.xml.gz": "37914e440a7e9154e669b38f0dbe41c6196cd38df99fb5c9356e9dfa46ddab87",
+    "evidence/full.log.gz": "7c04d69157f351f78672d3aafbae1d0a886b9e5d1398f28c06fca8e8d81c115b",
+    "evidence/full.xml.gz": "5be3a47b04d894524478b589cda525f1c062cae935d1687c7c53c82e368ae80e",
+    "evidence/guide.log.gz": "8fd62ef5c8bd3db8c7696e03a0414e675c60c50b87e77fd9b3ec8af93244d863",
+    "evidence/historical.log.gz": "c81919b4dff1f67750936e918c711a82b565e2b2e083d7f137d0f319f2ac0040",
+    "evidence/host.json": "5ba673017a67d3b6b99a31eded8f33a1c02fc046b9a22a776a7356b7b663b33c",
+    "evidence/host.log.gz": "ec8130dd62be146719b15caf216980bd10de36e62f6b2507a33c4b2f24fa394b",
+    "evidence/initial-3.13.log.gz": "aa68ab83e834f182ba6a46b788bb8877ef48e75c817b5d7ee3de5e7724e80efe",
+    "evidence/initial-3.13.xml.gz": "971fe4239eed55a9233589cba2c4ef62dabd6310c24766596bcc9836198c9e04",
+    "evidence/initial-3.14.log.gz": "d079104d708928a10fcd53efe78740553ce3d21d49645e44146c5ce670c3d48a",
+    "evidence/initial-3.14.xml.gz": "798e4d8fba44342a07aa153e2cf5ec43a16bb4496c6272b4d7401afecff9ccb7",
+    "evidence/inputs.sha256": "f61c5c20468ed321e9580f869cba8fbc1fbd2360c68b8d2ec89e60af24aebd3b",
+    "evidence/install.json": "55359e59350f9db7b7e0cb468e203f71f0c3750b58313cc0d758b58952493bd5",
+    "evidence/integrated-autonomous.md.gz": "d0563d5c4a784882feadb29977e3badeee2b0b91b2f7f5a8fa6ef9e247fc091e",
+    "evidence/integrated-builds.json": "9a2476d0eda19704adf0f734bc290b0ee885f03439df26154c5dd8613437e094",
+    "evidence/integrated-engine.py.gz": "f5166327208d1e6b8b19509a5f90f7d2d8a0b81b99be7f23f6851e81e725de52",
+    "evidence/integrated-rounds.py.gz": "4e22075f14b980145203cd08ee78b7928583d3c0927599e7094ac37d5b988ec2",
+    "evidence/integrated-server-kit.json": "447eec3f6af1761d131f53fa7b24c00800cab9aedac4cd2dfcac6eac0c4dfa1f",
+    "evidence/integrated.sha256": "f4cce3c93a60bfce21c5eec5408a8d86513151850b5a7dd4cf4c4c3ccbbc545b",
+    "evidence/new-a.json": "3e4af8a8e7ff5a208a9e5960313c259c0e3731d286885d38032cf80d6fadbabe",
+    "evidence/new-b.json": "6e6cc7e478b7b2b4cec0c2e0ea0fc7770ef638897b358a5163eede9bdc82aa71",
+    "evidence/old-a.json": "c9f9feee234b06249c48cffc7b110cea1366f478bf64d89d7ce978d7c6067798",
+    "evidence/old-b.json": "dc5c90c6882afbc3b354827f544b00daba4c7cb27d3bb91b735719d02e2ca4d9",
+    "evidence/operator.txt": "86da5b392a6afaea8958fbe84832cdd7ea6fcc7a1455d2250eae99dfaa20c760",
+    "evidence/pack-embedded.json": "acd49c1f98059dbccee45d07f21036421fe8d5a7f06523f0261478b52d37765e",
+    "evidence/pack-http.json": "5e786c334bb0ba70cc09f194bf078731cc0d594eeb60cc513cc98eb1acd6839b",
+    "evidence/pilot-summary.json": "07848de72871dc3c9862d18be8a339e55f5f4061191030570b8ca633a277a962",
+    "evidence/pilot.zip": "85b971203ed888ed88b0cba16a69067aaea78a24a8392b3e83243b5a02ae06d4",
+    "evidence/preparation-builds.json": "2677d33ba575756c49a570bd74d6624e3303cf29812e66aac09a8f86199f378e",
+    "evidence/preparation-server-kit.json": "81124d8dfb0c7d1ba351942a827046940c51a555fad87e1e8a13b1a82cd5ead1",
+    "evidence/preparation.sha256": "1adcbb9fecfa55b864e87aa7394caf4a30e64f3525a45f23c0d7cce31f22d1b9",
+    "evidence/prepare-3.12.log.gz": "30e598b4bb1b983eb0f6302015d4396572d9eecfe79865dffed4b97f239b2bac",
+    "evidence/prepare-3.12.xml.gz": "2654a22f7167d1352d34011df28ca84b77a40b783d27390604aef18182b9c9ee",
+    "evidence/prepare-3.13.log.gz": "69853b58c5b59bfa8b432a923471beca5f5964c70c90ae4168d00f2e14ee1c5f",
+    "evidence/prepare-3.13.xml.gz": "64c5454c90b018e6923cafb4a83e8f1855c838acd2b48074e0db31baa65081cd",
+    "evidence/prepare-3.14.log.gz": "2e3b3c1e53eab95b8c6d10ae9afed10bc705b8371c29681ef271a4dfef00fd3f",
+    "evidence/prepare-3.14.xml.gz": "06cfb94203b1ba9048a2eeac54f683961c4b543556ecf9157ec588eaad0ff832",
+    "evidence/public.json": "ed315e9a0fed221e0fdbb7fade240a2a075ed421efcddbaa260fd68d1be682fd",
+    "evidence/public.log.gz": "22096adfdb40c9283bcf85e84755a65a040875a096c46a2da80b2cf2b3fbf81b",
+    "evidence/rc-consumer.log.gz": "97250cf916ffe399d8b742bf6eaf52490b6ebef0b5de05b81a1612dfb323ebd1",
+    "evidence/rc-discovery.json": "f672f506f97c48cdd0a9257557a2e87a379be61223d81220f624981f4fb454fc",
+    "evidence/rc-host.json": "0391e708b1369aa25131b599c0a24f0a8e0e6b300b177d6f063ea6f5dcff891d",
+    "evidence/rc-host.log.gz": "afde5db7ffad08f12920e0b5e788fb23ecd0676d59060ee7d906318a946a0807",
+    "evidence/rc-install.json": "eb40ecce9fb8697d1a3d547d383ebb1ec1ad51e2214afef0a55b69c5b5e670bf",
+    "evidence/rc-pack-http.json": "5e786c334bb0ba70cc09f194bf078731cc0d594eeb60cc513cc98eb1acd6839b",
+    "evidence/rc-sessions.json": "36041efe7f80889d252605b6ab2d537628a95441b24d7eb59c78ca0ea84cdd84",
+    "evidence/rebuild.log.gz": "99f3e22882552cd1fb007ca19a8177cbe267ec34c2956139d29fc70aa91e575f",
+    "evidence/report-browser.json": "948d7bd91a62c5b738e281f3dce3cfc00821a62f3460327b229a803dcf83bc3b",
+    "evidence/reserve-summary.json": "1143d7ef594356358dfceb2cb94706b65c0eeb6cd9e0ceca90856236d2fa22fc",
+    "evidence/reserve.zip": "56905671c0e11f1d8d952eecbf9578a3e66a8d73b986e2b098b84f82dd2e2230",
+    "evidence/runtime.txt": "c508abdee7ae594b8f0079ecdb147c7d8790ccde112342c0e110d20cf48cf8a8",
+    "evidence/screen-3.12.log.gz": "a61c687ffe6e35a40b0ec10f6523428512bf085a3275c8c8209f8f627cf94417",
+    "evidence/screen-3.12.xml.gz": "d5732c74c80f5ab30f5bb122ad32c7b73fc241db030820c6939f02f91e55e8b6",
+    "evidence/screen-3.13.log.gz": "cfdf9b04e890a70dfbbe534cc9c83460fe7585a57a0d1a85e73790cd80a11bc1",
+    "evidence/screen-3.13.xml.gz": "5c5d8d01ca8bb69c78c56f1e5519da419a62a7fe7af23a6adbfd0cbca1438bba",
+    "evidence/screen-3.14.log.gz": "493ebe99b3e10c15bcd5329e1e02ef9b6a0488bf6f56ee3e5888d6103d9c088b",
+    "evidence/screen-3.14.xml.gz": "527f0d920249021e71a5ba6606cd76539380520b8e04dbcb5afe9e42e45897b7",
+    "evidence/selection.json": "e8cfff8b535570d8fd2e622d515ba2391128711a2c430b8637acaf7b0852cf95",
+    "evidence/server-kit.json": "2dd3ca5e3e020cec183eaf08c84cbde99df0c42b539107ae24f3f74d3f5e0092",
+    "evidence/sessions.json": "36041efe7f80889d252605b6ab2d537628a95441b24d7eb59c78ca0ea84cdd84",
+    "evidence/static.log.gz": "c3e3bff6ff279d35c9ebd44e46d29e7024a049dfd9608e07b666fb8efcf5230e",
+    "evidence/traceability.json.gz": "73affc30a5cbb1f21c1e29b18a67e0a2929add23df6299415f7649ce491aa1c2",
+    "evidence/tutorial.log.gz": "90c2a64b604736abc02d84a5faf7e23ff3c276e742686aa76de7645d6ba87c52",
+    "evidence/versions.txt": "e17b7671fe86c4babcf82aa07704f6e81dd6dc829fa9e984a731fb542fe8977d",
+    "evidence/wheel.log.gz": "0c9f29f60266786be2746dabe3326fb84acdad3720a3041e2ef1e6f8a9a48a72",
+    "evidence/wheel.xml.gz": "4c9c6d39e9ff89493d3946184645932b9c87662440cb10cd04f64eeeb7317579",
+    "followup.py": "ed26a036023083c5c461917df23409f32e37fec0d43340662830da3f5ed7251b",
+    "guide_check.py": "030e35a490c2c9256f3add6320065429a6d12e66b0799736dc8fefdfe58221ba",
+    "host.py": "c6a5c90ce9e5eb172a1ba9321a3dbc82dc1312544afe05032df160928d37e171",
+    "host_check.py": "392467b30fa55f52810dc32e6252376946d1ca8c08605a639c7323fa8dc16a00",
+    "inventory.py": "3188aeaf32c5803140bb316f4a4627b99f85e2c0f6ffcf6373838b2b99362bb2",
+    "packing_check.py": "dc26dda135cb464ad2d629ead44372d207ba26465b243d9b4fcd76dd9eef6562",
+    "public_check.py": "913bc401119cfbf6d8221f2bbd1ea1cf534c25170d2950691ee16af7bf3d2a89",
+    "reconcile.py": "60a59ecd50f79a252491d0afd73cb77e01a6b65713c240b745a57c7611a1159f",
+    "register.json": "edab9449223da67a73080dc04dc01dcf316a1366fccf52c2e90f08b321cc4db3",
+    "report.py": "99ba23b4f8932622aa9dadbefbf3b8c6a4183388d33d93265f4018c3add814e8",
+    "review.css": "46ede606d2137b8df0e0b087aea549746c05b5e4045a5d2050aa3e800e8d3a5b",
+    "review.html": "97796e1d3cb3e2b73b1c8ba659be88b0b987e515d169e8bc9b302a0e1b359005",
+    "review.js": "cae52c5f7bf44c446c155bbbda7b934e97cb53404b2d7daef80a4f349253e6f8",
+    "review.template.html": "246a2b578e6156f5fd456d84cc37fc3692e4711a9c4607b56e195c0dc7879d9c",
+    "review_check.py": "f9f0e044129c3881ec7a6b3544971f849662d8b33a7632d153f25422b8936851",
+    "server.md": "2f795d28229c00b8c210afda828c82defc258d62221dc0557c532c6bb160bae6",
+    "verify.py": "b9543c0b436e96a6fb092bd81f0aba7ab57906272627f3bb87624409d620641a"
+  },
+  "full": {
+    "additional": 192,
+    "calibration_cases": 20,
+    "changed_sources": [
+      "src/librsi/sessions/rounds.py",
+      "src/librsi/autonomous/engine.py"
+    ],
+    "coverage": {
+      "covered_branches": 13762,
+      "covered_lines": 36411,
+      "modules": 310,
+      "num_branches": 15456,
+      "num_statements": 38279,
+      "percent": 93.3712
+    },
+    "followup_passed": 45,
+    "followup_seconds": 136.515,
+    "initial_coverage": {
+      "covered_branches": 13871,
+      "covered_lines": 36588,
+      "modules": 310,
+      "num_branches": 15448,
+      "num_statements": 38273,
+      "percent": 93.9279
+    },
+    "initial_failed": [
+      "tests/test_calibrated_evaluation.py::test_direct_constraints_validation_and_monitoring",
+      "tests/test_session_integration.py::test_setup_rechecks_serving_point_after_adoption"
+    ],
+    "initial_passed": 2216,
+    "new_controls": 8,
+    "packages": {
+      "application": {
+        "covered_branches": 362,
+        "covered_lines": 759,
+        "modules": 6,
+        "num_branches": 404,
+        "num_statements": 802,
+        "percent": 92.952
+      },
+      "autonomous": {
+        "covered_branches": 396,
+        "covered_lines": 1290,
+        "modules": 10,
+        "num_branches": 472,
+        "num_statements": 1376,
+        "percent": 91.234
+      },
+      "capabilities": {
+        "covered_branches": 134,
+        "covered_lines": 311,
+        "modules": 5,
+        "num_branches": 150,
+        "num_statements": 327,
+        "percent": 93.291
+      },
+      "cli": {
+        "covered_branches": 31,
+        "covered_lines": 124,
+        "modules": 4,
+        "num_branches": 38,
+        "num_statements": 135,
+        "percent": 89.595
+      },
+      "comparison": {
+        "covered_branches": 400,
+        "covered_lines": 976,
+        "modules": 8,
+        "num_branches": 448,
+        "num_statements": 1046,
+        "percent": 92.102
+      },
+      "conformance": {
+        "covered_branches": 170,
+        "covered_lines": 528,
+        "modules": 7,
+        "num_branches": 192,
+        "num_statements": 558,
+        "percent": 93.067
+      },
+      "discovery": {
+        "covered_branches": 2333,
+        "covered_lines": 6509,
+        "modules": 48,
+        "num_branches": 2562,
+        "num_statements": 6777,
+        "percent": 94.678
+      },
+      "distributed": {
+        "covered_branches": 171,
+        "covered_lines": 504,
+        "modules": 5,
+        "num_branches": 172,
+        "num_statements": 505,
+        "percent": 99.705
+      },
+      "exchange": {
+        "covered_branches": 519,
+        "covered_lines": 1728,
+        "modules": 12,
+        "num_branches": 572,
+        "num_statements": 1791,
+        "percent": 95.091
+      },
+      "experimental": {
+        "covered_branches": 131,
+        "covered_lines": 406,
+        "modules": 4,
+        "num_branches": 132,
+        "num_statements": 407,
+        "percent": 99.629
+      },
+      "expert": {
+        "covered_branches": 0,
+        "covered_lines": 10,
+        "modules": 1,
+        "num_branches": 0,
+        "num_statements": 10,
+        "percent": 100.0
+      },
+      "facade": {
+        "covered_branches": 553,
+        "covered_lines": 1528,
+        "modules": 17,
+        "num_branches": 640,
+        "num_statements": 1607,
+        "percent": 92.612
+      },
+      "governance": {
+        "covered_branches": 13,
+        "covered_lines": 49,
+        "modules": 2,
+        "num_branches": 26,
+        "num_statements": 62,
+        "percent": 70.455
+      },
+      "http": {
+        "covered_branches": 86,
+        "covered_lines": 343,
+        "modules": 4,
+        "num_branches": 96,
+        "num_statements": 355,
+        "percent": 95.122
+      },
+      "improvement": {
+        "covered_branches": 291,
+        "covered_lines": 690,
+        "modules": 7,
+        "num_branches": 380,
+        "num_statements": 779,
+        "percent": 84.642
+      },
+      "intake": {
+        "covered_branches": 76,
+        "covered_lines": 274,
+        "modules": 4,
+        "num_branches": 108,
+        "num_statements": 304,
+        "percent": 84.951
+      },
+      "intent": {
+        "covered_branches": 298,
+        "covered_lines": 642,
+        "modules": 5,
+        "num_branches": 366,
+        "num_statements": 709,
+        "percent": 87.442
+      },
+      "interventions": {
+        "covered_branches": 246,
+        "covered_lines": 541,
+        "modules": 5,
+        "num_branches": 270,
+        "num_statements": 566,
+        "percent": 94.139
+      },
+      "investigation": {
+        "covered_branches": 573,
+        "covered_lines": 1190,
+        "modules": 5,
+        "num_branches": 684,
+        "num_statements": 1302,
+        "percent": 88.771
+      },
+      "lifecycle": {
+        "covered_branches": 127,
+        "covered_lines": 350,
+        "modules": 4,
+        "num_branches": 134,
+        "num_statements": 360,
+        "percent": 96.559
+      },
+      "local": {
+        "covered_branches": 275,
+        "covered_lines": 845,
+        "modules": 10,
+        "num_branches": 326,
+        "num_statements": 901,
+        "percent": 91.28
+      },
+      "mcp": {
+        "covered_branches": 58,
+        "covered_lines": 314,
+        "modules": 4,
+        "num_branches": 70,
+        "num_statements": 329,
+        "percent": 93.233
+      },
+      "projections": {
+        "covered_branches": 78,
+        "covered_lines": 240,
+        "modules": 7,
+        "num_branches": 78,
+        "num_statements": 240,
+        "percent": 100.0
+      },
+      "protocol": {
+        "covered_branches": 240,
+        "covered_lines": 642,
+        "modules": 6,
+        "num_branches": 272,
+        "num_statements": 682,
+        "percent": 92.453
+      },
+      "providers": {
+        "covered_branches": 76,
+        "covered_lines": 238,
+        "modules": 5,
+        "num_branches": 86,
+        "num_statements": 252,
+        "percent": 92.899
+      },
+      "reasoning": {
+        "covered_branches": 327,
+        "covered_lines": 975,
+        "modules": 15,
+        "num_branches": 350,
+        "num_statements": 1000,
+        "percent": 96.444
+      },
+      "representations": {
+        "covered_branches": 116,
+        "covered_lines": 288,
+        "modules": 4,
+        "num_branches": 118,
+        "num_statements": 289,
+        "percent": 99.263
+      },
+      "resources": {
+        "covered_branches": 110,
+        "covered_lines": 341,
+        "modules": 3,
+        "num_branches": 110,
+        "num_statements": 341,
+        "percent": 100.0
+      },
+      "rsi": {
+        "covered_branches": 383,
+        "covered_lines": 868,
+        "modules": 6,
+        "num_branches": 436,
+        "num_statements": 918,
+        "percent": 92.393
+      },
+      "runtime": {
+        "covered_branches": 264,
+        "covered_lines": 782,
+        "modules": 6,
+        "num_branches": 360,
+        "num_statements": 884,
+        "percent": 84.084
+      },
+      "search": {
+        "covered_branches": 317,
+        "covered_lines": 949,
+        "modules": 7,
+        "num_branches": 326,
+        "num_statements": 958,
+        "percent": 98.598
+      },
+      "service": {
+        "covered_branches": 459,
+        "covered_lines": 1035,
+        "modules": 9,
+        "num_branches": 500,
+        "num_statements": 1078,
+        "percent": 94.677
+      },
+      "sessions": {
+        "covered_branches": 2143,
+        "covered_lines": 4902,
+        "modules": 22,
+        "num_branches": 2340,
+        "num_statements": 5155,
+        "percent": 93.996
+      },
+      "symbolic": {
+        "covered_branches": 115,
+        "covered_lines": 332,
+        "modules": 4,
+        "num_branches": 120,
+        "num_statements": 339,
+        "percent": 97.386
+      },
+      "top level": {
+        "covered_branches": 1536,
+        "covered_lines": 4131,
+        "modules": 34,
+        "num_branches": 1674,
+        "num_statements": 4266,
+        "percent": 95.404
+      },
+      "validation": {
+        "covered_branches": 355,
+        "covered_lines": 777,
+        "modules": 5,
+        "num_branches": 444,
+        "num_statements": 869,
+        "percent": 86.215
+      }
+    },
+    "passed": 2226,
+    "preparation_cases": 25,
+    "previous": 2034,
+    "renamed_case": {
+      "tests/test_block25_cross_domain_agnosticism.py::test_domain_audit_rejects_repository_fields_software_branches_and_adapter_leaks[source15-software-only target branch: software-repository]": "tests/test_block25_cross_domain_agnosticism.py::test_domain_audit_rejects_repository_fields_software_branches_and_adapter_leaks[source21-software-only target branch: software-repository]"
+    },
+    "seconds": 2591.871,
+    "selector_matches": 834,
+    "wheel_cases": 2
+  },
+  "historical_evidence": {
+    "B": 15,
+    "N": 60,
+    "R": 90,
+    "S": 196,
+    "U": 1
+  },
+  "historical_status": {
+    "inconclusive": 1,
+    "verified": 361
+  },
+  "inputs": 1173,
+  "inputs_sha256": "f61c5c20468ed321e9580f869cba8fbc1fbd2360c68b8d2ec89e60af24aebd3b",
+  "integrated_distributions": {
+    "librsi-0.3.0-py3-none-any.whl": "f20b6b96f78c045147ebf8202d299afef1fe0c44f357da260a782508d6f4c311",
+    "librsi-0.3.0.tar.gz": "e37c3c86781c78219db26de2814874277deae409d5ac5fed00299956fdea002e"
+  },
+  "kit": {
+    "LICENSE": "83ba752879e330acb6fdb036472873f1ee0620f9220516885894d39f1a72c5f7",
+    "README.md": "937f1d4bcbc67c53a46544b84b2f6dbd3d0b17a39b3a150f6cff5084c897111f",
+    "SHA256SUMS": "2e4fe62e3684af803d3dc7b0a7f0c413b4a78c49b7c1eb0ba83489bb97a978d7",
+    "deploy/exchange/librsi-exchange.service": "fb47b639945ede6ad6de438f094c5ded35d66da6f6f55efbd33e0bd12fb83a30",
+    "docs/exchange-operations.md": "5ebb5da617be974d90a750019e9cce5cb8b02ce551a8bfce3e101c40ecbe00b6",
+    "docs/exchange.md": "585d979c68e2de5001db613898a0604e164b0654c6bc7ff9de9e1d780fe45cb1",
+    "examples/shared_learning.py": "8cc4d76827bce5039067cc1e5cfb5ed00cbe77f34ffdbf0dd01c825eafaf8f28",
+    "librsi-exchange-server.service": "afb7d7e86ff36052c6639fa696ba11d33c2169b73804c6cd2bd508acbdf68751",
+    "librsi-exchange.pyz": "f6d7013c4b5e0e95e5c6893c48e1810afd5b0ea35754a6b373812b2baa8c4f38",
+    "requirements.txt": "400ad004143520a8d8ba840a093b70157ba1f01f0d03d872fd962c2fe83ea9c2"
+  },
+  "limitations": [
+    "Controlled local runs with simulated prices. No customer deployment, Internet service, hosted provider or registry upload.",
+    "Historical scorecards refer to the reconstructed inputs. No general advantage for recursive search was established.",
+    "The complete Python 3.12.14 run had failures. The corrected release uses focused repeats plus earlier results, with no second full run.",
+    "Combined coverage replaces the two changed modules with their focused measurements. Python 3.13 and 3.14 had selected runs.",
+    "Comparative timings and sharing pilot used the first integrated wheel. The reserve pilot used the intermediate wheel. Six or eight campaigns per condition cannot resolve general effects.",
+    "The two distributions and historical comparators retain version 0.3.0. Match file hashes.",
+    "Live operator identity, disclosure, availability, external calls, repeated testing and population drift require separate assessment."
+  ],
+  "packing": {
+    "east": -0.9155773121382661,
+    "north": 0.2409720580689504,
+    "one_large_item": -0.9160761826464148,
+    "publisher": 0.2483981603498286,
+    "uniform": 0.26166433051089927
+  },
+  "pilot": {
+    "comparisons": {
+      "packing_shifted": {
+        "bonferroni_sign_p": null,
+        "campaign_interval": [
+          -1.0,
+          1.0
+        ],
+        "campaigns": {
+          "losses": 0,
+          "ties": 6,
+          "wins": 0
+        },
+        "conditional_interval": [
+          -0.08129144628179345,
+          0.08129144628179345
+        ],
+        "exchange_minus_local": 0.0,
+        "mean_spend": {
+          "exchange": 12.280000000000001,
+          "local": 12.280000000000001
+        },
+        "net_usd": {
+          "128": {
+            "eight_both_share": 0.0,
+            "eight_exchange_only": 5.8625,
+            "one_recipient": 0.0
+          },
+          "2000": {
+            "eight_both_share": 0.0,
+            "eight_exchange_only": 5.8625,
+            "one_recipient": 0.0
+          }
+        },
+        "quality": {
+          "exchange": 1.0,
+          "local": 1.0
+        },
+        "terminal": {
+          "losses": 0,
+          "ties": 1536,
+          "wins": 0
+        }
+      },
+      "packing_stable": {
+        "bonferroni_sign_p": null,
+        "campaign_interval": [
+          -1.0,
+          1.0
+        ],
+        "campaigns": {
+          "losses": 0,
+          "ties": 6,
+          "wins": 0
+        },
+        "conditional_interval": [
+          -0.08129144628179345,
+          0.08129144628179345
+        ],
+        "exchange_minus_local": 0.0,
+        "mean_spend": {
+          "exchange": 12.280000000000001,
+          "local": 12.280000000000001
+        },
+        "net_usd": {
+          "128": {
+            "eight_both_share": 0.0,
+            "eight_exchange_only": 5.8625,
+            "one_recipient": 0.0
+          },
+          "2000": {
+            "eight_both_share": 0.0,
+            "eight_exchange_only": 5.8625,
+            "one_recipient": 0.0
+          }
+        },
+        "quality": {
+          "exchange": 0.9870000335524344,
+          "local": 0.9870000335524344
+        },
+        "terminal": {
+          "losses": 0,
+          "ties": 1536,
+          "wins": 0
+        }
+      },
+      "scheduling_shifted": {
+        "bonferroni_sign_p": 0.125,
+        "campaign_interval": [
+          -1.0,
+          1.0
+        ],
+        "campaigns": {
+          "losses": 6,
+          "ties": 0,
+          "wins": 0
+        },
+        "conditional_interval": [
+          -0.30488999880110856,
+          -0.14230710623752169
+        ],
+        "exchange_minus_local": -0.22359855251931512,
+        "mean_spend": {
+          "exchange": 11.530000000000001,
+          "local": 12.280000000000001
+        },
+        "net_usd": {
+          "128": {
+            "eight_both_share": -4.974122944494468,
+            "eight_exchange_only": 0.8883770555055319,
+            "one_recipient": -4.974122944494468
+          },
+          "2000": {
+            "eight_both_share": -88.68942100772605,
+            "eight_exchange_only": -82.82692100772606,
+            "one_recipient": -88.68942100772605
+          }
+        },
+        "quality": {
+          "exchange": 0.7764014474806848,
+          "local": 1.0
+        },
+        "terminal": {
+          "losses": 1536,
+          "ties": 0,
+          "wins": 0
+        }
+      },
+      "scheduling_stable": {
+        "bonferroni_sign_p": 1.0,
+        "campaign_interval": [
+          -1.0,
+          1.0
+        ],
+        "campaigns": {
+          "losses": 1,
+          "ties": 3,
+          "wins": 2
+        },
+        "conditional_interval": [
+          -0.10871668959059144,
+          0.053866202972995464
+        ],
+        "exchange_minus_local": -0.02742524330879799,
+        "mean_spend": {
+          "exchange": 12.280000000000001,
+          "local": 12.280000000000001
+        },
+        "net_usd": {
+          "128": {
+            "eight_both_share": -0.7020862287052285,
+            "eight_exchange_only": 5.160413771294771,
+            "one_recipient": -0.7020862287052285
+          },
+          "2000": {
+            "eight_both_share": -10.970097323519196,
+            "eight_exchange_only": -5.1075973235191965,
+            "one_recipient": -10.970097323519196
+          }
+        },
+        "quality": {
+          "exchange": 0.8722076433080092,
+          "local": 0.8996328866168071
+        },
+        "terminal": {
+          "losses": 347,
+          "ties": 1008,
+          "wins": 181
+        }
+      }
+    },
+    "exchange_issued": 17,
+    "freeze_sha256": "8efa59dc7f9329d11b3088c8dbd45f96dafb39b29e6d5cc78fbc774686804d87",
+    "measurements_sha256": "75ae0a80363bc306db2b447cf0fc689bcaaa15d73b0536a762d5524b84465489",
+    "paired_decisions": 24,
+    "receipt_counts": {
+      "audit": 42,
+      "confirmation": 42,
+      "search": 48,
+      "verification": 42
+    },
+    "recipient_holds": 7,
+    "terminal_batches": 6144,
+    "total_spend": {
+      "exchange": {
+        "coordination": 9.600000000000001,
+        "research": 153.60000000000002,
+        "terminal": 30.72,
+        "trial": 76.80000000000001,
+        "validation": 19.5
+      },
+      "local": {
+        "coordination": 2.4000000000000004,
+        "research": 160.8,
+        "terminal": 30.72,
+        "trial": 76.80000000000001,
+        "validation": 24.0
+      }
+    },
+    "unique_batches": 30696
+  },
+  "predecessor": {
+    "blocks": 51,
+    "edges": 127,
+    "items": 362,
+    "program_sha256": "306865346a3d6a7c4974c28232252e8a99f3ca3e94316e9404fd214a9e67bb42",
+    "tree": "6746c109445d31ff9de9bad09abd6309d1025f1d",
+    "waves": 27
+  },
+  "preparation_distributions": {
+    "librsi-0.3.0-py3-none-any.whl": "d7885dd84b28cbfabcc1b42ebcdec63bbe861206a17a2428d90b5808c5eedae2",
+    "librsi-0.3.0.tar.gz": "ed6310df902f128a78f4ee2696d486e1f4ff12a9e47fa87f2b8cf6a4d0de85eb"
+  },
+  "public": {
+    "actions": [
+      "create",
+      "grant",
+      "grant",
+      "grant",
+      "grant",
+      "submit",
+      "published",
+      "replicate",
+      "replicate",
+      "withdraw"
+    ],
+    "kit": "f6d7013c4b5e0e95e5c6893c48e1810afd5b0ea35754a6b373812b2baa8c4f38",
+    "scope": "Loopback processes. Generated problems, simulated prices and affiliations.",
+    "steps": {
+      "before": {
+        "adverse": 0,
+        "reports": 0,
+        "total": 0
+      },
+      "before_dispute": {
+        "history": 1,
+        "permitted": true
+      },
+      "close": {
+        "state": "withdrawn"
+      },
+      "contrary": {
+        "adverse": 1,
+        "reports": 2,
+        "total": 1
+      },
+      "corroborate": {
+        "decision": "eligible",
+        "evaluations": 1024,
+        "gain": 0.2393099465572648,
+        "own_external_count": 0,
+        "spent": 5.12
+      },
+      "dispute": {
+        "decision": "hold",
+        "evaluations": 1024,
+        "gain": -0.9171491798016727,
+        "own_external_count": 1,
+        "spent": 5.12
+      },
+      "estimate": {
+        "decision": "trial",
+        "external": 1,
+        "groups": 2,
+        "reasons": []
+      },
+      "estimate_after": {
+        "decision": "hold",
+        "external": 2,
+        "groups": 3,
+        "reasons": [
+          "nonpositive_gain",
+          "gain_bound",
+          "net_value"
+        ]
+      },
+      "offer": {
+        "gain": 0.2342607043453449,
+        "groups": 512,
+        "state": "pending"
+      },
+      "publish": {
+        "state": "published"
+      },
+      "refresh": {
+        "history": 1,
+        "permitted": false
+      },
+      "restored": {
+        "adverse": 0,
+        "reports": 1,
+        "total": 1
+      },
+      "retired": {
+        "adverse": 0,
+        "reports": 0,
+        "total": 0
+      },
+      "use": {
+        "decision": "eligible",
+        "evaluations": 1024,
+        "gain": 0.23113348813155277,
+        "outcome": {
+          "audited_quality": 0.9868398830771279,
+          "exchange_attribution": true,
+          "first": "density",
+          "recommendation": {
+            "rule": "density"
+          },
+          "spent": {
+            "dollars": 4
+          }
+        },
+        "spent": 5.12
+      },
+      "wait": {
+        "decision": "hold",
+        "external": 0,
+        "groups": 1,
+        "reasons": [
+          "replications"
+        ]
+      }
+    },
+    "wheel": "64a55c850e7a66888a511e20e0aee831ec3373d09d42d6cacffad92c859a708f"
+  },
+  "release": "libRSI Exchange and project review, local 0.3.0 candidate",
+  "reserve": {
+    "decisions": 48,
+    "freeze_sha256": "f25e65ae53b1e39f19a34d9dbd0d95f358e74b003786dac0139440c0e239d9c0",
+    "measurements_sha256": "1687af2ac3666970090c6edcb5f81bc7398b5ca216ef0ba8b3c71d7ac7b895e9",
+    "planned_unique_cases": 40544,
+    "populations": {
+      "mixed": {
+        "descriptive_hold_subsets": {
+          "both_held": {
+            "reserve_minus_unreserved": 0.23095700274062575,
+            "seeds": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          "same_method_held": {
+            "reserve_minus_unreserved": 0.2303476909373406,
+            "seeds": [
+              0,
+              1,
+              3,
+              4,
+              6
+            ]
+          }
+        },
+        "policies": {
+          "local": {
+            "audited_fallback": 0,
+            "eligible": 0,
+            "evaluations": 18656,
+            "held": 0,
+            "mean_quality": 0.9554715567027721,
+            "mean_spend": 12.28,
+            "total_spend": 98.24,
+            "tried": 0
+          },
+          "reserve": {
+            "audited_fallback": 8,
+            "eligible": 8,
+            "evaluations": 33856,
+            "held": 8,
+            "mean_quality": 0.9554715567027721,
+            "mean_spend": 22.18,
+            "total_spend": 177.44,
+            "tried": 8
+          },
+          "unreserved": {
+            "audited_fallback": 0,
+            "eligible": 0,
+            "evaluations": 33512,
+            "held": 8,
+            "mean_quality": 0.7245145539621463,
+            "mean_spend": 21.52375,
+            "total_spend": 172.19,
+            "tried": 0
+          }
+        },
+        "reserve_minus": {
+          "local": {
+            "additional_usd": 9.9,
+            "bonferroni_sign_p": null,
+            "campaign_interval": [
+              -1,
+              1
+            ],
+            "campaign_wtl": {
+              "losses": 0,
+              "ties": 8,
+              "wins": 0
+            },
+            "conditional_interval": [
+              -0.07040045759041118,
+              0.07040045759041118
+            ],
+            "net_usd": {
+              "128": {
+                "actual": -9.9,
+                "full_cap": 0.0
+              },
+              "2000": {
+                "actual": -9.9,
+                "full_cap": 0.0
+              }
+            },
+            "quality_delta": 0.0,
+            "terminal_wtl": {
+              "losses": 0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "unreserved": {
+            "additional_usd": 0.65625,
+            "bonferroni_sign_p": 0.03125,
+            "campaign_interval": [
+              -0.895450318705953,
+              1
+            ],
+            "campaign_wtl": {
+              "losses": 0,
+              "ties": 0,
+              "wins": 8
+            },
+            "conditional_interval": [
+              0.16055654515021456,
+              0.30135746033103694
+            ],
+            "net_usd": {
+              "128": {
+                "actual": 5.256249270160019,
+                "full_cap": 5.912499270160019
+              },
+              "2000": {
+                "actual": 91.7265510962503,
+                "full_cap": 92.3828010962503
+              }
+            },
+            "quality_delta": 0.23095700274062575,
+            "terminal_wtl": {
+              "losses": 49,
+              "ties": 1,
+              "wins": 1998
+            }
+          }
+        }
+      },
+      "stable": {
+        "descriptive_hold_subsets": {
+          "both_held": {
+            "reserve_minus_unreserved": 0.17458779909458805,
+            "seeds": [
+              2
+            ]
+          },
+          "same_method_held": {
+            "reserve_minus_unreserved": 0.17458779909458805,
+            "seeds": [
+              2
+            ]
+          }
+        },
+        "policies": {
+          "local": {
+            "audited_fallback": 1,
+            "eligible": 1,
+            "evaluations": 20616,
+            "held": 1,
+            "mean_quality": 0.9031291035548653,
+            "mean_spend": 13.5175,
+            "total_spend": 108.14,
+            "tried": 1
+          },
+          "reserve": {
+            "audited_fallback": 3,
+            "eligible": 3,
+            "evaluations": 24056,
+            "held": 3,
+            "mean_quality": 0.9025251531316223,
+            "mean_spend": 15.9925,
+            "total_spend": 127.94,
+            "tried": 3
+          },
+          "unreserved": {
+            "audited_fallback": 0,
+            "eligible": 0,
+            "evaluations": 34016,
+            "held": 1,
+            "mean_quality": 0.8805262081191265,
+            "mean_spend": 22.18,
+            "total_spend": 177.44,
+            "tried": 0
+          }
+        },
+        "reserve_minus": {
+          "local": {
+            "additional_usd": 2.475,
+            "bonferroni_sign_p": 1,
+            "campaign_interval": [
+              -1,
+              1
+            ],
+            "campaign_wtl": {
+              "losses": 3,
+              "ties": 2,
+              "wins": 3
+            },
+            "conditional_interval": [
+              -0.07100440801365426,
+              0.06979650716716809
+            ],
+            "net_usd": {
+              "128": {
+                "actual": -2.490461130835023,
+                "full_cap": -0.01546113083502293
+              },
+              "2000": {
+                "actual": -2.7165801692972336,
+                "full_cap": -0.24158016929723328
+              }
+            },
+            "quality_delta": -0.0006039504232430832,
+            "terminal_wtl": {
+              "losses": 456,
+              "ties": 1170,
+              "wins": 422
+            }
+          },
+          "unreserved": {
+            "additional_usd": -6.1875,
+            "bonferroni_sign_p": 1,
+            "campaign_interval": [
+              -1,
+              1
+            ],
+            "campaign_wtl": {
+              "losses": 1,
+              "ties": 3,
+              "wins": 4
+            },
+            "conditional_interval": [
+              -0.048401512577915445,
+              0.09239940260290691
+            ],
+            "net_usd": {
+              "128": {
+                "actual": 6.750672992319891,
+                "full_cap": 0.5631729923198908
+              },
+              "2000": {
+                "actual": 14.987078004998294,
+                "full_cap": 8.799578004998294
+              }
+            },
+            "quality_delta": 0.021998945012495736,
+            "terminal_wtl": {
+              "losses": 342,
+              "ties": 1217,
+              "wins": 489
+            }
+          }
+        }
+      }
+    },
+    "stages": {
+      "audit": 40,
+      "confirmation": 42,
+      "search": 48,
+      "verification": 41
+    },
+    "terminal_cases": 4096
+  },
+  "review": {
+    "edges": 20,
+    "findings": {
+      "Critical": 1,
+      "High": 11,
+      "Medium": 4
+    },
+    "opportunities": 7,
+    "states": {
+      "verified": 12
+    },
+    "waves": 7
+  },
+  "schema": 1,
+  "tests": {
+    "3.13": {
+      "command": "python -m pytest -q tests/test_exchange_selector.py tests/test_exchange_workers.py tests/test_exchange_lifecycle.py tests/test_exchange_journal.py tests/test_exchange_example.py tests/test_exchange_release.py tests/test_search_engine.py --durations=10 --junitxml=$LAB/final-3.13.xml -o cache_dir=$LAB/pytest-cache-13 --basetemp=$LAB/delta-13",
+      "exit_code": 0,
+      "failed": [],
+      "inputs": "integrated.sha256",
+      "inputs_sha256": "f4cce3c93a60bfce21c5eec5408a8d86513151850b5a7dd4cf4c4c3ccbbc545b",
+      "junit_sha256": "3a683a47a59efe20808f57f826fef9dac584f9b988096f4d963bd7f4f249263b",
+      "log": "evidence/3.13.log.gz",
+      "passed": 88,
+      "python": "3.13.5"
+    },
+    "3.14": {
+      "command": "python -m pytest -q tests/test_exchange_selector.py tests/test_exchange_workers.py tests/test_exchange_lifecycle.py tests/test_exchange_journal.py tests/test_exchange_example.py tests/test_exchange_release.py tests/test_search_engine.py --durations=10 --junitxml=$LAB/final-3.14.xml -o cache_dir=$LAB/pytest-cache-14 --basetemp=$LAB/delta-14",
+      "exit_code": 0,
+      "failed": [],
+      "inputs": "integrated.sha256",
+      "inputs_sha256": "f4cce3c93a60bfce21c5eec5408a8d86513151850b5a7dd4cf4c4c3ccbbc545b",
+      "junit_sha256": "5e67d776a358201e49ad538359074ba7d310b4be1f47368ffa0020bf987c75b7",
+      "log": "evidence/3.14.log.gz",
+      "passed": 88,
+      "python": "3.14.10"
+    },
+    "fix": {
+      "command": "taskset -c 3 python -B -m coverage run --branch -m pytest -q tests/test_session_integration.py::test_setup_rechecks_serving_point_after_adoption tests/test_session_integration.py::test_fixed_preparation_can_precede_a_permitted_period_renewal tests/test_exchange_sessions.py::test_repeated_development_is_distinct_from_paid_preparation tests/test_session_invoices.py::test_unauthorized_prepared_candidates_consume_only_the_preparation_quote tests/test_session_routes.py::test_session_preflights_economic_value_before_paid_preparation tests/test_discovery_paths.py::test_one_preparation_and_one_audit_before_spending tests/test_session_routes.py::test_session_discovery_and_caps_cover_every_stage tests/test_exchange_sessions.py::test_public_parameter_and_meter_names_do_not_hide_private_evidence tests/test_dsc_parallel.py::test_unrepresentable_quote_is_rejected_before_setup tests/test_discovery_paths.py::test_paused_path_needs_a_complete_new_allowance tests/test_discovery_paths.py::test_priced_continuation_rechecks_terminal_evidence_before_setup tests/test_exchange_scope.py::test_concurrent_review_does_not_buy_unusable_evidence tests/test_exchange_sessions.py::test_preflight_checks_the_exact_registered_group_prefix --junitxml=$LAB/fix.xml --durations=12 --basetemp=$LAB/rounds-tmp -o cache_dir=$LAB/check-prepare",
+      "exit_code": 0,
+      "inputs": "preparation.sha256",
+      "inputs_sha256": "1adcbb9fecfa55b864e87aa7394caf4a30e64f3525a45f23c0d7cce31f22d1b9",
+      "junit_sha256": "d5f64b8cce5ec83584f2833c0ec9db1b1952576aedd980ba5affe604a04e9eff",
+      "log": "evidence/confirm-fix.log.gz",
+      "passed": 17,
+      "python": "3.12.14"
+    },
+    "full": {
+      "command": "python -m pytest -n 2 --dist=loadfile --cov=librsi --cov-branch --cov-report=term-missing --durations=25 --cov-report=json:$LAB/coverage.json --junitxml=$LAB/full.xml -o cache_dir=$LAB/full-pytest-cache --basetemp=$LAB/full-temp",
+      "exit_code": 1,
+      "failed": [
+        "tests/test_calibrated_evaluation.py::test_direct_constraints_validation_and_monitoring",
+        "tests/test_session_integration.py::test_setup_rechecks_serving_point_after_adoption"
+      ],
+      "inputs": "integrated.sha256",
+      "inputs_sha256": "f4cce3c93a60bfce21c5eec5408a8d86513151850b5a7dd4cf4c4c3ccbbc545b",
+      "junit_sha256": "a8e75831dbfce51719847eb7a642af5d1925df3083b5c9865a0b09328b8fe0cf",
+      "log": "evidence/full.log.gz",
+      "passed": 2216,
+      "python": "3.12.14"
+    },
+    "initial-3.13": {
+      "command": "python -m pytest -q tests/test_exchange_bridge.py tests/test_exchange_catalog.py tests/test_exchange_contracts.py tests/test_exchange_eligibility.py tests/test_exchange_example.py tests/test_exchange_http.py tests/test_exchange_journal.py tests/test_exchange_lifecycle.py tests/test_exchange_lineage.py tests/test_exchange_operator.py tests/test_exchange_registry.py tests/test_exchange_release.py tests/test_exchange_scope.py tests/test_exchange_session_codec.py tests/test_exchange_sessions.py tests/test_discovery_paths.py tests/test_discovery_library_reads.py --durations=10 --junitxml=$LAB/3.13.xml -o cache_dir=$LAB/pytest-cache-13 --basetemp=$LAB/tmp-13",
+      "exit_code": 0,
+      "failed": [],
+      "inputs": "compatibility.sha256",
+      "inputs_sha256": "82f779816ebb08a25dff12d3cc2a56df5e22326f31374ffa3bc076f87a53d1f2",
+      "junit_sha256": "25efea7375e98577210f9e75fe2e93615831290d6920d9df7a9a0eafe1bbbc0e",
+      "log": "evidence/initial-3.13.log.gz",
+      "passed": 153,
+      "python": "3.13.5"
+    },
+    "initial-3.14": {
+      "command": "python -m pytest -q tests/test_exchange_bridge.py tests/test_exchange_catalog.py tests/test_exchange_contracts.py tests/test_exchange_eligibility.py tests/test_exchange_example.py tests/test_exchange_http.py tests/test_exchange_journal.py tests/test_exchange_lifecycle.py tests/test_exchange_lineage.py tests/test_exchange_operator.py tests/test_exchange_registry.py tests/test_exchange_release.py tests/test_exchange_scope.py tests/test_exchange_session_codec.py tests/test_exchange_sessions.py tests/test_discovery_paths.py tests/test_discovery_library_reads.py --durations=10 --junitxml=$LAB/3.14.xml -o cache_dir=$LAB/pytest-cache-14 --basetemp=$LAB/tmp-14",
+      "exit_code": 0,
+      "failed": [],
+      "inputs": "compatibility.sha256",
+      "inputs_sha256": "82f779816ebb08a25dff12d3cc2a56df5e22326f31374ffa3bc076f87a53d1f2",
+      "junit_sha256": "6b0bb10e18f8335710e912de40ec4d09ad2e37b94428bf80a1b8b36e28d6f89d",
+      "log": "evidence/initial-3.14.log.gz",
+      "passed": 153,
+      "python": "3.14.10"
+    },
+    "prepare-3.12": {
+      "command": "taskset -c 4 python -B -m pytest -q tests/test_delegated_inputs.py::test_ext_007_proxy tests/test_delegated_inputs.py::test_ext_005_paid_discovery_and_restart tests/test_delegated_inputs.py::test_ext_007_scorer_and_fresh_study_share_one_session tests/test_dsc_invention.py::test_dsc_027_synthesize tests/test_exploration_sessions.py::test_exploration_manual_pause_before_setup tests/test_exploration_sessions.py::test_exploration_pays_setup_once_across_periods tests/test_goal_contracts.py::test_ext_004_plan tests/test_goal_contracts.py::test_supplementary_binding_permissions_and_quotes --junitxml=$LAB/prepare-3.12.xml --durations=6 --basetemp=$LAB/extra-tmp-3.12 -o cache_dir=$LAB/check-extra-3.12",
+      "exit_code": 0,
+      "inputs": "preparation.sha256",
+      "inputs_sha256": "1adcbb9fecfa55b864e87aa7394caf4a30e64f3525a45f23c0d7cce31f22d1b9",
+      "junit_sha256": "356fccf6c3111e5c157bfaa0cc568c3769464361780806a323295ac2998c263f",
+      "log": "evidence/prepare-3.12.log.gz",
+      "passed": 8,
+      "python": "3.12.14"
+    },
+    "prepare-3.13": {
+      "command": "taskset -c 3 python -B -m pytest -q tests/test_session_integration.py::test_setup_rechecks_serving_point_after_adoption tests/test_session_integration.py::test_fixed_preparation_can_precede_a_permitted_period_renewal tests/test_exchange_sessions.py::test_repeated_development_is_distinct_from_paid_preparation tests/test_session_invoices.py::test_unauthorized_prepared_candidates_consume_only_the_preparation_quote tests/test_session_routes.py::test_session_preflights_economic_value_before_paid_preparation tests/test_discovery_paths.py::test_one_preparation_and_one_audit_before_spending --junitxml=$LAB/prepare-3.13.xml --durations=6 --basetemp=$LAB/extra-tmp-3.13 -o cache_dir=$LAB/check-extra-3.13",
+      "exit_code": 0,
+      "inputs": "preparation.sha256",
+      "inputs_sha256": "1adcbb9fecfa55b864e87aa7394caf4a30e64f3525a45f23c0d7cce31f22d1b9",
+      "junit_sha256": "4d6846c4da1f6eb550fb40acbf8fa547344b07351fde64820b99504a0cad1b4c",
+      "log": "evidence/prepare-3.13.log.gz",
+      "passed": 8,
+      "python": "3.13.5"
+    },
+    "prepare-3.14": {
+      "command": "taskset -c 4 python -B -m pytest -q tests/test_session_integration.py::test_setup_rechecks_serving_point_after_adoption tests/test_session_integration.py::test_fixed_preparation_can_precede_a_permitted_period_renewal tests/test_exchange_sessions.py::test_repeated_development_is_distinct_from_paid_preparation tests/test_session_invoices.py::test_unauthorized_prepared_candidates_consume_only_the_preparation_quote tests/test_session_routes.py::test_session_preflights_economic_value_before_paid_preparation tests/test_discovery_paths.py::test_one_preparation_and_one_audit_before_spending --junitxml=$LAB/prepare-3.14.xml --durations=6 --basetemp=$LAB/extra-tmp-3.14 -o cache_dir=$LAB/check-extra-3.14",
+      "exit_code": 0,
+      "inputs": "preparation.sha256",
+      "inputs_sha256": "1adcbb9fecfa55b864e87aa7394caf4a30e64f3525a45f23c0d7cce31f22d1b9",
+      "junit_sha256": "85db4065362869dac8f69dba6545c287246f7af437f1813f8c0d3ac57f839614",
+      "log": "evidence/prepare-3.14.log.gz",
+      "passed": 8,
+      "python": "3.14.10"
+    },
+    "screen-3.12": {
+      "command": "taskset -c 3 python -B -m coverage run --branch -m pytest -q tests/test_calibrated_evaluation.py::test_direct_measurements_reject_proxy_winner_and_replay_without_calls tests/test_calibrated_evaluation.py::test_direct_constraints_validation_and_monitoring tests/test_exchange_calibration.py tests/test_exchange_lifecycle.py::test_secondary_loss_preserves_raw_scores_and_restart_order tests/test_exchange_lifecycle.py::test_secondary_filter_preserves_earlier_journal_rules tests/test_exchange_lifecycle.py::test_secondary_loss_respects_direction_groups_and_fresh_decisions tests/test_exchange_lifecycle.py::test_secondary_loss_never_earns_recursive_or_transfer_credit tests/test_autonomous.py::test_abstention_and_infeasibility tests/test_autonomous.py::test_recommendation_budget_freeze_and_exact_replay tests/test_autonomous.py::test_held_out_never_reaches_optimization_or_changes_success tests/test_autonomous.py::test_transfer_requires_independent_evidence_and_does_not_install tests/test_autonomous.py::test_interruption_during_qualification_resumes_only_uncertain_work tests/test_autonomous.py::test_negative_transfer_is_not_recommended_again_in_the_recipient_family --durations=6 --junitxml=$LAB/screen-3.12.xml -o cache_dir=$LAB/check-screen-3.12 --basetemp=$LAB/tmp-screen-3.12",
+      "exit_code": 0,
+      "inputs": "inputs.sha256",
+      "inputs_sha256": "f61c5c20468ed321e9580f869cba8fbc1fbd2360c68b8d2ec89e60af24aebd3b",
+      "junit_sha256": "b61f62d3ae94eb9e268054e0fbaae63acfdba6f77c299b0e8d1a70bc76e381b5",
+      "log": "evidence/screen-3.12.log.gz",
+      "passed": 20,
+      "python": "3.12.14"
+    },
+    "screen-3.13": {
+      "command": "taskset -c 2 python -B -m pytest -q tests/test_calibrated_evaluation.py::test_direct_measurements_reject_proxy_winner_and_replay_without_calls tests/test_calibrated_evaluation.py::test_direct_constraints_validation_and_monitoring tests/test_exchange_calibration.py --durations=6 --junitxml=$LAB/screen-3.13.xml -o cache_dir=$LAB/check-screen-3.13 --basetemp=$LAB/tmp-screen-3.13",
+      "exit_code": 0,
+      "inputs": "inputs.sha256",
+      "inputs_sha256": "f61c5c20468ed321e9580f869cba8fbc1fbd2360c68b8d2ec89e60af24aebd3b",
+      "junit_sha256": "6914437e7342ffc7a356bfc709a24a893a1dfd780d00ac7e649d5fd9644f9e4c",
+      "log": "evidence/screen-3.13.log.gz",
+      "passed": 10,
+      "python": "3.13.5"
+    },
+    "screen-3.14": {
+      "command": "taskset -c 4 python -B -m pytest -q tests/test_calibrated_evaluation.py::test_direct_measurements_reject_proxy_winner_and_replay_without_calls tests/test_calibrated_evaluation.py::test_direct_constraints_validation_and_monitoring tests/test_exchange_calibration.py --durations=6 --junitxml=$LAB/screen-3.14.xml -o cache_dir=$LAB/check-screen-3.14 --basetemp=$LAB/tmp-screen-3.14",
+      "exit_code": 0,
+      "inputs": "inputs.sha256",
+      "inputs_sha256": "f61c5c20468ed321e9580f869cba8fbc1fbd2360c68b8d2ec89e60af24aebd3b",
+      "junit_sha256": "24abbac2090d7c191594743dae9d0ad22f6da2424d8f4857732517b60b2c99d6",
+      "log": "evidence/screen-3.14.log.gz",
+      "passed": 10,
+      "python": "3.14.10"
+    },
+    "wheel": {
+      "command": "taskset -c 3 python -IB - $LAB/certified-install/lib/python3.12/site-packages tests/test_calibrated_evaluation.py::test_direct_constraints_validation_and_monitoring tests/test_session_integration.py::test_setup_rechecks_serving_point_after_adoption",
+      "exit_code": 0,
+      "inputs": "inputs.sha256",
+      "inputs_sha256": "f61c5c20468ed321e9580f869cba8fbc1fbd2360c68b8d2ec89e60af24aebd3b",
+      "junit_sha256": "04ed39fe979d20600e3892d335caf4eb0be91c28559dfaf01354356ba92eed5b",
+      "log": "evidence/wheel.log.gz",
+      "passed": 2,
+      "python": "3.12.14"
+    }
+  },
+  "timing_operations": 24,
+  "trace": {
+    "anchors": {
+      "executed": 298,
+      "outside runtime coverage": 64
+    },
+    "historical_selectors": 243,
+    "tasks_with_changed_inputs": 163,
+    "unique_anchors": 303
+  }
+}

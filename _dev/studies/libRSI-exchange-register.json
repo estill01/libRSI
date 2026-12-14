@@ -1,0 +1,590 @@
+{
+  "schema": 1,
+  "predecessor": {
+    "tree": "6746c109445d31ff9de9bad09abd6309d1025f1d",
+    "program_sha256": "306865346a3d6a7c4974c28232252e8a99f3ca3e94316e9404fd214a9e67bb42",
+    "items": 362,
+    "blocks": 51,
+    "waves": 27,
+    "edges": 127
+  },
+  "items": [
+    {
+      "id": "REV-1",
+      "title": "Trace the full program",
+      "owner": "Release engineering",
+      "depends_on": [],
+      "wave": 1,
+      "status": "verified",
+      "scope": "Link 362 items to source and parse their test records. Retain the distinction between source delivery, individual checks, studies and evidence of a gain.",
+      "acceptance": "Every predecessor block and ID resolves. Preserve original input hashes, receipts, study outcomes and all test cases.",
+      "limit": "The predecessor uses several evidence types. A shared file-level check supplies weaker evidence than a dedicated assertion.",
+      "sources": [
+        "docs/implementation/program.json",
+        "docs/implementation/verify_predecessor.py",
+        "docs/implementation/discovery-originals.zip"
+      ],
+      "tests": [
+        "tests/test_exchange_release.py"
+      ],
+      "results": [
+        "traceability.json.gz"
+      ]
+    },
+    {
+      "id": "REV-2",
+      "title": "Review integration and fix broken decisions",
+      "owner": "Runtime and research",
+      "depends_on": [
+        "REV-1"
+      ],
+      "wave": 2,
+      "status": "verified",
+      "scope": "Exercise the boundaries among optimization, evidence, control, economics, accounting, adoption and recovery. Rank practical next steps.",
+      "acceptance": "The host respects local losses and independent claims, profiles survive restart and funding matches quoted prerequisites, scope and audit costs.",
+      "limit": "Host-supplied objectives, prices and evaluator revisions remain inputs. External effects and fresh population membership need host checks.",
+      "sources": [
+        "src/librsi/autonomous/engine.py",
+        "src/librsi/autonomous/maintenance.py",
+        "src/librsi/lifecycle/controller.py",
+        "src/librsi/sessions/planning.py",
+        "src/librsi/discovery/decisions.py",
+        "src/librsi/discovery/lineage.py",
+        "src/librsi/service/sessions.py",
+        "src/librsi/search/engine.py",
+        "src/librsi/recursion.py",
+        "src/librsi/sessions/rounds.py"
+      ],
+      "tests": [
+        "tests/test_exchange_lifecycle.py",
+        "tests/test_exchange_lineage.py",
+        "tests/test_exchange_scope.py",
+        "tests/test_exchange_sessions.py",
+        "tests/test_discovery_paths.py",
+        "tests/test_exchange_selector.py",
+        "tests/test_exchange_workers.py",
+        "tests/test_session_integration.py",
+        "tests/test_exchange_calibration.py",
+        "tests/test_calibrated_evaluation.py"
+      ],
+      "results": [
+        "sessions.json",
+        "discovery.json",
+        "fix.xml.gz",
+        "prepare-3.12.xml.gz",
+        "rc-sessions.json",
+        "rc-discovery.json",
+        "screen-3.12.xml.gz",
+        "wheel.xml.gz",
+        "certified-discovery.json",
+        "certified-sessions.json"
+      ]
+    },
+    {
+      "id": "REV-3",
+      "title": "Measure and reduce runtime costs",
+      "owner": "Persistence and search",
+      "depends_on": [
+        "REV-1"
+      ],
+      "wave": 2,
+      "status": "verified",
+      "scope": "Profile repeat work in journals, accounts, local libraries and transfers. Compare two installed versions with identical fixtures and prices.",
+      "acceptance": "Retain first and repeated CPU and wall samples, operation counts, disclosure roots and invoices. Check earlier storage formats and invalidate promptly.",
+      "limit": "Synthetic local costs. Full snapshots and linear reads still impose limits. CPU savings exclude time spent waiting on an external provider.",
+      "sources": [
+        "tests/exchange_baseline.py",
+        "src/librsi/autonomous/journal.py",
+        "src/librsi/discovery/knowledge.py",
+        "src/librsi/discovery/library.py",
+        "src/librsi/sessions/_session_db.py",
+        "src/librsi/sqlite_knowledge.py"
+      ],
+      "tests": [
+        "tests/test_exchange_catalog.py",
+        "tests/test_exchange_journal.py",
+        "tests/test_exchange_session_codec.py",
+        "tests/test_discovery_library_reads.py"
+      ],
+      "results": [
+        "old-a.json",
+        "old-b.json",
+        "new-a.json",
+        "new-b.json",
+        "calibration-times.log.gz",
+        "calibration-new-a.json",
+        "calibration-new-b.json"
+      ]
+    },
+    {
+      "id": "EX-1",
+      "title": "Export scoped evidence",
+      "owner": "Exchange contracts",
+      "depends_on": [
+        "REV-1"
+      ],
+      "wave": 2,
+      "status": "verified",
+      "scope": "Define a versioned, non-executable package for existing host methods. Bind bounded metrics, dependencies, provenance, limitations, terms and destination.",
+      "acceptance": "Aggregate eligible development groups only. Retain failures, require disclosure and recheck origin grants. Preserve raw and opaque lineage across releases.",
+      "limit": "Contributors and reviewers must inspect free text and verify the scope and coverage of a study. A cohort commitment cannot prove the absence of partial overlap.",
+      "sources": [
+        "src/librsi/exchange/contracts.py",
+        "src/librsi/exchange/contributions.py",
+        "src/librsi/discovery/_principles.py"
+      ],
+      "tests": [
+        "tests/test_exchange_contracts.py",
+        "tests/test_exchange_catalog.py",
+        "tests/test_exchange_bridge.py"
+      ],
+      "results": [
+        "pack-embedded.json"
+      ]
+    },
+    {
+      "id": "EX-2",
+      "title": "Calculate local suitability",
+      "owner": "Exchange policy",
+      "depends_on": [
+        "EX-1"
+      ],
+      "wave": 3,
+      "status": "verified",
+      "scope": "Check compatibility, independence, loss, uncertainty, time, trial cost, operating limits and projected future value on the recipient.",
+      "acceptance": "Mismatched contracts abstain. Conflicting, missing, outdated or underpowered studies and exact break-even cannot grant trial authority.",
+      "limit": "Bounds cover a fixed comparison under independent sampling. Cost and latency use supplied means. They do not bound future tails or account for adaptive selection.",
+      "sources": [
+        "src/librsi/exchange/scoring.py",
+        "src/librsi/exchange/bridge.py"
+      ],
+      "tests": [
+        "tests/test_exchange_contracts.py",
+        "tests/test_exchange_eligibility.py"
+      ],
+      "results": [
+        "pack-http.json"
+      ]
+    },
+    {
+      "id": "EX-3",
+      "title": "Run a durable group registry",
+      "owner": "Exchange storage",
+      "depends_on": [
+        "EX-1"
+      ],
+      "wave": 3,
+      "status": "verified",
+      "scope": "Support private teams and separately initialized public-read registries. Review, version, replicate, retract, supersede, expire and back up publications.",
+      "acceptance": "One head per publisher and name. Keep unfavorable reports across metadata revisions. Count sibling trials separately from outside groups. Verify the event chain and restore a snapshot.",
+      "limit": "One SQLite writer at a time. The operator assigns affiliations. A withdrawal cannot recall downloaded copies.",
+      "sources": [
+        "src/librsi/exchange/_database.py",
+        "src/librsi/exchange/registry.py"
+      ],
+      "tests": [
+        "tests/test_exchange_registry.py",
+        "tests/test_exchange_operator.py"
+      ],
+      "results": [
+        "browser.json"
+      ]
+    },
+    {
+      "id": "EX-4",
+      "title": "Serve and consume the versioned API",
+      "owner": "Transport",
+      "depends_on": [
+        "EX-2",
+        "EX-3"
+      ],
+      "wave": 4,
+      "status": "verified",
+      "scope": "Expose identity, version, metadata, assessment, review, report and availability routes. Reuse the same code path for the embedded client.",
+      "acceptance": "Exercise HTTP and embedded clients on pinned audiences. Validate OpenAPI against actual responses. Keep the recipient profile local during ranking.",
+      "limit": "Internet use requires an operator, a trusted HTTPS endpoint, external traffic controls and appropriate retention policies.",
+      "sources": [
+        "src/librsi/exchange/api.py",
+        "src/librsi/exchange/client.py",
+        "src/librsi/exchange/_openapi.py"
+      ],
+      "tests": [
+        "tests/test_exchange_http.py",
+        "tests/test_exchange_operator.py"
+      ],
+      "results": [
+        "pack-http.json",
+        "pack-embedded.json"
+      ]
+    },
+    {
+      "id": "EX-5",
+      "title": "Use evidence in the real planner",
+      "owner": "Recipient and discovery",
+      "depends_on": [
+        "EX-2",
+        "EX-3"
+      ],
+      "wave": 4,
+      "status": "verified",
+      "scope": "Prepay a bounded local comparison on unused cases. Keep the outcome, require a local approval and bind a short-lived recommendation to a registered host.",
+      "acceptance": "A conflict, revocation or expired lease restores ordinary ordering. Replay identifies the approval. Prove the same evidence cannot enter independent trials or research twice.",
+      "limit": "Advice may reorder eligible, same-stage static peers for one aggregate objective. The host retains every spending, direct qualification and adoption decision.",
+      "sources": [
+        "src/librsi/exchange/bridge.py",
+        "src/librsi/discovery/contracts.py",
+        "src/librsi/discovery/decisions.py",
+        "src/librsi/discovery/_journal.py",
+        "src/librsi/sessions/controller.py"
+      ],
+      "tests": [
+        "tests/test_exchange_bridge.py",
+        "tests/test_exchange_eligibility.py",
+        "tests/test_exchange_lineage.py",
+        "tests/test_exchange_example.py"
+      ],
+      "results": [
+        "pack-http.json"
+      ]
+    },
+    {
+      "id": "EX-6",
+      "title": "Build the browser repository",
+      "owner": "Web application",
+      "depends_on": [
+        "EX-4"
+      ],
+      "wave": 5,
+      "status": "verified",
+      "scope": "Provide a lightweight registry with search, filters, history, study intervals, editable fit checks, publication and review tools.",
+      "acceptance": "Exercise mobile and desktop browsing and the contributor and curator paths against the installed package. Include visible counterexamples and downloadable release details.",
+      "limit": "Browser fit inputs go to the selected registry. Python ranking stays local. Automated interaction was checked in Chromium.",
+      "sources": [
+        "src/librsi/exchange/static/index.html",
+        "src/librsi/exchange/static/app.css",
+        "src/librsi/exchange/static/app.js",
+        "tests/exchange_browser.py"
+      ],
+      "tests": [
+        "tests/test_exchange_operator.py",
+        "tests/test_exchange_http.py"
+      ],
+      "results": [
+        "browser.json",
+        "01-registry.png",
+        "02-fit.png",
+        "03-contrary.png",
+        "04-phone.png",
+        "05-review.png"
+      ]
+    },
+    {
+      "id": "EX-7",
+      "title": "Provide operation and recovery procedures",
+      "owner": "Operations",
+      "depends_on": [
+        "EX-4",
+        "EX-5",
+        "EX-6"
+      ],
+      "wave": 6,
+      "status": "verified",
+      "scope": "Document group setup, audience separation, key rotation, review, failures, backup and restore. Package the CLI and example service unit. Offer a dedicated server bundle without the optimizer dependencies.",
+      "acceptance": "Check documentation snippets, serve a private group and a public sample on loopback, check backup continuity and verify the unit syntax. Boot the bundle and recover a running backup with only the 14 locked web dependencies on Python 3.12, 3.13 and 3.14.",
+      "limit": "The Linux unit was checked offline. No system daemon, Internet endpoint or third-party identity service was deployed.",
+      "sources": [
+        "src/librsi/exchange/__main__.py",
+        "deploy/exchange/librsi-exchange.service",
+        "docs/exchange-operations.md",
+        "docs/exchange.md"
+      ],
+      "tests": [
+        "tests/test_exchange_operator.py",
+        "tests/test_exchange_release.py"
+      ],
+      "results": [
+        "browser.json",
+        "install.json",
+        "operator.txt",
+        "host.json"
+      ]
+    },
+    {
+      "id": "EX-8",
+      "title": "Qualify transfer and disagreement",
+      "owner": "Evaluation",
+      "depends_on": [
+        "EX-4",
+        "EX-5",
+        "EX-6"
+      ],
+      "wave": 6,
+      "status": "verified",
+      "scope": "Exercise the complete application loop, including a bad transfer, disagreement, withdrawal and offline behavior. Measure bounded retrieval.",
+      "acceptance": "Match embedded and HTTP results, cross-check gains independently and compare identical rankings on two catalog sizes. Measure incremental value against a similarly funded local screen on stable and shifted packing and scheduling tasks. Separately compare a local reserve after a statistical hold with two alternative uses of the same allowance. Demonstrate a fresh recipient, restored standalone server and outside reports in public-read mode on loopback.",
+      "limit": "Six campaign pairs per cell in the first pilot and eight triples per load in the reserve study. The populations are generated and the prices simulated.",
+      "sources": [
+        "examples/shared_learning.py",
+        "tests/exchange_performance.py"
+      ],
+      "tests": [
+        "tests/test_exchange_example.py",
+        "tests/test_exchange_bridge.py",
+        "tests/test_exchange_http.py"
+      ],
+      "results": [
+        "pack-http.json",
+        "pack-embedded.json",
+        "selection.json",
+        "pilot-summary.json",
+        "reserve-summary.json",
+        "pilot.zip",
+        "reserve.zip",
+        "public.json",
+        "public.log.gz"
+      ]
+    },
+    {
+      "id": "REV-4",
+      "title": "Verify and package the candidate",
+      "owner": "Release engineering",
+      "depends_on": [
+        "REV-2",
+        "REV-3",
+        "EX-7",
+        "EX-8"
+      ],
+      "wave": 7,
+      "status": "verified",
+      "scope": "Keep a distinct tested inventory and an offline review. Audit the distribution, install independently and reconcile the current and historical records.",
+      "acceptance": "Recheck the predecessor, recompute coverage from all modules, compare repeated builds, run installed examples and account for all tracked checks.",
+      "limit": "This is a local release candidate. No package upload or deployment. General recursive advantage and live effectiveness remain open.",
+      "sources": [
+        "MANIFEST.in",
+        "pyproject.toml",
+        "tools/check_install.py",
+        "tests/block25_domain_audit.py",
+        "tests/block26_release_audit.py",
+        "docs/release-gate.md"
+      ],
+      "tests": [
+        "tests/test_exchange_release.py",
+        "tests/test_block25_cross_domain_agnosticism.py",
+        "tests/test_block26_release_gate.py"
+      ],
+      "results": [
+        "inputs.sha256",
+        "full.xml.gz",
+        "coverage.json.gz",
+        "builds.json",
+        "install.json",
+        "3.13.xml.gz",
+        "3.14.xml.gz",
+        "integrated.sha256",
+        "integrated-rounds.py.gz",
+        "fix.json.gz",
+        "prepare-3.13.xml.gz",
+        "prepare-3.14.xml.gz",
+        "rc-install.json",
+        "rc-host.json",
+        "server-kit.json",
+        "preparation.sha256",
+        "engine.json.gz",
+        "screen-3.13.xml.gz",
+        "screen-3.14.xml.gz",
+        "certified-install.json",
+        "certified-host.json",
+        "wheel.xml.gz",
+        "after-full.txt"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "priority": "Critical",
+      "title": "Withdrawal and fallback",
+      "problem": "A fallback that failed monitoring could return to service, including after a restart. Retiring a dependent revision could also restore an obsolete dependency.",
+      "change": "Monitor the exact revision and active head, and stop serving when neither current nor fallback is eligible. Respect suspensions in the source and recipient.",
+      "test": "tests/test_exchange_lifecycle.py::test_failing_fallback_is_withdrawn_before_serving_and_on_reopen",
+      "file": "src/librsi/autonomous/maintenance.py"
+    },
+    {
+      "priority": "High",
+      "title": "Eligibility before ranking",
+      "problem": "A better primary score could bury the only admissible candidate and pay a recursive selector for a secondary regression.",
+      "change": "Keep raw observations and apply secondary constraints before assigning development credit. Preserve older journals’ original rule.",
+      "test": "tests/test_exchange_lifecycle.py::test_secondary_loss_never_earns_recursive_or_transfer_credit",
+      "file": "src/librsi/autonomous/qualification.py"
+    },
+    {
+      "priority": "High",
+      "title": "Recursive search parity",
+      "problem": "The comparison could ignore the target family, registered methods, incumbent and transfer exclusions. In the review fixture, this changed the first configuration.",
+      "change": "Give both arms the actual target search context, keep higher-level tuning separate and abstain when a proposer cannot meet the matched allowance.",
+      "test": "tests/test_exchange_selector.py::test_matching_history_transfer_and_proposals_at_every_target_depth",
+      "file": "src/librsi/recursion.py"
+    },
+    {
+      "priority": "High",
+      "title": "Initial budget check",
+      "problem": "A plan with no compute capacity could consume the only independent evidence before failing. An adapter could drop a requested ledger.",
+      "change": "Check minimum funding and competition before reservation. Forward the shared ledger to registered functions and expose the recursion allowance.",
+      "test": "tests/test_exchange_lifecycle.py::test_preflight_keeps_impossible_budgets_from_consuming_evidence",
+      "file": "src/librsi/autonomous/client.py"
+    },
+    {
+      "priority": "High",
+      "title": "Full cost of a route",
+      "problem": "A $9 extension could pay an $8 diagnostic and strand its follow-up. An alternative $18 standalone action obscured a $13 linked path.",
+      "change": "Compare complete authorized paths, count a shared prerequisite once and reserve direct checks and the audit. Reprice each leg after evidence or approval.",
+      "test": "tests/test_discovery_paths.py::test_paused_path_needs_a_complete_new_allowance",
+      "file": "src/librsi/sessions/rounds.py"
+    },
+    {
+      "priority": "High",
+      "title": "Fresh authority after a pause",
+      "problem": "A second session could claim the required evidence while an earlier investigation waited for approval.",
+      "change": "Recheck the exact pending scope, calendar and evidence at consent and before dispatch. Avoid charging for unusable setup.",
+      "test": "tests/test_exchange_scope.py::test_approved_scheduled_path_rechecks_before_first_dispatch",
+      "file": "src/librsi/discovery/consent.py"
+    },
+    {
+      "priority": "High",
+      "title": "Weighted research signals",
+      "problem": "Learning on only the primary gain could invert a weighted decision and mix incompatible units. Some research bills missed non-dollar spend.",
+      "change": "Use the agreed normalized utility, matched probes and signed losses. Attribute the measured development bill across meters separately from qualification.",
+      "test": "tests/test_exchange_lineage.py::test_weighted_probe_and_signed_episode_follow_the_agreed_goal",
+      "file": "src/librsi/discovery/decisions.py"
+    },
+    {
+      "priority": "High",
+      "title": "Independent groups",
+      "problem": "Aliases, transformed originals and indirect shared ancestors could inflate counts or let a protected case reappear as training data.",
+      "change": "Check opaque and legacy identifiers in both directions. Resolve connected ancestry even through unselected records. Withhold learning on conflicts.",
+      "test": "tests/test_exchange_eligibility.py::test_exchange_and_session_panel_claims_are_reciprocal",
+      "file": "src/librsi/discovery/lineage.py"
+    },
+    {
+      "priority": "High",
+      "title": "Contrary local results",
+      "problem": "An exact local loss carrying metric, stage and baseline pins could be missed when testing, approving or using a recommendation.",
+      "change": "Screen current local suggestions and vetoes together. Extra pins can block a match without turning a favorable observation into authority.",
+      "test": "tests/test_exchange_bridge.py::test_contribution_pins_cannot_hide_a_scoped_local_loss",
+      "file": "src/librsi/discovery/knowledge.py"
+    },
+    {
+      "priority": "High",
+      "title": "Publication history",
+      "problem": "A title change or new version could hide unfavorable peer reports for the same comparison. Sibling reports could be mistaken for outside confirmation.",
+      "change": "Carry reports, terms and expiry by comparison and organization. Count each outside group once and preserve visible gaps after retraction.",
+      "test": "tests/test_exchange_registry.py::test_unchanged_comparison_cannot_erase_unfavorable_reports",
+      "file": "src/librsi/exchange/registry.py"
+    },
+    {
+      "priority": "High",
+      "title": "Paid parallel work",
+      "problem": "A failing early ticket could discard later results. On recovery a three-ticket batch could execute all three callbacks again.",
+      "change": "Checkpoint successful scores against the issued ticket as they complete. Replay in issue order and reevaluate only missing work. Providers still own unresolved invoices.",
+      "test": "tests/test_exchange_workers.py::test_recover_only_missing_work_and_keep_the_issued_history",
+      "file": "src/librsi/search/engine.py"
+    },
+    {
+      "priority": "Medium",
+      "title": "Reports across interfaces",
+      "problem": "The public projection could hide legitimate parameters or costs named labels or rows together with private data.",
+      "change": "Project authorized configuration and numeric amounts by their registered position. Keep raw observations private.",
+      "test": "tests/test_exchange_sessions.py::test_public_parameter_and_meter_names_do_not_hide_private_evidence",
+      "file": "src/librsi/service/sessions.py"
+    },
+    {
+      "priority": "Medium",
+      "title": "Avoid repeated decoding",
+      "problem": "One recipient query could rebuild an issuer history for every row. Library reads decoded verified records twice and checkpoints encoded the same state twice.",
+      "change": "Batch permission checks per operation, validate native rows in one ordered read and hash the exact serialized body. Keep prior encodings and verify every new read.",
+      "test": "tests/test_discovery_library_reads.py::test_known_root_still_validates_unrelated_invalid_occurrences",
+      "file": "src/librsi/sqlite_knowledge.py"
+    },
+    {
+      "priority": "Medium",
+      "title": "What actually ships",
+      "problem": "The source archive had 11 links to omitted checkout files. Discovery evidence referred to a different release under the same version string.",
+      "change": "Check shipped guides, limit browser payloads, archive candidate hashes separately and reconstitute the previous inputs without relabeling their results.",
+      "test": "tests/test_exchange_release.py::test_published_guides_link_only_to_shipped_files",
+      "file": "tests/block26_release_audit.py"
+    },
+    {
+      "priority": "Medium",
+      "title": "Stop reason after adoption",
+      "problem": "When an adoption removed the last affordable route, a second run spent nothing but attributed its stop to stale evidence. Replacing the evidence alone would still leave the work unfunded.",
+      "change": "Check for an affordable setup before screening fresh cohorts. Let the planner report budget exhaustion when none fits. Retain the evidence veto for paid work.",
+      "file": "src/librsi/sessions/rounds.py",
+      "test": "tests/test_session_integration.py::test_setup_rechecks_serving_point_after_adoption"
+    },
+    {
+      "priority": "High",
+      "title": "Independent checks for provisional choices",
+      "problem": "The new secondary screen could stop calibrated recommendations before a funded direct validation. A development cost rose from zero to one, within the cap. The direct evaluator measured zero on both independent panels.",
+      "change": "When no feasible option clears the secondary screen, allow one frozen calibrated recommendation to face separate direct validation and qualification. Keep its search credit at zero, expose the development warning and forbid automatic use or a hard-cap exception.",
+      "file": "src/librsi/autonomous/engine.py",
+      "test": "tests/test_exchange_calibration.py"
+    }
+  ],
+  "opportunities": [
+    {
+      "rank": 1,
+      "title": "Choose between local search and a protected reserve",
+      "impact": "High impact",
+      "effort": "Medium effort",
+      "reason": "A prespecified local reserve recovered 23.10 points against more publisher screening in shifted scheduling. Local-only search matched that quality for $9.90 less. The reserve is available as an optional study recipe.",
+      "experiment": "Compare the net value of paying for shared research with an independent local screen before committing. Test a frozen trigger on unseen task families with real repetition costs, varying drift, prices and the number of recipients. Preserve the original veto and fresh direct checks. Report wrong transfers, holds and forgone gains."
+    },
+    {
+      "rank": 2,
+      "title": "Make a comparison campaign explicit",
+      "impact": "High impact",
+      "effort": "Medium effort",
+      "reason": "A fixed-comparison bound cannot cover screening hundreds of packages, retesting across months or silently changing populations.",
+      "experiment": "Add a local campaign ledger that records hypotheses, horizons, group commitments, remaining error allowance and expiry. Compare against the current single-trial gate on stable, delayed, reversed and null cases. Measure false adoptions and missed breakthroughs together."
+    },
+    {
+      "rank": 3,
+      "title": "Tie transfer to observable context",
+      "impact": "High impact",
+      "effort": "Medium effort",
+      "reason": "The two packing populations satisfy the same declared capacity and solver pins. A distinctive item changes which rule wins.",
+      "experiment": "Qualify a pre-decision feature such as maximum item concentration on independent tasks. Compare a frozen context policy with one global rule, ordinary search and abstention. Charge for observing the feature and test routing errors when it disappears."
+    },
+    {
+      "rank": 4,
+      "title": "Improve the return on recursive experiments",
+      "impact": "High impact",
+      "effort": "Large effort",
+      "reason": "A three-trial downstream comparison cannot exercise a hybrid first proposed after four observations. The previous adaptive baseline remains competitive at lower cost.",
+      "experiment": "Use a preregistered five-or-more-trial invention arm and a cheaper direct arm. Price opportunity cost, tune only on development families and confirm the learned trigger on new problems. Publish the break-even reuse count or report that no count is supported."
+    },
+    {
+      "rank": 5,
+      "title": "Separate durable manifests from receipts",
+      "impact": "Medium impact",
+      "effort": "Large effort",
+      "reason": "An inexpensive callback can be dominated by full account rewrites. The native discovery library still validates history on each read.",
+      "experiment": "Move invariant manifests to content-addressed records and append compact receipts. Qualify prefix recovery, rollback, revocation during replay and compatibility before migration. Track bytes, CPU and p95 latency by history size."
+    },
+    {
+      "rank": 6,
+      "title": "Unify the owner’s decision history",
+      "impact": "Medium impact",
+      "effort": "Medium effort",
+      "reason": "Owners can inspect a known investigation or trial, but comparing outcomes across applications still requires assembling several journals.",
+      "experiment": "Add a local index of target, evaluator, policy, approval, independent audit, rollback and spend. Distinguish initial target attainment from current audit support. Test withdrawal and profile isolation. Make cross-application exports separately reviewed."
+    },
+    {
+      "rank": 7,
+      "title": "Pilot a public community carefully",
+      "impact": "High impact",
+      "effort": "External resources",
+      "reason": "Affiliation, representativeness and group independence are operator or contributor assertions. Downloads and stale replicas cannot be recalled.",
+      "experiment": "Before broader use, recruit independent reviewers, define moderation and retention rules and rehearse withdrawal, backup restore and load on the intended host. Use signed release statements and external checkpoints if mirrors become necessary."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+Verified 1,087 source, test and evidence files
+{"librsi-0.3.0-py3-none-any.whl": "86ff423abc80a8d632dbf800ec7e430d574e4631cb7545bd9258907c8185ba07", "librsi-0.3.0.tar.gz": "e81be2ddd2f7b2803b11a2d6a2f885aeab5658d5d0acd241de1309b8b87b1a9f"}
+Discovery qualification matches the current revision
+Reconciled 2,034 integrated passes and the same 1,661 fast passes on all three Python versions
+Decision report reproduces exactly
+Scope registered
+Historical wheel verified 7f6b8738886fdd7fdd4640c3708d2e82456b5c9d4b7370766f723ef0f1da7bd9
+Archive files 22 measured sources 318 reviewed changes 30
+llm n 40 power 0.826806 attempts 1670
+  qualification all base vs syntax -0.025 -0.083899 0.033899 practical equivalence hits 26 29 new/lost 2 5 net-h1 -0.02935 crossover None
+  replication all base vs syntax -0.058333 -0.165388 0.048722 practical equivalence hits 19 26 new/lost 1 8 net-h1 -0.06268 crossover None
+math n 40 power 0.836759 attempts 826
+  qualification all dispatch vs vector -0.003119 -0.007202 0.000964 practical equivalence hits 40 40 new/lost 0 0 net-h1 -0.00962 crossover None
+  replication all dispatch vs vector -0.004326 -0.006761 -0.00189 practical equivalence hits 40 40 new/lost 0 0 net-h1 -0.01083 crossover None
+ml n 40 power 0.836759 attempts 1730
+  qualification all base vs loose 0.004902 -0.106333 0.116138 insufficient evidence hits 111 111 new/lost 6 6 net-h1 0.0016 crossover None
+  replication all base vs loose -0.06043 -0.182214 0.061354 insufficient evidence hits 108 117 new/lost 0 9 net-h1 -0.06373 crossover None
+operations n 40 power 0.836759 attempts 694
+  qualification all base vs beam 0.257123 0.210088 0.304157 benefit hits 17 0 new/lost 17 0 net-h1 0.25382 crossover 1
+  replication all base vs beam 0.270161 0.222252 0.31807 benefit hits 22 0 new/lost 22 0 net-h1 0.26685 crossover 1
+retrieval n 40 power 0.811166 attempts 1839
+  qualification all base vs short 0.055425 -0.005985 0.116835 practical equivalence hits 24 23 new/lost 2 1 net-h1 0.04957 crossover None
+  replication all base vs short 0.027388 -0.024465 0.079241 practical equivalence hits 28 28 new/lost 0 0 net-h1 0.02154 crossover None
+self n 32 power 0.885562 attempts 2402
+  qualification novel base vs adaptive 0.0 0.0 0.0 insufficient evidence hits 33 33 new/lost 0 0 net-h1 -0.00145 crossover None
+  qualification reversal base vs adaptive 0.0 0.0 0.0 insufficient evidence hits 24 24 new/lost 0 0 net-h1 -0.00145 crossover None
+  qualification stable base vs adaptive 0.0 0.0 0.0 insufficient evidence hits 54 54 new/lost 0 0 net-h1 -0.00146 crossover None
+  replication novel base vs adaptive 0.0 0.0 0.0 insufficient evidence hits 23 23 new/lost 0 0 net-h1 -0.00146 crossover None
+  replication reversal base vs adaptive 0.0 0.0 0.0 insufficient evidence hits 27 27 new/lost 0 0 net-h1 -0.00146 crossover None
+  replication stable base vs adaptive 0.0 0.0 0.0 insufficient evidence hits 38 38 new/lost 0 0 net-h1 -0.00146 crossover None
+software n 40 power 0.836759 attempts 826
+  qualification all cache vs base 0.224613 0.212602 0.236623 benefit hits 40 38 new/lost 2 0 net-h1 0.21776 crossover 1
+  replication all cache vs base 0.221817 0.217403 0.226231 benefit hits 40 40 new/lost 0 0 net-h1 0.21496 crossover 1
+Totals: {'receipts': 9987, 'arm-seconds': 30.281520788999998, 'arms': 49, 'scored': 9840, 'held': 7664, 'local-model-calls': 1657, 'model-tokens': 9305, 'paired-gates': 163, 'comparisons': 104, 'intervals': 374, 'practical equivalence': 6, 'insufficient evidence': 8, 'schedules': 676, 'benefit': 4, 'generations': 7152, 'nested-history': 384, 'matched-generations': 1152, 'technical-failures': 0}
+Scope public-regression
+Historical wheel verified 7f6b8738886fdd7fdd4640c3708d2e82456b5c9d4b7370766f723ef0f1da7bd9
+Archive files 22 measured sources 318 reviewed changes 30
+llm n 40 power 0.826806 attempts 1670
+  qualification all base vs syntax -0.025 -0.083899 0.033899 practical equivalence hits 26 29 new/lost 2 5 net-h1 -0.0289 crossover None
+  replication all base vs syntax -0.058333 -0.165388 0.048722 practical equivalence hits 19 26 new/lost 1 8 net-h1 -0.06223 crossover None
+math n 40 power 0.836759 attempts 826
+  qualification all dispatch vs vector -0.005067 -0.00668 -0.003455 practical equivalence hits 40 40 new/lost 0 0 net-h1 -0.014 crossover None
+  replication all dispatch vs vector -0.004112 -0.007531 -0.000693 practical equivalence hits 40 40 new/lost 0 0 net-h1 -0.01304 crossover None
+ml n 40 power 0.836759 attempts 1730
+  qualification all base vs loose 0.004902 -0.106333 0.116138 insufficient evidence hits 111 111 new/lost 6 6 net-h1 -0.00104 crossover None
+  replication all base vs loose -0.06043 -0.182214 0.061354 insufficient evidence hits 108 117 new/lost 0 9 net-h1 -0.06637 crossover None
+operations n 40 power 0.836759 attempts 694
+  qualification all base vs beam 0.257123 0.210088 0.304157 benefit hits 17 0 new/lost 17 0 net-h1 0.25169 crossover 1
+  replication all base vs beam 0.270161 0.222252 0.31807 benefit hits 22 0 new/lost 22 0 net-h1 0.26471 crossover 1
+retrieval n 40 power 0.811166 attempts 1839
+  qualification all base vs short 0.055425 -0.005985 0.116835 practical equivalence hits 24 23 new/lost 2 1 net-h1 0.04835 crossover None
+  replication all base vs short 0.027388 -0.024465 0.079241 practical equivalence hits 28 28 new/lost 0 0 net-h1 0.02031 crossover None
+self n 32 power 0.885562 attempts 2402
+  qualification novel base vs adaptive 0.0 0.0 0.0 insufficient evidence hits 33 33 new/lost 0 0 net-h1 -0.00266 crossover None
+  qualification reversal base vs adaptive 0.0 0.0 0.0 insufficient evidence hits 24 24 new/lost 0 0 net-h1 -0.00266 crossover None
+  qualification stable base vs adaptive 0.0 0.0 0.0 insufficient evidence hits 54 54 new/lost 0 0 net-h1 -0.00266 crossover None
+  replication novel base vs adaptive 0.0 0.0 0.0 insufficient evidence hits 23 23 new/lost 0 0 net-h1 -0.00266 crossover None
+  replication reversal base vs adaptive 0.0 0.0 0.0 insufficient evidence hits 27 27 new/lost 0 0 net-h1 -0.00266 crossover None
+  replication stable base vs adaptive 0.0 0.0 0.0 insufficient evidence hits 38 38 new/lost 0 0 net-h1 -0.00266 crossover None
+software n 40 power 0.836759 attempts 826
+  qualification all cache vs base 0.216433 0.212185 0.220681 benefit hits 40 40 new/lost 0 0 net-h1 0.20848 crossover 1
+  replication all cache vs base 0.220036 0.210699 0.229372 benefit hits 40 38 new/lost 2 0 net-h1 0.21208 crossover 1
+Totals: {'receipts': 9987, 'arm-seconds': 34.45828284299999, 'arms': 49, 'scored': 9840, 'held': 7664, 'local-model-calls': 1657, 'model-tokens': 9305, 'paired-gates': 163, 'comparisons': 104, 'intervals': 374, 'practical equivalence': 6, 'insufficient evidence': 8, 'schedules': 676, 'benefit': 4, 'generations': 7152, 'nested-history': 384, 'matched-generations': 1152, 'technical-failures': 0}
+Public regression checks 18 flagged []
+Discovery candidate checks passed. This check reuses recorded observations and does not rerun trials.
