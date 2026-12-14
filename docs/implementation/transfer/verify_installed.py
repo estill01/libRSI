@@ -21,7 +21,8 @@ from pathlib import Path
 root=Path.cwd()/"installed"
 sys.path.insert(0,str(root))
 from librsi.exchange import portable, conditions, recipient
-for module in (portable, conditions, recipient):
+from librsi.exchange.portable import report, scoped
+for module in (portable, conditions, recipient, report, scoped):
     if not Path(module.__file__).resolve().is_relative_to(root):
         raise RuntimeError("Imported a different installation")
 sys.argv=sys.argv[1:]

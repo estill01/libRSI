@@ -47,6 +47,22 @@ count agrees. Losing the denominator, disputing a premise or letting one expire
 prevents a positive result. The forecast vector keeps the same conditional
 number with a different assurance level.
 
+## Interoperation across processes
+
+Use the [ordered expression profile](../../exchange-scoped.md) when receiving
+a claim and a separately identified mapping. Pin the agreed namespace and
+version outside the incoming document. Compare the full normalized result.
+Changing a price, revision, scope or unit can invalidate an earlier mapping.
+A consumer should keep named assumptions, exceptions, conflicting facts,
+unresolved values and failures visible. Record an unsupported operation or
+a discrepancy before taking any further action.
+
+Use a [full assessment report](../../exchange-report.md) to replay the
+recipient's historical question separately. A positive lower bound for the
+primary metric can coexist with a projected net loss once per-use overhead
+is included. An unmeasured cost stays unknown. The host supplies its current
+policy, clock and observations before making a new decision.
+
 ## Updating the graph
 
 From the repository root run
@@ -69,7 +85,6 @@ downstream tasks before changing their status. Use `checked` for scoped behavior
 work, `external` for work that depends on outside inputs and `planned` for an
 unstarted task. Independent nodes can share a wave while requiring different
 external inputs.
-
 
 ## Focused evidence
 

@@ -2,7 +2,7 @@
 
 Use a lesson from another project only when its assumptions survive local checks and its expected value clears the best available alternative. A shared claim can justify an investigation. The recipient still controls every measurement and every change.
 
-**15 tasks · 23 dependencies · 8 waves**
+**17 tasks · 28 dependencies · 8 waves**
 
 Edit [register.json](register.json) and run `python plan.py` in this directory. Use `--check` to validate the graph, referenced evidence and generated view. Use `--ready` for unblocked work or `--impact ID` for dependent tasks.
 
@@ -21,6 +21,8 @@ flowchart TD
     T-01 --> T-02
     T-05["T-05 · Reviewed publications"]
     T-01 --> T-05
+    T-17["T-17 · Historical assessment replay"]
+    T-01 --> T-17
     T-03["T-03 · Revision and replay"]
     T-02 --> T-03
     T-04["T-04 · Independent subgroup checks"]
@@ -29,6 +31,9 @@ flowchart TD
     T-05 --> T-06
     T-07["T-07 · Compare local alternatives"]
     T-02 --> T-07
+    T-16["T-16 · Scoped wire evaluation"]
+    T-01 --> T-16
+    T-02 --> T-16
     T-08["T-08 · Controlled trial"]
     T-03 --> T-08
     T-07 --> T-08
@@ -45,6 +50,8 @@ flowchart TD
     T-06 --> T-12
     T-09 --> T-12
     T-10 --> T-12
+    T-16 --> T-12
+    T-17 --> T-12
     T-13["T-13 · Independent field evidence"]
     T-10 --> T-13
     T-11 --> T-13
@@ -61,15 +68,17 @@ Wave | Work | Owner | Needs | Status
 1 | [T-01](#t-01) Portable claim contract | Semantics | – | checked
 2 | [T-02](#t-02) Conditional evaluation | Semantics | T-01 | checked
 2 | [T-05](#t-05) Reviewed publications | Registry | T-01 | checked
+2 | [T-17](#t-17) Historical assessment replay | Conformance | T-01 | checked
 3 | [T-03](#t-03) Revision and replay | Runtime | T-02 | checked
 3 | [T-04](#t-04) Independent subgroup checks | Conformance | T-02 | checked
 3 | [T-06](#t-06) Client and wire checks | Transport | T-05 | checked
 3 | [T-07](#t-07) Compare local alternatives | Decisions | T-02 | checked
+3 | [T-16](#t-16) Scoped wire evaluation | Conformance | T-01, T-02 | checked
 4 | [T-08](#t-08) Controlled trial | Recipient | T-03, T-07 | checked
 4 | [T-10](#t-10) Learn operating conditions | Inference | T-02, T-07 | measured
 5 | [T-09](#t-09) Monitor local impact | Recipient | T-06, T-08 | checked
 6 | [T-11](#t-11) Equal-budget comparison | Study | T-04, T-09 | measured
-6 | [T-12](#t-12) Installed consumer | Integration | T-06, T-09, T-10 | checked
+6 | [T-12](#t-12) Installed consumer | Integration | T-06, T-09, T-10, T-16, T-17 | checked
 7 | [T-13](#t-13) Independent field evidence | Study | T-10, T-11 | external
 7 | [T-14](#t-14) Independent compatibility review | Conformance | T-04, T-12 | external
 8 | [T-15](#t-15) Generalization decision | Governance | T-13, T-14 | planned
@@ -105,6 +114,17 @@ Old copies remain in recipients’ possession. Consumers must refresh current st
 - [`test_pending_ownership_independent_review_and_visibility`](../../../tests/test_exchange_portable_registry.py)
 - [`test_immutable_versions_review_rejection_and_backup`](../../../tests/test_exchange_portable_registry.py)
 - [`test_live_parent_is_mandatory_even_after_a_successful_download`](../../../tests/test_exchange_portable_registry.py)
+
+### T-17
+
+Reconstruct the observed release, profile, assessment clock and optional local comparison. Recompute the complete assessment and detect a changed amount, numeric type, identity or version.
+
+A historical snapshot can be valid and out of date. A projection remains conditional. Recheck current evidence, permissions, costs, the alternative and outcomes before any use.
+
+- [`report.py`](../../../src/librsi/exchange/portable/report.py)
+- [`exchange-report.md`](../../exchange-report.md)
+- [`test_typed_report_replays_loss_and_incompatible_baseline`](../../../tests/test_exchange_report.py)
+- [`test_report_requires_pinned_version_types_and_all_attribution`](../../../tests/test_exchange_report.py)
 
 ### T-03
 
@@ -146,6 +166,18 @@ Estimated success, future use and value per unit are local assumptions. An appea
 
 - [`test_an_independent_local_choice_sets_the_hurdle_and_failure_fallback`](../../../tests/test_exchange_recipient.py)
 - [`test_every_hold_is_visible_and_no_graph_overrides_v1`](../../../tests/test_exchange_recipient.py)
+
+### T-16
+
+Evaluate ordered typed claims with independent observation commitments. Preserve version, scale, conflict precedence, explicit failures and bounded expansion in a canonical result. Keep raw observations in the local trace.
+
+Matching the finite calculation cannot establish source accuracy or confer authority. The host pins the namespace and semantics separately. This profile has no implicit conversion to a published graph.
+
+- [`scoped.py`](../../../src/librsi/exchange/portable/scoped.py)
+- [`exchange-scoped.md`](../../exchange-scoped.md)
+- [`test_independent_wire_identity_with_defaults_and_private_trace`](../../../tests/test_exchange_scoped.py)
+- [`test_exact_measures_logic_and_strict_missing_operands`](../../../tests/test_exchange_scoped.py)
+- [`test_depth_expansion_and_aggregate_limits_count_referenced_paths`](../../../tests/test_exchange_scoped.py)
 
 ### T-08
 
@@ -210,9 +242,9 @@ Needs consenting hosts with fresh observations. Repeated examples or synthetic p
 
 ### T-14
 
-Have a separate implementation review and reproduce the published vectors. Keep version pins, unsupported semantics and counterexamples visible.
+Independently review the supported semantics, reproduce the complete normalized vectors and challenge them with new recipient mappings, including adverse replications. Preserve disagreements and unsupported cases.
 
-Requires an independent review of the proposed contract and agreement on supported operations.
+Controlled cross-implementation replay is positive evidence about compatibility. An independent reviewer still needs to confirm the scope, source binding and handling of corrections.
 
 ### T-15
 
