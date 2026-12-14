@@ -1,0 +1,159 @@
+"""Effect measurements from fresh local pairs. Raw rows are never journaled."""
+
+from __future__ import annotations
+
+import math
+from collections import Counter
+from dataclasses import dataclass, replace
+
+from ...sessions.inputs import Case, Cohort
+from ..contracts import Evidence, Record, Release, bounded_mean, nested
+from ..scoring import Profile, assess
+from .choices import Decision, Policy, _amount, _bounds, _value
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Stratum(Record):
+    stratum: str
+    attempted: int
+    groups: int
+    gain: float | None
+    lower: float
+    upper: float
+    passed: bool
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Impact(Record):
+    """One paired study. A dollar valuation of metric units remains an assumption."""
+
+    phase: str
+    status: str
+    reasons: tuple[str, ...]
+    metric: str
+    unit: str
+    forecast_gain: float
+    observed: Evidence
+    gain_error: float | None
+    lower: float
+    upper: float
+    strata: tuple[Stratum, ...]
+    paired_operating_savings_usd: float | None
+    paired_value_usd: float | None
+    forecast_net_usd: float
+    conditional_net_usd: float | None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "observed", nested(Evidence, self.observed))
+        object.__setattr__(self, "strata", tuple(nested(Stratum, row) for row in self.strata))
+        object.__setattr__(self, "reasons", tuple(self.reasons))
+
+
+class Pairs:
+    """Apply registered guards to the same complete pairs used in the aggregate."""
+
+    def __init__(self, panel: Cohort, policy: Policy):
+        self.counts = Counter(case.stratum for case in panel.cases)
+        if any(self.counts[g.stratum] < g.min_groups for g in policy.protections):
+            raise ValueError("insufficient prespecified groups for a protected stratum")
+        self.policy = policy
+        self.effects: dict[str, list[float]] = {g.stratum: [] for g in policy.protections}
+        self.groups = 0
+
+    def add(self, case: Case, gain: float) -> None:
+        self.groups += 1
+        if case.stratum in self.effects:
+            self.effects[case.stratum].append(gain)
+
+    def results(self, span: float, reports: int) -> tuple[Stratum, ...]:
+        results = []
+        for guard in self.policy.protections:
+            key = guard.stratum
+            effects = self.effects[key]
+            n = len(effects)
+            gain = bounded_mean(math.fsum(effects), n, span)
+            low, high = _bounds(gain, n, span, self.policy, reports)
+            results.append(
+                Stratum(
+                    stratum=key,
+                    attempted=self.counts[key],
+                    groups=n,
+                    gain=gain if n else None,
+                    lower=low,
+                    upper=high,
+                    passed=n == self.counts[key] and low >= guard.floor,
+                )
+            )
+        return tuple(results)
+
+
+def summarize(
+    profile: Profile,
+    decision: Decision,
+    release: Release,
+    pairs: Pairs,
+    sample: Evidence,
+    now: int,
+    *,
+    trial: Impact | None,
+    reasons: list[str],
+) -> Impact:
+    """Keep source, trial and follow-up effects separate, including adverse results."""
+    policy = pairs.policy
+    reports = 1 + len(release.replications)
+    sample.check(profile.workload)
+    # v1 checks each study against its own precommitted evaluation cost. The
+    # all-in calculation below accounts for *every* reserved measurement once.
+    settings = replace(profile, trial_cost=policy.monitor_cost_usd) if trial else profile
+    reasons.extend(assess(release, settings, local=sample, now=now).reasons)
+    span = profile.workload.span
+    strata = pairs.results(span, reports)
+    reasons.extend("stratum:" + s.stratum for s in strata if not s.passed)
+    low, high = _bounds(sample.gain, sample.groups, span, policy, reports, sample.uncertainty)
+    if low <= profile.min_gain:
+        reasons.append("gain_bound")
+    if trial and high < trial.lower:
+        reasons.append("adverse_drift")
+
+    choice = decision.chosen
+    assert choice.gain is not None and choice.lower is not None
+    assert choice.operating_delta_usd is not None
+    extra = max(sample.extra_cost, choice.operating_delta_usd)
+    floor = min(low, choice.lower)
+    if trial:
+        extra = max(extra, trial.observed.extra_cost)
+        floor = min(floor, trial.lower)
+    total = (
+        _amount(profile.trial_cost)
+        + _amount(choice.access_usd)
+        + _amount(choice.setup_usd)
+        + policy.max_monitors * _amount(policy.monitor_cost_usd)
+    )
+    conditional = _value(profile, floor, extra) - total
+    local_net = max(
+        o.net_usd for o in decision.options if o.kind != "trial" and o.net_usd is not None
+    )
+    if conditional - _amount(local_net) <= _amount(policy.min_increment_usd):
+        reasons.append("increment")
+    # Incomplete comparisons remain recorded but carry no aggregate value claim.
+    complete = not sample.failures and sample.groups > 0
+    savings = -sample.groups * sample.extra_cost
+    value = savings + sample.groups * sample.gain * profile.value_per_unit
+    success, failure = ("retain", "withdraw") if trial else ("eligible", "hold")
+    return Impact(
+        phase="monitor" if trial else "trial",
+        status=failure if reasons else success,
+        reasons=tuple(dict.fromkeys(reasons)),
+        metric=profile.workload.metric,
+        unit=profile.workload.unit,
+        forecast_gain=choice.gain,
+        observed=sample,
+        gain_error=sample.gain - choice.gain if complete else None,
+        lower=low,
+        upper=high,
+        strata=strata,
+        paired_operating_savings_usd=savings if complete else None,
+        paired_value_usd=value if complete else None,
+        forecast_net_usd=decision.net_usd,
+        conditional_net_usd=float(conditional) if complete else None,
+    )

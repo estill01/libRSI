@@ -1,0 +1,646 @@
+"""Local, separately authorized screening, paired trials and advice monitoring."""
+
+from __future__ import annotations
+
+import secrets
+import sqlite3
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
+from typing import Any
+
+from ...discovery._journal import Journal
+from ...discovery.lineage import research_marks
+from ...identity import digest, thaw
+from ...resources import Ledger
+from ...sessions.host import Host
+from ...sessions.inputs import Cohort
+from ..bridge import (
+    Measure,
+    Recipient,
+    _active,
+    _comparison,
+    _fresh_panel,
+    _measure,
+    _validate,
+)
+from ..contracts import (
+    BASES,
+    Evidence,
+    Record,
+    Release,
+    Row,
+    cohort_root,
+    fingerprint,
+    integer,
+    one_of,
+    symbol,
+    timestamp,
+)
+from ..portable import Publication, evaluate
+from ..registry import ExchangeError, Source
+from ..scoring import Profile, assess
+from .choices import Alternative, Candidate, Decision, Policy, _compare, _slate
+from .impact import Impact, Pairs, summarize
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Grant(Record):
+    """An instruction from trusted host code. Never accept grants from a package."""
+
+    decision: str
+    action: str
+    expires_at: int
+    panel: str | None = None
+    basis: str | None = None
+
+    def __post_init__(self) -> None:
+        fingerprint(self.decision)
+        one_of(self.action, ("trial", "advise", "monitor"))
+        timestamp(self.expires_at)
+        if self.action == "advise":
+            if self.panel is not None or self.basis is not None:
+                raise ValueError("advice cannot authorize observations")
+        else:
+            fingerprint(self.panel or "")
+            one_of(self.basis or "", BASES)
+
+
+def _published(source: Source, candidate: Candidate, release: Release, now: int) -> bool:
+    lookup = getattr(source, "knowledge", None)
+    if lookup is None:
+        return False
+    publication = lookup(candidate.package, expected_root=candidate.expected_root)
+    return bool(
+        isinstance(publication, Publication)
+        and publication.matches(release, candidate.expected_root)
+        and publication.submitted_at <= now
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _Pinned:
+    source: Source
+    decision: Decision
+    candidate: Candidate
+    now: Callable[[], float]
+    invalidate: Callable[[], None]
+
+    def get(self, root: str) -> Release:
+        try:
+            release = self.source.get(root)
+            if (
+                isinstance(release, Release)
+                and root == self.candidate.package
+                and release.root == root
+                and release.state == "published"
+                and digest(release.to_dict()) == self.decision.chosen.release
+                and (
+                    not self.candidate.registered
+                    or _published(self.source, self.candidate, release, int(self.now()))
+                )
+            ):
+                return release
+        except (ExchangeError, OSError, TypeError, ValueError):
+            pass
+        self.invalidate()
+        raise PermissionError("the screened release or knowledge publication is no longer current")
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.source, name)
+
+
+def _matches(candidate: Candidate, decision: Decision, release: Release, now: int) -> bool:
+    if candidate.root != decision.chosen.candidate:
+        return False
+    receipt = evaluate(candidate.knowledge, thaw(candidate.facts), release=release, now=now)
+    return receipt.verdict == "clear" and receipt.root == decision.chosen.receipt
+
+
+def _trial_id(decision: Decision) -> str:
+    return digest(["exchange.recipient.trial.v1", decision.root])
+
+
+def _methods(host: Host, profile: Profile, decision: Decision, owner: str) -> None:
+    _validate(host, profile, decision.method, owner)
+    for option in decision.options:
+        if option.kind == "local" and not option.reasons and option.method:
+            _validate(host, profile, option.method, owner)
+
+
+def _capacity(screens: dict[str, Row], scope: str, policy: Policy, now: int, count: int) -> None:
+    for row in screens.values():
+        if row["scope"] != scope:
+            continue
+        if now < row["decision"]["screened_at"]:
+            raise ValueError("screen clock regressed")
+        if now < row["policy"]["expires_at"]:
+            if digest(row["policy"]) != digest(policy.to_dict()):
+                raise ValueError("prespecify one policy per active screening horizon")
+            count += len(row["decision"]["options"]) - 1
+    if count > policy.max_screens:
+        raise ValueError("screen limit exhausted for this horizon")
+
+
+@dataclass(frozen=True, slots=True)
+class _Study:
+    decision: Decision
+    policy: Policy
+    pinned: _Pinned
+    release: Release
+    grant: Grant
+    until: int
+
+    @property
+    def trial_id(self) -> str:
+        return _trial_id(self.decision)
+
+
+class Agent(Journal):
+    """Scoped to one owner's durable Catalog. The policy alone authorizes no effect."""
+
+    @property
+    def _v1(self) -> Recipient:
+        if not self.path:
+            raise PermissionError("recipient studies require a durable profile journal")
+        return Recipient(self.path, profile=self.profile, clock=self.clock)
+
+    def screen(
+        self,
+        source: Source,
+        host: Host,
+        profile: Profile,
+        *,
+        study_id: str,
+        candidates: Sequence[Candidate],
+        policy: Policy,
+        alternatives: Sequence[Alternative] = (),
+    ) -> Decision:
+        """Fetch only named public records. Preserve losses, missing data and abstentions."""
+        symbol(study_id)
+        self._v1._binding(host)
+        candidates, alternatives = tuple(candidates), tuple(alternatives)
+        _slate(profile, candidates, policy, alternatives)
+        count = len(candidates) + len(alternatives)
+        if not _active(host, self._now(), policy.expires_at):
+            raise PermissionError("inactive host or screening horizon")
+        scope = digest(
+            [host.target_id, profile.stage, profile.workload.family, profile.workload.metric]
+        )
+        # Check the limit before fetching any package and serialize it again at commit.
+        with self._db() as db:
+            screens = self._rows(db, "exchange_screens")
+            if study_id not in screens:
+                _capacity(screens, scope, policy, int(self._now()), count)
+        releases = []
+        publications: set[str] = set()
+        for candidate in candidates:
+            try:
+                item = source.get(candidate.package)
+                if not isinstance(item, Release) or item.root != candidate.package:
+                    continue
+                releases.append(item)
+                if candidate.registered and _published(source, candidate, item, int(self._now())):
+                    publications.add(item.root)
+            except (ExchangeError, OSError, ValueError, TypeError):
+                continue
+        blocked = {}
+        methods = {r.package.method for r in releases} | {a.method for a in alternatives}
+        with self._db() as db:
+            history = self._rows(db, "exchange_trials")
+            old = self._rows(db, "exchange_screens").get(study_id)
+        prior = _trial_id(Decision.from_dict(old["decision"])) if old else None
+        for method in methods:
+            try:
+                configs = _validate(host, profile, method, self.profile)
+            except PermissionError:
+                blocked[method] = "host_or_catalog"
+                continue
+            comparison = _comparison(host, profile, method, configs)
+            if any(
+                key != prior and value.get("comparison") == comparison
+                for key, value in history.items()
+            ):
+                blocked[method] = "already_tested"
+        now = int(self._now())
+        if not _active(host, now, policy.expires_at):
+            raise PermissionError("inactive host or screening horizon")
+        decision = _compare(
+            profile,
+            releases,
+            candidates,
+            policy,
+            alternatives,
+            now,
+            blocked,
+            digest([self.profile, host.root, study_id]),
+            publications,
+        )
+        with self._db(write=True) as db:
+            screens = self._rows(db, "exchange_screens")
+            if study_id in screens:
+                previous = Decision.from_dict(screens[study_id]["decision"])
+                if (
+                    now < previous.screened_at
+                    or replace(decision, screened_at=previous.screened_at).root != previous.root
+                    or _trial_id(previous) in self._rows(db, "exchange_revocations")
+                ):
+                    raise ValueError("conflicting or retired screen")
+                return previous
+            _capacity(screens, scope, policy, now, count)
+            self._append(
+                db,
+                "exchange_screens",
+                study_id,
+                dict(
+                    scope=scope,
+                    host=host.root,
+                    profile=digest(profile.to_dict()),
+                    policy=policy.to_dict(),
+                    decision=decision.to_dict(),
+                    scenario=dict(
+                        uses=profile.uses,
+                        value_per_unit=profile.value_per_unit,
+                        trial_cost=profile.trial_cost,
+                        metric=profile.workload.metric,
+                        unit=profile.workload.unit,
+                        definition=profile.workload.definition,
+                    ),
+                ),
+            )
+        return decision
+
+    def _screen(self, study_id: str) -> Row:
+        with self._db() as db:
+            screen = self._rows(db, "exchange_screens").get(symbol(study_id))
+        if not screen:
+            raise ValueError("unknown recipient study")
+        return screen
+
+    def _open(
+        self,
+        source: Source,
+        host: Host,
+        profile: Profile,
+        study_id: str,
+        candidate: Candidate,
+        grant: Grant,
+        action: str,
+        panel: Cohort | None = None,
+    ) -> _Study:
+        self._v1._binding(host)
+        row = self._screen(study_id)
+        decision = Decision.from_dict(row["decision"])
+        policy = Policy.from_dict(row["policy"])
+        if (
+            row["host"] != host.root
+            or row["profile"] != digest(profile.to_dict())
+            or decision.action != "trial"
+            or grant.decision != decision.root
+            or grant.action != action
+            or grant.panel != (panel.root if panel else None)
+            or panel
+            and grant.basis not in profile.bases
+            or candidate.root != decision.chosen.candidate
+            or grant.expires_at > policy.expires_at
+        ):
+            raise PermissionError("the proposed action, panel or binding differs from its grant")
+        if not _active(host, self._now(), grant.expires_at):
+            raise PermissionError("expired grant or changed transfer conditions")
+        _methods(host, profile, decision, self.profile)
+        if panel and cohort_root(panel.groups) in {
+            o.evidence.cohort for o in decision.options if o.evidence
+        }:
+            raise ValueError("use a fresh panel outside every screened comparison")
+
+        def invalidate() -> None:
+            # A failed refresh invalidates even a live local lease immediately.
+            # After a transient outage a fresh successful bind can create a new one.
+            with self._db(write=True) as db:
+                self._append(
+                    db,
+                    "exchange_invalidations",
+                    secrets.token_hex(16),
+                    dict(trial=_trial_id(decision), at=int(self._now())),
+                )
+
+        pinned = _Pinned(source, decision, candidate, self._now, invalidate)
+        release = pinned.get(candidate.package)
+        now = int(self._now())
+        if (
+            now < decision.screened_at
+            or not _active(host, now, grant.expires_at)
+            or not _matches(candidate, decision, release, now)
+            or assess(release, profile, now=now).decision != "trial"
+        ):
+            raise PermissionError("expired grant or changed transfer conditions")
+        reports = [release.package.evidence, *(r.evidence for r in release.replications)]
+        reports.extend(
+            o.evidence
+            for o in decision.options
+            if o.kind == "local" and not o.reasons and o.evidence
+        )
+        until = min(
+            grant.expires_at,
+            release.package.expires_at,
+            *(e.measured_at + profile.max_age_days * 86400 + 1 for e in reports),
+            *(r.expires_at for r in release.replications if r.expires_at),
+            *(f["expires_at"] for f in candidate.facts.values() if f.get("expires_at")),
+        )
+        if now >= until:
+            raise PermissionError("screened comparison expired")
+        return _Study(decision, policy, pinned, release, grant, until)
+
+    def trial(
+        self,
+        source: Source,
+        host: Host,
+        profile: Profile,
+        *,
+        study_id: str,
+        candidate: Candidate,
+        grant: Grant,
+        panel: Cohort,
+        measure: Measure,
+        ledger: Ledger,
+    ) -> Impact:
+        """Authorize a single fresh v1 trial, without granting any advice."""
+        study = self._open(source, host, profile, study_id, candidate, grant, "trial", panel)
+        key = study.trial_id
+        pairs = Pairs(panel, study.policy)
+        _fresh_panel(host, profile, study.release, panel)
+        with self._db(write=True) as db:
+            self._append(db, "exchange_trial_grants", key, grant.to_dict())
+            previous = self._rows(db, "exchange_impacts").get(key)
+            if previous:
+                return Impact.from_dict(previous)
+        assert grant.basis is not None
+        sample = self._v1.trial(
+            study.pinned,
+            candidate.package,
+            host,
+            profile,
+            trial_id=key,
+            basis=grant.basis,
+            panel=panel,
+            measure=measure,
+            ledger=ledger,
+            on_pair=pairs.add,
+            valid_until=study.until,
+        )
+        return self._finish(study, host, profile, key, sample, pairs, None)
+
+    def _finish(
+        self,
+        study: _Study,
+        host: Host,
+        profile: Profile,
+        key: str,
+        sample: Evidence,
+        pairs: Pairs,
+        trial: Impact | None,
+    ) -> Impact:
+        if pairs.groups != sample.groups:
+            # A v1 replay never re-exposes observations, even on interrupted reduction.
+            raise ValueError("incomplete local reduction; inspect the study audit")
+        reasons = []
+        try:
+            study.pinned.get(study.release.root)
+            _methods(host, profile, study.decision, self.profile)
+        except PermissionError:
+            reasons.append("binding_changed")
+        now = int(self._now())
+        if now < sample.measured_at or not _active(host, now, study.until):
+            reasons.append("inactive")
+        with self._db(write=True) as db:
+            revoked = study.trial_id in self._rows(db, "exchange_revocations")
+            if revoked:
+                reasons.append("revoked")
+            impact = summarize(
+                profile,
+                study.decision,
+                study.release,
+                pairs,
+                sample,
+                now,
+                trial=trial,
+                reasons=reasons,
+            )
+            self._append(db, "exchange_impacts", key, impact.to_dict())
+            if impact.reasons and not revoked:
+                self._append(
+                    db,
+                    "exchange_revocations",
+                    study.trial_id,
+                    dict(reason="recipient " + impact.status + " " + key),
+                )
+        return impact
+
+    def _eligible(
+        self,
+        db: sqlite3.Connection | None,
+        trial_id: str,
+        profile: Profile,
+        now: int,
+    ) -> tuple[Impact, int]:
+        if trial_id in self._rows(db, "exchange_revocations"):
+            raise PermissionError("study withdrawn")
+        rows = self._rows(db, "exchange_impacts")
+        monitors = [
+            key
+            for key, row in self._rows(db, "exchange_monitors").items()
+            if row["trial"] == trial_id
+        ]
+        for key in [trial_id, *monitors]:
+            record = rows.get(key)
+            expected = "eligible" if key == trial_id else "retain"
+            if not record or record["status"] != expected:
+                raise PermissionError(
+                    "a satisfactory local result is required for every open study"
+                )
+            if not 0 <= now - record["observed"]["measured_at"] <= profile.max_age_days * 86400:
+                raise PermissionError("local observations have expired")
+        return Impact.from_dict(rows[trial_id]), len(monitors)
+
+    def _invalidations(self, db: sqlite3.Connection | None, key: str) -> list[Row]:
+        return [
+            row for row in self._rows(db, "exchange_invalidations").values() if row["trial"] == key
+        ]
+
+    def bind(
+        self,
+        source: Source,
+        host: Host,
+        profile: Profile,
+        *,
+        study_id: str,
+        current: Callable[[], Candidate],
+        grant: Grant,
+        lease_seconds: int = 30,
+    ) -> Host:
+        """Approve and lease advice for an already funded local route. No deployment."""
+        integer(lease_seconds, 1, 60)
+        study = self._open(source, host, profile, study_id, current(), grant, "advise")
+        key = study.trial_id
+        with self._db() as db:
+            self._eligible(db, key, profile, int(self._now()))
+            failures = self._invalidations(db, key)
+        v1 = self._v1
+        approval = v1.approve(study.pinned, host, profile, trial_id=key, expires_at=study.until)
+        bound = v1.bind(
+            study.pinned,
+            host,
+            profile,
+            trial_id=key,
+            approval_id=approval,
+            lease_seconds=lease_seconds,
+        )
+        spec = bound.discovery
+        assert spec is not None and spec.advice is not None
+        advice = spec.advice
+
+        def permitted() -> bool:
+            # Only local reads on the dispatch path. Registry state is rechecked on renewal.
+            try:
+                if not advice.permitted():
+                    return False
+                candidate = current()
+                now = int(self._now())
+                if not _matches(candidate, study.decision, study.release, now):
+                    return False
+                _methods(host, profile, study.decision, self.profile)
+                with self._db() as db:
+                    self._eligible(db, key, profile, now)
+                    if self._invalidations(db, key) != failures:
+                        return False
+                return advice.permitted()
+            except Exception:
+                return False
+
+        return replace(bound, discovery=replace(spec, advice=replace(advice, permitted=permitted)))
+
+    def monitor(
+        self,
+        source: Source,
+        host: Host,
+        profile: Profile,
+        *,
+        study_id: str,
+        window_id: str,
+        candidate: Candidate,
+        grant: Grant,
+        panel: Cohort,
+        measure: Measure,
+        ledger: Ledger,
+    ) -> Impact:
+        """Recheck on a fresh paired window. Pending and adverse results suspend advice."""
+        study = self._open(source, host, profile, study_id, candidate, grant, "monitor", panel)
+        key = digest(["exchange.monitor.v1", study.trial_id, symbol(window_id)])
+        request = digest([key, grant.to_dict()])
+        policy = study.policy
+        pairs = Pairs(panel, policy)
+        _fresh_panel(host, profile, study.release, panel)
+        configs = _validate(host, profile, study.decision.method, self.profile)
+        ids = research_marks(panel)
+        order = secrets.token_hex(16)
+        assert grant.basis is not None
+        with self._db(write=True) as db:
+            old = self._rows(db, "exchange_monitors").get(key)
+            if old:
+                prior = self._rows(db, "exchange_impacts").get(key)
+                if not prior or old["request"] != request:
+                    raise ValueError("incomplete or conflicting monitoring window")
+                return Impact.from_dict(prior)
+            now = int(self._now())
+            trial, count = self._eligible(db, study.trial_id, profile, now)
+            approval = self._v1._latest(db, study.trial_id)
+            if not approval or approval["release"] != study.decision.chosen.release:
+                raise PermissionError("monitoring requires approved advice")
+            if count >= policy.max_monitors:
+                raise ValueError("monitor limit exhausted")
+            if self._overlaps(db, ids) or self._overlaps_session(db, ids):
+                raise ValueError("monitor groups overlap previous research")
+
+            def check_time() -> None:
+                current = self._now()
+                if current < now or not _active(
+                    host, current, min(study.until, approval["expires_at"])
+                ):
+                    raise PermissionError("the local authorization has expired")
+
+            check_time()
+            ledger.check()
+            n = 2 * len(panel.cases)
+            if not ledger.charge(
+                evaluations=n,
+                cost_usd=policy.monitor_cost_usd,
+                operation_id=digest(["exchange.monitor.charge.v1", self.profile, request]),
+            ):
+                raise ValueError("monitoring window already charged")
+            self._append(db, "protected", "monitor:" + key, dict(ids=sorted(ids), request=request))
+            self._append(
+                db,
+                "exchange_monitors",
+                key,
+                dict(
+                    trial=study.trial_id,
+                    window_id=window_id,
+                    grant=grant.to_dict(),
+                    request=request,
+                    opened=now,
+                    order_seed=order,
+                    cost=policy.monitor_cost_usd,
+                    evaluations=n,
+                ),
+            )
+        sample = _measure(
+            host,
+            panel,
+            configs,
+            measure,
+            replace(profile, trial_cost=policy.monitor_cost_usd),
+            ledger,
+            now,
+            check_time,
+            order,
+            grant.basis,
+            pairs.add,
+        )
+        return self._finish(study, host, profile, key, sample, pairs, trial)
+
+    def revoke(self, study_id: str, *, reason: str) -> None:
+        """Revoke the underlying approval including live advice leases."""
+        decision = Decision.from_dict(self._screen(study_id)["decision"])
+        self._v1.revoke(_trial_id(decision), reason=reason)
+
+    def history(self) -> dict[str, Decision]:
+        """List original decisions for this profile, including abstentions and losses."""
+        with self._db() as db:
+            return {
+                study_id: Decision.from_dict(screen["decision"])
+                for study_id, screen in self._rows(db, "exchange_screens").items()
+            }
+
+    def audit(self, study_id: str) -> Row:
+        """Local record including all options, incomplete reservations, effects and revocations."""
+        screen = self._screen(study_id)
+        key = _trial_id(Decision.from_dict(screen["decision"]))
+        with self._db() as db:
+            effects = self._rows(db, "exchange_impacts")
+            return {
+                **screen,
+                "study_id": study_id,
+                "trial_id": key,
+                "grant": self._rows(db, "exchange_trial_grants").get(key),
+                "trial": self._rows(db, "exchange_trials").get(key),
+                "impact": effects.get(key),
+                "invalidations": self._invalidations(db, key),
+                "approvals": [
+                    a for a in self._rows(db, "exchange_approvals").values() if a["trial"] == key
+                ],
+                "monitors": [
+                    {**row, "impact": effects.get(ref)}
+                    for ref, row in self._rows(db, "exchange_monitors").items()
+                    if row["trial"] == key
+                ],
+                "revocation": self._rows(db, "exchange_revocations").get(key),
+            }

@@ -225,6 +225,38 @@ def _active(host: Host, now: float, end: int) -> bool:
     )
 
 
+def _comparison(
+    host: Host, profile: Profile, method: str, configs: tuple[Mapping[str, Any], Mapping[str, Any]]
+) -> str:
+    # A changed title, publisher, cohort or budget cannot erase a failed local test.
+    return digest(
+        [
+            "exchange.local-comparison.v1",
+            host.target_root,
+            host.evaluator_id,
+            profile.workload.to_dict(),
+            profile.stage,
+            method,
+            configs,
+        ]
+    )
+
+
+def _fresh_panel(host: Host, profile: Profile, release: Release, panel: Cohort) -> None:
+    if (
+        len(panel.cases) != len(set(panel.groups))
+        or len(panel.cases) < profile.min_groups
+        or not identifiers(panel).isdisjoint(partitions(host.cohorts))
+        or cohort_root(panel.groups)
+        in {
+            release.package.evidence.cohort,
+            *(item.evidence.cohort for item in release.replications),
+        }
+    ):
+        raise ValueError("provide new independent groups outside all registered panels")
+    _validate_panel(host, panel)
+
+
 def _measure(
     host: Host,
     panel: Cohort,
@@ -236,6 +268,7 @@ def _measure(
     check_time: Callable[[], None],
     order_seed: str,
     basis: str,
+    on_pair: Callable[[Case, float], None] | None = None,
 ) -> Evidence:
     assert host.goal is not None
     metric = host.goal.primary
@@ -267,6 +300,8 @@ def _measure(
             gains.append(metric.sign * (pair[1].value - pair[0].value))
             costs.append(pair[1].cost_usd - pair[0].cost_usd)
             latency.append(pair[1].latency_ms - pair[0].latency_ms)
+            if on_pair is not None:
+                on_pair(case, gains[-1])
     ledger.check()
     check_time()
     n = len(gains)
@@ -325,11 +360,15 @@ class Recipient(Journal):
         panel: Cohort,
         measure: Measure,
         ledger: Ledger,
+        on_pair: Callable[[Case, float], None] | None = None,
+        valid_until: int | None = None,
     ) -> Evidence:
         """Prepay a bounded local test with one fresh case per independent group.
 
         A retry with the same ID and inputs replays the aggregate without new
         calls. An interrupted trial remains spent and cannot become evidence.
+        A local on_pair reducer sees each new complete pair's signed gain once,
+        never on replay. A host can further limit the dispatch lifetime.
         """
         symbol(trial_id)
         fingerprint(root)
@@ -346,38 +385,17 @@ class Recipient(Journal):
                     raise ValueError("conflicting trial ID")
                 return self._result(db, trial_id)
         release = _current(source, root)
+        end = release.package.expires_at
+        if valid_until is not None:
+            end = min(end, timestamp(valid_until))
         verdict = assess(release, profile, now=int(self._now()))
         if verdict.decision != "trial":
             raise PermissionError("trial declined for " + ", ".join(verdict.reasons))
         method = release.package.method
         configs = _validate(host, profile, method, self.profile)
-        if (
-            len(panel.cases) != len(set(panel.groups))
-            or len(panel.cases) < profile.min_groups
-            or not identifiers(panel).isdisjoint(partitions(host.cohorts))
-            or cohort_root(panel.groups)
-            in {
-                release.package.evidence.cohort,
-                *(item.evidence.cohort for item in release.replications),
-            }
-        ):
-            raise ValueError("provide new independent groups outside all registered panels")
-        _validate_panel(host, panel)
+        _fresh_panel(host, profile, release, panel)
         ids = research_marks(panel)
-        # A changed title, publishing account, cohort draw or budget cannot
-        # erase an unshared failed local comparison. A changed local target,
-        # method binding, evaluator or task starts a distinct comparison.
-        comparison = digest(
-            [
-                "exchange.local-comparison.v1",
-                host.target_root,
-                host.evaluator_id,
-                profile.workload.to_dict(),
-                profile.stage,
-                method,
-                configs,
-            ]
-        )
+        comparison = _comparison(host, profile, method, configs)
         with self._db(write=True) as db:
             existing = self._rows(db, "exchange_trials")
             if trial_id in existing:
@@ -396,7 +414,7 @@ class Recipient(Journal):
 
             def check_time() -> None:
                 current = self._now()
-                if current < now or not _active(host, current, release.package.expires_at):
+                if current < now or not _active(host, current, end):
                     raise PermissionError("the registration or release is outside its lifetime")
 
             check_time()
@@ -428,7 +446,17 @@ class Recipient(Journal):
             self._append(db, "exchange_trials", trial_id, row)
 
         result = _measure(
-            host, panel, configs, measure, profile, ledger, now, check_time, order_seed, basis
+            host,
+            panel,
+            configs,
+            measure,
+            profile,
+            ledger,
+            now,
+            check_time,
+            order_seed,
+            basis,
+            on_pair,
         )
         result.check(profile.workload)
         with self._db(write=True) as db:

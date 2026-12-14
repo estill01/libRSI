@@ -237,11 +237,15 @@ class Journal:
         current, inherited = session_marks(groups)
         ids = sorted(current | inherited)
         with self._db(write=True) as db:
-            trials = self._rows(db, "exchange_trials")
-            if trials:
-                protected = self._rows(db, "protected")
-                for key, trial in trials.items():
-                    claim = protected.get("exchange:" + key)
+            protected = None
+            for stream, prefix in (
+                ("exchange_trials", "exchange:"),
+                ("exchange_monitors", "monitor:"),
+            ):
+                for key, trial in self._rows(db, stream).items():
+                    if protected is None:
+                        protected = self._rows(db, "protected")
+                    claim = protected.get(prefix + key)
                     if not claim or claim["request"] != trial["request"]:
                         raise ValueError("missing or inconsistent exchange trial reservation")
                     if not current.isdisjoint(research_key(k) for k in claim["ids"]):
