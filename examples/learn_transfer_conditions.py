@@ -6,7 +6,7 @@ import random
 from dataclasses import dataclass
 
 from librsi.exchange import Evidence, Package, Release, Workload
-from librsi.exchange.conditions import Feature, Local, Outcome, Plan, Report, fit
+from librsi.exchange.conditions import Feature, Local, Outcome, Plan, Report, fit, inspect_condition
 from librsi.exchange.portable import Fact, Input, evaluate
 from librsi.identity import digest
 
@@ -183,6 +183,8 @@ def main() -> None:
     print("Per panel vs always local", split.vs_local.mean)
     print("Per panel vs blanket transfer", split.vs_blanket.mean)
     graph = report.compile()
+    branch = inspect_condition(report.fit.plan, graph)
+    print("Checked condition", branch.feature, "upper" if branch.upper else "lower")
     for n in (32, 1, 16):
         result = evaluate(graph, context(n), release=release, now=EPOCH + 5)
         print(n, "query" if n == 1 else "queries", result.verdict)

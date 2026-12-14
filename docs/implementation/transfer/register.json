@@ -254,6 +254,23 @@
       ]
     },
     {
+      "id": "T-19",
+      "title": "Verify a received condition",
+      "owner": "Conformance",
+      "depends_on": [
+        "T-03",
+        "T-10"
+      ],
+      "status": "checked",
+      "acceptance": "Reconstruct an exact permitted graph under the pinned base and version. Separately replay both family rosters against a committed report, including reproducible holds.",
+      "limit": "Both directions can be valid programs. Only an authorized evidence review can establish which direction qualified. Replaying the computation cannot establish honest sampling.",
+      "evidence": [
+        "tests/test_exchange_conditions.py::test_checked_shape_cannot_substitute_for_independent_study_replay",
+        "tests/test_exchange_conditions.py::test_compilation_cannot_erase_preexisting_gates_or_change_contracts",
+        "docs/exchange-conditions.md"
+      ]
+    },
+    {
       "id": "T-12",
       "title": "Installed consumer",
       "owner": "Integration",
@@ -263,7 +280,8 @@
         "T-10",
         "T-16",
         "T-17",
-        "T-18"
+        "T-18",
+        "T-19"
       ],
       "status": "checked",
       "acceptance": "Run the critical path from a built wheel away from the source tree. Verify optional imports and the portable examples.",

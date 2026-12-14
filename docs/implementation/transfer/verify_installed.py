@@ -75,6 +75,7 @@ def check(wheel: Path) -> dict:
         if not (
             "Request routing clear" in results["portable_knowledge"]
             and "Page transcription violated" in results["portable_knowledge"]
+            and "Checked condition queries upper" in results["learn_transfer_conditions"]
             and "16 queries inapplicable" in results["learn_transfer_conditions"]
             and recipient["trial"] == "eligible"
             and recipient["followup"]["status"] == "withdraw"

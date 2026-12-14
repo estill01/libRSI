@@ -7,9 +7,10 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from itertools import count, product
+from typing import NamedTuple
 
 from ...identity import FrozenMap, digest
-from ..contracts import Data, Record, Row
+from ..contracts import Data, Record, Row, fingerprint
 from ..portable import Fact, Knowledge
 from ._records import Feature, Outcome, Plan
 
@@ -342,75 +343,135 @@ class Report:
         split = self.fit.selected
         if not self.qualified or split is None:
             raise PermissionError("a portable condition requires independent validation")
-        plan = self.fit.plan
-        if (base.root if base else None) != plan.base_root:
-            raise ValueError("preserve the pinned original graph")
-        if version is None:
-            version = base.version + 1 if base else 1
-        if base and (
-            base.package != plan.package or type(version) is not int or version <= base.version
-        ):
-            raise ValueError("use a newer graph version for the same release")
-        original = base.to_dict() if base else {}
-        inputs: Row = original.get("inputs", {})
-        nodes: Row = original.get("nodes", {})
-        claims: list[Row] = original.get("claims", [])
-        for feature in plan.features:
-            contract = feature.contract.to_dict()
-            if feature.name in nodes or inputs.setdefault(feature.name, contract) != contract:
-                raise ValueError("study feature conflicts with the original graph")
-        ids = count()
+        return _compile(self.fit.plan, Branch(split.feature, split.upper), base, version)
 
-        def claim_id(name: str) -> str:
-            used = {c["id"] for c in claims}
-            suffixes = count(1)
-            candidate = name
-            while candidate in used:
-                candidate = f"{name}.{next(suffixes)}"
-            return candidate
 
-        def node(op: str, left: str, right: str | int | bool) -> str:
+class Branch(NamedTuple):
+    """Shape of a compiled condition. This carries no evidence of qualification."""
+
+    feature: str
+    upper: bool
+
+
+def _compile(plan: Plan, branch: Branch, base: Knowledge | None, version: int | None) -> Knowledge:
+    if (base.root if base else None) != plan.base_root:
+        raise ValueError("preserve the pinned original graph")
+    if version is None:
+        version = base.version + 1 if base else 1
+    if base and (
+        base.package != plan.package or type(version) is not int or version <= base.version
+    ):
+        raise ValueError("use a newer graph version for the same release")
+    original = base.to_dict() if base else {}
+    inputs: Row = original.get("inputs", {})
+    nodes: Row = original.get("nodes", {})
+    claims: list[Row] = original.get("claims", [])
+    for feature in plan.features:
+        contract = feature.contract.to_dict()
+        if feature.name in nodes or inputs.setdefault(feature.name, contract) != contract:
+            raise ValueError("study feature conflicts with the original graph")
+    ids = count()
+
+    def claim_id(name: str) -> str:
+        used = {c["id"] for c in claims}
+        suffixes = count(1)
+        candidate = name
+        while candidate in used:
+            candidate = f"{name}.{next(suffixes)}"
+        return candidate
+
+    def node(op: str, left: str, right: str | int | bool) -> str:
+        key = f"condition{next(ids)}"
+        while key in inputs or key in nodes:
             key = f"condition{next(ids)}"
-            while key in inputs or key in nodes:
-                key = f"condition{next(ids)}"
-            nodes[key] = [op, left, right]
-            return key
+        nodes[key] = [op, left, right]
+        return key
 
-        for i, feature in enumerate(plan.features):
-            allowed = node("eq", feature.name, feature.values[0])
-            for value in feature.values[1:]:
-                allowed = node("or", allowed, node("eq", feature.name, value))
-            claims.append(
-                dict(
-                    id=claim_id(f"scope{i}"),
-                    kind="assumption",
-                    node=allowed,
-                    statement=f"{feature.name} is in the independently checked context domain",
-                )
-            )
-        selected = next(f for f in plan.features if f.name == split.feature)
-        if selected.cut is None:
-            gate = node("eq", selected.name, split.upper)
-        else:
-            gate = node("ge" if split.upper else "lt", selected.name, selected.cut)
+    for i, feature in enumerate(plan.features):
+        allowed = node("eq", feature.name, feature.values[0])
+        for value in feature.values[1:]:
+            allowed = node("or", allowed, node("eq", feature.name, value))
         claims.append(
             dict(
-                id=claim_id("applicability"),
-                kind="requirement",
-                node=gate,
-                statement=f"Context matches the validated branch for {plan.valuation.definition} ({plan.valuation.unit})",
+                id=claim_id(f"scope{i}"),
+                kind="assumption",
+                node=allowed,
+                statement=f"{feature.name} is in the independently checked context domain",
             )
         )
-        return Knowledge.from_dict(
-            dict(
-                schema=1,
-                package=plan.package,
-                version=version,
-                inputs=inputs,
-                nodes=nodes,
-                claims=claims,
-            )
+    selected = next(f for f in plan.features if f.name == branch.feature)
+    if selected.cut is None:
+        gate = node("eq", selected.name, branch.upper)
+    else:
+        gate = node("ge" if branch.upper else "lt", selected.name, selected.cut)
+    claims.append(
+        dict(
+            id=claim_id("applicability"),
+            kind="requirement",
+            node=gate,
+            statement=f"Context matches the validated branch for {plan.valuation.definition} ({plan.valuation.unit})",
         )
+    )
+    return Knowledge.from_dict(
+        dict(
+            schema=1,
+            package=plan.package,
+            version=version,
+            inputs=inputs,
+            nodes=nodes,
+            claims=claims,
+        )
+    )
+
+
+def inspect_condition(
+    plan: Plan,
+    graph: Knowledge,
+    *,
+    base: Knowledge | None = None,
+    version: int | None = None,
+) -> Branch:
+    """Recognize only an exact compiler output under a locally approved contract.
+
+    Check the expected version independently of the incoming graph. This checks
+    the finite domain, branch and all original claims. Several studies can emit
+    the same graph. Only a separate evidence replay can establish which branch
+    was selected and whether it qualified.
+    """
+    if not isinstance(plan, Plan) or not isinstance(graph, Knowledge):
+        raise ValueError("supply a plan and a typed knowledge graph")
+    if base is not None and not isinstance(base, Knowledge):
+        raise ValueError("supply the typed original graph")
+    # Read a candidate from the final gate, then reconstruct the entire graph.
+    # Trying every branch can hit the byte limit on a different, longer branch.
+    gate = graph.nodes.get(graph.claims[-1].node)
+    if gate is not None and len(gate) == 3:
+        for feature in plan.features:
+            if feature.name == gate[1]:
+                upper = gate[2] is True if feature.cut is None else gate[0] == "ge"
+                branch = Branch(feature.name, upper)
+                if _compile(plan, branch, base, version).root == graph.root:
+                    return branch
+    raise ValueError("expected the complete original graph and one exact condition")
+
+
+def replay_study(
+    plan: Plan,
+    training: Sequence[Outcome],
+    validation: Sequence[Outcome],
+    *,
+    expected_root: str,
+) -> Report:
+    """Recompute a committed report from both complete, private family rosters.
+
+    A reproduced hold remains a hold. Use Report.compile and compare the output
+    root to verify a particular delivered graph against a qualified result.
+    """
+    fingerprint(expected_root)
+    report = fit(plan, training).validate(validation)
+    if report.root != expected_root:
+        raise ValueError("study does not reproduce the expected report")
+    return report
 
 
 def fit(plan: Plan, rows: Sequence[Outcome]) -> Fit:

@@ -101,3 +101,23 @@ For `p` features and `c` joint contexts the calculation reserves `K = 2 × (2p +
 The intervals require a valid predetermined bound, independent sampling and representative families conditional on context. They describe group means. They do not guarantee an individual result. A frequency check cannot detect all changes in hidden variables, measurement quality or selection. Continue independent local verification and reassess as context changes.
 
 Keep `report.to_dict()` and `report.root` for the local audit. The report includes signed totals on known comparisons, support, costs, adverse counts, missingness, both phases and evidence digests. Repeating the calculation with the same records in any order reproduces the root. The compiled graph carries the contracts, allowed values and selected test. It adds no family identifiers, outcome rows or private aggregate statistics. Review all labels and domain values for disclosure before publication.
+
+## Check a received condition
+
+A receiving host can recognize the exact program allowed by an approved plan. An authorized reviewer with the private observations can also reproduce the selection. Keep those checks separate.
+
+```python
+from librsi.exchange.conditions import inspect_condition, replay_study
+
+# On the receiving host, use a plan and base obtained through a trusted channel.
+branch = inspect_condition(plan, received_graph, base=original_graph)
+
+# Only in the review environment, with permission for both complete rosters.
+verified = replay_study(plan, training_rows, validation_rows, expected_root=report_root)
+if not verified.qualified or verified.compile(base=original_graph).root != received_graph.root:
+    raise ValueError("Hold this condition")
+```
+
+`inspect_condition` reconstructs the program and compares the entire graph, including the package, version, input definitions, original claims, allowed values and cut. Pin a nonconsecutive version explicitly in both calls if one was approved. The returned `Branch(feature, upper)` describes a test. For a Boolean, the upper side selects true. For an integer, the upper side includes the cut. A different study or the opposite selection can produce a valid program. Structural agreement alone cannot say which side won.
+
+`replay_study` requires the original plan, an independently pinned report digest and all authorized observations. It repeats selection on development families and evaluates that choice on the reserved families, including adverse cases. A reproducible hold remains a hold. Different costs, missing rows, shared ancestors or a mismatched digest prevent a successful replay. Even successful replay depends on honest observations and a justified sampling design. Opaque family commitments can reveal membership when the identifiers are guessable. Keep rosters and receipts within their approved audience.

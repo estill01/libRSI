@@ -9,7 +9,17 @@ import pytest
 
 from examples.learn_transfer_conditions import EPOCH, context, experiment, source_release
 from examples.portable_knowledge import observations, screen
-from librsi.exchange.conditions import Feature, Local, Outcome, Plan, fit, from_decision
+from librsi.exchange.conditions import (
+    Branch,
+    Feature,
+    Local,
+    Outcome,
+    Plan,
+    fit,
+    from_decision,
+    inspect_condition,
+    replay_study,
+)
 from librsi.exchange.portable import Fact, Input, Knowledge, evaluate, replay
 from librsi.exchange.recipient import Alternative, Candidate, Policy, compare
 from librsi.identity import digest
@@ -90,6 +100,9 @@ def test_controlled_measurement_learns_the_crossover_and_abstains_between_observ
     assert split.outside.negative == 64
     graph = report.compile(version=2)
     assert graph.package == parent.root and graph.version == 2
+    assert inspect_condition(report.fit.plan, graph, version=2) == Branch("queries", True)
+    with pytest.raises(ValueError, match="exact"):
+        inspect_condition(report.fit.plan, graph)
     for n, expected in ((32, "clear"), (1, "violated"), (16, "inapplicable")):
         facts = context(n)
         receipt = evaluate(graph, facts, release=parent, now=EPOCH + 10)
@@ -139,6 +152,7 @@ def test_no_search_on_holdout_even_when_another_feature_would_fit() -> None:
     ]
     report = trained.validate(changed)
     assert not report.qualified and "uncertain_contrast" in report.reasons
+    assert not replay_study(plan, _rows(plan), changed, expected_root=report.root).qualified
     assert [s.feature for s in report.validation.splits] == ["active"]
     with pytest.raises(PermissionError, match="independent"):
         report.compile()
@@ -363,6 +377,18 @@ def test_compilation_cannot_erase_preexisting_gates_or_change_contracts() -> Non
     assert graph.version == 4 and graph.claims[:1] == base.claims
     assert graph.nodes["condition0"] == base.nodes["condition0"]
     assert graph.claims[-1].id == "applicability.1"
+    assert inspect_condition(plan, graph, base=base) == Branch("active", True)
+    with pytest.raises(ValueError, match="pinned"):
+        inspect_condition(plan, graph)
+    # All edits below remain valid portable programs. Each changes the contract.
+    for edited in (
+        replace(graph, version=5),
+        replace(graph, claims=(replace(graph.claims[0], statement="Changed"), *graph.claims[1:])),
+        replace(graph, nodes={**graph.nodes, "condition0": ("eq", "size", 1)}),
+        replace(graph, inputs={**graph.inputs, "size": replace(SIZE, unit="kg").to_dict()}),
+    ):
+        with pytest.raises(ValueError, match="exact"):
+            inspect_condition(plan, edited, base=base)
     for active, size, status in (
         (True, 32, "clear"),
         (True, 1, "violated"),
@@ -393,3 +419,28 @@ def test_policy_comparison_charges_every_screen_and_declines_profitable_blanket_
     refused = fit(costly, _rows(costly))
     assert refused.selected is None
     assert any("uncertain_local" in s.reasons for s in refused.training.splits)
+
+
+def test_checked_shape_cannot_substitute_for_independent_study_replay() -> None:
+    plan = _plan()
+    training, validation = _rows(plan), _rows(plan, holdout=True)
+    original = fit(plan, training).validate(validation)
+    graph = original.compile()
+    key = graph.claims[-1].node
+    opposite = replace(graph, nodes={**graph.nodes, key: ("eq", "active", False)})
+    assert inspect_condition(plan, opposite) == Branch("active", False)
+    checked = replay_study(plan, training[::-1], validation[::-1], expected_root=original.root)
+    assert checked.compile().root == graph.root != opposite.root
+    changed = [replace(validation[0], cost=9), *validation[1:]]
+    with pytest.raises(ValueError, match="reproduce"):
+        replay_study(plan, training, changed, expected_root=original.root)
+    with pytest.raises(ValueError, match="prespecified"):
+        replay_study(plan, training, validation[1:], expected_root=original.root)
+    with pytest.raises(ValueError, match="fingerprint"):
+        replay_study(plan, training, validation, expected_root="invalid")
+    # A valid integer-sided program must use the original directional cut.
+    lower = replace(graph, nodes={**graph.nodes, key: ("lt", "size", 32)})
+    assert inspect_condition(plan, lower) == Branch("size", False)
+    stale = replace(graph, nodes={**graph.nodes, key: ("lt", "size", 31)})
+    with pytest.raises(ValueError, match="exact"):
+        inspect_condition(plan, stale)

@@ -2,7 +2,7 @@
 
 Use a lesson from another project only when its assumptions survive local checks and its expected value clears the best available alternative. A shared claim can justify an investigation. The recipient still controls every measurement and every change.
 
-**18 tasks · 30 dependencies · 8 waves**
+**19 tasks · 33 dependencies · 8 waves**
 
 Edit [register.json](register.json) and run `python plan.py` in this directory. Use `--check` to validate the graph, referenced evidence and generated view. Use `--ready` for unblocked work or `--impact ID` for dependent tasks.
 
@@ -45,6 +45,9 @@ flowchart TD
     T-09["T-09 · Monitor local impact"]
     T-06 --> T-09
     T-08 --> T-09
+    T-19["T-19 · Verify a received condition"]
+    T-03 --> T-19
+    T-10 --> T-19
     T-11["T-11 · Equal-budget comparison"]
     T-04 --> T-11
     T-09 --> T-11
@@ -55,6 +58,7 @@ flowchart TD
     T-16 --> T-12
     T-17 --> T-12
     T-18 --> T-12
+    T-19 --> T-12
     T-13["T-13 · Independent field evidence"]
     T-10 --> T-13
     T-11 --> T-13
@@ -81,8 +85,9 @@ Wave | Work | Owner | Needs | Status
 4 | [T-10](#t-10) Learn operating conditions | Inference | T-02, T-07 | measured
 4 | [T-18](#t-18) Local registry watch | Integration | T-06 | checked
 5 | [T-09](#t-09) Monitor local impact | Recipient | T-06, T-08 | checked
+5 | [T-19](#t-19) Verify a received condition | Conformance | T-03, T-10 | checked
 6 | [T-11](#t-11) Equal-budget comparison | Study | T-04, T-09 | measured
-6 | [T-12](#t-12) Installed consumer | Integration | T-06, T-09, T-10, T-16, T-17, T-18 | checked
+6 | [T-12](#t-12) Installed consumer | Integration | T-06, T-09, T-10, T-16, T-17, T-18, T-19 | checked
 7 | [T-13](#t-13) Independent field evidence | Study | T-10, T-11 | external
 7 | [T-14](#t-14) Independent compatibility review | Conformance | T-04, T-12 | external
 8 | [T-15](#t-15) Generalization decision | Governance | T-13, T-14 | planned
@@ -237,6 +242,16 @@ A lease influences the next eligible research choice. The application controls d
 - [`test_nonoverlapping_adverse_drift_withdraws_even_a_positive_effect`](../../../tests/test_exchange_recipient.py)
 - [`test_monitor_must_still_beat_the_local_upper_bound`](../../../tests/test_exchange_recipient_comparison.py)
 - [`test_legacy_eligibility_label_is_insufficient_for_a_new_lease`](../../../tests/test_exchange_recipient_comparison.py)
+
+### T-19
+
+Reconstruct an exact permitted graph under the pinned base and version. Separately replay both family rosters against a committed report, including reproducible holds.
+
+Both directions can be valid programs. Only an authorized evidence review can establish which direction qualified. Replaying the computation cannot establish honest sampling.
+
+- [`test_checked_shape_cannot_substitute_for_independent_study_replay`](../../../tests/test_exchange_conditions.py)
+- [`test_compilation_cannot_erase_preexisting_gates_or_change_contracts`](../../../tests/test_exchange_conditions.py)
+- [`exchange-conditions.md`](../../exchange-conditions.md)
 
 ### T-11
 

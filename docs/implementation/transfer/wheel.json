@@ -1,7 +1,7 @@
 {
   "python": "3.12.14",
   "wheel": "librsi-0.3.0-py3-none-any.whl",
-  "sha256": "4a6a8004390a6d9afe641ad714e19a390d205cc1cdced0bcc840f34097b4f245",
+  "sha256": "6c2876d69839df444849ad617872aad028a1d9dc46bfafbd39cd5224c4c54bd6",
   "runtime_sources": 326,
   "screens": [
     "Request routing clear 20000 ms forecast",
@@ -13,6 +13,7 @@
     "1 query 64 panels -61.09375 mean net probes (-119, -4)",
     "Per panel vs always local 46.96875",
     "Per panel vs blanket transfer 30.546875",
+    "Checked condition queries upper",
     "32 queries clear",
     "1 query violated",
     "16 queries inapplicable"
