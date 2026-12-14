@@ -1,4 +1,4 @@
-"""Run 'python -I examples/recipient_study.py' or add '--benchmark'.
+"""Run 'python -I examples/recipient_study.py' or add '--benchmark' or '--sensitivity'.
 
 All tickets are constructed, classifiers execute locally, USD amounts are
 illustrative and the temporary registry disappears when the script exits.
@@ -11,7 +11,7 @@ import json
 import random
 import tempfile
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -89,6 +89,26 @@ class Project:
     schema: int
     before: float
     after: float
+
+
+@dataclass(frozen=True)
+class Design:
+    groups: int
+    uses: int
+    prefix: str
+
+    @property
+    def cost(self) -> float:
+        return self.groups * PAIR_COST
+
+    def panel(self, name: str, reliability: float, *, final: bool = False) -> Cohort:
+        return tickets(self.prefix + name, reliability, self.uses if final else self.groups)
+
+
+PRIMARY = Design(N, USES, "")
+# Exploratory sensitivity after observing the holds on the original smaller design.
+# Separate random streams keep all outcome panels disjoint across designs.
+SENSITIVITY = Design(2048, 4096, "larger-")
 
 
 # Select these regimes and the two competing rules before evaluating any projects.
@@ -184,7 +204,7 @@ def rule(root: str, *, context: bool) -> Knowledge:
     )
 
 
-def publish(directory: Path, register: bool) -> tuple[Access, str]:
+def publish(directory: Path, register: bool, design: Design = PRIMARY) -> tuple[Access, str]:
     registry = Registry.create(directory / "registry.db", name="Study", clock=lambda: NOW)
     writer = registry.connect(registry.grant("origin", organization="source", role="contributor"))
     editor = registry.connect(registry.grant("review", organization="editor", role="curator"))
@@ -199,7 +219,7 @@ def publish(directory: Path, register: bool) -> tuple[Access, str]:
         method="code",
         stage="generation",
         workload=TASK,
-        evidence=evidence(pairs(tickets("publisher", 0.97), "code")),
+        evidence=evidence(pairs(design.panel("publisher", 0.97), "code")),
         expires_at=NOW + 86400,
     )
     root = writer.submit(package, disclose=True).root
@@ -250,18 +270,26 @@ def register(path: Path, project: Project) -> Host:
 
 
 def run(
-    directory: Path, source: Access, root: str, project: Project, arm: str, *, demo: bool = False
+    directory: Path,
+    source: Access,
+    root: str,
+    project: Project,
+    arm: str,
+    *,
+    demo: bool = False,
+    design: Design = PRIMARY,
 ) -> dict[str, Any]:
     """Select a method before opening the final panel. Use isolated journals per arm."""
     path = directory / f"{project.name}-{arm}.db"
     agent = Agent(path, profile=project.name, clock=lambda: NOW)
     host = register(path, project)
-    args = source, host, PROFILE
-    cap = (2 + int(demo)) * CHECK_COST + SETUP["code"]
-    meter = Ledger(Budget(evaluations=(2 + int(demo)) * 2 * N, max_cost_usd=cap))
+    profile = replace(PROFILE, uses=design.uses, min_groups=design.groups, trial_cost=design.cost)
+    args = source, host, profile
+    cap = (2 + int(demo)) * design.cost + SETUP["code"]
+    meter = Ledger(Budget(evaluations=(2 + int(demo)) * 2 * design.groups, max_cost_usd=cap))
     # Give every policy the same independent local comparator and its full cost.
-    meter.charge(evaluations=2 * N, cost_usd=CHECK_COST)
-    prior = tickets(project.name + "-prior", project.before)
+    meter.charge(evaluations=2 * design.groups, cost_usd=design.cost)
+    prior = design.panel(project.name + "-prior", project.before)
     local = pairs(prior, "keyword")
     strata: tuple[tuple[str, Evidence], ...] = ()
     if demo:
@@ -279,9 +307,11 @@ def run(
         expires_at=NOW + 3600,
         max_screens=2,
         max_monitors=int(demo),
-        monitor_cost_usd=CHECK_COST,
-        max_cost_usd=(1 + int(demo)) * CHECK_COST + SETUP["code"],
-        protections=(Protection(stratum="urgent", min_groups=N // 2, floor=0),) if demo else (),
+        monitor_cost_usd=design.cost,
+        max_cost_usd=(1 + int(demo)) * design.cost + SETUP["code"],
+        protections=(Protection(stratum="urgent", min_groups=design.groups // 2, floor=0),)
+        if demo
+        else (),
     )
     k = rule(root, context=arm == "context")
     candidate = Candidate(
@@ -321,11 +351,14 @@ def run(
         action=decision.action,
         trial=None,
         forecast_net_usd=decision.net_usd,
+        forecast_increment_usd=decision.increment_usd,
+        study_groups=design.groups,
+        uses=design.uses,
         screen_reasons=decision.options[-1].reasons,
     )
     method = decision.method
     if decision.action == "trial":
-        panel = tickets(project.name + "-trial", project.before)
+        panel = design.panel(project.name + "-trial", project.before)
         measured = agent.trial(
             *args,
             study_id="routing",
@@ -339,10 +372,13 @@ def run(
         result["trial_reasons"] = measured.reasons
         result["trial_interval"] = [measured.lower, measured.upper]
         result["observed_gain"] = measured.observed.gain
+        result["comparator"] = measured.comparator
+        result["local_upper_usd"] = measured.local_upper_usd
+        result["increment_lower_usd"] = measured.increment_lower_usd
         if measured.status == "hold":
             method = decision.chosen.fallback or "default"
     meter.charge(cost_usd=SETUP[method])
-    if demo:
+    if demo and result["trial"] == "eligible":
         bound = agent.bind(
             *args, study_id="routing", current=lambda: candidate, grant=grant("advise")
         )
@@ -352,7 +388,7 @@ def run(
                 return str(sessions.start(name, Request())["rounds"][0]["method"])
 
         result["first_before"] = first("before")
-        follow = tickets(project.name + "-monitor", project.after)
+        follow = design.panel(project.name + "-monitor", project.after)
         agent.monitor(
             *args,
             study_id="routing",
@@ -380,17 +416,20 @@ def run(
     return result
 
 
-def benchmark(directory: Path, projects: Sequence[Project] = PROJECTS) -> dict[str, Any]:
+def benchmark(
+    directory: Path, projects: Sequence[Project] = PROJECTS, *, design: Design = PRIMARY
+) -> dict[str, Any]:
     """Evaluate frozen choices on common held-out problems. No feedback to selection."""
     if not 1 <= len(projects) <= 64 or len({p.name for p in projects}) != len(projects):
         raise ValueError("supply 1 to 64 distinct projects")
-    source, root = publish(directory, register=False)
+    source, root = publish(directory, register=False, design=design)
     choices = {
-        p.name: {arm: run(directory, source, root, p, arm) for arm in POLICIES} for p in projects
+        p.name: {arm: run(directory, source, root, p, arm, design=design) for arm in POLICIES}
+        for p in projects
     }
     # Only now materialize the final tickets and oracle outcomes for each project.
     for project in projects:
-        panel = tickets(project.name + "-final", project.after, USES)
+        panel = design.panel(project.name + "-final", project.after, final=True)
         rows = choices[project.name]
         for row in rows.values():
             final = pairs(panel, row["method"], baseline=rows["local"]["method"])
@@ -403,9 +442,9 @@ def benchmark(directory: Path, projects: Sequence[Project] = PROJECTS) -> dict[s
                 gain_vs_local=study.gain,
                 wins=sum(candidate > baseline for _, baseline, candidate in final),
                 losses=sum(candidate < baseline for _, baseline, candidate in final),
-                net_vs_local_usd=study.gain * USES * VALUE - diff,
+                net_vs_local_usd=study.gain * design.uses * VALUE - diff,
                 gain_interval=[low, high],
-                net_interval_usd=[end * USES * VALUE - diff for end in (low, high)],
+                net_interval_usd=[end * design.uses * VALUE - diff for end in (low, high)],
             )
     summary = {}
     for arm in POLICIES:
@@ -419,20 +458,36 @@ def benchmark(directory: Path, projects: Sequence[Project] = PROJECTS) -> dict[s
                 round(sum(r["net_interval_usd"][i] for r in items), 2) for i in (0, 1)
             ],
         )
-    return dict(projects=choices, summary=summary, groups_per_project=USES)
+    return dict(
+        projects=choices,
+        summary=summary,
+        groups_per_project=design.uses,
+        study_groups=design.groups,
+        exploratory=design != PRIMARY,
+    )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--benchmark", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--benchmark", action="store_true", help="Original seven-project design")
+    mode.add_argument("--sensitivity", action="store_true", help="Exploratory larger design")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
-        if options.benchmark:
-            report = benchmark(path)
+        if options.benchmark or options.sensitivity:
+            report = benchmark(path, design=SENSITIVITY if options.sensitivity else PRIMARY)
         else:
-            source, root = publish(path, register=True)
-            report = run(path, source, root, Project("demo", 2, 0.97, 0.07), "context", demo=True)
+            source, root = publish(path, register=True, design=SENSITIVITY)
+            report = run(
+                path,
+                source,
+                root,
+                Project("demo", 2, 0.97, 0.07),
+                "context",
+                demo=True,
+                design=SENSITIVITY,
+            )
         print(json.dumps(report, indent=2, sort_keys=True))
 
 

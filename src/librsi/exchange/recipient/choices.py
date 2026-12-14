@@ -254,6 +254,26 @@ def _value(profile: Profile, lower: float, extra: float) -> Fraction:
     return profile.uses * (_amount(lower) * _amount(profile.value_per_unit) - _amount(extra))
 
 
+def _local_ceiling(profile: Profile, option: Option) -> Fraction | None:
+    """An inconclusive local effect can still rule out a claim of superiority."""
+    if option.kind != "local" or set(option.reasons) - {"gain_bound", "net_value"}:
+        return None
+    assert option.upper is not None and option.operating_delta_usd is not None
+    value = _value(profile, option.upper, option.operating_delta_usd) - _amount(option.setup_usd)
+    return value if option.upper > profile.min_gain and value > 0 else None
+
+
+def _best_ceiling(profile: Profile, decision: Decision) -> tuple[str, Fraction]:
+    """Maximize over simultaneous upper bounds and the unchanged baseline."""
+    method, ceiling = profile.workload.baseline, Fraction()
+    for option in decision.options:
+        value = _local_ceiling(profile, option)
+        if value is not None and value > ceiling:
+            assert option.method is not None
+            method, ceiling = option.method, value
+    return method, ceiling
+
+
 def _local(
     profile: Profile, choice: Alternative, policy: Policy, now: int, reasons: list[str]
 ) -> tuple[Option, Fraction]:
@@ -451,6 +471,7 @@ def _compare(
     blocked: Mapping[str, str],
     binding: str | None,
     publications: set[str],
+    prior_trials: frozenset[str] = frozenset(),
 ) -> Decision:
     keys = _slate(profile, candidates, policy, alternatives)
     by_root = {release.root: release for release in releases}
@@ -487,6 +508,8 @@ def _compare(
     for proposal in candidates:
         release = by_root.get(proposal.package)
         why = reasons(release.package.method) if release else []
+        if release and release.package.method in prior_trials:
+            why.append("already_tested")
         if proposal.registered and proposal.package not in publications:
             why.append("publication_unverified")
         option, net = _shared(profile, proposal, release, policy, now, feasible, why)

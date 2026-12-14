@@ -356,6 +356,7 @@ def test_failures_and_breaches_remain_visible_without_complete_effect_estimates(
     assert impact.status == "hold" and impact.observed.failures == impact.observed.breaches == 1
     assert {"stratum:urgent", "failures", "breaches"} <= set(impact.reasons)
     assert impact.conditional_net_usd is None and impact.paired_value_usd is None
+    assert impact.increment_lower_usd is None
     assert "unshared details" not in str(s.agent.audit("routing"))
     with pytest.raises(PermissionError):
         s.advise()
@@ -373,6 +374,14 @@ def test_expiry_and_interruption_consume_actual_exposures_without_retries(tmp_pa
     audit = s.agent.audit("routing")
     assert audit["trial"]["evaluations"] == 512 and audit["impact"] is None
     assert s.ledger.usage["cost_usd"] == 20
+    other = Alternative(
+        method="reuse",
+        workload=s.settings.workload,
+        evidence=evidence("another-local-run", gain=0.5),
+        strata=(("urgent", evidence("subset", gain=0.5, groups=128)),),
+    )
+    later = s.screen("interrupted", candidates=[], alternatives=[other])
+    assert later.action == "unchanged" and later.options[1].reasons == ("prior_veto",)
 
 
 def test_cancelled_monitor_suspends_live_leases_and_cannot_be_reopened(tmp_path: Path) -> None:
@@ -400,23 +409,33 @@ def test_cancelled_monitor_suspends_live_leases_and_cannot_be_reopened(tmp_path:
 
 
 def test_benchmark_charges_a_failed_trial_and_detects_hidden_shift(tmp_path: Path) -> None:
-    from examples.recipient_study import CHECK_COST, PROJECTS, N, benchmark
+    from examples.recipient_study import CHECK_COST, PROJECTS, SENSITIVITY, N, benchmark
 
-    study = benchmark(tmp_path, [p for p in PROJECTS if p.name in {"old-a", "shift"}])
+    projects = [p for p in PROJECTS if p.name in {"old-a", "shift"}]
+    study = benchmark(tmp_path, projects)
     rows = study["projects"]
     old, shift = rows["old-a"], rows["shift"]
     assert old["blanket"]["trial"] == "hold" and old["context"]["trial"] is None
     assert old["blanket"]["net_vs_local_usd"] == pytest.approx(-CHECK_COST)
     assert old["context"]["net_vs_local_usd"] == 0
     assert shift["context"]["trial_interval"][0] > 0
-    assert shift["context"]["gain_interval"][1] < 0
-    assert shift["context"]["losses"] > shift["context"]["wins"]
+    assert shift["context"]["trial"] == "hold"
+    assert shift["context"]["increment_lower_usd"] < 0
+    assert shift["context"]["comparator"] == "keyword"
+    assert shift["context"]["method"] == shift["local"]["method"] == "default"
+    assert shift["context"]["net_vs_local_usd"] == pytest.approx(-CHECK_COST)
     assert len({r["cap_usd"] for arms in rows.values() for r in arms.values()}) == 1
     assert all(
         r["evaluations"] <= 4 * N and r["spent_usd"] <= r["cap_usd"]
         for arms in rows.values()
         for r in arms.values()
     )
+    extra = benchmark(tmp_path / "larger", projects[1:], design=SENSITIVITY)
+    assert extra["exploratory"] and not study["exploratory"]
+    later = extra["projects"]["shift"]["context"]
+    assert later["trial"] == "eligible" and later["increment_lower_usd"] > 0
+    assert later["gain_interval"][1] < 0
+    assert later["losses"] > later["wins"]
 
 
 def test_a_local_comparison_cannot_be_reused_or_outlive_its_evidence(tmp_path: Path) -> None:

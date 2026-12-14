@@ -39,8 +39,17 @@ from ..contracts import (
 from ..portable import Publication, evaluate
 from ..registry import ExchangeError, Source
 from ..scoring import Profile, assess
-from .choices import Alternative, Candidate, Decision, Policy, _compare, _slate
-from .impact import Impact, Pairs, summarize
+from .choices import (
+    Alternative,
+    Candidate,
+    Decision,
+    Policy,
+    _amount,
+    _compare,
+    _local_ceiling,
+    _slate,
+)
+from .impact import Impact, Pairs, _contrast, summarize
 from .schedule import FollowUp, schedule
 
 
@@ -121,13 +130,6 @@ def _trial_id(decision: Decision) -> str:
     return digest(["exchange.recipient.trial.v1", decision.root])
 
 
-def _methods(host: Host, profile: Profile, decision: Decision, owner: str) -> None:
-    _validate(host, profile, decision.method, owner)
-    for option in decision.options:
-        if option.kind == "local" and not option.reasons and option.method:
-            _validate(host, profile, option.method, owner)
-
-
 @dataclass(frozen=True, slots=True)
 class _Study:
     decision: Decision
@@ -150,6 +152,80 @@ class Agent(Journal):
         if not self.path:
             raise PermissionError("recipient studies require a durable profile journal")
         return Recipient(self.path, profile=self.profile, clock=self.clock)
+
+    def _blocked(
+        self,
+        host: Host,
+        profile: Profile,
+        methods: set[str],
+        local: dict[str, Evidence],
+        prior: str | None,
+    ) -> tuple[dict[str, str], frozenset[str]]:
+        """Separate the one-trial rule from vetoes on using an existing local result."""
+        blocked = {}
+        comparisons = {}
+        for method in methods | local.keys():
+            try:
+                configs = _validate(host, profile, method, self.profile)
+            except PermissionError:
+                blocked[method] = "host_or_catalog"
+                continue
+            comparisons[_comparison(host, profile, method, configs)] = method
+        with self._db() as db:
+            tested = {
+                key: comparisons[row["comparison"]]
+                for key, row in self._rows(db, "exchange_trials").items()
+                if key != prior and row.get("comparison") in comparisons
+            }
+            repeats = frozenset(tested.values())
+            if repeats.isdisjoint(local):
+                return blocked, repeats
+            results = self._rows(db, "exchange_results")
+            revoked = self._rows(db, "exchange_revocations")
+            grants = self._rows(db, "exchange_trial_grants")
+            effects = self._rows(db, "exchange_impacts")
+            monitors = self._rows(db, "exchange_monitors")
+        pending = {
+            row["trial"]
+            for key, row in monitors.items()
+            if effects.get(key, {}).get("status") != "retain"
+        }
+        for key, method in tested.items():
+            if method not in local:
+                continue
+            result = results.get(key)
+            if (
+                not result
+                or key in revoked
+                or key in pending
+                or (key in grants and effects.get(key, {}).get("status") != "eligible")
+                or result["failures"]
+                or result["breaches"]
+                or result["gain"] <= 0
+            ):
+                blocked[method] = "prior_veto"
+            elif (
+                result["cohort"] == local[method].cohort
+                and Evidence.from_dict(result) != local[method]
+            ):
+                blocked[method] = "conflicting_evidence"
+        return blocked, repeats
+
+    def _methods(self, host: Host, profile: Profile, decision: Decision) -> None:
+        # Older screens excluded even successful local comparators as repeats.
+        # Their eligibility at screening time cannot be recovered from that label.
+        if any(o.kind == "local" and "already_tested" in o.reasons for o in decision.options):
+            raise PermissionError("screen omitted a previously tested local comparison")
+        local = {
+            o.method: o.evidence
+            for o in decision.options
+            if o.method and o.evidence and _local_ceiling(profile, o) is not None
+        }
+        blocked, repeats = self._blocked(
+            host, profile, {decision.method}, local, _trial_id(decision)
+        )
+        if blocked or decision.method in repeats:
+            raise PermissionError("a screened comparison is no longer available")
 
     def screen(
         self,
@@ -187,24 +263,16 @@ class Agent(Journal):
                     publications.add(item.root)
             except (ExchangeError, OSError, ValueError, TypeError):
                 continue
-        blocked = {}
-        methods = {r.package.method for r in releases} | {a.method for a in alternatives}
         with self._db() as db:
-            history = self._rows(db, "exchange_trials")
             old = self._rows(db, "exchange_screens").get(study_id)
         prior = _trial_id(Decision.from_dict(old["decision"])) if old else None
-        for method in methods:
-            try:
-                configs = _validate(host, profile, method, self.profile)
-            except PermissionError:
-                blocked[method] = "host_or_catalog"
-                continue
-            comparison = _comparison(host, profile, method, configs)
-            if any(
-                key != prior and value.get("comparison") == comparison
-                for key, value in history.items()
-            ):
-                blocked[method] = "already_tested"
+        blocked, repeats = self._blocked(
+            host,
+            profile,
+            {r.package.method for r in releases},
+            {a.method: a.evidence for a in alternatives},
+            prior,
+        )
         now = int(self._now())
         if not _active(host, now, policy.expires_at):
             raise PermissionError("inactive host or screening horizon")
@@ -218,6 +286,7 @@ class Agent(Journal):
             blocked,
             digest([self.profile, host.root, study_id]),
             publications,
+            repeats,
         )
         with self._db(write=True) as db:
             screens = self._rows(db, "exchange_screens")
@@ -291,7 +360,7 @@ class Agent(Journal):
             raise PermissionError("the proposed action, panel or binding differs from its grant")
         if not _active(host, self._now(), grant.expires_at):
             raise PermissionError("expired grant or changed transfer conditions")
-        _methods(host, profile, decision, self.profile)
+        self._methods(host, profile, decision)
         if panel and cohort_root(panel.groups) in {
             o.evidence.cohort for o in decision.options if o.evidence
         }:
@@ -322,7 +391,7 @@ class Agent(Journal):
         reports.extend(
             o.evidence
             for o in decision.options
-            if o.kind == "local" and not o.reasons and o.evidence
+            if o.evidence and _local_ceiling(profile, o) is not None
         )
         until = min(
             grant.expires_at,
@@ -390,7 +459,7 @@ class Agent(Journal):
         reasons = []
         try:
             study.pinned.get(study.release.root)
-            _methods(host, profile, study.decision, self.profile)
+            self._methods(host, profile, study.decision)
         except PermissionError:
             reasons.append("binding_changed")
         now = int(self._now())
@@ -423,10 +492,11 @@ class Agent(Journal):
     def _eligible(
         self,
         db: sqlite3.Connection | None,
-        trial_id: str,
+        study: _Study,
         profile: Profile,
         now: int,
     ) -> tuple[Impact, int]:
+        trial_id = study.trial_id
         if trial_id in self._rows(db, "exchange_revocations"):
             raise PermissionError("study withdrawn")
         rows = self._rows(db, "exchange_impacts")
@@ -435,6 +505,7 @@ class Agent(Journal):
             for key, row in self._rows(db, "exchange_monitors").items()
             if row["trial"] == trial_id
         ]
+        trial = None
         for key in [trial_id, *monitors]:
             record = rows.get(key)
             expected = "eligible" if key == trial_id else "retain"
@@ -444,7 +515,19 @@ class Agent(Journal):
                 )
             if not 0 <= now - record["observed"]["measured_at"] <= profile.max_age_days * 86400:
                 raise PermissionError("local observations have expired")
-        return Impact.from_dict(rows[trial_id]), len(monitors)
+            impact = Impact.from_dict(record)
+            # A historical eligibility label may predate simultaneous comparison
+            # with the local upper bound. Recheck before allowing any advice.
+            if impact.increment_lower_usd is None:
+                net, _, ceiling = _contrast(
+                    profile, study.decision, study.policy, impact.observed, impact.lower, trial
+                )
+                if net - ceiling <= _amount(study.policy.min_increment_usd):
+                    raise PermissionError("insufficient improvement over local alternatives")
+            if key == trial_id:
+                trial = impact
+        assert trial is not None
+        return trial, len(monitors)
 
     def _invalidations(self, db: sqlite3.Connection | None, key: str) -> list[Row]:
         return [
@@ -467,7 +550,7 @@ class Agent(Journal):
         study = self._open(source, host, profile, study_id, current(), grant, "advise")
         key = study.trial_id
         with self._db() as db:
-            self._eligible(db, key, profile, int(self._now()))
+            self._eligible(db, study, profile, int(self._now()))
             failures = self._invalidations(db, key)
         v1 = self._v1
         approval = v1.approve(study.pinned, host, profile, trial_id=key, expires_at=study.until)
@@ -492,9 +575,9 @@ class Agent(Journal):
                 now = int(self._now())
                 if not _matches(candidate, study.decision, study.release, now):
                     return False
-                _methods(host, profile, study.decision, self.profile)
+                self._methods(host, profile, study.decision)
                 with self._db() as db:
-                    self._eligible(db, key, profile, now)
+                    self._eligible(db, study, profile, now)
                     if self._invalidations(db, key) != failures:
                         return False
                 return advice.permitted()
@@ -536,7 +619,7 @@ class Agent(Journal):
                     raise ValueError("incomplete or conflicting monitoring window")
                 return Impact.from_dict(prior)
             now = int(self._now())
-            trial, count = self._eligible(db, study.trial_id, profile, now)
+            trial, count = self._eligible(db, study, profile, now)
             approval = self._v1._latest(db, study.trial_id)
             if not approval or approval["release"] != study.decision.chosen.release:
                 raise PermissionError("monitoring requires approved advice")

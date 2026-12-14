@@ -111,11 +111,15 @@
         "T-02"
       ],
       "status": "checked",
-      "acceptance": "Include the incumbent, independent local choices, trial failure, setup, fallback and monitoring costs in one prespecified comparison. Bound the slate and retain reasons to abstain.",
+      "acceptance": "Compare the incumbent and independent local choices, including the costs of failure, setup, fallback and monitoring. Reserve capacity before a two-stage comparison. Preserve local evidence when repeated trials are barred.",
       "limit": "Estimated success, future use and value per unit are local assumptions. An appealing estimate cannot override a failed evidence gate.",
       "evidence": [
         "tests/test_exchange_recipient.py::test_an_independent_local_choice_sets_the_hurdle_and_failure_fallback",
-        "tests/test_exchange_recipient.py::test_every_hold_is_visible_and_no_graph_overrides_v1"
+        "tests/test_exchange_recipient.py::test_every_hold_is_visible_and_no_graph_overrides_v1",
+        "tests/test_exchange_schedule.py::test_followup_survives_restart_and_only_accepts_the_planned_slate",
+        "tests/test_exchange_schedule.py::test_prescreen_needs_both_slots_and_cannot_rebind_an_existing_study",
+        "tests/test_exchange_schedule.py::test_concurrent_request_cannot_steal_a_followup",
+        "tests/test_exchange_recipient_comparison.py::test_prior_trial_remains_a_local_alternative_but_never_another_trial"
       ]
     },
     {
@@ -127,13 +131,14 @@
         "T-07"
       ],
       "status": "checked",
-      "acceptance": "Require a distinct, unexpired grant and a fresh paired panel. Preserve charged work and interrupted exposures. Reject reused cases or altered evidence before further calls.",
+      "acceptance": "Require a current grant and a fresh, paired panel. Require the conservative incremental value to clear the upper bound for each feasible local comparator. Preserve charges and reject reused or altered evidence.",
       "limit": "Trusted host hooks are responsible for measurements and real-world authority.",
       "evidence": [
         "tests/test_exchange_recipient.py::test_prespecification_and_grants_are_independent_and_cannot_be_rebound",
         "tests/test_exchange_recipient.py::test_changed_report_snapshot_blocks_before_billing",
         "tests/test_exchange_recipient.py::test_expiry_and_interruption_consume_actual_exposures_without_retries",
-        "tests/test_exchange_recipient.py::test_a_local_comparison_cannot_be_reused_or_outlive_its_evidence"
+        "tests/test_exchange_recipient.py::test_a_local_comparison_cannot_be_reused_or_outlive_its_evidence",
+        "tests/test_exchange_recipient_comparison.py::test_standard_error_cannot_turn_a_local_loss_into_an_improvement"
       ]
     },
     {
@@ -152,7 +157,9 @@
         "tests/test_exchange_recipient.py::test_package_and_knowledge_must_still_be_available_on_renewal",
         "tests/test_exchange_recipient.py::test_cancelled_monitor_suspends_live_leases_and_cannot_be_reopened",
         "tests/test_exchange_recipient.py::test_failures_and_breaches_remain_visible_without_complete_effect_estimates",
-        "tests/test_exchange_recipient.py::test_nonoverlapping_adverse_drift_withdraws_even_a_positive_effect"
+        "tests/test_exchange_recipient.py::test_nonoverlapping_adverse_drift_withdraws_even_a_positive_effect",
+        "tests/test_exchange_recipient_comparison.py::test_monitor_must_still_beat_the_local_upper_bound",
+        "tests/test_exchange_recipient_comparison.py::test_legacy_eligibility_label_is_insufficient_for_a_new_lease"
       ]
     },
     {
@@ -185,7 +192,7 @@
       ],
       "status": "measured",
       "acceptance": "Freeze decisions and compare conditional transfer, blanket reuse and local selection under the same ceiling. Count errors, abstentions, fallback and costs using fresh groups.",
-      "limit": "The condition avoided two failed trials and missed a valuable transfer. Both net intervals included zero. The seven generated projects do not establish benefit on live workloads.",
+      "limit": "Every transfer in the original comparison was held. The exploratory larger design admitted a harmful shift and missed a useful exception. Neither generated comparison establishes live benefit.",
       "evidence": [
         "tests/test_exchange_recipient.py::test_benchmark_charges_a_failed_trial_and_detects_hidden_shift",
         "examples/recipient_study.py",

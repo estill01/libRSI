@@ -5,11 +5,12 @@ from __future__ import annotations
 import math
 from collections import Counter
 from dataclasses import dataclass, replace
+from fractions import Fraction
 
 from ...sessions.inputs import Case, Cohort
 from ..contracts import Evidence, Record, Release, bounded_mean, nested
 from ..scoring import Profile, assess
-from .choices import Decision, Policy, _amount, _bounds, _value
+from .choices import Decision, Policy, _amount, _best_ceiling, _bounds, _value
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -42,6 +43,9 @@ class Impact(Record):
     paired_value_usd: float | None
     forecast_net_usd: float
     conditional_net_usd: float | None
+    comparator: str | None = None
+    local_upper_usd: float | None = None
+    increment_lower_usd: float | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "observed", nested(Evidence, self.observed))
@@ -87,6 +91,32 @@ class Pairs:
         return tuple(results)
 
 
+def _contrast(
+    profile: Profile,
+    decision: Decision,
+    policy: Policy,
+    sample: Evidence,
+    low: float,
+    trial: Impact | None,
+) -> tuple[Fraction, str, Fraction]:
+    """Qualify using opposite simultaneous bounds, never two downside estimates."""
+    choice = decision.chosen
+    assert choice.lower is not None and choice.operating_delta_usd is not None
+    extra = max(sample.extra_cost, choice.operating_delta_usd)
+    floor = min(low, choice.lower)
+    if trial:
+        extra = max(extra, trial.observed.extra_cost)
+        floor = min(floor, trial.lower)
+    total = (
+        _amount(profile.trial_cost)
+        + _amount(choice.access_usd)
+        + _amount(choice.setup_usd)
+        + policy.max_monitors * _amount(policy.monitor_cost_usd)
+    )
+    method, ceiling = _best_ceiling(profile, decision)
+    return _value(profile, floor, extra) - total, method, ceiling
+
+
 def summarize(
     profile: Profile,
     decision: Decision,
@@ -116,24 +146,10 @@ def summarize(
         reasons.append("adverse_drift")
 
     choice = decision.chosen
-    assert choice.gain is not None and choice.lower is not None
-    assert choice.operating_delta_usd is not None
-    extra = max(sample.extra_cost, choice.operating_delta_usd)
-    floor = min(low, choice.lower)
-    if trial:
-        extra = max(extra, trial.observed.extra_cost)
-        floor = min(floor, trial.lower)
-    total = (
-        _amount(profile.trial_cost)
-        + _amount(choice.access_usd)
-        + _amount(choice.setup_usd)
-        + policy.max_monitors * _amount(policy.monitor_cost_usd)
-    )
-    conditional = _value(profile, floor, extra) - total
-    local_net = max(
-        o.net_usd for o in decision.options if o.kind != "trial" and o.net_usd is not None
-    )
-    if conditional - _amount(local_net) <= _amount(policy.min_increment_usd):
+    assert choice.gain is not None
+    conditional, comparator, ceiling = _contrast(profile, decision, policy, sample, low, trial)
+    increment = conditional - ceiling
+    if increment <= _amount(policy.min_increment_usd):
         reasons.append("increment")
     # Incomplete comparisons remain recorded but carry no aggregate value claim.
     complete = not sample.failures and sample.groups > 0
@@ -156,4 +172,7 @@ def summarize(
         paired_value_usd=value if complete else None,
         forecast_net_usd=decision.net_usd,
         conditional_net_usd=float(conditional) if complete else None,
+        comparator=comparator,
+        local_upper_usd=float(ceiling),
+        increment_lower_usd=float(increment) if complete else None,
     )

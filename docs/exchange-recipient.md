@@ -8,7 +8,7 @@ Run the [standalone example](../examples/recipient_study.py) in an environment w
 python -I examples/recipient_study.py
 ```
 
-The example runs three local routing rules on generated tickets. The publisher's code-based rule improved accuracy by 45.05 percentage points against the default. A recipient measured **+41.67 points** on 384 fresh paired cases. After the intake field changed meaning, a separate 384-case monitoring window measured **−46.09 points**. The same bound host then chose `default` first instead of `code`. All observations use the `generated` basis. The [held-out comparison](recipient-benchmark.md) also shows a case where the applicability rule missed a useful method.
+The example runs three routing rules on generated tickets. A recipient measured **+47.51 percentage points** for `code` against `default` in 2,048 fresh pairs. Accounting for uncertainty in the local `keyword` rule and all planned costs left a lower projected advantage of $65.48 over 4,096 uses. After the intake field changed meaning, a separate 2,048-case window measured **−42.77 points** against `default`. The same bound host then chose `default` first. The example uses the larger exploratory design from the [held-out comparison](recipient-benchmark.md). The original 384-pair studies had insufficient evidence to qualify any transfer.
 
 ## What the host grants
 
@@ -66,6 +66,8 @@ Set `registered=True` for a registry publication. The agent checks the published
 
 Only `decision.action == "trial"` can lead to a shared comparison. A `local` or `unchanged` result ends the transfer path. For a slate with multiple candidates, resolve the winner by both `decision.selected` and `decision.chosen.candidate`. The host issues separate grants after applying its policy to each action.
 
+A successful prior trial can supply `Alternative.evidence` on a later slate. Supply the original `Impact.observed` aggregate and any required local strata. A duplicate proposal for the same comparison still receives `already_tested`. An unfinished comparison, a pending monitor, an adverse result, revocation or a catalog veto blocks local reuse. Changing the trial's aggregate while retaining the same cohort records `conflicting_evidence` on the local option. The host must attest to the provenance of other supplied aggregates.
+
 ```python
 def grant(action, batch=None):
     return Grant(
@@ -111,15 +113,32 @@ net        = p * (uses * margin - setup) + (1 - p) * F - upfront
 increment  = net - best_of_local_and_unchanged
 ```
 
-The agent requires a strictly positive increment above the configured hurdle. The per-study cost cap covers upfront costs plus the larger of setup and fallback setup. Access represents unavoidable preparation overhead. The ledger prepays evaluation calls and the specified trial or monitor cost. The host meters other overhead and supplies a shared parent ledger for aggregate limits across studies. The scenario does not spend or reserve external resources.
+The agent considers a trial only when this scenario increment exceeds the configured hurdle. The estimate compares downside values for ranking. It cannot establish a gain over the local method. The per-study cost cap covers upfront costs plus the larger of setup and fallback setup. Access represents unavoidable preparation overhead. The ledger prepays evaluation calls and the specified trial or monitor cost. The host meters other overhead and supplies a shared parent ledger for aggregate limits across studies. The scenario does not spend or reserve external resources.
 
 The policy counts every candidate and local alternative against `max_screens`, including rejected options. A profile, target, stage, workload family and metric share one policy until expiry. The simultaneous two-sided Hoeffding bounds divide the error budget across the screen limit and, within a screen, the included reports plus all planned local looks and strata. For independent equally weighted pairs, metric span `s`, `n` complete groups and `m` planned comparisons, the radius is `s * sqrt(2 * log(2*m/alpha) / n)` plus reported systematic uncertainty. Clip each endpoint to the attainable effect range. These bounds cover assigned paired effects under those assumptions. They do not calibrate future demand, monetary valuations, operational costs, `p`, selection outside the declared horizon or transfer to a changed population.
 
+## What qualifies after measurement
+
+Each fresh paired test measures the shared method against the incumbent. To compare it with independently tested alternatives, use the **lower** bound on the transfer and the **upper** bound on each local option. Subtracting two lower bounds would reward uncertainty in a local estimate. With the same baseline, population, measurement contract, horizon and valuation across studies, compute
+
+```text
+local_upper     = max(0, max_i(uses * (upper_i * value_per_unit - extra_cost_i) - setup_i))
+conditional_net = uses * (worst_lower_gain * value_per_unit - worst_extra_cost) - setup - upfront
+increment_lower = conditional_net - local_upper
+```
+
+The incumbent contributes zero. The local ceiling includes every otherwise admissible, potentially worthwhile option, including ones whose lower bound alone misses the gain or net threshold. Such an option can prevent a claim of superiority even if its lower bound cannot justify using it as a fallback. An option that fails a hard requirement such as a protected-group floor cannot serve as a comparator. Include the strongest available local methods on the original slate. This comparison cannot account for omitted methods or unmeasured local search.
+
+The transfer uses the lowest gain bound and highest operating cost across the source reports, trial and current window. The success probability drops out once the trial is measured. The trial and every monitor require `increment_lower > min_increment_usd` in addition to the ordinary gates. The reason `increment` records a missed hurdle. `Impact.comparator` names the method setting `local_upper_usd`. The signed `increment_lower_usd` is the remaining projected margin under those assumptions. A negative lower bound means the trial failed to demonstrate sufficient advantage. It need not mean that the transfer actually lost.
+
+Because the bounds hold simultaneously, this calculation can use independent studies against the same incumbent without assuming independence across methods. The resulting margin still depends on stable populations and the stated cost assumptions. A direct head-to-head comparison on a common fresh panel can give a different, more precise measurement. The [routing study](recipient-benchmark.md) performs that separate check on frozen policy choices.
+
 ## Measurement and failure handling
 
-- Each trial uses the v1 recipient's balanced randomized order, one fresh case per independent group, and two observations per case. Monitoring follows the same measurement contract on fresh groups. The journal fences registered panels, trial and monitor exposures and related research. `Option.evidence` preserves the primary published or local aggregate. A full cohort digest match blocks reuse. Only the host can exclude partial overlap with unregistered aggregate cohorts. The lease ends when evidence for a priced local comparison expires.
+- Each trial uses the v1 recipient's balanced randomized order, one fresh case per independent group, and two observations per case. Monitoring follows the same measurement contract on fresh groups. The journal fences registered panels, trial and monitor exposures and related research. `Option.evidence` preserves the primary published or local aggregate. A full cohort digest match blocks reuse as a fresh panel. Only the host can exclude partial overlap with unregistered aggregate cohorts. The lease ends when evidence for any local option contributing to the ceiling expires.
 - Missing pairs, hard breaches, weak effects, stale evidence, incompatible costs and protected-stratum failures can block use. The local lower bound must clear the profile threshold and every protected lower bound must meet its own floor. A monitor whose upper bound falls below the trial lower bound also withdraws advice. The conditional projection includes the source, trial and current window, and compares against the prior local alternative.
 - Reusing a completed request replays the aggregate while its bindings remain current. An interrupted measurement stays charged and its groups stay protected. Pending or interrupted monitoring suppresses advice. Use the local audit for a historical result after expiry or revocation.
+- Historical eligibility labels remain in the audit. A lease or follow-up on an older study requires the current local comparison check. A screen that previously excluded a local alternative solely as `already_tested` cannot support new advice.
 - Dispatch checks current local facts, catalog and journal. Registry reads occur outside dispatch on renewal, with a lease of 1–60 seconds. A lost publication can therefore remain undetected until refresh or expiry. A failed refresh invalidates previous agent leases. An owner can revoke locally at any time after the trial.
 - `Impact.observed` reports signed gain in metric units, operating and latency deltas, groups, failures, breaches and evaluation cost. `gain_error` compares the measured mean with the publisher's point estimate. `paired_operating_savings_usd` sums measured cost differences over the window. `paired_value_usd` adds a host-assumed value for the metric gain. Incomplete windows have no aggregate value claim.
 - `forecast_net_usd` and `conditional_net_usd` are projections over the host's assumed usage. Neither measures realized income. Keep raw facts, observations and the local journal private. The audit uses commitments and aggregates, which can still identify sensitive patterns. Integrity checks detect inconsistent journal edits but cannot protect against a compromised host.

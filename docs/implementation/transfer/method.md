@@ -18,10 +18,18 @@ cross-project transfer.
    block use. A claim about resolved cases cannot be silently recast as one about
    requests. Fresh release evidence, a matching local profile and the host's existing
    vetoes still govern.
-4. Only observations from an independent local comparison can qualify a proposed
-   action. Measure against the incumbent and the strongest feasible local alternative,
-   preserve failures, protect subgroups and price the full path. Keep forecast errors
-   and realized measures separate. Repeat the checks as conditions change.
+4. A positive scenario increment can justify a local trial. Qualification requires
+   independent observations. The [recipient](../../exchange-recipient.md) pairs
+   each proposed method with the incumbent and compares the resulting lower net
+   bound with the strongest simultaneous local upper bound. An uncertain local
+   effect can block a transfer even when the local method is too uncertain to
+   select. Include all feasible contenders and use the same baseline, population
+   and cost horizon. Protect subgroups, keep failed trials and repeat the check
+   as conditions change.
+5. For a separate policy evaluation, freeze choices before opening the final
+   panel. Execute each selection and the local-only selection on the same fresh
+   cases. Charge actual study and setup costs, including failed trials. Keep
+   these paired results separate from scenario forecasts and qualification bounds.
 
 ## Shared conformance vectors
 
@@ -90,7 +98,8 @@ external inputs.
 
 Use the [conditions study](../../exchange-conditions.md) for the lookup
 experiment, and the [routing study](../../recipient-benchmark.md) for the
-cases in which a context rule rejected useful knowledge or missed a shift.
+cost of inconclusive trials. Its larger exploratory comparison shows how a
+context rule can skip useful knowledge or miss a shift.
 Both are constructed studies. Their units, populations and statistical
 targets differ.
 
