@@ -7,6 +7,11 @@ not been published or tagged by this tracker run.
 
 ### Added
 
+- Added [local registry watches](docs/exchange-watch.md) with durable change
+  records and [two-stage screening](docs/exchange.md#reserve-a-second-comparison).
+  A measured transfer must clear the strongest eligible local upper bound
+  before a host may grant advice.
+
 - Added optional [portable claims](docs/exchange-portable.md) with explicit
   definitions, bounded evaluation, review, current evidence and replay.
 - Added [scoped expression checks](docs/exchange-scoped.md) and

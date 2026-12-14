@@ -236,6 +236,23 @@
       ]
     },
     {
+      "id": "T-18",
+      "title": "Local registry watch",
+      "owner": "Integration",
+      "depends_on": [
+        "T-06"
+      ],
+      "status": "checked",
+      "acceptance": "Let a host opt in to one family and receive durable, deduplicated hints about revised evidence, eligibility and retirement. Pause on partial or unavailable records and respect local cancellation.",
+      "limit": "Polling exposes a family to the registry and can miss changes between reads. Hints cannot authorize action. Refresh the release and graph before use.",
+      "evidence": [
+        "docs/exchange-watch.md",
+        "tests/test_exchange_watch.py::test_loopback_client_follows_reviewed_graph_updates_without_facts",
+        "tests/test_exchange_watch.py::test_late_poll_cannot_overwrite_newer_state_or_resurrect_cancelled_queue",
+        "tests/test_exchange_watch.py::test_partial_pages_and_unavailable_lookups_never_imply_retirement"
+      ]
+    },
+    {
       "id": "T-12",
       "title": "Installed consumer",
       "owner": "Integration",
@@ -244,7 +261,8 @@
         "T-09",
         "T-10",
         "T-16",
-        "T-17"
+        "T-17",
+        "T-18"
       ],
       "status": "checked",
       "acceptance": "Run the critical path from a built wheel away from the source tree. Verify optional imports and the portable examples.",

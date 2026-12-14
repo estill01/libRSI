@@ -61,6 +61,8 @@ as well as successful trials. Only a fresh local comparison and an explicit
 approval can influence which registered method a discovery run tries first.
 
 A publisher can attach [computable conditions](docs/exchange-portable.md).
+A host can [watch one family](docs/exchange-watch.md) for revisions,
+contrary evidence and withdrawals while keeping its application profile local.
 The [recipient agent](docs/exchange-recipient.md) compares them with local
 options and monitors protected groups. [Learn a condition](docs/exchange-conditions.md)
 on one set of project families and challenge it on fresh ones. The

@@ -2,7 +2,7 @@
 
 Use a lesson from another project only when its assumptions survive local checks and its expected value clears the best available alternative. A shared claim can justify an investigation. The recipient still controls every measurement and every change.
 
-**17 tasks · 28 dependencies · 8 waves**
+**18 tasks · 30 dependencies · 8 waves**
 
 Edit [register.json](register.json) and run `python plan.py` in this directory. Use `--check` to validate the graph, referenced evidence and generated view. Use `--ready` for unblocked work or `--impact ID` for dependent tasks.
 
@@ -40,6 +40,8 @@ flowchart TD
     T-10["T-10 · Learn operating conditions"]
     T-02 --> T-10
     T-07 --> T-10
+    T-18["T-18 · Local registry watch"]
+    T-06 --> T-18
     T-09["T-09 · Monitor local impact"]
     T-06 --> T-09
     T-08 --> T-09
@@ -52,6 +54,7 @@ flowchart TD
     T-10 --> T-12
     T-16 --> T-12
     T-17 --> T-12
+    T-18 --> T-12
     T-13["T-13 · Independent field evidence"]
     T-10 --> T-13
     T-11 --> T-13
@@ -76,9 +79,10 @@ Wave | Work | Owner | Needs | Status
 3 | [T-16](#t-16) Scoped wire evaluation | Conformance | T-01, T-02 | checked
 4 | [T-08](#t-08) Controlled trial | Recipient | T-03, T-07 | checked
 4 | [T-10](#t-10) Learn operating conditions | Inference | T-02, T-07 | measured
+4 | [T-18](#t-18) Local registry watch | Integration | T-06 | checked
 5 | [T-09](#t-09) Monitor local impact | Recipient | T-06, T-08 | checked
 6 | [T-11](#t-11) Equal-budget comparison | Study | T-04, T-09 | measured
-6 | [T-12](#t-12) Installed consumer | Integration | T-06, T-09, T-10, T-16, T-17 | checked
+6 | [T-12](#t-12) Installed consumer | Integration | T-06, T-09, T-10, T-16, T-17, T-18 | checked
 7 | [T-13](#t-13) Independent field evidence | Study | T-10, T-11 | external
 7 | [T-14](#t-14) Independent compatibility review | Conformance | T-04, T-12 | external
 8 | [T-15](#t-15) Generalization decision | Governance | T-13, T-14 | planned
@@ -207,6 +211,17 @@ The check covers finite declared contexts. In the generated lookup study it save
 - [`test_policy_comparison_charges_every_screen_and_declines_profitable_blanket_use`](../../../tests/test_exchange_conditions.py)
 - [`learn_transfer_conditions.py`](../../../examples/learn_transfer_conditions.py)
 - [`exchange-conditions.md`](../../exchange-conditions.md)
+
+### T-18
+
+Let a host opt in to one family and receive durable, deduplicated hints about revised evidence, eligibility and retirement. Pause on partial or unavailable records and respect local cancellation.
+
+Polling exposes a family to the registry and can miss changes between reads. Hints cannot authorize action. Refresh the release and graph before use.
+
+- [`exchange-watch.md`](../../exchange-watch.md)
+- [`test_loopback_client_follows_reviewed_graph_updates_without_facts`](../../../tests/test_exchange_watch.py)
+- [`test_late_poll_cannot_overwrite_newer_state_or_resurrect_cancelled_queue`](../../../tests/test_exchange_watch.py)
+- [`test_partial_pages_and_unavailable_lookups_never_imply_retirement`](../../../tests/test_exchange_watch.py)
 
 ### T-09
 

@@ -14,6 +14,8 @@ Existing releases and the original recipient workflow remain available.
   context and an in-scope failure have different outcomes.
 - [Replay a historical assessment](exchange-report.md) in a separate process.
   A positive gross gain can still lead to a hold after operating costs.
+- [Watch a family locally](exchange-watch.md) for changes to publications,
+  observations and eligibility. Verify the current state after each notification.
 - [Compare, test and monitor](exchange-recipient.md) with a local agent. A check
   can stop a trial. Only the host can authorize one.
 - [Learn where a transfer holds](exchange-conditions.md) from independent
