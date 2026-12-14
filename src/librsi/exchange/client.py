@@ -21,6 +21,7 @@ from .contracts import (
     number,
     timestamp,
 )
+from .portable import Knowledge, Publication
 from .registry import Batch, Identity, Page, Receipt
 
 _MAX_REPLY = 2_097_152
@@ -183,6 +184,30 @@ class Client:
             raise Unavailable()
         return result
 
+    def knowledge(
+        self, package: str, *, expected_root: str | None = None, pending: bool = False
+    ) -> Publication:
+        """Resolve one graph and verify the pin locally, without sending local facts."""
+        if type(pending) is not bool:
+            raise ValueError("specify pending as a Boolean")
+        if expected_root is not None:
+            fingerprint(expected_root)
+        result = _parsed(
+            Publication,
+            self._request(
+                f"/v1/packages/{fingerprint(package)}/knowledge", query={"pending": pending}
+            ),
+        )
+        if (
+            result.registry.destination != self.destination
+            or result.release.root != package
+            or result.state != ("pending" if pending else "published")
+        ):
+            raise Unavailable()
+        if expected_root is not None and result.root != expected_root:
+            raise ExchangeError(409, "The portable graph changed.")
+        return result
+
     def evidence(self, family: str, *, before: int | None = None, limit: int = 12) -> Batch:
         page = _parsed(
             Batch,
@@ -240,14 +265,62 @@ class Client:
                 raise Unavailable() from exc
         return items
 
-    def _change(self, root: str, action: str, **params: Any) -> Receipt:
+    def _change(
+        self,
+        root: str,
+        action: str,
+        *,
+        receipt_root: str | None = None,
+        states: tuple[str, ...] = (),
+        **params: Any,
+    ) -> Receipt:
         path = "/v1/packages"
         if action:
             path += f"/{fingerprint(root)}/{action}"
         receipt = _parsed(Receipt, self._request(path, data=params))
-        if receipt.root != root:
+        if receipt.root != (root if receipt_root is None else receipt_root) or (
+            states and receipt.state not in states
+        ):
             raise Unavailable()
         return receipt
+
+    def submit_knowledge(self, knowledge: Knowledge, *, disclose: bool) -> Receipt:
+        if disclose is not True or knowledge.package is None:
+            raise ValueError("confirm distribution rights and bind to a published package")
+        identity = self.identity()
+        who = identity.member
+        if identity.registry.sample or not who or who.role != "contributor":
+            raise ExchangeError(403, "Requires a contributor on a non-sample registry.")
+        release = self.get(knowledge.package)
+        if release.publisher != who.actor or release.state != "published":
+            raise ExchangeError(403, "Requires the publisher of a current release.")
+        return self._change(
+            knowledge.package,
+            "knowledge",
+            receipt_root=knowledge.root,
+            states=("pending", "published", "rejected", "superseded", "withdrawn"),
+            knowledge=knowledge.to_dict(),
+            disclose=True,
+        )
+
+    def review_knowledge(self, package: str, root: str, *, approve: bool, reason: str) -> Receipt:
+        return self._change(
+            package,
+            f"knowledge/{fingerprint(root)}/review",
+            receipt_root=root,
+            states=("published" if approve else "rejected",),
+            approve=approve,
+            reason=reason,
+        )
+
+    def withdraw_knowledge(self, package: str, root: str, *, reason: str) -> Receipt:
+        return self._change(
+            package,
+            f"knowledge/{fingerprint(root)}/withdraw",
+            receipt_root=root,
+            states=("withdrawn",),
+            reason=reason,
+        )
 
     def submit(self, package: Package, *, disclose: bool) -> Receipt:
         if disclose is not True or package.destination != self.destination:

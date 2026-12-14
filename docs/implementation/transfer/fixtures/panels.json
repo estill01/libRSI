@@ -1,0 +1,7 @@
+[
+  {"id":"cannot-infer","total":100,"correct":90,"urgent":10,"minimum":9,"expected":false,"floor":0},
+  {"id":"just-short","total":100,"correct":98,"urgent":10,"minimum":9,"expected":false,"floor":8},
+  {"id":"at-bound","total":100,"correct":99,"urgent":10,"minimum":9,"expected":true,"floor":9},
+  {"id":"all","total":100,"correct":100,"urgent":10,"minimum":9,"expected":true,"floor":10},
+  {"id":"different-subset","total":100,"correct":98,"urgent":20,"minimum":9,"expected":true,"floor":18}
+]

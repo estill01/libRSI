@@ -14,6 +14,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from ._openapi import describe
 from .contracts import Evidence, Package, Release, Row, decode
+from .portable import Knowledge, Publication
 from .registry import Access, Batch, ExchangeError, Identity, Page, Receipt, Registry
 from .scoring import Assessment, Profile, assess
 
@@ -195,6 +196,46 @@ def create_app(registry: Registry) -> FastAPI:
         """Inspect a pinned version and the separate observations made against it."""
         return _result(access.get(root))
 
+    @app.get("/v1/packages/{root}/knowledge", response_model=Publication)
+    def knowledge(
+        root: str, access: Connection, pending: bool = False, expected_root: str | None = None
+    ) -> JSONResponse:
+        """Fetch the current graph and release. Pending requires its publisher or a curator."""
+        return _result(access.knowledge(root, pending=pending, expected_root=expected_root))
+
+    @app.post(
+        "/v1/packages/{root}/knowledge",
+        response_model=Receipt,
+        openapi_extra=_input(knowledge=Knowledge, disclose="boolean"),
+    )
+    def submit_knowledge(root: str, access: Connection, body: Body) -> JSONResponse:
+        """Offer a portable graph for independent review under the same terms."""
+        _expect(body, "knowledge", "disclose")
+        item = Knowledge.from_dict(body["knowledge"])
+        if item.package != root:
+            raise ValueError("portable graph must name the exact package")
+        return _result(access.submit_knowledge(item, disclose=body["disclose"]))
+
+    @app.post(
+        "/v1/packages/{root}/knowledge/{pin}/review",
+        response_model=Receipt,
+        openapi_extra=_input(approve="boolean", reason="string"),
+    )
+    def review_knowledge(root: str, pin: str, access: Connection, body: Body) -> JSONResponse:
+        _expect(body, "approve", "reason")
+        return _result(
+            access.review_knowledge(root, pin, approve=body["approve"], reason=body["reason"])
+        )
+
+    @app.post(
+        "/v1/packages/{root}/knowledge/{pin}/withdraw",
+        response_model=Receipt,
+        openapi_extra=_input(reason="string"),
+    )
+    def withdraw_knowledge(root: str, pin: str, access: Connection, body: Body) -> JSONResponse:
+        _expect(body, "reason")
+        return _result(access.withdraw_knowledge(root, pin, reason=body["reason"]))
+
     @app.get("/v1/versions/{publisher}/{name}", response_model=Versions)
     def versions(
         publisher: str, name: str, access: Connection, before: int | None = None, limit: int = 50
@@ -283,7 +324,7 @@ def create_app(registry: Registry) -> FastAPI:
     # model construction. Supply the same dataclass descriptions to OpenAPI.
     spec = app.openapi()
     components = spec["components"]
-    for kind in (Package, Evidence, Profile):
+    for kind in (Package, Evidence, Profile, Knowledge):
         schema = TypeAdapter(kind).json_schema(ref_template="#/components/schemas/{model}")
         for key, description in schema.pop("$defs", {}).items():
             components["schemas"].setdefault(key, description)

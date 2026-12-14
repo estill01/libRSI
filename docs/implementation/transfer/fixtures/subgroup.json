@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "version": 1,
+  "package": null,
+  "inputs": {
+    "total": {"type":"int", "unit":"case", "definition":"Distinct evaluated requests in window w"},
+    "correct": {"type":"int", "unit":"case", "definition":"Distinct evaluated requests judged correct in window w"},
+    "urgent": {"type":"int", "unit":"case", "definition":"Urgent subset of distinct evaluated requests in window w"},
+    "minimum": {"type":"int", "unit":"case", "definition":"Required number of correct urgent requests in window w"}
+  },
+  "nodes": {
+    "canCount": ["ge", "correct", 0],
+    "within": ["le", "correct", "total"],
+    "positive": ["gt", "minimum", 0],
+    "contains": ["ge", "urgent", "minimum"],
+    "subset": ["le", "urgent", "total"],
+    "counts": ["and", "canCount", "within"],
+    "target": ["and", "positive", "contains"],
+    "coherent": ["and", "target", "subset"],
+    "valid": ["and", "counts", "coherent"],
+    "errors": ["sub", "total", "correct"],
+    "residual": ["sub", "urgent", "errors"],
+    "nonnegative": ["ge", "residual", 0],
+    "floor": ["if", "nonnegative", "residual", 0],
+    "enough": ["ge", "floor", "minimum"]
+  },
+  "claims": [
+    {"id":"bounds", "kind":"assumption", "node":"valid", "statement":"Counts satisfy the domain constraints."},
+    {"id":"guarantee", "kind":"requirement", "node":"enough", "statement":"The aggregate alone guarantees the specified minimum for urgent cases."},
+    {"id":"lower", "kind":"effect", "node":"floor", "statement":"The fewest correct urgent cases compatible with these counts, conditional on valid premises."}
+  ]
+}

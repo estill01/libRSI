@@ -14,6 +14,8 @@ from .contracts import (
     TERMS,
     Row,
 )
+from .portable._language import LIMIT, OPS
+from .portable._records import KINDS, MAX_CLAIMS, MAX_INPUTS, MAX_NODES
 
 
 def _pattern(value: str) -> Row:
@@ -22,6 +24,38 @@ def _pattern(value: str) -> Row:
 
 def _allow_list(elements: Row) -> Row:
     return {"type": "array", "uniqueItems": True, "items": elements, "maxItems": 128}
+
+
+def _graph(maximum: int, entry: Row) -> Row:
+    return dict(
+        type="object",
+        minProperties=1,
+        maxProperties=maximum,
+        propertyNames=_pattern(SYMBOL),
+        additionalProperties=entry,
+    )
+
+
+def _operation() -> Row:
+    operand = dict(
+        anyOf=[
+            _pattern(SYMBOL),
+            dict(type="integer", minimum=-LIMIT, maximum=LIMIT),
+            dict(type="boolean"),
+        ]
+    )
+    return dict(
+        oneOf=[
+            dict(
+                type="array",
+                minItems=size,
+                maxItems=size,
+                prefixItems=[dict(type="string", enum=names)],
+                items=operand,
+            )
+            for size, names in ((2, ["not"]), (3, sorted(set(OPS) - {"if", "not"})), (4, ["if"]))
+        ]
+    )
 
 
 def describe(spec: Row, *, max_request: int) -> None:
@@ -47,6 +81,36 @@ def describe(spec: Row, *, max_request: int) -> None:
         description="Executed on recorded or generated cases, or simulated outcomes. Contributor declaration.",
     )
     fields: dict[str, Row] = {
+        "Publication": dict(
+            state=dict(enum=["pending", "published"]),
+            submitted_at=instant,
+        ),
+        "Knowledge": dict(
+            schema=dict(const=1),
+            version=dict(minimum=1, maximum=10**9),
+            package=opaque,
+            inputs=_graph(
+                MAX_INPUTS,
+                dict(
+                    type="object",
+                    additionalProperties=False,
+                    properties=dict(
+                        type=dict(type="string", enum=["bool", "int"]),
+                        unit=dict(type="string", minLength=1, maxLength=65),
+                        definition=dict(type="string", minLength=1, maxLength=256),
+                    ),
+                    required=["type", "unit", "definition"],
+                ),
+            ),
+            nodes=_graph(MAX_NODES, _operation()),
+            claims=dict(minItems=1, maxItems=MAX_CLAIMS),
+        ),
+        "Claim": dict(
+            id=text,
+            node=text,
+            kind=dict(enum=list(KINDS)),
+            statement=dict(minLength=1, maxLength=512),
+        ),
         "Evidence": dict(
             basis=basis,
             cohort=opaque,
@@ -154,7 +218,7 @@ def describe(spec: Row, *, max_request: int) -> None:
                     param["schema"].update(enum=["published", "mine", "pending"])
                 elif name == "q":
                     param["schema"].update(maxLength=120)
-                elif name == "root":
+                elif name in ("root", "pin", "expected_root"):
                     param["schema"].update(opaque)
                 elif name in ("name", "publisher", "family"):
                     pattern = SYMBOL if name == "family" else SLUG

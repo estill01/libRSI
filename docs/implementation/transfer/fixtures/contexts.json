@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "base": "at-bound",
+  "now": 20,
+  "mutations": [
+    {
+      "id": "unchanged",
+      "input": "urgent",
+      "patch": {},
+      "verdict": "clear",
+      "floor": 9,
+      "reuses": true,
+      "forecast": false
+    },
+    {
+      "id": "unrelated",
+      "input": "subject",
+      "patch": {
+        "revision": "typo-fix"
+      },
+      "verdict": "clear",
+      "floor": 9,
+      "reuses": true,
+      "forecast": false
+    },
+    {
+      "id": "new-revision",
+      "input": "urgent",
+      "patch": {
+        "revision": "later"
+      },
+      "verdict": "clear",
+      "floor": 9,
+      "reuses": false,
+      "forecast": false
+    },
+    {
+      "id": "new-observation",
+      "input": "correct",
+      "patch": {
+        "value": 98,
+        "revision": "updated"
+      },
+      "verdict": "violated",
+      "floor": 8,
+      "reuses": false,
+      "forecast": false
+    },
+    {
+      "id": "unit-change",
+      "input": "urgent",
+      "patch": {
+        "unit": "ticket"
+      },
+      "verdict": "inapplicable",
+      "floor": null,
+      "reuses": false,
+      "forecast": false
+    },
+    {
+      "id": "new-definition",
+      "input": "correct",
+      "patch": {
+        "definition": "Closed cases without independent review"
+      },
+      "verdict": "inapplicable",
+      "floor": null,
+      "reuses": false,
+      "forecast": false
+    },
+    {
+      "id": "missing-denominator",
+      "input": "total",
+      "patch": null,
+      "verdict": "unresolved",
+      "floor": null,
+      "reuses": false,
+      "forecast": false
+    },
+    {
+      "id": "disputed",
+      "input": "total",
+      "patch": {
+        "status": "disputed"
+      },
+      "verdict": "unresolved",
+      "floor": null,
+      "reuses": false,
+      "forecast": false
+    },
+    {
+      "id": "expired",
+      "input": "minimum",
+      "patch": {
+        "expires_at": 20
+      },
+      "verdict": "stale",
+      "floor": null,
+      "reuses": false,
+      "forecast": false
+    },
+    {
+      "id": "forecast",
+      "input": "urgent",
+      "patch": {
+        "status": "forecast"
+      },
+      "verdict": "clear",
+      "floor": 9,
+      "reuses": false,
+      "forecast": true
+    }
+  ]
+}

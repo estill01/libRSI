@@ -29,6 +29,7 @@ from .contracts import (
     text,
     timestamp,
 )
+from .portable import Knowledge, Publication, _catalog
 
 
 @dataclass(frozen=True, slots=True)
@@ -213,6 +214,81 @@ class Access:
         with self._registry._transaction() as (db, now):
             info = self._registry.info
             return Identity(info, member(db, self._token, info, now))
+
+    def _portable_parent(self, db: sqlite3.Connection, now: int, package: str) -> sqlite3.Row:
+        info = self._registry.info
+        if info.sample:
+            raise ExchangeError(403, "Sample registries cannot serve portable graphs.")
+        row = _fetch(db, package)
+        if row["state"] in ("pending", "rejected"):
+            raise ExchangeError(404, "Unknown package.")
+        if _state(row, now) != "published" or row["submitted"] > now:
+            raise ExchangeError(410, "Portable graphs require a current release.")
+        _package(row, info)
+        return row
+
+    def knowledge(
+        self, package: str, *, expected_root: str | None = None, pending: bool = False
+    ) -> Publication:
+        """Read the current graph and current release in a single snapshot."""
+        if type(pending) is not bool:
+            raise ValueError("specify pending as a Boolean")
+        with self._registry._transaction() as (db, now):
+            info = self._registry.info
+            who = member(db, self._token, info, now)
+            row = self._portable_parent(db, now, package)
+            if pending and not (
+                who
+                and (
+                    who.role == "curator"
+                    or (who.role == "contributor" and who.actor == row["publisher"])
+                )
+            ):
+                raise ExchangeError(404, "Unknown portable graph.")
+            release = self._expand(db, [row], now)[0]
+            return _catalog.read(
+                db, now, info, release, pending=pending, expected_root=expected_root
+            )
+
+    def submit_knowledge(self, knowledge: Knowledge, *, disclose: bool) -> Receipt:
+        """Offer a version for review under the current package's audience and terms."""
+        _disclosure(disclose)
+        if knowledge.package is None:
+            raise ValueError("a portable submission requires a package")
+        with self._write("contributor") as (db, now, who):
+            row = self._portable_parent(db, now, knowledge.package)
+            if who.actor != row["publisher"]:
+                raise ExchangeError(403, "Only the publisher may submit a portable graph.")
+            state = _catalog.submit(db, now, who.actor, knowledge)
+            return Receipt(knowledge.root, state)
+
+    def review_knowledge(self, package: str, root: str, *, approve: bool, reason: str) -> Receipt:
+        if type(approve) is not bool:
+            raise ValueError("specify the review decision")
+        text(reason, 256)
+        with self._write("curator") as (db, now, who):
+            row = self._portable_parent(db, now, package)
+            if who.actor == row["publisher"] or (
+                self._registry.info.visibility == "public"
+                and who.organization == row["organization"]
+            ):
+                raise ExchangeError(403, "An independent curator must review this graph.")
+            state = _catalog.review(
+                db, now, who.actor, package, root, approve=approve, reason=reason
+            )
+            return Receipt(root, state)
+
+    def withdraw_knowledge(self, package: str, root: str, *, reason: str) -> Receipt:
+        text(reason, 256)
+        with self._write(None) as (db, now, who):
+            row = self._portable_parent(db, now, package)
+            if who.role != "curator" and not (
+                who.role == "contributor" and who.actor == row["publisher"]
+            ):
+                raise ExchangeError(403, "Only the publisher or a curator may withdraw.")
+            return Receipt(
+                root, _catalog.withdraw(db, now, who.actor, package, root, reason=reason)
+            )
 
     def submit(self, package: Package, *, disclose: bool) -> Receipt:
         """First version is one. Every subsequent version consumes the next number."""
