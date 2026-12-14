@@ -80,6 +80,15 @@ class Phase(Record):
     splits: tuple[Split, ...]
 
 
+def _radius(plan: Plan, n: int) -> int:
+    # Union across both phases, both arms of every split, all joint
+    # contexts and both summary rows. Arms are shared by both directions.
+    cells = math.prod(len(f.values) for f in plan.features)
+    looks = 2 * (2 * len(plan.features) + cells + 2)
+    width = plan.bound * math.sqrt(2 * math.log(2 * looks / plan.alpha) / n)
+    return math.ceil(math.nextafter(width, math.inf))
+
+
 def _stats(plan: Plan, rows: Sequence[Outcome]) -> Stats:
     n = len(rows)
     increments = [r.increment for r in rows]
@@ -89,12 +98,7 @@ def _stats(plan: Plan, rows: Sequence[Outcome]) -> Stats:
     bound = plan.bound
     lower, upper = -bound, bound
     if n:
-        # Union across both phases, both arms of every split, all joint
-        # contexts and both summary rows. Arms are shared by both directions.
-        cells = math.prod(len(f.values) for f in plan.features)
-        looks = 2 * (2 * len(plan.features) + cells + 2)
-        width = bound * math.sqrt(2 * math.log(2 * looks / plan.alpha) / n)
-        radius = math.ceil(math.nextafter(width, math.inf))
+        radius = _radius(plan, n)
         # Unknown increments take their least favorable endpoints. Keep
         # endpoints integral and round each bound outwards.
         lower = max(-bound, (total - missing * bound) // n - radius)

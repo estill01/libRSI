@@ -46,6 +46,23 @@ Each `Outcome` binds `plan=plan.root`, an assigned family ID and nonempty `linea
 
 Supply `facts` as observed [portable facts](exchange-portable.md), available by `started_at`. Record the common-horizon outcome at `measured_at`. Missing, disputed, forecast, expired, incompatible or out-of-domain facts send the family to the unmapped bucket. These families remain in the overall and unmapped summaries. Even when the policy tolerates a few unmapped families, a negative, unmeasured, failed or breached comparison in that bucket blocks qualification.
 
+## Check feasibility before collecting outcomes
+
+For a single feature with two possible values and complete mappings, check whether the planned sample could ever support a rule. By default `capacity` assumes every qualifying project gains the full bound and every excluded project would lose the full bound if it transferred. It uses the same simultaneous intervals, strict thresholds, screening costs and allowed change in population mix as the actual study.
+
+```python
+from librsi.exchange.conditions import capacity
+
+best = capacity(plan)  # no outcome or holdout access
+print(best.possible, best.training.minimum_inside, best.training.minimum_outside)
+```
+
+If `possible` is false, even those ideal results could not pass. For example, with a bound of 100, zero screening cost, zero minimum and the default confidence level, twelve families on each side meet the count floor but cannot overcome the interval width. Thirteen per side in each phase can qualify under perfect separation. Smaller effects, uncertain sampling and nonzero costs usually require more.
+
+Pass the counts at the higher declared value as `training_upper=` and `validation_upper=` when the design fixes the allocation. Both orientations use these same counts. With unknown counts, the check searches for any feasible integer allocation on both rosters with one common orientation. Optional `gain=` and `loss=` are nonnegative magnitudes for a less optimistic scenario. The result only applies to that scenario. `possible_sides` identifies feasible directions. It cannot select a direction, estimate statistical power or establish expected value.
+
+Use this check during design, before committing resources. Do not change bounds or exclude participants to make observed results pass. Keep the validation outcomes sealed through selection.
+
 ## Compare the same outcome horizon
 
 For each independent family, measure the transferred method and every feasible local alternative against the same unchanged incumbent. A positive benefit always favors the measured method. Use integer units such as elapsed milliseconds or fixed-point metric increments. Include all prospective costs once, including measurement, configuration and operating changes. Reserve the separate `screen_cost` field for the incremental overhead of deciding whether to transfer.

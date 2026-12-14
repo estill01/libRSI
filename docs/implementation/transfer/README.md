@@ -2,7 +2,7 @@
 
 Use a lesson from another project only when its assumptions survive local checks and its expected value clears the best available alternative. A shared claim can justify an investigation. The recipient still controls every measurement and every change.
 
-**19 tasks · 33 dependencies · 8 waves**
+**20 tasks · 36 dependencies · 8 waves**
 
 Edit [register.json](register.json) and run `python plan.py` in this directory. Use `--check` to validate the graph, referenced evidence and generated view. Use `--ready` for unblocked work or `--impact ID` for dependent tasks.
 
@@ -48,6 +48,8 @@ flowchart TD
     T-19["T-19 · Verify a received condition"]
     T-03 --> T-19
     T-10 --> T-19
+    T-20["T-20 · Check study feasibility"]
+    T-10 --> T-20
     T-11["T-11 · Equal-budget comparison"]
     T-04 --> T-11
     T-09 --> T-11
@@ -59,9 +61,11 @@ flowchart TD
     T-17 --> T-12
     T-18 --> T-12
     T-19 --> T-12
+    T-20 --> T-12
     T-13["T-13 · Independent field evidence"]
     T-10 --> T-13
     T-11 --> T-13
+    T-20 --> T-13
     T-14["T-14 · Independent compatibility review"]
     T-04 --> T-14
     T-12 --> T-14
@@ -86,9 +90,10 @@ Wave | Work | Owner | Needs | Status
 4 | [T-18](#t-18) Local registry watch | Integration | T-06 | checked
 5 | [T-09](#t-09) Monitor local impact | Recipient | T-06, T-08 | checked
 5 | [T-19](#t-19) Verify a received condition | Conformance | T-03, T-10 | checked
+5 | [T-20](#t-20) Check study feasibility | Inference | T-10 | checked
 6 | [T-11](#t-11) Equal-budget comparison | Study | T-04, T-09 | measured
-6 | [T-12](#t-12) Installed consumer | Integration | T-06, T-09, T-10, T-16, T-17, T-18, T-19 | checked
-7 | [T-13](#t-13) Independent field evidence | Study | T-10, T-11 | external
+6 | [T-12](#t-12) Installed consumer | Integration | T-06, T-09, T-10, T-16, T-17, T-18, T-19, T-20 | checked
+7 | [T-13](#t-13) Independent field evidence | Study | T-10, T-11, T-20 | external
 7 | [T-14](#t-14) Independent compatibility review | Conformance | T-04, T-12 | external
 8 | [T-15](#t-15) Generalization decision | Governance | T-13, T-14 | planned
 
@@ -252,6 +257,16 @@ Both directions can be valid programs. Only an authorized evidence review can es
 - [`test_checked_shape_cannot_substitute_for_independent_study_replay`](../../../tests/test_exchange_conditions.py)
 - [`test_compilation_cannot_erase_preexisting_gates_or_change_contracts`](../../../tests/test_exchange_conditions.py)
 - [`exchange-conditions.md`](../../exchange-conditions.md)
+
+### T-20
+
+Identify impossible two-value studies before observation. Check minimum support, effect sizes, costs and allowed context shift against the exact later qualification rule.
+
+The check bounds what ideal outcomes could achieve under the design. It cannot predict actual effectiveness or estimate power.
+
+- [`test_per_cell_minimum_alone_does_not_imply_a_workable_study`](../../../tests/test_exchange_condition_capacity.py)
+- [`test_preflight_matches_complete_endpoint_trials`](../../../tests/test_exchange_condition_capacity.py)
+- [`learn_transfer_conditions.py`](../../../examples/learn_transfer_conditions.py)
 
 ### T-11
 

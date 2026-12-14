@@ -271,6 +271,22 @@
       ]
     },
     {
+      "id": "T-20",
+      "title": "Check study feasibility",
+      "owner": "Inference",
+      "depends_on": [
+        "T-10"
+      ],
+      "status": "checked",
+      "acceptance": "Identify impossible two-value studies before observation. Check minimum support, effect sizes, costs and allowed context shift against the exact later qualification rule.",
+      "limit": "The check bounds what ideal outcomes could achieve under the design. It cannot predict actual effectiveness or estimate power.",
+      "evidence": [
+        "tests/test_exchange_condition_capacity.py::test_per_cell_minimum_alone_does_not_imply_a_workable_study",
+        "tests/test_exchange_condition_capacity.py::test_preflight_matches_complete_endpoint_trials",
+        "examples/learn_transfer_conditions.py"
+      ]
+    },
+    {
       "id": "T-12",
       "title": "Installed consumer",
       "owner": "Integration",
@@ -281,7 +297,8 @@
         "T-16",
         "T-17",
         "T-18",
-        "T-19"
+        "T-19",
+        "T-20"
       ],
       "status": "checked",
       "acceptance": "Run the critical path from a built wheel away from the source tree. Verify optional imports and the portable examples.",
@@ -297,7 +314,8 @@
       "owner": "Study",
       "depends_on": [
         "T-10",
-        "T-11"
+        "T-11",
+        "T-20"
       ],
       "status": "external",
       "acceptance": "Preregister independent project families, power, protected groups, censoring and cost ceilings. Compare against the strongest feasible local policy. Report every loss, hold and missed opportunity.",

@@ -6,7 +6,16 @@ import random
 from dataclasses import dataclass
 
 from librsi.exchange import Evidence, Package, Release, Workload
-from librsi.exchange.conditions import Feature, Local, Outcome, Plan, Report, fit, inspect_condition
+from librsi.exchange.conditions import (
+    Feature,
+    Local,
+    Outcome,
+    Plan,
+    Report,
+    capacity,
+    fit,
+    inspect_condition,
+)
 from librsi.exchange.portable import Fact, Input, evaluate
 from librsi.identity import digest
 
@@ -143,6 +152,11 @@ def experiment(release: Release) -> Report:
         bound=128,
         min_families=32,
     )
+    # The fixed seed split assigns exactly half of each roster to 32 queries.
+    if not capacity(
+        plan, training_upper=len(train) // 2, validation_upper=len(holdout) // 2
+    ).possible:
+        raise ValueError("No possible result can qualify under this design")
     pin = plan.root
 
     def observe(seed: int, start: int) -> Outcome:
