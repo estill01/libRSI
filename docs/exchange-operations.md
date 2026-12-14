@@ -87,6 +87,12 @@ The unit checks the audit chain before serving. `GET /health` reports liveness. 
 - A new report can suspend previously approved advice at refresh. If a report is withdrawn, or its originating release expires or is withdrawn, the missing evidence remains visible as a blocking count. Reissued identical comparisons retain that gap. A genuinely changed method or workload needs a new comparison and evidence.
 - Withdrawing, retracting and revoking keys are distinct operations. Revoking a key ends access. Withdrawing content ends availability. Neither erases historical records, backups or previous downloads. An origin grant change must reach the registry through an authorized withdrawal or reconciliation.
 
+### Optional portable applicability checks
+
+The [portable graph guide](exchange-portable.md) covers local use and publication. Only the original contributor can submit a graph for an active package. Confirm the same terms, destination and permission for every graph revision. Check the calculations, definitions, dependencies, assumptions and limits before reviewing the exact graph pin. Use a separate curator as for package review. Only a curator or the contributing publisher can read pending graphs. Sample registries cannot serve this extension.
+
+The first authorized submission adds an optional table and index to the existing schema 1 database. Backups and the operator event log include the extension. A package can have one pending graph and one current graph. Version numbers start at 1 for each exact package, including a successor package, and advance even after rejection or withdrawal. Approving a successor retires the previous graph. Withdrawing a graph never restores an older revision. Retiring or expiring the parent immediately ends graph availability. Keep private receipt inputs out of registry requests.
+
 ## Key rotation and recovery
 
 `grant` outputs the key to a new file only. File mode is `0600` on POSIX under the normal owner umask. On other platforms restrict access using filesystem ACLs. Only key digests are stored. A grant lasts 30 days by default and `--days` accepts 1–365. Renew by issuing a replacement to a new file, confirming use and revoking the old key by the full returned `key_id`. Omit `--key-id` to invalidate all of an actor's keys. An actor cannot move between organizations.
@@ -113,10 +119,14 @@ For a restore drill, stop all writers, preserve the old database and its sidecar
 | `GET /v1/packages` | Optional `q`, `family`, `publisher`, `view=published\|mine\|pending`, `limit` from 1 to 48 and `before` |
 | `GET /v1/evidence` | Required `family`, optional `before` and `limit` from 1 to 12. Batches include current reports. |
 | `GET /v1/packages/{root}` | Exact release and current reports |
+| `GET /v1/packages/{root}/knowledge` | Current graph, registry and release. Optional `expected_root` graph pin or `pending=true` for review |
 | `GET /v1/versions/{publisher}/{name}` | Visible version metadata. Optional `before` version and `limit` from 1 to 100 |
 | `POST /v1/packages` | `package` and `disclose=true` |
 | `POST /v1/packages/{root}/review` | Boolean `approve` and `reason` |
 | `POST /v1/packages/{root}/withdraw` | `reason` |
+| `POST /v1/packages/{root}/knowledge` | `knowledge` bound to the exact package and `disclose=true` |
+| `POST /v1/packages/{root}/knowledge/{pin}/review` | Boolean `approve` and `reason` for that graph pin |
+| `POST /v1/packages/{root}/knowledge/{pin}/withdraw` | `reason` for withdrawing that graph pin |
 | `POST /v1/packages/{root}/replications` | `evidence` and `disclose=true` |
 | `POST /v1/packages/{root}/retract` | Reporting `actor` and `reason` |
 | `POST /v1/packages/{root}/assess` | `profile` only. No local measurement, approval or deployment. |

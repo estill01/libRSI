@@ -2,6 +2,20 @@
 
 Use a shared registry to answer two questions. **What worked elsewhere? Is it worth paying for a local test?** A package describes a method already understood by its recipients. It carries aggregate evidence, costs, assumptions, required versions and known limits. Executable code, model weights, credentials, prompts, per-case results and local deployment decisions stay with the application.
 
+## Check a computable claim
+
+A release can carry a separately reviewed, [portable graph](exchange-portable.md).
+Only bounded operations and typed data are accepted. Bind facts on the recipient,
+check the exact graph and release revisions, and keep a replayable private receipt.
+Existing releases and the original recipient workflow remain available.
+
+- [Compare, test and monitor](exchange-recipient.md) with a local agent. A check
+  can stop a trial. Only the host can authorize one.
+- [Learn where a transfer holds](exchange-conditions.md) from independent
+  comparisons. Preserve failures and check the rule on held-out families.
+- [Inspect the seven-project experiment](recipient-benchmark.md) for cases
+  where apparent fit, good trial performance and eventual benefit differ.
+
 A single owner can give each application its own identity on a **private** registry. A second application can test a package, publish its result to the group and influence the next application's choice. On a separate **public-read** registry, anyone can inspect approved results. Only identified contributors can submit them. The [operator guide](exchange-operations.md) covers both setups, backups and the HTTP contract.
 
 ## Try both paths

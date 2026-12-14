@@ -1,0 +1,125 @@
+# Test a shared method on the recipient's own workload
+
+A recipient can compare a shared method with leaving its system alone and with its best independently measured local option. The agent can then spend a bounded evaluation budget, check protected groups and withdraw advice when the effect changes. Every executable route, evaluator and permission comes from the host.
+
+Run the [standalone example](../examples/recipient_study.py) in an environment with libRSI installed.
+
+```sh
+python -I examples/recipient_study.py
+```
+
+The example runs three local routing rules on generated tickets. The publisher's code-based rule improved accuracy by 45.05 percentage points against the default. A recipient measured **+41.67 points** on 384 fresh paired cases. After the intake field changed meaning, a separate 384-case monitoring window measured **−46.09 points**. The same bound host then chose `default` first instead of `code`. All observations use the `generated` basis. The [held-out comparison](recipient-benchmark.md) also shows a case where the applicability rule missed a useful method.
+
+## What the host grants
+
+| Operation | Host input | Result |
+| --- | --- | --- |
+| `compare` | A fixed slate of releases, pinned knowledge, assumptions, alternatives and a timestamp | An offline scenario calculation |
+| `Agent.screen` | Current source, registered host, profile, study ID, slate and policy | A durable decision with every option, including holds |
+| `Agent.trial` | Trial grant, candidate, fresh panel, observation callback and ledger | `eligible` or `hold` with measured effects |
+| `Agent.bind` | Separate advice grant and a callback returning current local facts and assumptions | A short lease on ordering an already funded discovery route |
+| `Agent.monitor` | Separate monitoring grant, new window ID, fresh panel, callback and ledger | `retain` or `withdraw` |
+| `Agent.revoke` | Existing trial's study ID and owner reason | Immediate local revocation, including active leases |
+| `Agent.history` | Current agent profile | Original decisions by study ID, including abstentions |
+| `Agent.audit` | Study ID | Private decision, reservations, grants, effects and revocation history |
+
+The package supplies data. The host controls credentials, budgets, the allow-list, local observations, deployment and any application rollback. A `Grant` is an instruction constructed in trusted host code. Keep its constructor behind the host's own authorization checks. A serialized decision, model response or registry record carries no permission. Nothing in this workflow automatically publishes a measurement.
+
+## Integrate with an existing Exchange host
+
+Use a durable [Exchange](exchange.md) registration with a single objective, ordinary independently callable routes and a catalog in the same journal and profile as the agent. Register the baseline, proposed method and local alternatives. Include all allowed challenger methods in the scoring profile. Keep the original host for each operation and pass only the leased host to discovery.
+
+In this excerpt `knowledge` is a reviewed [portable graph](exchange-portable.md), `pinned_root` is its independently approved digest, and `facts_now()` reads host observations. The example file contains the complete registry, host, panel, ledger and observation setup.
+
+```python
+from librsi.exchange.recipient import Agent, Alternative, Candidate, Grant, Policy, Protection
+
+agent = Agent(path, profile=owner)
+policy = Policy(
+    destination=approved_destination,
+    expires_at=end,
+    max_cost_usd=60,
+    max_screens=4,
+    max_monitors=2,
+    monitor_cost_usd=5,
+    protections=(Protection(stratum="urgent", min_groups=64, floor=0),),
+)
+
+def current():
+    return Candidate(
+        knowledge=knowledge, expected_root=pinned_root, registered=True,
+        facts=facts_now(), success_probability=0.75, access_usd=7, setup_usd=12,
+    )
+
+alternative = Alternative(
+    method="keyword", workload=profile.workload, evidence=local_study,
+    strata=(("urgent", urgent_subset),), setup_usd=2,
+)
+study = "routing-v1"
+decision = agent.screen(
+    source, host, profile, study_id=study, policy=policy,
+    candidates=[current()], alternatives=[alternative],
+)
+```
+
+Set `registered=True` for a registry publication. The agent checks the published graph against the exact current release on screening, trial, lease renewal and monitoring. A missing, changed or withdrawn publication fails closed. Use the default `registered=False` only for an independently supplied local graph with its own trusted pin. The pure `compare` helper lacks a live source and holds registry-required candidates. It also lacks host, catalog and prior exposure checks.
+
+Only `decision.action == "trial"` can lead to a shared comparison. A `local` or `unchanged` result ends the transfer path. For a slate with multiple candidates, resolve the winner by both `decision.selected` and `decision.chosen.candidate`. The host issues separate grants after applying its policy to each action.
+
+```python
+def grant(action, batch=None):
+    return Grant(
+        decision=decision.root, action=action, expires_at=end,
+        panel=batch.root if batch is not None else None,
+        basis="recorded" if batch is not None else None,
+    )
+
+if decision.action == "trial":
+    effect = agent.trial(
+        source, host, profile, study_id=study, candidate=current(),
+        grant=grant("trial", panel), panel=panel, measure=observe, ledger=ledger,
+    )
+    if effect.status == "eligible":
+        leased = agent.bind(
+            source, host, profile, study_id=study,
+            grant=grant("advise"), current=current, lease_seconds=30,
+        )
+        # The host supplies a fresh follow-up panel when it is time to recheck.
+        update = agent.monitor(
+            source, host, profile, study_id=study, window_id="next",
+            candidate=current(), grant=grant("monitor", follow_up),
+            panel=follow_up, measure=observe, ledger=ledger,
+        )
+audit = agent.audit(study)
+```
+
+Use `recorded` only on observed cases. A scoring profile must explicitly accept any other basis. The host supplies the true case lineage and prespecifies the strata before seeing outcomes.
+
+## How selection works
+
+The unchanged baseline has zero incremental value. A feasible local alternative needs a matching workload, independent host-attested aggregate evidence, fresh observations, adequate support and any required stratum results. Its conservative value is the number of uses times a per-use margin, less setup. Previously spent study costs are sunk. The examples count those costs separately when comparing policies.
+
+Each shared option must first pass Exchange v1, the current destination, the graph pin and all applicable claims. A graph can reject a proposal. A clear computation still leaves the source assumptions, transfer probability and recipient effect to check. The agent also enforces host registration, prior local comparisons and catalog vetoes.
+
+For a shared method, let `L` be the worst lower gain bound across the publisher and replications, `D` the largest reported operating cost increase per use, and `p` the host's estimated chance of a successful transfer. Let `F` be the best feasible fallback value excluding the tested method. The scenario calculation is
+
+```text
+margin     = L * value_per_unit - D
+setup      = setup_usd + max_monitors * monitor_cost_usd
+upfront    = trial_cost + access_usd
+net        = p * (uses * margin - setup) + (1 - p) * F - upfront
+increment  = net - best_of_local_and_unchanged
+```
+
+The agent requires a strictly positive increment above the configured hurdle. The per-study cost cap covers upfront costs plus the larger of setup and fallback setup. Access represents unavoidable preparation overhead. The ledger prepays evaluation calls and the specified trial or monitor cost. The host meters other overhead and supplies a shared parent ledger for aggregate limits across studies. The scenario does not spend or reserve external resources.
+
+The policy counts every candidate and local alternative against `max_screens`, including rejected options. A profile, target, stage, workload family and metric share one policy until expiry. The simultaneous two-sided Hoeffding bounds divide the error budget across the screen limit and, within a screen, the included reports plus all planned local looks and strata. For independent equally weighted pairs, metric span `s`, `n` complete groups and `m` planned comparisons, the radius is `s * sqrt(2 * log(2*m/alpha) / n)` plus reported systematic uncertainty. Clip each endpoint to the attainable effect range. These bounds cover assigned paired effects under those assumptions. They do not calibrate future demand, monetary valuations, operational costs, `p`, selection outside the declared horizon or transfer to a changed population.
+
+## Measurement and failure handling
+
+- Each trial uses the v1 recipient's balanced randomized order, one fresh case per independent group, and two observations per case. Monitoring follows the same measurement contract on fresh groups. The journal fences registered panels, trial and monitor exposures and related research. `Option.evidence` preserves the primary published or local aggregate. A full cohort digest match blocks reuse. Only the host can exclude partial overlap with unregistered aggregate cohorts. The lease ends when evidence for a priced local comparison expires.
+- Missing pairs, hard breaches, weak effects, stale evidence, incompatible costs and protected-stratum failures can block use. The local lower bound must clear the profile threshold and every protected lower bound must meet its own floor. A monitor whose upper bound falls below the trial lower bound also withdraws advice. The conditional projection includes the source, trial and current window, and compares against the prior local alternative.
+- Reusing a completed request replays the aggregate while its bindings remain current. An interrupted measurement stays charged and its groups stay protected. Pending or interrupted monitoring suppresses advice. Use the local audit for a historical result after expiry or revocation.
+- Dispatch checks current local facts, catalog and journal. Registry reads occur outside dispatch on renewal, with a lease of 1–60 seconds. A lost publication can therefore remain undetected until refresh or expiry. A failed refresh invalidates previous agent leases. An owner can revoke locally at any time after the trial.
+- `Impact.observed` reports signed gain in metric units, operating and latency deltas, groups, failures, breaches and evaluation cost. `gain_error` compares the measured mean with the publisher's point estimate. `paired_operating_savings_usd` sums measured cost differences over the window. `paired_value_usd` adds a host-assumed value for the metric gain. Incomplete windows have no aggregate value claim.
+- `forecast_net_usd` and `conditional_net_usd` are projections over the host's assumed usage. Neither measures realized income. Keep raw facts, observations and the local journal private. The audit uses commitments and aggregates, which can still identify sensitive patterns. Integrity checks detect inconsistent journal edits but cannot protect against a compromised host.
