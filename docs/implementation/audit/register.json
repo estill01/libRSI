@@ -1038,6 +1038,7 @@
         "A-06",
         "A-07",
         "A-08",
+        "A-09",
         "D-06",
         "D-07",
         "D-08",
@@ -2936,6 +2937,31 @@
         "tests/test_audit_transfer_observe.py::test_exact_transfer_receipt_binds_one_reviewed_case_per_criterion",
         "tests/test_audit_transfer_observe.py::test_mismatched_or_incomplete_observation_is_rejected",
         "tests/test_audit_plan.py::test_installed_observations_resolve_to_exact_parameter_variants"
+      ],
+      "effect": "not applicable"
+    },
+    "A-09": {
+      "title": "Resolve each acceptance review to executed cases and accountable inputs",
+      "needs": [
+        "A-06",
+        "A-07",
+        "A-08"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-090",
+        "EXT-032",
+        "REV-4"
+      ],
+      "acceptance": "Require at least one named passing execution per criterion. Join exact variants to matching commands, revision or base, manifests, reports and outcomes. Expose unobserved citations and changed files.",
+      "limit": "A successful join establishes traceability only. It leaves both unobserved checks and acceptance clauses beyond those tests open to inspection.",
+      "refs": [
+        "docs/implementation/audit/execution.py::reconcile",
+        "docs/implementation/audit/execution.py::trace",
+        "docs/implementation/audit/executions.md",
+        "tests/test_audit_execution.py::test_every_criterion_resolves_to_a_report_with_exact_executions",
+        "tests/test_audit_execution.py::test_earlier_failures_and_current_external_status_survive_the_join",
+        "tests/test_audit_execution.py::test_removing_or_inventing_execution_evidence_fails"
       ],
       "effect": "not applicable"
     }

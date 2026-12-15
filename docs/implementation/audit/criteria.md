@@ -5238,15 +5238,15 @@ The distribution tests use synthetic wheels and source archives to reject altere
 
 Every verified ID resolves to executed test nodes, commands, revision and evidence hashes. Removing a required study, changing a requirement or fabricating a passing status fails the audit. Report all remaining limitations and repeatable next steps.
 
-The validator binds discovery criteria to executed node variants, evidence digests and commands. Removing a study, changing a selector, omitting a variant or fabricating execution fails the mutation checks.
+The validator binds discovery criteria to executed node variants, evidence digests and commands. Removing a study, changing a selector, omitting a variant or fabricating execution fails the mutation checks. The successor join requires a named execution for each of the 394 entries and reports each unobserved test separately.
 
 **Limit** — The default register validation checks the archived release. Live input comparison is optional and the discovery receipt loop starts after the original 272 tasks. A passing register cannot substantiate current implementation coverage for every ID.
 
-**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`accepted_nodes`](../../../docs/implementation/discovery_evidence.py#L264), [`validate_record`](../../../docs/implementation/discovery_evidence.py#L498)
+**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`accepted_nodes`](../../../docs/implementation/discovery_evidence.py#L264), [`validate_record`](../../../docs/implementation/discovery_evidence.py#L498), [`reconcile`](../../../docs/implementation/audit/execution.py#L134), [`trace`](../../../docs/implementation/audit/execution.py#L185)
 
-**Assertions** — [`test_dsc_090_evidence`](../../../tests/test_dsc_release.py#L334), [`test_additional_regressions_need_provenance_and_every_variant`](../../../tests/test_dsc_release.py#L379), [`test_dsc_001_register`](../../../tests/test_dsc_contracts.py#L26)
+**Assertions** — [`test_dsc_090_evidence`](../../../tests/test_dsc_release.py#L334), [`test_additional_regressions_need_provenance_and_every_variant`](../../../tests/test_dsc_release.py#L379), [`test_dsc_001_register`](../../../tests/test_dsc_contracts.py#L26), [`test_every_criterion_resolves_to_a_report_with_exact_executions`](../../../tests/test_audit_execution.py#L16), [`test_removing_or_inventing_execution_evidence_fails`](../../../tests/test_audit_execution.py#L66)
 
-[Historical records](graph.html#DSC-090) · 3 of 3 checks recorded · 3 with matching files
+[Historical records](graph.html#DSC-090) · 3 of 5 checks recorded · 0 with matching files
 
 ## Exchange · Follow-up
 

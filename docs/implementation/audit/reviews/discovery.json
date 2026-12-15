@@ -1280,15 +1280,19 @@
     "source": [
       "docs/implementation/render.py::validate_register",
       "docs/implementation/discovery_evidence.py::accepted_nodes",
-      "docs/implementation/discovery_evidence.py::validate_record"
+      "docs/implementation/discovery_evidence.py::validate_record",
+      "docs/implementation/audit/execution.py::reconcile",
+      "docs/implementation/audit/execution.py::trace"
     ],
     "tests": [
       "tests/test_dsc_release.py::test_dsc_090_evidence",
       "tests/test_dsc_release.py::test_additional_regressions_need_provenance_and_every_variant",
-      "tests/test_dsc_contracts.py::test_dsc_001_register"
+      "tests/test_dsc_contracts.py::test_dsc_001_register",
+      "tests/test_audit_execution.py::test_every_criterion_resolves_to_a_report_with_exact_executions",
+      "tests/test_audit_execution.py::test_removing_or_inventing_execution_evidence_fails"
     ],
     "verdict": "partial",
-    "finding": "The validator binds discovery criteria to executed node variants, evidence digests and commands. Removing a study, changing a selector, omitting a variant or fabricating execution fails the mutation checks.",
+    "finding": "The validator binds discovery criteria to executed node variants, evidence digests and commands. Removing a study, changing a selector, omitting a variant or fabricating execution fails the mutation checks. The successor join requires a named execution for each of the 394 entries and reports each unobserved test separately.",
     "gap": "The default register validation checks the archived release. Live input comparison is optional and the discovery receipt loop starts after the original 272 tasks. A passing register cannot substantiate current implementation coverage for every ID."
   }
 }

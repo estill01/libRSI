@@ -415,6 +415,9 @@ def markdown(data: Row) -> str:
         "measurement. Only separately authorized deployment evidence can establish production "
         "readiness. No general release or field claim follows from this graph.",
         "",
+        "[Trace a criterion to commands, cases and hashes](executions.md) · "
+        "`python -IB docs/implementation/audit/execution.py --id T-08`",
+        "",
         "## Installed checks",
         "",
         f"The [focused](evidence/{Path(installed['reports'][0]['receipt']).name}) and "
