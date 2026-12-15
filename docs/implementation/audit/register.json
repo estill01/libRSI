@@ -1185,6 +1185,7 @@
         "R-21",
         "R-22",
         "R-23",
+        "R-24",
         "X-01",
         "X-02",
         "X-06",
@@ -4929,14 +4930,14 @@
         "H-77",
         "R-22"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "DEP-004",
         "REV-4",
         "DSC-089"
       ],
       "acceptance": "Check both source artifacts, the isolated selection, and the separation between pilot evidence and independent qualification.",
-      "limit": "Selected local checks cannot establish deployment or general compatibility.",
+      "limit": "The isolated pilot checks missed unequal group sizes, shared substitutes and moving a profile. Keep this build as a measurement reference.",
       "refs": [
         "docs/implementation/audit/pilot-selection.json",
         "tests/test_tuning_pilot.py::test_prices_all_pilots_then_runs_only_one_fresh_comparison",
@@ -4956,7 +4957,10 @@
         "tests/test_tuning_pilot_journal.py::test_uncertain_dispatch_survives_process_exit_without_another_callback",
         "tests/test_tuning_pilot_journal.py::test_edited_journal_or_missing_reservation_refuses_replay",
         "tests/test_tuning_pilot_journal.py::test_resume_selected_trial_without_unrelated_activity_or_pilot_records",
-        "tests/test_tuning_pilot_journal.py::test_failed_later_binding_cannot_claim_an_earlier_name_or_its_evidence"
+        "tests/test_tuning_pilot_journal.py::test_failed_later_binding_cannot_claim_an_earlier_name_or_its_evidence",
+        "docs/implementation/audit/build-pilot.md",
+        "docs/implementation/audit/evidence/build-61d6206.json",
+        "docs/implementation/audit/evidence/installed-61d6206.json"
       ],
       "effect": "not applicable"
     },
@@ -4990,6 +4994,125 @@
         "tests/test_tuning_pilot_journal.py::test_resume_selected_trial_without_unrelated_activity_or_pilot_records",
         "tests/test_tuning_pilot_journal.py::test_failed_later_binding_cannot_claim_an_earlier_name_or_its_evidence"
       ],
+      "effect": "not applicable"
+    },
+    "D-24": {
+      "title": "Trace guarded constructors and exclude mutually exclusive repeated calls",
+      "needs": [
+        "D-16"
+      ],
+      "state": "active",
+      "links": [
+        "DSC-012",
+        "DSC-013",
+        "B36"
+      ],
+      "acceptance": "Connect an early-return entry point to the observed leaf on the continuing path. Suppress leads based only on different branches of a conditional expression.",
+      "limit": "Static inspection cannot establish branch frequencies or runtime dispatch.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-78": {
+      "title": "Bind a paid pilot to the same profile and request through handover",
+      "needs": [
+        "H-77"
+      ],
+      "state": "active",
+      "links": [
+        "ECO-008",
+        "REP-006",
+        "AUD-009"
+      ],
+      "acceptance": "Refuse an inconsistent profile, a second request claiming the run ID and a missing or changed decision before paying for work. A rejected concurrent attempt must report zero spend.",
+      "limit": "Coordination requires the original local profile. Replicated files are outside its control.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-79": {
+      "title": "Price the requests the chosen trial can actually serve",
+      "needs": [
+        "D-23"
+      ],
+      "state": "active",
+      "links": [
+        "ECO-008",
+        "EVA-012",
+        "AUD-009"
+      ],
+      "acceptance": "Reject a negative request mix even when the average family improves. Check substitute call forms, bound defaults and deterministic eligibility, preserving the older evidence format for review.",
+      "limit": "An adaptive search can decide to try a different setting. The pilot never grants deployment.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-80": {
+      "title": "Isolate project regression families throughout a measured study",
+      "needs": [
+        "D-17",
+        "H-57"
+      ],
+      "state": "active",
+      "links": [
+        "EVA-012",
+        "DSC-016",
+        "DSC-089"
+      ],
+      "acceptance": "A fresh input sharing a declared family with a project check must be kept out of estimation, qualification, pilot and later confirmation before invoking the application.",
+      "limit": "Independence beyond a project host’s declared grouping and observable identities is not guaranteed.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-81": {
+      "title": "Retain exposure to related pilots when confirming future outcomes",
+      "needs": [
+        "H-77",
+        "H-79"
+      ],
+      "state": "planned",
+      "links": [
+        "DSC-016",
+        "EVA-012",
+        "AUD-009"
+      ],
+      "acceptance": "A shared challenger cannot reuse the other pilots’ measurements or group labels as fresh follow-up evidence, including after reopen.",
+      "limit": "A local pilot knows only explicit groups, bound case identities and the candidates in its family.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "E-38": {
+      "title": "Test a fixed expert shortlist inside both selector evidence gates",
+      "needs": [
+        "E-33"
+      ],
+      "state": "active",
+      "links": [
+        "E2E-009",
+        "DSC-084"
+      ],
+      "acceptance": "Bind known direct choices, costs and order into the selector study. Check both gates, excluded configurations, interrupted work and the price of stronger direct controls.",
+      "limit": "A mathematical bound on a known fixture can disprove a general advantage there. New data is required for effectiveness elsewhere.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "R-24": {
+      "title": "Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel",
+      "needs": [
+        "R-23",
+        "D-24",
+        "H-78",
+        "H-79",
+        "H-80",
+        "H-81",
+        "E-38"
+      ],
+      "state": "planned",
+      "links": [
+        "DSC-089",
+        "DEP-004",
+        "REV-4"
+      ],
+      "acceptance": "Rebuild the affected consumer and run selected regressions in isolation. Confirm that earlier reports remain readable without turning them into new authority.",
+      "limit": "This is a focused release check on named local environments.",
+      "refs": [],
       "effect": "not applicable"
     }
   }

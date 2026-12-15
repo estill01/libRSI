@@ -20,10 +20,14 @@ def test_record_binds_sources_generated_members_and_both_wheels() -> None:
     assert ranking["members"] == 366 and ranking["sdist_files"] == 911
     assert len(ranking["inputs"]) == 905
     assert "src/librsi/tuning/study.py" in c.changed(c.ROOT, ranking["inputs"])
+    routing = c.reviewed(c.ROUTING)
+    assert routing["members"] == 371 and routing["sdist_files"] == 919
+    assert len(routing["inputs"]) == 913
+    pilot = c.reviewed(c.TARGETS["61d6206"])
+    assert pilot["members"] == 384 and pilot["sdist_files"] == 936
+    assert len(pilot["inputs"]) == 930
     latest = c.reviewed(c.LATEST)
     assert not c.changed(c.ROOT, latest["inputs"])
-    assert latest["members"] == 371 and latest["sdist_files"] == 919
-    assert len(latest["inputs"]) == 913
     assert {
         "src/librsi/search/history.py",
         "src/librsi/tuning/routing.py",

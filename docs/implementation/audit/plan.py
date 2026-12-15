@@ -278,10 +278,17 @@ def installed_record() -> Row:
         ROOT,
         HERE / "evidence/installed-eabcdef.json",
         pin="cc0d2597f06fd6783b96cc0d821a22becbce9c2f4ac7130f625fccbfde8a8256",
-        target=build.LATEST,
+        target=build.AUTHORITY,
         selection=HERE / "authority-selection.json",
     )
-    reports = [observation, transfer, ranking, routing, followup, pricing, authority]
+    pilot: Row = checker("wheel_checks").read_report(
+        ROOT,
+        HERE / "evidence/installed-61d6206.json",
+        pin="25f336583c8d12ab08f2853b0531d164b2b61fefce082cc659e4e85de76fd13e",
+        target=build.LATEST,
+        selection=HERE / "pilot-selection.json",
+    )
+    reports = [observation, transfer, ranking, routing, followup, pricing, authority, pilot]
     check(
         all(observation[k] == transfer[k] for k in ("revision", "wheel", "python")),
         "different installed build",
@@ -289,7 +296,7 @@ def installed_record() -> Row:
     tests = {ref: n for run in reports for ref, n in run["tests"].items()}
     check(len(tests) == sum(len(run["tests"]) for run in reports), "repeated observation")
     return dict(
-        candidate=authority["revision"],
+        candidate=pilot["revision"],
         reports=reports,
         changes=sorted({name for run in reports for name in run["changes"]}),
         cases=[node for run in reports for node in run["cases"]],
@@ -474,7 +481,7 @@ def markdown(data: Row) -> str:
         "Use the **Installed case recorded** filter in the graph or "
         "`python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.",
         "",
-        "[Candidate and hashes](build-readiness.md) · [Application measurements](application-results.md) · "
+        "[Candidate and hashes](build-pilot.md) · [Application measurements](application-results.md) · "
         "[Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · "
         "[Selection and rejected attempts](observations.md)",
         "",

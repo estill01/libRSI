@@ -27,11 +27,11 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-eabcdef.json) on `eabcdef` contains 38 passing cases from 35 functions on CPython 3.12.14. 6 candidate inputs have changed. 26 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. The recorded candidate inputs match. 2 criteria cite at least one such function.
 
-Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
+Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
-[Candidate and hashes](build-readiness.md) · [Application measurements](application-results.md) · [Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · [Selection and rejected attempts](observations.md)
+[Candidate and hashes](build-pilot.md) · [Application measurements](application-results.md) · [Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · [Selection and rejected attempts](observations.md)
 
 ## Historical test records
 
@@ -43,13 +43,15 @@ Of 1025 distinct named checks, 468 appear in those reports. For 198 of 394 crite
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-37, R-23
+**Locally actionable** · D-24, E-37, E-38, H-78, H-79, H-80
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-37, R-23, X-03, X-04
-2. R-02, X-05
-3. R-03
+1. D-24, E-37, E-38, H-78, H-79, H-80, X-03, X-04
+2. H-81, X-05
+3. R-24
+4. R-02
+5. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -130,6 +132,7 @@ Wave | Task | Needs | State | Effect
 4 | [R-11](#r-11) Navigate remaining work and inspect each evidence claim | A-06 | checked | not applicable
 4 | [X-06](#x-06) Package a blind review of scoped claims | X-02 | checked | not applicable
 5 | [D-11](#d-11) Pick a comparison directly from a workload profile | D-06, D-04 | checked | not applicable
+5 | [D-24](#d-24) Trace guarded constructors and exclude mutually exclusive repeated calls | D-16 | active | not applicable
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05, E-08, E-09, E-10 | measured | mixed
 5 | [E-07](#e-07) Trace two real selector adoptions on a favorable fixture | E-04 | measured | mixed
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
@@ -186,16 +189,20 @@ Wave | Task | Needs | State | Effect
 13 | [H-53](#h-53) Match every charged request to the behavior the host would serve | D-14, D-15, D-18 | checked | not applicable
 13 | [H-54](#h-54) Avoid scanning unchanged project content on every advisory lookup | H-45, D-18 | checked | not applicable
 13 | [H-77](#h-77) Keep pilot authorization and exposure boundaries after restart | D-23, H-72 | checked | not applicable
+13 | [H-79](#h-79) Price the requests the chosen trial can actually serve | D-23 | active | not applicable
 13 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | checked | not applicable
 13 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | checked | not applicable
 14 | [E-17](#e-17) Reconstruct the recursive workload's missing prediction labels | E-12 | checked | not applicable
 14 | [H-47](#h-47) Reduce retry work on completed sessions | R-06, R-01, H-29 | measured | benefit
 14 | [H-48](#h-48) Support write-ahead logging on local investigation journals | R-06, R-01, H-39, H-40 | measured | benefit
 14 | [H-68](#h-68) Check guardrails on the exact typed candidate | H-53 | checked | not applicable
+14 | [H-78](#h-78) Bind a paid pilot to the same profile and request through handover | H-77 | active | not applicable
+14 | [H-81](#h-81) Retain exposure to related pilots when confirming future outcomes | H-77, H-79 | planned | not applicable
 15 | [E-19](#e-19) Verify measured release differences and price cache warming | E-17 | measured | mixed
 15 | [H-57](#h-57) Reserve follow-up exposures before starting host measurements | H-34, H-40, H-48 | checked | not applicable
 15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | checked | not applicable
 16 | [A-08](#a-08) Resolve an installed case for every transfer criterion | A-05, R-14 | checked | not applicable
+16 | [H-80](#h-80) Isolate project regression families throughout a measured study | D-17, H-57 | active | not applicable
 16 | [R-15](#r-15) Separate Discovery replay latency from retry costs | R-14 | measured | mixed
 16 | [R-16](#r-16) Identify the candidate after the independent application review | R-14, H-49, D-14, H-50 | checked | not applicable
 17 | [A-09](#a-09) Resolve each acceptance review to executed cases and accountable inputs | A-06, A-07, A-08 | checked | not applicable
@@ -217,6 +224,7 @@ Wave | Task | Needs | State | Effect
 24 | [E-30](#e-30) Offer a bounded, cost-aware screen against cheaper two-call policies | E-29, H-58 | checked | not applicable
 25 | [D-20](#d-20) Measure the recommended path under real serving and monitoring costs | D-19, H-56, H-57 | checked | not applicable
 25 | [E-33](#e-33) Compare forecast and funded searches before studying a selector | E-04, E-14, E-16, E-30 | checked | not applicable
+26 | [E-38](#e-38) Test a fixed expert shortlist inside both selector evidence gates | E-33 | active | not applicable
 26 | [H-59](#h-59) Reconcile a later decision from the prior result, frozen plan and retained observations | D-20, H-57 | checked | not applicable
 27 | [H-60](#h-60) Keep advice and actual dispatch identical for type-sensitive settings | D-20, H-59 | checked | not applicable
 28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
@@ -228,9 +236,10 @@ Wave | Task | Needs | State | Effect
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
 33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, D-22, E-34 | checked | not applicable
-34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, H-77, R-22 | active | not applicable
-35 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
-36 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, H-77, R-22 | checked | not applicable
+35 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | R-23, D-24, H-78, H-79, H-80, H-81, E-38 | planned | not applicable
+36 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+37 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -1803,10 +1812,10 @@ Related work includes REV-4, DSC-089.
 
 - [`build.md`](../../../docs/implementation/audit/build.md)
 - [`build-22ee979.json`](../../../docs/implementation/audit/evidence/build-22ee979.json)
-- [`assemble`](../../../docs/implementation/audit/candidate.py#L210)
+- [`assemble`](../../../docs/implementation/audit/candidate.py#L224)
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
-- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L55)
+- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L59)
 - [`build-267148e.json`](../../../docs/implementation/audit/evidence/build-267148e.json)
 
 ### H-43
@@ -2254,11 +2263,11 @@ The local c5d2660 build retains version 0.3.0. Identify development products by 
 Related work includes REV-4, DEP-004, DSC-090.
 
 - [`build-current.md`](../../../docs/implementation/audit/build-current.md)
-- [`validate`](../../../docs/implementation/audit/candidate.py#L297)
+- [`validate`](../../../docs/implementation/audit/candidate.py#L311)
 - [`build-c5d2660.json`](../../../docs/implementation/audit/evidence/build-c5d2660.json)
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
-- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L55)
+- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L59)
 
 ### R-17
 
@@ -3529,7 +3538,7 @@ Related work includes ECO-008, AUD-009.
 
 Check both source artifacts, the isolated selection, and the separation between pilot evidence and independent qualification.
 
-Selected local checks cannot establish deployment or general compatibility.
+The isolated pilot checks missed unequal group sizes, shared substitutes and moving a profile. Keep this build as a measurement reference.
 
 Related work includes DEP-004, REV-4, DSC-089.
 
@@ -3552,6 +3561,9 @@ Related work includes DEP-004, REV-4, DSC-089.
 - [`test_edited_journal_or_missing_reservation_refuses_replay`](../../../tests/test_tuning_pilot_journal.py#L224)
 - [`test_resume_selected_trial_without_unrelated_activity_or_pilot_records`](../../../tests/test_tuning_pilot_journal.py#L250)
 - [`test_failed_later_binding_cannot_claim_an_earlier_name_or_its_evidence`](../../../tests/test_tuning_pilot_journal.py#L280)
+- [`build-pilot.md`](../../../docs/implementation/audit/build-pilot.md)
+- [`build-61d6206.json`](../../../docs/implementation/audit/evidence/build-61d6206.json)
+- [`installed-61d6206.json`](../../../docs/implementation/audit/evidence/installed-61d6206.json)
 
 ### H-77
 
@@ -3576,3 +3588,73 @@ Related work includes ECO-008, AUD-009, REP-006, EVA-012.
 - [`test_one_local_profile_and_distinct_run_ids_required`](../../../tests/test_tuning_pilot_journal.py#L239)
 - [`test_resume_selected_trial_without_unrelated_activity_or_pilot_records`](../../../tests/test_tuning_pilot_journal.py#L250)
 - [`test_failed_later_binding_cannot_claim_an_earlier_name_or_its_evidence`](../../../tests/test_tuning_pilot_journal.py#L280)
+
+### D-24
+
+**Trace guarded constructors and exclude mutually exclusive repeated calls**
+
+Connect an early-return entry point to the observed leaf on the continuing path. Suppress leads based only on different branches of a conditional expression.
+
+Static inspection cannot establish branch frequencies or runtime dispatch.
+
+Related work includes DSC-012, DSC-013, B36.
+
+### H-78
+
+**Bind a paid pilot to the same profile and request through handover**
+
+Refuse an inconsistent profile, a second request claiming the run ID and a missing or changed decision before paying for work. A rejected concurrent attempt must report zero spend.
+
+Coordination requires the original local profile. Replicated files are outside its control.
+
+Related work includes ECO-008, REP-006, AUD-009.
+
+### H-79
+
+**Price the requests the chosen trial can actually serve**
+
+Reject a negative request mix even when the average family improves. Check substitute call forms, bound defaults and deterministic eligibility, preserving the older evidence format for review.
+
+An adaptive search can decide to try a different setting. The pilot never grants deployment.
+
+Related work includes ECO-008, EVA-012, AUD-009.
+
+### H-80
+
+**Isolate project regression families throughout a measured study**
+
+A fresh input sharing a declared family with a project check must be kept out of estimation, qualification, pilot and later confirmation before invoking the application.
+
+Independence beyond a project host’s declared grouping and observable identities is not guaranteed.
+
+Related work includes EVA-012, DSC-016, DSC-089.
+
+### H-81
+
+**Retain exposure to related pilots when confirming future outcomes**
+
+A shared challenger cannot reuse the other pilots’ measurements or group labels as fresh follow-up evidence, including after reopen.
+
+A local pilot knows only explicit groups, bound case identities and the candidates in its family.
+
+Related work includes DSC-016, EVA-012, AUD-009.
+
+### E-38
+
+**Test a fixed expert shortlist inside both selector evidence gates**
+
+Bind known direct choices, costs and order into the selector study. Check both gates, excluded configurations, interrupted work and the price of stronger direct controls.
+
+A mathematical bound on a known fixture can disprove a general advantage there. New data is required for effectiveness elsewhere.
+
+Related work includes E2E-009, DSC-084.
+
+### R-24
+
+**Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel**
+
+Rebuild the affected consumer and run selected regressions in isolation. Confirm that earlier reports remain readable without turning them into new authority.
+
+This is a focused release check on named local environments.
+
+Related work includes DSC-089, DEP-004, REV-4.

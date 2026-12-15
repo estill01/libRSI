@@ -119,7 +119,7 @@ ACCOUNTING = Target(
     "e7590a247703041c880039ab0fcbcbcb26503fbe154fd5b7973c987564860683",
 )
 
-LATEST = Target(
+AUTHORITY = Target(
     "eabcdef439f733fcb7e424c4932bfd2c517e53c9",
     "7030d587df5f1714387fd161c23f206cac2e107334b2ad9d44a991e432248edc",
     {
@@ -131,8 +131,22 @@ LATEST = Target(
     HERE / "evidence/build-eabcdef.json",
     "ac429e19cf8466d166c2d7b8662cfaf2c50925badd96069a84efba5e626bba8d",
 )
+
+LATEST = Target(
+    "61d620666ed77c308a66e9cdc9d18ee8f746b415",
+    "ed78aaa14ba9eb398b8c8c8f47bffc774a1c71e48b752070a2d06fd1b2db60e4",
+    {
+        WHEEL: "83c65ae2b985f05c28a99cdc1a6340d2fc6017cdfdee8f423d16cd1105092de8",
+        SDIST: "c3013273e45650cddee44043be96e67f83277fecaba3305685729d7219b57e32",
+    },
+    384,
+    928,
+    HERE / "evidence/build-61d6206.json",
+    "ef60795717dedd30852b269931d0fa49b49089f5e329986d4ba691b8100dc3d6",
+)
 TARGETS = {
-    item.revision[:7]: item for item in (LATEST, ACCOUNTING, FOLLOWUP, ROUTING, CURRENT, PREVIOUS)
+    item.revision[:7]: item
+    for item in (LATEST, AUTHORITY, ACCOUNTING, FOLLOWUP, ROUTING, CURRENT, PREVIOUS)
 }
 
 

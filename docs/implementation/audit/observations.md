@@ -185,3 +185,17 @@ This brings the seven disjoint selections to 193 cases from 156
 functions across six wheels. Use [the separate upgrade procedure](build-readiness.md)
 to check two interrupted applications on disk. These come in addition
 to the test selections and are not a measure of field reliability.
+
+## Pilot checks on 61d6206
+
+The [selection](pilot-selection.json) ran 20 cases from 18 functions on
+the [pilot wheel](build-pilot.md). All passed. The [record](evidence/installed-61d6206.json)
+covers 390 inputs, 124 distributions and 244 imported libRSI modules.
+One group of cases checks how a pilot uses the work allowance. Another
+checks interrupted dispatch, reopening, corrupted evidence and single-use
+reservations. The selection still missed combinations of profile changes,
+unequal group sizes and alternatives with different defaults.
+
+Across the first eight selections, 174 distinct functions account for
+213 cases on seven wheels. Each record stays attached to its original
+revision.

@@ -168,18 +168,19 @@ def test_installed_observations_resolve_to_exact_parameter_variants(data: plan.R
     record = data["installed"]
     assert "src/librsi/objectives.py" in record["changes"]
     assert set(record["changes"]) == {name for run in record["reports"] for name in run["changes"]}
-    assert len(record["cases"]) == 193 and len(record["tests"]) == 156
+    assert len(record["cases"]) == 213 and len(record["tests"]) == 174
     latest = record["reports"][-1]
     assert latest["revision"] == record["candidate"]
-    assert len({r["revision"] for r in record["reports"]}) == 6
-    assert len(latest["cases"]) == 38 and len(latest["tests"]) == 35
+    assert len({r["revision"] for r in record["reports"]}) == 7
+    assert len(latest["cases"]) == 20 and len(latest["tests"]) == 18
     assert not latest["changes"]
-    assert len(record["reports"][-2]["cases"]) == 13
-    assert len(record["reports"][-3]["cases"]) == 30
-    assert len(record["reports"][-4]["cases"]) == 26
+    assert len(record["reports"][-2]["cases"]) == 38
+    assert len(record["reports"][-3]["cases"]) == 13
+    assert len(record["reports"][-4]["cases"]) == 30
+    assert len(record["reports"][-5]["cases"]) == 26
     assert latest["wheel"] != record["reports"][0]["wheel"]
     assert latest["sha256"] in {
-        r["sha256"] for r in plan.installed_cases(data, "ECO-001")["reports"]
+        r["sha256"] for r in plan.installed_cases(data, "ECO-008")["reports"]
     }
     refs = {r for task in data["tasks"].values() for r in task["refs"]}
     refs.update(r for item in data["items"].values() for r in item["tests"])

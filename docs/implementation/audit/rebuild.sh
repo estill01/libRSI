@@ -5,8 +5,10 @@ set -eu
 umask 022
 root=$(git rev-parse --show-toplevel)
 cd "$root"
-build=${2:-eabcdef}
+build=${2:-61d6206}
 case "$build" in
+  61d6206) pin=61d620666ed77c308a66e9cdc9d18ee8f746b415
+    archive=ed78aaa14ba9eb398b8c8c8f47bffc774a1c71e48b752070a2d06fd1b2db60e4 ;;
   eabcdef) pin=eabcdef439f733fcb7e424c4932bfd2c517e53c9
     archive=7030d587df5f1714387fd161c23f206cac2e107334b2ad9d44a991e432248edc ;;
   3239f26) pin=3239f2614018182f8032aa145992b4bcbf6b7982

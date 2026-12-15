@@ -12,7 +12,7 @@ python -IB docs/implementation/audit/execution.py --all
 ~~~
 
 Each of the 394 reviewed criteria has **at least one** named passing execution
-in the [historical reports](historical-cases.md) or the seven
+in the [historical reports](historical-cases.md) or the eight
 [installed selections](observations.md). Most are observations on earlier code.
 A criterion can require several assertions, integration paths and measurements.
 A test can also be relevant to several criteria.
@@ -24,7 +24,8 @@ Original module references | 196 | 196 | 32 | 32 | 78
 
 A column counts criteria with at least one corresponding citation except where
 marked **all**. The 20 with only installed results are the transfer tasks. The installed
-counts include observations on six distinct wheels. Twenty-six criteria cite at least
+counts include observations on seven distinct wheels. Two criteria cite the pilot checks on
+`61d6206`. Twenty-six criteria cite at least
 one case on `eabcdef`, including approval, recovery, accounting and
 evidence boundaries. Three criteria cite
 checks from `3239f26`, covering the final cost and refusal decision.
