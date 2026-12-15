@@ -1058,6 +1058,7 @@
         "D-15",
         "D-16",
         "D-17",
+        "D-18",
         "E-02",
         "E-04",
         "E-05",
@@ -3488,6 +3489,26 @@
         "tests/test_search_counts.py::test_parallel_recovery_preserves_paid_integer_answer_behind_failed_peer",
         "tests/test_search_counts.py::test_history_preserves_an_advantage_of_half_a_count",
         "tests/test_search_counts.py::test_large_float_history_does_not_reverse_the_measured_integer_winner"
+      ],
+      "effect": "not applicable"
+    },
+    "D-18": {
+      "title": "Resolve multiple requests with a shared source check",
+      "needs": [
+        "D-15"
+      ],
+      "state": "checked",
+      "links": [
+        "EVA-012",
+        "DSC-089"
+      ],
+      "acceptance": "Return the same settings as individual decisions on a stable snapshot. Check source at both boundaries and stop on cancellation without returning partial decisions or executing an application operation.",
+      "limit": "A host must keep the snapshot and inputs stable. Advice does not confer execution or deployment authority. Batching trades repeated source checks for delay and memory.",
+      "refs": [
+        "src/librsi/tuning/study.py::Trial.choices_for",
+        "docs/tuning-route.md",
+        "tests/test_tuning_batch.py::test_batch_uses_the_same_frozen_advice_with_two_inventory_checks",
+        "tests/test_tuning_batch.py::test_no_partial_advice_on_cancellation_or_source_change"
       ],
       "effect": "not applicable"
     }

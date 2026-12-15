@@ -252,6 +252,26 @@ class Trial:
         config = self.choice()
         return self._resolution.choice(config, args, kwargs)
 
+    def choices_for(self, cases: Sequence[Case], /) -> tuple[FrozenMap, ...]:
+        """Resolve a bounded batch with source checks at both ends.
+
+        Each row is one call. Only its arguments are read. A cancellation
+        or detected source change discards the entire batch. No operation
+        is executed and no deployment permission is granted.
+        """
+        config = self.choice()
+        if type(cases) not in (tuple, list) or not 1 <= len(cases) <= 4096:
+            raise ValueError("supply a list or tuple of 1 to 4096 cases")
+        results = []
+        for case in tuple(cases):
+            self._attempt.check()
+            if type(case) is not Case:
+                raise TypeError("use Case or Case.call for each request")
+            args, kwargs = case.arguments()
+            results.append(self._resolution.choice(config, args, kwargs))
+        self._check()
+        return tuple(results)
+
 
 @dataclass(frozen=True, slots=True)
 class _Guarded:

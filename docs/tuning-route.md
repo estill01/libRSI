@@ -74,6 +74,27 @@ or verification. Automatic frame capture requires matching signatures
 because it sees bound arguments alone. An observed call form still needs
 a separate correctness check on fresh inputs.
 
+## Resolve a batch
+
+For an already assembled list of requests, call `trial.choices_for`.
+It accepts a list or tuple of 1 to 4,096 `Case` objects. The return
+order matches the input. Argument values supply the route. Labels,
+frequencies and group names play no role in the lookup.
+
+```python
+requests = [Case.call((70, [5])), Case.call((80, [5] * 8))]
+settings = trial.choices_for(requests)
+assert [s["method"] for s in settings] == ["scan", "index"]
+```
+
+The method checks the registered source before and after the batch,
+including a project inventory check when a project is bound. It checks
+cancellation between requests. A detected change or cancellation raises
+an exception and returns no settings. Keep inputs and dependencies
+stable throughout. This cannot detect a change reversed between checks
+or establish continued freshness once the batch has been returned.
+Charge the host for case construction, resolution and any batching delay.
+
 ## How proposals are bounded
 
 - Name one ordinary argument. The default uses length on an exact built-in
