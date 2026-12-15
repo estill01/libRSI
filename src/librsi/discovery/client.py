@@ -7,7 +7,8 @@ from pathlib import Path
 from typing import Any, Self
 
 from ..identity import digest
-from ..service.discovery import RegisteredDiscovery
+from ..service.autonomous import _identifier
+from ..service.discovery import RegisteredDiscovery, _arguments
 from ..sessions import Goal, Host, Request
 from .onboarding import DiscoveryTarget, Inspection
 from .project import project_target
@@ -32,7 +33,9 @@ class Discovery:
     ):
         if not targets or role not in ("apply", "mutate", "read"):
             raise ValueError("supply a nonempty discovery profile and caller role")
-        self._incomplete = {k: v for k, v in targets.items() if isinstance(v, Inspection)}
+        self._incomplete = {
+            _identifier(k): v for k, v in targets.items() if isinstance(v, Inspection)
+        }
         resolved = {k: v for k, v in targets.items() if not isinstance(v, Inspection)}
         self._registry = RegisteredDiscovery(directory, resolved) if resolved else None
         self._role = role
@@ -50,17 +53,34 @@ class Discovery:
 
     def _call(self, op: str, name: str, **data: Any) -> Data:
         if name in self._incomplete and op in ("preview", "run"):
+            _arguments(op, data)
+            request = Request.from_dict(data["request"])
+            if (
+                (op == "run" and self._role == "read")
+                or request.mode != "recommend"
+                or any(v is not None for v in (request.target, request.evaluator, request.cases))
+            ):
+                raise PermissionError("request exceeds registered authority")
             inspection = self._incomplete[name]
-            root = digest([inspection.root, data["request"]])
-            if op == "run" and data["plan_root"] != root:
+            root = digest([inspection.root, {**data["request"], "expected_plan": None}])
+            if request.expected_plan not in (None, root) or data.get("plan_root", root) != root:
                 raise ValueError("the approved discovery plan is stale")
+            # Parser diagnostics can name local files. Only the owner receives
+            # the inventory and detailed questions, just as for a complete host.
+            owner = self._role == "apply"
+            questions = (
+                inspection.questions
+                if owner
+                else ("Ask the owner to finish project registration.",)
+            )
             return {
                 "schema_version": 1,
                 "ready": False,
                 "status": "needs-information",
-                "questions": list(inspection.questions),
-                "summary": " ".join(inspection.questions),
-                "inventory": inspection.to_dict(),
+                "questions": list(questions),
+                "summary": " ".join(questions),
+                "inventory_root": inspection.root,
+                **({"inventory": inspection.to_dict()} if owner else {}),
                 "root": root,
             }
         if self._registry is None:

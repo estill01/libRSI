@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 359 | 188
-partial | 26 | 7
+covered | 361 | 188
+partial | 24 | 7
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -67,6 +67,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-20](#h-20) Bind watch deliveries to stored events and a consistent observation time | A-05 | checked | not applicable
 3 | [H-21](#h-21) Learn and independently test intermediate objectives | A-02 | checked | not applicable
 3 | [H-22](#h-22) Prevent repeated evaluator entry and replay lost settlement replies | H-05 | checked | not applicable
+3 | [H-23](#h-23) Keep incomplete project previews private and verify interrupted work | H-02 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -80,7 +81,7 @@ Wave | Task | Needs | State | Effect
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05 | planned | untested
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -796,3 +797,20 @@ Related work includes DST-010, DST-012.
 - [`test_two_process_dask_matches_native_cost_and_outputs`](../../../tests/test_audit_distributed.py#L277)
 - [`test_cancel_reaches_live_child_and_blocks_delayed_delivery`](../../../tests/test_audit_distributed.py#L123)
 - [`test_retry_identical_invoice_without_rerunning_evaluator`](../../../tests/test_audit_distributed.py#L177)
+
+### H-23
+
+**Keep incomplete project previews private and verify interrupted work**
+
+Check registration and role boundaries through all transports, interrupt each external operation and recover committed decisions once.
+
+These checks exercise specific callback and transaction boundaries. Hosts still reconcile uncertain external charges.
+
+Related work includes DSC-051, DSC-066.
+
+- [`test_interruption_at_each_host_callback`](../../../tests/test_audit_discovery_boundaries.py#L255)
+- [`test_recovery_at_each_durable_execution_boundary`](../../../tests/test_audit_discovery_boundaries.py#L279)
+- [`test_lost_post_application_observation_is_never_reissued`](../../../tests/test_audit_discovery_boundaries.py#L406)
+- [`test_foreign_profile_and_unauthorized_path_on_all_transports`](../../../tests/test_audit_discovery_boundaries.py#L88)
+- [`test_incomplete_registration_keeps_private_inventory_local`](../../../tests/test_audit_discovery_boundaries.py#L36)
+- [`test_incomplete_registration_refuses_foreign_paths_and_read_only_run`](../../../tests/test_audit_discovery_boundaries.py#L62)

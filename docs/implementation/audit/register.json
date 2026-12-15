@@ -992,6 +992,7 @@
         "H-20",
         "H-21",
         "H-22",
+        "H-23",
         "R-01",
         "R-04",
         "R-05",
@@ -1377,6 +1378,28 @@
         "tests/test_audit_distributed.py::test_two_process_dask_matches_native_cost_and_outputs",
         "tests/test_audit_distributed.py::test_cancel_reaches_live_child_and_blocks_delayed_delivery",
         "tests/test_audit_distributed.py::test_retry_identical_invoice_without_rerunning_evaluator"
+      ],
+      "effect": "not applicable"
+    },
+    "H-23": {
+      "title": "Keep incomplete project previews private and verify interrupted work",
+      "needs": [
+        "H-02"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-051",
+        "DSC-066"
+      ],
+      "acceptance": "Check registration and role boundaries through all transports, interrupt each external operation and recover committed decisions once.",
+      "limit": "These checks exercise specific callback and transaction boundaries. Hosts still reconcile uncertain external charges.",
+      "refs": [
+        "tests/test_audit_discovery_boundaries.py::test_interruption_at_each_host_callback",
+        "tests/test_audit_discovery_boundaries.py::test_recovery_at_each_durable_execution_boundary",
+        "tests/test_audit_discovery_boundaries.py::test_lost_post_application_observation_is_never_reissued",
+        "tests/test_audit_discovery_boundaries.py::test_foreign_profile_and_unauthorized_path_on_all_transports",
+        "tests/test_audit_discovery_boundaries.py::test_incomplete_registration_keeps_private_inventory_local",
+        "tests/test_audit_discovery_boundaries.py::test_incomplete_registration_refuses_foreign_paths_and_read_only_run"
       ],
       "effect": "not applicable"
     }

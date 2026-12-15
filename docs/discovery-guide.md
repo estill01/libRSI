@@ -108,6 +108,12 @@ operator must keep related investigations in one boundary or coordinate
 evidence use outside the service. Grant access only to trusted callers of
 the registrations installed on that instance.
 
+For an incomplete local project, only the Python owner with the `apply`
+role sees the file inventory and parser diagnostics. Other callers see an
+inventory digest and a request for owner review. A read-only caller can
+preview the draft. Supplying a target path, evaluator or case collection
+cannot complete the registration.
+
 The five session inputs can be typed, partially supplied or delegated.
 Use `Request` with a typed `Goal` or bounded natural language, registered
 target, evaluator, case IDs and caps within the host grant. For example,
@@ -187,6 +193,14 @@ All projections share version 1 payloads and request IDs. A plan uses
 
 Send `{"request":{"objective":"Improve accuracy"}}` to preview. Read
 `data.root` and add it as `plan_root` plus a durable `request_id` to run.
+If the connection drops during scope review, repeat the exact decision,
+including the checkpoint, plan and approval ID. A saved decision does
+not grant more spending. If its status is still running and no receipt
+is pending, repeat the original `run` with the same request ID to continue
+an unscheduled investigation. For a pending external charge, reconcile
+the original action first. Recover an interrupted application with its
+original `apply` approval.
+
 CLI usage for an operator-supplied factory follows.
 
 ```bash

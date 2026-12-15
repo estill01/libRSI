@@ -4024,17 +4024,15 @@ The controller exercises target stopping, least cost, economic limits, continued
 
 ### DSC-051
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 Inject interruption at every external boundary. A duplicate answer or approval cannot double spend. A late worker cannot publish a stale plan. A declined continuation stays closed across restart.
 
-Concurrent scope decisions and repeated late answers settle once. A lost question delivery remains pending and a declined session stays closed after reopening. Separate fault injections fence stale workers and resume before dispatch and around branch joins.
+Concurrent scope decisions and repeated late answers settle once. A lost question delivery remains pending and a declined session stays closed after reopening. Separate fault injections fence stale workers and resume before dispatch and around branch joins. Interruption checks span preparation, baseline and candidate evaluations, reservation, dispatch and settlement at search, confirmation, verification and audit. Unknown effects require reconciliation and cannot confer a score. Delayed delivery, lost answer and approval replies, and monitoring interruption did not duplicate work. A late worker retained its charge and needed a fresh lease to publish.
 
-**Limit** — There is no exhaustive interruption matrix across all host callbacks and independent gate boundaries. Covered checkpoints do not establish recovery at every external boundary.
+**Implementation** — [`decide_review`](../../../src/librsi/discovery/consent.py#L116), [`settle`](../../../src/librsi/discovery/acquisition.py#L221), [`Sessions.decline`](../../../src/librsi/sessions/controller.py#L513), [`trial`](../../../src/librsi/discovery/parallel.py#L60), [`join`](../../../src/librsi/sessions/_trials.py#L47), [`Actions._execute_reserved`](../../../src/librsi/sessions/execution.py#L272), [`SessionStore._settle`](../../../src/librsi/sessions/store.py#L614), [`Sessions.run_due`](../../../src/librsi/sessions/controller.py#L727), [`advance`](../../../src/librsi/discovery/application.py#L175)
 
-**Implementation** — [`decide_review`](../../../src/librsi/discovery/consent.py#L116), [`settle`](../../../src/librsi/discovery/acquisition.py#L221), [`Sessions.decline`](../../../src/librsi/sessions/controller.py#L513), [`trial`](../../../src/librsi/discovery/parallel.py#L60), [`join`](../../../src/librsi/sessions/_trials.py#L47)
-
-**Assertions** — [`test_dsc_051_interrupt`](../../../tests/test_dsc_controller.py#L527), [`test_interrupted_pair_resumes_without_repeating_calls`](../../../tests/test_dsc_parallel.py#L126), [`test_stale_lease_keeps_charges_but_cannot_commit`](../../../tests/test_dsc_parallel.py#L271), [`test_dsc_005_events`](../../../tests/test_dsc_contracts.py#L228)
+**Assertions** — [`test_dsc_051_interrupt`](../../../tests/test_dsc_controller.py#L527), [`test_interrupted_pair_resumes_without_repeating_calls`](../../../tests/test_dsc_parallel.py#L126), [`test_stale_lease_keeps_charges_but_cannot_commit`](../../../tests/test_dsc_parallel.py#L271), [`test_dsc_005_events`](../../../tests/test_dsc_contracts.py#L228), [`test_interruption_at_each_host_callback`](../../../tests/test_audit_discovery_boundaries.py#L255), [`test_recovery_at_each_durable_execution_boundary`](../../../tests/test_audit_discovery_boundaries.py#L279), [`test_deferred_delivery_and_answer_commit_recover_once`](../../../tests/test_audit_discovery_boundaries.py#L332), [`test_scope_review_commit_recovers_without_another_grant`](../../../tests/test_audit_discovery_boundaries.py#L374), [`test_lost_post_application_observation_is_never_reissued`](../../../tests/test_audit_discovery_boundaries.py#L406), [`test_audit_returning_after_lease_expiry_needs_a_current_worker`](../../../tests/test_audit_discovery_boundaries.py#L443)
 
 ### DSC-052
 
@@ -4208,23 +4206,21 @@ The Python client derives an evaluator from literal tests, checks ten evaluation
 
 **Limit** — The source-tree tests do not establish that this exact project journey runs from a clean wheel of the current build.
 
-**Implementation** — [`Discovery.project`](../../../src/librsi/discovery/client.py#L41), [`read_project`](../../../src/librsi/discovery/project.py#L300), [`Project.bind`](../../../src/librsi/discovery/project.py#L201), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175)
+**Implementation** — [`Discovery.project`](../../../src/librsi/discovery/client.py#L44), [`read_project`](../../../src/librsi/discovery/project.py#L300), [`Project.bind`](../../../src/librsi/discovery/project.py#L201), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175)
 
 **Assertions** — [`test_dsc_065_api`](../../../tests/test_dsc_interfaces.py#L66), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31)
 
 ### DSC-066
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 The same logical request through Python, CLI, HTTP and MCP has matching normalized decisions and one charge for a shared request ID. Unauthorized path, stale plan and foreign profile requests fail consistently.
 
-The four clients return the same normalized report and one four-dollar bill for a shared request. Stale plans fail across all four. HTTP and MCP reject unregistered path or identity fields.
+The four clients return the same normalized report and one four-dollar bill for a shared request. Stale plans fail across all four. HTTP and MCP reject unregistered path or identity fields. All four transports reject unauthorized targets, injected paths and profiles, and foreign reuse of plans, reports and exports. The original report and single charge remain intact. Incomplete previews now keep filenames and parser diagnostics with the local owner.
 
-**Limit** — The CLI negatives exercise stale plans only. A foreign profile and an unauthorized path are not each tested through every transport.
+**Implementation** — [`RegisteredDiscovery._dispatch`](../../../src/librsi/service/discovery.py#L164), [`main`](../../../src/librsi/cli/main.py#L168), [`create_http_app`](../../../src/librsi/http/app.py#L94), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44), [`Discovery._call`](../../../src/librsi/discovery/client.py#L54), [`_arguments`](../../../src/librsi/service/discovery.py#L54)
 
-**Implementation** — [`RegisteredDiscovery._dispatch`](../../../src/librsi/service/discovery.py#L164), [`main`](../../../src/librsi/cli/main.py#L168), [`create_http_app`](../../../src/librsi/http/app.py#L94), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44)
-
-**Assertions** — [`test_dsc_066_transports`](../../../tests/test_dsc_interfaces.py#L106)
+**Assertions** — [`test_dsc_066_transports`](../../../tests/test_dsc_interfaces.py#L106), [`test_foreign_profile_and_unauthorized_path_on_all_transports`](../../../tests/test_audit_discovery_boundaries.py#L88), [`test_incomplete_registration_keeps_private_inventory_local`](../../../tests/test_audit_discovery_boundaries.py#L36), [`test_incomplete_registration_refuses_foreign_paths_and_read_only_run`](../../../tests/test_audit_discovery_boundaries.py#L62)
 
 ### DSC-067
 
@@ -4410,7 +4406,7 @@ No unsafe or unsupported change is published. Replayed approvals and concurrent 
 
 Public workflow checks preserve the incumbent after missing evidence, baseline failure, bad final scores and overruns. Restart reproduces the invoice and duplicate reconciliation is idempotent. Concurrent replies after cancellation and repeated scope approvals cannot increase the grant.
 
-**Implementation** — [`Discovery.replay`](../../../src/librsi/discovery/client.py#L84), [`handoff`](../../../src/librsi/discovery/handoff.py#L36), [`Sessions.reconcile`](../../../src/librsi/sessions/controller.py#L650), [`decide_review`](../../../src/librsi/discovery/consent.py#L116)
+**Implementation** — [`Discovery.replay`](../../../src/librsi/discovery/client.py#L104), [`handoff`](../../../src/librsi/discovery/handoff.py#L36), [`Sessions.reconcile`](../../../src/librsi/sessions/controller.py#L650), [`decide_review`](../../../src/librsi/discovery/consent.py#L116)
 
 **Assertions** — [`test_dsc_081_negative`](../../../tests/test_dsc_scenarios.py#L129), [`test_deferred_concurrent_refusal`](../../../tests/test_dsc_scenarios.py#L195), [`test_dsc_051_interrupt`](../../../tests/test_dsc_controller.py#L527)
 

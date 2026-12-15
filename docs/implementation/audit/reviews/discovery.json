@@ -662,17 +662,27 @@
       "src/librsi/discovery/acquisition.py::settle",
       "src/librsi/sessions/controller.py::Sessions.decline",
       "src/librsi/discovery/parallel.py::trial",
-      "src/librsi/sessions/_trials.py::join"
+      "src/librsi/sessions/_trials.py::join",
+      "src/librsi/sessions/execution.py::Actions._execute_reserved",
+      "src/librsi/sessions/store.py::SessionStore._settle",
+      "src/librsi/sessions/controller.py::Sessions.run_due",
+      "src/librsi/discovery/application.py::advance"
     ],
     "tests": [
       "tests/test_dsc_controller.py::test_dsc_051_interrupt",
       "tests/test_dsc_parallel.py::test_interrupted_pair_resumes_without_repeating_calls",
       "tests/test_dsc_parallel.py::test_stale_lease_keeps_charges_but_cannot_commit",
-      "tests/test_dsc_contracts.py::test_dsc_005_events"
+      "tests/test_dsc_contracts.py::test_dsc_005_events",
+      "tests/test_audit_discovery_boundaries.py::test_interruption_at_each_host_callback",
+      "tests/test_audit_discovery_boundaries.py::test_recovery_at_each_durable_execution_boundary",
+      "tests/test_audit_discovery_boundaries.py::test_deferred_delivery_and_answer_commit_recover_once",
+      "tests/test_audit_discovery_boundaries.py::test_scope_review_commit_recovers_without_another_grant",
+      "tests/test_audit_discovery_boundaries.py::test_lost_post_application_observation_is_never_reissued",
+      "tests/test_audit_discovery_boundaries.py::test_audit_returning_after_lease_expiry_needs_a_current_worker"
     ],
-    "verdict": "partial",
-    "finding": "Concurrent scope decisions and repeated late answers settle once. A lost question delivery remains pending and a declined session stays closed after reopening. Separate fault injections fence stale workers and resume before dispatch and around branch joins.",
-    "gap": "There is no exhaustive interruption matrix across all host callbacks and independent gate boundaries. Covered checkpoints do not establish recovery at every external boundary."
+    "verdict": "covered",
+    "finding": "Concurrent scope decisions and repeated late answers settle once. A lost question delivery remains pending and a declined session stays closed after reopening. Separate fault injections fence stale workers and resume before dispatch and around branch joins. Interruption checks span preparation, baseline and candidate evaluations, reservation, dispatch and settlement at search, confirmation, verification and audit. Unknown effects require reconciliation and cannot confer a score. Delayed delivery, lost answer and approval replies, and monitoring interruption did not duplicate work. A late worker retained its charge and needed a fresh lease to publish.",
+    "gap": ""
   },
   "DSC-052": {
     "source": [
@@ -868,14 +878,19 @@
       "src/librsi/service/discovery.py::RegisteredDiscovery._dispatch",
       "src/librsi/cli/main.py::main",
       "src/librsi/http/app.py::create_http_app",
-      "src/librsi/mcp/server.py::create_mcp_server"
+      "src/librsi/mcp/server.py::create_mcp_server",
+      "src/librsi/discovery/client.py::Discovery._call",
+      "src/librsi/service/discovery.py::_arguments"
     ],
     "tests": [
-      "tests/test_dsc_interfaces.py::test_dsc_066_transports"
+      "tests/test_dsc_interfaces.py::test_dsc_066_transports",
+      "tests/test_audit_discovery_boundaries.py::test_foreign_profile_and_unauthorized_path_on_all_transports",
+      "tests/test_audit_discovery_boundaries.py::test_incomplete_registration_keeps_private_inventory_local",
+      "tests/test_audit_discovery_boundaries.py::test_incomplete_registration_refuses_foreign_paths_and_read_only_run"
     ],
-    "verdict": "partial",
-    "finding": "The four clients return the same normalized report and one four-dollar bill for a shared request. Stale plans fail across all four. HTTP and MCP reject unregistered path or identity fields.",
-    "gap": "The CLI negatives exercise stale plans only. A foreign profile and an unauthorized path are not each tested through every transport."
+    "verdict": "covered",
+    "finding": "The four clients return the same normalized report and one four-dollar bill for a shared request. Stale plans fail across all four. HTTP and MCP reject unregistered path or identity fields. All four transports reject unauthorized targets, injected paths and profiles, and foreign reuse of plans, reports and exports. The original report and single charge remain intact. Incomplete previews now keep filenames and parser diagnostics with the local owner.",
+    "gap": ""
   },
   "DSC-067": {
     "source": [
