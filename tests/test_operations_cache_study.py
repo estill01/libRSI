@@ -64,3 +64,25 @@ def test_screen_demands_different_winners_and_probes_even_with_oracle_slack():
     panel.pop()
     with pytest.raises(ValueError, match="incomplete screen"):
         study.estimate(rows)
+
+
+def test_shadow_review_charges_losses_and_stops_a_bad_switch():
+    from docs.implementation.operations.recursion.cache_collect import serve
+
+    before, after = [*range(13), 11], [*range(13), 0]
+    result = serve("mru", before, after)
+    assert result["rollback"] and result["observed"] == [0]
+    result = serve("mru", after, before)
+    assert not result["rollback"] and result["observed"] == [1, 0]
+    result = serve("lru", before, after)
+    assert result == dict(observed=[], rollback=False, clocks_ns=[0, 0])
+
+
+def test_proposal_ties_favor_no_change_then_the_first_ordered_probe():
+    from docs.implementation.operations.recursion.cache_collect import tune
+
+    row = tune("invented", "expert", [1] * 5, 4, [], {}, {})
+    assert row["trials"] == [["mru", 4], ["lfu", 4]]
+    assert row["action"] == "lru"
+    row = tune("invented", "expert", [1] * 5, 0, [], {}, {})
+    assert row["action"] == "mru"
