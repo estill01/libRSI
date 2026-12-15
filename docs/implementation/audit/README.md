@@ -31,11 +31,11 @@ Of 813 distinct named checks, 468 appear in those reports. For 219 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-12, H-39, H-43, H-44
+**Locally actionable** · D-12, H-43, H-44
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-12, H-39, H-43, H-44, X-03, X-04
+1. D-12, H-43, H-44, X-03, X-04
 2. R-13, X-05
 3. E-12, R-01, R-12
 4. R-02
@@ -129,7 +129,7 @@ Wave | Task | Needs | State | Effect
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
-7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | active | not applicable
+7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | measured | mixed
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | active | not applicable
 9 | [R-13](#r-13) Freeze the candidate and compare independent builds | H-39, H-42, H-43, H-44, D-10, D-12, R-10, R-11, E-13 | planned | not applicable
 10 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
@@ -1351,7 +1351,7 @@ Two order-reversed pairs at 300 cases per split averaged 2,488 to 992 ms CPU wit
 
 Related work includes AUD-009, ADP-014.
 
-- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L292)
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L315)
 - [`EvidenceLedger._checkpoint_revision`](../../../src/librsi/experimental/evidence.py#L68)
 - [`journal.py`](../../../benchmarks/journal.py)
 - [`journal.md`](../../../docs/journal.md)
@@ -1371,14 +1371,14 @@ A trusted host must recover missing invoices. An upgrade cannot reconstruct earl
 
 Related work includes ECO-001, ADP-014.
 
-- [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L463)
-- [`RSI.reconcile_measurement`](../../../src/librsi/autonomous/client.py#L291)
-- [`test_hard_exit_requires_exact_receipt_and_new_paid_attempt`](../../../tests/test_measurement_issuance.py#L87)
-- [`test_hard_exit_cannot_renew_exhausted_compute`](../../../tests/test_measurement_issuance.py#L134)
-- [`test_hard_exit_after_commit_replays_without_renewing_attempt`](../../../tests/test_measurement_issuance.py#L150)
-- [`test_reconciliation_records_actual_overrun_and_revokes_authority`](../../../tests/test_measurement_issuance.py#L159)
-- [`test_reconciliation_cannot_restore_stale_authority`](../../../tests/test_measurement_issuance.py#L180)
-- [`test_issue_failure_prevents_execution_and_releases_unused_charge`](../../../tests/test_measurement_issuance.py#L199)
+- [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L500)
+- [`RSI.reconcile_measurement`](../../../src/librsi/autonomous/client.py#L310)
+- [`test_hard_exit_requires_exact_receipt_and_new_paid_attempt`](../../../tests/test_measurement_issuance.py#L89)
+- [`test_hard_exit_cannot_renew_exhausted_compute`](../../../tests/test_measurement_issuance.py#L136)
+- [`test_hard_exit_after_commit_replays_without_renewing_attempt`](../../../tests/test_measurement_issuance.py#L152)
+- [`test_reconciliation_records_actual_overrun_and_revokes_authority`](../../../tests/test_measurement_issuance.py#L161)
+- [`test_reconciliation_cannot_restore_stale_authority`](../../../tests/test_measurement_issuance.py#L182)
+- [`test_issue_failure_prevents_execution_and_releases_unused_charge`](../../../tests/test_measurement_issuance.py#L201)
 - [`journal.md`](../../../docs/journal.md)
 - [`journal-issuance.json`](../../../docs/implementation/audit/evidence/journal-issuance.json)
 
@@ -1465,9 +1465,20 @@ Related work includes SRC-008, ECO-010.
 
 Offer compact checkpoints while preserving exact request and exposure checks on resume. Exercise legacy replay and interrupted mixed-version readers. Measure writes, time and memory.
 
-Keep older readers on compatible profiles and preserve a pre-upgrade snapshot.
+For 300 cases per split, compact mode reduced committed body bytes from 299.62 to 8.98 MB with the same 2,408 saves. CPU rose slightly for 128 cases per split. Upgrade all readers before using unfinished compact runs.
 
 Related work includes ADP-014, AUD-009.
+
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L315)
+- [`RSI.open`](../../../src/librsi/autonomous/client.py#L55)
+- [`test_mixed_checkpoint_writers_verify_each_root_and_publish_full_evidence`](../../../tests/test_compact_checkpoints.py#L46)
+- [`test_compact_checkpoint_rejects_inconsistent_evidence_before_more_work`](../../../tests/test_compact_checkpoints.py#L86)
+- [`test_compact_preserves_older_split_descriptors_absent_from_request`](../../../tests/test_compact_checkpoints.py#L116)
+- [`test_compact_crash_validates_nested_bill_and_settles_with_default_reader`](../../../tests/test_compact_checkpoints.py#L133)
+- [`test_compact_is_explicit_and_reduces_logical_bytes`](../../../tests/test_compact_checkpoints.py#L170)
+- [`journal.md`](../../../docs/journal.md)
+- [`journal.py`](../../../benchmarks/journal.py)
+- [`journal-compact.json`](../../../docs/implementation/audit/evidence/journal-compact.json)
 
 ### E-13
 
@@ -1519,7 +1530,7 @@ Paid monitor and selector operations are fenced across hard exits. Older unmarke
 
 Related work includes ECO-001, ADP-014.
 
-- [`RSI.reconcile_monitoring`](../../../src/librsi/autonomous/client.py#L311)
+- [`RSI.reconcile_monitoring`](../../../src/librsi/autonomous/client.py#L330)
 - [`MonitoringJournal.reconcile`](../../../src/librsi/autonomous/monitoring_journal.py#L54)
 - [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L354)
 - [`_selector`](../../../src/librsi/autonomous/engine.py#L46)

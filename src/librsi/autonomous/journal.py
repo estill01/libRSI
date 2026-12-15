@@ -63,6 +63,18 @@ def _checked(raw: str, expected: str) -> dict[str, Any]:
     data = json.loads(raw)
     if digest(data) != expected:
         raise ValueError("investigation journal integrity check failed")
+    evidence = data.get("evidence")
+    if (
+        isinstance(evidence, dict)
+        and evidence.get("version") == 2
+        and (
+            type(evidence["version"]) is not int
+            or set(evidence) != {"version", "root", "seals", "exposures"}
+            or "result" in data
+            or digest(data["request"]) != data["identity"]
+        )
+    ):
+        raise ValueError("invalid compact evidence checkpoint")
     return data
 
 
@@ -217,6 +229,8 @@ class Journal:
         request: Request,
         baseline: FrozenMap,
         head: FrozenMap,
+        *,
+        compact_checkpoints: bool = False,
     ) -> None:
         self.db = db
         self.run_id = label(run_id)
@@ -232,7 +246,8 @@ class Journal:
             request.qualification,
             request.verification,
         )
-        self._cache_evidence = sum(map(len, rosters)) >= 64
+        self._cache_evidence = compact_checkpoints or sum(map(len, rosters)) >= 64
+        self._compact_splits = self.evidence.to_dict()["splits"] if compact_checkpoints else None
         self._snapshot: _EvidenceSnapshot | None = None
         self._issuing: dict[str, str] | None = None
         identity = digest(request.identity)
@@ -279,7 +294,15 @@ class Journal:
             self.state = _checked(*existing)
             if self.state["identity"] != identity or self.state["run_id"] != run_id:
                 raise ValueError("run id already names a different objective, workload or policy")
-            self.evidence = EvidenceLedger.from_dict(self.state["evidence"])
+            stored = self.state["evidence"]
+            if not isinstance(stored, dict):
+                raise ValueError("invalid evidence checkpoint")
+            if stored.get("version") == 2:
+                # The root commits to the entire v1 ledger, including the
+                # omitted split descriptors. Verify it before any work.
+                splits = self._compact_splits or request.evidence.to_dict()["splits"]
+                stored = {**stored, "version": 1, "splits": splits}
+            self.evidence = EvidenceLedger.from_dict(stored)
             self.ledger, pending = _account(self.state)
             if pending is not None:
                 raise pending
@@ -296,8 +319,22 @@ class Journal:
 
         cached = self._snapshot
         revision = self.evidence._checkpoint_revision
-        if cached is None or cached.ledger is not self.evidence or cached.revision != revision:
+        if (
+            cached is None
+            or cached.ledger is not self.evidence
+            or cached.revision != revision
+            or ("result" in self.state and cached.data["version"] == 2)
+        ):
             data = self.evidence.to_dict()
+            # A future or earlier writer could reserve extra splits. Keep
+            # the full ledger whenever the request cannot reproduce them.
+            if (
+                self._compact_splits is not None
+                and "result" not in self.state
+                and data["splits"] == self._compact_splits
+            ):
+                del data["splits"]
+                data["version"] = 2
             cached = self._snapshot = _EvidenceSnapshot(
                 self.evidence, revision, data, canonical_json(data)
             )

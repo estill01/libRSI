@@ -45,7 +45,7 @@ def _request(path: Path, cap: int = 9) -> dict[str, Any]:
     )
 
 
-def _child(directory: Path, cap: int, committed: bool) -> None:
+def _child(directory: Path, cap: int, committed: bool, compact: bool) -> None:
     record = journal.Journal.record
 
     def crash(run, key, value):
@@ -56,11 +56,13 @@ def _child(directory: Path, cap: int, committed: bool) -> None:
             os._exit(74)
 
     with patch.object(journal.Journal, "record", crash):
-        RSI.open(directory).improve(**_request(directory, cap))
+        RSI.open(directory, compact_checkpoints=compact).improve(**_request(directory, cap))
 
 
-def _interrupt(directory: Path, *, cap: int = 9, committed: bool = False) -> dict[str, Any]:
-    child = get_context("spawn").Process(target=_child, args=(directory, cap, committed))
+def _interrupt(
+    directory: Path, *, cap: int = 9, committed: bool = False, compact: bool = False
+) -> dict[str, Any]:
+    child = get_context("spawn").Process(target=_child, args=(directory, cap, committed, compact))
     child.start()
     try:
         child.join(timeout=30)

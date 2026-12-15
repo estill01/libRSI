@@ -26,6 +26,38 @@ disappears between authorization and commit, reopening the request raises
 This includes an exit just before the host starts work. Earlier versions
 reject the pending ledger. Keep using the upgraded writer for recovery.
 
+## Optional compact checkpoints
+
+For a large roster, opt in when opening the profile.
+
+```python
+from librsi.autonomous import RSI
+
+client = RSI.open("local-profile", compact_checkpoints=True)
+```
+
+The default remains a full evidence ledger in every run body. With this
+option, an unfinished investigation can store a version 2 evidence record
+containing seals, exposures and the digest of the **full** version 1
+ledger. The split reservations stay in SQLite. On restart, supply exactly
+the original request, including the cases and grouping rules. The reader
+reconstructs the descriptors and validates the full evidence digest
+before performing work. Additional split descriptors that cannot be
+reconstructed from the request keep their full representation.
+
+The option controls writes by this client. It leaves the request identity,
+number of transactions, issuance checks and final result unchanged.
+Current readers can resume either format and switch on their next write.
+Older readers reject unfinished version 2 runs. Completion writes full
+version 1 evidence in the same transaction as the result. Avoid mixing
+old and new installations while work remains outstanding.
+
+This option affects investigation checkpoints, including nested replacement
+runs. Separate monitoring tick records keep their own format. The writer
+still hashes the full run body it stores. Large search histories or
+resource ledgers can still dominate cost. The in-memory split descriptors
+and complete final evidence still grow with the roster.
+
 ## Reconcile an interrupted case
 
 The error carries the run ID, stage, measurement key and operation ID.
@@ -145,9 +177,35 @@ variation in machine load and I/O latency.
 | 128 | 520 | 643.3 | 355.1 | 1183.2 | 868.6 | 28.73 |
 | 300 | 1208 | 2488.4 | 991.5 | 3852.9 | 2239.4 | 150.28 |
 
-The eight-case pair exercises the same encoder twice. The spread there
+The eight-case cache comparison exercises the same encoder twice. The spread there
 illustrates run-to-run noise. The larger trials save CPU on a cheap local
 callback. Cumulative logical bytes remain approximately equal between
 writers and grow quadratically for this workload. They count neither
 physical device writes nor the final database size. Storage speed, workload,
 callback cost and system load can change these timings substantially.
+
+## Compare default and compact checkpoints
+
+Use the same workload with the current default writer as the control.
+
+```sh
+python -m benchmarks.journal --cases 8 32 128 300 --pairs 2 --compact
+```
+
+The [paired compact records](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/evidence/journal-compact.json)
+use the same environment, two samples per writer and reversed pair order.
+Each pair checks equal evidence roots and equal checkpoint counts. The
+benchmark verifies the requested format on every write and replays the
+completed result through the default reader. Times are means in
+milliseconds. MB counts cumulative logical run-body bytes in millions.
+
+| Cases per split | Saves | Default CPU | Compact CPU | Default wall | Compact wall | Default MB | Compact MB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 72 | 79.9 | 55.9 | 156.6 | 136.6 | 0.50 | 0.26 |
+| 32 | 264 | 186.9 | 162.8 | 407.0 | 369.6 | 4.40 | 0.98 |
+| 128 | 1032 | 723.8 | 733.2 | 1583.3 | 1539.7 | 57.05 | 3.84 |
+| 300 | 2408 | 1940.6 | 1478.4 | 4315.3 | 3598.6 | 299.62 | 8.98 |
+
+Compact checkpoints reduced cumulative bytes at all four sizes. At 128
+cases per split they used slightly more CPU. These short local comparisons
+do not establish a reliable speedup for other workloads or storage systems.

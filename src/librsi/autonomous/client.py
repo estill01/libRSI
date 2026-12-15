@@ -45,12 +45,23 @@ def _current(history: tuple[FrozenMap, ...], head: str, key: str) -> bool:
 class RSI:
     """The profile owns local configurations. Bindings remain under host control."""
 
-    def __init__(self, directory: Path) -> None:
+    def __init__(self, directory: Path, *, compact_checkpoints: bool = False) -> None:
+        if type(compact_checkpoints) is not bool:
+            raise TypeError("compact_checkpoints must be a boolean")
         self.directory = directory
+        self.compact_checkpoints = compact_checkpoints
 
     @classmethod
-    def open(cls, directory: str | Path) -> RSI:
-        return cls(Path(directory).expanduser().resolve())
+    def open(cls, directory: str | Path, *, compact_checkpoints: bool = False) -> RSI:
+        """Optionally omit reproducible split fingerprints from unfinished run bodies.
+
+        Only upgraded readers can resume compact checkpoints. Completed
+        investigations always include their full evidence ledger.
+        """
+        path = Path(directory).expanduser().resolve()
+        if compact_checkpoints is False:
+            return cls(path)
+        return cls(path, compact_checkpoints=compact_checkpoints)
 
     @property
     def search_selector(self) -> Target:
@@ -267,7 +278,15 @@ class RSI:
                 else:
                     # Fail before reserving the evidence for a new investigation.
                     raise
-            pending = journal.Journal(db, self.directory, key, request, baseline, history[-1])
+            pending = journal.Journal(
+                db,
+                self.directory,
+                key,
+                request,
+                baseline,
+                history[-1],
+                compact_checkpoints=self.compact_checkpoints,
+            )
             if "result" in pending.state:
                 return Result.from_dict(pending.state["result"])
             if config is None:
