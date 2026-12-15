@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 366 | 191
-partial | 19 | 4
+covered | 367 | 192
+partial | 18 | 3
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -70,6 +70,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-23](#h-23) Keep incomplete project previews private and verify interrupted work | H-02 | checked | not applicable
 3 | [H-25](#h-25) Check exported identities with the Lean kernel | A-02 | checked | not applicable
 3 | [H-26](#h-26) Ground broad goals in available measurements and compare an admitted alternative | A-02 | checked | not applicable
+3 | [H-28](#h-28) Bind versioned internal components to independent downstream tasks | H-08 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -85,7 +86,7 @@ Wave | Task | Needs | State | Effect
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -885,3 +886,20 @@ Related work includes E2E-009, AUD-011.
 - [`test_positive_pilot_plans_only_at_observed_horizon_without_running_host`](../../../tests/test_reuse_decision.py#L30)
 - [`test_critical_failures_overhead_and_uncertainty_override_positive_means`](../../../tests/test_reuse_decision.py#L69)
 - [`test_declined_jobs_missing_controls_and_mismatched_invoices_cannot_be_hidden`](../../../tests/test_reuse_decision.py#L77)
+
+### H-28
+
+**Bind versioned internal components to independent downstream tasks**
+
+Expose the tuning inventory, bind real component alternatives, require independent review and demonstrate service and rollback beyond the selector.
+
+Built-in studies demonstrate search, design and procedure integrations. Additional roles require trusted measurement and explicit host routing.
+
+Related work includes RSI-001.
+
+- [`component-tuning.md`](../../../docs/component-tuning.md)
+- [`test_two_native_components_verify_serve_and_restore_only_the_affected_prior`](../../../tests/test_audit_components.py#L31)
+- [`test_inventory_reserves_the_native_selector_and_excludes_protected_roles`](../../../tests/test_audit_components.py#L110)
+- [`test_authorization_overlap_and_budget_checks_precede_any_component_call`](../../../tests/test_audit_components.py#L202)
+- [`test_native_program_revisions_pin_the_actual_code_and_protected_interface`](../../../tests/test_audit_components.py#L292)
+- [`test_aliases_cannot_fill_both_native_finalist_slots`](../../../tests/test_audit_components.py#L192)

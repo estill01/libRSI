@@ -702,16 +702,29 @@
     "source": [
       "src/librsi/autonomous/client.py::RSI.component",
       "src/librsi/autonomous/client.py::RSI.search_selector",
-      "src/librsi/autonomous/engine.py::_selector"
+      "src/librsi/autonomous/engine.py::_selector",
+      "src/librsi/component_tuning.py::inventory",
+      "src/librsi/component_tuning.py::ComponentBinding.target",
+      "src/librsi/component_tuning.py::ComponentBinding.compete",
+      "src/librsi/component_tuning.py::ComponentBinding.execute",
+      "src/librsi/component_tuning.py::ComponentBinding.monitor",
+      "examples/component_tuning.py::run",
+      "docs/component-tuning.md"
     ],
     "tests": [
       "tests/test_autonomous.py::test_verified_internal_selector_is_reused_by_new_search",
       "tests/test_autonomous.py::test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate",
-      "tests/test_autonomous.py::test_function_and_expression_are_measured_via_the_same_interface"
+      "tests/test_autonomous.py::test_function_and_expression_are_measured_via_the_same_interface",
+      "tests/test_audit_components.py::test_two_native_components_verify_serve_and_restore_only_the_affected_prior",
+      "tests/test_audit_components.py::test_inventory_reserves_the_native_selector_and_excludes_protected_roles",
+      "tests/test_audit_components.py::test_proposal_claims_cannot_approve_a_losing_development_evaluator",
+      "tests/test_audit_components.py::test_authorization_overlap_and_budget_checks_precede_any_component_call",
+      "tests/test_audit_components.py::test_native_program_revisions_pin_the_actual_code_and_protected_interface",
+      "tests/test_audit_components.py::test_aliases_cannot_fill_both_native_finalist_slots"
     ],
-    "verdict": "partial",
-    "finding": "The component factory checks a fixed inventory and rejects authorization as a target. Tests verify that a reviewed search selector affects a later task and ordinary learned priors leave the serving selector unchanged.",
-    "gap": "Only the search selector has a demonstrated built-in serving path here. The remaining inventory entries require callers to bind the actual implementations and downstream workloads."
+    "verdict": "covered",
+    "finding": "The component factory checks a fixed inventory and rejects authorization as a target. Tests verify that a reviewed search selector affects a later task and ordinary learned priors leave the serving selector unchanged. Explicit host bindings now cover all 18 other tunable roles. Native search and experimental design revisions competed, qualified independently and served after restart. A protected loss restored only the affected search policy. Duplicate alternatives cannot fill both slots. The host must isolate and version callback semantics.",
+    "gap": ""
   },
   "RSI-002": {
     "source": [

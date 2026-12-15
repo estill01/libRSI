@@ -1002,6 +1002,7 @@
         "H-25",
         "H-26",
         "H-27",
+        "H-28",
         "R-01",
         "R-04",
         "R-05",
@@ -1488,6 +1489,27 @@
         "tests/test_reuse_decision.py::test_positive_pilot_plans_only_at_observed_horizon_without_running_host",
         "tests/test_reuse_decision.py::test_critical_failures_overhead_and_uncertainty_override_positive_means",
         "tests/test_reuse_decision.py::test_declined_jobs_missing_controls_and_mismatched_invoices_cannot_be_hidden"
+      ],
+      "effect": "not applicable"
+    },
+    "H-28": {
+      "title": "Bind versioned internal components to independent downstream tasks",
+      "needs": [
+        "H-08"
+      ],
+      "state": "checked",
+      "links": [
+        "RSI-001"
+      ],
+      "acceptance": "Expose the tuning inventory, bind real component alternatives, require independent review and demonstrate service and rollback beyond the selector.",
+      "limit": "Built-in studies demonstrate search, design and procedure integrations. Additional roles require trusted measurement and explicit host routing.",
+      "refs": [
+        "docs/component-tuning.md",
+        "tests/test_audit_components.py::test_two_native_components_verify_serve_and_restore_only_the_affected_prior",
+        "tests/test_audit_components.py::test_inventory_reserves_the_native_selector_and_excludes_protected_roles",
+        "tests/test_audit_components.py::test_authorization_overlap_and_budget_checks_precede_any_component_call",
+        "tests/test_audit_components.py::test_native_program_revisions_pin_the_actual_code_and_protected_interface",
+        "tests/test_audit_components.py::test_aliases_cannot_fill_both_native_finalist_slots"
       ],
       "effect": "not applicable"
     }

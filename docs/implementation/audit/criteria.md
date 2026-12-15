@@ -1712,17 +1712,15 @@ Recursive evaluation subtracts nested work from utility, reserves the outer comp
 
 ### RSI-001
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Inventory and expose eligible libRSI components as improvement targets. Bounded downstream competition on unseen cases, prior fallback, no self-approval
 
-The component factory checks a fixed inventory and rejects authorization as a target. Tests verify that a reviewed search selector affects a later task and ordinary learned priors leave the serving selector unchanged.
+The component factory checks a fixed inventory and rejects authorization as a target. Tests verify that a reviewed search selector affects a later task and ordinary learned priors leave the serving selector unchanged. Explicit host bindings now cover all 18 other tunable roles. Native search and experimental design revisions competed, qualified independently and served after restart. A protected loss restored only the affected search policy. Duplicate alternatives cannot fill both slots. The host must isolate and version callback semantics.
 
-**Limit** — Only the search selector has a demonstrated built-in serving path here. The remaining inventory entries require callers to bind the actual implementations and downstream workloads.
+**Implementation** — [`RSI.component`](../../../src/librsi/autonomous/client.py#L59), [`RSI.search_selector`](../../../src/librsi/autonomous/client.py#L54), [`_selector`](../../../src/librsi/autonomous/engine.py#L45), [`inventory`](../../../src/librsi/component_tuning.py#L55), [`ComponentBinding.target`](../../../src/librsi/component_tuning.py#L277), [`ComponentBinding.compete`](../../../src/librsi/component_tuning.py#L333), [`ComponentBinding.execute`](../../../src/librsi/component_tuning.py#L312), [`ComponentBinding.monitor`](../../../src/librsi/component_tuning.py#L375), [`run`](../../../examples/component_tuning.py#L116), [`component-tuning.md`](../../../docs/component-tuning.md)
 
-**Implementation** — [`RSI.component`](../../../src/librsi/autonomous/client.py#L59), [`RSI.search_selector`](../../../src/librsi/autonomous/client.py#L54), [`_selector`](../../../src/librsi/autonomous/engine.py#L45)
-
-**Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133)
+**Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_two_native_components_verify_serve_and_restore_only_the_affected_prior`](../../../tests/test_audit_components.py#L31), [`test_inventory_reserves_the_native_selector_and_excludes_protected_roles`](../../../tests/test_audit_components.py#L110), [`test_proposal_claims_cannot_approve_a_losing_development_evaluator`](../../../tests/test_audit_components.py#L153), [`test_authorization_overlap_and_budget_checks_precede_any_component_call`](../../../tests/test_audit_components.py#L202), [`test_native_program_revisions_pin_the_actual_code_and_protected_interface`](../../../tests/test_audit_components.py#L292), [`test_aliases_cannot_fill_both_native_finalist_slots`](../../../tests/test_audit_components.py#L192)
 
 ### RSI-002
 
