@@ -8,14 +8,19 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from math import fsum
-from statistics import fmean
+from fractions import Fraction
+from statistics import mean
 from typing import Any
 
 from .experimental import paired_effect
 from .experimental.evidence import _name
 from .experimental.statistics import _number
 from .identity import FrozenMap, digest
+
+
+def _amount(value: float) -> Fraction:
+    """Read validated charges and gains as their published decimal amounts."""
+    return Fraction(str(value))
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,7 +48,11 @@ class ReuseOutcome:
             _name(value)
         if not isinstance(self.changes, Mapping) or not self.changes:
             raise ValueError("expected realized changes for every job")
-        changes = FrozenMap({_name(k): _number(v) for k, v in self.changes.items()})
+        # Validate amounts without rounding large integer receipts to binary floats.
+        changes = {}
+        for job, change in self.changes.items():
+            _number(change)
+            changes[_name(job)] = change
         if (
             type(self.evaluations) is not int
             or type(self.setup) is not int
@@ -58,20 +67,22 @@ class ReuseOutcome:
         bad = tuple(_name(k) for k in self.violations)
         if len(set(bad)) != len(bad) or not set(bad) <= changes.keys():
             raise ValueError("invalid protected failures")
-        object.__setattr__(self, "changes", changes)
+        object.__setattr__(self, "changes", FrozenMap(changes))
         object.__setattr__(self, "violations", tuple(sorted(bad)))
 
+    def _net(self, price: Fraction) -> Fraction:
+        gross = sum(map(_amount, self.changes.values()), Fraction())
+        return (gross - price * self.evaluations - _amount(self.other_cost)) / len(self.changes)
+
+    def _stress(self) -> Fraction:
+        return _amount(self.stress_cost) / len(self.changes)
+
     def value(self, price: float, *, stress: bool = False) -> float:
-        """Net per job after the entire measured stream invoice."""
+        """Settle the decimal invoice before rounding the per-job result to float."""
         if _number(price) < 0:
             raise ValueError("negative evaluation price")
-        jobs = len(self.changes)
-        cost = price * self.evaluations + self.other_cost
-        return _number(
-            fsum(self.changes.values()) / jobs
-            - cost / jobs
-            - (self.stress_cost / jobs if stress else 0.0)
-        )
+        net = self._net(_amount(price))
+        return _number(float(net - self._stress() if stress else net))
 
     def _record(self) -> dict[str, Any]:
         return dict(
@@ -120,6 +131,9 @@ def assess_reuse(
     Settings counts all planned horizons, regimes, generations and looks.
     Repeated jobs within a stream contribute only one paired observation.
     This fixed-sample Student analysis assumes independent stream means.
+    Integer receipts and the decimal representations of floats determine the
+    bills, paired differences and means. Student intervals use floating point.
+    Both the exact means and the reported bounds must clear the required margin.
     """
     _name(scope)
     if (
@@ -183,25 +197,38 @@ def assess_reuse(
     violations = sum(len(m["recursive"].violations) for m in panel.values())
     if violations:
         reasons.append("protected-loss")
+    tariff, minimum = _amount(price), _amount(minimum_net)
+    invoices = [
+        {k: (row._net(tariff), row._stress()) for k, row in matched.items()}
+        for matched in panel.values()
+    ]
     for control in (*arms[1:], "unchanged"):
-
-        def contrasts(stress: bool, name: str = control) -> list[float]:
-            return [
-                m["recursive"].value(price, stress=stress)
-                - (m[name].value(price, stress=stress) if name != "unchanged" else 0.0)
-                for m in panel.values()
-            ]
-
-        estimate = paired_effect(contrasts(False), alpha=alpha, comparisons=comparisons)
-        stressed = _number(fmean(contrasts(True)))
-        effects[control] = dict(**estimate.to_dict(), stress=stressed)
-        if _number(estimate.lower) <= minimum_net:
+        differences, adverse = [], []
+        for bill in invoices:
+            current, surcharge = bill["recursive"]
+            reference, extra = bill.get(control, (Fraction(), Fraction()))
+            differences.append(current - reference)
+            adverse.append(current - reference - surcharge + extra)
+        nominal, stressed = mean(differences), mean(adverse)
+        estimate = paired_effect(
+            list(map(float, differences)), alpha=alpha, comparisons=comparisons
+        )
+        # Even the floating mean of three identical 0.1 differences can exceed
+        # 0.1. Center the Student interval on the once-rounded exact mean.
+        center, stress = float(nominal), float(stressed)
+        shift = center - estimate.mean
+        result = estimate.to_dict()
+        result.update(
+            mean=center, lower=estimate.lower + shift, upper=estimate.upper + shift, stress=stress
+        )
+        effects[control] = result
+        if nominal <= minimum or _number(result["lower"]) <= minimum_net:
             reasons.append("insufficient-net-gain/" + control)
-        elif stressed <= minimum_net:
+        elif stressed <= minimum or _number(stress) <= minimum_net:
             reasons.append("cost-risk/" + control)
     root = digest(
         dict(
-            version=1,
+            version=2,
             scope=scope,
             assignments=roster,
             price=price,

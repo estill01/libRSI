@@ -120,6 +120,29 @@ def test_measured_recursion_pays_for_attempts_and_reports_all_32_controls():
         assert setting["effects"]["reinvest"]["lower"] < 0
 
 
+def test_v1_reporting_is_limited_to_the_exact_archive(tmp_path):
+    import gzip
+    from fractions import Fraction
+    from pathlib import Path
+
+    from benchmarks.recursion.analysis import V1_ARCHIVE, analyze
+
+    # Change only the gzip timestamp. Repricing the same measurements through
+    # the current path must preserve the decisions and use exact setup totals.
+    folder = Path(__file__).resolve().parents[1] / "docs" / "implementation" / "audit" / "evidence"
+    path = tmp_path / "reuse-2cf60f0.jsonl.gz"
+    original = gzip.decompress((folder / path.name).read_bytes())
+    path.write_bytes(gzip.compress(original, mtime=1))
+    report = analyze(path)
+    assert report["raw_sha256"] != V1_ARCHIVE
+    assert len(report["settings"]) == 8 and not report["robust"]
+    for setting in report["settings"]:
+        units = 2892 if setting["generation"] == 1 else 5904
+        effect = setting["effects"]["original"]
+        assert effect["mean"] == float(Fraction(-units, 2000 * 36 * setting["horizon"]))
+        assert effect["upper"] < 0 and not setting["eligible"]
+
+
 def test_recursive_panels_ignore_only_clocks_and_compare_json_representation():
     from benchmarks.recursion.analysis import _without_clocks
 

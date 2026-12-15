@@ -75,8 +75,15 @@ doing nothing to the host.
   samples. Use separate comparisons for changed traffic, objectives,
   implementation versions or reuse horizon. For a robustness claim,
   require the same revision to pass every relevant regime.
+* Evidence version 2 uses integer receipts and the submitted decimal
+  representation of each float to settle bills, paired gains and means.
+  For example, an extra 0.1 of benefit exactly offset by a 0.1 cost
+  cannot justify recursion. Student bounds are approximate. Both the exact
+  means and the reported limits must clear the decision thresholds.
 * The evidence root identifies the supplied values and plan. Keep raw
   receipts for an independent auditor. A digest does not certify authorship.
+  The original study report retains its historical rounding for its
+  exact archived observations. Repricing changed no decision in that study.
 
 The [three-domain experiment](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/recursion-results.md)
 shows why to account for failed attempts even when every proposed revision

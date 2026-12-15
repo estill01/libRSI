@@ -2093,7 +2093,15 @@
       ],
       "acceptance": "Test exact ties, large offsets, grouped outcomes and hard limits. Block recommendations when a rounded comparison would turn a loss into a gain.",
       "limit": "Exact arithmetic cannot repair inaccurate input measurements.",
-      "refs": [],
+      "refs": [
+        "src/librsi/reuse.py::assess_reuse",
+        "benchmarks/recursion/analysis.py",
+        "docs/reuse.md",
+        "tests/test_reuse_decision.py::test_decimal_ties_cannot_clear_the_nominal_or_stress_margin",
+        "tests/test_reuse_decision.py::test_large_common_invoice_preserves_integer_receipts_and_small_real_advantages",
+        "tests/test_audit_reuse.py::test_v1_reporting_is_limited_to_the_exact_archive",
+        "tests/test_audit_reuse.py::test_measured_recursion_pays_for_attempts_and_reports_all_32_controls"
+      ],
       "effect": "not applicable"
     },
     "H-36": {

@@ -10,9 +10,11 @@ from collections import Counter
 from collections.abc import Iterable
 from concurrent.futures import ProcessPoolExecutor
 from itertools import product
+from math import fsum
 from pathlib import Path
 from statistics import fmean
 
+from librsi.experimental import paired_effect
 from librsi.reuse import ReuseOutcome, assess_reuse
 
 from .run import ARMS, HORIZONS, REPLICATES, Row, execute
@@ -25,8 +27,25 @@ CASES = tuple(product(DOMAINS, range(REPLICATES)))
 SETTINGS = tuple(product((1, 2), REGIMES, HORIZONS))
 COMPARISONS = len(SETTINGS) * len(CONTROLS)
 
+# Only the original, byte-pinned protocol 1.1 observations use v1 reporting.
+# The public decision is always assessed with current decimal settlement.
+V1_ARCHIVE = "7fe88abe01431e2b83c87fe47ab5c6aba9f7a94c120bb03a4eb7240b90128882"
 
-def _receipts(records: Iterable[Row], generation: int, regime: str, horizon: int) -> list[Row]:
+
+def _v1_value(outcome: ReuseOutcome, price: float, *, stress: bool = False) -> float:
+    """Reproduce the published binary rounding after each per-job division."""
+    jobs = len(outcome.changes)
+    cost = price * outcome.evaluations + outcome.other_cost
+    return (
+        fsum(outcome.changes.values()) / jobs
+        - cost / jobs
+        - (outcome.stress_cost / jobs if stress else 0.0)
+    )
+
+
+def _receipts(
+    records: Iterable[Row], generation: int, regime: str, horizon: int, *, v1: bool
+) -> list[Row]:
     scope = f"reuse/{generation}/{regime}"
     results = []
     for stream in records:
@@ -76,11 +95,13 @@ def _receipts(records: Iterable[Row], generation: int, regime: str, horizon: int
                 stress_cost=CPU * cpu,
                 violations=tuple(j["task"] for j in jobs if j["rollback"]),
             )
+            value = _v1_value if v1 else ReuseOutcome.value
             rows[arm] = dict(
                 outcome=outcome,
-                net=outcome.value(PRICE),
-                zero=outcome.value(0),
-                double=outcome.value(2 * PRICE),
+                net=value(outcome, PRICE),
+                zero=value(outcome, 0),
+                double=value(outcome, 2 * PRICE),
+                stress=value(outcome, PRICE, stress=True),
                 losses=loss,
                 rollbacks=critical,
                 switches=len(switches),
@@ -94,12 +115,19 @@ def _receipts(records: Iterable[Row], generation: int, regime: str, horizon: int
     return results
 
 
-def _effect(rows: list[Row], control: str, result: Row) -> Row:
+def _effect(rows: list[Row], control: str, result: Row, *, v1: bool) -> Row:
     def difference(item: Row, key: str) -> float:
         arms = item["arms"]
         return arms["recursive"][key] - (arms[control][key] if control != "unchanged" else 0.0)
 
-    result["cpu"] = result.pop("stress")
+    if v1:
+        # V1 rounded each arm separately before taking paired differences.
+        result = paired_effect(
+            [difference(r, "net") for r in rows], comparisons=COMPARISONS
+        ).to_dict()
+        result["cpu"] = fmean(difference(r, "stress") for r in rows)
+    else:
+        result["cpu"] = result.pop("stress")
     for key in ("zero", "double"):
         result[key] = fmean(difference(r, key) for r in rows)
     result["domain_means"] = {
@@ -108,8 +136,8 @@ def _effect(rows: list[Row], control: str, result: Row) -> Row:
     return result
 
 
-def _panel(records: list[Row], generation: int, regime: str, horizon: int) -> Row:
-    rows = _receipts(records, generation, regime, horizon)
+def _panel(records: list[Row], generation: int, regime: str, horizon: int, *, v1: bool) -> Row:
+    rows = _receipts(records, generation, regime, horizon, v1=v1)
     decision = assess_reuse(
         [r["arms"][arm]["outcome"] for r in rows for arm in ARMS],
         scope=f"reuse/{generation}/{regime}",
@@ -121,7 +149,7 @@ def _panel(records: list[Row], generation: int, regime: str, horizon: int) -> Ro
             for r in records
         },
     )
-    effects = {arm: _effect(rows, arm, decision.effects[arm].to_dict()) for arm in CONTROLS}
+    effects = {arm: _effect(rows, arm, decision.effects[arm].to_dict(), v1=v1) for arm in CONTROLS}
     totals = {}
     for name in ARMS:
         by_arm = [r["arms"][name] for r in rows]
@@ -150,7 +178,7 @@ def _panel(records: list[Row], generation: int, regime: str, horizon: int) -> Ro
     )
 
 
-def summarize(records: list[Row]) -> Row:
+def summarize(records: list[Row], *, _v1: bool = False) -> Row:
     if [r["stream"] for r in records] != [f"{d}/{i}" for d, i in CASES]:
         raise ValueError("incorrect stream roster")
     if any(len(r["panels"]) != len(SETTINGS) * len(ARMS) for r in records):
@@ -171,7 +199,7 @@ def summarize(records: list[Row]) -> Row:
                 wall_s=sum(s["wall_ns"] for s in snapshots) / 1e9,
             )
         )
-    settings = [_panel(records, *design) for design in SETTINGS]
+    settings = [_panel(records, *design, v1=_v1) for design in SETTINGS]
     robust = []
     changes = []
     for horizon in HORIZONS:
@@ -229,10 +257,11 @@ def replay(measured: list[Row], workers: int = 1) -> None:
 def analyze(path: Path, *, rerun: bool = False, workers: int = 1) -> Row:
     data = path.read_bytes()
     rows = [json.loads(line) for line in gzip.decompress(data).splitlines()]
-    result = summarize(rows)
+    root = hashlib.sha256(data).hexdigest()
+    result = summarize(rows, _v1=root == V1_ARCHIVE)
     if rerun:
         replay(rows, workers)
-    return dict(raw_sha256=hashlib.sha256(data).hexdigest(), **result)
+    return dict(raw_sha256=root, **result)
 
 
 def main() -> None:

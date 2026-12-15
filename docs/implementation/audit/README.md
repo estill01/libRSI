@@ -25,7 +25,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 776 distinct named checks, 468 appear in those reports. For 226 of 394 criteria, every named check has a record. For 91 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 779 distinct named checks, 468 appear in those reports. For 226 of 394 criteria, every named check has a record. For 91 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
@@ -501,7 +501,7 @@ Related work includes E2E-009, RSI-013, RSI-014, AUD-011.
 - [`test_reuse_payments_match_and_memory_flows_from_development_only`](../../../tests/test_audit_reuse.py#L34)
 - [`recursion-results.md`](../../../docs/implementation/audit/recursion-results.md)
 - [`reuse-2cf60f0.json`](../../../docs/implementation/audit/evidence/reuse-2cf60f0.json)
-- [`replay`](../../../benchmarks/recursion/analysis.py#L221)
+- [`replay`](../../../benchmarks/recursion/analysis.py#L249)
 - [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92)
 - [`test_reuse_archive_reconciles_all_effects_and_rejects_altered_claims`](../../../tests/test_audit_recheck_reuse.py#L21)
 
@@ -1354,6 +1354,14 @@ Test exact ties, large offsets, grouped outcomes and hard limits. Block recommen
 Exact arithmetic cannot repair inaccurate input measurements.
 
 Related work includes E2E-009, AUD-011, B48.
+
+- [`assess_reuse`](../../../src/librsi/reuse.py#L117)
+- [`analysis.py`](../../../benchmarks/recursion/analysis.py)
+- [`reuse.md`](../../../docs/reuse.md)
+- [`test_decimal_ties_cannot_clear_the_nominal_or_stress_margin`](../../../tests/test_reuse_decision.py#L109)
+- [`test_large_common_invoice_preserves_integer_receipts_and_small_real_advantages`](../../../tests/test_reuse_decision.py#L137)
+- [`test_v1_reporting_is_limited_to_the_exact_archive`](../../../tests/test_audit_reuse.py#L123)
+- [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92)
 
 ### H-36
 

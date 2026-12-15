@@ -95,3 +95,65 @@ def test_declined_jobs_missing_controls_and_mismatched_invoices_cannot_be_hidden
         decide(rows, controls=("memory",))
     with pytest.raises(ValueError, match="repeated job"):
         assess_reuse(rows, scope=SCOPE, assignments={**ASSIGNMENTS, "west": ("a", "j")}, price=0.0)
+
+
+@pytest.mark.parametrize(
+    ("gain", "surcharge", "minimum", "net", "reason"),
+    [
+        (0.4, 0, 0, 0, "insufficient-net-gain/original"),
+        (0.5, 0, 0.1, 0.1, "insufficient-net-gain/original"),
+        (0.5, 0.2, 0, 0.1, "cost-risk/original"),
+        (0.6, 0.2, 0.1, 0.2, "cost-risk/original"),
+    ],
+)
+def test_decimal_ties_cannot_clear_the_nominal_or_stress_margin(
+    gain, surcharge, minimum, net, reason
+):
+    rows = [
+        ReuseOutcome(
+            SCOPE, stream, arm, dict.fromkeys(jobs, change), units, setup, stress_cost=stress
+        )
+        for stream, jobs in ASSIGNMENTS.items()
+        for arm, change, units, setup, stress in (
+            ("original", 0.3, 2, 0, 0),
+            ("recursive", gain, 4, 2, surcharge),
+            ("reinvest", 0.2, 4, 0, 0),
+        )
+    ]
+    decision = assess_reuse(
+        rows, scope=SCOPE, assignments=ASSIGNMENTS, price=0.1, minimum_net=minimum
+    )
+    assert not decision.supports(SCOPE, jobs=2)
+    assert decision.reasons == (reason,)
+    effect = decision.effects["original"]
+    assert effect["mean"] == effect["lower"] == effect["upper"] == net
+    assert effect["ties"] == (3 if net == 0 else 0)
+    assert effect["stress"] == minimum
+    assert rows[0].value(0.1) == 0.2
+    if gain == 0.4:
+        assert rows[1].value(0.1) == rows[0].value(0.1)
+
+
+def test_large_common_invoice_preserves_integer_receipts_and_small_real_advantages():
+    base = 10**16
+    rows = [
+        ReuseOutcome(
+            SCOPE, stream, arm, dict.fromkeys(jobs, base + gain), units, setup, other_cost=2 * base
+        )
+        for stream, jobs in ASSIGNMENTS.items()
+        for arm, gain, units, setup in (
+            ("original", 1, 2, 0),
+            ("recursive", 3, 4, 2),
+            ("reinvest", 2, 4, 0),
+        )
+    ]
+    assert [r.value(1) for r in rows[:3]] == [0, 1, 0]
+    decision = assess_reuse(rows, scope=SCOPE, assignments=ASSIGNMENTS, price=1)
+    assert decision.supports(SCOPE, jobs=2)
+    assert all(e["mean"] == e["stress"] == 1 for e in decision.effects.values())
+    # A common, large residual also cancels before the paired effect is rounded.
+    unbilled = [replace(row, other_cost=0) for row in rows]
+    assert unbilled[0].value(1) == unbilled[1].value(1)
+    result = assess_reuse(unbilled, scope=SCOPE, assignments=ASSIGNMENTS, price=1)
+    assert result.effects["original"]["mean"] == result.effects["reinvest"]["mean"] == 1
+    assert result.supports(SCOPE, jobs=2)
