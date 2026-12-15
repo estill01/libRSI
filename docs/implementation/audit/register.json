@@ -5006,15 +5006,23 @@
       "needs": [
         "D-16"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "DSC-012",
         "DSC-013",
         "B36"
       ],
       "acceptance": "Connect an early-return entry point to the observed leaf on the continuing path. Suppress leads based only on different branches of a conditional expression.",
-      "limit": "Static inspection cannot establish branch frequencies or runtime dispatch.",
-      "refs": [],
+      "limit": "Only simple leading return or raise guards support service binding. Separate statements can still depend on related conditions. Host measurements remain necessary.",
+      "refs": [
+        "src/librsi/discovery/understand/_services.py::instance_calls",
+        "src/librsi/discovery/understand/_signals.py::Analysis._branches",
+        "docs/understand.md",
+        "docs/tuning-service.md",
+        "tests/test_understand_branches.py::test_terminal_guards_preserve_entry_test_and_benchmark_paths",
+        "tests/test_understand_branches.py::test_guards_do_not_authorize_conditional_or_ambiguous_dispatch",
+        "tests/test_understand_branches.py::test_only_compatible_repeat_sites_contribute_to_priority"
+      ],
       "effect": "not applicable"
     },
     "H-78": {

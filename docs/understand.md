@@ -109,6 +109,15 @@ may invoke stateful operators. Verify assumptions before changing either.
 Profile the original on a workload selected by the host and independently
 check quality and costs after any proposed change.
 
+The repeated-call signal counts source sites that could repeat a matching
+call on the same path. For example, `len(rows) ** 2 if slow else len(rows)`
+evaluates only one length, so those two sites alone contribute no signal.
+The same rule applies to opposite arms of an `if` statement. A call in the
+condition can repeat in either arm. A branch ending directly in `return` or
+`raise` contributes no earlier calls to the following statements. The scan
+does not prove path feasibility across separate conditions, loops, exception
+handlers or other control flow.
+
 ## Opt into local examples
 
 Only a host authorized to read the local test data should request its

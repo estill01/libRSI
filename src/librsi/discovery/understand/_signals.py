@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import ast
-from collections import defaultdict
+from collections import ChainMap, defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -165,8 +166,9 @@ class Analysis(ast.NodeVisitor):
         self.sites: list[Site] = []
         self.hints: dict[str, list[int]] = defaultdict(list)
         self._sorts: set[ast.Call] = set()
-        self._previous: dict[str, int] = {}
-        self._seen: set[str] = set()
+        # Each key is a possible earlier call. Its list contains just the
+        # sites that have not yet contributed to a repetition on any path.
+        self._previous: ChainMap[str, list[int]] = ChainMap()
         self._instances = instance_calls(index, item, methods)
         for statement in item.node.body:
             self.visit(statement)
@@ -186,6 +188,29 @@ class Analysis(ast.NodeVisitor):
     def visit_Assert(self, node: ast.Assert) -> None:
         self.assertions += 1
         self.generic_visit(node)
+
+    def _branches(self, test: ast.expr, left: Sequence[ast.AST], right: Sequence[ast.AST]) -> None:
+        self.visit(test)
+        # Each arm can repeat the test or earlier calls, but not the other
+        # arm. Keep only local additions to avoid copying the whole history.
+        before = self._previous
+        continuing = []
+        for arm in (left, right):
+            self._previous = before.new_child()
+            for node in arm:
+                self.visit(node)
+            if arm and not isinstance(arm[-1], ast.Return | ast.Raise | ast.Break | ast.Continue):
+                continuing.append(self._previous.maps[0])
+        self._previous = before
+        for additions in continuing:
+            for key, lines in additions.items():
+                self._previous.maps[0].setdefault(key, []).extend(lines)
+
+    def visit_IfExp(self, node: ast.IfExp) -> None:
+        self._branches(node.test, (node.body,), (node.orelse,))
+
+    def visit_If(self, node: ast.If) -> None:
+        self._branches(node.test, node.body, node.orelse)
 
     def _enter(self, line: int) -> None:
         if self.depth:
@@ -263,12 +288,15 @@ class Analysis(ast.NodeVisitor):
         ):
             return
         key = ast.dump(node)
-        if key in self._previous:
-            if key not in self._seen:
-                self.hints["repeated-call"].append(self._previous[key])
-                self._seen.add(key)
-            self.hints["repeated-call"].append(node.lineno)
-        self._previous[key] = node.lineno
+        pending = self._previous.get(key)
+        if pending is None:
+            self._previous[key] = [node.lineno]
+            return
+        # A site before a fork can match calls in both arms. Count it once
+        # and keep the empty list as evidence that a prior call is possible.
+        self.hints["repeated-call"].extend(pending)
+        pending.clear()
+        self.hints["repeated-call"].append(node.lineno)
 
     def visit_Call(self, node: ast.Call) -> None:
         chain = names(node.func)

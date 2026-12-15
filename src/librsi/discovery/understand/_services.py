@@ -118,8 +118,23 @@ def instance_calls(index: Index, item: Definition, methods: Methods) -> dict[ast
     assignments: dict[str, ast.Call] = {}
     uses: Counter[str] = Counter()
     possible: dict[ast.Call, tuple[str | None, str]] = {}
-    for statement in item.node.body:
+    prefix = True
+    for position, statement in enumerate(item.node.body):
+        if position == 0 and ast.get_docstring(item.node, clean=False) is not None:
+            continue  # A docstring can precede the guard clauses.
+        # Either the caller exits here or all later construction is still
+        # unconditional. Inspect the guard for hazards but infer no receiver
+        # from a conditional expression or statement inside the guard itself.
+        prefix = (
+            prefix
+            and isinstance(statement, ast.If)
+            and not statement.orelse
+            and len(statement.body) == 1
+            and isinstance(statement.body[0], ast.Return | ast.Raise)
+        )
         for node in ast.walk(statement):
+            if prefix and node is statement:
+                continue
             if isinstance(
                 node,
                 ast.Global
@@ -142,7 +157,7 @@ def instance_calls(index: Index, item: Definition, methods: Methods) -> dict[ast
                 if node.id in {"eval", "vars", "getattr", "hasattr"}:
                     return {}
                 uses[node.id] += 1
-            if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+            if prefix or not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
                 continue
             receiver = node.func.value
             local = receiver.id if isinstance(receiver, ast.Name) else None

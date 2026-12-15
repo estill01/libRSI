@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1325 distinct tests across the reviews and work register, including 501 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1328 distinct tests across the reviews and work register, including 501 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. The recorded candidate inputs match. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 2 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -43,11 +43,11 @@ Of 1027 distinct named checks, 468 appear in those reports. For 198 of 394 crite
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-24, E-38, H-78, H-79, H-80
+**Locally actionable** · E-38, H-78, H-79, H-80
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-24, E-38, H-78, H-79, H-80, X-03, X-04
+1. E-38, H-78, H-79, H-80, X-03, X-04
 2. H-81, X-05
 3. R-24
 4. R-02
@@ -132,7 +132,7 @@ Wave | Task | Needs | State | Effect
 4 | [R-11](#r-11) Navigate remaining work and inspect each evidence claim | A-06 | checked | not applicable
 4 | [X-06](#x-06) Package a blind review of scoped claims | X-02 | checked | not applicable
 5 | [D-11](#d-11) Pick a comparison directly from a workload profile | D-06, D-04 | checked | not applicable
-5 | [D-24](#d-24) Trace guarded constructors and exclude mutually exclusive repeated calls | D-16 | active | not applicable
+5 | [D-24](#d-24) Trace guarded constructors and exclude mutually exclusive repeated calls | D-16 | checked | not applicable
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05, E-08, E-09, E-10 | measured | mixed
 5 | [E-07](#e-07) Trace two real selector adoptions on a favorable fixture | E-04 | measured | mixed
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
@@ -2456,7 +2456,7 @@ The static links describe possible calls. Constructors, unknown wrappers, state 
 Related work includes B36, DSC-012, DSC-013.
 
 - [`instance_calls`](../../../src/librsi/discovery/understand/_services.py#L105)
-- [`analyze`](../../../src/librsi/discovery/understand/_signals.py#L314)
+- [`analyze`](../../../src/librsi/discovery/understand/_signals.py#L342)
 - [`tuning-service.md`](../../../docs/tuning-service.md)
 - [`test_local_service_connects_entry_test_and_benchmark_to_real_work`](../../../tests/test_service_map.py#L18)
 - [`test_only_the_visible_instance_receives_links`](../../../tests/test_service_map.py#L87)
@@ -3600,9 +3600,17 @@ Related work includes ECO-008, AUD-009, REP-006, EVA-012.
 
 Connect an early-return entry point to the observed leaf on the continuing path. Suppress leads based only on different branches of a conditional expression.
 
-Static inspection cannot establish branch frequencies or runtime dispatch.
+Only simple leading return or raise guards support service binding. Separate statements can still depend on related conditions. Host measurements remain necessary.
 
 Related work includes DSC-012, DSC-013, B36.
+
+- [`instance_calls`](../../../src/librsi/discovery/understand/_services.py#L105)
+- [`Analysis._branches`](../../../src/librsi/discovery/understand/_signals.py#L192)
+- [`understand.md`](../../../docs/understand.md)
+- [`tuning-service.md`](../../../docs/tuning-service.md)
+- [`test_terminal_guards_preserve_entry_test_and_benchmark_paths`](../../../tests/test_understand_branches.py#L34)
+- [`test_guards_do_not_authorize_conditional_or_ambiguous_dispatch`](../../../tests/test_understand_branches.py#L87)
+- [`test_only_compatible_repeat_sites_contribute_to_priority`](../../../tests/test_understand_branches.py#L124)
 
 ### H-78
 

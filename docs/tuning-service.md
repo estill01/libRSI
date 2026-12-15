@@ -18,6 +18,8 @@ class Service:
 
 
 def run(requests):
+    if not requests:
+        return []
     service = Service()
     return [service.detail(row) for row in requests]
 ~~~
@@ -53,6 +55,14 @@ function body before its use. Every reference to that local must be a
 recognized method call. A method can appear in a loop or an eager
 comprehension. Both the constructor and method must accept the visible
 arguments, with at most 32 explicit arguments each and no unpacking.
+
+An optional docstring and one or more early exits can precede construction.
+In the example, every request that passes the empty-input check constructs
+the same service. Each leading `if` must have no `else` and contain a single
+`return` or `raise`. The map checks these guards for ambiguous bindings and
+dynamic lookups. It infers no instance links inside them. A guard after
+another statement, a condition with `and` or `or`, or a conditional expression
+in the caller still prevents instance links.
 
 The scan deliberately leaves many paths unresolved. Examples include
 inherited or decorated classes, custom attribute lookup, conditional
