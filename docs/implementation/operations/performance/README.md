@@ -77,7 +77,7 @@ Four alternating pairs measured elapsed and process CPU time. Two additional pai
 
 There were 32 events. The plain database occupied 20,123,648 bytes plus 8,500,343 bytes of artifacts. The existing [optional compression](../../../storage.md) reduced these to 2,293,760 and 846,239 bytes with matching state and result roots. These sizes exclude the profile index. Compression helps disk use here. Loading a complete learning record still expands those bytes, and its 56.84 MB allocation peak did not improve with the SQLite changes.
 
-For an operational view, list bounded identifiers first and request full verified history for the selected pass. Avoid repeated full history loads on every status update. Keep the integrity checks on every evidence read, including expanded size limits. Reducing the cost of decoding nested result artifacts is a separate opportunity. These timings exclude rendering, the additional Observatory integrity checks and application execution.
+For an operational view, list bounded identifiers first and request full verified history for the selected pass. Avoid repeated full history loads on every status update. Keep the integrity checks on every evidence read, including expanded size limits. A [separate decoder comparison](decoder.md) measures the cost of the outer learning artifact and the effect of avoiding one redundant serialization. These timings exclude rendering, the additional Observatory integrity checks and application execution.
 
 ## Scope and limits
 

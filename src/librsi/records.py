@@ -1328,7 +1328,7 @@ class _DecodeCache:
             # Keep only bounded, content-keyed validated records between rows.
             self.fingerprints.clear()
 
-    def deserialize(self, serialized: str) -> SemanticRecord:
+    def deserialize(self, serialized: str, *, retain_outer: bool = True) -> SemanticRecord:
         if not isinstance(serialized, str):
             raise TypeError("serialized semantic record must be text")
         payload = _read_json(serialized)
@@ -1336,7 +1336,8 @@ class _DecodeCache:
             raise ValueError("serialized semantic record must contain a JSON object")
         # Only this parser produces plain JSON values with checked string
         # keys. A later decode(mapping) on the same cache must not assume that.
-        return _record_from_dict(payload, _ParsedCache(self.records, len(serialized)))
+        cache = _ParsedCache(self.records, len(serialized))
+        return _record_from_dict(payload, cache, reuse=retain_outer)
 
     def fingerprint(self, value: Any) -> bytes:
         value_type = type(value)
@@ -1400,7 +1401,9 @@ class _ParsedCache(_DecodeCache):
         return super().fingerprint(value)
 
 
-def _record_from_dict(payload: Mapping[str, Any], cache: _DecodeCache) -> SemanticRecord:
+def _record_from_dict(
+    payload: Mapping[str, Any], cache: _DecodeCache, *, reuse: bool = True
+) -> SemanticRecord:
     if not isinstance(payload, Mapping):
         raise TypeError("record payload must be a mapping")
     if payload.get("$schema") != _RECORD_SCHEMA:
@@ -1431,16 +1434,16 @@ def _record_from_dict(payload: Mapping[str, Any], cache: _DecodeCache) -> Semant
     # Public calls use fresh caches. Stores share one only inside a single
     # operation, before any decoded records are returned to callers.
     cache_key = None
-    try:
-        cache_key = cache.fingerprint(payload)
-    except (TypeError, ValueError):
-        # Preserve the decoder's handling of input mappings that are not
-        # themselves canonical JSON; ordinary construction still validates.
-        pass
-    else:
-        cached = cache.records.get(cache_key)
-        if cached is not None and type(cached) is record_cls:
-            return cached
+    if reuse:
+        try:
+            cache_key = cache.fingerprint(payload)
+        except (TypeError, ValueError):
+            # Caller-supplied mappings still go through ordinary validation.
+            pass
+        else:
+            cached = cache.records.get(cache_key)
+            if cached is not None and type(cached) is record_cls:
+                return cached
 
     decoded = _decode_value(data, cache)
     if not isinstance(decoded, Mapping):
@@ -1540,4 +1543,7 @@ class _RecordEncoder:
 def deserialize_record(serialized: str) -> SemanticRecord:
     """Deserialize and integrity-check deterministic record JSON."""
 
-    return _DecodeCache().deserialize(serialized)
+    # This cache ends when the outer record returns. Re-encoding the entire
+    # parsed document as a lookup key cannot produce a hit. Nested documents
+    # can still repeat and the constructed outer root is always verified.
+    return _DecodeCache().deserialize(serialized, retain_outer=False)

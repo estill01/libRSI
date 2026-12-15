@@ -67,6 +67,46 @@ def test_exact_parsed_content_can_repeat_but_a_claimed_root_cannot_hide_a_change
     assert reader.deserialize(serialize_record(original)) is original
 
 
+def test_public_read_skips_only_the_one_use_outer_fingerprint(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen = []
+    ordinary = records._ParsedCache.fingerprint
+
+    def observe(cache: records._ParsedCache, value: Any) -> bytes:
+        if isinstance(value, dict) and value.get("$schema") == "librsi.record/v1":
+            seen.append(value["record_type"])
+        return ordinary(cache, value)
+
+    monkeypatch.setattr(records._ParsedCache, "fingerprint", observe)
+    artifact = ArtifactRef(artifact_id="log", uri="memory://stored", metadata={"epoch": 1})
+    source = Outcome(
+        intent=Claim(statement="sample").ref,
+        status="supported",
+        artifacts=(artifact, artifact),
+    ).to_dict()
+    wire = json.dumps(source)
+    result = deserialize_record(wire)
+    assert isinstance(result, Outcome) and result.artifacts[0] is result.artifacts[1]
+    assert seen == [artifact.record_type, artifact.record_type]
+    reader = records._DecodeCache()
+    cached = reader.deserialize(wire)
+    assert reader.deserialize(wire) is cached
+    assert seen.count("outcome") == 2
+
+    second = source["data"]["artifacts"][1]
+    second["metadata"]["epoch"] = True
+    changed = deserialize_record(json.dumps(source))
+    assert isinstance(changed, Outcome) and changed.root == result.root
+    assert type(changed.artifacts[0].metadata["epoch"]) is int
+    assert changed.artifacts[1].metadata["epoch"] is True
+    second["data"]["uri"] = "memory://different"
+    with pytest.raises(ValueError, match="root does not match"):
+        deserialize_record(json.dumps(source))
+    with pytest.raises(ValueError, match="root does not match"):
+        deserialize_record(wire.replace(result.root, "0" * 64))
+
+
 def test_parser_reuse_does_not_weaken_validation_for_caller_owned_mappings() -> None:
     reader = records._DecodeCache()
     value = Evidence(evidence_type="report", data={"1": 9})
