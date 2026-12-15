@@ -167,15 +167,22 @@ def test_check_locations_cover_each_cited_test_including_delegated_cases(data: p
 def test_installed_observations_resolve_to_exact_parameter_variants(data: plan.Row) -> None:
     record = data["installed"]
     assert not record["changes"]
-    assert len(record["cases"]) == 39 and len(record["tests"]) == 25
+    assert len(record["cases"]) == 59 and len(record["tests"]) == 45
     refs = {r for task in data["tasks"].values() for r in task["refs"]}
+    refs.update(r for item in data["items"].values() for r in item["tests"])
     assert set(record["tests"]) <= refs
     installed = plan.installed_cases(data, "T-08")
-    assert len(installed["cases"]) == 2
+    assert len(installed["cases"]) == 3
     assert {
         n.split("[")[-1] for nodes in installed["cases"].values() for n in nodes if "[" in n
     } == {"True]", "False]"}
-    assert plan.installed_cases(data, "T-13")["cases"] == {}
-    assert record["sha256"] == installed["sha256"]
+    assert len(installed["reports"]) == 2
+    assert {k for r in installed["reports"] for k in r["tests"]} == installed["cases"].keys()
+    for k in data["tasks"]["A-05"]["links"]:
+        match = plan.installed_cases(data, k)
+        assert record["reports"][1]["sha256"] in {run["sha256"] for run in match["reports"]}
+    assert data["items"]["T-13"]["verdict"] == "external"
+    assert len(plan.installed_cases(data, "T-13")["cases"]) == 1
     # The set of archived reports remains independent of the installed roster.
-    assert record["receipt"] not in json.dumps(data["historical"])
+    for run in record["reports"]:
+        assert run["receipt"] not in json.dumps(data["historical"])

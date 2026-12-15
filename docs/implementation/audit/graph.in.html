@@ -167,8 +167,9 @@ function archivedResult(parent,ref){
   }
 }
 function installedResult(parent,ref){
-  const run=data.installed, n=run.tests[ref];
-  if(!n)return;
+  const run=data.installed.reports.find(report=>report.tests[ref]);
+  if(!run)return;
+  const n=run.tests[ref];
   const fold=text(parent,'details','','installed');
   text(fold,'summary','Installed · '+run.revision.slice(0,7)+' · '+n+' passed');
   text(fold,'p','CPython '+run.python+' · '+run.started.slice(0,10)+' UTC');

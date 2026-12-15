@@ -58,3 +58,31 @@ uv pip check --python "$P" --offline
 
 A replay will have a new timestamp and durations. Review the new record separately.
 Do not overwrite the input used by the historical graph.
+
+## Transfer follow-up
+
+The [second selection](transfer-selection.json) fixes one cited function per T-01
+through T-20. All **20** passed in a separate isolated run using the same build,
+interpreter and dependencies. The [receipt](evidence/transfer-checks-267148e.json)
+contains 397 input hashes, the phases, 124 distributions and a count of 263
+imported package modules checked against the installed copy. These functions are
+disjoint from the original 25. Each Installed link points to the matching record.
+
+On the first attempt 19 passed. The independent reader in the T-14 comparison
+needed a reference file for a byte comparison. Fixture verification then stopped
+the runner before it could write a receipt. No results from that attempt enter
+the graph. The [revised runner](transfer_observe.py) copies that one reference
+file from the export and excludes the source directory from the import path.
+Run this command from the review checkout using the consumer prepared above.
+
+~~~sh
+"$P" -IB docs/implementation/audit/transfer_observe.py \
+  --source "$candidate/source.tar" --wheel "$candidate"/dist/*.whl \
+  --output "$candidate/transfer-checks.json"
+~~~
+
+Some checks examine existing measurements. In particular the T-12 function
+checks a retained installation record. For fresh end-to-end execution see
+[the separate consumer checks](installation-notes.md). T-13 through T-15 test
+refusals, wire behavior and treatment of harm. Their field requirements remain
+open until independent observations and review are available.

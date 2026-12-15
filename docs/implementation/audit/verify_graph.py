@@ -93,14 +93,21 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
     assert set(ids()) == {
         k for k, v in data["items"].items() if set(v["tests"]) & installed["tests"].keys()
     }
-    page.locator("#T-08").press("Enter")
-    observed = detail.locator(".installed").first
-    observed.locator("summary").click()
-    assert installed["revision"][:7] in observed.inner_text()
-    href = observed.locator("a").get_attribute("href")
-    assert href and href.endswith(installed["receipt"])
-    assert any(node in observed.inner_text() for node in installed["cases"])
-    layout()
+    receipts = set()
+    for key in ("T-08", "T-13"):
+        page.locator(f"#{key}").press("Enter")
+        installed_rows = detail.locator(".installed")
+        assert installed_rows.count() > 0
+        for observed in installed_rows.all():
+            observed.locator("summary").click()
+            assert installed["revision"][:7] in observed.inner_text()
+            href = observed.locator("a").get_attribute("href")
+            assert href
+            (run,) = [r for r in installed["reports"] if href.endswith(r["receipt"])]
+            assert any(node in observed.inner_text() for node in run["cases"])
+            receipts.add(run["receipt"])
+        layout()
+    assert len(receipts) == 2
     archive = data["historical"]["items"]
     for selector in ("none", "all", "some", "same"):
         page.locator("#archive").select_option(selector)

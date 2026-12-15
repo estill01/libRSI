@@ -231,7 +231,7 @@ def historical_records(items: Index) -> Row:
 
 
 def installed_record() -> Row:
-    """Only the pinned isolated observer supplies per-case installed results."""
+    """Combine disjoint observations from the same interpreter and installed build."""
     build = checker("candidate")
     candidate = build.reviewed()
     path = HERE / "evidence/focused-267148e.json"
@@ -243,7 +243,22 @@ def installed_record() -> Row:
         wheel=candidate["artifacts"][build.WHEEL],
     )
     check(read(path)["source"] == candidate["archive"], "different observation source")
-    return observation
+    transfer: Row = checker("transfer_observe").read_report(
+        ROOT,
+        HERE / "evidence/transfer-checks-267148e.json",
+        pin="4da3c1131c6dde9a30e4ef9df6d330707b78f372d91129b35d30fd0064390aa4",
+    )
+    reports = [observation, transfer]
+    common = {k: observation[k] for k in ("revision", "wheel", "python")}
+    check(all(v == transfer[k] for k, v in common.items()), "different installed build")
+    check(observation["tests"].keys().isdisjoint(transfer["tests"]), "repeated observation")
+    return dict(
+        **common,
+        reports=reports,
+        changes=sorted(set(observation["changes"]) | set(transfer["changes"])),
+        cases=observation["cases"] + transfer["cases"],
+        tests=observation["tests"] | transfer["tests"],
+    )
 
 
 def installed_cases(data: Row, key: str) -> Row:
@@ -255,7 +270,19 @@ def installed_cases(data: Row, key: str) -> Row:
         for ref in row.get("tests", row.get("refs", []))
         if ref in record["tests"]
     }
-    return {**{k: v for k, v in record.items() if k not in ("cases", "tests")}, "cases": cases}
+    matches = [
+        {
+            **{k: run[k] for k in ("receipt", "sha256", "started", "changes")},
+            "tests": [key for key in cases if key in run["tests"]],
+        }
+        for run in record["reports"]
+        if run["tests"].keys() & cases.keys()
+    ]
+    return {
+        **{k: record[k] for k in ("revision", "wheel", "python")},
+        "cases": cases,
+        "reports": matches,
+    }
 
 
 def compile_plan(*, complete: bool = False) -> Row:
@@ -390,8 +417,9 @@ def markdown(data: Row) -> str:
         "",
         "## Installed checks",
         "",
-        f"The [isolated observation](evidence/{Path(installed['receipt']).name}) on "
-        f"`{installed['revision'][:7]}` contains {len(installed['cases'])} passing cases "
+        f"The [focused](evidence/{Path(installed['reports'][0]['receipt']).name}) and "
+        f"[transfer](evidence/{Path(installed['reports'][1]['receipt']).name}) selections on "
+        f"`{installed['revision'][:7]}` contain {len(installed['cases'])} passing cases "
         f"from {len(installed['tests'])} selected functions on CPython {installed['python']}. "
         f"{relation} {count} criteria cite at least one selected function. "
         "This does not establish full coverage of those criteria. "

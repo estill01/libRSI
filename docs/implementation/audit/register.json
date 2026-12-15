@@ -1037,6 +1037,7 @@
         "A-05",
         "A-06",
         "A-07",
+        "A-08",
         "D-06",
         "D-07",
         "D-08",
@@ -2893,6 +2894,50 @@
         "tests/test_audit_replay_cost.py::test_missing_replay_or_shifted_meter_cannot_improve_a_report"
       ],
       "effect": "mixed"
+    },
+    "A-08": {
+      "title": "Resolve an installed case for every transfer criterion",
+      "needs": [
+        "A-05",
+        "R-14"
+      ],
+      "state": "checked",
+      "links": [
+        "T-01",
+        "T-02",
+        "T-03",
+        "T-04",
+        "T-05",
+        "T-06",
+        "T-07",
+        "T-08",
+        "T-09",
+        "T-10",
+        "T-11",
+        "T-12",
+        "T-13",
+        "T-14",
+        "T-15",
+        "T-16",
+        "T-17",
+        "T-18",
+        "T-19",
+        "T-20"
+      ],
+      "acceptance": "Bind each reviewed ID to one distinct cited function in the installed selection. Check source and wheel identity, phase outcomes and links in the graph.",
+      "limit": "Local checks include retained measurements and refusal paths. A fresh recipient population and independent semantic review remain external.",
+      "refs": [
+        "docs/implementation/audit/transfer_observe.py",
+        "docs/implementation/audit/transfer-selection.json",
+        "docs/implementation/audit/observations.md",
+        "docs/implementation/audit/evidence/transfer-checks-267148e.json",
+        "docs/implementation/audit/plan.py::installed_record",
+        "docs/implementation/audit/verify_graph.py",
+        "tests/test_audit_transfer_observe.py::test_exact_transfer_receipt_binds_one_reviewed_case_per_criterion",
+        "tests/test_audit_transfer_observe.py::test_mismatched_or_incomplete_observation_is_rejected",
+        "tests/test_audit_plan.py::test_installed_observations_resolve_to_exact_parameter_variants"
+      ],
+      "effect": "not applicable"
     }
   }
 }
