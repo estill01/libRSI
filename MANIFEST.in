@@ -23,6 +23,7 @@ include src/librsi/observatory/static/learning.js
 include src/librsi/observatory/static/controllers.js
 include src/librsi/observatory/static/runtime.js
 include src/librsi/observatory/static/trials.js
+include src/librsi/observatory/static/followup.js
 include src/librsi/observatory/static/history.js
 include src/librsi/observatory/static/goals.js
 include tools/check_install.py

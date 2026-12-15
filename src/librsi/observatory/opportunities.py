@@ -111,8 +111,12 @@ def _selection(summary: Document) -> str:
     chosen = next((row for row in rows if row["ordinal"] == summary["selected"]), None)
     if chosen is None:
         causes = sorted({row["decision"].replace("-", " ") for row in rows})
+        if causes == ["not permitted"]:
+            return "No main trial selected. The host did not grant permission for any operation."
         return "No main trial selected. " + (
-            ", ".join(causes) if causes else "No registered estimates."
+            "The screen recorded " + ", ".join(causes) + "."
+            if causes
+            else "No registered estimates."
         )
     kind = "explicit target" if summary["mode"] == "explicit" else "economic ranking"
     value = chosen["ranking_net"]

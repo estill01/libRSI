@@ -880,9 +880,14 @@
       ],
       "acceptance": "Link a served follow-up to an exact authorized recommendation and its estimate. Distinguish paired evidence, horizon projections, actual uses, charges and unknown operational benefit. Publish only authorized aggregates.",
       "verify": "Check an independent application answer and accounting, original decision and later controls, failure and grant withdrawal, stale or mismatched sources, bounded reporting, no double charging and effect-free reopen.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "The generated SQLite application checked each answer and 678 earlier SQL reads. Later measurements used 376 or 416 more. At 500 uses the limiting projected net was +610 without and −1,438 with an equally effective fixed alternative. No deployment or realized return. Reopen preserved charges and evidence.",
+      "evidence": [
+        "docs/implementation/operations/applications/followup.md",
+        "tests/test_observe_followup.py",
+        "examples/observatory_followup.py",
+        "docs/implementation/operations/browser.py"
+      ]
     },
     {
       "id": "G7",

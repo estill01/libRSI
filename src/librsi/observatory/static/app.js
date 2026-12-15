@@ -1268,6 +1268,12 @@ async function navigate() {
     if (route === "run") {
       const query = new URLSearchParams(params);
       const at = query.get("at");
+      const pin = query.get("revision");
+      if (
+        pin !== null &&
+        (!/^[a-f0-9]{64}$/.test(pin) || at !== null || !/^live-[a-f0-9]{32}$/.test(id))
+      )
+        throw new ApiError("Choose one recorded application revision.");
       if (at != null) {
         // A shared step URL may be opened before anyone has seen the result.
         const seq = Number(at);
@@ -1282,7 +1288,10 @@ async function navigate() {
         run = view;
         playback = seq;
       } else {
-        const current = await getRun(id);
+        const current =
+          pin && !offline ? await api(dataPath(id) + "?revision=" + pin) : await getRun(id);
+        if (pin && (current.state !== "completed" || current.revision !== pin))
+          throw new ApiError("The recorded application revision is unavailable.");
         if (version !== generation) return;
         latest = run = current;
       }

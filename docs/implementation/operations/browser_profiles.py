@@ -147,10 +147,23 @@ def trials(path: Path) -> None:
     interrupted(path / "unknown", "failure")
 
 
+def later(path: Path) -> None:
+    import tests.test_observe_followup as cases
+
+    cases.test_page_order_bounds_redaction_and_full_digests(path / "many")
+    cases.test_pending_and_cancelled_callback_preserve_uncertainty_and_first_debit(path / "pending")
+    cases.test_historical_positive_result_never_claims_current_authority(path / "stale", "stale")
+    cases.test_repricing_requires_separate_bound_publication_and_only_adds_holds(path / "price")
+
+
 if __name__ == "__main__":
     name, directory = sys.argv[1:]
     path = Path(directory)
     path.mkdir()
-    {"reasoning": reasoning, "controllers": controllers, "branches": branches, "trials": trials}[
-        name
-    ](path)
+    {
+        "reasoning": reasoning,
+        "controllers": controllers,
+        "branches": branches,
+        "later": later,
+        "trials": trials,
+    }[name](path)

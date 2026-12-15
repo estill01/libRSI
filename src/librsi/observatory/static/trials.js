@@ -16,10 +16,11 @@ const trialView = (() => {
   const reason = (v) =>
     ({
       net: "Net return too low",
+      "additional-cost": "Added charges exceeded the margin",
       "case-loss": "Excess loss on a case",
       constraint: "Protected limit",
       "invalid-control": "Unusable control",
-      "request-mix": "Changed request mix",
+      "request-mix": "Request mix check failed",
       "insufficient-effect": "Insufficient gain",
     })[v] || cap(v);
   const band = (lower, upper) => "[" + signed(lower) + ", " + signed(upper) + "]";

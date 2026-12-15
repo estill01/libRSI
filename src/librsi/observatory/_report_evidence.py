@@ -428,6 +428,65 @@ def _opportunity_stage(lines: list[str], row: Document) -> None:
         _roots(lines, progress, "result_root")
 
 
+def _later_panels(lines: list[str], rows: list[Document]) -> None:
+    for pair in rows:
+        _row(lines, "Later comparison", pair, "panel control kind original_control n alpha")
+        _comparison(lines, pair)
+        for key, title in (("projection", "Native net"), ("priced", "Net after host charges")):
+            _row(lines, title, pair.get(key), "uses net lower upper first_passing_use clears_net")
+        if pair.get("reasons"):
+            lines.append("Held by  " + ", ".join(pair["reasons"]))
+
+
+def _later(lines: list[str], data: Document) -> None:
+    _row(lines, "Host record", data, "state reason freshness censored verification mode")
+    _row(lines, "Scope", data, "realized_impact deployment_authorized")
+    _roots(
+        lines,
+        data,
+        "summary_root original_root source_plan plan_root report_root account_root root",
+    )
+    _row(
+        lines,
+        "Original forecast",
+        data.get("forecast"),
+        "ordinal unit next_cost marginal_gain_per_use future_uses expected_net ranking_net",
+    )
+    original = data["original"]
+    _row(lines, "Original trial", original, "primary direction total_cost")
+    if original.get("worst"):
+        lines.append("Original limiting projection")
+        _comparisons(lines, [original["worst"]])
+    follow = data["followup"]
+    lines.append("Original usage  " + _meters(original.get("usage")))
+    lines.append("Later usage  " + _meters(follow.get("usage")))
+    _row(
+        lines,
+        "Follow-up plan",
+        follow,
+        "requests groups maximum_calls evaluations uses minimum_net",
+    )
+    _row(lines, "Host observations", follow, "lookups advice_ns accepted")
+    _row(lines, "Native account", follow, "prior_cost additional_cost total_cost per_use_cost")
+    if account := data.get("account"):
+        _row(
+            lines,
+            "Host account",
+            account,
+            "extra_cost extra_elapsed_cost extra_per_use_cost total_cost first_passing_use accepted",
+        )
+        _row(lines, "Lowest bound", account.get("worst"), "panel control lower")
+    else:
+        lines.append("No final host account. Check unresolved costs before use.")
+    lines.append(
+        "The host totals include earlier costs. This publication performed no new measurement."
+    )
+    if len(data["comparisons"]) == data["comparison_count"]:
+        _later_panels(lines, data["comparisons"])
+    else:
+        _row(lines, "Read the complete comparison pages below", data, "comparison_count")
+
+
 def decision(run: Document) -> list[str]:
     """Render the saved decision or last checkpoint, never a future or inferred one."""
     last = run["events"][-1]
@@ -446,6 +505,15 @@ def decision(run: Document) -> list[str]:
         and end["source"] == "librsi.tuning.TrialDecision"
     ):
         _opportunity(lines, data, "page_counts" in evidence)
+    elif (
+        key == "application-followup"
+        and run["mode"] == "live"
+        and workflow == "followup"
+        and end
+        and end["source"] == "librsi.tuning.FollowUp"
+        and data.get("schema") == "librsi.tuning-followup/v1"
+    ):
+        _later(lines, data)
     elif run["mode"] == "native":
         if key == "native-learning" and workflow == "learning":
             _learning(lines, data)
@@ -525,6 +593,17 @@ def event(run: Document, item: Document) -> list[str]:
             lines.append("Reported usage exceeded the authorized maximum.")
     elif key == "application-opportunity" and item.get("source") == "librsi.tuning.TrialDecision":
         _opportunity_stage(lines, row)
+    elif (
+        key == "application-followup"
+        and run["mode"] == "live"
+        and item.get("source") == "librsi.tuning.FollowUp"
+    ):
+        if reference := row.get("followup_source"):
+            _roots(lines, reference, "run revision decision_root result_root")
+        if page := row.get("followup_page"):
+            _row(lines, "Comparison page", page, "offset total")
+            _roots(lines, page, "root")
+            _later_panels(lines, page["rows"])
     if sample := item.get("sample"):
         _row(lines, "Measurement", sample, "label metric value unit direction")
     if native:

@@ -175,6 +175,7 @@ const trace = (() => {
       </div>`;
   }
   function read(r) {
+    if (r.mode === "live" && r.plan.key === "application-followup") return followupView.read(r);
     if (r.mode === "live" && r.plan.key === "application-opportunity") return trialView.read(r);
     if (r.mode === "live" && r.plan.key === "network-verification" && networkView.verification)
       return networkView.verification(r);

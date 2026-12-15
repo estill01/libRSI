@@ -997,6 +997,126 @@ def trials(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def followup(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    active = home / "orders"
+    observed = json.loads(
+        subprocess.check_output(
+            [
+                str(binary.with_name("python")),
+                "-IB",
+                str(ROOT / "examples/observatory_followup.py"),
+                "--workspace",
+                str(active),
+            ],
+            cwd=home,
+            env={"HOME": str(home), "LC_ALL": "C.UTF-8", "OPENBLAS_NUM_THREADS": "1"},
+            timeout=90,
+        )
+    )
+    before = snapshot(active)
+    writes = []
+    page.on("request", lambda req: writes.append(req.url) if req.method != "GET" else None)
+    with serve(binary, home, "--workspace", str(active), "--read-only") as url:
+        for index, expected in enumerate(observed):
+            resize(page, 360 if index else 1360)
+            path = "run/" + expected["run"]
+            visit(page, url, path)
+            hero = page.locator(".traceHero")
+            detail = page.locator("#traceDetail")
+            expect(hero).to_contain_text("Realized impact is unknown")
+            expect(hero).to_contain_text(("+610", "-1,438")[index])
+            expect(detail).to_contain_text("+1,788")
+            expect(detail).to_contain_text("+1,438")
+            expect(detail).to_contain_text("512 forecast uses")
+            expect(detail).to_contain_text("500 assumed uses")
+            expect(detail).to_contain_text("Recomputed")
+            source = page.get_by_role("link", name="Original recommendation")
+            link = source.get_attribute("href")
+            assert link and link.startswith("#run/" + expected["source"] + "?revision=")
+            shot(page, folder, "followup-" + expected["reason"])
+            click(page, "Measurements")
+            expect(detail.locator(".trialPair")).to_have_count(index + 2)
+            expect(detail).to_contain_text("1,188" if index else "1,140")
+            if index:
+                expect(detail).to_contain_text("Insufficient gain")
+                expect(detail).to_contain_text("Added setting")
+            shot(page, folder, "followup-checks-" + expected["reason"])
+            data, report = exports(page)
+            d = data["outcome"]["evidence"]["decision"]
+            assert d["root"] == expected["root"] and not data["usage"]
+            assert d["account"]["worst"] == expected["worst"] and link.endswith(
+                d["source_revision"]
+            )
+            assert (
+                d["account_root"] in report and report.count("Net after host charges") == index + 2
+            )
+            assert "realized impact unknown" in report and "deployment authorized no" in report
+            assert "No resource totals recorded" in report
+            visit(page, url, path + "?at=3")
+            expect(detail).to_contain_text("Only the source")
+            data, text = exports(page, "Export through step 3")
+            assert (
+                not data.get("outcome")
+                and d["source_revision"] in text
+                and d["account_root"] not in text
+            )
+            source.click()
+            expect(page.locator("h1")).to_have_text("Application opportunity")
+            data, _ = exports(page)
+            assert data["revision"] == d["source_revision"] and data["id"] == expected["source"]
+            page.goto(url + "#run/" + expected["source"] + "?revision=" + "a" * 64)
+            expect(page.locator("main")).to_contain_text("Cannot load this view")
+            expect(page.locator("main .traceHero")).to_have_count(0)
+    assert before == snapshot(active)
+    resize(page, 1360)
+    path_cases = profiles(home, "later")
+    before = snapshot(path_cases)
+    seen = set()
+    for case in ("many", "price", "stale", "pending"):
+        with serve(binary, home, "--workspace", str(path_cases / case), "--read-only") as url:
+            for entry in page.request.get(url + "api/runs?mode=live").json()["runs"]:
+                if entry["plan"]["key"] != "application-followup":
+                    continue
+                visit(page, url, "run/" + entry["id"])
+                data, text = exports(page)
+                assert "private-" not in text
+                if data["state"] == "failed":
+                    expect(page.locator("main")).to_contain_text("No overall judgment")
+                    assert text.count("Later comparison ") < 40 and not data["outcome"]
+                    seen.add("withheld")
+                    continue
+                summary = data["outcome"]["evidence"]["decision"]
+                reason = summary["reason"]
+                seen.add((case, reason))
+                expect(hero).to_contain_text(reason.capitalize())
+                if case == "many":
+                    click(page, "Measurements")
+                    expect(detail).to_contain_text("40 comparisons")
+                    assert text.count("Later comparison ") == 40
+                    page.get_by_label("Comparison range").select_option("4")
+                    expect(detail).to_contain_text("Panel 20")
+                if case == "pending" or reason == "unpriced":
+                    expect(hero).to_contain_text("Unconfirmed")
+                    assert "No final host account" in text
+                if case == "stale":
+                    expect(detail).to_contain_text("original conditions changed")
+                    assert summary["account"]["accepted"] and data["outcome"]["decision"] == "hold"
+    assert seen == {
+        "withheld",
+        ("many", "supported"),
+        ("price", "supported"),
+        ("price", "hold"),
+        ("price", "unpriced"),
+        ("stale", "stale"),
+        ("pending", "pending"),
+        ("pending", "cancelled"),
+    }
+    assert not writes and snapshot(path_cases) == before
+    print(
+        "Checked two price histories, pinned source, hold, stale input, partial work, 40 comparisons and withdrawal"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -1014,6 +1134,7 @@ def main() -> None:
             "intelligence",
             "branches",
             "trials",
+            "followup",
         ],
     )
     args = parser.parse_args()
@@ -1034,6 +1155,7 @@ def main() -> None:
                 intelligence,
                 branches,
                 trials,
+                followup,
             ):
                 if not args.only or check.__name__ == args.only:
                     check(page, args.cli.absolute(), Path(directory), args.output)
