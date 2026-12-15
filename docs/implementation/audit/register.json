@@ -2421,7 +2421,7 @@
         "R-11",
         "R-13"
       ],
-      "state": "planned",
+      "state": "implemented",
       "links": [
         "DSC-090",
         "EXT-032",
@@ -2429,7 +2429,13 @@
       ],
       "acceptance": "Record exact selected tests, observations, archive digests and implementation revision. Detect missing or substituted evidence and unsupported status upgrades. Keep previous and current executions separate.",
       "limit": "Only directly observed nodes count toward current verification. Neither passing assertions nor preserved history establishes a production release.",
-      "refs": [],
+      "refs": [
+        "docs/implementation/audit/observe.py::archive_check",
+        "docs/implementation/audit/observe.py::verify_phases",
+        "tests/test_audit_observe.py::test_expected_failure_deselection_and_unexpected_phase_do_not_count",
+        "tests/test_audit_observe.py::test_pinned_observation_separates_input_drift_from_a_forged_pass",
+        "tests/test_audit_observe.py::test_candidate_sources_and_installed_bytes_must_match"
+      ],
       "effect": "not applicable"
     },
     "D-12": {
