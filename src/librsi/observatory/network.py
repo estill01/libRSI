@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 import time
 from collections.abc import Callable, Iterator, Mapping
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, replace
 from pathlib import Path
 from threading import Event, Lock
@@ -29,7 +29,7 @@ from ..exchange import (
     Release,
     assess,
 )
-from ..exchange.bridge import Measure
+from ..exchange.bridge import Measure, MeasurementProgress, MeasurementStatus
 from ..exchange.contracts import BASES, fingerprint, identifier, one_of, symbol, text, timestamp
 from ..resources import Ledger
 from ..sessions import Case, Cohort, Host
@@ -87,6 +87,7 @@ class _Snapshot:
     verification: str
     publication: str
     failed: bool = False
+    progress: MeasurementProgress | None = None
 
     def stale(self, now: int) -> bool:
         return self.failed or not self.checked <= now < self.checked + _FRESH
@@ -253,8 +254,9 @@ def _report(
     observed: Evidence,
     usage: Document,
     result: Assessment | str,
+    counters: Document | None,
 ) -> Outcome:
-    evidence: Document = {"package": root, "study": observed.to_dict()}
+    evidence: Document = {"package": root, "study": observed.to_dict(), "measurement": counters}
     measurement = (
         f"Measured a signed gain of {observed.gain:+.4g} {profile.workload.unit}."
         if observed.groups
@@ -276,7 +278,11 @@ def _report(
         )
     qualifies = decision == "eligible"
     title = "Eligible for separate local review" if qualifies else "Keep the current method"
-    limitation = "The host prepaid this comparison. Projected value remains conditional."
+    limitation = (
+        "The host prepaid this comparison. Projected value remains conditional."
+        if counters is not None
+        else "A previous measurement was reused. No new calls or charges were recorded."
+    )
     next_step = (
         "Review the local evidence before granting advice."
         if qualifies
@@ -307,6 +313,27 @@ def _report(
         verified=decision,
         approved="No advice grant",
         active="No deployment",
+    )
+
+
+def _measurement(ctx: Context, status: MeasurementStatus, invoice: Document) -> None:
+    """Report actual admissions and returns separately from the prepaid charge."""
+    if status.stage == "stopped":
+        title = "Measurement stopped"
+    elif status.stage == "settled":
+        title = "Measurements settled without a confirmed trial"
+    else:
+        title = "Local comparison prepaid" if not status.entered else "Local comparison in progress"
+    ctx.emit(
+        "stage",
+        title,
+        f"{status.prepaid_evaluations} prepaid. {status.returned} returned, "
+        f"{status.failed} failed and {status.suppressed} were suppressed. "
+        "These counts do not establish eligibility.",
+        evidence={"measurement": status.to_dict()},
+        usage=invoice,
+        source="Recipient.trial · MeasurementProgress",
+        disposition=status.stage,
     )
 
 
@@ -582,6 +609,7 @@ class Network:
             cost_usd=profile.trial_cost,
             valid_until=trial.valid_until,
             state=state,
+            measurement=snapshot.progress.cached().to_dict() if snapshot.progress else None,
         )
 
     def view(self) -> Document:
@@ -727,19 +755,18 @@ class Network:
                 source="Recipient.trial",
                 evidence={"package": trial.root},
             )
-            count = 0
+            progress = MeasurementProgress()
+            reserved = replace(old, verification="reserved", progress=progress)
+            stride = (trial.evaluations + 3) // 4
             invoice = {"evaluations": trial.evaluations, "prepaid_usd": profile.trial_cost}
 
             def checkpoint(phase: str) -> None:
-                if phase == "measure" and count == 0:
-                    self._commit(stop, replace(old, verification="reserved"))
-                    ctx.emit(
-                        "stage",
-                        "Local comparison prepaid",
-                        "The host reserved both arms.",
-                        usage=invoice,
-                        source="Recipient.trial · Ledger.charge",
-                    )
+                if phase == "measure":
+                    status = progress.cached()
+                    if status.entered == 0:
+                        self._commit(stop, reserved)
+                    if status.entered % stride == 0:
+                        _measurement(ctx, status, invoice)
                 ctx.checkpoint()
                 locally_permitted()
                 if phase == "reserve":
@@ -750,9 +777,7 @@ class Network:
                     locally_permitted()
 
             def measure(config: Mapping[str, Any], case: Case) -> Observation:
-                nonlocal count
                 _active(stop)
-                count += 1
                 try:
                     return trial.measure(config, case)
                 finally:
@@ -760,21 +785,41 @@ class Network:
                     # host's permission could otherwise be checked.
                     locally_permitted()
 
-            observed = trial.recipient.trial(
-                client,
-                trial.root,
-                trial.host,
-                profile,
-                trial_id=trial.trial_id,
-                basis=trial.basis,
-                panel=trial.panel,
-                measure=measure,
-                ledger=trial.ledger,
-                valid_until=deadline,
-                checkpoint=checkpoint,
+            try:
+                observed = trial.recipient.trial(
+                    client,
+                    trial.root,
+                    trial.host,
+                    profile,
+                    trial_id=trial.trial_id,
+                    basis=trial.basis,
+                    panel=trial.panel,
+                    measure=measure,
+                    ledger=trial.ledger,
+                    valid_until=deadline,
+                    checkpoint=checkpoint,
+                    progress=progress,
+                )
+            except BaseException:
+                # A committed reservation can fail before the first callback or
+                # after the loop settled. Never restore a disconnected snapshot.
+                status = progress.cached()
+                if status.stage in ("stopped", "settled"):
+                    with self._lock:
+                        if not stop.is_set():
+                            self._snapshot = reserved
+                    # Keep the original denial even if the observer is unavailable.
+                    with suppress(Exception):
+                        _measurement(ctx, status, invoice)
+                raise
+            status = progress.cached()
+            replayed = status.stage == "waiting"
+            counters = None if replayed else status.to_dict()
+            usage = {"evaluations": 0, "prepaid_usd": 0.0} if replayed else invoice
+            finished = replace(
+                old, verification="complete", progress=None if replayed else progress
             )
-            usage = invoice if count else {"evaluations": 0, "prepaid_usd": 0.0}
-            self._commit(stop, replace(old, verification="complete"))
+            self._commit(stop, finished)
             ctx.emit(
                 "experiment",
                 "Local evidence recorded",
@@ -782,7 +827,8 @@ class Network:
                 evidence={
                     "package": trial.root,
                     "study": observed.to_dict(),
-                    "replayed": not count,
+                    "replayed": replayed,
+                    "measurement": counters,
                 },
                 usage=usage,
                 source="Recipient.trial",
@@ -807,7 +853,7 @@ class Network:
                     or time.time() >= release.package.expires_at
                 )
                 snapshot = replace(
-                    old,
+                    finished,
                     failed=True,
                     verification=result if result in ("revoked", "expired") else "hold",
                     items=tuple(r for r in old.items if r.root != trial.root)
@@ -824,15 +870,15 @@ class Network:
                 # Include reports added during measurement without fetching
                 # a different release after completing the native review.
                 items = tuple(latest if r.root == trial.root else r for r in old.items)
-                status = "complete" if result.decision == "eligible" else "hold"
+                review_state = "complete" if result.decision == "eligible" else "hold"
                 snapshot = replace(
-                    old,
+                    finished,
                     items=items,
                     changes=_changes(client, old, items) if latest != release else old.changes,
-                    verification="revoked" if "revoked" in result.reasons else status,
+                    verification="revoked" if "revoked" in result.reasons else review_state,
                 )
             self._commit(stop, snapshot)
-            return _report(ctx, profile, trial.root, observed, usage, result)
+            return _report(ctx, profile, trial.root, observed, usage, result, counters)
 
 
 def from_environment() -> Network:

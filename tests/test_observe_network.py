@@ -30,6 +30,7 @@ from librsi.observatory import network as adapter
 from librsi.observatory._packing import SETTINGS, TASK, _loopback, observe, panel, register
 from librsi.observatory.contracts import Context
 from librsi.observatory.network import Network, Submission, Verification
+from librsi.observatory.supervisor import Observatory
 from librsi.resources import Budget, Ledger
 from librsi.sessions import Case
 
@@ -190,6 +191,7 @@ def test_read_only_until_opt_in_then_independent_verification_once(
     snapshot = connection.update({"action": "connect"})
     assert snapshot["findings"][0]["decision"] == "trial"
     assert snapshot["verification"]["state"] == "available" and snapshot["role"] == "reader"
+    assert snapshot["verification"]["measurement"] is None
     finding = snapshot["findings"][0]
     assert finding["definition"] == TASK.definition
     assert finding["reported_cost"] == lab.package.evidence.cost
@@ -213,6 +215,16 @@ def test_read_only_until_opt_in_then_independent_verification_once(
     assert study["result"] == outcome["evidence"]["study"]
     assert study["approval"] is None and not lab.author.get(lab.root).replications
     assert connection.view()["verification"]["state"] == "complete"
+    assert [e["evidence"]["measurement"]["returned"] for e in events if e["kind"] == "stage"] == [
+        0,
+        128,
+        256,
+        384,
+    ]
+    settled = outcome["evidence"]["measurement"]
+    assert settled == connection.view()["verification"]["measurement"]
+    assert settled["stage"] == "settled" and settled["returned"] == settled["entered"] == 512
+    assert settled["cost_usd"] == 2.56 and not settled["suppressed"]
     assert lab.calls == 512 and lab.trial.ledger.remaining_evaluations == 0
     for private in ("private-input", lab.key, str(lab.path)):
         assert private not in json.dumps([events, outcome])
@@ -224,9 +236,33 @@ def test_read_only_until_opt_in_then_independent_verification_once(
     restarted = lab.network(verification=lab.trial)
     assert not restarted.view()["connected"]
     assert restarted.update({"action": "connect"})["verification"]["state"] == "complete"
+    assert restarted.view()["verification"]["measurement"] is None
     with pytest.raises(PermissionError):
         restarted.plan(payload)
     assert lab.calls == 512
+
+
+def test_concurrent_client_receives_saved_result_without_claiming_callbacks(
+    lab: Lab, tmp_path: Path
+) -> None:
+    lab.publish()
+    first = lab.network(verification=lab.trial)
+    fresh = Ledger(Budget(evaluations=512, max_cost_usd=2.56))
+    second = lab.network(verification=replace(lab.trial, ledger=fresh))
+    first.update({"action": "connect"})
+    second.update({"action": "connect"})
+    payload = {"action": "verify", "root": lab.root}
+    plan = second.plan(payload)
+    original = first.run(payload, Context("first", tmp_path, lambda _: None, lambda: None))
+    events: list[dict[str, Any]] = []
+    replay = plan.run(Context("replay", tmp_path, events.append, lambda: None))
+    assert lab.calls == 512 and fresh.usage["evaluations"] == 0
+    assert replay.evidence["study"] == original.evidence["study"]
+    assert replay.usage == {"evaluations": 0, "prepaid_usd": 0}
+    assert replay.evidence["measurement"] is None
+    assert second.view()["verification"]["measurement"] is None
+    assert not any(event["kind"] == "stage" for event in events)
+    assert next(e for e in events if e["kind"] == "experiment")["evidence"]["replayed"]
 
 
 def test_refresh_tracks_changes_expiry_and_loss_of_authority(
@@ -351,7 +387,59 @@ def test_revoke_during_pause_stops_even_the_first_prepaid_callback(
             task.result(timeout=5)
     assert lab.trial.ledger.usage["evaluations"] == 512
     assert lab.calls == 0 and lab.recipient.history()["test"]["result"] is None
+    stopped = connection.view()["verification"]["measurement"]
+    assert stopped["stage"] == "stopped" and stopped["withdrawn"]
+    assert stopped["entered"] == 0 and stopped["suppressed"] == 512
     assert connection.update({"action": "refresh"})["verification"]["state"] == "revoked"
+    assert connection.view()["verification"]["measurement"] is None
+
+
+def test_action_revoked_with_one_call_outstanding_observes_the_return_and_suppression(
+    lab: Lab, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lab.publish()
+    entered, resume = threading.Event(), threading.Event()
+    events: list[dict[str, Any]] = []
+
+    def blocked(config: Mapping[str, Any], case: Case) -> Observation:
+        result = lab.measure(config, case)
+        entered.set()
+        assert resume.wait(5)
+        return result
+
+    def no_read(*args: Any) -> None:
+        pytest.fail("Network.view must not probe the journal or check a credential")
+
+    connection = lab.network(verification=replace(lab.trial, measure=blocked))
+    connection.update({"action": "connect"})
+    context = Context("blocked", tmp_path, events.append, lambda: None)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        task = pool.submit(connection.run, {"action": "verify", "root": lab.root}, context)
+        try:
+            assert entered.wait(5)
+            with Recipient(lab.path, profile="north") as owner:
+                owner.revoke("test", reason="local-private-reason")
+            with monkeypatch.context() as patch:
+                patch.setattr(Recipient, "_withdrawn", no_read)
+                patch.setattr(connection, "_credential", no_read)
+                pending = connection.view()["verification"]["measurement"]
+                assert pending["stage"] == "measuring" and pending["withdrawn"] is None
+                assert pending["entered"] == pending["outstanding"] == 1
+                assert pending["suppressed"] == pending["failed"] == pending["returned"] == 0
+                pending["suppressed"] = 999
+                assert connection.view()["verification"]["measurement"]["suppressed"] == 0
+        finally:
+            resume.set()
+        with pytest.raises(PermissionError):
+            task.result(timeout=5)
+    assert lab.calls == 1 and lab.recipient.history()["test"]["result"] is None
+    stopped = connection.view()["verification"]["measurement"]
+    assert stopped["stage"] == "stopped" and stopped["stop_reason"] == "withdrawn"
+    assert stopped["withdrawn"] and stopped["entered"] == stopped["returned"] == 1
+    assert stopped["failed"] == stopped["outstanding"] == 0 and stopped["suppressed"] == 511
+    assert events[-1]["evidence"]["measurement"] == stopped
+    assert events[-1]["usage"] == {"evaluations": 512, "prepaid_usd": 2.56}
+    assert "local-private-reason" not in json.dumps(events)
 
 
 def test_disconnect_stops_future_callbacks_and_invalidates_queued_plan(
@@ -377,8 +465,47 @@ def test_disconnect_stops_future_callbacks_and_invalidates_queued_plan(
     with pytest.raises(PermissionError):
         connection.run(payload, ctx)
     assert lab.calls == 1 and not connection.view()["connected"]
+    assert connection.view()["verification"] is None
     assert lab.recipient.history()["test"]["result"] is None
     assert connection.update({"action": "connect"})["verification"]["state"] == "reserved"
+
+
+def test_supervised_cancellation_keeps_prepaid_calls_without_claiming_revocation(
+    lab: Lab, tmp_path: Path
+) -> None:
+    lab.publish()
+    entered, resume = threading.Event(), threading.Event()
+
+    def blocked(config: Mapping[str, Any], case: Case) -> Observation:
+        entered.set()
+        assert resume.wait(5)
+        return lab.measure(config, case)
+
+    connection = lab.network(verification=replace(lab.trial, measure=blocked))
+    connection.update({"action": "connect"})
+    plan = connection.plan({"action": "verify", "root": lab.root})
+    directory = tmp_path / "operator"
+    with Observatory(directory) as supervisor:
+        run = supervisor.submit(plan, submission="once")
+        try:
+            assert entered.wait(5)
+            assert supervisor.control(run, "cancel")["state"] == "cancelling"
+            assert connection.view()["verification"]["measurement"]["outstanding"] == 1
+        finally:
+            resume.set()
+        record = supervisor.wait(run, timeout=5)
+        assert record["state"] == "cancelled" and not supervisor.history(mode="demo")
+        assert record["events"][-1]["usage"] == {"evaluations": 512, "prepaid_usd": 2.56}
+    with Observatory(directory, readonly=True) as viewer:
+        reopened = viewer.read(run)
+        measured = [
+            e["evidence"]["measurement"] for e in reopened["events"] if e["kind"] == "stage"
+        ]
+    assert len(measured) == 2 and measured[0]["stage"] == "admitted"
+    assert measured[-1]["stage"] == "stopped" and measured[-1]["withdrawn"] is False
+    assert measured[-1]["returned"] == lab.calls == 1 and measured[-1]["suppressed"] == 511
+    study = lab.recipient.history()[lab.trial.trial_id]
+    assert study["result"] is None and not study["revoked"]
 
 
 def test_bad_pins_untrusted_exceptions_and_insufficient_budget(lab: Lab) -> None:
@@ -523,6 +650,10 @@ def test_permission_ending_with_the_last_score_cannot_confirm_a_trial(
     assert lab.calls == lab.trial.evaluations == 512
     assert lab.trial.ledger.usage["evaluations"] == 512
     assert events[-1]["usage"]["evaluations"] == 512
+    stopped = events[-1]["evidence"]["measurement"]
+    assert stopped["stage"] == "stopped" and stopped["stop_reason"] == "permission_lost"
+    assert stopped["entered"] == 512 and stopped["failed"] == 1
+    assert stopped["returned"] == 511 and stopped["suppressed"] == 0
     assert lab.recipient.history()[trial.trial_id]["result"] is None
     assert connection.view()["verification"]["state"] == "revoked"
     assert connection.view()["findings"][0]["decision"] == "hold"

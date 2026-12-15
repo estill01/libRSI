@@ -454,11 +454,15 @@
       "acceptance": "Reduce repeated work with bounded incremental reads or validated summaries. Preserve existing integrity checks and recovery behavior.",
       "verify": "Run a paired before and after study including cold reopen. Check changed, corrupt and concurrent records with a fixed budget.",
       "state": "measured",
-      "effect": "Plain 129-event median status CPU fell 345.84→123.09 ms, traced peak 15.07→2.85 MB. Small appends showed little change. Replay remains linear in stored bytes.",
+      "effect": "Plain 129-event median status CPU fell 345.84→123.09 ms, traced peak 15.07→2.85 MB. Small appends showed little change. Replay remains linear in stored bytes. Unchanged 24-run polling CPU fell 15.05→2.12 ms at higher first-load memory. Callback identity checks improved in nine pairs, total trial timing inconclusive.",
       "evidence": [
         "docs/implementation/operations/performance/README.md",
         "docs/implementation/operations/performance/runtime-pair.json",
-        "tests/test_runtime_projection_stream.py::test_same_root_prefix_change_aborts_close_and_is_detected_on_reopen"
+        "tests/test_runtime_projection_stream.py::test_same_root_prefix_change_aborts_close_and_is_detected_on_reopen",
+        "docs/implementation/operations/performance/polling.md",
+        "tests/test_observe_polling.py",
+        "tests/test_tuning_operation_identity.py",
+        "docs/implementation/operations/applications/check-cost.md"
       ]
     },
     {
@@ -476,11 +480,12 @@
       "acceptance": "Report admission, withdrawal, outstanding calls, suppression and settlement separately. Preserve prepaid cost and censored losses.",
       "verify": "Exercise a blocked live measurement across two handles and a field collection with revoked consent. Assert no next dispatch and no fictitious termination.",
       "state": "checked",
-      "effect": "Two handles withdrew a prepaid study during one blocked callback. One returned and 511 were suppressed. After all 512 returned, withdrawal still withheld publication.",
+      "effect": "Two handles withdrew a prepaid study during one blocked callback. One returned and 511 were suppressed. After all 512 returned, withdrawal still withheld publication. Both cancellation and committed revocation suppressed 511 sends in the application adapter. Only revocation set withdrawn.",
       "evidence": [
         "docs/implementation/operations/transfer/measurement.md",
         "tests/test_exchange_progress.py::test_withdrawn_study_still_has_an_outstanding_callback",
-        "tests/test_exchange_progress.py::test_final_observer_withdrawal_blocks_publication_after_all_calls_return"
+        "tests/test_exchange_progress.py::test_final_observer_withdrawal_blocks_publication_after_all_calls_return",
+        "tests/test_observe_network.py"
       ]
     },
     {
@@ -625,10 +630,11 @@
       "acceptance": "Use measured eligibility, opportunity cost and uncertainty to choose, defer or stop. Reuse existing scoring and host permissions. No hidden capture or automatic deployment.",
       "verify": "Use more than one candidate. Include a case where the busiest loses, a negative net hold and a material change requiring a fresh decision.",
       "state": "checked",
-      "effect": "Generated estimates selected the second busiest operation. Explicit selection also worked. Fresh comparison against a fixed control reversed one recommendation. No deployment.",
+      "effect": "Generated estimates selected the second busiest operation. Explicit selection also worked. Fresh comparison against a fixed control reversed one recommendation. No deployment. Captured activity rechecks grants and quotes disclose the timing, replay and declared floors.",
       "evidence": [
         "tests/test_tuning_opportunities.py",
-        "docs/implementation/operations/applications/README.md"
+        "docs/implementation/operations/applications/README.md",
+        "tests/test_tuning_capture_grants.py"
       ]
     },
     {

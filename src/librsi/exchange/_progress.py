@@ -100,6 +100,15 @@ class MeasurementProgress:
         self._claimed = False
         self._withdrawn: Callable[[], bool | None] | None = None
 
+    def cached(self) -> MeasurementStatus:
+        """Read process-local counts without consulting the journal or any callbacks.
+
+        This immutable observation carries no authority. During measurement,
+        withdrawal remains unknown even if a separate reader has probed it.
+        """
+        with self._lock:
+            return self._status
+
     def snapshot(self) -> MeasurementStatus:
         """Read live withdrawal separately. After settlement, retain the last observation."""
         with self._lock:

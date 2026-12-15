@@ -213,6 +213,30 @@ a pause. The optional host grant is checked before and after each callback
 and around the final review. Losing it during measurement stops the trial,
 even on the last callback.
 
+During verification, `Network.view()["verification"]["measurement"]`
+reports aggregate [callback counters](implementation/operations/transfer/measurement.md).
+It uses `MeasurementProgress.cached()`, which never opens a journal,
+rechecks a grant or calls the host. A blocked callback can remain
+`outstanding` after withdrawal. Read `withdrawn=null` as unknown.
+On return the next dispatch check observes the revocation. The terminal
+counters then distinguish calls that returned, calls that failed and
+prepaid calls that were suppressed. A failure includes an arm whose
+permission ended before it could return an authorized measurement.
+
+The live run journal retains progress at admission, at bounded intervals
+and on exit. Successful study records include `evidence.measurement`.
+A replay of an existing study has no new counters and zero new usage.
+Refreshing or reopening a connection reconstructs durable trial status
+without guessing callback counts. A disconnect removes the private
+snapshot. Read the live run history for earlier counts.
+
+In the [focused integration checks](../tests/test_observe_network.py),
+revocation before the first dispatch suppressed all 512 prepaid calls.
+Revocation during the first callback let that call return and suppressed
+511. Supervisor cancellation at the same boundary preserved the same
+charge and counts while leaving the local study unrevoked. Neither
+interruption produced a completed trial result.
+
 Registry access is checked again for the final review. A withdrawn or
 superseded publication, or a grant that ended after measurement, yields
 an explicit `hold` while retaining the local aggregate and invoice.
