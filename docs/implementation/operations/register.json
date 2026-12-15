@@ -569,9 +569,12 @@
       ],
       "acceptance": "Document and exercise a minimal host setup with explicit objectives and a separate path for measured autonomous ranking.",
       "verify": "Demonstrate a registered operation and discovery from measured activity. Capture permissions, preparation effort, no-action reasons and rejected targets.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "A standalone bounded consumer selects across two application operations and two windows. The denied path evaluates nothing.",
+      "evidence": [
+        "examples/application_opportunities.py",
+        "docs/implementation/operations/applications/README.md"
+      ]
     },
     {
       "id": "G2",
@@ -588,9 +591,12 @@
       ],
       "acceptance": "Use measured eligibility, opportunity cost and uncertainty to choose, defer or stop. Reuse existing scoring and host permissions. No hidden capture or automatic deployment.",
       "verify": "Use more than one candidate. Include a case where the busiest loses, a negative net hold and a material change requiring a fresh decision.",
-      "state": "planned",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Generated estimates selected the second busiest operation. Explicit selection also worked. Fresh comparison against a fixed control reversed one recommendation. No deployment.",
+      "evidence": [
+        "tests/test_tuning_opportunities.py",
+        "docs/implementation/operations/applications/README.md"
+      ]
     },
     {
       "id": "G3",
@@ -609,7 +615,7 @@
       ],
       "acceptance": "Let an authorized user or agent inspect observed demand, alternatives, ranking evidence, cost, fresh comparison and scope of adoption in the same interface.",
       "verify": "Compare explicit and autonomous starts on fresh inputs. Confirm a denied grant has no experimental effect and host reports match the operator view.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -629,7 +635,7 @@
       ],
       "acceptance": "Compare useful application policies with strongest cheap options, including no change, fresh traffic and protected requests. Report actual work and sensitivity to volume.",
       "verify": "Measure independent case panels, outputs, setup, recurring cost and verification. Preserve disadvantageous cases and distinguish local projections from deployment.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },

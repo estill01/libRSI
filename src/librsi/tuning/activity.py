@@ -80,6 +80,7 @@ class Opportunity:
     application_root: str | None
     leads: tuple[FrozenMap, ...]
     dropped: int
+    signal_total: int | None = None
 
     @property
     def outer_calls(self) -> int:
@@ -318,6 +319,7 @@ class Activity:
                     root,
                     tuple(reasons.get(name, ())),
                     snapshot["dropped"],
+                    totals[selected],
                 )
                 ranked.append((numerator, opportunity))
         ranked.sort(key=lambda x: (-x[0], -x[1].outer_calls, x[1].component))

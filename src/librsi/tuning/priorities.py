@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from dataclasses import KW_ONLY, asdict, dataclass, replace
+from collections.abc import Callable, Sequence
+from dataclasses import KW_ONLY, asdict, dataclass, field, replace
 from fractions import Fraction
 from typing import Any
 
@@ -11,7 +11,7 @@ from ..identity import FrozenMap, digest
 from ..resources import AllocationPolicy, Opportunity, Return
 from ..resources.allocation import _display, _price
 from ..resources.ledger import _number, _text
-from .activity import Activity, _Application
+from .activity import Activity, _Application, _label
 from .activity import Opportunity as Lead
 from .profiling import ProfileReport
 from .selection import Investigation, _candidates
@@ -78,6 +78,18 @@ class TrialDecision:
 
     investigation: Investigation | None
     report: FrozenMap
+    _guard: Callable[[], None] | None = field(default=None, repr=False, compare=False)
+    _fresh: Callable[[], None] | None = field(default=None, repr=False, compare=False)
+
+    def summary(self) -> FrozenMap:
+        """Return a name-free local view of this decision and its own dispatch.
+
+        Includes potentially sensitive aggregate demand, prices and outcomes.
+        It reads no application callbacks and grants no permission to share.
+        """
+        from ._opportunity_summary import summarize
+
+        return summarize(self)
 
     @property
     def timing(self) -> TrialTiming | None:
@@ -90,26 +102,71 @@ class TrialDecision:
             record = attempt.timing
             return record if record and record.decision == self.report["root"] else None
 
-    def run(self) -> Recommendation:
-        """Run just the selected local trial, subject to its original checks."""
+    def _validate(self) -> str:
         plan = self.investigation
-        if plan is None:
-            raise ValueError("no trial cleared the activity and economic checks")
         body = self.report.to_dict()
         root = body.pop("root", None)
         selected = self.report["selected"]
         if (
             root != digest(body)
-            or selected != plan.lead.component
+            or (selected is None) != (plan is None)
+            or (self._guard is not None) != (body.get("revision_root") is not None)
+            or (self._fresh is not None) != body.get("check_windows", False)
+        ):
+            raise ValueError("the selected trial differs from the recorded decision")
+        if plan is not None and (
+            selected != plan.lead.component
             or self.report["trials"][selected]["decision"] != "selected"
+            or not self.report["trials"][selected].get("permitted", True)
+            or self.report.get("target") not in (None, selected)
             or plan.lead.evidence_root != self.report["evidence_root"]
             or self.report["trials"][selected]["plan"] != digest(plan.trial.plan)
         ):
             raise ValueError("the selected trial differs from the recorded decision")
+        return root
+
+    def run(self) -> Recommendation:
+        """Run just the selected local trial, subject to its original checks."""
+        plan = self.investigation
+        if plan is None:
+            raise ValueError("no trial cleared the activity and economic checks")
+        root = self._validate()
+        selected = plan.lead.component
         price = self.report["trials"][selected].get("pricing")
+        dispatch = None
         if price and "timing" in price and plan.trial.available:
-            return plan.trial._execute(Dispatch.begin(root, price["timing"]))
-        return plan.run()
+            dispatch = Dispatch.begin(root, price["timing"])
+        return plan.trial._execute(
+            dispatch, decision=root, guard=self._guard, preflight=self._fresh
+        )
+
+
+def _revision(read: Callable[[], str]) -> str:
+    token = read()
+    if type(token) is not str:
+        raise ValueError("provide a current host revision")
+    return digest(_label(token))
+
+
+def _watch(read: Callable[[], str], expected: str) -> Callable[[], None]:
+    def check() -> None:
+        if _revision(read) != expected:
+            raise ValueError("host revision changed, request a fresh decision")
+
+    return check
+
+
+def _windows(activity: Activity, reference: Activity) -> Callable[[], None]:
+    def hashes() -> tuple[str, str]:
+        return digest(activity.snapshot()), digest(reference.snapshot())
+
+    observed = hashes()
+
+    def check() -> None:
+        if hashes() != observed:
+            raise ValueError("traffic changed, request a fresh decision")
+
+    return check
 
 
 def prioritize(
@@ -124,12 +181,22 @@ def prioritize(
     minimum_calls: int = 3,
     maximum_calls: int | None = None,
     minimum_time_coverage: float | None = None,
+    target: str | None = None,
+    permitted: Sequence[str] | None = None,
+    reference: Activity | ProfileReport | None = None,
+    current_revision: Callable[[], str] | None = None,
 ) -> TrialDecision:
     """Price one representative window and select at most one investigation.
 
     This does no profiling, execution, deployment or fund reservation. The
     window is one period. All estimates, observed returns and available funds
     must use the same unit. The host remains responsible for authorization.
+
+    A target restricts selection to one registered component. An optional
+    permit list limits dispatch through this decision. With a second comparable
+    window, require positive value in both and rank by the weaker forecast.
+    Supply a cheap, local current_revision getter to invalidate dispatch and
+    advice when permission, pricing or other host assumptions change.
     """
     return _prioritize(
         activity,
@@ -142,6 +209,10 @@ def prioritize(
         minimum_calls=minimum_calls,
         maximum_calls=maximum_calls,
         minimum_time_coverage=minimum_time_coverage,
+        target=target,
+        permitted=permitted,
+        reference=reference,
+        current_revision=current_revision,
     )
 
 
@@ -158,6 +229,10 @@ def _prioritize(
     unit: str = "elapsed_ns",
     focus: str = "auto",
     prices: dict[str, FrozenMap] | None = None,
+    target: str | None = None,
+    permitted: Sequence[str] | None = None,
+    reference: Activity | ProfileReport | None = None,
+    current_revision: Callable[[], str] | None = None,
 ) -> TrialDecision:
     _number("available", available)
     _text(unit)
@@ -167,6 +242,43 @@ def _prioritize(
     if not all(isinstance(option, TrialEstimate) for option in options):
         raise TypeError("supply a trial estimate for each option")
     trials = [option.trial for option in options]
+    offers = {option.trial.plan["component"]: option for option in options}
+    if target is not None and (type(target) is not str or target not in offers):
+        raise ValueError("target must be a registered trial component")
+    allowed = set(offers)
+    if permitted is not None:
+        if isinstance(permitted, str) or not isinstance(permitted, Sequence):
+            raise TypeError("supply a sequence of permitted trial names")
+        names = tuple(permitted)
+        if any(type(name) is not str or name not in offers for name in names):
+            raise ValueError("permit only registered trial components")
+        allowed = set(names)
+        if len(allowed) != len(names):
+            raise ValueError("permit each registered component only once")
+    revision = None
+    guard = fresh = None
+    if current_revision is not None:
+        revision = _revision(current_revision)
+        guard = _watch(current_revision, revision)
+    previous: dict[str, Lead] = {}
+    previous_skipped: dict[str, str] = {}
+    if reference is not None:
+        if reference is activity or type(reference) is not type(activity) or prices is not None:
+            raise ValueError("use two distinct comparable windows of the same kind")
+        if isinstance(activity, Activity) and isinstance(reference, Activity):
+            fresh = _windows(activity, reference)
+        _, prior, previous_skipped = _candidates(
+            reference,
+            trials,
+            application=application,
+            focus=focus,
+            minimum_calls=minimum_calls,
+            maximum_calls=maximum_calls,
+            minimum_time_coverage=minimum_time_coverage,
+        )
+        previous = {lead.component: lead for lead in prior}
+    if isinstance(activity, ProfileReport) and minimum_time_coverage is None:
+        minimum_time_coverage = 0.5
     eligible, leads, skipped = _candidates(
         activity,
         trials,
@@ -176,20 +288,33 @@ def _prioritize(
         maximum_calls=maximum_calls,
         minimum_time_coverage=minimum_time_coverage,
     )
-    offers = {option.trial.plan["component"]: option for option in options}
     rows: dict[str, dict[str, Any]] = {}
     for name, option in offers.items():
         plan = option.trial.plan
+        objective = plan["objective"]
+        primary = objective["priorities"][0]
         rows[name] = dict(
             plan=digest(plan),
+            primary=primary,
+            minimize=primary in objective["minimize"],
+            constraints=len(objective["constraints"]),
+            splits=plan["splits"],
+            source="operation" if "operation" in plan else "callable",
             maximum_calls=plan["maximum_calls"],
             next_cost=option.next_cost,
             declared_ceiling=option.remaining_gain_per_use,
-            measured_cap=option._measured(unit),
+            measured_cap=(
+                option._measured(unit) if name in allowed and target in (None, name) else None
+            ),
             returns=[asdict(r) for r in option.returns],
             depth=option.depth,
             decision=skipped.get(name, "no-supported-signal"),
+            permitted=name in allowed,
         )
+        if name not in allowed:
+            rows[name]["decision"] = "not-permitted"
+        elif target is not None and target != name:
+            rows[name]["decision"] = "outside-target"
         if prices is not None:
             rows[name]["pricing"] = prices[name]
             rows[name]["next_cost"] = prices[name]["total_ns"]
@@ -199,6 +324,9 @@ def _prioritize(
         row = rows[name]
         option = offers[name]
         row.update(signal=lead.focus, share=lead.share, activity_rank=index, observed=lead.observed)
+        row["signal_total"] = lead.signal_total
+        if name not in allowed or (target is not None and target != name):
+            continue
         price = prices[name] if prices is not None else None
         if price is not None and set(price["omissions"]) - {"after_capacity"}:
             row.update(decision="incomplete-capture")
@@ -253,6 +381,36 @@ def _prioritize(
         if price is not None and net <= price["minimum_net_ns"]:
             row["decision"] = "low-value"
             continue
+        if reference is not None and forecast.decision == "continue":
+            earlier = previous.get(name)
+            if earlier is None or earlier.dropped:
+                row["decision"] = "insufficient-reference"
+                row["reference_reason"] = (
+                    "dropped-observations"
+                    if earlier
+                    else previous_skipped.get(name, "no-supported-signal")
+                )
+                continue
+            cap = option._ceiling(earlier, unit)
+            comparison = replace(
+                study,
+                recent_uses=(earlier.outer_calls,),
+                remaining_gain_per_use=_display(cap),
+            )
+            prior_forecast, prior_net = policy._estimate(comparison, measured_cap=cap)
+            net = min(net, prior_net)
+            row.update(
+                reference_observed=earlier.observed,
+                reference_net=prior_forecast.expected_net,
+                reference_future_uses=prior_forecast.future_uses,
+                reference_ceiling=_display(cap),
+                ranking_net=_display(net),
+            )
+            if _price(prior_forecast.expected_net) != prior_net:
+                row["reference_net_ratio"] = [prior_net.numerator, prior_net.denominator]
+            if prior_forecast.decision != "continue":
+                row["decision"] = "reference-hold"
+                continue
         if forecast.decision == "continue":
             candidates.append((-net, _price(option.next_cost), lead))
             row["decision"] = "alternative"
@@ -284,5 +442,18 @@ def _prioritize(
         maximum_calls=maximum_calls,
         minimum_time_coverage=minimum_time_coverage,
         deployment_authorized=False,
+        target=target,
+        permit_list=permitted is not None,
+        revision_root=revision,
+        check_windows=fresh is not None,
+        time_coverage=activity.time_coverage if isinstance(activity, ProfileReport) else None,
     )
-    return TrialDecision(investigation, FrozenMap({**report, "root": digest(report)}))
+    if reference is not None:
+        report["reference_root"] = prior[0].evidence_root if prior else None
+        if isinstance(reference, ProfileReport):
+            report["reference_time_coverage"] = reference.time_coverage
+    if fresh is not None:
+        fresh()
+    if guard is not None:
+        guard()
+    return TrialDecision(investigation, FrozenMap({**report, "root": digest(report)}), guard, fresh)

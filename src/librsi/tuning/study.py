@@ -252,6 +252,9 @@ class _Attempt:
     pilot_work: FrozenMap | None = None
     sampling: bool = False
     validate_adapter: Check | None = None
+    decision: str | None = None
+    decision_guard: Check | None = None
+    interrupted: bool = False
 
     def check_cancelled(self) -> None:
         """Safe under a trial gate or journal transaction. Calls no host code."""
@@ -262,6 +265,9 @@ class _Attempt:
         self.check_cancelled()
         if self.validate_adapter is not None:
             self.validate_adapter()
+            self.check_cancelled()
+        if self.decision_guard is not None:
+            self.decision_guard()
             self.check_cancelled()
 
 
@@ -296,10 +302,23 @@ class Trial:
         """Authorize this local comparison on the prepared inputs only."""
         return self._execute()
 
-    def _execute(self, dispatch: Dispatch | None = None) -> Recommendation:
+    def _execute(
+        self,
+        dispatch: Dispatch | None = None,
+        *,
+        decision: str | None = None,
+        guard: Check | None = None,
+        preflight: Check | None = None,
+    ) -> Recommendation:
         attempt = self._attempt
         self._check()
+        if guard is not None:
+            guard()
+            attempt.check_cancelled()
+        if preflight is not None and not attempt.started:
+            preflight()
         with attempt.gate:
+            attempt.check_cancelled()
             if attempt.result is not None:
                 return attempt.result
             if attempt.sampling:
@@ -309,13 +328,20 @@ class Trial:
             if not self.plan["ready"]:
                 raise BudgetExceeded("insufficient budget for the planned comparison")
             attempt.started = True
-        result = self._run(self._pilot_root)
-        self._check()
-        with attempt.gate:
-            attempt.result = Recommendation(self.plan, result)
-            if dispatch is not None and attempt.pilot_work is None:
-                attempt.timing = dispatch.finish(result, self.plan["maximum_calls"])
-            return attempt.result
+            attempt.decision = decision
+            attempt.decision_guard = guard
+        try:
+            result = self._run(self._pilot_root)
+            self._check()
+            with attempt.gate:
+                if dispatch is not None and attempt.pilot_work is None:
+                    attempt.timing = dispatch.finish(result, self.plan["maximum_calls"])
+                attempt.result = Recommendation(self.plan, result)
+                return attempt.result
+        except BaseException:
+            with attempt.gate:
+                attempt.interrupted = True
+            raise
 
     def prepare_followup(
         self,
