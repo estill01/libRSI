@@ -11,6 +11,7 @@ import re
 from collections import Counter
 from functools import cache
 from graphlib import TopologicalSorter
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from typing import Any
 
@@ -205,6 +206,16 @@ def remaining(tasks: Index, targets: list[str]) -> list[list[str]]:
     return waves(work)
 
 
+def historical_records(items: Index) -> Row:
+    """Load the sibling checker by path for isolated CLI and standalone importlib callers."""
+    spec = spec_from_file_location("historical_cases", HERE / "historical_cases.py")
+    if spec is None or spec.loader is None:
+        raise ImportError("Missing historical case checker")
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.inspect(items)
+
+
 def compile_plan(*, complete: bool = False) -> Row:
     items, blocks = history()
     lines = review(items, sorted((HERE / "reviews").glob("*.json")))
@@ -265,6 +276,7 @@ def compile_plan(*, complete: bool = False) -> Row:
         waves=schedule,
         remaining={key: remaining(tasks, [key]) for key in tasks},
         items=items,
+        historical=historical_records(items),
         blocks=blocks,
         lines=lines,
         counts=dict(sorted(counts.items())),
@@ -274,6 +286,9 @@ def compile_plan(*, complete: bool = False) -> Row:
 
 def markdown(data: Row) -> str:
     items, tasks, counts = data["items"], data["tasks"], data["counts"]
+    archived = data["historical"]["summary"]
+    observed = archived["counts"]
+    all_refs = archived["all_references"]
     weak = Counter(x.get("verdict", "unreviewed") for x in items.values() if x["evidence"] == "S")
     lines = [
         "# " + data["title"],
@@ -307,6 +322,21 @@ def markdown(data: Row) -> str:
         "measurement. Only separately authorized deployment evidence can establish production "
         "readiness. No general release or field claim follows from this graph.",
         "",
+        "## Historical test records",
+        "",
+        f"The [{archived['reports']} archived reports](historical-cases.md) from 2026-12-13 UTC "
+        f"record {observed['passed']:,} passes, {observed['failed']} failures, "
+        f"{observed['error']} errors and {observed['skipped']} skips, counting repeated executions. "
+        "Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in "
+        "[focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.",
+        "",
+        f"Of {archived['unique_tests']} distinct named checks, "
+        f"{archived['unique_tests'] - archived['outcomes'].get('absent', 0)} appear in those reports. "
+        f"For {all_refs['recorded']} of {archived['criteria']} criteria, every named check has a "
+        f"record. For {all_refs['both_same']} criteria, every test file and every listed source "
+        "also match the bytes recorded for each check's latest run. These comparisons leave "
+        "indirect inputs unverified and establish no current test outcome.",
+        "",
         "## Work that can proceed in parallel",
         "",
         "Only unresolved prerequisites count toward the next step. An external item in the first "
@@ -334,6 +364,7 @@ def markdown(data: Row) -> str:
         "python -IB plan.py --remaining R-02 X-05",
         "python -IB plan.py --id E2E-009",
         "python -IB plan.py --impact H-01",
+        "python -IB historical_cases.py --details",
         "```",
         "",
         "Edit [register.json](register.json) and [criterion reviews](reviews/), then run "
@@ -390,6 +421,10 @@ def criteria(data: Row) -> str:
         "classes are module (S), named selector (N), benchmark (B), utility (U), discovery receipt "
         "(R), Exchange (X) and transfer (T).",
         "",
+        "[Historical records](historical-cases.md) count named checks found in archived reports. "
+        "A file match requires the test and all listed sources to match that check's latest "
+        "historical input hashes. Neither count reports a current test run.",
+        "",
     ]
     current = ""
     for key, row in data["items"].items():
@@ -418,11 +453,51 @@ def criteria(data: Row) -> str:
                     f"**{name}** — " + ", ".join(link(r, data["lines"]) for r in row[field]),
                     "",
                 ]
+        archived = data["historical"]["items"][key]
+        lines += [
+            f"[Historical records](graph.html#{key}) · {archived['recorded']} of "
+            f"{archived['references']} checks recorded · {archived['both_same']} with matching files",
+            "",
+        ]
     return "\n".join(lines).rstrip() + "\n"
 
 
+def graph_records(archive: Row) -> Row:
+    """Keep selected results and earlier exceptions. Leave complete histories in the checker."""
+    tests: Index = {}
+    needed: set[str] = set()
+    for ref, row in archive["tests"].items():
+        run = row["run"]
+        if not run:
+            continue
+        needed.add(run)
+        record = dict(run=run, counts=row["history"][run], test_match=row["test_match"])
+        if "collected_as" in row:
+            record["collected_as"] = row["collected_as"]
+        earlier = {
+            name: counts
+            for name, counts in row["history"].items()
+            if name != run and set(counts) - {"passed"}
+        }
+        if earlier:
+            record["earlier"] = earlier
+            needed.update(earlier)
+        tests[ref] = record
+    runs = {
+        name: dict(date=row["started"][:10], junit=row["junit"], manifest=row["manifest"])
+        for name, row in archive["runs"].items()
+        if name in needed
+    }
+    items = {
+        key: {k: row[k] for k in ("recorded", "both_same", "sources")}
+        for key, row in archive["items"].items()
+    }
+    return dict(items=items, tests=tests, runs=runs)
+
+
 def render(data: Row) -> dict[str, str]:
-    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    payload = dict(data, historical=graph_records(data["historical"]))
+    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     html = (HERE / "graph.in.html").read_text()
     check(html.count("__DATA__") == 1, "Missing graph data marker")
     return {

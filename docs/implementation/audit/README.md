@@ -21,13 +21,20 @@ Covered means the reviewer found concrete checks for the stated behavior. Partia
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
+## Historical test records
+
+The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
+
+Of 773 distinct named checks, 468 appear in those reports. For 227 of 394 criteria, every named check has a record. For 91 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. R-01, X-03, X-04
-2. R-02, X-05
-3. R-03
+1. D-08, D-11, E-12, R-01, X-03, X-04
+2. D-09, D-10, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -49,12 +56,14 @@ Wave | Task | Needs | State | Effect
 2 | [H-07](#h-07) Reconcile invoices from receipts | A-01 | checked | not applicable
 2 | [H-08](#h-08) Recover interrupted application | A-01 | checked | not applicable
 2 | [H-10](#h-10) Incremental durable reads | A-01 | measured | benefit
+3 | [A-06](#a-06) Reconcile individual historical test executions | A-02, A-03, A-04, A-05 | checked | not applicable
 3 | [D-03](#d-03) Run an independent comparison | D-02, H-02, H-03 | checked | not applicable
 3 | [D-06](#d-06) Locate hotspots in an existing trusted workload | D-01, D-02 | checked | not applicable
 3 | [D-07](#d-07) Inspect mixed projects without running application code | D-01, D-02 | checked | not applicable
 3 | [E-03](#e-03) Freeze recursion comparison | E-01 | reviewed | not applicable
 3 | [E-06](#e-06) Repeat the contextual routing study | H-01, A-05 | measured | adverse
 3 | [E-11](#e-11) Measure the contribution of nine computational choices | E-01 | measured | mixed
+3 | [E-12](#e-12) Repeat the seven application protocols | E-02 | active | untested
 3 | [H-09](#h-09) Settle late native invoices | H-02 | checked | not applicable
 3 | [H-11](#h-11) Reject reused cohorts and conflicting reports | A-04 | checked | not applicable
 3 | [H-12](#h-12) Limit exported inputs to approved content | A-03 | checked | not applicable
@@ -90,6 +99,7 @@ Wave | Task | Needs | State | Effect
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
+5 | [D-11](#d-11) Pick a comparison directly from a workload profile | D-06, D-04 | planned | not applicable
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05, E-08, E-09, E-10 | measured | mixed
 5 | [E-07](#e-07) Trace two real selector adoptions on a favorable fixture | E-04 | measured | mixed
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
@@ -97,9 +107,12 @@ Wave | Task | Needs | State | Effect
 5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, D-06, D-07, E-02, E-04, E-05, E-06, E-07, E-11, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, R-01, R-04, R-05, R-06, R-07, R-08, X-01, X-02 | planned | not applicable
+6 | [D-08](#d-08) Challenge recommendations on fresh workload and cost panels | D-04, E-05 | active | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
-7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | active | not applicable
+7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | active | not applicable
+8 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, E-02, E-04, E-05, E-06, E-07, E-11, E-12, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, R-01, R-04, R-05, R-06, R-07, R-08, X-01, X-02 | planned | not applicable
+9 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -110,6 +123,7 @@ python -IB plan.py --check
 python -IB plan.py --remaining R-02 X-05
 python -IB plan.py --id E2E-009
 python -IB plan.py --impact H-01
+python -IB historical_cases.py --details
 ```
 
 Edit [register.json](register.json) and [criterion reviews](reviews/), then run `python -IB plan.py`. Add `--complete` to require a judgment for every historical ID. The checker rejects duplicate reviews, stale views, missing symbols and edges, dependency cycles and changed historical register digests. The original evidence remains available even when its illustrative case supplies little support for an individual claim.
@@ -1193,3 +1207,70 @@ Related work includes DSC-065, DSC-069, DSC-078, DSC-089.
 - [`verify`](../../../docs/implementation/audit/verify_discovery_runtime.py#L550)
 - [`test_guided_and_manual_binding_compare_same_work_and_independent_undo`](../../../tests/test_audit_installed_results.py#L26)
 - [`test_incomplete_services_different_artifacts_and_unaccounted_resume_are_rejected`](../../../tests/test_audit_installed_results.py#L36)
+
+### A-06
+
+**Reconcile individual historical test executions**
+
+Resolve dated test outcomes and direct input hashes from original reports. Preserve failures and distinguish missing evidence from a failed test.
+
+A matching source and test file do not establish unchanged indirect dependencies or a new execution.
+
+Related work includes DSC-090, REV-4, ADP-020.
+
+- [`historical-cases.md`](../../../docs/implementation/audit/historical-cases.md)
+- [`inspect`](../../../docs/implementation/audit/historical_cases.py#L245)
+- [`test_preserved_failures_and_runs_for_all_referenced_cases`](../../../tests/test_audit_historical_cases.py#L15)
+- [`test_mixed_class_outcomes_are_not_promoted_and_inputs_use_the_same_run`](../../../tests/test_audit_historical_cases.py#L55)
+- [`test_reject_duplicate_observations_counts_and_modified_archives`](../../../tests/test_audit_historical_cases.py#L99)
+- [`test_historical_records_stay_separate_and_use_only_selected_metadata`](../../../tests/test_audit_plan.py#L37)
+
+### D-08
+
+**Challenge recommendations on fresh workload and cost panels**
+
+Verify the frozen winner against fixed alternatives, charge the entire measured invoice, test adverse scenarios and prevent a rejected change from becoming the recommendation.
+
+Local projections stay conditional on stated usage, prices and independent sampling.
+
+Related work includes B46, B47, B48.
+
+### D-09
+
+**Start from bounded local observations**
+
+Observe an explicitly registered function, minimize and bound local retention and convert one window into an authorized experiment. Preserve caller behavior and stop on contradictory evidence.
+
+Baseline equivalence does not establish independent correctness.
+
+Related work includes B36, B46.
+
+### D-10
+
+**Connect an independently implemented operation**
+
+Send only a typed configuration and one input to a registered operation. Validate replies and qualify against host-owned criteria. Demonstrate outside Python.
+
+The operator owns transport authorization, timeout and disclosure.
+
+Related work includes B36, B46.
+
+### D-11
+
+**Pick a comparison directly from a workload profile**
+
+Prioritize registered, affordable targets by self time and block selection from another inventory or a poorly covered workload.
+
+Host sampling, unobserved work and timing noise limit inference.
+
+Related work includes B36, B46.
+
+### E-12
+
+**Repeat the seven application protocols**
+
+Compare the candidate against the exact prior distribution and independently reconcile all receipts, endpoints, misses, recovery and native effects.
+
+The panels are public regression material. New field effects require genuinely independent inputs.
+
+Related work includes DSC-082, DSC-084.

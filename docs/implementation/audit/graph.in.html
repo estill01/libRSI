@@ -16,6 +16,7 @@ main{padding-top:20px}.bar,.filters,.tabs,.side,.pair,.pills{display:flex;align-
 .rows{background:white}.row{width:100%;align-items:center;gap:15px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 16px;font-size:14px}.row .maintext{flex:1}.row .id{min-width:74px}.row .sub{font-size:12px;color:var(--ink2);display:block;margin-top:3px}.row.sel{box-shadow:inset 4px 0 var(--teal)}h2{font-weight:650;margin:12px 0;font-size:21px;line-height:1.25;letter-spacing:-.02em}h3{font-weight:680;font-size:13px;margin:19px 0 6px}.note,.foot{font-size:13px;color:var(--ink2)}aside p{font-size:14px;overflow-wrap:anywhere}aside .note{margin-top:10px}.caution{border-left:3px solid #d4973f;background:#fff8eb;padding:9px 11px}.subtext{display:block;color:var(--ink2);font-size:12px}.foot{padding:12px 2px}.links{padding:0;margin:0;list-style:none}.links li{margin-bottom:9px}a{font:12px/1.45 var(--mono);color:#005e83;overflow-wrap:anywhere}details{font-size:13px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}summary{font-weight:600;cursor:pointer}details p{margin-top:8px}.step{margin:8px 0}.empty{margin:26px;color:var(--ink2)}[hidden]{display:none!important}
 @media(max-width:1060px){.lead{align-items:start;flex-direction:column}.stat{padding-left:10px}.numbers{flex-wrap:wrap}.inner{padding-top:17px;padding-bottom:18px}.main{grid-template-columns:minmax(0,1fr) 310px}}
 @media(max-width:780px){.main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);height:auto;max-height:none}.viewport{height:43vh;min-height:270px}.stat{min-width:70px;max-width:24vw;font-size:11px}.stat b{font-size:20px}.row{padding:11px;gap:7px}.row .id{min-width:0}.filters{width:100%}.filters input{width:100%}button,select{font-size:13px;padding:7px 9px}.tabs button{font-size:12px}.inner,main{padding-left:12px;padding-right:12px}.card{box-shadow:none}.card.sel{box-shadow:inset 0 0 0 1px var(--teal)}}
+.subtext,.row .maintext,.record{min-width:0;overflow-wrap:anywhere}.record{margin-top:10px}.record details{margin-top:5px;padding-top:5px}.record ul{padding-left:18px;margin:4px 0}.record summary:focus-visible{outline:3px solid #ec9f28;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -29,6 +30,13 @@ main{padding-top:20px}.bar,.filters,.tabs,.side,.pair,.pills{display:flex;align-
 <div class="filters">
 <input id="query" type="search" placeholder="Find an ID, test or topic" aria-label="Search">
 <select id="series" aria-label="Register"></select><select id="status" aria-label="Review or work status"></select>
+<select id="archive" aria-label="Historical test records" hidden>
+<option value="">Historical records · All</option>
+<option value="all">All tests recorded</option>
+<option value="some">Some tests recorded</option>
+<option value="none">No tests recorded</option>
+<option value="same">All direct files match</option>
+</select>
 <button id="reset">Reset</button></div>
 </nav>
 <div class="main">
@@ -47,7 +55,7 @@ main{padding-top:20px}.bar,.filters,.tabs,.side,.pair,.pills{display:flex;align-
 <script>
 'use strict';
 const $=id=>document.getElementById(id), data=JSON.parse($('payload').textContent);
-const {tasks,items,blocks,waves,remaining,lines}=data;
+const {tasks,items,blocks,waves,remaining,lines,historical}=data;
 const ids=waves.flat(), criteria=Object.keys(items);
 function text(parent,tag,value='',css=''){
   const el=document.createElement(tag); el.className=css; el.textContent=value; parent.append(el); return el;
@@ -75,6 +83,7 @@ function filterOptions() {
   const labels=work?Object.entries(profiles):['Original','Exchange','Transfer'].map(x=>[x,x]);
   selectOptions($('series'),[['',work?'All workstreams':'All registers'],...labels]);
   $('series').hidden=mode==='modules';
+  $('archive').hidden=work;$('archive').value='';
   const unique=[...new Set((work?ids:criteria).map(state))].sort();
   selectOptions($('status'),[['','All states'],...unique.map(x=>[x,x])]);
 }
@@ -101,17 +110,55 @@ function linksTo(parent,title,refs){
     }
   }
 }
-function citations(parent,heading,refs){
+function reference(parent,label,path,line){
+  const link=text(parent,'a',label);
+  link.href='https://github.com/estill01/libRSI/blob/main/'+path.split('/').map(encodeURIComponent).join('/')+(line?'#L'+line:'');
+  link.rel='noopener noreferrer';link.target='_blank';
+}
+function archivedChecks(parent,k){
+  const archive=historical.items[k], n=items[k].tests?.length||0;
+  text(parent,'h3','Historical test records');
+  text(parent,'p',archive.recorded+' of '+n+' named checks recorded. '+archive.both_same+' with matching test and source files.');
+  if(!archive.recorded)return;
+  text(parent,'p','Each check uses its latest archived report. File hashes alone cannot establish a current result.','note');
+  for(const [name,source] of Object.entries(archive.sources)){
+    const run=historical.runs[name], group=text(parent,'div','','record');
+    reference(group,run.date+' UTC · '+name+' · JUnit',run.junit);
+    group.append(' · ');reference(group,'Input hashes for '+name,run.manifest);
+    if(source.match==='same'){
+      text(group,'span','All listed sources match.','subtext');
+    }else{
+      const fold=text(group,'details');
+      text(fold,'summary','Sources · '+source.changed.length+' changed · '+source.unknown.length+' unverified');
+      const list=text(fold,'ul');
+      for(const file of source.changed)text(list,'li','Changed · '+file);
+      for(const file of source.unknown)text(list,'li','Unverified · '+file);
+      if(!source.changed.length&&!source.unknown.length)text(list,'li','No source file was listed.');
+    }
+  }
+}
+const outcomes=counts=>Object.entries(counts).map(([state,n])=>n+' '+state).join(', ');
+function archivedResult(parent,ref){
+  const row=historical.tests[ref];
+  if(!row){text(parent,'span','No historical record','subtext');return}
+  const match={same:'Test file matches',changed:'Test file changed',unknown:'Test file unverified'};
+  text(parent,'span','Historical · '+row.run+' · '+outcomes(row.counts)+' · '+match[row.test_match],'subtext');
+  if(row.collected_as)text(parent,'span','Collected as '+row.collected_as,'subtext');
+  for(const [name,counts] of Object.entries(row.earlier||{})){
+    const run=historical.runs[name];
+    reference(parent,'Earlier '+run.date+' UTC · '+name+' · '+outcomes(counts),run.junit);
+  }
+}
+function citations(parent,heading,refs,showHistory=false){
   if(!refs||!refs.length)return;
   text(parent,'h3',heading);
   const ul=text(parent,'ul','','links');
   for(const ref of refs){
     const [path,...parts]=ref.split('::');
     const li=text(ul,'li');
-    const link=text(li,'a',parts.length?parts.join('.') : path.split('/').pop());
-    link.href='https://github.com/estill01/libRSI/blob/main/'+path.split('/').map(encodeURIComponent).join('/')+(lines[ref]?'#L'+lines[ref]:'');
-    link.rel='noopener noreferrer';link.target='_blank';
+    reference(li,parts.length?parts.join('.') : path.split('/').pop(),path,lines[ref]);
     text(li,'span',path,'subtext');
+    if(showHistory)archivedResult(li,ref);
   }
 }
 function inspect(k){
@@ -127,6 +174,7 @@ function inspect(k){
   text(d,'h3','Acceptance');text(d,'p',t.acceptance);
   if(t.finding){text(d,'h3','Review');text(d,'p',t.finding)}
   if(t.limit||t.gap){text(d,'h3',work?'Scope':'Remaining limit');text(d,'p',t.limit||t.gap,'caution')}
+  if(!work)archivedChecks(d,k);
   linksTo(d,'Prerequisites',t.needs);
   if(work){
     linksTo(d,'Enables',children(k));linksTo(d,'Related criteria and blocks',t.links);
@@ -139,7 +187,7 @@ function inspect(k){
     if(t.block)linksTo(d,'Same block',[t.block]);
     linksTo(d,'Related work',ids.filter(i=>tasks[i].links.some(x=>x===k||x===t.block)));
     if(t.previous){const old=text(d,'details');text(old,'summary','Historical scope or command');text(old,'p',t.previous,'note')}
-    citations(d,'Implementation',t.source);citations(d,'Named checks',t.tests);
+    citations(d,'Implementation',t.source);citations(d,'Named checks',t.tests,true);
   }
 }
 function closure(k,get,seen=new Set()){
@@ -149,6 +197,7 @@ function closure(k,get,seen=new Set()){
 const parents=k=>tasks[k].needs;
 function matches(){
   const query=$('query').value.toLowerCase().trim(), scope=$('series').value, filter=$('status').value;
+  const archive=$('archive').value;
   if(focused)return [...closure(selected,parents),selected,...children(selected)];
   return (mode==='work'?ids:criteria).filter(k=>{
     const node=nodes[k];
@@ -156,6 +205,13 @@ function matches(){
     if(ready&&!(data.pending[0]||[]).includes(k))return false;
     if(filter&&filter!==state(k))return false;
     if(scope&&(mode==='work'?k[0]:node.series)!==scope)return false;
+    if(mode!=='work'&&archive){
+      const {recorded,both_same}=historical.items[k], total=node.tests?.length||0;
+      if(archive==='same'&&(!total||both_same!==total))return false;
+      if(archive==='all'&&(!total||recorded!==total))return false;
+      if(archive==='some'&&(!recorded||recorded===total))return false;
+      if(archive==='none'&&recorded)return false;
+    }
     if(query.startsWith('@'))return node.block?.toLowerCase()===query.slice(1);
     if(!query)return true;
     const body=[k,node.title,node.acceptance,node.finding,node.gap,node.limit,node.block,...(node.refs||[]),...(node.tests||[]),...(node.source||[])].join(' ').toLowerCase();
@@ -171,7 +227,7 @@ function render(focus=false) {
     toggle($(id),flag); $(id).hidden=!work;
   }
   $('summary').textContent=keys.length+' of '+(work?ids.length:mode==='modules'?196:criteria.length)+(work?' tasks':' criteria');
-  $('foot').textContent=work?'Read left to right. Tasks in the same wave can proceed together. Select a task for evidence and remaining work. An external task needs independent input.':'Covered means a specific assertion was found. Open a criterion for the actual scope and limitations. Earlier status is preserved independently. Links open repository sources.';
+  $('foot').textContent=work?'Read left to right. Tasks in the same wave can proceed together. Select a task for evidence and remaining work. An external task needs independent input.':'Covered means a specific assertion was found. Recorded counts refer only to historical reports. A file match requires the test and every listed source to match its recorded inputs. Links open repository sources.';
   sheet.replaceChildren();sheet.className=list?'rows':'sheet';
   sheet.style.width=sheet.style.height='';
   inspect(chosen);
@@ -221,7 +277,8 @@ function render(focus=false) {
     if(!list)tag(head,state(k));
     const title=text(card,'span',v.title,'maintext');
     if(list){
-      text(title,'span',work?[profiles[k[0]],...v.needs].join(' · '):[v.series,v.block,codes[v.evidence]].filter(Boolean).join(' · '),'sub');
+      const context=work?[profiles[k[0]],...v.needs]:[v.series,v.block,codes[v.evidence],historical.items[k].recorded+'/'+(v.tests?.length||0)+' recorded'];
+      text(title,'span',context.filter(Boolean).join(' · '),'sub');
       tag(head,state(k));
     }
   }
@@ -237,7 +294,7 @@ $('list').onclick=()=>{list=true;render(true)};$('graph').onclick=()=>{list=fals
 $('frontier').onclick=()=>{ready=!ready;focused=false;render(true)};
 $('near').onclick=()=>{const active=!focused;reset('work');focused=active&&Object.hasOwn(tasks,selected);render(true)};
 function refilter(){focused=false;render(true)}
-$('series').onchange=$('status').onchange=$('query').oninput=refilter;
+$('archive').onchange=$('series').onchange=$('status').onchange=$('query').oninput=refilter;
 const initial=location.hash.slice(1);
 if(Object.hasOwn(nodes,initial))jump(initial);else{reset('work');render(true)}
 </script>

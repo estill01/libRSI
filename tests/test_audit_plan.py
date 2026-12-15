@@ -1,6 +1,8 @@
 """The audit must not silently promote an uninspected requirement or stale evidence."""
 
+import json
 from graphlib import CycleError
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 import pytest
@@ -8,8 +10,12 @@ import pytest
 from docs.implementation.audit import plan
 
 
-def test_three_preserved_registers_and_review_coverage() -> None:
-    data = plan.compile_plan(complete=True)
+@pytest.fixture(scope="module")
+def data() -> plan.Row:
+    return plan.compile_plan(complete=True)
+
+
+def test_three_preserved_registers_and_review_coverage(data: plan.Row) -> None:
     tasks, items = data["tasks"], data["items"]
     groups = [tasks[f"A-{i:02d}"]["links"] for i in range(2, 6)]
     assert [len(x) for x in groups] == [196, 166, 12, 20]
@@ -26,6 +32,62 @@ def test_three_preserved_registers_and_review_coverage() -> None:
     assert "T-20" in views["criteria.md"]
     assert "<script src=" not in views["graph.html"]
     assert "__DATA__" not in views["graph.html"]
+
+
+def test_historical_records_stay_separate_and_use_only_selected_metadata(data: plan.Row) -> None:
+    archive = data["historical"]
+    views = plan.render(data)
+    summary = archive["summary"]
+    assert "## Historical test records" in views["README.md"]
+    assert (
+        f"{summary['all_references']['recorded']} of {len(data['items'])} criteria"
+        in views["README.md"]
+    )
+    assert "2 failures" in views["README.md"] and "No second full run" in views["README.md"]
+    html = views["graph.html"]
+    assert 'aria-label="Historical test records" hidden' in html
+    script = html.split('<script id="payload" type="application/json">')[1].split("</script>")[0]
+    embedded = json.loads(script)
+    assert embedded["items"] == data["items"] and embedded["tasks"] == data["tasks"]
+    shown = embedded["historical"]
+    assert shown["tests"].keys() == {k for k, v in archive["tests"].items() if v["run"]}
+    for key, row in data["items"].items():
+        counts = archive["items"][key]
+        assert (
+            f"[Historical records](graph.html#{key}) · {counts['recorded']} of {len(row['tests'])} checks recorded · {counts['both_same']} with matching files"
+            in views["criteria.md"]
+        )
+        assert shown["items"][key]["recorded"] == sum(ref in shown["tests"] for ref in row["tests"])
+        assert shown["items"][key]["both_same"] == sum(
+            shown["tests"][ref]["test_match"] == "same"
+            and shown["items"][key]["sources"][shown["tests"][ref]["run"]]["match"] == "same"
+            for ref in row["tests"]
+            if ref in shown["tests"]
+        )
+    assert all("history" not in row for row in shown["tests"].values())
+    for name, run in shown["runs"].items():
+        assert set(run) == {"date", "manifest", "junit"}
+        assert run["date"] == archive["runs"][name]["started"][:10]
+        assert run["manifest"] == archive["runs"][name]["manifest"]
+        assert run["junit"] == archive["runs"][name]["junit"]
+    assert len(shown["runs"]) < len(archive["runs"])
+
+
+def test_standalone_plan_preserves_failures_from_other_directories(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    spec = spec_from_file_location("isolated_audit", plan.__file__)
+    assert spec and spec.loader
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    ref = "tests/test_calibrated_evaluation.py::test_direct_constraints_validation_and_monitoring"
+    item = dict(tests=[ref], source=["src/librsi/autonomous/engine.py"])
+    records = module.graph_records(module.historical_records({"example": item}))
+    test = records["tests"][ref]
+    assert test["run"] == "exchange/wheel" and test["counts"] == {"passed": 1}
+    assert test["earlier"] == {"exchange/full": {"failed": 1}}
+    assert records["runs"].keys() == {"exchange/full", "exchange/wheel"}
 
 
 def test_graph_rejects_cycles_and_unknown_work() -> None:

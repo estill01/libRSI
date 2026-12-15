@@ -1024,14 +1024,20 @@
         "A-03",
         "A-04",
         "A-05",
+        "A-06",
         "D-06",
         "D-07",
+        "D-08",
+        "D-09",
+        "D-10",
+        "D-11",
         "E-02",
         "E-04",
         "E-05",
         "E-06",
         "E-07",
         "E-11",
+        "E-12",
         "H-10",
         "H-11",
         "H-12",
@@ -1883,6 +1889,112 @@
         "tests/test_audit_installed_results.py::test_incomplete_services_different_artifacts_and_unaccounted_resume_are_rejected"
       ],
       "effect": "not applicable"
+    },
+    "A-06": {
+      "title": "Reconcile individual historical test executions",
+      "needs": [
+        "A-02",
+        "A-03",
+        "A-04",
+        "A-05"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-090",
+        "REV-4",
+        "ADP-020"
+      ],
+      "acceptance": "Resolve dated test outcomes and direct input hashes from original reports. Preserve failures and distinguish missing evidence from a failed test.",
+      "limit": "A matching source and test file do not establish unchanged indirect dependencies or a new execution.",
+      "refs": [
+        "docs/implementation/audit/historical-cases.md",
+        "docs/implementation/audit/historical_cases.py::inspect",
+        "tests/test_audit_historical_cases.py::test_preserved_failures_and_runs_for_all_referenced_cases",
+        "tests/test_audit_historical_cases.py::test_mixed_class_outcomes_are_not_promoted_and_inputs_use_the_same_run",
+        "tests/test_audit_historical_cases.py::test_reject_duplicate_observations_counts_and_modified_archives",
+        "tests/test_audit_plan.py::test_historical_records_stay_separate_and_use_only_selected_metadata"
+      ],
+      "effect": "not applicable"
+    },
+    "D-08": {
+      "title": "Challenge recommendations on fresh workload and cost panels",
+      "needs": [
+        "D-04",
+        "E-05"
+      ],
+      "state": "active",
+      "links": [
+        "B46",
+        "B47",
+        "B48"
+      ],
+      "acceptance": "Verify the frozen winner against fixed alternatives, charge the entire measured invoice, test adverse scenarios and prevent a rejected change from becoming the recommendation.",
+      "limit": "Local projections stay conditional on stated usage, prices and independent sampling.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-09": {
+      "title": "Start from bounded local observations",
+      "needs": [
+        "D-08",
+        "D-02"
+      ],
+      "state": "active",
+      "links": [
+        "B36",
+        "B46"
+      ],
+      "acceptance": "Observe an explicitly registered function, minimize and bound local retention and convert one window into an authorized experiment. Preserve caller behavior and stop on contradictory evidence.",
+      "limit": "Baseline equivalence does not establish independent correctness.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-10": {
+      "title": "Connect an independently implemented operation",
+      "needs": [
+        "D-08",
+        "D-07"
+      ],
+      "state": "active",
+      "links": [
+        "B36",
+        "B46"
+      ],
+      "acceptance": "Send only a typed configuration and one input to a registered operation. Validate replies and qualify against host-owned criteria. Demonstrate outside Python.",
+      "limit": "The operator owns transport authorization, timeout and disclosure.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-11": {
+      "title": "Pick a comparison directly from a workload profile",
+      "needs": [
+        "D-06",
+        "D-04"
+      ],
+      "state": "planned",
+      "links": [
+        "B36",
+        "B46"
+      ],
+      "acceptance": "Prioritize registered, affordable targets by self time and block selection from another inventory or a poorly covered workload.",
+      "limit": "Host sampling, unobserved work and timing noise limit inference.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "E-12": {
+      "title": "Repeat the seven application protocols",
+      "needs": [
+        "E-02"
+      ],
+      "state": "active",
+      "links": [
+        "DSC-082",
+        "DSC-084"
+      ],
+      "acceptance": "Compare the candidate against the exact prior distribution and independently reconcile all receipts, endpoints, misses, recovery and native effects.",
+      "limit": "The panels are public regression material. New field effects require genuinely independent inputs.",
+      "refs": [],
+      "effect": "untested"
     }
   }
 }
