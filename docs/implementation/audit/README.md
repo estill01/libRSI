@@ -1639,8 +1639,8 @@ Only directly observed nodes count toward current verification. Neither passing 
 
 Related work includes DSC-090, EXT-032, REV-4.
 
-- [`archive_check`](../../../docs/implementation/audit/observe.py#L109)
-- [`verify_phases`](../../../docs/implementation/audit/observe.py#L208)
+- [`archive_check`](../../../docs/implementation/audit/observe.py#L112)
+- [`verify_phases`](../../../docs/implementation/audit/observe.py#L211)
 - [`test_expected_failure_deselection_and_unexpected_phase_do_not_count`](../../../tests/test_audit_observe.py#L41)
 - [`test_pinned_observation_separates_input_drift_from_a_forged_pass`](../../../tests/test_audit_observe.py#L66)
 - [`test_candidate_sources_and_installed_bytes_must_match`](../../../tests/test_audit_observe.py#L100)

@@ -46,6 +46,8 @@ CASES = {
     "tests/test_callback_issuance.py::test_hard_exit_blocks_unpaid_retries_across_native_callbacks": 3,
     "tests/test_audit_joint.py::test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes": 1,
     "tests/test_audit_sessions.py::test_expired_publication_reconciles_without_new_review": 6,
+    "tests/test_tuning_substitutes.py::test_matching_assertions_shortlist_without_running_a_substitute": 1,
+    "tests/test_contextual_controls.py::test_direct_veto_and_committed_invoice_survive_profile_reopen": 1,
 }
 
 HELPERS = [
@@ -59,6 +61,7 @@ HELPERS = [
     "tests/test_session_routes.py",
     "tests/test_goal_contracts.py",
     "tests/test_dsc_knowledge.py",
+    "tests/test_contextual_recursion.py",
     "tests/test_calibrated_evaluation.py",
     "tests/test_delegated_inputs.py",
     "tests/test_audit_computation.py",
