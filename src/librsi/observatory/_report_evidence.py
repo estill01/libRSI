@@ -122,6 +122,90 @@ def _learn_stage(lines: list[str], row: Document) -> None:
         _roots(lines, child, "run_root state_root")
 
 
+def _portfolio(lines: list[str], data: Document) -> None:
+    _row(
+        lines,
+        "Investigation",
+        data,
+        "portfolio_mode aggregation disposition reason terminal_status",
+    )
+    _row(
+        lines,
+        "Recorded work",
+        data,
+        "hypotheses experiments batches unavailable reused gathered missing_receipt",
+    )
+    _row(lines, "Disposition", data, "branches_known supported rejected retired findings")
+    _roots(lines, data, "request_root result_root")
+    for item in data.get("branches") or []:
+        _row(
+            lines,
+            "Hypothesis",
+            item,
+            "ordinal confidence status retired_reason experiments gathered reused",
+        )
+        _roots(lines, item, "hypothesis_root belief_root")
+    if data.get("truncated"):
+        lines.append(
+            "Only a subset of hypotheses is displayed. Totals cover the full investigation."
+        )
+    if not data.get("branches_known"):
+        lines.append("Branch evidence cannot be reconstructed from this checkpoint.")
+    lines.append(
+        "Policy scores summarize evidence. This investigation grants no application approval."
+    )
+
+
+def _branch(lines: list[str], data: Document) -> None:
+    _row(
+        lines,
+        "Action",
+        data,
+        "stage action_role action_status source ordinal iteration basis eligible failure_class",
+    )
+    _row(lines, "Policy", data, "mode aggregation supported_threshold rejected_threshold")
+    _row(
+        lines,
+        "Weights",
+        data,
+        "support_scale counterexample_scale qualification_scale null_is_neutral",
+    )
+    _row(lines, "Limits", data, "hypothesis_limit experiment_limit redesign_limit")
+    _row(lines, "Design", data, "method measurements")
+    _row(
+        lines,
+        "Evidence",
+        data,
+        "collection gathered reused invalid_observations before after status retired_reason",
+    )
+    _roots(
+        lines,
+        data,
+        "action_root frontier_root response_root hypothesis_root experiment_root prior_experiment_root belief_before_root belief_root batch_root",
+    )
+    for proposal in data.get("proposals", []):
+        _row(lines, "Proposed", proposal, "ordinal proposal_score predictions hypothesis_root")
+    for item in data.get("branches", []):
+        if prior := item.get("prior"):
+            _row(
+                lines,
+                "Prior hypothesis",
+                item,
+                "ordinal confidence status reused hypothesis_root belief_root",
+            )
+            _observations(lines, prior)
+    _observations(lines, data)
+
+
+def _observations(lines: list[str], data: Document) -> None:
+    for key, count in data.get("relationships", {}).items():
+        lines.append(f"{key}  count {_value(count)} · weight {_value(data['weights'][key])}")
+    for item in data.get("evidence_items", []):
+        _row(lines, "Observation", item, "relationship weight root")
+    if data.get("truncated"):
+        lines.append("Only a subset of individual records is shown.")
+
+
 def _session(lines: list[str], data: Document) -> None:
     _row(
         lines, "Controller", data, "workflow phase reason rounds diagnostic_rounds qualified_rounds"
@@ -365,6 +449,8 @@ def decision(run: Document) -> list[str]:
     elif run["mode"] == "native":
         if key == "native-learning" and workflow == "learning":
             _learning(lines, data)
+        elif key == "native-runtime" and workflow == "branches":
+            _portfolio(lines, data)
         elif key == "native-session" and workflow in {"session", "discovery"}:
             _session(lines, data)
             if evidence.get("open_actions"):
@@ -420,6 +506,17 @@ def event(run: Document, item: Document) -> list[str]:
         _session(lines, row["decision"])
         _row(lines, "Closing recount", row.get("audit"), "baseline correct cases supported")
         _roots(lines, row["provenance"], "plan menu invoice development closing")
+    elif native and key == "native-runtime":
+        _row(
+            lines,
+            "Runtime",
+            row,
+            "actions pending failures retries action_limit retry_limit failure_limit failure_class unshown_meters",
+        )
+        if row.get("charges"):
+            lines.append("Action charges, included in usage  " + _meters(row["charges"]))
+        if action := row.get("branch"):
+            _branch(lines, action)
     elif native and key == "native-investigation":
         _investigation_stage(lines, row)
     elif native and key == "native-session" and "maximum" in row:

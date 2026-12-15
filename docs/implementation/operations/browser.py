@@ -800,6 +800,94 @@ def intelligence(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def branches(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    root = profiles(home, "branches")
+    before = snapshot(root)
+    resize(page, 1360)
+    with serve(binary, home, "--read-only", "--watch", str(root / "ordinary")) as url:
+        view = journal(page, url, "runtime")
+        route = "run/" + view["id"]
+        visit(page, url, route)
+        expect(page.locator(".traceHero")).to_contain_text("1 supported finding")
+        expect(page.locator("#traceDetail")).to_contain_text("Proposal score 0.9")
+        expect(page.locator("#traceDetail")).to_contain_text("Support at or above")
+        expect(page.locator("#traceDetail")).to_contain_text("Reject at or below")
+        expect(page.locator("#traceDetail")).to_contain_text("Per unit of evidence weight")
+        changes = page.locator(".scoreChanges .traceItem")
+        expect(changes).to_have_count(2)
+        expect(changes.first).to_contain_text("0.5 → 0.1")
+        expect(changes.last).to_contain_text("0.5 → 0.9")
+        comparisons = [
+            e
+            for e in view["events"]
+            if e["evidence"].get("branch", {}).get("collection") == "collected"
+        ]
+        one, two = [e["evidence"]["branch"] for e in comparisons]
+        first, second = [e["seq"] for e in comparisons]
+        assert one["weights"] == {"counterexample": 2} and two["weights"] == {"support": 2}
+        payload, report = exports(page)
+        assert payload == view and view["outcome"]["evidence"]["decision"]["result_root"] in report
+        assert (
+            "counterexample  count 2 · weight 2" in report
+            and "support  count 2 · weight 2" in report
+        )
+        assert all(e["root"] in report for e in one["evidence_items"] + two["evidence_items"])
+        click(page, "Measurements")
+        shot(page, folder, "branches")
+        changes.first.click()
+        expect(page.locator("dialog")).to_contain_text("Counterexample × 2 · weight 2")
+        page.keyboard.press("Escape")
+        visit(page, url, route + "?at=" + str(first - 1))
+        expect(page.locator("#scrub")).to_have_value(str(first - 1))
+        expect(changes).to_have_count(0)
+        click(page, "Next event")
+        expect(changes).to_have_count(1)
+        prefix, text = exports(page, f"Export through step {first}")
+        assert one["batch_root"] in text and two["batch_root"] not in text + json.dumps(prefix)
+        assert second > first and not prefix.get("outcome")
+    labels = home / "branches-labels.json"
+    labels.write_text(
+        json.dumps(
+            {
+                one["hypothesis_root"]: "First proposed explanation",
+                one["experiment_root"]: "Reviewed experiment",
+            }
+        )
+    )
+    with serve(
+        binary, home, "--watch", str(root / "ordinary"), "--labels", str(labels), "--read-only"
+    ) as url:
+        visit(page, url, route)
+        expect(changes.first).to_contain_text("First proposed explanation")
+        changes.first.click()
+        expect(page.locator("dialog")).to_contain_text("Reviewed experiment")
+        page.keyboard.press("Escape")
+        visit(page, url, route + "?at=2")
+        expect(page.locator("#scrub")).to_have_value("2")
+        _, text = exports(page, "Export through step 2")
+        assert "First proposed explanation" not in text and "Reviewed experiment" not in text
+    resize(page, 360)
+    for case in ("reuse", "unbound"):
+        with serve(binary, home, "--read-only", "--watch", str(root / case)) as url:
+            view = journal(page, url, "runtime")
+            visit(page, url, "run/" + view["id"])
+            if case == "reuse":
+                expect(page.locator(".traceHero")).to_contain_text("3 reused")
+                expect(page.locator(".tracePrior")).to_contain_text("Support × 3")
+                expect(page.locator(".tracePrior")).to_contain_text("More references")
+                shot(page, folder, "prior-mobile")
+                _, report = exports(page)
+                assert "Prior hypothesis  ordinal 1" in report and "support  count 3" in report
+            else:
+                expect(page.locator("#traceDetail")).to_contain_text("No saved list of hypotheses")
+                expect(page.locator(".tracePrior")).to_have_count(0)
+                expect(page.locator(".traceHero")).to_contain_text("Unknown")
+    assert before == snapshot(root)
+    print(
+        "Verified hypothesis scoring and selection, bounded prior evidence, concealed labels and unavailable history"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -815,6 +903,7 @@ def main() -> None:
             "reasoning",
             "controllers",
             "intelligence",
+            "branches",
         ],
     )
     args = parser.parse_args()
@@ -833,6 +922,7 @@ def main() -> None:
                 reasoning,
                 controllers,
                 intelligence,
+                branches,
             ):
                 if not args.only or check.__name__ == args.only:
                     check(page, args.cli.absolute(), Path(directory), args.output)

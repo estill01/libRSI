@@ -372,9 +372,14 @@
       ],
       "acceptance": "Follow each recorded investigation branch from proposal through tests and redesign to support, rejection or retirement. Keep partial and unobserved knowledge distinct. Preserve ordinary runtime behavior.",
       "verify": "Reconcile recorded thresholds and relationship counts against a real investigation in the browser, the report and native journal. Withhold later scores, handle missing evidence, retry and cancellation, reject substituted results and cap large rosters.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Two hypotheses exchanged rank after four measured observations. A null result led to redesign. Three prior supports were visible in a saved roster. Missing history stayed unknown. Browser and report matched through steps before and after measurement.",
+      "evidence": [
+        "docs/implementation/operations/branches.md",
+        "docs/implementation/operations/browser.py",
+        "tests/test_observe_branches.py",
+        "tests/test_observe_branches.py::test_same_scored_portfolio_across_prefixes_restart_and_download"
+      ]
     },
     {
       "id": "D1",
@@ -755,6 +760,44 @@
       ]
     },
     {
+      "id": "G5",
+      "title": "Connect a read-only application map",
+      "needs": [
+        "G1",
+        "B1"
+      ],
+      "capabilities": [
+        "K27",
+        "K28",
+        "K48",
+        "K53"
+      ],
+      "acceptance": "Expose bounded inferred leads through the existing workspace map under explicit startup consent. Keep measured activity, registered targets and authority separate. Never trigger application code or new scans from the browser.",
+      "verify": "Check mixed languages, a project with no leads, label review, omitted paths, measured counters, read-only access, limits, no automatic scans and mobile usability.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "G6",
+      "title": "Follow a recommendation into later use",
+      "needs": [
+        "G2",
+        "C4"
+      ],
+      "capabilities": [
+        "K28",
+        "K31",
+        "K33",
+        "K53"
+      ],
+      "acceptance": "Link a served follow-up to an exact authorized recommendation and its estimate. Distinguish paired evidence, horizon projections, actual uses, charges and unknown operational benefit. Publish only authorized aggregates.",
+      "verify": "Check an independent application answer and accounting, original decision and later controls, failure and grant withdrawal, stale or mismatched sources, bounded reporting, no double charging and effect-free reopen.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
       "id": "H1",
       "title": "Screen a new E2E-009 comparison",
       "needs": [
@@ -917,7 +960,9 @@
         "H2",
         "I1",
         "C7",
-        "C8"
+        "C8",
+        "G5",
+        "G6"
       ],
       "capabilities": [
         "K40",

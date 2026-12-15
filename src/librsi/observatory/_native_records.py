@@ -125,6 +125,16 @@ def _runtime(db: sqlite3.Connection, key: str) -> Document:
         raise ValueError("Missing runtime history")
     timeline = _Timeline("SQLiteRuntimeStore · checked transition replay")
     budget = history.run.budget
+    branches = None
+    lineage = history.run.lineage
+    if (
+        history.run.intent.record_type == "question"
+        and len(lineage) == 1
+        and lineage[0].record_type == "investigation_request"
+    ):
+        from ._native_branches import Branches
+
+        branches = Branches()
     for step in history.transitions:
         state, event = step.next_state, step.event
         failure = event.failure or (event.result.failure if event.result else None)
@@ -141,15 +151,41 @@ def _runtime(db: sqlite3.Connection, key: str) -> Document:
             charges=_meters(event.result.resource_usage) if event.result else {},
         )
         terminal = state.status in {"completed", "cancelled", "failed"}
+        note = branches.observe(step) if branches else None
+        kind = "decision" if terminal else "plan" if event.kind == "run_started" else "stage"
+        disposition = state.status if terminal else ""
+        usage = _meters(state.resource_usage)
+        title = _RUNTIME_TITLES[event.kind]
+        detail = (
+            f"{state.action_count} action{'s' if state.action_count != 1 else ''} requested, "
+            f"{len(state.pending_actions)} pending, {len(state.failures)} failures."
+        )
+        if note is not None:
+            kind, title, detail = note.kind, note.title, note.detail
+            if note.branch is not None:
+                evidence["branch"] = note.branch
+            if note.decision is not None:
+                evidence["decision"] = note.decision
+                if state.status == "completed":
+                    disposition = note.decision["disposition"] or disposition
+            evidence["unshown_meters"] = len(state.resource_usage) - len(usage)
         timeline.add(
-            "decision" if terminal else "plan" if event.kind == "run_started" else "stage",
-            _RUNTIME_TITLES[event.kind],
-            f"{state.action_count} action{'s' if state.action_count != 1 else ''} requested, {len(state.pending_actions)} pending, "
-            f"{len(state.failures)} failures.",
+            kind,
+            title,
+            detail,
             state.status,
             evidence=evidence,
-            usage=_meters(state.resource_usage),
-            disposition=state.status if terminal else "",
+            usage=usage,
+            disposition=disposition,
+        )
+    if branches and branches.observed:
+        return timeline.finish(
+            _meters(budget.resource_limits),
+            "Policy scores summarize recorded evidence. They are not calibrated probabilities. "
+            "This workflow cannot authorize application changes. Usage covers recorded public meters.",
+            "Review the host's evidence and any unsettled action before further work."
+            if terminal
+            else "Watch for the next committed action or receipt.",
         )
     return timeline.finish(
         _meters(budget.resource_limits),

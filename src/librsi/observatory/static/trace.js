@@ -121,7 +121,7 @@ const trace = (() => {
   }
   function decisionFacts(r) {
     const o = r.outcome;
-    if (!o) return "";
+    if (!o || ![o.baseline, o.observed, o.verified, o.approved, o.active].some(Boolean)) return "";
     return card(
       "What changed",
       "shield",
@@ -178,6 +178,7 @@ const trace = (() => {
     if (r.mode === "live" && r.plan.key === "network-verification" && networkView.verification)
       return networkView.verification(r);
     if (r.plan.key === "matching" && teaching.lesson(r)) return controllerView.matches(r);
+    if (r.mode === "native" && r.plan.key === "native-runtime") return runtimeView.read(r);
     if (r.mode === "native" && r.plan.key === "native-session") return controllerView.read(r);
     const adaptive = r.mode === "native" && r.plan.key === "native-learning";
     if (adaptive || (r.plan.key === "adaptive" && teaching.lesson(r))) return learningView.read(r);
@@ -200,6 +201,7 @@ const trace = (() => {
         : "";
     return (
       labels +
+      (owner && r.plan.key === "native-runtime" ? runtimeView.detail(e) : "") +
       (owner && r.plan.key === "native-session" ? controllerView.detail(e) : "") +
       (evidence.stage && evidence.threshold != null ? learningView.details(e, r) : "") +
       (child || prior

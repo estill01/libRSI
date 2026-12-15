@@ -379,6 +379,14 @@ class Native:
                     for key, root in evidence.items()
                     if key.endswith("_root") and isinstance(root, str) and root in self._labels
                 }
+                # The hypothesis and experiment identities in a checked
+                # investigation belong to one visible transition. Never
+                # infer a title from a later branch roster or an input.
+                branch = evidence.get("branch") if view["kind"] == "runtime" else None
+                if branch:
+                    for name in ("hypothesis", "experiment"):
+                        if (root := branch.get(name + "_root")) in self._labels:
+                            labels[name] = self._labels[root]
                 if labels:
                     event["captions"] = labels
         return view

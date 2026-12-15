@@ -81,8 +81,58 @@ def controllers(home: Path) -> None:
         session.cancel("private-key")
 
 
+def branches(path: Path) -> None:
+    from librsi import (
+        InvestigationRequest,
+        InvestigationWorkflow,
+        Question,
+        SQLiteKnowledgeStore,
+        SQLiteRuntimeStore,
+        persist_transitions,
+    )
+    from tests.test_block11_investigation_knowledge_dispatch import _bound_context, _stored_evidence
+    from tests.test_block11_investigation_workflow import (
+        _CompetingReasoner,
+        _FalsifyFirstExperimenter,
+    )
+
+    question = Question(prompt="Which process limits service?")
+    req = InvestigationRequest.for_question(
+        investigation_id="branches",
+        question=question,
+        max_hypotheses=2,
+        max_experiments=2,
+        max_redesigns_per_hypothesis=0,
+    )
+    workflow = InvestigationWorkflow()
+    first = workflow.start(req)
+    result = workflow.run_managed(
+        first.progress, reasoner=_CompetingReasoner(), experimenter=_FalsifyFirstExperimenter()
+    )
+    (path / "ordinary").mkdir()
+    with SQLiteRuntimeStore(path / "ordinary" / "runtime.sqlite") as store:
+        persist_transitions(store, (*first.transitions, *result.transitions))
+    for name, limit in [("reuse", 1), ("unbound", 2)]:
+        folder = path / name
+        folder.mkdir()
+        _, current, hypotheses, request = _bound_context()
+        with SQLiteKnowledgeStore(folder / "knowledge.sqlite") as memory:
+            for h in hypotheses[:limit]:
+                for i in range(1, 4):
+                    memory.put(_stored_evidence(h, current, "support", i))
+            start = workflow.start(request, knowledge_store=memory)
+            done = workflow.run_managed(
+                start.progress,
+                reasoner=_CompetingReasoner(),
+                experimenter=_FalsifyFirstExperimenter(),
+                knowledge_store=memory,
+            )
+        with SQLiteRuntimeStore(folder / "runtime.sqlite") as saved:
+            persist_transitions(saved, (*start.transitions, *done.transitions))
+
+
 if __name__ == "__main__":
     name, directory = sys.argv[1:]
     path = Path(directory)
     path.mkdir()
-    {"reasoning": reasoning, "controllers": controllers}[name](path)
+    {"reasoning": reasoning, "controllers": controllers, "branches": branches}[name](path)

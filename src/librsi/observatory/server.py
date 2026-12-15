@@ -31,6 +31,7 @@ ASSETS = {
     "trace.js": "text/javascript",
     "learning.js": "text/javascript",
     "controllers.js": "text/javascript",
+    "runtime.js": "text/javascript",
     "history.js": "text/javascript",
     "goals.js": "text/javascript",
     "index.html": "text/html",
