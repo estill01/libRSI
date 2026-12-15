@@ -258,7 +258,7 @@ Wave | Task | Needs | State | Effect
 30 | [E-27](#e-27) Measure lookup costs on the same data in isolated builds | E-26, R-20 | measured | mixed
 30 | [E-28](#e-28) Check the value of a frozen recommendation on a fresh application panel | D-20, H-54, H-59, E-26, R-20 | measured | adverse
 30 | [E-31](#e-31) Exercise the cheaper policy and economic screen from an installed package | E-30, R-20 | checked | not applicable
-31 | [E-39](#e-39) Compare observed and estimated investigation costs on a shipping workflow | D-29, H-90 | planned | not applicable
+31 | [E-39](#e-39) Compare observed and estimated investigation costs on a shipping workflow | D-29, H-90 | active | not applicable
 31 | [H-62](#h-62) Settle a serving recommendation against the complete host clock | E-28, H-59, H-60, H-61 | checked | not applicable
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
@@ -4309,6 +4309,11 @@ Run isolated cold and warm trials with separate training and independent checks 
 One local Python example is not representative of all hosting conditions or applications.
 
 Related work includes B36, B46, ECO-007, ECO-008, REV-4.
+
+- [`run.py`](../../../examples/freight/run.py)
+- [`protocol.md`](../../../docs/implementation/audit/freight/protocol.md)
+- [`collect.py`](../../../docs/implementation/audit/freight/collect.py)
+- [`score.py`](../../../docs/implementation/audit/freight/score.py)
 
 ### H-93
 

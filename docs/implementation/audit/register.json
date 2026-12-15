@@ -5952,7 +5952,7 @@
         "D-29",
         "H-90"
       ],
-      "state": "planned",
+      "state": "active",
       "links": [
         "B36",
         "B46",
@@ -5962,7 +5962,12 @@
       ],
       "acceptance": "Run isolated cold and warm trials with separate training and independent checks on two operations. Measure all stage costs including holds, compare callback forecasts with observed costs and a simple direct implementation.",
       "limit": "One local Python example is not representative of all hosting conditions or applications.",
-      "refs": [],
+      "refs": [
+        "examples/freight/run.py",
+        "docs/implementation/audit/freight/protocol.md",
+        "docs/implementation/audit/freight/collect.py",
+        "docs/implementation/audit/freight/score.py"
+      ],
       "effect": "not applicable"
     },
     "H-93": {
