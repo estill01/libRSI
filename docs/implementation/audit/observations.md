@@ -140,3 +140,21 @@ from cancellation and checks that the first observed loss survives both.
 The [graph](graph.html#T-13) offers separate filters for each build.
 Each is a selection, with the case count, timestamp and identity of the
 tested distribution available even if the current source has changed.
+
+## Follow-up and cost checks on bab6fae
+
+Follow the [installed procedure](build-followup.md) for this candidate.
+The [30 exact variants](followup-selection.json) are a separate selection
+from 23 functions. All 30 passed, including the process-exit check,
+parent and local cancellation, an interrupted application call, later
+grouped validation, ordinary fallback on unsupported arguments, exact
+large-count comparisons, distinct typed settings and a checkpoint bound
+to the two-probe strategy. A verifier replayed both held and favorable
+outcomes without an application call.
+
+The [observation](evidence/installed-bab6fae.json) pins the runner, wheel,
+archive, selection and tested bytes. The older routing receipt binds
+the [previous collector](https://github.com/estill01/libRSI/blob/9c76cb14971ddc149f5cbe497f474a66e88f24d1/docs/implementation/audit/wheel_checks.py).
+The current runner uses an explicit inventory of reviewed builds.
+A successful observation requires the same concrete cases in order
+and a passing setup, call and teardown for each.

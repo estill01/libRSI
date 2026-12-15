@@ -107,7 +107,7 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
             assert any(node in observed.inner_text() for node in run["cases"])
             receipts.add(run["receipt"])
         layout()
-    assert len(receipts) == 4
+    assert len(receipts) == len(installed["reports"])
     for revision in {r["revision"] for r in installed["reports"]}:
         page.locator("#archive").select_option(
             "candidate" if revision == installed["candidate"] else revision
@@ -116,6 +116,8 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
             ref for r in installed["reports"] if r["revision"] == revision for ref in r["tests"]
         }
         assert set(ids()) == {k for k, v in data["items"].items() if set(v["tests"]) & names}
+        if revision.startswith("bab6fae"):
+            assert {"DSC-011", "DSC-016", "DSC-084", "EVA-011", "E2E-009", "SRC-010"} <= set(ids())
         if revision.startswith("deea5f9"):
             assert {"EVA-011", "T-13", "DSC-011"} <= set(ids()) and "T-14" not in ids()
         layout()

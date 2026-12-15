@@ -260,7 +260,14 @@ def installed_record() -> Row:
         target=build.ROUTING,
         selection=HERE / "routing-selection.json",
     )
-    reports = [observation, transfer, ranking, routing]
+    followup: Row = checker("wheel_checks").read_report(
+        ROOT,
+        HERE / "evidence/installed-bab6fae.json",
+        pin="a45d94afe488e0ad469615dfd96d079dcd25723195ed0159aac87b7bcc27ea02",
+        target=build.LATEST,
+        selection=HERE / "followup-selection.json",
+    )
+    reports = [observation, transfer, ranking, routing, followup]
     check(
         all(observation[k] == transfer[k] for k in ("revision", "wheel", "python")),
         "different installed build",
@@ -268,7 +275,7 @@ def installed_record() -> Row:
     tests = {ref: n for run in reports for ref, n in run["tests"].items()}
     check(len(tests) == sum(len(run["tests"]) for run in reports), "repeated observation")
     return dict(
-        candidate=routing["revision"],
+        candidate=followup["revision"],
         reports=reports,
         changes=sorted({name for run in reports for name in run["changes"]}),
         cases=[node for run in reports for node in run["cases"]],
@@ -453,7 +460,7 @@ def markdown(data: Row) -> str:
         "Use the **Installed case recorded** filter in the graph or "
         "`python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.",
         "",
-        "[Candidate and hashes](build-routing.md) · [Application measurements](application-results.md) · "
+        "[Candidate and hashes](build-followup.md) · [Application measurements](application-results.md) · "
         "[Serving costs](routing/README.md) · [Selection and rejected attempts](observations.md)",
         "",
         "## Historical test records",

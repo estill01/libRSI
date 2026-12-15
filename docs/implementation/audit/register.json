@@ -3917,22 +3917,26 @@
         "E-30",
         "R-19"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "DEP-004",
         "DSC-089",
         "REV-4"
       ],
       "acceptance": "Verify source and distribution hashes and reproduce the changed application and numeric cases as independent consumers. Keep the earlier reports on their own builds.",
-      "limit": "Local candidate work excludes CI, broad suites and registry publication.",
+      "limit": "Two full rebuild passes, an independent repeat, three local Linux base installs and 30 selected cases on one development install. This does not cover CI, the entire suite, other operating systems or a registry release.",
       "refs": [
         "docs/implementation/audit/candidate.py",
         "docs/implementation/audit/wheel_checks.py::validate",
         "tests/test_audit_wheel_checks.py::test_runner_pins_are_scoped_to_the_observed_distribution",
         "docs/implementation/audit/followup-selection.json",
-        "docs/implementation/audit/install-bases.sh"
+        "docs/implementation/audit/install-bases.sh",
+        "docs/implementation/audit/build-followup.md",
+        "docs/implementation/audit/evidence/build-bab6fae.json",
+        "docs/implementation/audit/evidence/installed-bab6fae.json",
+        "tests/test_audit_plan.py::test_installed_observations_resolve_to_exact_parameter_variants"
       ],
-      "effect": "untested"
+      "effect": "not applicable"
     },
     "H-58": {
       "title": "Reject unsupported historical spending and preserve exact repayment limits",

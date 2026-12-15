@@ -93,8 +93,19 @@ ROUTING = Target(
 )
 
 
-LATEST = ROUTING
-TARGETS = {item.revision[:7]: item for item in (LATEST, CURRENT, PREVIOUS)}
+LATEST = Target(
+    "bab6faedf4b6448391ebf2ae77cec086270d63a3",
+    "530ada1944c32c9b3d5716879659251f37934b7ecde81e654c29ca2c53fe49d5",
+    {
+        WHEEL: "8231a43ef45c29c1840ad98ba4fcee77c2479e262a4374418b04a3c137381d03",
+        SDIST: "9ed5edd72f92a5e6042192b59ce13368d7517c60ce8085bbd6ac05606e98ebb1",
+    },
+    376,
+    917,
+    HERE / "evidence/build-bab6fae.json",
+    "e1513978a387230535a9272e8e2b9aaac54febde3ac74d7443f74df9ec78372a",
+)
+TARGETS = {item.revision[:7]: item for item in (LATEST, ROUTING, CURRENT, PREVIOUS)}
 
 
 def require(condition: object, reason: str) -> None:

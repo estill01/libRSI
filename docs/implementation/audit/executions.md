@@ -12,22 +12,22 @@ python -IB docs/implementation/audit/execution.py --all
 ~~~
 
 Each of the 394 reviewed criteria has **at least one** named passing execution
-in the [historical reports](historical-cases.md) or the four
+in the [historical reports](historical-cases.md) or the five
 [installed selections](observations.md). Most are observations on earlier code.
 A criterion can require several assertions, integration paths and measurements.
 A test can also be relevant to several criteria.
 
 Scope | Criteria | Historical | Installed | Both | All citations observed across these records
 --- | ---: | ---: | ---: | ---: | ---:
-All series | 394 | 374 | 40 | 20 | 213
-Original module references | 196 | 196 | 13 | 13 | 87
+All series | 394 | 374 | 41 | 21 | 208
+Original module references | 196 | 196 | 13 | 13 | 84
 
 A column counts criteria with at least one corresponding citation except where
 marked **all**. The 20 with only installed results are the transfer tasks. The installed
-counts include observations on three distinct wheels. Eleven criteria cite
-checks from the selection on `deea5f9`, covering field collection, routing,
-project understanding and search. Previous selections remain attached to
-`267148e` and `c5d2660`.
+counts include observations on four distinct wheels. Six criteria cite
+checks from the selection on `bab6fae`, covering later use of advice,
+resource accounting, exact prices and fixed-pair comparisons. Previous
+selections remain attached to `deea5f9`, `267148e` and `c5d2660`.
 In particular, a test showing that the API refuses an unjustified field claim
 does not establish the claim. Earlier and current statuses remain separate.
 
@@ -55,5 +55,5 @@ does not establish the claim. Earlier and current statuses remain separate.
   is historical evidence for its own wheel only.
 - To repeat a measurement, first locate the matching archived inputs and
   environment. Review the original instructions before running any command.
-  The separate [installation procedure](build-routing.md) describes the development
+  The separate [installation procedure](build-followup.md) describes the development
   artifacts. A trace does not authorize a trial or a deployment.

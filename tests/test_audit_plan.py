@@ -168,11 +168,13 @@ def test_installed_observations_resolve_to_exact_parameter_variants(data: plan.R
     record = data["installed"]
     assert "src/librsi/objectives.py" in record["changes"]
     assert set(record["changes"]) == {name for run in record["reports"] for name in run["changes"]}
-    assert len(record["cases"]) == 112 and len(record["tests"]) == 88
+    assert len(record["cases"]) == 142 and len(record["tests"]) == 111
     latest = record["reports"][-1]
     assert latest["revision"] == record["candidate"]
-    assert len({r["revision"] for r in record["reports"]}) == 3
-    assert len(latest["cases"]) == 26 and len(latest["tests"]) == 22
+    assert len({r["revision"] for r in record["reports"]}) == 4
+    assert len(latest["cases"]) == 30 and len(latest["tests"]) == 23
+    assert not latest["changes"]
+    assert len(record["reports"][-2]["cases"]) == 26
     assert latest["wheel"] != record["reports"][0]["wheel"]
     assert latest["sha256"] in {
         r["sha256"] for r in plan.installed_cases(data, "EVA-011")["reports"]

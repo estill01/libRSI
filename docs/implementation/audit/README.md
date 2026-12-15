@@ -27,11 +27,11 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-deea5f9.json) on `deea5f9` contains 26 passing cases from 22 functions on CPython 3.12.14. 16 candidate inputs have changed. 11 criteria cite at least one such function.
+The [candidate selection](evidence/installed-bab6fae.json) on `bab6fae` contains 30 passing cases from 23 functions on CPython 3.12.14. The recorded candidate inputs match. 6 criteria cite at least one such function.
 
-Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json). Across all wheels 40 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
+Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
-[Candidate and hashes](build-routing.md) · [Application measurements](application-results.md) · [Serving costs](routing/README.md) · [Selection and rejected attempts](observations.md)
+[Candidate and hashes](build-followup.md) · [Application measurements](application-results.md) · [Serving costs](routing/README.md) · [Selection and rejected attempts](observations.md)
 
 ## Historical test records
 
@@ -43,14 +43,13 @@ Of 912 distinct named checks, 468 appear in those reports. For 207 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-20
+**Locally actionable** · E-27, E-28, E-31
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-20, X-03, X-04
-2. E-27, E-28, E-31, X-05
-3. R-02
-4. R-03
+1. E-27, E-28, E-31, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -198,7 +197,7 @@ Wave | Task | Needs | State | Effect
 26 | [H-59](#h-59) Reconcile a later decision from the prior result, frozen plan and retained observations | D-20, H-57 | checked | not applicable
 27 | [H-60](#h-60) Keep advice and actual dispatch identical for type-sensitive settings | D-20, H-59 | checked | not applicable
 28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
-29 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, H-58, H-59, H-60, H-61, D-20, E-30, R-19 | planned | untested
+29 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, H-58, H-59, H-60, H-61, D-20, E-30, R-19 | checked | not applicable
 30 | [E-27](#e-27) Measure lookup costs on the same data in isolated builds | E-26, R-20 | planned | untested
 30 | [E-28](#e-28) Check the value of a frozen recommendation on a fresh application panel | D-20, H-54, H-59, E-26, R-20 | planned | untested
 30 | [E-31](#e-31) Exercise the cheaper policy and economic screen from an installed package | E-30, R-20 | planned | untested
@@ -1776,7 +1775,7 @@ Related work includes REV-4, DSC-089.
 
 - [`build.md`](../../../docs/implementation/audit/build.md)
 - [`build-22ee979.json`](../../../docs/implementation/audit/evidence/build-22ee979.json)
-- [`assemble`](../../../docs/implementation/audit/candidate.py#L171)
+- [`assemble`](../../../docs/implementation/audit/candidate.py#L182)
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
 - [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L55)
@@ -2227,7 +2226,7 @@ The local c5d2660 build retains version 0.3.0. Identify development products by 
 Related work includes REV-4, DEP-004, DSC-090.
 
 - [`build-current.md`](../../../docs/implementation/audit/build-current.md)
-- [`validate`](../../../docs/implementation/audit/candidate.py#L258)
+- [`validate`](../../../docs/implementation/audit/candidate.py#L269)
 - [`build-c5d2660.json`](../../../docs/implementation/audit/evidence/build-c5d2660.json)
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
@@ -2754,7 +2753,7 @@ Related work includes DSC-089, EVA-011, EVA-012.
 
 Verify source and distribution hashes and reproduce the changed application and numeric cases as independent consumers. Keep the earlier reports on their own builds.
 
-Local candidate work excludes CI, broad suites and registry publication.
+Two full rebuild passes, an independent repeat, three local Linux base installs and 30 selected cases on one development install. This does not cover CI, the entire suite, other operating systems or a registry release.
 
 Related work includes DEP-004, DSC-089, REV-4.
 
@@ -2763,6 +2762,10 @@ Related work includes DEP-004, DSC-089, REV-4.
 - [`test_runner_pins_are_scoped_to_the_observed_distribution`](../../../tests/test_audit_wheel_checks.py#L69)
 - [`followup-selection.json`](../../../docs/implementation/audit/followup-selection.json)
 - [`install-bases.sh`](../../../docs/implementation/audit/install-bases.sh)
+- [`build-followup.md`](../../../docs/implementation/audit/build-followup.md)
+- [`build-bab6fae.json`](../../../docs/implementation/audit/evidence/build-bab6fae.json)
+- [`installed-bab6fae.json`](../../../docs/implementation/audit/evidence/installed-bab6fae.json)
+- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L167)
 
 ### H-58
 
