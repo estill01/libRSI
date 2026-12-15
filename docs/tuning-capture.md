@@ -179,6 +179,9 @@ the defined **group** as one use.
   the same exposure must also have the same original argument form. This
   protects against applying a substitute's different default.
 * Contradictory answers or changed code or defaults invalidate the window.
+  Changing key order or the sign of zero in a repeated answer also counts
+  as a contradiction. Automatic collection excludes an explicit `-0.0`
+  setting when the approved default is `0.0`.
   `after_capacity` counts later
   calls beyond the cutoff. They still run normally. Overlapping duplicate
   inputs and requests arriving while all slots are reserved count as

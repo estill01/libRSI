@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hmac
+import math
 import re
 import secrets
 import threading
@@ -34,6 +35,8 @@ from .routing import Resolution, Route, bind_route
 
 if TYPE_CHECKING:
     from .followup import FollowUp
+
+_SCORER = "tuning-v2"  # Earlier comparisons accepted reordered keys and changes to signed zero.
 
 type Measure = Callable[[Any, Case], Mapping[str, float]]
 type Check = Callable[[], None]
@@ -72,7 +75,7 @@ def _goal(objective: Objective | str | None, roster: Roster, measure: Measure | 
 
 
 def _same(expected: Any, value: Any) -> bool:
-    """Check built-in values without accepting booleans as integer answers."""
+    """Compare bounded literal references without coercion or invoking answer hooks."""
     if type(expected) is not type(value):
         return False
     if type(expected) in (list, tuple):
@@ -80,11 +83,14 @@ def _same(expected: Any, value: Any) -> bool:
             _same(x, y) for x, y in zip(expected, value, strict=True)
         )
     if type(expected) is dict:
-        return (
-            all(type(key) is str for key in value)
-            and expected.keys() == value.keys()
-            and all(_same(v, value[k]) for k, v in expected.items())
+        return len(value) == len(expected) and all(
+            _same(k, actual_key) and _same(v, actual_value)
+            for (k, v), (actual_key, actual_value) in zip(
+                expected.items(), value.items(), strict=True
+            )
         )
+    if type(expected) is float and expected == 0:
+        return value == 0 and math.copysign(1, expected) == math.copysign(1, value)
     return bool(expected == value)
 
 
@@ -588,7 +594,7 @@ def prepare(
         group_key="group",
         scorer_id=digest(
             [
-                "tuning-v1",
+                _SCORER,
                 binding.revision,
                 binding.implementation_root,
                 hmac.digest(key, b"librsi/identity/v1", "sha256").hex(),
@@ -628,6 +634,7 @@ def prepare(
         seed=seed,
         strategy_names=tuple(sorted(strategies or ())),
         request_id=digest(run_id) if run_id is not None else None,
+        answer_rule=_SCORER,
         workload_root=digest(
             [
                 roster.development,

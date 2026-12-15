@@ -5280,7 +5280,7 @@
         "H-60",
         "D-14"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "EVA-011",
         "EVA-012",
@@ -5288,7 +5288,17 @@
       ],
       "acceptance": "Protect mapping iteration order, literal types and the sign of zero in capture, trial, pilot and confirmation. Reject stale proofs from earlier comparison rules.",
       "limit": "Exact value comparisons do not establish arbitrary application semantics, purity or runtime side effects.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/study.py",
+        "tests/test_tuning_answer_fidelity.py",
+        "docs/tuning.md",
+        "docs/tuning-capture.md",
+        "tests/test_tuning_answer_fidelity.py::test_cheaper_method_must_preserve_invoices_in_every_panel",
+        "tests/test_tuning_answer_fidelity.py::test_duplicate_answers_with_observable_variation_close_the_window",
+        "tests/test_tuning_answer_fidelity.py::test_explicit_negative_zero_change_is_not_the_default_fee",
+        "tests/test_tuning_answer_fidelity.py::test_legacy_comparisons_cannot_authorize_a_new_run",
+        "tests/test_tuning_answer_fidelity.py::test_pilot_cannot_turn_a_swapped_header_into_an_opportunity"
+      ],
       "effect": "not applicable"
     },
     "H-85": {

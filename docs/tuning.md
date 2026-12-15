@@ -122,7 +122,11 @@ application is changed.
 * Measured objectives can use `"minimize work"`, `"maximize quality"`
   or a native `Objective` with guardrails. For approximate predictions
   keep answers in the independent scorer. Supplying `Case.expected`
-  means exact equality, including the result type. With only labeled
+  requires exact literal types, dictionary iteration order and the sign
+  of floating-point zero, including nested answers. This protects downstream
+  uses such as CSV column order and billing adjustments. If order has no
+  meaning in your application, normalize at its boundary or score explicitly
+  without a reference label. With only labeled
   cases the default minimizes the median of three per-call elapsed
   times and requires every answer to match. Host timings include
   scheduler noise, cache and order effects. Recheck on representative
@@ -158,6 +162,13 @@ profile across restarts. The binding rejects a changed key. A matching
 request reuses its saved measurements. Changing the workload requires
 fresh independent evidence. The existing native journal owns exposure
 and recovery. Interrupted host calls may have to run again.
+
+The `answer_rule` shown in the plan is `tuning-v2`. Earlier comparisons
+could accept a change in dictionary order or the sign of zero. Keep their
+journals for inspection. To investigate under the revised rule, use a new
+versioned target name and fresh groups, even for the same host code.
+Do not count earlier observations as independent evidence. The scorer
+binding prevents silent reuse of an earlier decision.
 
 Inputs, groups and answers are represented by keyed commitments. The
 local journal still stores metric values, labels, options and provider
