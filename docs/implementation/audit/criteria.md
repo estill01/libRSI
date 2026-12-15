@@ -1468,7 +1468,7 @@ Extend existing knowledge records to cover strategies, algorithms, procedures an
 
 Discovery stores the procedure, kind, run, features, gain and typed source references in a native observation. Tests retrieve strategy history after reopening SQLite, propagate invalidation to an algorithm record and trace a transferred configuration back to its donor.
 
-**Implementation** — [`Discovery.__post_init__`](../../../src/librsi/discovery/records.py#L67), [`DiscoveryLibrary.record`](../../../src/librsi/discovery/library.py#L166), [`run`](../../../src/librsi/autonomous/engine.py#L488)
+**Implementation** — [`Discovery.__post_init__`](../../../src/librsi/discovery/records.py#L67), [`DiscoveryLibrary.record`](../../../src/librsi/discovery/library.py#L158), [`run`](../../../src/librsi/autonomous/engine.py#L488)
 
 **Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_transitive_invalidation_and_independent_requalification`](../../../tests/test_discovery.py#L104), [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116)
 
@@ -1482,7 +1482,7 @@ Represent applicability conditions and limitations of discoveries. Persist disco
 
 Discovery requires the recorded context to satisfy its own requirements and retains named limitations. Tests reject missing features, malformed limitation lists and use under a different evaluator revision before recommending a procedure.
 
-**Implementation** — [`Discovery.__post_init__`](../../../src/librsi/discovery/records.py#L67), [`DiscoveryLibrary._applicable`](../../../src/librsi/discovery/library.py#L226), [`DiscoveryLibrary.replicate`](../../../src/librsi/discovery/library.py#L344)
+**Implementation** — [`Discovery.__post_init__`](../../../src/librsi/discovery/records.py#L67), [`DiscoveryLibrary._applicable`](../../../src/librsi/discovery/library.py#L217), [`DiscoveryLibrary.replicate`](../../../src/librsi/discovery/library.py#L335)
 
 **Assertions** — [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72), [`test_discovery_rejects_ambiguous_observations`](../../../tests/test_discovery.py#L247), [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180)
 
@@ -1496,7 +1496,7 @@ Introduce semantic and structural retrieval of prior investigations. Persist dis
 
 Retrieval combines text or host-supplied semantic similarity with structural overlap. Tests check the semantic callback separately and reverse the order of two otherwise tied records after reopening the library by changing only the requested structure.
 
-**Implementation** — [`DiscoveryLibrary.retrieve`](../../../src/librsi/discovery/library.py#L243), [`relevance`](../../../src/librsi/discovery/retrieval.py#L34), [`_shape`](../../../src/librsi/discovery/retrieval.py#L22)
+**Implementation** — [`DiscoveryLibrary.retrieve`](../../../src/librsi/discovery/library.py#L234), [`relevance`](../../../src/librsi/discovery/retrieval.py#L34), [`_shape`](../../../src/librsi/discovery/retrieval.py#L22)
 
 **Assertions** — [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72), [`test_structure_alone_changes_discovery_ranking_after_reopen`](../../../tests/test_audit_lifecycle.py#L226)
 
@@ -1510,7 +1510,7 @@ Support abstraction and generalization across successful experiments. Persist di
 
 Consolidation finds the features common to successful runs of the same implementation under the same requirements. Reopened history yields two successful families and one shared feature, excludes the duplicate evidence from gain estimates and keeps contrary outcomes. Shared typed support through another finding cannot count as a fresh success in a generalization.
 
-**Implementation** — [`DiscoveryLibrary.consolidate`](../../../src/librsi/discovery/library.py#L221), [`consolidate`](../../../src/librsi/discovery/retrieval.py#L106), [`_claim_evidence`](../../../src/librsi/discovery/retrieval.py#L81)
+**Implementation** — [`DiscoveryLibrary.consolidate`](../../../src/librsi/discovery/library.py#L212), [`consolidate`](../../../src/librsi/discovery/retrieval.py#L106), [`_claim_evidence`](../../../src/librsi/discovery/retrieval.py#L81)
 
 **Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_consolidation_counts_support_once_including_the_rest_of_an_overlapping_row`](../../../tests/test_discovery_support.py#L95), [`test_old_measurements_with_the_same_case_digest_do_not_buy_extra_evidence`](../../../tests/test_discovery_support.py#L160)
 
@@ -1526,7 +1526,7 @@ Support transfer of learned procedures between problem families. Persist discove
 
 The recipient tries an eligible configuration as a charged proposal with its donor identity attached. Tests switch the task family, keep the recipient baseline active and prevent the donor's held-out cases from entering later training.
 
-**Implementation** — [`_development`](../../../src/librsi/autonomous/engine.py#L253), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L553), [`DiscoveryLibrary.recommend`](../../../src/librsi/discovery/library.py#L274)
+**Implementation** — [`_development`](../../../src/librsi/autonomous/engine.py#L253), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L553), [`DiscoveryLibrary.recommend`](../../../src/librsi/discovery/library.py#L265)
 
 **Assertions** — [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116), [`test_cross_target_transfer_fences_original_cases_in_later_investigations`](../../../tests/test_autonomous.py#L391), [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180)
 
@@ -1540,7 +1540,7 @@ Detect negative transfer and inappropriate reuse. Persist discoveries, scope sha
 
 Matched transfer charges both arms and stores the measured difference. Tests recover a gain of 1.5 and a later loss of 3, suppress the losing procedure locally and keep a protected regression from earning transfer credit.
 
-**Implementation** — [`DiscoveryLibrary.test_transfer`](../../../src/librsi/discovery/library.py#L381), [`DiscoveryLibrary.recommend`](../../../src/librsi/discovery/library.py#L274), [`run`](../../../src/librsi/autonomous/engine.py#L488)
+**Implementation** — [`DiscoveryLibrary.test_transfer`](../../../src/librsi/discovery/library.py#L372), [`DiscoveryLibrary.recommend`](../../../src/librsi/discovery/library.py#L265), [`run`](../../../src/librsi/autonomous/engine.py#L488)
 
 **Assertions** — [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180), [`test_negative_transfer_is_not_recommended_again_in_the_recipient_family`](../../../tests/test_autonomous.py#L354), [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L426)
 
@@ -1554,7 +1554,7 @@ Track dependencies between conclusions, evidence and implementations. Persist di
 
 Discovery separates the implementation identity, typed supporting evidence and replication parent. Tests invalidate a claim and an imported record, drop their evidence-dependent descendants and retain the independently measured replica. A 1,200-record dependency walk including a cycle terminates. Visible imported support is tracked separately from procedure lineage.
 
-**Implementation** — [`Discovery.procedure_id`](../../../src/librsi/discovery/records.py#L124), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L143), [`DiscoveryLibrary.replicate`](../../../src/librsi/discovery/library.py#L344), [`_claim_evidence`](../../../src/librsi/discovery/retrieval.py#L81)
+**Implementation** — [`Discovery.procedure_id`](../../../src/librsi/discovery/records.py#L124), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L135), [`DiscoveryLibrary.replicate`](../../../src/librsi/discovery/library.py#L335), [`_claim_evidence`](../../../src/librsi/discovery/retrieval.py#L81)
 
 **Assertions** — [`test_transitive_invalidation_and_independent_requalification`](../../../tests/test_discovery.py#L104), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33), [`test_known_root_checks_import_receipts_and_non_observation_support`](../../../tests/test_discovery_library_reads.py#L79), [`test_evidence_walk_handles_deep_and_cyclic_links_without_recursion`](../../../tests/test_discovery_support.py#L110), [`test_visible_imports_and_active_peers_retain_their_shared_evidence`](../../../tests/test_discovery_support.py#L77)
 
@@ -1568,7 +1568,7 @@ Invalidate or requalify knowledge following material changes. Persist discoverie
 
 Invalidation removes linked evidence from current results while retaining it for inspection. Tests reject reuse of the old run and evidence, accept an independent replication under new pins and stop interrupted transfers before another evaluation when their donor has been withdrawn. Withdrawing one report does not make its measurements fresh. A repeated execution needs independent cases.
 
-**Implementation** — [`DiscoveryLibrary.invalidate`](../../../src/librsi/discovery/library.py#L206), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L143), [`Journal.transfer_source`](../../../src/librsi/autonomous/journal.py#L541), [`run`](../../../src/librsi/autonomous/engine.py#L488), [`DiscoveryLibrary._replication`](../../../src/librsi/discovery/library.py#L316)
+**Implementation** — [`DiscoveryLibrary.invalidate`](../../../src/librsi/discovery/library.py#L198), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L135), [`Journal.transfer_source`](../../../src/librsi/autonomous/journal.py#L541), [`run`](../../../src/librsi/autonomous/engine.py#L488), [`DiscoveryLibrary._replication`](../../../src/librsi/discovery/library.py#L307)
 
 **Assertions** — [`test_transitive_invalidation_and_independent_requalification`](../../../tests/test_discovery.py#L104), [`test_interrupted_transfer_rechecks_invalidation_before_retry`](../../../tests/test_audit_lifecycle.py#L153), [`test_suspension_blocks_transfer_at_source_and_recipient`](../../../tests/test_exchange_lifecycle.py#L154), [`test_replicas_cannot_restate_their_source_or_a_withdrawn_peer`](../../../tests/test_discovery_support.py#L38), [`test_transfer_rejects_known_case_reuse_before_spending_and_can_retry_a_failed_call`](../../../tests/test_discovery_support.py#L119)
 
@@ -1580,13 +1580,13 @@ Invalidation removes linked evidence from current results while retaining it for
 
 Identify recurring failure patterns across investigations. Persist discoveries, scope sharing and measure negative transfer
 
-Consolidation counts repeated failure labels per versioned procedure and separates overlapping support. The reopened summary counts two drift failures and preserves their negative gains alongside both positive results.
+Consolidation counts repeated failure labels per versioned procedure and separates overlapping support. The reopened summary counts two drift failures and preserves their negative gains alongside both positive results. Two scores derived from the same visible raw observation now count as one exposure after restart. A late invalidation reaches dependent claims without freeing the sample for another trial.
 
-**Implementation** — [`consolidate`](../../../src/librsi/discovery/retrieval.py#L106), [`Generalization`](../../../src/librsi/discovery/retrieval.py#L59)
+**Implementation** — [`consolidate`](../../../src/librsi/discovery/retrieval.py#L106), [`Generalization`](../../../src/librsi/discovery/retrieval.py#L59), [`LocalSupport.observe`](../../../src/librsi/discovery/_support.py#L22), [`LocalSupport.exclude_invalid`](../../../src/librsi/discovery/_support.py#L44)
 
-**Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35)
+**Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_derived_scores_share_one_failure_and_cannot_replicate_it`](../../../tests/test_discovery_observation_support.py#L34), [`test_withdrawal_respects_record_type_and_requires_reachable_inputs`](../../../tests/test_discovery_observation_support.py#L115), [`test_invalid_measurement_keeps_its_exposure_and_late_inputs_revoke_a_score`](../../../tests/test_discovery_observation_support.py#L135)
 
-[Historical records](graph.html#KNW-009) · 1 of 1 checks recorded · 0 with matching files
+[Historical records](graph.html#KNW-009) · 1 of 4 checks recorded · 0 with matching files
 
 ### KNW-010
 
@@ -1596,7 +1596,7 @@ Support autonomous consolidation and simplification of accumulated knowledge. Pe
 
 Calling consolidate groups duplicate evidence and computes common features without discarding original records. The search path separately limits inherited programs to sixteen, preserving the recorded trials. Automatic transfer now compresses matching donor records to a count and source digest. One earlier loss vetoes two successes until invalidated. A recipient loss, changed source group or altered target history stops transfer. Local search remains available. Recovery retained a measured loss after publication of an independently verified alternative. Consolidation preserves the first outcome and reports the overlapping records separately, including older same-case measurements.
 
-**Implementation** — [`DiscoveryLibrary.consolidate`](../../../src/librsi/discovery/library.py#L221), [`consolidate`](../../../src/librsi/discovery/retrieval.py#L106), [`_retained`](../../../src/librsi/autonomous/engine.py#L390), [`_consolidation`](../../../src/librsi/autonomous/engine.py#L173), [`_development`](../../../src/librsi/autonomous/engine.py#L253), [`_check_transfer`](../../../src/librsi/autonomous/engine.py#L215), [`run`](../../../src/librsi/autonomous/engine.py#L488), [`Journal.discovery_owner`](../../../src/librsi/autonomous/journal.py#L510), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L553), [`_claim_evidence`](../../../src/librsi/discovery/retrieval.py#L81)
+**Implementation** — [`DiscoveryLibrary.consolidate`](../../../src/librsi/discovery/library.py#L212), [`consolidate`](../../../src/librsi/discovery/retrieval.py#L106), [`_retained`](../../../src/librsi/autonomous/engine.py#L390), [`_consolidation`](../../../src/librsi/autonomous/engine.py#L173), [`_development`](../../../src/librsi/autonomous/engine.py#L253), [`_check_transfer`](../../../src/librsi/autonomous/engine.py#L215), [`run`](../../../src/librsi/autonomous/engine.py#L488), [`Journal.discovery_owner`](../../../src/librsi/autonomous/journal.py#L510), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L553), [`_claim_evidence`](../../../src/librsi/discovery/retrieval.py#L81)
 
 **Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_eligible_method_library_is_bounded_without_pruning_recorded_trials`](../../../tests/test_autonomous.py#L461), [`test_automatic_consolidation_keeps_one_proposal_and_preserves_earlier_losses`](../../../tests/test_audit_joint.py#L281), [`test_new_adverse_donor_evidence_blocks_a_frozen_transfer_until_review`](../../../tests/test_audit_joint.py#L319), [`test_pending_transfer_from_an_earlier_writer_keeps_its_original_forecast`](../../../tests/test_audit_joint.py#L521), [`test_donor_success_cannot_hide_the_recipients_own_contrary_result`](../../../tests/test_audit_joint.py#L505), [`test_withdrawing_an_earlier_supporting_record_changes_the_frozen_group`](../../../tests/test_audit_joint.py#L352), [`test_relabeling_a_donor_run_cannot_hide_an_earlier_loss`](../../../tests/test_audit_joint.py#L376), [`test_concurrent_recipient_review_stops_a_pending_transfer`](../../../tests/test_audit_joint.py#L414), [`test_a_preexisting_pass_with_the_same_id_cannot_skip_transfer_revalidation`](../../../tests/test_audit_joint.py#L388), [`test_withdrawal_during_native_verification_prevents_publication`](../../../tests/test_audit_joint.py#L429), [`test_publication_recovery_preserves_a_measured_loss_after_source_withdrawal`](../../../tests/test_audit_joint.py#L454), [`test_consolidation_counts_support_once_including_the_rest_of_an_overlapping_row`](../../../tests/test_discovery_support.py#L95), [`test_old_measurements_with_the_same_case_digest_do_not_buy_extra_evidence`](../../../tests/test_discovery_support.py#L160)
 
@@ -1612,7 +1612,7 @@ Retain competing hypotheses and unresolved uncertainty. Persist discoveries, sco
 
 The library preserves alternative procedures, negative findings and unresolved gains even when recommendation abstains. Tests recover all attempts after restart, identify pending roots and report undefined mean and standard error for an entirely unresolved group.
 
-**Implementation** — [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L143), [`DiscoveryLibrary.retrieve`](../../../src/librsi/discovery/library.py#L243), [`Generalization`](../../../src/librsi/discovery/retrieval.py#L59)
+**Implementation** — [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L135), [`DiscoveryLibrary.retrieve`](../../../src/librsi/discovery/library.py#L234), [`Generalization`](../../../src/librsi/discovery/retrieval.py#L59)
 
 **Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_unknown_discovery_shapes_are_not_authoritative`](../../../tests/test_discovery.py#L254), [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72)
 
@@ -1626,7 +1626,7 @@ Support reusable, versioned libraries of discovered computational procedures. Pe
 
 Replicas of the same procedure share a content identity while observations and dependency pins distinguish their evidence. Tests preserve the procedure identity across families, reject incompatible pins and check the parent identity of a revised executable procedure.
 
-**Implementation** — [`Discovery.procedure_id`](../../../src/librsi/discovery/records.py#L124), [`DiscoveryLibrary.get`](../../../src/librsi/discovery/library.py#L148), [`DiscoveryLibrary._applicable`](../../../src/librsi/discovery/library.py#L226), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187)
+**Implementation** — [`Discovery.procedure_id`](../../../src/librsi/discovery/records.py#L124), [`DiscoveryLibrary.get`](../../../src/librsi/discovery/library.py#L140), [`DiscoveryLibrary._applicable`](../../../src/librsi/discovery/library.py#L217), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187)
 
 **Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35)
 
@@ -1640,7 +1640,7 @@ Implement permission-aware knowledge sharing across authorized contexts. Persist
 
 Export checks ownership and recipient grants. Tests reject a wrong source, unauthorized recipient, hidden row and onward export, verify that failed imports leave no records and show that a local invalidation leaves the owner's copy intact.
 
-**Implementation** — [`DiscoveryLibrary.export`](../../../src/librsi/discovery/library.py#L457), [`DiscoveryLibrary.import_bundle`](../../../src/librsi/discovery/library.py#L475), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L143)
+**Implementation** — [`DiscoveryLibrary.export`](../../../src/librsi/discovery/library.py#L448), [`DiscoveryLibrary.import_bundle`](../../../src/librsi/discovery/library.py#L466), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L135)
 
 **Assertions** — [`test_import_permissions_atomic_failure_and_safe_reopen`](../../../tests/test_discovery.py#L137), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33)
 
@@ -1652,15 +1652,15 @@ Export checks ownership and recipient grants. Tests reject a wrong source, unaut
 
 Support export, import, inspection and replication of transferable discoveries. Persist discoveries, scope sharing and measure negative transfer
 
-A canonical bundle produces a scoped import receipt. Tests verify the digest, reject noncanonical content, recover the same record after a duplicate import and restart, then record fresh negative evidence that changes only the recipient family's recommendation. Replication rejects cited aliases and previously measured local inputs before spending. The host remains responsible for overlap hidden by external receipts. A second SQLite handle for the same local replication scope now fails before spending. Custom stores retain host coordination.
+A canonical bundle produces a scoped import receipt. Tests verify the digest, reject noncanonical content, recover the same record after a duplicate import and restart, then record fresh negative evidence that changes only the recipient family's recommendation. Replication rejects cited aliases and previously measured local inputs before spending. The host remains responsible for overlap hidden by external receipts. A second SQLite handle for the same local replication scope now fails before spending. Custom stores retain host coordination. The local ancestry check resolves only same-context, visible observations in a single snapshot. Exporting an approved finding does not disclose the host measurement graph.
 
-**Implementation** — [`DiscoveryLibrary.export`](../../../src/librsi/discovery/library.py#L457), [`DiscoveryLibrary.import_bundle`](../../../src/librsi/discovery/library.py#L475), [`DiscoveryLibrary.replicate`](../../../src/librsi/discovery/library.py#L344), [`DiscoveryLibrary.test_transfer`](../../../src/librsi/discovery/library.py#L381), [`SQLiteKnowledgeStore._replication_owner`](../../../src/librsi/sqlite_knowledge.py#L77), [`DiscoveryLibrary._owner`](../../../src/librsi/discovery/library.py#L311)
+**Implementation** — [`DiscoveryLibrary.export`](../../../src/librsi/discovery/library.py#L448), [`DiscoveryLibrary.import_bundle`](../../../src/librsi/discovery/library.py#L466), [`DiscoveryLibrary.replicate`](../../../src/librsi/discovery/library.py#L335), [`DiscoveryLibrary.test_transfer`](../../../src/librsi/discovery/library.py#L372), [`SQLiteKnowledgeStore._replication_owner`](../../../src/librsi/sqlite_knowledge.py#L77), [`DiscoveryLibrary._owner`](../../../src/librsi/discovery/library.py#L302), [`DiscoveryLibrary._inventory`](../../../src/librsi/discovery/library.py#L84)
 
-**Assertions** — [`test_import_permissions_atomic_failure_and_safe_reopen`](../../../tests/test_discovery.py#L137), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33), [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180), [`test_replicas_cannot_restate_their_source_or_a_withdrawn_peer`](../../../tests/test_discovery_support.py#L38), [`test_visible_imports_and_active_peers_retain_their_shared_evidence`](../../../tests/test_discovery_support.py#L77), [`test_transfer_rejects_known_case_reuse_before_spending_and_can_retry_a_failed_call`](../../../tests/test_discovery_support.py#L119), [`test_transfer_checks_and_publishes_under_one_scoped_owner`](../../../tests/test_discovery_support.py#L187), [`test_custom_store_keeps_its_own_coordination`](../../../tests/test_discovery_support.py#L246)
+**Assertions** — [`test_import_permissions_atomic_failure_and_safe_reopen`](../../../tests/test_discovery.py#L137), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33), [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180), [`test_replicas_cannot_restate_their_source_or_a_withdrawn_peer`](../../../tests/test_discovery_support.py#L38), [`test_visible_imports_and_active_peers_retain_their_shared_evidence`](../../../tests/test_discovery_support.py#L77), [`test_transfer_rejects_known_case_reuse_before_spending_and_can_retry_a_failed_call`](../../../tests/test_discovery_support.py#L119), [`test_transfer_checks_and_publishes_under_one_scoped_owner`](../../../tests/test_discovery_support.py#L187), [`test_custom_store_keeps_its_own_coordination`](../../../tests/test_discovery_support.py#L246), [`test_export_grants_no_access_to_host_measurement_ancestry`](../../../tests/test_discovery_observation_support.py#L90), [`test_filtered_and_unscoped_observations_stay_opaque_in_a_single_store_snapshot`](../../../tests/test_discovery_observation_support.py#L165)
 
-[Installed cases](evidence/focused-267148e.json) · 267148e · 2 passed · 1 of 8 cited functions
+[Installed cases](evidence/focused-267148e.json) · 267148e · 2 passed · 1 of 10 cited functions
 
-[Historical records](graph.html#KNW-014) · 3 of 8 checks recorded · 0 with matching files
+[Historical records](graph.html#KNW-014) · 3 of 10 checks recorded · 0 with matching files
 
 ## B12 · Managed lifecycle
 
@@ -5384,7 +5384,7 @@ Retain first and repeated CPU and wall samples, operation counts, disclosure roo
 
 The archived comparison used Discovery and the first 0.3.0 Exchange build f20b6b96f78c. Its probe retains first and repeated CPU and wall samples across 24 operations. The reader matches order, disclosure commitments and invoices. The final correction repeats only two improvement timings. Legacy checkpoint tests preserve 13 charged callbacks across restart and verify immediate removal of invalidated observations. An installed 24-operation comparison rebuilt the exact Discovery wheel and paired it with ecc6adf. Median CPU fell for 21 operations, including all five primary paths. Three regressed. Six warm samples per wheel on one shared host cannot predict other deployments.
 
-**Implementation** — [`Probe.time`](../../../tests/exchange_baseline.py#L50), [`Probe.catalog`](../../../tests/exchange_baseline.py#L59), [`times`](../../../docs/implementation/exchange/reconcile.py#L227), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L443), [`_encoded`](../../../src/librsi/sessions/_session_db.py#L44), [`Catalog._snapshot`](../../../src/librsi/discovery/knowledge.py#L232), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L143), [`SQLiteKnowledgeStore._observations`](../../../src/librsi/sqlite_knowledge.py#L337), [`check`](../../../docs/implementation/audit/compare_exchange.py#L348), [`exchange-times-ecc6adf.json`](../../../docs/implementation/audit/evidence/exchange-times-ecc6adf.json)
+**Implementation** — [`Probe.time`](../../../tests/exchange_baseline.py#L50), [`Probe.catalog`](../../../tests/exchange_baseline.py#L59), [`times`](../../../docs/implementation/exchange/reconcile.py#L227), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L443), [`_encoded`](../../../src/librsi/sessions/_session_db.py#L44), [`Catalog._snapshot`](../../../src/librsi/discovery/knowledge.py#L232), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L135), [`SQLiteKnowledgeStore._observations`](../../../src/librsi/sqlite_knowledge.py#L337), [`check`](../../../docs/implementation/audit/compare_exchange.py#L348), [`exchange-times-ecc6adf.json`](../../../docs/implementation/audit/evidence/exchange-times-ecc6adf.json)
 
 **Assertions** — [`test_earlier_exchange_corrections_and_timings_keep_distinct_builds`](../../../tests/test_audit_exchange.py#L86), [`test_each_checkpoint_encodes_once_and_retains_legacy_body_and_root`](../../../tests/test_exchange_journal.py#L17), [`test_qualification_restart_preserves_attempts_and_invoices`](../../../tests/test_exchange_journal.py#L60), [`test_session_envelope_previous_account_and_receipt_resume`](../../../tests/test_exchange_session_codec.py#L79), [`test_exchange_batch_issuer_scans_recheck_and_restart`](../../../tests/test_exchange_catalog.py#L84), [`test_native_reader_respects_rollback_closed_store_and_prior_encodings`](../../../tests/test_discovery_library_reads.py#L60), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33)
 

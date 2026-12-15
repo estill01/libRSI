@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1438 distinct tests across the reviews and work register, including 564 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1443 distinct tests across the reviews and work register, including 569 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 39 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 40 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1112 distinct named checks, 468 appear in those reports. For 192 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1117 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-28, H-89, R-25, X-11, X-12
+**Locally actionable** · D-28, R-25, X-11, X-12
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-28, H-89, R-25, X-03, X-04, X-11, X-12
+1. D-28, R-25, X-03, X-04, X-11, X-12
 2. D-26, X-05
 3. R-24
 4. R-02
@@ -140,7 +140,7 @@ Wave | Task | Needs | State | Effect
 5 | [H-34](#h-34) Account for dispatch before abrupt process failure | H-33, H-02 | checked | not applicable
 5 | [H-41](#h-41) Count independent support across knowledge records | H-24 | checked | not applicable
 5 | [H-64](#h-64) Reconcile pending work and retries against native limits | H-63 | checked | not applicable
-5 | [H-89](#h-89) Resolve same-context source observations during replication review | H-71 | planned | not applicable
+5 | [H-89](#h-89) Resolve same-context source observations during replication review | H-71 | checked | not applicable
 5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
 5 | [X-07](#x-07) Test whether the desired field effect is even possible | X-01, H-18 | checked | not applicable
@@ -1703,9 +1703,9 @@ Typed support is traced across visible discoveries. Opaque imports and undisclos
 
 Related work includes KNW-004, KNW-007, KNW-008, KNW-010, KNW-014.
 
-- [`DiscoveryLibrary._replication`](../../../src/librsi/discovery/library.py#L316)
+- [`DiscoveryLibrary._replication`](../../../src/librsi/discovery/library.py#L307)
 - [`_claim_evidence`](../../../src/librsi/discovery/retrieval.py#L81)
-- [`DiscoveryLibrary.test_transfer`](../../../src/librsi/discovery/library.py#L381)
+- [`DiscoveryLibrary.test_transfer`](../../../src/librsi/discovery/library.py#L372)
 - [`test_replicas_cannot_restate_their_source_or_a_withdrawn_peer`](../../../tests/test_discovery_support.py#L38)
 - [`test_visible_imports_and_active_peers_retain_their_shared_evidence`](../../../tests/test_discovery_support.py#L77)
 - [`test_consolidation_counts_support_once_including_the_rest_of_an_overlapping_row`](../../../tests/test_discovery_support.py#L95)
@@ -1848,7 +1848,7 @@ A sidecar lease coordinates native SQLite writers per context and procedure. Cus
 Related work includes KNW-014.
 
 - [`SQLiteKnowledgeStore._replication_owner`](../../../src/librsi/sqlite_knowledge.py#L77)
-- [`DiscoveryLibrary._owner`](../../../src/librsi/discovery/library.py#L311)
+- [`DiscoveryLibrary._owner`](../../../src/librsi/discovery/library.py#L302)
 - [`test_transfer_checks_and_publishes_under_one_scoped_owner`](../../../tests/test_discovery_support.py#L187)
 - [`test_custom_store_keeps_its_own_coordination`](../../../tests/test_discovery_support.py#L246)
 - [`discovery.md`](../../../docs/discovery.md)
@@ -4027,7 +4027,17 @@ Trace support to the declared local raw inputs across restart, count shared supp
 
 Undisclosed and foreign ancestors cannot be treated as independently audited local evidence.
 
-Related work includes KNW-009.
+Related work includes KNW-007, KNW-008, KNW-009, KNW-013, KNW-014.
+
+- [`library.py`](../../../src/librsi/discovery/library.py)
+- [`_support.py`](../../../src/librsi/discovery/_support.py)
+- [`discovery.md`](../../../docs/discovery.md)
+- [`test_discovery_observation_support.py`](../../../tests/test_discovery_observation_support.py)
+- [`test_derived_scores_share_one_failure_and_cannot_replicate_it`](../../../tests/test_discovery_observation_support.py#L34)
+- [`test_export_grants_no_access_to_host_measurement_ancestry`](../../../tests/test_discovery_observation_support.py#L90)
+- [`test_withdrawal_respects_record_type_and_requires_reachable_inputs`](../../../tests/test_discovery_observation_support.py#L115)
+- [`test_invalid_measurement_keeps_its_exposure_and_late_inputs_revoke_a_score`](../../../tests/test_discovery_observation_support.py#L135)
+- [`test_filtered_and_unscoped_observations_stay_opaque_in_a_single_store_snapshot`](../../../tests/test_discovery_observation_support.py#L165)
 
 ### D-28
 

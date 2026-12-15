@@ -5587,13 +5587,27 @@
       "needs": [
         "H-71"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
-        "KNW-009"
+        "KNW-007",
+        "KNW-008",
+        "KNW-009",
+        "KNW-013",
+        "KNW-014"
       ],
       "acceptance": "Trace support to the declared local raw inputs across restart, count shared support once and propagate withdrawals to affected uses only.",
       "limit": "Undisclosed and foreign ancestors cannot be treated as independently audited local evidence.",
-      "refs": [],
+      "refs": [
+        "src/librsi/discovery/library.py",
+        "src/librsi/discovery/_support.py",
+        "docs/discovery.md",
+        "tests/test_discovery_observation_support.py",
+        "tests/test_discovery_observation_support.py::test_derived_scores_share_one_failure_and_cannot_replicate_it",
+        "tests/test_discovery_observation_support.py::test_export_grants_no_access_to_host_measurement_ancestry",
+        "tests/test_discovery_observation_support.py::test_withdrawal_respects_record_type_and_requires_reachable_inputs",
+        "tests/test_discovery_observation_support.py::test_invalid_measurement_keeps_its_exposure_and_late_inputs_revoke_a_score",
+        "tests/test_discovery_observation_support.py::test_filtered_and_unscoped_observations_stay_opaque_in_a_single_store_snapshot"
+      ],
       "effect": "not applicable"
     },
     "D-28": {

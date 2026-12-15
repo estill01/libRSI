@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from collections import defaultdict, deque
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
@@ -18,6 +17,7 @@ from ..knowledge import KnowledgeQuery, KnowledgeStore, KnowledgeWrite
 from ..records import Observation, RecordRef, deserialize_record, serialize_record
 from ..resources import Ledger
 from ..sqlite_knowledge import SQLiteKnowledgeStore
+from ._support import LocalSupport
 from .records import DISCOVERY, Discovery, label, labels, number, subset
 from .retrieval import Generalization, _claim_evidence, consolidate, relevance
 
@@ -83,7 +83,7 @@ class DiscoveryLibrary:
 
     def _inventory(
         self, *, include_invalid: bool = True, measurements: _Measurements | None = None
-    ) -> tuple[dict[str, Discovery], set[RecordRef]]:
+    ) -> tuple[dict[str, Discovery], LocalSupport]:
         """Read visible discoveries and local withdrawals in the same store snapshot."""
         if type(self._store) is SQLiteKnowledgeStore:
             records = self._store._observations()
@@ -95,10 +95,10 @@ class DiscoveryLibrary:
                 if isinstance(saved.record, Observation)
             )
         entries: dict[str, Discovery] = {}
-        invalid: set[RecordRef] = set()
+        support = LocalSupport(self.context)
         for record in records:
-            if record.kind == _TRANSFER and measurements is not None:
-                if record.value["context"] == self.context:
+            if record.kind == _TRANSFER:
+                if measurements is not None and record.value["context"] == self.context:
                     measurements[record.ref] = tuple(
                         ref for row in record.value["rows"] for ref in _case_refs(row)
                     )
@@ -108,11 +108,12 @@ class DiscoveryLibrary:
                 _IMPORT,
                 _INVALID,
             }:
+                support.observe(record)
                 continue
             if record.value["context"] != self.context:
                 continue
             if record.kind == _INVALID:
-                invalid.update(record.source_refs)
+                support.invalid.update(record.source_refs)
                 continue
             if record.kind == _IMPORT:
                 entry = _read_discovery(record.value["serialized"])
@@ -125,20 +126,11 @@ class DiscoveryLibrary:
             else:
                 entry = Discovery.from_record(record)
             entries[entry.root] = entry
-        # Evidence dependencies invalidate transitively. A fresh independent
-        # replication keeps its source as provenance, not supporting evidence.
-        if not include_invalid and invalid:
-            dependents: dict[RecordRef, list[RecordRef]] = defaultdict(list)
-            for entry in entries.values():
-                for ref in entry.evidence:
-                    dependents[ref].append(entry.record.ref)
-            pending = deque(invalid)
-            while pending:
-                ref = pending.popleft()
-                if ref.record_type == "observation":
-                    entries.pop(ref.root, None)
-                pending.extend(dependents.pop(ref, ()))
-        return entries, invalid
+        if not include_invalid:
+            support.exclude_invalid(entries)
+        if measurements is not None:
+            measurements.update(support.sources)
+        return entries, support
 
     def history(self, *, include_invalid: bool = False) -> tuple[Discovery, ...]:
         """Inspect distinct attempts, including failures, in original recording order."""
@@ -206,9 +198,8 @@ class DiscoveryLibrary:
     def invalidate(self, source: Discovery | RecordRef, *, reason: str) -> Observation:
         """Invalidate a discovery or any typed source of its supporting evidence."""
         ref = source.record.ref if isinstance(source, Discovery) else source
-        if not any(
-            ref in (row.record.ref, *row.evidence) for row in self.history(include_invalid=True)
-        ):
+        entries, support = self._inventory()
+        if not isinstance(ref, RecordRef) or not support.supports(entries, ref):
             raise ValueError("unknown discovery or evidence")
         marker = Observation(
             kind=_INVALID,
@@ -322,7 +313,7 @@ class DiscoveryLibrary:
         exact_root: str | None = None,
     ) -> None:
         support: _Measurements = {}
-        entries, invalid = self._inventory(measurements=support if evidence else None)
+        entries, local = self._inventory(measurements=support if evidence else None)
         if entries.get(source.root) != source:
             raise ValueError("unknown discovery in this context")
         if exact_root in entries:
@@ -337,7 +328,7 @@ class DiscoveryLibrary:
             support.update((row.record.ref, row.evidence) for row in entries.values())
             claimed: set[RecordRef] = set()
             _claim_evidence((row.record.ref for row in prior), support, claimed)
-            claimed.update(invalid)
+            claimed.update(local.invalid)
             if _claim_evidence(evidence, support, claimed):
                 raise ValueError("replication requires independent, current evidence")
 

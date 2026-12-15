@@ -503,13 +503,18 @@
   "KNW-009": {
     "source": [
       "src/librsi/discovery/retrieval.py::consolidate",
-      "src/librsi/discovery/retrieval.py::Generalization"
+      "src/librsi/discovery/retrieval.py::Generalization",
+      "src/librsi/discovery/_support.py::LocalSupport.observe",
+      "src/librsi/discovery/_support.py::LocalSupport.exclude_invalid"
     ],
     "tests": [
-      "tests/test_discovery.py::test_generalize_across_independent_runs_keep_contrary_observations"
+      "tests/test_discovery.py::test_generalize_across_independent_runs_keep_contrary_observations",
+      "tests/test_discovery_observation_support.py::test_derived_scores_share_one_failure_and_cannot_replicate_it",
+      "tests/test_discovery_observation_support.py::test_withdrawal_respects_record_type_and_requires_reachable_inputs",
+      "tests/test_discovery_observation_support.py::test_invalid_measurement_keeps_its_exposure_and_late_inputs_revoke_a_score"
     ],
     "verdict": "covered",
-    "finding": "Consolidation counts repeated failure labels per versioned procedure and separates overlapping support. The reopened summary counts two drift failures and preserves their negative gains alongside both positive results.",
+    "finding": "Consolidation counts repeated failure labels per versioned procedure and separates overlapping support. The reopened summary counts two drift failures and preserves their negative gains alongside both positive results. Two scores derived from the same visible raw observation now count as one exposure after restart. A late invalidation reaches dependent claims without freeing the sample for another trial.",
     "gap": ""
   },
   "KNW-010": {
@@ -597,7 +602,8 @@
       "src/librsi/discovery/library.py::DiscoveryLibrary.replicate",
       "src/librsi/discovery/library.py::DiscoveryLibrary.test_transfer",
       "src/librsi/sqlite_knowledge.py::SQLiteKnowledgeStore._replication_owner",
-      "src/librsi/discovery/library.py::DiscoveryLibrary._owner"
+      "src/librsi/discovery/library.py::DiscoveryLibrary._owner",
+      "src/librsi/discovery/library.py::DiscoveryLibrary._inventory"
     ],
     "tests": [
       "tests/test_discovery.py::test_import_permissions_atomic_failure_and_safe_reopen",
@@ -607,10 +613,12 @@
       "tests/test_discovery_support.py::test_visible_imports_and_active_peers_retain_their_shared_evidence",
       "tests/test_discovery_support.py::test_transfer_rejects_known_case_reuse_before_spending_and_can_retry_a_failed_call",
       "tests/test_discovery_support.py::test_transfer_checks_and_publishes_under_one_scoped_owner",
-      "tests/test_discovery_support.py::test_custom_store_keeps_its_own_coordination"
+      "tests/test_discovery_support.py::test_custom_store_keeps_its_own_coordination",
+      "tests/test_discovery_observation_support.py::test_export_grants_no_access_to_host_measurement_ancestry",
+      "tests/test_discovery_observation_support.py::test_filtered_and_unscoped_observations_stay_opaque_in_a_single_store_snapshot"
     ],
     "verdict": "covered",
-    "finding": "A canonical bundle produces a scoped import receipt. Tests verify the digest, reject noncanonical content, recover the same record after a duplicate import and restart, then record fresh negative evidence that changes only the recipient family's recommendation. Replication rejects cited aliases and previously measured local inputs before spending. The host remains responsible for overlap hidden by external receipts. A second SQLite handle for the same local replication scope now fails before spending. Custom stores retain host coordination.",
+    "finding": "A canonical bundle produces a scoped import receipt. Tests verify the digest, reject noncanonical content, recover the same record after a duplicate import and restart, then record fresh negative evidence that changes only the recipient family's recommendation. Replication rejects cited aliases and previously measured local inputs before spending. The host remains responsible for overlap hidden by external receipts. A second SQLite handle for the same local replication scope now fails before spending. Custom stores retain host coordination. The local ancestry check resolves only same-context, visible observations in a single snapshot. Exporting an approved finding does not disclose the host measurement graph.",
     "gap": ""
   },
   "LIF-001": {

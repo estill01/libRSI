@@ -77,6 +77,23 @@ retry of a recorded replication is idempotent. For a descriptive comparison
 on the original sample, use `record` and cite the prior measurement in
 `evidence` so consolidation can identify the overlap.
 
+For host measurements, store a native `Observation` with the library's
+context in `value["context"]` and cite its inputs in `source_refs`. For
+example, two scores derived from one survey should each cite the same
+survey reference. The library follows these links through the observations
+visible in the same store query. Consolidation counts the shared survey
+once, replication rejects reuse, and withdrawing the survey also excludes
+both scores' dependent discoveries. A scoped observation marked `valid=False`
+also disqualifies its dependents. Its inputs still count as previously used
+when checking replication. Use `lineage` for provenance such as an earlier
+procedure that inspired an independent measurement.
+
+The lookup stops at missing, filtered, unscoped and foreign observations.
+Only the exact typed reference can establish overlap there. Distinct opaque
+references alone cannot establish independence. A grant exports the cited
+discovery with its original references. It never adds local measurement
+payloads or the references found by following them.
+
 For native SQLite stores, `replicate` and `test_transfer` reserve the
 context and procedure from the independence check through publication.
 A competing attempt raises `RuntimeError` before any evaluations. Try again
