@@ -151,17 +151,20 @@ class Resolution:
                 # All measured settings must have the same behavior at
                 # verification and lookup. No held-out form can extend
                 # the permitted development menu, even for a single cut.
-                if projection is not None:
-                    for later in (*roster.qualification, *roster.verification):
-                        args, kwargs = roster.cases[later["case_id"]].arguments()
-                        upper = observed.get(_form(args, kwargs, ordered))
-                        if any(
+                for later in (*roster.qualification, *roster.verification):
+                    args, kwargs = roster.cases[later["case_id"]].arguments()
+                    upper = observed.get(_form(args, kwargs, ordered))
+                    if projection is None:
+                        unsupported = upper is None
+                    else:
+                        unsupported = any(
                             (upper is None or upper < cut) and projection.accepts(args, kwargs, cut)
                             for cut in projection.cutoffs
-                        ):
-                            raise ValueError(
-                                "substitute needs a matching signature or observed development call form"
-                            )
+                        )
+                    if unsupported:
+                        raise ValueError(
+                            "substitute needs a matching signature or observed development call form"
+                        )
         return cls(
             call,
             () if binding.options else tuple(binding.domain),

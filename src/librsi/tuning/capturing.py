@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import marshal
 import math
 import secrets
 import threading
@@ -16,7 +17,7 @@ from ..autonomous import Budget, ImpactPolicy, Objective
 from ..identity import FrozenMap
 from ..resources import Cancelled
 from ..search import Space
-from ._binding import bind_function, signature
+from ._binding import _shape, bind_function, signature
 from ._cases import Case, _canonical, _commit
 from ._regressions import normalize
 from .activity import Activity, _label
@@ -156,6 +157,14 @@ class Capture[**P, R]:
         self._project = project
         self._binding = binding
         self._signature = sig
+        # An omitted default and an explicit value can be equivalent only
+        # for the incumbent. Unobserved call forms can also select a fallback.
+        self._require_form = False
+        if binding.options:
+            shape = _shape(sig)
+            self._require_form = any(
+                _shape(signature(fn)) != shape for fn in binding.options.values()
+            )
         self._group = group
         self._capacity = capacity
         self._max_bytes = max_bytes
@@ -261,6 +270,27 @@ class Capture[**P, R]:
             return {k: grouped(rows) for k, rows in cases.items()}
         return grouped(cases)
 
+    def _same_request(
+        self,
+        row: Case | _Input,
+        args: tuple[Any, ...],
+        kwargs: dict[str, Any],
+        inputs: dict[str, Any],
+    ) -> bool:
+        """A shared exposure may represent more than one observable request.
+
+        Both snapshots contain only checked literals. Protocol 2 preserves
+        dictionary order, sequence types and numeric representation. Compare
+        on demand so no second copy or stable identifier survives the call.
+        """
+        before, named = row.arguments() if isinstance(row, Case) else (row.args, row.kwargs)
+        if self._require_form:
+            return marshal.dumps((before, named), 2) == marshal.dumps((args, kwargs), 2)
+        prior = self._signature.bind(*before, **named)
+        prior.apply_defaults()
+        original = {k: v for k, v in prior.arguments.items() if k not in self._knobs}
+        return marshal.dumps(original, 2) == marshal.dumps(inputs, 2)
+
     def _begin(self, args: tuple[Any, ...], kwargs: dict[str, Any]) -> str | None:
         with self._gate:
             if self._state != "open" or self._collected:
@@ -283,6 +313,12 @@ class Capture[**P, R]:
                 inputs = {k: v for k, v in call.arguments.items() if k not in self._knobs}
                 group = self._family(inputs)
                 identity = _commit(self._key, "input", _canonical(inputs))
+                prior = self._rows.get(identity)
+                if prior is not None and not self._same_request(prior, before, named, inputs):
+                    # Never test just one spelling while crediting both,
+                    # even if the original function returns the same answer.
+                    self._clear("conflict")
+                    return None
             except _TooLarge:
                 self._counts["too_large"] += 1
                 return None

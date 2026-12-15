@@ -69,8 +69,9 @@ parameter names, order, modes and defaults. With different signatures,
 observed on its active development branch. Keyword order matters when any
 registered function accepts `**kwargs`. A signature may
 bind successfully and still swap two arguments or change an omitted
-default. The planner rejects incompatible call forms in routed qualification
-or verification. Automatic frame capture requires matching signatures
+default. The planner rejects incompatible call forms in qualification
+and verification, with or without a route. Automatic frame capture
+requires matching signatures
 because it sees bound arguments alone. An observed call form still needs
 a separate correctness check on fresh inputs.
 

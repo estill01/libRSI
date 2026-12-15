@@ -4188,15 +4188,15 @@ The shared branch and retry reconstruct a four-span critical path of duration ei
 
 Repeated noisy baselines produce an interval. A broken reference, unstable dependency, missing guardrail or contaminated split prevents qualification. An exploratory run can still report data gaps.
 
-Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target.
+Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target. A previously counted duplicate could alter the tie breaker under a substitute. Capture now drops the entire conflicting window. Qualification cannot project a gain on an unsupported live call form.
 
-**Implementation** — [`RegressionSuite.run`](../../../src/librsi/discovery/baseline.py#L39), [`Cohorts.reserve`](../../../src/librsi/sessions/inputs.py#L372)
+**Implementation** — [`RegressionSuite.run`](../../../src/librsi/discovery/baseline.py#L39), [`Cohorts.reserve`](../../../src/librsi/sessions/inputs.py#L372), [`Capture._same_request`](../../../src/librsi/tuning/capturing.py#L273), [`Resolution.prepare`](../../../src/librsi/tuning/routing.py#L127)
 
-**Assertions** — [`test_dsc_016_baseline`](../../../tests/test_dsc_onboarding.py#L348), [`test_all_skipped_controls_report_reason_before_profiling`](../../../tests/test_tuning_preflight.py#L148), [`test_correcting_the_goal_reuses_the_unopened_window_without_new_calls`](../../../tests/test_tuning_preflight.py#L126)
+**Assertions** — [`test_dsc_016_baseline`](../../../tests/test_dsc_onboarding.py#L348), [`test_all_skipped_controls_report_reason_before_profiling`](../../../tests/test_tuning_preflight.py#L148), [`test_correcting_the_goal_reuses_the_unopened_window_without_new_calls`](../../../tests/test_tuning_preflight.py#L126), [`test_scout_keeps_a_tie_breaker_from_qualifying_on_reordered_requests`](../../../tests/test_tuning_exposure.py#L131), [`test_no_projected_gain_for_a_form_that_live_advice_would_decline`](../../../tests/test_tuning_exposure.py#L18)
 
-[Installed cases](evidence/installed-deea5f9.json) · deea5f9 · 2 passed · 2 of 3 cited functions
+[Installed cases](evidence/installed-deea5f9.json) · deea5f9 · 2 passed · 2 of 5 cited functions
 
-[Historical records](graph.html#DSC-016) · 1 of 3 checks recorded · 1 with matching files
+[Historical records](graph.html#DSC-016) · 1 of 5 checks recorded · 0 with matching files
 
 ## B37 · Autonomous bottleneck diagnosis
 

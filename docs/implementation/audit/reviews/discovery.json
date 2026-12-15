@@ -208,15 +208,19 @@
   "DSC-016": {
     "source": [
       "src/librsi/discovery/baseline.py::RegressionSuite.run",
-      "src/librsi/sessions/inputs.py::Cohorts.reserve"
+      "src/librsi/sessions/inputs.py::Cohorts.reserve",
+      "src/librsi/tuning/capturing.py::Capture._same_request",
+      "src/librsi/tuning/routing.py::Resolution.prepare"
     ],
     "tests": [
       "tests/test_dsc_onboarding.py::test_dsc_016_baseline",
       "tests/test_tuning_preflight.py::test_all_skipped_controls_report_reason_before_profiling",
-      "tests/test_tuning_preflight.py::test_correcting_the_goal_reuses_the_unopened_window_without_new_calls"
+      "tests/test_tuning_preflight.py::test_correcting_the_goal_reuses_the_unopened_window_without_new_calls",
+      "tests/test_tuning_exposure.py::test_scout_keeps_a_tie_breaker_from_qualifying_on_reordered_requests",
+      "tests/test_tuning_exposure.py::test_no_projected_gain_for_a_form_that_live_advice_would_decline"
     ],
     "verdict": "covered",
-    "finding": "Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target.",
+    "finding": "Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target. A previously counted duplicate could alter the tie breaker under a substitute. Capture now drops the entire conflicting window. Qualification cannot project a gain on an unsupported live call form.",
     "gap": ""
   },
   "DSC-017": {

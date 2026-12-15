@@ -161,8 +161,19 @@ the defined **group** as one use.
   tuples and dictionaries with plain string keys. Deep structures,
   cycles, repeated container references and arbitrary objects are
   unsupported. The wrapper calls no object copy or serialization hooks.
-* `duplicates` do not buy extra evidence. Contradictory answers or changed
-  code or defaults invalidate the window. `after_capacity` counts later
+* `duplicates` increase frequency only when replaying one call represents
+  both. A list and a tuple of the same items, dictionaries with different
+  insertion order or numerically equal values of different types share
+  an exposure, yet a substitute might treat them differently. So can
+  `0.0` and `-0.0`. The window enters `conflict` and discards the
+  examples even when the incumbent answers agree. Collect a new window
+  behind a common input adapter when that normalization is appropriate.
+* If all functions have matching signatures, position and keyword spellings
+  that bind identically can count as duplicates. With differing signatures
+  the same exposure must also have the same original argument form. This
+  protects against applying a substitute's different default.
+* Contradictory answers or changed code or defaults invalidate the window.
+  `after_capacity` counts later
   calls beyond the cutoff. They still run normally. Overlapping duplicate
   inputs and requests arriving while all slots are reserved count as
   `overlap`. Concurrent distinct inputs retain admission order even if
@@ -172,7 +183,7 @@ the defined **group** as one use.
   failed example is retained. If any omissions occurred, collect a new
   window or review the omissions and explicitly use
   `prepare(allow_partial=True)`. This cannot override stale code,
-  conflicting answers or the required independent groups.
+  conflicting inputs or answers, or the required independent groups.
 * Wait for admitted calls to finish before preparing. An invalid goal,
   missing scorer, mismatched scorer signature or unpaired impact policy
   and verification inputs can be corrected before handoff. Use `cancel()`

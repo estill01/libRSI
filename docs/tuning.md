@@ -83,6 +83,9 @@ application is changed.
   `trial.choice_for(*args, **kwargs)` to check the recommendation for a
   particular request. With different signatures this requires the same
   positional count and keyword names as a development example.
+  This check also applies to the calls used in qualification and impact
+  review. Planning stops before dispatch if the reported change would
+  have fallen back to the incumbent for one of those requests.
   See [conditional settings](tuning-route.md) to limit changes by size.
   Wrap an incompatible implementation behind that public signature.
   Use `Case.call((a, b), {"mode": 1},

@@ -1121,6 +1121,7 @@
         "H-50",
         "H-51",
         "H-52",
+        "H-53",
         "R-01",
         "R-04",
         "R-05",
@@ -3590,6 +3591,34 @@
         "docs/implementation/audit/executions.md",
         "tests/test_audit_wheel_checks.py::test_isolated_distribution_is_bound_to_the_selected_cases",
         "tests/test_audit_wheel_checks.py::test_incomplete_or_changed_execution_is_rejected"
+      ],
+      "effect": "not applicable"
+    },
+    "H-53": {
+      "title": "Match every charged request to the behavior the host would serve",
+      "needs": [
+        "D-14",
+        "D-15",
+        "D-18"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-016",
+        "EVA-011",
+        "EVA-012"
+      ],
+      "acceptance": "Keep related inputs in the same exposure. Never raise a frequency for different replay semantics, including a pending call or substitute defaults. Reject a gain on a held-out call form where advice would keep the incumbent.",
+      "limit": "Strict conflicts discard the window. The host still supplies a representative workload, checks new call forms and owns the meaning of returned values.",
+      "refs": [
+        "src/librsi/tuning/capturing.py::Capture._same_request",
+        "src/librsi/tuning/routing.py::Resolution.prepare",
+        "docs/tuning-capture.md",
+        "tests/test_tuning_exposure.py::test_no_projected_gain_for_a_form_that_live_advice_would_decline",
+        "tests/test_tuning_exposure.py::test_related_inputs_with_distinct_replays_cannot_increase_frequency",
+        "tests/test_tuning_exposure.py::test_wrapper_cannot_hide_a_changed_default_for_a_substitute",
+        "tests/test_tuning_exposure.py::test_matching_bindings_can_still_count_equivalent_spellings",
+        "tests/test_tuning_exposure.py::test_scout_keeps_a_tie_breaker_from_qualifying_on_reordered_requests",
+        "tests/test_tuning_exposure.py::test_conflicting_replay_discards_pending_rows_without_stopping_the_host"
       ],
       "effect": "not applicable"
     }
