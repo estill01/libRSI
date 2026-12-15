@@ -38,7 +38,11 @@ publishing any data to another audience.
    `workflow="opportunity"`. This is the measured screen with its current
    and reference forecasts, ranking and exclusions. No future result
    appears in this prefix. A denied or low-value proposal ends with a
-   hold, without a measurement.
+   hold, without running a main trial. If a separate host pilot supplied
+   the screen, the next checkpoint shows `evidence.pilot`. This includes
+   the prior quote and actual usage even if the pilot eliminated every
+   option. These earlier charges are separate from the supervised trial's
+   ledger. The pilot is selection evidence only.
 2. On a selected trial the native observer announces preparation and each
    actual split at its first callback. A boundary is checked before
    dispatch and around application work. A pause waits for a safe

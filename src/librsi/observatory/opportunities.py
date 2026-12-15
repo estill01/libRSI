@@ -111,16 +111,46 @@ def _selection(summary: Document) -> str:
     chosen = next((row for row in rows if row["ordinal"] == summary["selected"]), None)
     if chosen is None:
         causes = sorted({row["decision"].replace("-", " ") for row in rows})
-        return "No experiment selected. " + (
+        return "No main trial selected. " + (
             ", ".join(causes) if causes else "No registered estimates."
         )
     kind = "explicit target" if summary["mode"] == "explicit" else "economic ranking"
     value = chosen["ranking_net"]
-    assumption = " across both windows" if summary["paired_windows"] else ""
+    assumption = " using the weaker of two forecasts" if summary["paired_windows"] else ""
+    if summary["pilot_usage"] is not None:
+        assumption = " after the prior pilot cost"
     return (
         f"Selected operation {chosen['ordinal']} by {kind}. "
         f"Estimated net {value:+.6g} in {summary['unit']} units{assumption}. "
         "A positive estimate only opens a comparison."
+    )
+
+
+def _prior_pilot(ctx: Context, summary: Document) -> None:
+    """Show a pilot already run by the host outside the supervised main trial."""
+    usage = summary["pilot_usage"]
+    if usage is None:
+        return
+    units = usage["compute_units"]
+    ctx.emit(
+        "checkpoint",
+        "Earlier pilot costs" if units else "Pilot held before sampling",
+        (
+            f"The earlier pilot used {units:g} compute units. Its charges are separate "
+            "from this trial. The pilot can guide selection but cannot qualify a change."
+            if units
+            else "The host reported zero pilot compute units. No pilot comparison ran."
+        ),
+        source=_SOURCE,
+        evidence=dict(
+            pilot=dict(
+                scope="previous-pilot",
+                decision_root=summary["decision_root"],
+                quote=summary["pilot_quote"],
+                unit=summary["unit"],
+                usage=usage,
+            )
+        ),
     )
 
 
@@ -132,7 +162,11 @@ def _outcome(evidence: Document, usage: Document) -> Outcome:
             title="No application experiment selected",
             summary=_selection(summary),
             decision="hold",
-            limitation="No experimental comparison or deployment took place.",
+            limitation=(
+                "An earlier pilot consumed resources. No main trial or deployment took place."
+                if (summary["pilot_usage"] or {}).get("compute_units")
+                else "No main trial or deployment took place."
+            ),
             next_step="Review the excluded operations and revisit when the evidence or grant changes.",
             evidence=evidence,
             source=_SOURCE,
@@ -148,14 +182,15 @@ def _outcome(evidence: Document, usage: Document) -> Outcome:
         metric = result["primary"]
         baseline = f"Qualification baseline {qualification['baseline']:.6g} {metric}"
         observed = f"Challenger {qualification['candidate']:.6g} {metric}"
+    if recommended:
+        finding = "The selected comparison met its registered gates."
+    elif qualification and qualification["accepted"]:
+        finding = "The finalist passed qualification. The host should keep the current setting."
+    else:
+        finding = "The comparison produced no qualified finalist."
     return Outcome(
         title="Recommendation ready for the host" if recommended else "Keep the current setting",
-        summary=(
-            "The selected comparison met its registered gates."
-            if recommended
-            else "The comparison produced no qualified recommendation."
-        )
-        + f" {verified}.",
+        summary=f"{finding} {verified}.",
         decision="recommend" if recommended else "hold",
         limitation="This is local evidence. Operating volume and realized impact remain unverified.",
         next_step=(
@@ -189,6 +224,7 @@ def _investigate(ctx: Context, decision: TrialDecision) -> Outcome:
     )
     if "page_counts" in evidence:
         _emit_pages(ctx, "candidates", preview["candidates"], preview["decision_root"])
+    _prior_pilot(ctx, preview)
     if not decision.investigation:
         return _outcome(evidence, {})
 

@@ -17,7 +17,9 @@ from librsi.observatory import Observatory
 from librsi.observatory.contracts import canonical
 from librsi.observatory.journal import Conflict
 from librsi.observatory.opportunities import submit_opportunity
-from librsi.tuning import Activity, Case, TrialEstimate, prepare, prioritize
+from librsi.tuning import Activity, Case, TrialEstimate, prepare, prepare_pilot, prioritize
+
+from .test_tuning_pilot import _activity, _option
 
 
 def test_live_host_summary_roundtrips_early_prefix_and_recovery_without_private_data(
@@ -80,6 +82,47 @@ def test_no_permission_vs_an_experiment_held_by_a_better_control(tmp_path: Path)
         assert decision["result"]["qualification"]["accepted"]
         assert decision["result"]["impact"]["comparisons"][1]["net"] == -732
         assert not decision["result"]["recommended"] and explicit["usage"]["compute_units"] == 54
+        assert "passed qualification" in explicit["outcome"]["summary"]
+
+
+@pytest.mark.parametrize("result", ["selected", "failed", "unfunded"])
+def test_pilot_costs_stay_visible_and_separate_from_main_trial(tmp_path: Path, result: str) -> None:
+    calls: list[tuple[str, int, int]] = []
+    gains = [10, 1] if result == "selected" else [0, 0]
+    studies = [_option("rare", calls, gain=gains[0]), _option("busy", calls, gain=gains[1])]
+    screen = prepare_pilot(
+        _activity(),
+        studies,
+        unit="work",
+        available=0 if result == "unfunded" else 10,
+        maximum_calls=28,
+    )
+    decision = screen.run()
+    pilot_calls = 0 if result == "unfunded" else 16
+    assert len(calls) == pilot_calls
+    with Observatory(tmp_path) as owner:
+        rid = submit_opportunity(owner, decision, submission="checked-pilot")
+        saved = owner.wait(rid, timeout=10)
+        pilot = next(e for e in saved["events"] if "pilot" in e.get("evidence", {}))
+        prefix = owner.read(rid, through=pilot["seq"])
+    assert saved["state"] == "completed" and not prefix["usage"] and not prefix["outcome"]
+    assert pilot["evidence"]["pilot"] == {
+        "scope": "previous-pilot",
+        "decision_root": decision.report["root"],
+        "quote": 6 if pilot_calls else 0,
+        "unit": "work",
+        "usage": decision.summary()["pilot_usage"].to_dict(),
+    }
+    assert pilot["evidence"]["pilot"]["usage"]["compute_units"] == pilot_calls
+    outcome = saved["outcome"]
+    if result == "selected":
+        assert outcome["decision"] == "recommend"
+        assert saved["usage"]["compute_units"] == len(calls) - pilot_calls == 12
+    else:
+        assert outcome["decision"] == "hold" and "No main trial" in outcome["limitation"]
+        assert ("consumed resources" in outcome["limitation"]) == bool(pilot_calls)
+        assert not saved["usage"] and len(calls) == pilot_calls
+    assert not any(text in json.dumps(saved) for text in ("rare", "busy", "family-"))
 
 
 @pytest.mark.parametrize("action", ["cancel", "withdraw", "failure"])
