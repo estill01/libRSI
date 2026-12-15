@@ -7,10 +7,12 @@ the evaluator, approve a result and register the resulting recommendation.
 from __future__ import annotations
 
 import math
+import os
 import random
 import secrets
 import sqlite3
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import closing, contextmanager
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -290,7 +292,7 @@ def _measure(
                     raise ValueError("expected an operating observation")
                 metric.measure([{metric.key: result.value}])
                 pair[arm] = result
-            except (Cancelled, BudgetExceeded):
+            except (Cancelled, BudgetExceeded, PermissionError):
                 raise
             except Exception:
                 # One broken arm invalidates this pair, never the cost of trying.
@@ -301,6 +303,8 @@ def _measure(
             costs.append(pair[1].cost_usd - pair[0].cost_usd)
             latency.append(pair[1].latency_ms - pair[0].latency_ms)
             if on_pair is not None:
+                ledger.check()
+                check_time()
                 on_pair(case, gains[-1])
     ledger.check()
     check_time()
@@ -347,6 +351,44 @@ class Recipient(Journal):
         for library in (spec.catalog, spec.memory):
             if library and (not library.path or library.path.resolve() != self.path.resolve()):
                 raise PermissionError("share a profile journal for training and assessment")
+
+    def _still_open(self, db: sqlite3.Connection | None, trial_id: str) -> None:
+        if trial_id in self._rows(db, "exchange_revocations"):
+            raise PermissionError("study withdrawn")
+
+    @contextmanager
+    def _dispatch_guard(
+        self, trial_id: str, check_time: Callable[[], None]
+    ) -> Iterator[Callable[[], None]]:
+        """Watch committed local revocations without holding a lock over host code.
+
+        The same reader stays in autocommit between checks. SQLite's data_version
+        changes on commits by *other* connections, including this object's writes
+        through _db. A changed version requires another verified snapshot.
+        """
+        if self.path is None:
+            raise PermissionError("study needs a durable journal")
+        path = self.path.resolve(strict=True)
+        identity = path.stat()
+        uri = path.as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True, timeout=15)) as reader:
+            seen: int | None = None
+
+            def guard() -> None:
+                nonlocal seen
+                check_time()
+                if not os.path.samestat(path.stat(), identity):
+                    raise PermissionError("study journal replaced")
+                version = reader.execute("PRAGMA data_version").fetchone()[0]
+                if seen != version:
+                    with reader:
+                        reader.execute("BEGIN")
+                        self._still_open(reader, trial_id)
+                        if trial_id not in self._rows(reader, "exchange_trials"):
+                            raise PermissionError("missing study reservation")
+                    seen = version
+
+            yield guard
 
     def trial(
         self,
@@ -402,6 +444,7 @@ class Recipient(Journal):
                 if existing[trial_id]["request"] != request:
                     raise ValueError("conflicting trial ID")
                 return self._result(db, trial_id)
+            self._still_open(db, trial_id)
             if any(
                 row.get("comparison") == comparison
                 or (row["host"] == host.root and row["root"] == root)
@@ -445,21 +488,25 @@ class Recipient(Journal):
             )
             self._append(db, "exchange_trials", trial_id, row)
 
-        result = _measure(
-            host,
-            panel,
-            configs,
-            measure,
-            profile,
-            ledger,
-            now,
-            check_time,
-            order_seed,
-            basis,
-            on_pair,
-        )
+        with self._dispatch_guard(trial_id, check_time) as permitted:
+            result = _measure(
+                host,
+                panel,
+                configs,
+                measure,
+                profile,
+                ledger,
+                now,
+                permitted,
+                order_seed,
+                basis,
+                on_pair,
+            )
         result.check(profile.workload)
         with self._db(write=True) as db:
+            self._still_open(db, trial_id)
+            ledger.check()
+            check_time()
             self._append(db, "exchange_results", trial_id, result.to_dict())
         return result
 
@@ -565,7 +612,7 @@ class Recipient(Journal):
         )
 
     def revoke(self, trial_id: str, *, reason: str) -> None:
-        """Decline a trial or revoke approval, including any live local binding."""
+        """Stop further callback dispatch and advice. In-flight host code must return."""
         with self._db(write=True) as db:
             if trial_id not in self._rows(db, "exchange_trials"):
                 raise ValueError("unknown trial")

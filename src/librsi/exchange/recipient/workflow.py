@@ -34,6 +34,7 @@ from ..contracts import (
     integer,
     one_of,
     symbol,
+    text,
     timestamp,
 )
 from ..portable import Publication, evaluate
@@ -345,6 +346,8 @@ class Agent(Journal):
         row = self._screen(study_id)
         decision = Decision.from_dict(row["decision"])
         policy = Policy.from_dict(row["policy"])
+        with self._db() as db:
+            self._v1._still_open(db, _trial_id(decision))
         if (
             row["host"] != host.root
             or row["profile"] != digest(profile.to_dict())
@@ -423,6 +426,7 @@ class Agent(Journal):
         pairs = Pairs(panel, study.policy)
         _fresh_panel(host, profile, study.release, panel)
         with self._db(write=True) as db:
+            self._v1._still_open(db, key)
             self._append(db, "exchange_trial_grants", key, grant.to_dict())
             previous = self._rows(db, "exchange_impacts").get(key)
             if previous:
@@ -660,25 +664,32 @@ class Agent(Journal):
                     evaluations=n,
                 ),
             )
-        sample = _measure(
-            host,
-            panel,
-            configs,
-            measure,
-            replace(profile, trial_cost=policy.monitor_cost_usd),
-            ledger,
-            now,
-            check_time,
-            order,
-            grant.basis,
-            pairs.add,
-        )
+        with self._v1._dispatch_guard(study.trial_id, check_time) as permitted:
+            sample = _measure(
+                host,
+                panel,
+                configs,
+                measure,
+                replace(profile, trial_cost=policy.monitor_cost_usd),
+                ledger,
+                now,
+                permitted,
+                order,
+                grant.basis,
+                pairs.add,
+            )
         return self._finish(study, host, profile, key, sample, pairs, trial)
 
     def revoke(self, study_id: str, *, reason: str) -> None:
-        """Revoke the underlying approval including live advice leases."""
+        """Stop a screened study, future measurements and live advice leases.
+
+        Revocation is durable even if a trial has not been charged yet. It cannot
+        interrupt a running host function or undo a completed observation.
+        """
         decision = Decision.from_dict(self._screen(study_id)["decision"])
-        self._v1.revoke(_trial_id(decision), reason=reason)
+        key = _trial_id(decision)
+        with self._db(write=True) as db:
+            self._append(db, "exchange_revocations", key, dict(reason=text(reason, 256)))
 
     def history(self) -> dict[str, Decision]:
         """List original decisions for this profile, including abstentions and losses."""
