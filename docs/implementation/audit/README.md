@@ -74,6 +74,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-28](#h-28) Bind versioned internal components to independent downstream tasks | H-08 | checked | not applicable
 3 | [H-29](#h-29) Keep large session history off the billing write path | H-08 | measured | mixed
 3 | [H-30](#h-30) Review and exercise replaceable computational operations | A-02 | checked | not applicable
+3 | [H-31](#h-31) Keep screened advice bound to its owner | H-01 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
@@ -94,7 +95,7 @@ Wave | Task | Needs | State | Effect
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, D-06, D-07, E-02, E-04, E-05, E-06, E-07, E-11, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, R-01, R-04, R-05, R-06, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, D-06, D-07, E-02, E-04, E-05, E-06, E-07, E-11, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, R-01, R-04, R-05, R-06, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -1096,3 +1097,21 @@ Related work includes BEN-006, B16.
 - [`ablation-protocol.md`](../../../docs/ablation-protocol.md)
 - [`study.py`](../../../benchmarks/ablations/study.py)
 - [`check.py`](../../../benchmarks/ablations/check.py)
+
+### H-31
+
+**Keep screened advice bound to its owner**
+
+A lower-level recipient cannot reserve a screened trial or authorize its result even after a suspended monitor, withdrawal or expired advice. Keep historical readback and independent v1 studies.
+
+Previously granted remote advice can remain live until its next refresh. Local revocations and suspended monitors take effect at the next admission check.
+
+Related work includes EX-5, T-08, T-09.
+
+- [`Recipient._require_owner`](../../../src/librsi/exchange/bridge.py#L359)
+- [`_StudyRecipient._require_owner`](../../../src/librsi/exchange/recipient/workflow.py#L158)
+- [`test_raw_trial_cannot_claim_a_screened_id_before_its_grant_or_upgrade_its_result`](../../../tests/test_audit_recipient_guard.py#L21)
+- [`test_direct_rebinding_cannot_restore_a_suspended_agent_route`](../../../tests/test_audit_recipient_guard.py#L49)
+- [`test_missing_original_grant_blocks_both_lease_paths`](../../../tests/test_audit_recipient_guard.py#L89)
+- [`test_standalone_recipient_still_supports_digest_ids_and_revocation`](../../../tests/test_audit_recipient_guard.py#L108)
+- [`exchange-recipient.md`](../../../docs/exchange-recipient.md)

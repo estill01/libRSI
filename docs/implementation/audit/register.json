@@ -1039,6 +1039,7 @@
         "H-28",
         "H-29",
         "H-30",
+        "H-31",
         "R-01",
         "R-04",
         "R-05",
@@ -1761,6 +1762,30 @@
         "benchmarks/ablations/check.py"
       ],
       "effect": "untested"
+    },
+    "H-31": {
+      "title": "Keep screened advice bound to its owner",
+      "needs": [
+        "H-01"
+      ],
+      "state": "checked",
+      "links": [
+        "EX-5",
+        "T-08",
+        "T-09"
+      ],
+      "acceptance": "A lower-level recipient cannot reserve a screened trial or authorize its result even after a suspended monitor, withdrawal or expired advice. Keep historical readback and independent v1 studies.",
+      "limit": "Previously granted remote advice can remain live until its next refresh. Local revocations and suspended monitors take effect at the next admission check.",
+      "refs": [
+        "src/librsi/exchange/bridge.py::Recipient._require_owner",
+        "src/librsi/exchange/recipient/workflow.py::_StudyRecipient._require_owner",
+        "tests/test_audit_recipient_guard.py::test_raw_trial_cannot_claim_a_screened_id_before_its_grant_or_upgrade_its_result",
+        "tests/test_audit_recipient_guard.py::test_direct_rebinding_cannot_restore_a_suspended_agent_route",
+        "tests/test_audit_recipient_guard.py::test_missing_original_grant_blocks_both_lease_paths",
+        "tests/test_audit_recipient_guard.py::test_standalone_recipient_still_supports_digest_ids_and_revocation",
+        "docs/exchange-recipient.md"
+      ],
+      "effect": "not applicable"
     }
   }
 }

@@ -133,6 +133,7 @@ def _trial_id(decision: Decision) -> str:
 
 @dataclass(frozen=True, slots=True)
 class _Study:
+    study_id: str
     decision: Decision
     policy: Policy
     pinned: _Pinned
@@ -143,6 +144,36 @@ class _Study:
     @property
     def trial_id(self) -> str:
         return _trial_id(self.decision)
+
+
+class _StudyRecipient(Recipient):
+    """Delegate v1 work only for the exact study admitted by Agent._open."""
+
+    def __init__(self, owner: Agent, study: _Study) -> None:
+        if owner.path is None:
+            raise PermissionError("recipient studies require a durable profile journal")
+        super().__init__(owner.path, profile=owner.profile, clock=owner.clock)
+        self._admitted = study
+
+    def _require_owner(self, db: sqlite3.Connection | None, trial_id: str) -> None:
+        row = self._rows(db, "exchange_trial_grants").get(trial_id)
+        study = self._admitted
+        if not row or trial_id != study.trial_id:
+            raise PermissionError("missing recipient trial grant")
+        screen = self._rows(db, "exchange_screens").get(study.study_id)
+        if (
+            not screen
+            or screen["decision"] != study.decision.to_dict()
+            or screen["policy"] != study.policy.to_dict()
+        ):
+            raise PermissionError("recipient screen changed")
+        grant = Grant.from_dict(row)
+        if (
+            grant.action != "trial"
+            or grant.decision != study.decision.root
+            or (study.grant.action == "trial" and study.grant != grant)
+        ):
+            raise PermissionError("recipient trial grant changed")
 
 
 class Agent(Journal):
@@ -405,7 +436,7 @@ class Agent(Journal):
         )
         if now >= until:
             raise PermissionError("screened comparison expired")
-        return _Study(decision, policy, pinned, release, grant, until)
+        return _Study(study_id, decision, policy, pinned, release, grant, until)
 
     def trial(
         self,
@@ -432,7 +463,7 @@ class Agent(Journal):
             if previous:
                 return Impact.from_dict(previous)
         assert grant.basis is not None
-        sample = self._v1.trial(
+        sample = _StudyRecipient(self, study).trial(
             study.pinned,
             candidate.package,
             host,
@@ -531,6 +562,7 @@ class Agent(Journal):
             if key == trial_id:
                 trial = impact
         assert trial is not None
+        _StudyRecipient(self, study)._require_owner(db, trial_id)
         return trial, len(monitors)
 
     def _invalidations(self, db: sqlite3.Connection | None, key: str) -> list[Row]:
@@ -556,7 +588,7 @@ class Agent(Journal):
         with self._db() as db:
             self._eligible(db, study, profile, int(self._now()))
             failures = self._invalidations(db, key)
-        v1 = self._v1
+        v1 = _StudyRecipient(self, study)
         approval = v1.approve(study.pinned, host, profile, trial_id=key, expires_at=study.until)
         bound = v1.bind(
             study.pinned,
@@ -664,7 +696,7 @@ class Agent(Journal):
                     evaluations=n,
                 ),
             )
-        with self._v1._dispatch_guard(study.trial_id, check_time) as permitted:
+        with _StudyRecipient(self, study)._dispatch_guard(study.trial_id, check_time) as permitted:
             sample = _measure(
                 host,
                 panel,

@@ -356,6 +356,20 @@ class Recipient(Journal):
         if trial_id in self._rows(db, "exchange_revocations"):
             raise PermissionError("study withdrawn")
 
+    def _require_owner(self, db: sqlite3.Connection | None, trial_id: str) -> None:
+        """An Agent's v1 measurements cannot give a standalone Recipient authority."""
+        if trial_id in self._rows(db, "exchange_trial_grants"):
+            raise PermissionError("use Agent for a screened recipient study")
+        # A screen owns its derived ID even before it receives a trial grant.
+        # Use the existing derivation for old journals as well as new ones.
+        if len(trial_id) == 64:
+            from .recipient.choices import Decision
+            from .recipient.workflow import _trial_id
+
+            for screen in self._rows(db, "exchange_screens").values():
+                if _trial_id(Decision.from_dict(screen["decision"])) == trial_id:
+                    raise PermissionError("use Agent for a screened recipient study")
+
     @contextmanager
     def _dispatch_guard(
         self, trial_id: str, check_time: Callable[[], None]
@@ -384,6 +398,7 @@ class Recipient(Journal):
                     with reader:
                         reader.execute("BEGIN")
                         self._still_open(reader, trial_id)
+                        self._require_owner(reader, trial_id)
                         if trial_id not in self._rows(reader, "exchange_trials"):
                             raise PermissionError("missing study reservation")
                     seen = version
@@ -426,6 +441,7 @@ class Recipient(Journal):
                 if old["request"] != request:
                     raise ValueError("conflicting trial ID")
                 return self._result(db, trial_id)
+            self._require_owner(db, trial_id)
         release = _current(source, root)
         end = release.package.expires_at
         if valid_until is not None:
@@ -445,6 +461,7 @@ class Recipient(Journal):
                     raise ValueError("conflicting trial ID")
                 return self._result(db, trial_id)
             self._still_open(db, trial_id)
+            self._require_owner(db, trial_id)
             if any(
                 row.get("comparison") == comparison
                 or (row["host"] == host.root and row["root"] == root)
@@ -505,6 +522,7 @@ class Recipient(Journal):
         result.check(profile.workload)
         with self._db(write=True) as db:
             self._still_open(db, trial_id)
+            self._require_owner(db, trial_id)
             ledger.check()
             check_time()
             self._append(db, "exchange_results", trial_id, result.to_dict())
@@ -572,6 +590,7 @@ class Recipient(Journal):
         """Explicitly pin a single supported method and the evidence seen by this owner."""
         self._binding(host)
         with self._db() as db:
+            self._require_owner(db, trial_id)
             row, local = self._study(db, trial_id, host, profile)
         _validate(host, profile, row["method"], self.profile)
         release = _current(source, row["root"])
@@ -591,6 +610,7 @@ class Recipient(Journal):
             expires_at=expires_at,
         )
         with self._db(write=True) as db:
+            self._require_owner(db, trial_id)
             if trial_id in self._rows(db, "exchange_revocations"):
                 raise PermissionError("this trial was declined or revoked")
             latest = self._latest(db, trial_id)
@@ -637,6 +657,7 @@ class Recipient(Journal):
         self._binding(host)
         integer(lease_seconds, 1, 60)
         with self._db() as db:
+            self._require_owner(db, trial_id)
             row, local = self._study(db, trial_id, host, profile)
             approval = (
                 self._rows(db, "exchange_approvals").get(approval_id)
@@ -669,11 +690,12 @@ class Recipient(Journal):
                 return False
             try:
                 with self._db() as db:
+                    self._require_owner(db, trial_id)
                     return (
                         trial_id not in self._rows(db, "exchange_revocations")
                         and self._latest(db, trial_id) == approval
                     )
-            except (ValueError, sqlite3.Error):
+            except (PermissionError, ValueError, sqlite3.Error):
                 return False
 
         advice = MethodAdvice(

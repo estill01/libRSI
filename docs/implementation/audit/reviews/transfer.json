@@ -126,7 +126,9 @@
       "src/librsi/exchange/recipient/workflow.py::Agent.trial",
       "src/librsi/exchange/recipient/impact.py::_contrast",
       "src/librsi/exchange/recipient/choices.py::_best_ceiling",
-      "src/librsi/exchange/bridge.py::Recipient._dispatch_guard"
+      "src/librsi/exchange/bridge.py::Recipient._dispatch_guard",
+      "src/librsi/exchange/bridge.py::Recipient._require_owner",
+      "src/librsi/exchange/recipient/workflow.py::_StudyRecipient._require_owner"
     ],
     "tests": [
       "tests/test_exchange_recipient.py::test_prespecification_and_grants_are_independent_and_cannot_be_rebound",
@@ -135,10 +137,12 @@
       "tests/test_exchange_recipient.py::test_a_local_comparison_cannot_be_reused_or_outlive_its_evidence",
       "tests/test_exchange_recipient_comparison.py::test_standard_error_cannot_turn_a_local_loss_into_an_improvement",
       "tests/test_exchange_live_revocation.py::test_committed_revocation_stops_remaining_callbacks_across_handles",
-      "tests/test_exchange_live_revocation.py::test_revoke_before_trial_prevents_prepayment_and_readback"
+      "tests/test_exchange_live_revocation.py::test_revoke_before_trial_prevents_prepayment_and_readback",
+      "tests/test_audit_recipient_guard.py::test_raw_trial_cannot_claim_a_screened_id_before_its_grant_or_upgrade_its_result",
+      "tests/test_audit_recipient_guard.py::test_missing_original_grant_blocks_both_lease_paths"
     ],
     "verdict": "covered",
-    "finding": "The grant binds the selected comparison, action, panel and expiry. Freshness checks include external and previously observed groups. A shared result of about 0.30 cannot outrank a local 0.375 merely because local uncertainty is larger. Revocation prevents new dispatch and retains prepaid usage. In-flight host calls need cooperative cancellation.",
+    "finding": "The grant binds the selected comparison, action, panel and expiry. Freshness checks include external and previously observed groups. A shared result of about 0.30 cannot outrank a local 0.375 merely because local uncertainty is larger. Revocation prevents new dispatch and retains prepaid usage. In-flight host calls need cooperative cancellation. An Agent screen reserves its trial identity before charging. Lost trial authority stops monitoring before prepayment.",
     "gap": ""
   },
   "T-09": {
@@ -147,7 +151,9 @@
       "src/librsi/exchange/recipient/impact.py::Pairs.results",
       "src/librsi/exchange/recipient/workflow.py::Agent.monitor",
       "src/librsi/exchange/recipient/workflow.py::Agent.bind",
-      "src/librsi/exchange/recipient/workflow.py::Agent.revoke"
+      "src/librsi/exchange/recipient/workflow.py::Agent.revoke",
+      "src/librsi/exchange/bridge.py::Recipient._require_owner",
+      "src/librsi/exchange/recipient/workflow.py::_StudyRecipient._require_owner"
     ],
     "tests": [
       "tests/test_exchange_recipient.py::test_advice_tracks_projected_vs_observed_effect_and_falls_back_on_rare_harm",
@@ -157,10 +163,12 @@
       "tests/test_exchange_recipient.py::test_nonoverlapping_adverse_drift_withdraws_even_a_positive_effect",
       "tests/test_exchange_recipient_comparison.py::test_monitor_must_still_beat_the_local_upper_bound",
       "tests/test_exchange_recipient_comparison.py::test_legacy_eligibility_label_is_insufficient_for_a_new_lease",
-      "tests/test_exchange_live_revocation.py::test_stop_in_second_arm_never_calls_reducer_or_commits_incomplete_data"
+      "tests/test_exchange_live_revocation.py::test_stop_in_second_arm_never_calls_reducer_or_commits_incomplete_data",
+      "tests/test_audit_recipient_guard.py::test_direct_rebinding_cannot_restore_a_suspended_agent_route",
+      "tests/test_audit_recipient_guard.py::test_missing_original_grant_blocks_both_lease_paths"
     ],
     "verdict": "covered",
-    "finding": "The recipient keeps a 0.12 forecast separate from the measured 0.76 gain, checks protected strata and withdraws even with a positive aggregate when urgent cases regress. A cancelled or unpaid follow-up cannot silently renew advice. The live lease consults local state at dispatch. Loss of a remote publication takes effect on refresh or lease expiry.",
+    "finding": "The recipient keeps a 0.12 forecast separate from the measured 0.76 gain, checks protected strata and withdraws even with a positive aggregate when urgent cases regress. A cancelled or unpaid follow-up cannot silently renew advice. The live lease consults local state at dispatch. Loss of a remote publication takes effect on refresh or lease expiry. A fresh standalone handle cannot renew an agent lease after a monitor stops, a pin is withdrawn or the advice grant expires.",
     "gap": ""
   },
   "T-10": {
