@@ -332,9 +332,12 @@
       ],
       "acceptance": "Show the difference between choosing a supplied alternative, composing procedures, editing a graph and changing a formulation. Keep independent checks and rejected attempts visible.",
       "verify": "Reconcile a host-authorized synthesis, reversible graph edit and reformulation with real traces. Suppress private payloads and preserve failure counts.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "All four methods passed 6/6 audit orders. The supplied procedure needed 96 units, synthesis 380, graph edits 185 and reformulation 321. Verified 192 independent oracle calls, 68 evaluations and 982 total units.",
+      "evidence": [
+        "docs/implementation/operations/invention.md",
+        "tests/test_observe_invention.py"
+      ]
     },
     {
       "id": "D1",
@@ -566,7 +569,7 @@
       ],
       "acceptance": "Give demonstrations the same decision reading path as hosts. Contrast a failed learning pass with a measured follow-up, and a controller changing action with new evidence.",
       "verify": "Exercise explicit demo access, recorded playback without effects and a newly executed native journey. Mark fixture inference and immutable historical results.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
