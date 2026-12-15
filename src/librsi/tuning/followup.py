@@ -124,17 +124,25 @@ class FollowUp:
                 raise RuntimeError("complete the follow-up first")
             return bool(result["accepted"])
 
+    def _one(self, /, *args: Any, **kwargs: Any) -> FrozenMap:
+        self._design.check()
+        return self._trial.choice_for(*args, **kwargs)
+
+    def _batch(self, cases: Sequence[Case], /) -> tuple[FrozenMap, ...]:
+        self._design.check()
+        return self._trial.choices_for(cases)
+
     def choice_for(self, /, *args: Any, **kwargs: Any) -> FrozenMap:
         """Resolve one setting after an individual-call check, honoring a later hold."""
         use = self._accepted("each")
-        suggested = self._trial.choice_for(*args, **kwargs)
+        suggested = self._one(*args, **kwargs)
         self._check()
         return suggested if use else self._trial._source.raw.initial
 
     def choices_for(self, cases: Sequence[Case], /) -> tuple[FrozenMap, ...]:
         """Resolve a batch after a batch check. A hold keeps every incumbent setting."""
         use = self._accepted("batch")
-        suggested = self._trial.choices_for(cases)
+        suggested = self._batch(cases)
         self._check()
         return suggested if use else (self._trial._source.raw.initial,) * len(suggested)
 
@@ -211,11 +219,11 @@ class _Measurement:
         self.check()
         start = time.perf_counter_ns()
         if self.plan["mode"] == "batch":
-            configs = self.trial.choices_for([Case.call(*case.arguments()) for case in cases])
+            configs = self.review._batch([Case.call(*case.arguments()) for case in cases])
         else:
             (case,) = cases
             args, kwargs = case.arguments()
-            configs = (self.trial.choice_for(*args, **kwargs),)
+            configs = (self.review._one(*args, **kwargs),)
         elapsed = time.perf_counter_ns() - start
         self.lookups += 1
         self.advice_ns += elapsed

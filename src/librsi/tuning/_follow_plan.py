@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import marshal
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
 from fractions import Fraction
@@ -18,7 +19,7 @@ from ..experimental.evidence import _name
 from ..identity import FrozenMap, digest
 from ..objectives import _reported, _units
 from ..resources import BudgetExceeded
-from ._binding import Binding, Fn, _fingerprint, distinct_calls, signature, validate_calls
+from ._binding import Binding, Fn, _fingerprint, distinct_calls, signature
 from ._cases import Case, Roster, family, freeze_calls
 
 if TYPE_CHECKING:
@@ -114,14 +115,7 @@ def _inputs(
         regressions=source.roster.regressions,
         key=source.key,
     )
-    fresh = tuple(values.values())
-    validate_calls(
-        raw,
-        (*source.roster.cases.values(), *fresh, *source.roster.regressions),
-        key=source.key,
-        persistent=source.directory is not None,
-    )
-    return tuple(parts), fresh, tokens
+    return tuple(parts), tuple(values.values()), tokens
 
 
 def _rates(
@@ -162,6 +156,53 @@ def _rates(
     return policy, paid + _amount(extra_cost), origin
 
 
+def _applicable(
+    trial: Trial, selected: FrozenMap, cases: tuple[Case, ...], controls: Mapping[str, Any]
+) -> None:
+    """A fallback never calls the incompatible substitute on that input.
+
+    The public lookup resolves observed forms. A registered direct policy
+    instead follows its literal predicate, without a live lookup. Check
+    each substitute on the union of requests it can receive under either.
+    """
+    source = trial._source
+    if not source.raw.options:
+        return
+    resolver = trial._resolution
+    projection = resolver.projection
+    assigned: dict[str, list[Case]] = {}
+    for case in cases:
+        args, named = case.arguments()
+        methods = {resolver.choice(selected, args, named)["method"]}
+        for body in controls.values():
+            if body["kind"] == "function":
+                continue
+            setting = body["setting"]
+            if projection is not None and body["kind"] == "original":
+                setting = projection.choice(setting, args, named)
+            methods.add(setting["method"])
+        for method in sorted(methods - {"current"}):
+            assigned.setdefault(method, []).append(case)
+    prior = (*source.roster.cases.values(), *source.roster.regressions)
+    for name, rows in assigned.items():
+        distinct_calls(resolver.substitutes[name], (*prior, *rows), source.key)
+
+
+def _direct_key(dispatch: Dispatch) -> tuple[int, str]:
+    """Recognize the same direct callable with explicit or implicit defaults."""
+    fn, settings = dispatch
+    nondefault = {}
+    if settings:
+        params = signature(fn).parameters
+        for name, value in settings.items():
+            default = params[name].default
+            if default is inspect.Parameter.empty or marshal.dumps(default, 2) != marshal.dumps(
+                value, 2
+            ):
+                nondefault[name] = value
+    return id(fn), digest(nondefault)
+
+
 def _paths(
     source: Source,
     fixed: FrozenMap,
@@ -174,6 +215,13 @@ def _paths(
     names: dict[str, Any] = {}
     seen = set()
     callbacks = []
+    direct = set()
+
+    def claim(dispatch: Dispatch) -> None:
+        key = _direct_key(dispatch)
+        if key in direct:
+            raise ValueError("direct controls must be distinct")
+        direct.add(key)
 
     def register(label: str, kind: str, value: Any, binding: Binding) -> None:
         config = binding.domain.validate(value)
@@ -183,6 +231,9 @@ def _paths(
         seen.add(identity)
         names[label] = dict(kind=kind, setting=config)
         paths[label] = binding.select(config)
+        # A route with no active branch is just its raw incumbent.
+        if binding is raw or label == "baseline":
+            claim(paths[label])
 
     register("baseline", "original", target.initial, target)
     for label, config in policy.controls.items():
@@ -205,6 +256,7 @@ def _paths(
                 seen.add(stamp)
                 callbacks.append((control, stamp))
                 paths[label] = (control, {})
+                claim(paths[label])
                 names[label] = dict(kind="function", revision=stamp)
     setting = fixed["route"]["setting"] if raw is not target else fixed
     # Python mapping equality collapses True, 1 and 1.0 as well as the two
@@ -252,6 +304,7 @@ def design(
     if not any(name == "matches_reference" for name, _, _ in goal.rules):
         goal = replace(goal, constraints=(*goal.constraints, "matches_reference == 1"))
     paths, choices, names, callbacks = _paths(source, candidate, policy, controls, cases)
+    _applicable(trial, candidate, cases, names)
     units = (len(paths) + 1) * (len(cases) * source.repeats + len(source.roster.regressions))
     arms = len(paths) + 1
     if budget is None:

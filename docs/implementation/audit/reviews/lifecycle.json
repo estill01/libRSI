@@ -239,7 +239,8 @@
       "src/librsi/autonomous/qualification.py::govern",
       "src/librsi/evaluators.py::EvaluatorResult.measure",
       "src/librsi/tuning/followup.py::_Measurement.run",
-      "src/librsi/tuning/_follow_verify.py::_verify"
+      "src/librsi/tuning/_follow_verify.py::_verify",
+      "src/librsi/tuning/_follow_plan.py::_direct_key"
     ],
     "tests": [
       "tests/test_exchange_lifecycle.py::test_secondary_loss_never_earns_recursive_or_transfer_credit",
@@ -250,10 +251,13 @@
       "tests/test_tuning_followup.py::test_fresh_direct_control_can_refuse_a_strong_setting_after_prior_verification",
       "tests/test_tuning_followup.py::test_regressions_are_charged_but_never_add_to_the_sample_size",
       "tests/test_tuning_follow_verify.py::test_named_route_replays_both_served_branches_and_adverse_direct_comparison",
-      "tests/test_tuning_follow_verify.py::test_rejects_resealed_followup_that_conflicts_with_source_or_panel_design"
+      "tests/test_tuning_follow_verify.py::test_rejects_resealed_followup_that_conflicts_with_source_or_panel_design",
+      "tests/test_tuning_followup.py::test_one_direct_path_cannot_be_billed_twice_as_callback_and_as_setting",
+      "tests/test_tuning_followup.py::test_cannot_register_the_incumbent_twice_in_the_original_pricing",
+      "tests/test_tuning_followup.py::test_direct_function_with_implicit_defaults_duplicates_a_raw_control_only_at_those_defaults"
     ],
     "verdict": "covered",
-    "finding": "Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes. As a complementary local check, a setting that violates the supplied application contract can be rejected even if it would win on measured work. Later incorrect answers or a failing direct method block a favorable serving comparison. Project checks are paid without increasing the number of independent observations. The verifier checks adverse panels and the original comparison family even after an internal hash has been recomputed.",
+    "finding": "Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes. As a complementary local check, a setting that violates the supplied application contract can be rejected even if it would win on measured work. Later incorrect answers or a failing direct method block a favorable serving comparison. Project checks are paid without increasing the number of independent observations. The verifier checks adverse panels and the original comparison family even after an internal hash has been recomputed. Reject billing the same direct function twice, including when one registration supplies default settings explicitly. Looking up the same setting through an advisory path remains a valid comparison.",
     "gap": ""
   },
   "EVA-013": {

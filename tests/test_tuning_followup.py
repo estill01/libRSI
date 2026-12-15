@@ -7,7 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 from threading import Event
 from types import ModuleType
-from typing import Literal
+from typing import Any, Literal
 
 import pytest
 
@@ -636,3 +636,152 @@ def test_fallback_and_active_setting_keep_distinct_types_on_the_measured_path(
     )
     assert report["settings"] == {original: 8, alternate: 4}
     verify_followup(r.result, check.plan, report, expected_root=report["root"])
+
+
+@pytest.mark.parametrize("unused", [False, True])
+def test_only_validate_substitutes_on_new_calls_they_would_receive(unused):
+    usage = []
+
+    def ordinary(key, quantity):
+        usage.append("ordinary")
+        return key * quantity
+
+    def positional(key, quantity, /):
+        usage.append("positional")
+        return key * quantity
+
+    def both(key, quantity):
+        usage.append("both")
+        return key * quantity
+
+    def orders(base):
+        return [Case.call((j, 12), expected=j * 12) for j in range(base, base + 8)]
+
+    alternatives = {"positional": positional}
+    if unused:
+        alternatives["both"] = both
+    t = prepare(
+        ordinary,
+        orders(0),
+        alternatives=alternatives,
+        objective="minimize work",
+        measure=lambda value, case: {
+            "work": {"ordinary": 200, "positional": 50, "both": 5}[usage[-1]]
+        },
+    )
+    source = t.run()
+    assert source.config == {"method": "both" if unused else "positional"}
+    later = [Case.call((), {"key": k, "quantity": 12}, expected=k * 12) for k in range(41, 49)]
+    assert t.choice_for(key=45, quantity=12) == {"method": "both" if unused else "current"}
+    usage.clear()
+    with pytest.raises(TypeError, match="positional"):
+        t.prepare_followup(
+            later, impact=PRICES, controls={"incompatible": {"method": "positional"}}
+        )
+    assert not usage and not t.followup_record()
+    check = t.prepare_followup(later, impact=PRICES)
+    report = check.run()
+    assert report["accepted"] is unused
+    assert report["settings"] == {digest({"method": "both" if unused else "current"}): 8}
+    assert usage.count("ordinary") == (8 if unused else 16) and "positional" not in usage
+
+
+def _walk(x):
+    return x
+
+
+def _jump(x):
+    return x
+
+
+@pytest.mark.parametrize("strategy", ["baseline", "setting-first", "function-first"])
+def test_one_direct_path_cannot_be_billed_twice_as_callback_and_as_setting(strategy):
+    def score(value, case):
+        return {"work": value}
+
+    def step(x):
+        return 1
+
+    trial = prepare(
+        _walk,
+        [Case(i) for i in range(50, 58)],
+        alternatives={"jump": step},
+        objective="minimize work",
+        measure=score,
+    )
+    assert trial.run().config
+    fresh = _rows(60)
+    controls: dict[str, Any] = (
+        {"plain": _walk} if strategy == "baseline" else {"plain": step, "fixed": {"method": "jump"}}
+    )
+    if strategy == "setting-first":
+        controls = dict(reversed(tuple(controls.items())))
+    with pytest.raises(ValueError, match="distinct"):
+        trial.prepare_followup(fresh, impact=PRICES, controls=controls)
+    assert not trial.followup_record()
+    # A single fixed comparator matching the recommended setting is still valid.
+    assert (
+        trial.prepare_followup(fresh, impact=PRICES, controls={"plain": step}).plan["evaluations"]
+        == 3
+    )
+
+
+def test_cannot_register_the_incumbent_twice_in_the_original_pricing():
+    with pytest.raises(ValueError, match="baseline"):
+        prepare(
+            _walk,
+            _rows(0),
+            alternatives={"jump": _jump},
+            measure=lambda v, c: {"score": v},
+            objective="maximize score",
+            verification=_rows(10),
+            impact=replace(PRICES, controls={"same": {"method": "current"}}),
+        )
+
+
+@pytest.mark.parametrize("mode", ["batch", "each"])
+def test_an_advice_handle_checks_direct_defaults_too(mode):
+    calls: list[tuple[int, str]] = []
+    t = _trial(calls)
+    assert t.run().config
+
+    def direct(x, shift=0):
+        return x + shift
+
+    check = t.prepare_followup(_rows(32), controls={"direct": direct}, mode=mode)
+    check.run()
+    before = len(calls)
+    direct.__defaults__ = (1,)
+    with pytest.raises(ValueError, match="control changed"):
+        if mode == "each":
+            check.choice_for(45)
+        else:
+            check.choices_for(_rows(45))
+    assert len(calls) == before
+
+
+def test_direct_function_with_implicit_defaults_duplicates_a_raw_control_only_at_those_defaults():
+    def fetch(x, *, step: Literal[1, 3] = 1):
+        return step
+
+    def trial(initial):
+        job = prepare(
+            fetch,
+            [Case(i) for i in range(8)],
+            initial={"step": initial},
+            objective="maximize output" if initial == 1 else "minimize output",
+            measure=lambda value, case: {"output": value},
+        )
+        assert job.run().config
+        return job
+
+    basic = trial(1)
+    with pytest.raises(ValueError, match="distinct"):
+        basic.prepare_followup(_rows(32), impact=PRICES, controls={"plain": fetch})
+    alternative = trial(3)
+    separate = alternative.prepare_followup(_rows(32), impact=PRICES, controls={"plain": fetch})
+    assert separate.plan["evaluations"] == 3
+    with pytest.raises(ValueError, match="distinct"):
+        alternative.prepare_followup(
+            _rows(32), impact=PRICES, controls={"plain": fetch, "default": {"step": 1}}
+        )

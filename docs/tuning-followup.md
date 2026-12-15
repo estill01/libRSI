@@ -91,13 +91,20 @@ When using a follow-up, consult the **follow-up handle** for advice.
   includes constructing the input cases and calling `trial.choices_for`
   once per batch. There is no waiting time in this model. Submit whole
   batches to `check.choices_for` after a batch comparison. Each handle
-  supports only the lookup mode it measured.
+  supports only the lookup mode it measured. Both modes also check
+  whether registered direct function code or defaults changed. This
+  check is inside the measured lookup interval.
 * Use `controls=` to add fixed settings or trusted synchronous Python
   functions with the original inputs. Extra settings use the original
   function's controls even if the change was [conditional](tuning-route.md).
   Extra functions must be plain functions without a closure. They receive
   the request arguments alone. Give each comparison a distinct name.
-  The host owns their implementation, dependencies, safety and permissions.
+  Do not repeat the baseline or specify the same direct path as both a
+  setting and a function. Comparing a fixed setting with the cost of
+  obtaining that setting through advice is valid. The host owns the
+  implementations, dependencies, safety and permissions. An unseen call
+  shape can fall back under the advised policy. Each additional direct
+  control must accept every request it will receive.
 * Review `plan` for group and case counts, settings, call limit, controls,
   prices, source and workload digests. `Budget.evaluations` counts paths.
   `compute_units` counts calls, including all repeats and one check of

@@ -4002,15 +4002,25 @@
       "needs": [
         "H-60"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "DSC-016",
         "EVA-012"
       ],
       "acceptance": "Allow the actual fallback on a new call form. Check all direct methods and bound signatures before dispatch, and prevent redundant direct controls from consuming the host allowance.",
       "limit": "Distinct functions can still implement the same algorithm. The host determines scientific independence and cost.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "src/librsi/tuning/_follow_plan.py::_applicable",
+        "src/librsi/tuning/_follow_plan.py::_direct_key",
+        "src/librsi/tuning/followup.py::FollowUp._batch",
+        "src/librsi/tuning/study.py::prepare",
+        "tests/test_tuning_followup.py::test_only_validate_substitutes_on_new_calls_they_would_receive",
+        "tests/test_tuning_followup.py::test_one_direct_path_cannot_be_billed_twice_as_callback_and_as_setting",
+        "tests/test_tuning_followup.py::test_cannot_register_the_incumbent_twice_in_the_original_pricing",
+        "tests/test_tuning_followup.py::test_an_advice_handle_checks_direct_defaults_too",
+        "tests/test_tuning_followup.py::test_direct_function_with_implicit_defaults_duplicates_a_raw_control_only_at_those_defaults"
+      ],
+      "effect": "not applicable"
     }
   }
 }

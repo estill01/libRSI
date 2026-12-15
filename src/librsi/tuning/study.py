@@ -477,6 +477,11 @@ def prepare(
         routed = bind_route(route, binding, roster)
         projection = routed.projection
         binding = routed
+    if impact is not None and any(
+        digest(binding.domain.validate(control)) == digest(binding.initial)
+        for control in impact.controls.values()
+    ):
+        raise ValueError("a fixed control cannot duplicate the original baseline")
     resolution = Resolution.prepare(original, projection, roster)
     goal = _goal(objective, roster, measure)
     component = _name(name if name is not None else getattr(function, "__name__", "callable"))

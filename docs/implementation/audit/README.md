@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1167 distinct tests across the reviews and work register, including 393 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1172 distinct tests across the reviews and work register, including 396 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,21 +37,20 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 900 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 905 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-26, H-61
+**Locally actionable** · E-26, R-20
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-26, H-61, X-03, X-04
-2. R-20, X-05
-3. E-27, E-28
-4. R-02
-5. R-03
+1. E-26, R-20, X-03, X-04
+2. E-27, E-28, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -196,7 +195,7 @@ Wave | Task | Needs | State | Effect
 25 | [D-20](#d-20) Measure the recommended path under real serving and monitoring costs | D-19, H-56, H-57 | checked | not applicable
 26 | [H-59](#h-59) Reconcile a later decision from the prior result, frozen plan and retained observations | D-20, H-57 | checked | not applicable
 27 | [H-60](#h-60) Keep advice and actual dispatch identical for type-sensitive settings | D-20, H-59 | checked | not applicable
-28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | planned | untested
+28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
 29 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, H-58, H-59, H-60, H-61, D-20, R-19 | planned | untested
 30 | [E-27](#e-27) Measure lookup costs on the same data in isolated builds | E-26, R-20 | planned | untested
 30 | [E-28](#e-28) Check the value of a frozen recommendation on a fresh application panel | D-20, H-54, H-59, E-26, R-20 | planned | untested
@@ -2677,7 +2676,7 @@ Host-supplied answers, independence and safety of repeated execution are assumpt
 Related work includes DSC-016, EVA-011, EVA-012.
 
 - [`tuning-followup.md`](../../../docs/tuning-followup.md)
-- [`design`](../../../src/librsi/tuning/_follow_plan.py#L216)
+- [`design`](../../../src/librsi/tuning/_follow_plan.py#L268)
 - [`Trial.prepare_followup`](../../../src/librsi/tuning/study.py#L266)
 - [`distinct_calls`](../../../src/librsi/tuning/_binding.py#L208)
 - [`test_refuse_reused_inputs_families_or_insufficient_authority_before_measurement`](../../../tests/test_tuning_followup.py#L168)
@@ -2697,8 +2696,8 @@ The later handle can withhold advice. It cannot change the original trial or dep
 Related work includes DSC-016, EVA-011, EVA-012.
 
 - [`tuning-followup.md`](../../../docs/tuning-followup.md)
-- [`FollowUp.run`](../../../src/librsi/tuning/followup.py#L141)
-- [`_Measurement.observe`](../../../src/librsi/tuning/followup.py#L260)
+- [`FollowUp.run`](../../../src/librsi/tuning/followup.py#L149)
+- [`_Measurement.observe`](../../../src/librsi/tuning/followup.py#L268)
 - [`_comparisons`](../../../src/librsi/autonomous/impact.py#L215)
 - [`test_paid_followup_binds_every_group_and_both_bills_without_adopting`](../../../tests/test_tuning_followup.py#L49)
 - [`test_elapsed_objective_charges_real_lookup_at_its_independent_group_size`](../../../tests/test_tuning_followup.py#L106)
@@ -2803,8 +2802,8 @@ Check the original application's type semantics. Old records without the explici
 
 Related work includes EVA-011, EVA-012, DSC-016.
 
-- [`_paths`](../../../src/librsi/tuning/_follow_plan.py#L165)
-- [`_Measurement.advice`](../../../src/librsi/tuning/followup.py#L209)
+- [`_paths`](../../../src/librsi/tuning/_follow_plan.py#L206)
+- [`_Measurement.advice`](../../../src/librsi/tuning/followup.py#L217)
 - [`_usage`](../../../src/librsi/tuning/_follow_verify.py#L150)
 - [`test_fallback_and_active_setting_keep_distinct_types_on_the_measured_path`](../../../tests/test_tuning_followup.py#L584)
 
@@ -2817,3 +2816,13 @@ Allow the actual fallback on a new call form. Check all direct methods and bound
 Distinct functions can still implement the same algorithm. The host determines scientific independence and cost.
 
 Related work includes DSC-016, EVA-012.
+
+- [`_applicable`](../../../src/librsi/tuning/_follow_plan.py#L159)
+- [`_direct_key`](../../../src/librsi/tuning/_follow_plan.py#L191)
+- [`FollowUp._batch`](../../../src/librsi/tuning/followup.py#L131)
+- [`prepare`](../../../src/librsi/tuning/study.py#L370)
+- [`test_only_validate_substitutes_on_new_calls_they_would_receive`](../../../tests/test_tuning_followup.py#L642)
+- [`test_one_direct_path_cannot_be_billed_twice_as_callback_and_as_setting`](../../../tests/test_tuning_followup.py#L698)
+- [`test_cannot_register_the_incumbent_twice_in_the_original_pricing`](../../../tests/test_tuning_followup.py#L729)
+- [`test_an_advice_handle_checks_direct_defaults_too`](../../../tests/test_tuning_followup.py#L743)
+- [`test_direct_function_with_implicit_defaults_duplicates_a_raw_control_only_at_those_defaults`](../../../tests/test_tuning_followup.py#L763)
