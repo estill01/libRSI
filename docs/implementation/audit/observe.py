@@ -94,6 +94,7 @@ HELPERS = [
     "benchmarks/journal.py",
     "examples/strategy_reuse.py",
     "examples/operation_tuning.py",
+    "docs/tuning-operation.md",
 ]
 COPIES = sorted({ref.partition("::")[0] for ref in CASES}.union(HELPERS, ["pyproject.toml"]))
 RUNNER = "docs/implementation/audit/observe.py"
