@@ -1,0 +1,4592 @@
+{
+  "claims": {
+    "09b727c41870031bc56f6fa8a2b01629e0eced1eb222d659648da55a0d6d9407": {
+      "assumptions": [
+        {
+          "evidence": "1f4baa7d73eb097db79910c8aea29759265cc5e2da8409b2ea91208d2ec369c1",
+          "id": "calibration",
+          "node": "calibrated"
+        }
+      ],
+      "conclusion": "cooled",
+      "exceptions": [
+        {
+          "evidence": null,
+          "id": "manual",
+          "node": "override"
+        }
+      ],
+      "failures": [
+        {
+          "evidence": null,
+          "id": "seal",
+          "node": "damaged"
+        }
+      ],
+      "interpretation": "The insulated case cooled by at least 3 °C during the test.",
+      "nodes": [
+        {
+          "args": [],
+          "concept": "4b0d1113bdfd57c7c9b1ae44d5f1f1245f244122d00f47425090f0dee7ed481d",
+          "id": "initial",
+          "op": "input",
+          "scale": 10,
+          "sort": "int",
+          "unit": "°C",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "final",
+          "op": "input",
+          "scale": 10,
+          "sort": "int",
+          "unit": "°C",
+          "value": null
+        },
+        {
+          "args": [
+            "initial",
+            "final"
+          ],
+          "id": "drop",
+          "op": "sub",
+          "scale": 10,
+          "sort": "int",
+          "unit": "deltaC",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "target",
+          "op": "literal",
+          "scale": 10,
+          "sort": "int",
+          "unit": "deltaC",
+          "value": 30
+        },
+        {
+          "args": [
+            "drop",
+            "target"
+          ],
+          "id": "cooled",
+          "op": "ge",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "calibrated",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "override",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "damaged",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        }
+      ],
+      "origin": "b5ec4ea7d4a196ad66dd5e9d503cbdd3839cef4eb0155521f1bba318ce417937",
+      "schema_version": "librsi.claim.v1"
+    },
+    "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b": {
+      "assumptions": [
+        {
+          "evidence": null,
+          "id": "windowAndLoad",
+          "node": "measurable"
+        },
+        {
+          "evidence": null,
+          "id": "recordAgreement",
+          "node": "consistent"
+        }
+      ],
+      "conclusion": "valid",
+      "exceptions": [
+        {
+          "evidence": null,
+          "id": "outsideProcedure",
+          "node": "excluded"
+        }
+      ],
+      "failures": [
+        {
+          "evidence": null,
+          "id": "breakage",
+          "node": "damage"
+        },
+        {
+          "evidence": null,
+          "id": "replacementRecord",
+          "node": "unlogged"
+        }
+      ],
+      "interpretation": "The recorded handling window permits the manifested crates and five minutes of setup.",
+      "nodes": [
+        {
+          "args": [],
+          "concept": "04eccfc76906dfc9e1a65de3a7cdeba2c6445bfaf9e0fd89b9c976cc5c34e981",
+          "id": "opens",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "clock",
+          "value": null
+        },
+        {
+          "args": [],
+          "concept": "5837a9a25d10b3cd290ab1269f6d28337cebcf26d4aa633c7de9f5f7c2a63c24",
+          "id": "closes",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "clock",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "crates",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "manifest",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "pace",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "zero",
+          "op": "literal",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": 0
+        },
+        {
+          "args": [],
+          "id": "setup",
+          "op": "literal",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": 5
+        },
+        {
+          "args": [
+            "closes",
+            "opens"
+          ],
+          "id": "window",
+          "op": "sub",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": null
+        },
+        {
+          "args": [
+            "crates",
+            "pace"
+          ],
+          "id": "handling",
+          "op": "mul",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": null
+        },
+        {
+          "args": [
+            "handling",
+            "setup"
+          ],
+          "id": "needed",
+          "op": "add",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": null
+        },
+        {
+          "args": [
+            "needed",
+            "window"
+          ],
+          "id": "fits",
+          "op": "le",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "crates",
+            "manifest"
+          ],
+          "id": "matching",
+          "op": "eq",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "fits",
+            "matching"
+          ],
+          "id": "valid",
+          "op": "and",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "opens",
+            "closes"
+          ],
+          "id": "sameDay",
+          "op": "lt",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "crates",
+            "zero"
+          ],
+          "id": "nonempty",
+          "op": "gt",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "pace",
+            "setup"
+          ],
+          "id": "positivePace",
+          "op": "gt",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "sameDay",
+            "nonempty",
+            "positivePace"
+          ],
+          "id": "measurable",
+          "op": "and",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "signed",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "scanned",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "signed",
+            "scanned"
+          ],
+          "id": "consistent",
+          "op": "iff",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "override",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "recall",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "override",
+            "recall"
+          ],
+          "id": "excluded",
+          "op": "or",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "damage",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "swap",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "logged",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "swap",
+            "logged"
+          ],
+          "id": "traceable",
+          "op": "implies",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "traceable"
+          ],
+          "id": "unlogged",
+          "op": "not",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        }
+      ],
+      "origin": "7ba179fceaa3e09be80bd6e39e0f69f08c7f3ad55dcbbc13450db9fc30ce7faf",
+      "schema_version": "librsi.claim.v1"
+    },
+    "a10419064a7a65955b07f9acd77dd2211401c25f75f8335eca23c60e6832e259": {
+      "assumptions": [],
+      "conclusion": "positive",
+      "exceptions": [],
+      "failures": [],
+      "interpretation": "The exact product is nonnegative.",
+      "nodes": [
+        {
+          "args": [],
+          "id": "factor",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "zero",
+          "op": "literal",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": 0
+        },
+        {
+          "args": [
+            "factor",
+            "factor"
+          ],
+          "id": "product0",
+          "op": "mul",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": null
+        },
+        {
+          "args": [
+            "product0",
+            "factor"
+          ],
+          "id": "product1",
+          "op": "mul",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": null
+        },
+        {
+          "args": [
+            "product1",
+            "factor"
+          ],
+          "id": "product2",
+          "op": "mul",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": null
+        },
+        {
+          "args": [
+            "product2",
+            "factor"
+          ],
+          "id": "product3",
+          "op": "mul",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": null
+        },
+        {
+          "args": [
+            "product3",
+            "zero"
+          ],
+          "id": "positive",
+          "op": "ge",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        }
+      ],
+      "origin": null,
+      "schema_version": "librsi.claim.v1"
+    },
+    "a50ad3176534f71d97275958276d196cda757be168966e6111d8b934afea43a3": {
+      "assumptions": [
+        {
+          "evidence": null,
+          "id": "windowAndLoad",
+          "node": "measurable"
+        },
+        {
+          "evidence": null,
+          "id": "recordAgreement",
+          "node": "consistent"
+        }
+      ],
+      "conclusion": "valid",
+      "exceptions": [
+        {
+          "evidence": null,
+          "id": "outsideProcedure",
+          "node": "excluded"
+        }
+      ],
+      "failures": [
+        {
+          "evidence": null,
+          "id": "breakage",
+          "node": "damage"
+        },
+        {
+          "evidence": null,
+          "id": "replacementRecord",
+          "node": "unlogged"
+        }
+      ],
+      "interpretation": "The recorded handling window permits the manifested crates and five minutes of setup.",
+      "nodes": [
+        {
+          "args": [],
+          "concept": "04eccfc76906dfc9e1a65de3a7cdeba2c6445bfaf9e0fd89b9c976cc5c34e981",
+          "id": "opens",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "clock",
+          "value": null
+        },
+        {
+          "args": [],
+          "concept": "5837a9a25d10b3cd290ab1269f6d28337cebcf26d4aa633c7de9f5f7c2a63c24",
+          "id": "closes",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "clock",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "crates",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "manifest",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "pace",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "zero",
+          "op": "literal",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": 0
+        },
+        {
+          "args": [],
+          "id": "setup",
+          "op": "literal",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": 5
+        },
+        {
+          "args": [
+            "closes",
+            "opens"
+          ],
+          "id": "window",
+          "op": "sub",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": null
+        },
+        {
+          "args": [
+            "crates",
+            "pace"
+          ],
+          "id": "handling",
+          "op": "mul",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": null
+        },
+        {
+          "args": [
+            "handling",
+            "setup"
+          ],
+          "id": "needed",
+          "op": "add",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": null
+        },
+        {
+          "args": [
+            "needed",
+            "window"
+          ],
+          "id": "fits",
+          "op": "le",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "crates",
+            "manifest"
+          ],
+          "id": "matching",
+          "op": "eq",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "fits",
+            "matching"
+          ],
+          "id": "valid",
+          "op": "and",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "opens",
+            "closes"
+          ],
+          "id": "sameDay",
+          "op": "lt",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "crates",
+            "zero"
+          ],
+          "id": "nonempty",
+          "op": "gt",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "pace",
+            "setup"
+          ],
+          "id": "positivePace",
+          "op": "gt",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "sameDay",
+            "nonempty",
+            "positivePace"
+          ],
+          "id": "measurable",
+          "op": "and",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "signed",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "scanned",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "signed",
+            "scanned"
+          ],
+          "id": "consistent",
+          "op": "iff",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "override",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "recall",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "override",
+            "recall"
+          ],
+          "id": "excluded",
+          "op": "or",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "damage",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "swap",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "logged",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "swap",
+            "logged"
+          ],
+          "id": "traceable",
+          "op": "implies",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "traceable"
+          ],
+          "id": "unlogged",
+          "op": "not",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        }
+      ],
+      "origin": "7ba179fceaa3e09be80bd6e39e0f69f08c7f3ad55dcbbc13450db9fc30ce7faf",
+      "schema_version": "peer.claim.v1"
+    },
+    "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043": {
+      "assumptions": [
+        {
+          "evidence": null,
+          "id": "validCounts",
+          "node": "counts"
+        }
+      ],
+      "conclusion": "enough",
+      "exceptions": [],
+      "failures": [],
+      "interpretation": "The aggregate guarantees the requested positive minimum of correct urgent cases.",
+      "nodes": [
+        {
+          "args": [],
+          "id": "total",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "case",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "correct",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "case",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "urgent",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "case",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "minimum",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "case",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "zero",
+          "op": "literal",
+          "scale": 1,
+          "sort": "int",
+          "unit": "case",
+          "value": 0
+        },
+        {
+          "args": [
+            "correct",
+            "zero"
+          ],
+          "id": "nonnegative",
+          "op": "ge",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "correct",
+            "total"
+          ],
+          "id": "bounded",
+          "op": "le",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "minimum",
+            "zero"
+          ],
+          "id": "positive",
+          "op": "gt",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "urgent",
+            "total"
+          ],
+          "id": "subset",
+          "op": "le",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "urgent",
+            "minimum"
+          ],
+          "id": "possible",
+          "op": "ge",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "nonnegative",
+            "bounded",
+            "positive",
+            "subset",
+            "possible"
+          ],
+          "id": "counts",
+          "op": "and",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "total",
+            "correct"
+          ],
+          "id": "errors",
+          "op": "sub",
+          "scale": 1,
+          "sort": "int",
+          "unit": "case",
+          "value": null
+        },
+        {
+          "args": [
+            "urgent",
+            "errors"
+          ],
+          "id": "residual",
+          "op": "sub",
+          "scale": 1,
+          "sort": "int",
+          "unit": "case",
+          "value": null
+        },
+        {
+          "args": [
+            "residual",
+            "minimum"
+          ],
+          "id": "enough",
+          "op": "ge",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        }
+      ],
+      "origin": null,
+      "schema_version": "librsi.claim.v1"
+    },
+    "cdd347cd7f67730fe1d2cd14fe6cdab07368f3478916bf2c67548d33770b82fb": {
+      "assumptions": [
+        {
+          "evidence": null,
+          "id": "windowAndLoad",
+          "node": "measurable"
+        },
+        {
+          "evidence": null,
+          "id": "recordAgreement",
+          "node": "consistent"
+        }
+      ],
+      "conclusion": "valid",
+      "exceptions": [
+        {
+          "evidence": null,
+          "id": "outsideProcedure",
+          "node": "excluded"
+        }
+      ],
+      "failures": [
+        {
+          "evidence": null,
+          "id": "breakage",
+          "node": "damage"
+        },
+        {
+          "evidence": null,
+          "id": "replacementRecord",
+          "node": "unlogged"
+        }
+      ],
+      "interpretation": "The recorded handling window permits the manifested crates and five minutes of setup.",
+      "nodes": [
+        {
+          "args": [],
+          "concept": "04eccfc76906dfc9e1a65de3a7cdeba2c6445bfaf9e0fd89b9c976cc5c34e981",
+          "id": "opens",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "clock",
+          "value": null
+        },
+        {
+          "args": [],
+          "concept": "5837a9a25d10b3cd290ab1269f6d28337cebcf26d4aa633c7de9f5f7c2a63c24",
+          "id": "closes",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "clock",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "crates",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "manifest",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "pace",
+          "op": "input",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "zero",
+          "op": "literal",
+          "scale": 1,
+          "sort": "int",
+          "unit": "1",
+          "value": 0
+        },
+        {
+          "args": [],
+          "id": "setup",
+          "op": "literal",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": 5
+        },
+        {
+          "args": [
+            "closes",
+            "opens"
+          ],
+          "id": "window",
+          "op": "sub",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": null
+        },
+        {
+          "args": [
+            "crates",
+            "pace"
+          ],
+          "id": "handling",
+          "op": "mul",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": null
+        },
+        {
+          "args": [
+            "handling",
+            "setup"
+          ],
+          "id": "needed",
+          "op": "add",
+          "scale": 1,
+          "sort": "int",
+          "unit": "min",
+          "value": null
+        },
+        {
+          "args": [
+            "needed",
+            "window"
+          ],
+          "id": "fits",
+          "op": "le",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "crates",
+            "manifest"
+          ],
+          "id": "matching",
+          "op": "eq",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "fits",
+            "matching"
+          ],
+          "id": "valid",
+          "op": "and",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "opens",
+            "closes"
+          ],
+          "id": "sameDay",
+          "op": "lt",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "crates",
+            "zero"
+          ],
+          "id": "nonempty",
+          "op": "gt",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "pace",
+            "setup"
+          ],
+          "id": "positivePace",
+          "op": "gt",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "sameDay",
+            "nonempty",
+            "positivePace"
+          ],
+          "id": "measurable",
+          "op": "and",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "signed",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "scanned",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "signed",
+            "scanned"
+          ],
+          "id": "consistent",
+          "op": "iff",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "override",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "recall",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "override",
+            "recall"
+          ],
+          "id": "excluded",
+          "op": "or",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "damage",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "swap",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [],
+          "id": "logged",
+          "op": "input",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "swap",
+            "logged"
+          ],
+          "id": "traceable",
+          "op": "implies",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        },
+        {
+          "args": [
+            "traceable"
+          ],
+          "id": "unlogged",
+          "op": "not",
+          "scale": 1,
+          "sort": "bool",
+          "unit": "bool",
+          "value": null
+        }
+      ],
+      "origin": "e8214dc4c321c08d26e8b88a68f01145dacf89e75ab815160f312c72dab71611",
+      "schema_version": "librsi.claim.v1"
+    }
+  },
+  "comparison": {
+    "differences": [],
+    "expected_sha256": "dd10c7b5d22d58005779a362d77c2f1bebb9b5fe6b248fa458c8026619b329bc",
+    "matches": 33,
+    "observed_sha256": "dd10c7b5d22d58005779a362d77c2f1bebb9b5fe6b248fa458c8026619b329bc",
+    "refused": {
+      "excessive-expansion": "expansion",
+      "stale-mapping": "claim_pin",
+      "unsupported-operation": "operation",
+      "unsupported-version": "version",
+      "wrong-scale": "binding_measure",
+      "wrong-unit": "binding_measure"
+    },
+    "unsupported": {}
+  },
+  "count": 33,
+  "criterion": "T-14",
+  "input_sha256": "fe7c4115fd857bb5fae1d4054035820feb97599660abff086935f0baeff98a7b",
+  "normalized": 27,
+  "scope": "Synthetic scoped v1 controls and subgroup guarantee translations. Independent source review and third-party confirmation remain open.",
+  "sources": {
+    "docs/exchange-scoped.md": "058bbff73d4313a0b69a7d40b024822dd71dd3866c6ba6284410388773c8b8fe",
+    "docs/implementation/audit/compatibility/panels.py": "c37f9f3732344ad7dffcab51d1075a4c7d3585dadc6376206221f77bbf7b7144",
+    "docs/implementation/audit/compatibility/reference.py": "e22baa479ed4f9d1be1cfd8717efcef728f0a51727849a3d9ddd41665f6368b0",
+    "docs/implementation/transfer/fixtures/panels.json": "e90852a789ab72156bbf691126d1852396ab061b8a0bdb3200b2c4243a9c9a67",
+    "src/librsi/exchange/portable/scoped.py": "c023a586154ff79fa719eab4e12cfe392713fcf3b18ec1807cc3c643d2f77d5d"
+  },
+  "status": "external",
+  "vectors": {
+    "adverse-damaged": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "false",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "true"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [
+          "breakage"
+        ],
+        "mapping": "00979b3899d8e22d9800e1b1ea7ece95bf85f4349aea3e5d67e4b30d625d0c0d",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "0d897eb3df92f776342ddf0bdecd4c5c1e5ed77da23a59039cb7f2e87e079c3a",
+        "mapping": "00979b3899d8e22d9800e1b1ea7ece95bf85f4349aea3e5d67e4b30d625d0c0d"
+      },
+      "input_sha256": "74536d5ca27ee47cb176cbbbbc159e62398def7ba4da47941c6f1236222bfddf",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "37171d544cfb48318189f58f6135aa8e8e97dc00f8f25954c33e0c7c17595954",
+        "observations": [
+          {
+            "evidence": "750c170b8ea62a1b800954cdc48cdb53146d8b227ecb3db4db42a0e8ce9f0245",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "968434db2e34d6b5394a5c2559aa2962b2c79d4039c8be4918f754e9c25308b0",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "e95ab83182cf14b99e495826752cb51b08e67d0434eb289bd5befbf992261604",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "6b090bc0eb97131d975c27527ba577368e36ed3a5ec69d4d3ac62fc4b6fa201a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "2d326d8075a5475f543725f940e6d9783d8f6ce6c602e02eb4c06c13449a9d8c",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "cb8d467ba881ba7cf81e6530dd5a9294adb384307c46bb5c66b1455ead3831d0",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "2498fd5fbbe322a32081e4d0fba1bd4135a5b14140cb83f76a7fc68a2d75118f",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "186046de349f243aa8e8a563e7569cf0116053baf3c21407004aaf322e7ba9bd",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "480b31c54097ddf73f33790e885e6dee3c7137b8369dbedb2b54ae27fcaafb14",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "087a3a387525053b4f53b8af632cc595f07fc6434eceb5227fb8b9724bba5d77",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "7fcf922e7017522199466f32200d271baa1a09280d28eac3ba74cab1ed5b22bb",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "84b76f6bc630887cc8fc1337da7dce04831dc9f816ca1703950a657b131a4573",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "adverse-short-window": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "false",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "false"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "7b5436e845a91b744fbd02f0597c9979fe875138c1beea0eaf7b9199ab454fdc",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "8f8e66da81006f0a01609bb88915e58d555d4e0fcfcc28fa2e762fd0e398cceb",
+        "mapping": "7b5436e845a91b744fbd02f0597c9979fe875138c1beea0eaf7b9199ab454fdc"
+      },
+      "input_sha256": "46db59294670e9d0879385abc47ce5da7cf4c43255b3b597166d0d99c778144b",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "8814d42d1a23da44546fe23864eecf6fe203ee647c9297d6c6a751d65f59392d",
+        "observations": [
+          {
+            "evidence": "c751db429480a64366f9edaf3f1b2052ebe7d1a8e3d37d740a7cc0bb294efdeb",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "9178acbc136efa8515364ef36d220b069c74104afd8151cc7b9047a9f3a59dd0",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 514
+          },
+          {
+            "evidence": "025a69837bdac66a3012806b05ec6043c74f793a605853f3b3d56e5e7fc286a9",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "039bd8837f08177a72c60bbc1465d940abc8fa37032a0ab296f0a56d3d8fe55a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "53ff94abdff96bed6bc6625cd6ccef74e82ccdd77fc49c399bbf71efc36857e8",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "d8d1f3041c2202a43639f91794d6d47843cec20b4a86d6c19127c9074136daac",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "643128484a428dee21e48f2d0a031afc6f09965d88db9a356b4025a3f635d90f",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "db28264af41f39c89c5424b64b75e7605d3ef2e48a0959a231b9429d95244a17",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "f7a54cc34993098797b73adff405d90afb898fa6b9bd78ffd645b69e9a83622f",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "c652d52fc9e557296da5ca1bb20b574fe8453fa871b140794bbabec4a61eaaaf",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "4ef304b19f86c871945808f2ccb25d48b02388291db2b1c7cdc761f32685922c",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "2844b32f03eb25c1c1144ae0bc97c326acac058cf41a218cb9fd64fc568c1cba",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "adverse-two-failures": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "false",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "true"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "true"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [
+          "breakage",
+          "replacementRecord"
+        ],
+        "mapping": "51fed377fff0292c2a44825dba13bc6cb2de599d7992ddafaefb3e332a66b9ab",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "c8f973c179ba559335fcb49f54fae6ea51dec5d847330adb12eefa3da4ce8ad5",
+        "mapping": "51fed377fff0292c2a44825dba13bc6cb2de599d7992ddafaefb3e332a66b9ab"
+      },
+      "input_sha256": "8ae7351b3f39374d3dc98e58560f12c43ad40b0206b999edd1b55d7733323b54",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "c44926e20290c13324a8ecdf2353f7f67537d68d18e3fc2eb296c5a465be69d6",
+        "observations": [
+          {
+            "evidence": "aeea683a0bbf59e38fe231605e5609416840816008cf291a566919f0ba213844",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "587c4b704eec84c7f1395337ec13f7b19dcdc7ab1edfbb80954596a11c0403cf",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "684d76a4c0da1b67996990a23775b19678f2a7ef4d19ab3683019efa13d31d10",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "94d14ee6c80de57df0b6e2bb0ff65c8af5a2df5db0eac595968c7af4fbf7d92d",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "6f6be86c4aa31c729411f8dc5922f4ec06870a634b66b81d0e935d0ec9062188",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "79f296b6d31cd24a3fe9426aa3a7eef1589b057e5a3d28bf75cd63a72e7fee3b",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "3816c9f77308243c033ab64f14ef560e711f124d36dc41b86e88709e672ac2e1",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "dfb493252256855fc376f70d659a237b48f1f9f78c69c7f9282a11c7f69632b3",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "717f52d26438aef19cf7ad5835a0a1b33850d969a5ee8dc4475bf9d9a0495440",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "48c9bb4e6e5dc99ee4bb74309edf42bd39ba4e326cd8a4134c121f2e636110d3",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "713e5ec94a31e4a34ec47b53a474e3a67b472449653d8ce298819485f3172cd2",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "55c793ab6d8ade37125a9117fd21f20e429dbba170bd9924f0bad11d17dfc373",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "alternate-namespace": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "a50ad3176534f71d97275958276d196cda757be168966e6111d8b934afea43a3",
+        "conclusion": "true",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "false"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "434473896a21ebdbc6f1b4c4509f1aaf4c9a4360fc5a16411c8e221296455608",
+        "overflow": [],
+        "schema_version": "peer.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "a50ad3176534f71d97275958276d196cda757be168966e6111d8b934afea43a3",
+        "evaluation": "aa3f0f66917e8a3d8814aa5f7b8eea8d98ea8de1615289cefda2c66e482c1127",
+        "mapping": "434473896a21ebdbc6f1b4c4509f1aaf4c9a4360fc5a16411c8e221296455608"
+      },
+      "input_sha256": "32b41d1c14317158fd7ec46c59b43b058640fa8336267b233ecf543b99d2036d",
+      "mapping": {
+        "claim": "a50ad3176534f71d97275958276d196cda757be168966e6111d8b934afea43a3",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "0c990d14cbf21a64ba836a294e9dac5f4512b98192d5d7844ae4e3788bb7a54c",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "12e56577b1931b5ae3f67e585c3500480d5aad795ba18bb49031c45c5ac668a8",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "b6ead04362c1d04d7c0a9bb942ebf9b16279bb9331d3bd8c4a465cf43b288f09",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "3ed9c9baf690db61ebbaacc2524dff7955984ff38c35689b64250042c9f2b61a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "c3c8bb77bb2c981997cc2051a37d2a5677159409af8fa8e00160f3597bdad161",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "d516f42dbd9f6c95e2f637dec9850df8c45af31530c9f2fbbbef2f6d1483d900",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "21f0295b9763ba59e47d902a4be0a5e5406e22f4fdd222b03dd335e7ad98fb47",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "669fea3dd3bc700b5a891794028c2e183d924ba2cf3dd27e40681e01e57f409a",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "e40e9395bd35993715ad5d4de51fd0acf0e7500b1fd2bc2c001e6e145c50b511",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "6edb1cf3a005438a1e09125f7d53ce9cae150eb61435b3b688ee9bbb127c371f",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "976003bf9cd25e1f0e1f160a1e4544fabaf9d9f099c6193589d68ea28e254aae",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "8a721cc69753e75f8d0a7a143de3e489bfbde5c83fc2b47741491200630c6701",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "peer.mapping.v1"
+      }
+    },
+    "confirming-source": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "true",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "false"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "6678088faea7502780980cfee04ec5fa2b69529a04beeab7923c74e7de328000",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "f11dc278786c7b8c37094dc526a6afa6c6cdc764eab4cefec032d9ff1deb2a7e",
+        "mapping": "6678088faea7502780980cfee04ec5fa2b69529a04beeab7923c74e7de328000"
+      },
+      "input_sha256": "3d4974c7c386c3ce99859c47d967035839757e922620f1a9c7adc695bf05c379",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "0c990d14cbf21a64ba836a294e9dac5f4512b98192d5d7844ae4e3788bb7a54c",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "12e56577b1931b5ae3f67e585c3500480d5aad795ba18bb49031c45c5ac668a8",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "b6ead04362c1d04d7c0a9bb942ebf9b16279bb9331d3bd8c4a465cf43b288f09",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "3ed9c9baf690db61ebbaacc2524dff7955984ff38c35689b64250042c9f2b61a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "c3c8bb77bb2c981997cc2051a37d2a5677159409af8fa8e00160f3597bdad161",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "d516f42dbd9f6c95e2f637dec9850df8c45af31530c9f2fbbbef2f6d1483d900",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "21f0295b9763ba59e47d902a4be0a5e5406e22f4fdd222b03dd335e7ad98fb47",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "669fea3dd3bc700b5a891794028c2e183d924ba2cf3dd27e40681e01e57f409a",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "e40e9395bd35993715ad5d4de51fd0acf0e7500b1fd2bc2c001e6e145c50b511",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "6edb1cf3a005438a1e09125f7d53ce9cae150eb61435b3b688ee9bbb127c371f",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "976003bf9cd25e1f0e1f160a1e4544fabaf9d9f099c6193589d68ea28e254aae",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "8a721cc69753e75f8d0a7a143de3e489bfbde5c83fc2b47741491200630c6701",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "b3685bc604d260167c9548a47ac28dc7d856b8318cbbb31bb21278e8013e76d1",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "conflict-overrides-exclusion": {
+      "evaluation": {
+        "applicability": "contradictory",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "contradictory",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "contradictory"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "contradictory"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "true"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "false"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [
+          "closes",
+          "signed"
+        ],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "1aaa539d6aa6b9e893185a12f71dd92611584a38b64c170146416e096f8007ef",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": [
+          "closes",
+          "signed"
+        ]
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "ddf0010418c25e0c6d2b4897e33f0ecb6f3acd09bf3d4e70b76e7710efdb7043",
+        "mapping": "1aaa539d6aa6b9e893185a12f71dd92611584a38b64c170146416e096f8007ef"
+      },
+      "input_sha256": "b250bf2d34e582555fdeb8f93fbc1c950148a65087bae0ae2d3d92d7e0a51c5c",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "0c990d14cbf21a64ba836a294e9dac5f4512b98192d5d7844ae4e3788bb7a54c",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "12e56577b1931b5ae3f67e585c3500480d5aad795ba18bb49031c45c5ac668a8",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "b6ead04362c1d04d7c0a9bb942ebf9b16279bb9331d3bd8c4a465cf43b288f09",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "3ed9c9baf690db61ebbaacc2524dff7955984ff38c35689b64250042c9f2b61a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "c3c8bb77bb2c981997cc2051a37d2a5677159409af8fa8e00160f3597bdad161",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "d516f42dbd9f6c95e2f637dec9850df8c45af31530c9f2fbbbef2f6d1483d900",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "21f0295b9763ba59e47d902a4be0a5e5406e22f4fdd222b03dd335e7ad98fb47",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "669fea3dd3bc700b5a891794028c2e183d924ba2cf3dd27e40681e01e57f409a",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "4c65b3fe4ec2800aade24a40f2d480d61e6a5d37af0d07ffa3fa382caf103146",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "6edb1cf3a005438a1e09125f7d53ce9cae150eb61435b3b688ee9bbb127c371f",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "976003bf9cd25e1f0e1f160a1e4544fabaf9d9f099c6193589d68ea28e254aae",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "8a721cc69753e75f8d0a7a143de3e489bfbde5c83fc2b47741491200630c6701",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "dd32de416e63a45706dd33d28c4c968feec5dcee5ef9349c427acdaf0fe8bed3",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 514
+          },
+          {
+            "evidence": "ba66388e82f53a250e11970856388e668c804784d451bcea932f8c4e2c18f05d",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "corrected-window": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "true",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "false"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "cb1321e48a44cd8fe793bb5ab804e2a9720094ee0c142e7d8a5df1773fadf662",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "bc2c13bd2579acb2e4fdb90d996625fd0e740288a1809315b2adc9fe9871abd6",
+        "mapping": "cb1321e48a44cd8fe793bb5ab804e2a9720094ee0c142e7d8a5df1773fadf662"
+      },
+      "input_sha256": "daca3a89f2d01c2f180dc6245b557f0f99dac450ffda87bce3ad892b2ef302b5",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "8814d42d1a23da44546fe23864eecf6fe203ee647c9297d6c6a751d65f59392d",
+        "observations": [
+          {
+            "evidence": "c751db429480a64366f9edaf3f1b2052ebe7d1a8e3d37d740a7cc0bb294efdeb",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "3348fd47331f2bf1201e21b8b9130a0c94b25773bdf85f05a5016827055a9062",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "025a69837bdac66a3012806b05ec6043c74f793a605853f3b3d56e5e7fc286a9",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "039bd8837f08177a72c60bbc1465d940abc8fa37032a0ab296f0a56d3d8fe55a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "53ff94abdff96bed6bc6625cd6ccef74e82ccdd77fc49c399bbf71efc36857e8",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "d8d1f3041c2202a43639f91794d6d47843cec20b4a86d6c19127c9074136daac",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "643128484a428dee21e48f2d0a031afc6f09965d88db9a356b4025a3f635d90f",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "db28264af41f39c89c5424b64b75e7605d3ef2e48a0959a231b9429d95244a17",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "f7a54cc34993098797b73adff405d90afb898fa6b9bd78ffd645b69e9a83622f",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "c652d52fc9e557296da5ca1bb20b574fe8453fa871b140794bbabec4a61eaaaf",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "4ef304b19f86c871945808f2ccb25d48b02388291db2b1c7cdc761f32685922c",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "2844b32f03eb25c1c1144ae0bc97c326acac058cf41a218cb9fd64fc568c1cba",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "different-source-same-values": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "true",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "false"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "4715d09c76c43c78fe920067a14f58f3934903f5c5eaec935004bd823d512008",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "2472603deda2a43bfa936a3f52eada1af08d099fb35a7a2ce92e465a34913519",
+        "mapping": "4715d09c76c43c78fe920067a14f58f3934903f5c5eaec935004bd823d512008"
+      },
+      "input_sha256": "b3a146a58a6d621b28cea2e52f28d2f3db0a8dd65885e9f64d9f40adc8fb9591",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "d32d6d5eeb28879723113a09a04aac8ec79466cce4e534ee3cf9a29cbf43da24",
+        "observations": [
+          {
+            "evidence": "1aed7ec7e22489d1cb81eeaa2e38bbbf2bc7f307550e2d4d624814782bcf9621",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "2eb15f84396b8831c30afc03248b9fabcae03195e5303ac5b562d333fe21c917",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "f1e6fb1e049fec0e49cfa3cbee5246a915f191c84d84c4ccad62f85d72624304",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "71693cee3fc90cec04d2a0b3975f14add53162fca7f24f7c466d9790ea3fa5de",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "042193ed801059a6c5cc5c2b94946ccb3b911cc7f3c5a8263f4902110131366b",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "abb64b86a55e48d0d74644124d9c11ea00afb9604dcc0861b3934a5fb6b253ae",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "9a643eb15c1556c36439ca5e5ab9e67c388b1aadee85da34ce7e4b137b445696",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "da69d9423211d76dafe8ab4e9f299734372783e8964848363c128bce4a6bbefa",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "b6a02d4c4ff503d5daa657fe023afaf7a36beaaae6903850ce52e999bcdf7a4f",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "8565b108fa1058749380a2487145db1c6f52058d62b6b63cbd12b6b2ae2ae3d7",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "0b2cfdfdbab6f681ed79f67a60023bfc5fb3ae044549de324d39a4dccaf76b47",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "1443b9d39e4981912173e1b73684e53308a6ea509c631f60698f55773f3b29d6",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "excessive-expansion": {
+      "input_sha256": "b97588037fd0af9cd024f32a1c352fe327f79a446d4e3b7c181760485f98cd7b",
+      "refused": "expansion"
+    },
+    "excluded-missing-assumption": {
+      "evaluation": {
+        "applicability": "inapplicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "inapplicable",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "unknown"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "true"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "true"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "ad745138cb81b3a58b4f6ad764647f07d7afe0785afe10bc4b0dc3f95a0ea888",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": [
+          "signed"
+        ]
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "837fe6893b61fdb323608718d47e204e48e11584e3ee3580c2c3fdb600f94118",
+        "mapping": "ad745138cb81b3a58b4f6ad764647f07d7afe0785afe10bc4b0dc3f95a0ea888"
+      },
+      "input_sha256": "dcf2e027cea14d34c2e1024b234bbe468c43090cb9fc5bc0d612f5c2c866d84c",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "0c990d14cbf21a64ba836a294e9dac5f4512b98192d5d7844ae4e3788bb7a54c",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "12e56577b1931b5ae3f67e585c3500480d5aad795ba18bb49031c45c5ac668a8",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "b6ead04362c1d04d7c0a9bb942ebf9b16279bb9331d3bd8c4a465cf43b288f09",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "3ed9c9baf690db61ebbaacc2524dff7955984ff38c35689b64250042c9f2b61a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "c3c8bb77bb2c981997cc2051a37d2a5677159409af8fa8e00160f3597bdad161",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "21f0295b9763ba59e47d902a4be0a5e5406e22f4fdd222b03dd335e7ad98fb47",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "669fea3dd3bc700b5a891794028c2e183d924ba2cf3dd27e40681e01e57f409a",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "4c65b3fe4ec2800aade24a40f2d480d61e6a5d37af0d07ffa3fa382caf103146",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "705fd807ff3c57c3415001c3041d334e167b456862739537e51ae2ca7a062b6f",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "976003bf9cd25e1f0e1f160a1e4544fabaf9d9f099c6193589d68ea28e254aae",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "8a721cc69753e75f8d0a7a143de3e489bfbde5c83fc2b47741491200630c6701",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "failed-goal-missing-failure": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "false",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "unknown"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "1734c6795787ef17d49d5b5b3e84160e5483e3526728c5bce126a0470c75ba2e",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": [
+          "damage"
+        ]
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "9de1800fd7991f86b09c1022de450fffa984775685e71312c21b6c498082b09f",
+        "mapping": "1734c6795787ef17d49d5b5b3e84160e5483e3526728c5bce126a0470c75ba2e"
+      },
+      "input_sha256": "3f84bc7b291e4b08300330220737f509ee54ca5cbfa9aefde66bfdf2f2cb64cc",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "0c990d14cbf21a64ba836a294e9dac5f4512b98192d5d7844ae4e3788bb7a54c",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "12e56577b1931b5ae3f67e585c3500480d5aad795ba18bb49031c45c5ac668a8",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "b6ead04362c1d04d7c0a9bb942ebf9b16279bb9331d3bd8c4a465cf43b288f09",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "48c3c826982d5e37fcf42577f3a3c68e5f06268da3d64ef9661b601b1089fc83",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 4
+          },
+          {
+            "evidence": "c3c8bb77bb2c981997cc2051a37d2a5677159409af8fa8e00160f3597bdad161",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "d516f42dbd9f6c95e2f637dec9850df8c45af31530c9f2fbbbef2f6d1483d900",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "21f0295b9763ba59e47d902a4be0a5e5406e22f4fdd222b03dd335e7ad98fb47",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "669fea3dd3bc700b5a891794028c2e183d924ba2cf3dd27e40681e01e57f409a",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "e40e9395bd35993715ad5d4de51fd0acf0e7500b1fd2bc2c001e6e145c50b511",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "976003bf9cd25e1f0e1f160a1e4544fabaf9d9f099c6193589d68ea28e254aae",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "8a721cc69753e75f8d0a7a143de3e489bfbde5c83fc2b47741491200630c6701",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "false-assumption": {
+      "evaluation": {
+        "applicability": "inapplicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "inapplicable",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "false"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "false"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "9bb96f1b2c5d159cf5068caad29bd9c94e71c0da41593ecf955628fe46a2c568",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "87956027e0d321ea6db9a2a88eab364e7e2d6c42bf4bc6e9766503b143d6dc50",
+        "mapping": "9bb96f1b2c5d159cf5068caad29bd9c94e71c0da41593ecf955628fe46a2c568"
+      },
+      "input_sha256": "17ca4d46ddfd6bba6c2191fb4cbc27a8501e7085e9a1742953f4d700781c056d",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "0c990d14cbf21a64ba836a294e9dac5f4512b98192d5d7844ae4e3788bb7a54c",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "12e56577b1931b5ae3f67e585c3500480d5aad795ba18bb49031c45c5ac668a8",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "b6ead04362c1d04d7c0a9bb942ebf9b16279bb9331d3bd8c4a465cf43b288f09",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "3ed9c9baf690db61ebbaacc2524dff7955984ff38c35689b64250042c9f2b61a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "c3c8bb77bb2c981997cc2051a37d2a5677159409af8fa8e00160f3597bdad161",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "d516f42dbd9f6c95e2f637dec9850df8c45af31530c9f2fbbbef2f6d1483d900",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "6c196b05f4b9db5c68c69322932d5107d862be9aef4a95fbcde6835f001fad1c",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "669fea3dd3bc700b5a891794028c2e183d924ba2cf3dd27e40681e01e57f409a",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "e40e9395bd35993715ad5d4de51fd0acf0e7500b1fd2bc2c001e6e145c50b511",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "6edb1cf3a005438a1e09125f7d53ce9cae150eb61435b3b688ee9bbb127c371f",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "976003bf9cd25e1f0e1f160a1e4544fabaf9d9f099c6193589d68ea28e254aae",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "8a721cc69753e75f8d0a7a143de3e489bfbde5c83fc2b47741491200630c6701",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "missing-failure": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "unknown",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "unknown"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "ed8c8e24b021e3270f3b277edbe8a745de7d3944be41a09c7b9afc10bbcd8886",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": [
+          "damage"
+        ]
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "5b602920f2ec89323743f311b43624ddbc3a9592bcf08395369a81c1b5edf0ea",
+        "mapping": "ed8c8e24b021e3270f3b277edbe8a745de7d3944be41a09c7b9afc10bbcd8886"
+      },
+      "input_sha256": "ed296c30090aa12af7671871e027ab8d229b036103be7262a603d16b91d2a301",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "0c990d14cbf21a64ba836a294e9dac5f4512b98192d5d7844ae4e3788bb7a54c",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "12e56577b1931b5ae3f67e585c3500480d5aad795ba18bb49031c45c5ac668a8",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "b6ead04362c1d04d7c0a9bb942ebf9b16279bb9331d3bd8c4a465cf43b288f09",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "3ed9c9baf690db61ebbaacc2524dff7955984ff38c35689b64250042c9f2b61a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "c3c8bb77bb2c981997cc2051a37d2a5677159409af8fa8e00160f3597bdad161",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "d516f42dbd9f6c95e2f637dec9850df8c45af31530c9f2fbbbef2f6d1483d900",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "21f0295b9763ba59e47d902a4be0a5e5406e22f4fdd222b03dd335e7ad98fb47",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "669fea3dd3bc700b5a891794028c2e183d924ba2cf3dd27e40681e01e57f409a",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "e40e9395bd35993715ad5d4de51fd0acf0e7500b1fd2bc2c001e6e145c50b511",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "976003bf9cd25e1f0e1f160a1e4544fabaf9d9f099c6193589d68ea28e254aae",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "8a721cc69753e75f8d0a7a143de3e489bfbde5c83fc2b47741491200630c6701",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "overflow": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "a10419064a7a65955b07f9acd77dd2211401c25f75f8335eca23c60e6832e259",
+        "conclusion": "unknown",
+        "conditions": [],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "61077e2faa272f24f8ef5d93d5efdc613c7e343ede6b186e9034522b3c4b9c8b",
+        "overflow": [
+          "product3"
+        ],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": [
+          "product3"
+        ]
+      },
+      "ids": {
+        "claim": "a10419064a7a65955b07f9acd77dd2211401c25f75f8335eca23c60e6832e259",
+        "evaluation": "4f2cebcfd76981e0f0a6c96aa2c104b37fc91f37ec7a399a3d8ee92d7cfb8390",
+        "mapping": "61077e2faa272f24f8ef5d93d5efdc613c7e343ede6b186e9034522b3c4b9c8b"
+      },
+      "input_sha256": "12d398660089985515ff6e23735912eec9f88490ddb7f178b5b6da8d1b8f1b3c",
+      "mapping": {
+        "claim": "a10419064a7a65955b07f9acd77dd2211401c25f75f8335eca23c60e6832e259",
+        "context": "dc9d8a4a73d41d667b862600cd59bb673998c8a06a1d93a828a3f6c60d6d81ad",
+        "observations": [
+          {
+            "evidence": "78f4275410f06496bc31b6a9d2cb099c5c862fcbfac8fb7c98b65b444a44a289",
+            "node": "factor",
+            "scale": 1,
+            "unit": "1",
+            "value": 9007199254740991
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "pending-scope": {
+      "evaluation": {
+        "applicability": "unknown",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "unknown",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "unknown"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "false"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "db1a82be42b463a3729911e6c43a2e25571642543a1b8c5ee2f669e1bce9c140",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": [
+          "signed"
+        ]
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "511efee05ed1ed5ac9b102a98cc63312421f56892b5a0bd6478f2aa3eb436c58",
+        "mapping": "db1a82be42b463a3729911e6c43a2e25571642543a1b8c5ee2f669e1bce9c140"
+      },
+      "input_sha256": "d20f83a7e0009efe8b34526ce2077e25f2421f4e40025b525a506b61156f6a08",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "0c990d14cbf21a64ba836a294e9dac5f4512b98192d5d7844ae4e3788bb7a54c",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "12e56577b1931b5ae3f67e585c3500480d5aad795ba18bb49031c45c5ac668a8",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "b6ead04362c1d04d7c0a9bb942ebf9b16279bb9331d3bd8c4a465cf43b288f09",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "3ed9c9baf690db61ebbaacc2524dff7955984ff38c35689b64250042c9f2b61a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "c3c8bb77bb2c981997cc2051a37d2a5677159409af8fa8e00160f3597bdad161",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "21f0295b9763ba59e47d902a4be0a5e5406e22f4fdd222b03dd335e7ad98fb47",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "669fea3dd3bc700b5a891794028c2e183d924ba2cf3dd27e40681e01e57f409a",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "e40e9395bd35993715ad5d4de51fd0acf0e7500b1fd2bc2c001e6e145c50b511",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "6edb1cf3a005438a1e09125f7d53ce9cae150eb61435b3b688ee9bbb127c371f",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "976003bf9cd25e1f0e1f160a1e4544fabaf9d9f099c6193589d68ea28e254aae",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "8a721cc69753e75f8d0a7a143de3e489bfbde5c83fc2b47741491200630c6701",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "published-cooling": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "09b727c41870031bc56f6fa8a2b01629e0eced1eb222d659648da55a0d6d9407",
+        "conclusion": "true",
+        "conditions": [
+          {
+            "id": "calibration",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "manual",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "seal",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "723558e00aa89c5ec59ff7e871f8e4c336c5b3414b22c22c4546d91112f171b3",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "09b727c41870031bc56f6fa8a2b01629e0eced1eb222d659648da55a0d6d9407",
+        "evaluation": "6f0bda4de24c8ee7bd89a53664cf5ba8da4ac440dcd89ed4cdffd24dade9ca27",
+        "mapping": "723558e00aa89c5ec59ff7e871f8e4c336c5b3414b22c22c4546d91112f171b3"
+      },
+      "input_sha256": "dce4fb6a9055891614e705decde7d53b0d5cdd631c54216ad9f4817d73ccafb3",
+      "mapping": {
+        "claim": "09b727c41870031bc56f6fa8a2b01629e0eced1eb222d659648da55a0d6d9407",
+        "context": "46ee9811de18bc0bd09d50ca242599e883002e2da464e00ae880c97f996a527a",
+        "observations": [
+          {
+            "evidence": "23a2f1500e0ea9c4ba3dda4163b2c68bcae98ea83f02e21652fc30451524687a",
+            "node": "initial",
+            "scale": 10,
+            "unit": "°C",
+            "value": 240
+          },
+          {
+            "evidence": "b2edd6fb3bfe8d7eb18bf0a1f2bb8dfd0b36f742b90bfcd3f1cf37dc1c50cc39",
+            "node": "final",
+            "scale": 10,
+            "unit": "°C",
+            "value": 205
+          },
+          {
+            "evidence": "21e35ccb58a667624897d81eb9630a149595db2566195de3a5c0b1a034e3ad37",
+            "node": "calibrated",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "4b0a285fce419ddb2adb7ce56fb1cfc50e6b2ed695f6c55e584228495b1f1af1",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "7da04c53d2f2877e17f2ecd7342b7aff009a5ea0e71fd1e829df4ae675d7a358",
+            "node": "damaged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "rebound-mapping": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "cdd347cd7f67730fe1d2cd14fe6cdab07368f3478916bf2c67548d33770b82fb",
+        "conclusion": "true",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "false"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "2d4339c640ad093579c8f35221d090373727992c5244ba18bc0754bd75e2b5b1",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "cdd347cd7f67730fe1d2cd14fe6cdab07368f3478916bf2c67548d33770b82fb",
+        "evaluation": "962bac08349648089845e6295b0f4bfb6585d6538754f0510ddeeee010de2067",
+        "mapping": "2d4339c640ad093579c8f35221d090373727992c5244ba18bc0754bd75e2b5b1"
+      },
+      "input_sha256": "cdde7d5be637fec3de06b21b1fdbde159324393b650a895ce5ecf4e14cabb5a1",
+      "mapping": {
+        "claim": "cdd347cd7f67730fe1d2cd14fe6cdab07368f3478916bf2c67548d33770b82fb",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "0c990d14cbf21a64ba836a294e9dac5f4512b98192d5d7844ae4e3788bb7a54c",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "12e56577b1931b5ae3f67e585c3500480d5aad795ba18bb49031c45c5ac668a8",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "b6ead04362c1d04d7c0a9bb942ebf9b16279bb9331d3bd8c4a465cf43b288f09",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "3ed9c9baf690db61ebbaacc2524dff7955984ff38c35689b64250042c9f2b61a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "c3c8bb77bb2c981997cc2051a37d2a5677159409af8fa8e00160f3597bdad161",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "d516f42dbd9f6c95e2f637dec9850df8c45af31530c9f2fbbbef2f6d1483d900",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "21f0295b9763ba59e47d902a4be0a5e5406e22f4fdd222b03dd335e7ad98fb47",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "669fea3dd3bc700b5a891794028c2e183d924ba2cf3dd27e40681e01e57f409a",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "e40e9395bd35993715ad5d4de51fd0acf0e7500b1fd2bc2c001e6e145c50b511",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "6edb1cf3a005438a1e09125f7d53ce9cae150eb61435b3b688ee9bbb127c371f",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "976003bf9cd25e1f0e1f160a1e4544fabaf9d9f099c6193589d68ea28e254aae",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "8a721cc69753e75f8d0a7a143de3e489bfbde5c83fc2b47741491200630c6701",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "reordered-observations": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "true",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "false"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "225d3439304e1ffa7b78995b5cec4bb134971563dc807a9c6951825881680cca",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "e591289edd184df4c6b7e837cbe3a92fbe72d03e3a9060d5feac9c66410ee8c2",
+        "mapping": "225d3439304e1ffa7b78995b5cec4bb134971563dc807a9c6951825881680cca"
+      },
+      "input_sha256": "ebbc6d27c04b504672293b6bb58e97b00632c42ca858f5a30e9aec99d6f4acc6",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "8a721cc69753e75f8d0a7a143de3e489bfbde5c83fc2b47741491200630c6701",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "976003bf9cd25e1f0e1f160a1e4544fabaf9d9f099c6193589d68ea28e254aae",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "6edb1cf3a005438a1e09125f7d53ce9cae150eb61435b3b688ee9bbb127c371f",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "e40e9395bd35993715ad5d4de51fd0acf0e7500b1fd2bc2c001e6e145c50b511",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "669fea3dd3bc700b5a891794028c2e183d924ba2cf3dd27e40681e01e57f409a",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "21f0295b9763ba59e47d902a4be0a5e5406e22f4fdd222b03dd335e7ad98fb47",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "d516f42dbd9f6c95e2f637dec9850df8c45af31530c9f2fbbbef2f6d1483d900",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "c3c8bb77bb2c981997cc2051a37d2a5677159409af8fa8e00160f3597bdad161",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "3ed9c9baf690db61ebbaacc2524dff7955984ff38c35689b64250042c9f2b61a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "b6ead04362c1d04d7c0a9bb942ebf9b16279bb9331d3bd8c4a465cf43b288f09",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "12e56577b1931b5ae3f67e585c3500480d5aad795ba18bb49031c45c5ac668a8",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "0c990d14cbf21a64ba836a294e9dac5f4512b98192d5d7844ae4e3788bb7a54c",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "same-values-new-revision": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "true",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "false"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "2f4472add3a3385b348dc577fdbfd0587f522266a26294de5e6078c858f2294a",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "67ef8f630b427d883a8e650442f08281f6d0aee7b4bcac7e5b8820cab574e0f7",
+        "mapping": "2f4472add3a3385b348dc577fdbfd0587f522266a26294de5e6078c858f2294a"
+      },
+      "input_sha256": "d2ef5b72c71b25b6ab659d371793e96f63f0e8498d775f449756aa5193cf63d6",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "ab7e464de0421332f1de42a978807a88f71e1f758f2dab070b88ce88cda03fa1",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "72cd20f1e448b671f0fe0ea0174c947b4460f04d9a8aab57d0a89002d02e6271",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "53e1d32f6e86720f4111adf82d1742f05a891c93249fad04bf45e6705040d887",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "bb316aa31458c9448a8cbdc3a044ad2fc5d7fbbacab5974130ea78976bc087e3",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "6ebe7d911fe41c436cc1007f26bc2de2129aebf4e85d7fd96dfbcf0129ce0b38",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "897ee98d97ae55d6e687b62db6caecdbcbc220ace301ce33485a0f2374a7c881",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "38979cd3740316dcb44c89290af41fb1ca84399e90f4324e86097d9c01052abe",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "6db8a83418dda61ee1c8722f6eb084f781472c8118c0ead3e9a2d3b375df0c16",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "9d92433dfab50a9e9922c2a4c34b30543b812658519e936fb1d659bccd91718b",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "2195f5161154517292d6284358244d69badb4a658d5d748ec833147d8874adc5",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "421be2544c0fadf013726b231623b1b6dd028f22cd7093d3774082279e0c306d",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "42371dd0f1cef6bdd65dda4c93c11b5fd2a098299f749e19c402fe25c85a1b2e",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "sources-disagree": {
+      "evaluation": {
+        "applicability": "contradictory",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "contradictory",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "contradictory"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "false"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [
+          "closes"
+        ],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "bac8015968b3706f054fe3709cae7391e2365dcf68ff6ee76bbf69e5342d8e27",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": [
+          "closes"
+        ]
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "095e90f6cfe67d83041432b7d3053346e4e97fea428c50440e699166be58c101",
+        "mapping": "bac8015968b3706f054fe3709cae7391e2365dcf68ff6ee76bbf69e5342d8e27"
+      },
+      "input_sha256": "21625db7242c79e112672b894618bc97bd17778ebdf70e08d514d6ec005658b2",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "0c990d14cbf21a64ba836a294e9dac5f4512b98192d5d7844ae4e3788bb7a54c",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "12e56577b1931b5ae3f67e585c3500480d5aad795ba18bb49031c45c5ac668a8",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "b6ead04362c1d04d7c0a9bb942ebf9b16279bb9331d3bd8c4a465cf43b288f09",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "3ed9c9baf690db61ebbaacc2524dff7955984ff38c35689b64250042c9f2b61a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "c3c8bb77bb2c981997cc2051a37d2a5677159409af8fa8e00160f3597bdad161",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "d516f42dbd9f6c95e2f637dec9850df8c45af31530c9f2fbbbef2f6d1483d900",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "21f0295b9763ba59e47d902a4be0a5e5406e22f4fdd222b03dd335e7ad98fb47",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "669fea3dd3bc700b5a891794028c2e183d924ba2cf3dd27e40681e01e57f409a",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "e40e9395bd35993715ad5d4de51fd0acf0e7500b1fd2bc2c001e6e145c50b511",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "6edb1cf3a005438a1e09125f7d53ce9cae150eb61435b3b688ee9bbb127c371f",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "976003bf9cd25e1f0e1f160a1e4544fabaf9d9f099c6193589d68ea28e254aae",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "8a721cc69753e75f8d0a7a143de3e489bfbde5c83fc2b47741491200630c6701",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "dd32de416e63a45706dd33d28c4c968feec5dcee5ef9349c427acdaf0fe8bed3",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 514
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "stale-mapping": {
+      "input_sha256": "b4800e26f09b70fd4eddb17016ccfdba73eaabd2aca1c941f822779a16301615",
+      "refused": "claim_pin"
+    },
+    "subgroup-all": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "conclusion": "true",
+        "conditions": [
+          {
+            "id": "validCounts",
+            "role": "assumption",
+            "value": "true"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "c06461cad45d8e7254e43c43875b329b70c0dee73599c9da1287c5d11636b594",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "evaluation": "b8c5484f5226d1eeccd066cd9a25350c45afc29e2cbb4bbebe2739d8bc89cbb1",
+        "mapping": "c06461cad45d8e7254e43c43875b329b70c0dee73599c9da1287c5d11636b594"
+      },
+      "input_sha256": "0f388035f29f1973ae3cda2c163cb2d32815c4a8adc91aea3b12fdeafdf32c89",
+      "mapping": {
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "context": "014f1948a3f59af4e70c5c420fdc6a5c7fef5151aa96f7ee4a9142239a31efcc",
+        "observations": [
+          {
+            "evidence": "230d81f01bbf244aeadaceffe0a982eb265e3b91b30e496af5b21f6a57dc3a76",
+            "node": "total",
+            "scale": 1,
+            "unit": "case",
+            "value": 100
+          },
+          {
+            "evidence": "57e5db0dc0a08dbfb1f1cb6a77ed9b7a1d8c4bde6ad35dd522685d4307d7b960",
+            "node": "correct",
+            "scale": 1,
+            "unit": "case",
+            "value": 100
+          },
+          {
+            "evidence": "102f0e11ce14cf7b270da6c90620bd7ee8acba53bac8530df9f0483906852389",
+            "node": "urgent",
+            "scale": 1,
+            "unit": "case",
+            "value": 10
+          },
+          {
+            "evidence": "20d72940c919cf0cdd6169ba2f12a595466fa6d561c6f094af66cef1b9553948",
+            "node": "minimum",
+            "scale": 1,
+            "unit": "case",
+            "value": 9
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "subgroup-at-bound": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "conclusion": "true",
+        "conditions": [
+          {
+            "id": "validCounts",
+            "role": "assumption",
+            "value": "true"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "4a7b702a75e67a955e8c42d0430a3f6ca4ce05ca2ec0d55feaa08810fa1e409b",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "evaluation": "eb449ca3c97dd1b64932ce50959e6dda55403838de5c75e6c7a762b9e15b5bc2",
+        "mapping": "4a7b702a75e67a955e8c42d0430a3f6ca4ce05ca2ec0d55feaa08810fa1e409b"
+      },
+      "input_sha256": "9623e17f35a5e37009a3d27786d131c3c1b7ae232065ccab95143f967b39d55b",
+      "mapping": {
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "context": "f3e4eb913a3ea8a54dbb8562f3a1034a4ea143b9946ad52cf2f9b2bec1af8790",
+        "observations": [
+          {
+            "evidence": "0bf0da58aa1c800a3740829ac0356e54d77d7b75b9bc1d6e8d19ab4d6b079b80",
+            "node": "total",
+            "scale": 1,
+            "unit": "case",
+            "value": 100
+          },
+          {
+            "evidence": "2ed5ecb136bd72fdcc130370d261f834ac45bc09ebbc1f052aab239e129ef594",
+            "node": "correct",
+            "scale": 1,
+            "unit": "case",
+            "value": 99
+          },
+          {
+            "evidence": "777c7de4cd5cc27beb688bd67c545377f39b8ee4bb2c5c1800b8b771948442ed",
+            "node": "urgent",
+            "scale": 1,
+            "unit": "case",
+            "value": 10
+          },
+          {
+            "evidence": "9338b946b9bf5426f58d1608130a1ce764d7bdcafc1147deab652be6db93a7a0",
+            "node": "minimum",
+            "scale": 1,
+            "unit": "case",
+            "value": 9
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "subgroup-cannot-infer": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "conclusion": "false",
+        "conditions": [
+          {
+            "id": "validCounts",
+            "role": "assumption",
+            "value": "true"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "8b141d4c545bdb37447c71ae80f8cf0b83c4fa715917986b8d56c27dda04270f",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "evaluation": "0c54aa8fe1d7389364c976f9b1f5a4715b474dcb0317209553ccd3615a382f91",
+        "mapping": "8b141d4c545bdb37447c71ae80f8cf0b83c4fa715917986b8d56c27dda04270f"
+      },
+      "input_sha256": "31dfdf04b7486ba0060e01afea42c8d531924e6fc01c517c0dd70dcee2d44fba",
+      "mapping": {
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "context": "2ab4cbcd585192b3632ff2b1cc05a747af1bb6ecaf625d5cbf9bac5929883af8",
+        "observations": [
+          {
+            "evidence": "f78a02b3fc8df07bb3685c44191034b2ee565b4d5e2a40d8f5d3bc1a9cfa6a77",
+            "node": "total",
+            "scale": 1,
+            "unit": "case",
+            "value": 100
+          },
+          {
+            "evidence": "d7377a1a4257c4de69fec1bb1679afdaa87f722a2c00bbfe7cd8e964d381df77",
+            "node": "correct",
+            "scale": 1,
+            "unit": "case",
+            "value": 90
+          },
+          {
+            "evidence": "9f0fbd7689b216ba7c09c42fdc58310b6db4e0dde3cc1cb1170d71c3c57c251e",
+            "node": "urgent",
+            "scale": 1,
+            "unit": "case",
+            "value": 10
+          },
+          {
+            "evidence": "2666cc21f6395f0760a5fa93ddaba46179cf2f649c370e6ca7fa9195fb68bbfc",
+            "node": "minimum",
+            "scale": 1,
+            "unit": "case",
+            "value": 9
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "subgroup-different-subset": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "conclusion": "true",
+        "conditions": [
+          {
+            "id": "validCounts",
+            "role": "assumption",
+            "value": "true"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "87ca747bb0684efe6a4bfac6fcad849cfe5aacb4a27713d06f193b31bc0fb75e",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "evaluation": "9a8c55d335b3f82949bab8697d46a9ca9367157c3e61d184c9f7f62fcba385f5",
+        "mapping": "87ca747bb0684efe6a4bfac6fcad849cfe5aacb4a27713d06f193b31bc0fb75e"
+      },
+      "input_sha256": "aaecc4a3b502ec6f40c69e17e4d420e729a1cbfa4147cd653b56a10768ae91f8",
+      "mapping": {
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "context": "409dbeab0493a8c0ddfebbb48c91fec0ae478d99191f87ee4ed6a845736292b1",
+        "observations": [
+          {
+            "evidence": "1df0f71505c09aeb15db0f0bb408c37c4d1045eb920daa711fd962289f729242",
+            "node": "total",
+            "scale": 1,
+            "unit": "case",
+            "value": 100
+          },
+          {
+            "evidence": "2bcdd7c9c02b3a5f6bd3c372858ccf1376efb3b82e200bd157bbf318ce58e0a8",
+            "node": "correct",
+            "scale": 1,
+            "unit": "case",
+            "value": 98
+          },
+          {
+            "evidence": "63c4850a4720849cbc39f02da3ffdf3df09baac96114bad74211d6d8532e47f2",
+            "node": "urgent",
+            "scale": 1,
+            "unit": "case",
+            "value": 20
+          },
+          {
+            "evidence": "d8af66b56734d6b9ba166ecf46857c0e19e95073053a7f5854a30916e3d8f06b",
+            "node": "minimum",
+            "scale": 1,
+            "unit": "case",
+            "value": 9
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "subgroup-just-short": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "conclusion": "false",
+        "conditions": [
+          {
+            "id": "validCounts",
+            "role": "assumption",
+            "value": "true"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "92bcb5fc217fe898bc03ad035552789ca199b63802c76dc8462534be489191a4",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "evaluation": "1fd24654d6a914eafaea87146e6e962322ae81f5d9b0cf421a62037ca96541eb",
+        "mapping": "92bcb5fc217fe898bc03ad035552789ca199b63802c76dc8462534be489191a4"
+      },
+      "input_sha256": "7aead32d0ab5c87bf132545a39dcb2d0502aec6938d31e66939c5584e399b149",
+      "mapping": {
+        "claim": "ca7063614cdb0eb91c88ff59f953f298b9a50403eb39a518311667725b1dc043",
+        "context": "b3b2ea83d0fd6cf0d04ea12c907324418a6007467b8b31e0e370048238036f7c",
+        "observations": [
+          {
+            "evidence": "81f821aec0bba8a1b7bf6175cf515d9100c435e9c09583e2bec1d2245b25a4f3",
+            "node": "total",
+            "scale": 1,
+            "unit": "case",
+            "value": 100
+          },
+          {
+            "evidence": "f1d09d8cd5f44b80802e16985e0ce834151b80366ff59a63a9f81f56a0a6efe0",
+            "node": "correct",
+            "scale": 1,
+            "unit": "case",
+            "value": 98
+          },
+          {
+            "evidence": "4f6706489c83167d7f1f1f2c4a1b06bbb8791642be1b3fe8dc7cb8d26a0d2209",
+            "node": "urgent",
+            "scale": 1,
+            "unit": "case",
+            "value": 10
+          },
+          {
+            "evidence": "dcb9f5602b2b800a7c1520f0b21d381af80e7afadaebc80cd2214b3948b95b3a",
+            "node": "minimum",
+            "scale": 1,
+            "unit": "case",
+            "value": 9
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "threshold": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "true",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "false"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "592f2071be469288d92e0704b5b34e8effe166a147f6c30e22ba95e122c308c6",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "6b5d6cbc23cafc00d399d21606b4223638c9a70f21645036949900e44c84e10c",
+        "mapping": "592f2071be469288d92e0704b5b34e8effe166a147f6c30e22ba95e122c308c6"
+      },
+      "input_sha256": "2839d0fd7bbce8c04b1d443acd986e25d7c3b7b3349b72ca0093591d0efba034",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "0c990d14cbf21a64ba836a294e9dac5f4512b98192d5d7844ae4e3788bb7a54c",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "12e56577b1931b5ae3f67e585c3500480d5aad795ba18bb49031c45c5ac668a8",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "b6ead04362c1d04d7c0a9bb942ebf9b16279bb9331d3bd8c4a465cf43b288f09",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "3ed9c9baf690db61ebbaacc2524dff7955984ff38c35689b64250042c9f2b61a",
+            "node": "manifest",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "c3c8bb77bb2c981997cc2051a37d2a5677159409af8fa8e00160f3597bdad161",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "d516f42dbd9f6c95e2f637dec9850df8c45af31530c9f2fbbbef2f6d1483d900",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "21f0295b9763ba59e47d902a4be0a5e5406e22f4fdd222b03dd335e7ad98fb47",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "669fea3dd3bc700b5a891794028c2e183d924ba2cf3dd27e40681e01e57f409a",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "e40e9395bd35993715ad5d4de51fd0acf0e7500b1fd2bc2c001e6e145c50b511",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "6edb1cf3a005438a1e09125f7d53ce9cae150eb61435b3b688ee9bbb127c371f",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "976003bf9cd25e1f0e1f160a1e4544fabaf9d9f099c6193589d68ea28e254aae",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "8a721cc69753e75f8d0a7a143de3e489bfbde5c83fc2b47741491200630c6701",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "true-failure-missing-goal": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "conclusion": "false",
+        "conditions": [
+          {
+            "id": "windowAndLoad",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "recordAgreement",
+            "role": "assumption",
+            "value": "true"
+          },
+          {
+            "id": "outsideProcedure",
+            "role": "exception",
+            "value": "false"
+          },
+          {
+            "id": "breakage",
+            "role": "failure",
+            "value": "true"
+          },
+          {
+            "id": "replacementRecord",
+            "role": "failure",
+            "value": "false"
+          }
+        ],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [
+          "breakage"
+        ],
+        "mapping": "fa908170b13de90b2c63822ef5114637b970a24a5cd0ac35fb3afc427f3ae691",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": [
+          "manifest"
+        ]
+      },
+      "ids": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "evaluation": "751ca547ce603c52100397a42a2e682a5f4f2a7c0f9aa2279bc3fa4baba3b0f2",
+        "mapping": "fa908170b13de90b2c63822ef5114637b970a24a5cd0ac35fb3afc427f3ae691"
+      },
+      "input_sha256": "001bbff4779ebfbd9a19c6659d043028a825693cd754188479b3356942c585bd",
+      "mapping": {
+        "claim": "388f3e86b49322a3e40a87c4ae88a7cedc4d27c371d03ec50e96e5854dbe642b",
+        "context": "46e17247bdbcc9a0ea338eba3ed0aec4fabc7dd11f48c81c0932e9c226615fa1",
+        "observations": [
+          {
+            "evidence": "0c990d14cbf21a64ba836a294e9dac5f4512b98192d5d7844ae4e3788bb7a54c",
+            "node": "opens",
+            "scale": 1,
+            "unit": "clock",
+            "value": 480
+          },
+          {
+            "evidence": "12e56577b1931b5ae3f67e585c3500480d5aad795ba18bb49031c45c5ac668a8",
+            "node": "closes",
+            "scale": 1,
+            "unit": "clock",
+            "value": 515
+          },
+          {
+            "evidence": "b6ead04362c1d04d7c0a9bb942ebf9b16279bb9331d3bd8c4a465cf43b288f09",
+            "node": "crates",
+            "scale": 1,
+            "unit": "1",
+            "value": 3
+          },
+          {
+            "evidence": "c3c8bb77bb2c981997cc2051a37d2a5677159409af8fa8e00160f3597bdad161",
+            "node": "pace",
+            "scale": 1,
+            "unit": "min",
+            "value": 10
+          },
+          {
+            "evidence": "d516f42dbd9f6c95e2f637dec9850df8c45af31530c9f2fbbbef2f6d1483d900",
+            "node": "signed",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "21f0295b9763ba59e47d902a4be0a5e5406e22f4fdd222b03dd335e7ad98fb47",
+            "node": "scanned",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "669fea3dd3bc700b5a891794028c2e183d924ba2cf3dd27e40681e01e57f409a",
+            "node": "override",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "e40e9395bd35993715ad5d4de51fd0acf0e7500b1fd2bc2c001e6e145c50b511",
+            "node": "recall",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "705fd807ff3c57c3415001c3041d334e167b456862739537e51ae2ca7a062b6f",
+            "node": "damage",
+            "scale": 1,
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "evidence": "976003bf9cd25e1f0e1f160a1e4544fabaf9d9f099c6193589d68ea28e254aae",
+            "node": "swap",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          },
+          {
+            "evidence": "8a721cc69753e75f8d0a7a143de3e489bfbde5c83fc2b47741491200630c6701",
+            "node": "logged",
+            "scale": 1,
+            "unit": "bool",
+            "value": false
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "unsupported-operation": {
+      "input_sha256": "1e36e43258ad64bd77e692ba27deb074d930eb98dd45949c999d12f3008d170f",
+      "refused": "operation"
+    },
+    "unsupported-version": {
+      "input_sha256": "0cb0405c3e8d0ad554995f205f46818b5aa25c290e8c3a78022ad344b943fcf5",
+      "refused": "version"
+    },
+    "wide-intermediate": {
+      "evaluation": {
+        "applicability": "applicable",
+        "authorized": false,
+        "benefit": "unmeasured",
+        "claim": "a10419064a7a65955b07f9acd77dd2211401c25f75f8335eca23c60e6832e259",
+        "conclusion": "true",
+        "conditions": [],
+        "conflicts": [],
+        "effectiveness": "unmeasured",
+        "failures": [],
+        "mapping": "5f61410a1b1711b555b18f29678dd7732ba26384a1cc68a84370d8874896fd36",
+        "overflow": [],
+        "schema_version": "librsi.evaluation.v1",
+        "unresolved": []
+      },
+      "ids": {
+        "claim": "a10419064a7a65955b07f9acd77dd2211401c25f75f8335eca23c60e6832e259",
+        "evaluation": "30e9c2230106f03cdab98538c6f365f1faa4a722b4776dc4f63c1d9dac8093d8",
+        "mapping": "5f61410a1b1711b555b18f29678dd7732ba26384a1cc68a84370d8874896fd36"
+      },
+      "input_sha256": "6eee8c28f1b6a26e178bcc0cf1e13eef8de90b1405416339162c689234bc25b1",
+      "mapping": {
+        "claim": "a10419064a7a65955b07f9acd77dd2211401c25f75f8335eca23c60e6832e259",
+        "context": "dc9d8a4a73d41d667b862600cd59bb673998c8a06a1d93a828a3f6c60d6d81ad",
+        "observations": [
+          {
+            "evidence": "8dc29405f011b3d16e0cc4991f434457612679a0a2f9cf8ef9528e5c8891bb10",
+            "node": "factor",
+            "scale": 1,
+            "unit": "1",
+            "value": 1125899906842624
+          }
+        ],
+        "schema_version": "librsi.mapping.v1"
+      }
+    },
+    "wrong-scale": {
+      "input_sha256": "95db1f1ecedc2a16c0a5411e0cce296dc5a6592189dd83085f18389c4fca2313",
+      "refused": "binding_measure"
+    },
+    "wrong-unit": {
+      "input_sha256": "2ef9ca4e469b3dbb6ee5b24d8eb3c69d18d048f758c64a957d5534d16c02ac1c",
+      "refused": "binding_measure"
+    }
+  }
+}
