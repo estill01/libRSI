@@ -5846,7 +5846,7 @@
         "H-83",
         "H-84"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "AUD-009",
         "EVA-011",
@@ -5854,7 +5854,18 @@
       ],
       "acceptance": "Cut disposable journal and copy overhead while retaining the same gates, callback accounting, observations and fallback. Explicit profiles must retain durable issuance, recovery and synchronization.",
       "limit": "One-shot local runs cannot resume after process exit. The framework must never use this mode for a persistent profile.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/study.py",
+        "src/librsi/autonomous/client.py",
+        "src/librsi/autonomous/journal.py",
+        "tests/test_tuning_disposable.py",
+        "docs/implementation/audit/disposable_check.py",
+        "docs/tuning.md",
+        "docs/implementation/audit/disposable-results.md",
+        "tests/test_tuning_disposable.py::test_compact_disposable_and_durable_keep_the_same_semantics",
+        "tests/test_tuning_disposable.py::test_parallel_disposable_trials_with_equal_names_have_disjoint_transactions",
+        "tests/test_tuning_disposable.py::test_reference_alias_and_cancelled_dispatch_remain_isolated"
+      ],
       "effect": "not applicable"
     },
     "H-91": {

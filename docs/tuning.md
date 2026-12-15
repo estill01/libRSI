@@ -158,8 +158,15 @@ application is changed.
 
 ## Evidence and replay
 
-By default the native investigation uses a temporary local profile.
-A trial instance reuses its completed result. To keep a [durable journal](journal.md), pass
+By default each trial runs in a fresh local directory with a private
+temporary SQLite journal. The journal records issuance before dispatch
+and saves compact checkpoints. SQLite can spill pages to temporary storage.
+The connection closes and the directory is removed on return or error.
+The trial object reuses its completed result in this process only.
+An interrupted disposable trial cannot resume. See the
+[comparison with the earlier disposable journal](implementation/audit/disposable-results.md).
+
+To keep a [durable journal](journal.md), pass
 `profile=RSI.open(directory)`, a stable `name`, an explicit `version`
 covering all callbacks and dependencies, and a private `case_key` of at
 least 32 random bytes managed by the host. Preserve the same key and

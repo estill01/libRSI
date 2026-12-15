@@ -14,7 +14,6 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from itertools import islice
 from statistics import median
-from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING, Any
 
 from ..autonomous import RSI, Budget, ImpactPolicy, Objective, Result, Target
@@ -135,8 +134,10 @@ def _measure(
                 charge()
             elif i:
                 ledger.charge(compute_units=1)
-            case = roster.copy(token)
-            args, kwargs = case.arguments()
+            # Only the host scorer needs a copy of the complete case. Keep
+            # aliases within one call while isolating arguments across repeats.
+            original = roster.cases[token["case_id"]]
+            args, kwargs = deepcopy(original.arguments())
             controls = deepcopy(knobs)
             ledger.check()
             before = time.perf_counter_ns()
@@ -144,10 +145,9 @@ def _measure(
             elapsed = time.perf_counter_ns() - before
             check()
             ledger.check()
-            reference = roster.copy(token)
-            if reference.labeled:
-                matched &= _same(reference.expected, value)
-            measured = judge(value, reference) if judge is not None else {}
+            if original.labeled:
+                matched &= _same(original.expected, value)
+            measured = judge(value, roster.copy(token)) if judge is not None else {}
             check()
             if not isinstance(measured, Mapping):
                 raise ValueError("measurement must return named metrics")
@@ -655,8 +655,7 @@ def prepare(
                 assert directory is not None
                 return profile.improve(**kwargs, _pilot=(directory, pilot_root), _pilot_work=work)
             return profile.improve(**kwargs)
-        with TemporaryDirectory(prefix="librsi-") as temporary:
-            return RSI.open(temporary).improve(**kwargs, _pilot_work=work)
+        return RSI._trial(**kwargs, _pilot_work=work)
 
     def current() -> None:
         check()

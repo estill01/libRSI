@@ -706,6 +706,19 @@ def configure(directory: Path, mode: str) -> str:
 
 
 @contextmanager
+def disposable() -> Iterator[sqlite3.Connection]:
+    """A new, private SQLite database for a single disposable comparison.
+
+    An empty filename lets SQLite spill large pages to temporary storage.
+    It closes and removes the database on exit. There is no persistent path
+    or concurrent owner that can already have claims against this profile.
+    """
+    with closing(sqlite3.connect("")) as db:
+        db.executescript(_SCHEMA)
+        yield db
+
+
+@contextmanager
 def owner(directory: Path, name: str) -> Iterator[sqlite3.Connection]:
     """A separate SQLite lease serializes one target while leaving reads available."""
     with (

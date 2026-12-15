@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from contextlib import nullcontext
 from fractions import Fraction
 from itertools import islice
 from pathlib import Path
+from sqlite3 import Connection
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from ..discovery import DiscoveryLibrary
@@ -68,6 +71,19 @@ class RSI:
             raise TypeError("compact_checkpoints must be a boolean")
         self.directory = directory
         self.compact_checkpoints = compact_checkpoints
+        self._single_use: tuple[Path, Connection] | None = None
+
+    @classmethod
+    def _trial(cls, **kwargs: Any) -> Result:
+        """Use a fresh profile and discard the result store after one local comparison.
+
+        No existing directory can be passed here. The caller keeps the ordinary
+        Result. Pilot handover and interrupted-run recovery use durable profiles.
+        """
+        with TemporaryDirectory(prefix="librsi-") as temporary, journal.disposable() as db:
+            profile = cls.open(temporary, compact_checkpoints=True)
+            profile._single_use = (profile.directory, db)
+            return profile.improve(**kwargs)
 
     @classmethod
     def open(cls, directory: str | Path, *, compact_checkpoints: bool = False) -> RSI:
@@ -300,8 +316,17 @@ class RSI:
                 "allow enough evaluations, time and compute for search and independent qualification"
             )
         key = digest(request.identity) if run_id is None else label(run_id)
+        temporary = self._single_use
+        if temporary is not None and (
+            temporary[0] != directory or _expected_head is not None or _pilot is not None
+        ):
+            raise ValueError("a disposable trial requires a fresh isolated profile")
         with (
-            journal.owner(directory, target.name) as db,
+            (
+                journal.owner(directory, target.name)
+                if temporary is None
+                else nullcontext(temporary[1])
+            ) as db,
             Lifecycle(directory / "lifecycle.sqlite", compress=True) as lifecycle,
         ):
             saved = journal.check_pilot(db, key, request, _pilot[1] if _pilot else None)
