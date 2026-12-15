@@ -617,7 +617,7 @@
         "O-29",
         "O-30"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Exercise desktop and narrow layouts, live progress, ambiguous input, error states and historical playback. Retain screenshots and address material issues.",
       "verify": "Run focused real-browser checks and review the rendered images.",
       "limit": "Testing on a local browser is not universal accessibility certification.",

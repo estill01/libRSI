@@ -64,7 +64,13 @@ def test_inspected_project_revalidates_source_and_relies_on_native_audit(tmp_pat
     approved = host.run(request, Context("first", tmp_path, events.append, lambda: None))
     assert approved.decision == "qualified" and approved.evidence["audit_supported"]
     assert approved.evidence["count"] == 5 and approved.evidence["behavior"] == 1
-    assert approved.evidence["candidate"] == 23 < approved.evidence["baseline"]
+    assert approved.evidence["baseline"] == 80.8 and approved.evidence["candidate"] == 23
+    assert approved.evidence["audit"] == dict(baseline=81.6, candidate=23, count=5, behavior=1)
+    scores = [e for e in events if e["sample"]]
+    assert [e["sample"]["value"] for e in scores] == [80.8, 23, 81.6, 23]
+    assert [e["evidence"]["panel"] for e in scores] == ["Verification"] * 2 + ["Audit"] * 2
+    assert all(e["sample"]["phase"] == "qualification" for e in scores)
+    assert "Verification on 5" in approved.summary and "Audit on 5" in approved.summary
     assert path.read_bytes() == before
     assert approved.usage["evaluations"] == 10
     assert [e["usage"]["evaluations"] for e in events if e["title"].startswith("Isolated")] == list(
@@ -77,4 +83,6 @@ def test_inspected_project_revalidates_source_and_relies_on_native_audit(tmp_pat
         request, Context("second", tmp_path, events.append, lambda: None)
     )
     assert again.decision == "hold" and again.usage["evaluations"] == 0
+    assert "before scoring" in again.summary and "fresh cases" in again.summary
+    assert again.approved == "No change authorized."
     assert not again.evidence["audit_supported"] and path.read_bytes() == before

@@ -158,7 +158,7 @@ Wave | Work | Owner | Needs | Status
 6 | [O-29](#o-29) See what crosses the network | Interface | O-07, O-24, O-25 | measured
 6 | [O-33](#o-33) Rebuild and verify the installed experience | Release | O-30, O-31 | planned
 7 | [O-27](#o-27) Make findings discoverable | Interface | O-09, O-10, O-11 | checked
-8 | [O-32](#o-32) Check usability at two widths | Release | O-26, O-27, O-28, O-29, O-30 | planned
+8 | [O-32](#o-32) Check usability at two widths | Release | O-26, O-27, O-28, O-29, O-30 | active
 9 | [O-34](#o-34) Assess maintenance readiness | Release | O-06, O-08, O-12, O-32, O-33 | planned
 10 | [O-36](#o-36) Qualify production deployment | Evidence | O-34 | external
 

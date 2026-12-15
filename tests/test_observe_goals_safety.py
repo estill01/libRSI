@@ -183,7 +183,8 @@ def test_project_rechecks_source_after_pauses(tmp_path, stage, project):
             or (
                 stage == "after audit"
                 and events
-                and events[-1]["title"] == "Mean comparisons · candidate"
+                and events[-1]["evidence"].get("panel") == "Audit"
+                and events[-1]["evidence"].get("role") == "candidate"
             )
         ):
             target = source / "demand.py"

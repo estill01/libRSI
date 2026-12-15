@@ -13,7 +13,7 @@ librsi observe --watch ./my-profile</pre>
   }
   function projectSummary() {
     const inv=catalog.project;
-    return !inv?"":`<details class="note" open><summary>Project inspection · ${inv.opportunities} possible measurement sites</summary>
+    return !inv?"":`<details class="note" open><summary>Project inspection · ${inv.opportunities} possible measurement site${inv.opportunities===1?'':'s'}</summary>
       ${inv.notes.map(n=>`<p>${esc(n)}</p>`).join("")}
       ${inv.suggestions.length?list(inv.suggestions.map(s=>(s.line?"Line "+s.line+" · ":"")+s.reason+" Measure "+s.unit+".")):""}</details>`;
   }
@@ -41,7 +41,7 @@ librsi observe --watch ./my-profile</pre>
         <textarea id="objective" name="goal" rows="3" autofocus required maxlength="1000" placeholder="Describe a measurable outcome and what must stay the same.">${esc(prior?.goal??target.example)}</textarea>
         <div class="between"><small>Describe the goal without sensitive inputs.</small>${btn("suggest","Use suggested goal","","link",target.id)}</div>
       </div>
-      <div class="pair goalLimit"><div class="grow"><label for="limit">Maximum local scores</label><small>Up to ${fmt(target.max_units)} approved by this target. Failed attempts count.</small></div>
+      <div class="pair goalLimit"><div class="grow"><label for="limit">Maximum local ${target.id==='project'?'panels':'scores'}</label><small>Up to ${fmt(target.max_units)} approved by this target. Failed attempts count.</small></div>
         <input type="number" name="limit" id="limit" required min="1" step="1" max="${target.max_units}" value="${prior?.max_units??target.max_units}"></div>
       ${canOffer?`<label class="pair top"><input id="reflect" type="checkbox" ${prior?.reflect?"checked":""}><span>Ask a model for a follow-up suggestion
         <small>Optional after measurement. Discloses decision and check aggregates. Charges may apply.</small></span></label>`:
@@ -72,7 +72,7 @@ librsi observe --watch ./my-profile</pre>
       }
       approved={...draft,root:plan.root};
       const caps=plan.limits;
-      const amount=`${fmt(caps.evaluations)} scores · ${fmt(caps.compute_units)} compute units`;
+      const amount=`${fmt(caps.evaluations)} ${plan.target==='project'?'panels':'scores'} · ${fmt(caps.compute_units)} compute units`;
       const modelName=index=>{
         const m=settings.policy.models[index];
         return m.provider+" / "+m.model+" · "+m.effort+(m.revision?" · "+m.revision:" · No revision pin");

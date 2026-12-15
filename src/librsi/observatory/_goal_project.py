@@ -48,8 +48,7 @@ def describe(path: Path) -> Document:
             for item in hints[:6]
         ],
         notes=[
-            "Static suggestions require registered tests or a measurement adapter.",
-            f"Found {len(hints)} possible measurement sites. No application code ran.",
+            "No application code ran. A suggestion needs registered tests or a measurement adapter.",
         ],
     )
 
@@ -62,7 +61,10 @@ class ProjectPlan:
 
     def describe(self) -> Document:
         return dict(
-            objective=self.summary,
+            objective=(
+                f"Reduce integer comparisons per call with a single scan using {self.project.algorithm}. "
+                "Preserve every tested answer."
+            ),
             measurements=["Mean integer comparisons per call", "Fraction matching literal tests"],
             constraints=["Every tested answer must match.", "No edits or deployment."],
             alternatives=["Current full sort", f"Single pass using {self.project.algorithm}"],
@@ -71,7 +73,10 @@ class ProjectPlan:
                 "Evaluate in isolated Linux subprocesses",
                 "Retain local evidence",
             ],
-            strategy="Repeat the baseline, search, confirm, verify and audit using separate test groups.",
+            strategy=(
+                "Check for fresh test groups at launch. Repeat the baseline, search, confirm, verify "
+                "and audit on separate groups. Previously used evidence can stop this study."
+            ),
             workload=f"{len(self.project.expected)} supplied test cases across at most 10 local panel evaluations.",
         )
 
@@ -229,34 +234,57 @@ def investigate(ctx: Context, directory: Path, plan: ProjectPlan, goal: str) -> 
     passed = bool(
         report["audit_supported"] and report["recommendation_current"] and report["recommended"]
     )
-    measured = report["review"].get("measured") or {}
     text = "No new independently verified candidate. Check the test groups and any earlier reservations."
-    if "comparisons" in measured and "behavior" in measured:
-        item = measured["comparisons"]
-        for role in ("baseline", "candidate"):
+    if n == 0 and report["reason"] == "inadequate_evidence":
+        text = (
+            "The study stopped before scoring because independent evidence was unavailable. "
+            "Check whether an earlier study used these test groups and supply fresh cases."
+        )
+    # Discovery.review describes the best verification panel. The final audit
+    # is a separate check, possibly with a different result or no measurements.
+    verification = report["review"].get("measured") or {}
+    audit = (report.get("audit") or {}).get("metrics") or {}
+    sentences = []
+    for stage, readings, source in (
+        ("Verification", verification, "Discovery.review"),
+        ("Audit", audit, "Discovery.audit"),
+    ):
+        if "comparisons" not in readings or "behavior" not in readings:
+            continue
+        item = readings["comparisons"]
+        answers = readings["behavior"]
+        for role, label in (("baseline", "Full sort"), ("candidate", "Single scan")):
             ctx.emit(
                 "experiment",
-                f"Mean comparisons · {role}",
-                source="Discovery.review",
+                f"{stage} · {label}",
+                f"Mean comparisons across {item['count']} cases. Matched {answers[role]:.2%} of tested answers.",
+                source=source,
+                evidence=dict(panel=stage, role=role, count=item["count"], behavior=answers[role]),
                 sample=dict(
-                    label=role,
+                    label=f"{label} · {stage.lower()}",
                     metric="Comparisons",
                     unit="per call",
                     value=item[role],
-                    phase=role,
+                    phase="qualification",
                     direction="min",
                 ),
             )
-        text = (
-            f"Mean comparisons changed from {item['baseline']:.6g} to {item['candidate']:.6g} "
-            f"on {item['count']} cases. The candidate matched {measured['behavior']['candidate']:.2%} of tested answers."
+        sentences.append(
+            f"{stage} on {item['count']} cases measured {item['baseline']:.6g} vs. "
+            f"{item['candidate']:.6g} comparisons per call with {answers['candidate']:.2%} of answers matching."
         )
-        evidence.update(
+        panel = dict(
             baseline=item["baseline"],
             candidate=item["candidate"],
             count=item["count"],
-            behavior=measured["behavior"]["candidate"],
+            behavior=answers["candidate"],
         )
+        if stage == "Verification":
+            evidence.update(panel)
+        else:
+            evidence["audit"] = panel
+    if sentences:
+        text = " ".join(sentences)
     if not current():
         evidence["current"] = False
         passed = False
@@ -287,7 +315,7 @@ def investigate(ctx: Context, directory: Path, plan: ProjectPlan, goal: str) -> 
         baseline="Full sort",
         observed=text,
         verified="Independent audit passed." if passed else "No verified improvement.",
-        approved="Proposal only.",
+        approved="Proposal only." if passed else "No change authorized.",
         active="Source files unchanged.",
         usage=usage,
         evidence=evidence,

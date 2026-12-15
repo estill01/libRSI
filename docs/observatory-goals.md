@@ -154,7 +154,17 @@ layout. Other applications can register a scorer using the factory above.
 Try “Reduce comparisons. Preserve existing behavior.” The native `Discovery`
 grant permits up to ten local panel evaluations, with no edits or deployment.
 A panel is a test group. No project code runs at preview. Admission rechecks
-the source and plan. A recommendation requires a current independent audit.
+the source and plan. The native session checks panel availability as the
+study starts. If an earlier run consumed the independent groups, this can
+stop the new study before it spends an evaluation. Inspect the retained
+result or supply fresh cases.
+
+The dashboard distinguishes the best verification measurement from the
+separate audit. In the seeded fixture, five verification cases took an average
+of 80.8 comparisons with a full sort and 23 with a single scan. Five other
+cases in the audit averaged 81.6 and 23. Both sets gave matching answers.
+These counts say nothing about elapsed time on other inputs.
+A recommendation requires a current independent audit.
 The adapter rechecks the project after pauses and holds a recommendation
 if its source changed during the audit. A cooperative stop cancels the
 underlying Discovery session. Each attempted panel incurs its native charge
