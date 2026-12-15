@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1132 distinct tests across the reviews and work register, including 380 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1144 distinct tests across the reviews and work register, including 380 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -43,11 +43,11 @@ Of 884 distinct named checks, 468 appear in those reports. For 207 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-19, E-26, H-57
+**Locally actionable** · D-19, E-26
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-19, E-26, H-57, X-03, X-04
+1. D-19, E-26, X-03, X-04
 2. D-20, X-05
 3. E-28, R-20
 4. E-27
@@ -174,7 +174,7 @@ Wave | Task | Needs | State | Effect
 14 | [H-47](#h-47) Reduce retry work on completed sessions | R-06, R-01, H-29 | measured | benefit
 14 | [H-48](#h-48) Support write-ahead logging on local investigation journals | R-06, R-01, H-39, H-40 | measured | benefit
 15 | [E-19](#e-19) Verify measured release differences and price cache warming | E-17 | measured | mixed
-15 | [H-57](#h-57) Reserve follow-up exposures before starting host measurements | H-34, H-40, H-48 | planned | untested
+15 | [H-57](#h-57) Reserve follow-up exposures before starting host measurements | H-34, H-40, H-48 | checked | not applicable
 15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | checked | not applicable
 16 | [A-08](#a-08) Resolve an installed case for every transfer criterion | A-05, R-14 | checked | not applicable
 16 | [R-15](#r-15) Separate Discovery replay latency from retry costs | R-14 | measured | mixed
@@ -2647,6 +2647,22 @@ Fence later measurements using the same persistent target, locked source and app
 The host must reconcile actual work in progress at a hard exit.
 
 Related work includes DSC-010, DSC-016, B46.
+
+- [`open_followup`](../../../src/librsi/tuning/_follow_journal.py#L252)
+- [`Slot.finish`](../../../src/librsi/tuning/_follow_journal.py#L220)
+- [`record`](../../../src/librsi/tuning/_follow_journal.py#L189)
+- [`test_one_atomic_claim_and_exact_completed_replay`](../../../tests/test_tuning_follow_journal.py#L116)
+- [`test_parent_family_overlap_rolls_back_plan_and_every_new_case`](../../../tests/test_tuning_follow_journal.py#L157)
+- [`test_component_lease_excludes_writers_without_blocking_accounting`](../../../tests/test_tuning_follow_journal.py#L175)
+- [`test_aborted_and_unsettled_slots_cannot_become_successes`](../../../tests/test_tuning_follow_journal.py#L203)
+- [`test_preaccess_cancellation_preserves_the_unspent_quote`](../../../tests/test_tuning_follow_journal.py#L222)
+- [`test_exception_before_settlement_preserves_claim_and_closes_slot`](../../../tests/test_tuning_follow_journal.py#L237)
+- [`test_terminal_receipt_requires_the_exact_roster_and_single_assessment`](../../../tests/test_tuning_follow_journal.py#L250)
+- [`test_charges_must_be_whole_bounded_and_complete_on_success`](../../../tests/test_tuning_follow_journal.py#L275)
+- [`test_hard_exit_keeps_quote_and_protected_inputs_without_permitting_redispatch`](../../../tests/test_tuning_follow_journal.py#L295)
+- [`test_only_the_sealed_fresh_plan_for_the_completed_source_can_open`](../../../tests/test_tuning_follow_journal.py#L338)
+- [`test_parent_tampering_blocks_reservation_even_with_a_recomputed_checkpoint`](../../../tests/test_tuning_follow_journal.py#L384)
+- [`test_interference_cannot_replace_or_replay_a_followup`](../../../tests/test_tuning_follow_journal.py#L410)
 
 ### D-19
 

@@ -3751,7 +3751,7 @@
         "H-40",
         "H-48"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "DSC-010",
         "DSC-016",
@@ -3759,8 +3759,24 @@
       ],
       "acceptance": "Fence later measurements using the same persistent target, locked source and approved plan. Exclude prior cases, preserve unsuccessful attempts, recover finished results without calls and block automatic retry after a crash.",
       "limit": "The host must reconcile actual work in progress at a hard exit.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "src/librsi/tuning/_follow_journal.py::open_followup",
+        "src/librsi/tuning/_follow_journal.py::Slot.finish",
+        "src/librsi/tuning/_follow_journal.py::record",
+        "tests/test_tuning_follow_journal.py::test_one_atomic_claim_and_exact_completed_replay",
+        "tests/test_tuning_follow_journal.py::test_parent_family_overlap_rolls_back_plan_and_every_new_case",
+        "tests/test_tuning_follow_journal.py::test_component_lease_excludes_writers_without_blocking_accounting",
+        "tests/test_tuning_follow_journal.py::test_aborted_and_unsettled_slots_cannot_become_successes",
+        "tests/test_tuning_follow_journal.py::test_preaccess_cancellation_preserves_the_unspent_quote",
+        "tests/test_tuning_follow_journal.py::test_exception_before_settlement_preserves_claim_and_closes_slot",
+        "tests/test_tuning_follow_journal.py::test_terminal_receipt_requires_the_exact_roster_and_single_assessment",
+        "tests/test_tuning_follow_journal.py::test_charges_must_be_whole_bounded_and_complete_on_success",
+        "tests/test_tuning_follow_journal.py::test_hard_exit_keeps_quote_and_protected_inputs_without_permitting_redispatch",
+        "tests/test_tuning_follow_journal.py::test_only_the_sealed_fresh_plan_for_the_completed_source_can_open",
+        "tests/test_tuning_follow_journal.py::test_parent_tampering_blocks_reservation_even_with_a_recomputed_checkpoint",
+        "tests/test_tuning_follow_journal.py::test_interference_cannot_replace_or_replay_a_followup"
+      ],
+      "effect": "not applicable"
     },
     "D-19": {
       "title": "Freeze a comparison of the host's actual use of a recommendation",
