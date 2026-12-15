@@ -5215,6 +5215,7 @@
         "H-93",
         "H-94",
         "H-95",
+        "H-96",
         "R-23",
         "R-25",
         "X-09",
@@ -6103,7 +6104,7 @@
         "D-26",
         "D-28"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "B36",
         "B46",
@@ -6111,7 +6112,26 @@
       ],
       "acceptance": "Discover supported functions in explicit already-loaded modules without importing code or resolving dynamic attributes. Recheck approved identities, expose exclusions and connect a mixed module to a budgeted trial.",
       "limit": "Module observation is opt-in. Declaration checks cannot prove purity, consent or registration of every useful setting.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/_modules.py",
+        "src/librsi/tuning/scouting.py",
+        "src/librsi/tuning/capturing.py",
+        "tests/test_tuning_scout_modules.py",
+        "docs/tuning-modules.md",
+        "docs/tuning-scout.md",
+        "README.md",
+        "tests/test_tuning_scout_modules.py::test_mixed_module_to_bounded_trial_without_a_function_list",
+        "tests/test_tuning_scout_modules.py::test_menu_and_profile_reuse_never_authorize_imports_or_aliases",
+        "tests/test_tuning_scout_modules.py::test_explicit_permissions_and_menus_fail_before_execution",
+        "tests/test_tuning_scout_modules.py::test_incompatible_tests_block_controls_and_no_substitutes_are_inferred",
+        "tests/test_tuning_scout_modules.py::test_unsuitable_loaded_members_never_trigger_attribute_hooks",
+        "tests/test_tuning_scout_modules.py::test_coroutine_marker_only_excludes_the_marked_function",
+        "tests/test_tuning_scout_modules.py::test_changed_source_defaults_and_declarations_cannot_authorize_collection",
+        "tests/test_tuning_scout_modules.py::test_rebinding_stops_the_next_authority_transition",
+        "tests/test_tuning_scout_modules.py::test_rebinding_within_challenger_stops_further_calls_without_rescanning",
+        "tests/test_tuning_scout_modules.py::test_control_limit_counts_candidates_but_ignores_untuned_helpers",
+        "tests/test_tuning_scout_modules.py::test_annotation_expressions_are_never_evaluated_during_discovery"
+      ],
       "effect": "not applicable"
     },
     "H-95": {
@@ -6161,6 +6181,21 @@
       ],
       "acceptance": "Exercise both fixed job reviews, one against the incumbent and one against a matching direct control, on fresh inputs. Verify answer correctness, measured work, pricing and refusal when extra lookup provides no value.",
       "limit": "A controlled local application can illustrate the cost of verification. A setting needs new evaluation in a different deployment.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-96": {
+      "title": "Keep exact ties out of paid and thresholded optimizer decisions",
+      "needs": [
+        "H-91"
+      ],
+      "state": "planned",
+      "links": [
+        "E2E-009",
+        "ECO-007"
+      ],
+      "acceptance": "Exercise both selector gates, count actual callbacks, retain additive price accuracy on lifted tasks and confirm the disposition of archival no-price runs.",
+      "limit": "The priced and minimum-gain paths must be able to represent promoted child scores without losing precision. Exact arithmetic cannot establish new effectiveness.",
       "refs": [],
       "effect": "not applicable"
     }

@@ -7,13 +7,14 @@ import inspect
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from types import MappingProxyType
+from types import MappingProxyType, ModuleType
 from typing import Any
 
 from ..discovery.understand import ApplicationMap
 from ..identity import FrozenMap
 from ._binding import Fn, _choices, bind_function, parameters, signature
 from ._collection import _fixed
+from ._modules import ModuleProject, members
 from ._peers import match
 from .activity import Opportunity
 from .capturing import Capture, capture
@@ -130,6 +131,8 @@ class Scout:
             component = self.lead.component
         if component is None or not any(op.component == component for op in self.opportunities):
             raise ValueError("select a measured, eligible component")
+        if isinstance(self._project, ModuleProject):
+            self._project.check_members()
         function = self._functions[component]
         candidates = self.substitutes.get(component, ())
         alternatives = {name: self._functions[name] for name in candidates}
@@ -160,23 +163,27 @@ def scout(
     project: Project | str | Path,
     workload: Fn | ProfileReport,
     *,
-    allow: Sequence[Fn],
+    allow: Sequence[Fn] | None = None,
+    modules: Sequence[ModuleType] | None = None,
     spaces: Mapping[Fn, Mapping[str, Sequence[Any]]] | None = None,
     match_tests: bool = False,
     minimum_calls: int = 3,
     minimum_time_coverage: float = 0.5,
     inline_generators: bool = False,
 ) -> Scout:
-    """Run one authorized profile, or reuse one. Only allowlisted functions are eligible.
+    """Run one authorized profile, or reuse one. Supply either allow or modules.
+
+    Use allow for individual functions. Alternatively, modules authorizes
+    discovery of local definitions in already loaded plain Python modules.
+    Module discovery never imports code or infers substitute functions.
 
     A plain fixed-signature Python function is eligible when it matches the
     approved project and exposes usable keyword-only Literal controls or a
     host-supplied finite menu. An entry in spaces replaces all inferred
     controls on that function and must include each selected default. With
-    match_tests=True, also precheck control-specific assertions and compare
-    functions without controls whose supported local tests and signatures
-    match. This authorizes reading literal examples
-    for matching, not replay. The returned ranking includes no example values.
+    match_tests=True, precheck control-specific assertions. Only individual
+    allow entries can also qualify as substitutes when their supported
+    tests and signatures match. The result includes no example values.
     Call capture() explicitly to authorize collection for the chosen function.
     """
     if type(match_tests) is not bool:
@@ -185,28 +192,42 @@ def scout(
         raise TypeError("inline_generators requires a boolean")
     if isinstance(workload, ProfileReport) and workload.inline_generators is not inline_generators:
         raise ValueError("use the same inline_generators setting as the supplied profile")
-    if not isinstance(allow, Sequence) or not 1 <= len(allow) <= 64:
+    if (allow is None) == (modules is None):
+        raise ValueError("choose either allow for individual functions or modules for discovery")
+    if allow is not None and (not isinstance(allow, Sequence) or not 1 <= len(allow) <= 64):
         raise ValueError("supply one to 64 trusted functions")
     if spaces is None:
         spaces = {}
-    if not isinstance(spaces, Mapping) or any(
-        not any(fn is allowed for allowed in allow) for fn in spaces
-    ):
-        raise ValueError("spaces must map only explicitly allowed functions to control menus")
+    if not isinstance(spaces, Mapping):
+        raise ValueError("spaces must map allowed functions to control menus")
     if type(minimum_time_coverage) not in (float, int) or not 0 <= minimum_time_coverage <= 1:
         raise ValueError("expected minimum time coverage between zero and one")
     if type(minimum_calls) is not int or minimum_calls < 1:
         raise ValueError("supply a positive minimum call count")
     snapshot = project if isinstance(project, Project) else Project.inspect(project)
+    skipped: dict[str, str] = {}
+    owners = members(snapshot, modules, spaces, skipped) if modules is not None else None
+    if owners is not None:
+        allow = tuple(owners)
+    assert allow is not None
+    if any(not any(fn is allowed for allowed in allow) for fn in spaces):
+        raise ValueError("spaces must map only explicitly allowed functions to control menus")
     inventory = snapshot._current()
     controls: dict[str, FrozenMap] = {}
     declarations: dict[str, FrozenMap] = {}
     functions: dict[str, Fn] = {}
-    skipped: dict[str, str] = {}
     unconfigured: dict[str, Fn] = {}
     bindings = {}
     for function in allow:
-        name, declaration = snapshot._match(function, inventory)
+        try:
+            name, declaration = snapshot._match(function, inventory)
+            if owners is not None and owners[function].component != name:
+                raise ValueError("loaded function does not match the selected module")
+        except ValueError:
+            if owners is None or function in spaces:
+                raise
+            skipped[owners[function].component] = "unverified-source-or-defaults"
+            continue
         if name in functions or name in skipped:
             raise ValueError("register each operation once")
         sig = signature(function)
@@ -215,17 +236,32 @@ def scout(
                 raise ValueError("scout controls require a plain function with a fixed signature")
             skipped[name] = "variable-signature"
             continue
-        knobs = _checked_controls(function, declaration)
+        try:
+            knobs = _checked_controls(function, declaration)
+        except ValueError:
+            if owners is None or function in spaces:
+                raise
+            skipped[name] = "unverified-controls"
+            continue
         if function in spaces:
             declarations[name] = knobs
             knobs = _menu(sig, spaces[function])
         if not knobs:
-            unconfigured[name] = function
-            skipped[name] = "no-matching-tests" if match_tests else "no-literal-controls"
+            if owners is None and match_tests:
+                unconfigured[name] = function
+                skipped[name] = "no-matching-tests"
+            else:
+                skipped[name] = "no-literal-controls"
             continue
-        bindings[name] = bind_function(
-            function, alternatives=None, space=knobs, initial=None, version=None, scorer=None
-        )
+        try:
+            bindings[name] = bind_function(
+                function, alternatives=None, space=knobs, initial=None, version=None, scorer=None
+            )
+        except (TypeError, ValueError):
+            if owners is None or function in spaces:
+                raise
+            skipped[name] = "unsupported-controls-or-defaults"
+            continue
         controls[name] = knobs
         functions[name] = function
     del inventory
@@ -243,6 +279,9 @@ def scout(
         del skipped[name]
     if not functions:
         raise NoEligibleControls(skipped)
+    if owners is not None:
+        snapshot = ModuleProject.bind_members(snapshot, owners, functions)
+        snapshot.check_members()
     if isinstance(workload, ProfileReport):
         report = workload
     else:

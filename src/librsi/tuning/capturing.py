@@ -19,6 +19,7 @@ from ..resources import Cancelled
 from ..search import Space
 from ._binding import _shape, bind_function, signature
 from ._cases import Case, _canonical, _commit, _record_key, family, group_argument
+from ._modules import ModuleProject
 from ._regressions import normalize
 from .activity import Activity, _label
 from .project import Project
@@ -148,6 +149,9 @@ class Capture[**P, R]:
             name = component
         self._name = _label(name if name is not None else function.__name__)
         self._project = project
+        self._check_member = (
+            project.guard_for(function) if isinstance(project, ModuleProject) else None
+        )
         self._binding = binding
         self._signature = sig
         # An omitted default and an explicit value can be equivalent only
@@ -219,6 +223,8 @@ class Capture[**P, R]:
 
     def _live(self) -> bool:
         try:
+            if self._check_member is not None:
+                self._check_member()
             self._binding.live()
         except (ValueError, TypeError, RuntimeError):
             self._clear("changed")
@@ -419,6 +425,9 @@ class Capture[**P, R]:
                 seed=seed,
                 project=self._project,
             )
+            if self._check_member is not None:
+                self._check_member()
+                trial._attempt.validate_adapter = self._check_member
             self._binding.live()
         except BaseException:
             with self._gate:

@@ -16,6 +16,7 @@ the result and how much to spend. You can work entirely offline.
 | What you have | First step |
 | --- | --- |
 | A project directory | [Inspect the workspace](docs/tuning-workspace.md) without importing the application. |
+| A trusted Python module already loaded by your application | [Find eligible functions](docs/tuning-modules.md) without a hand-written list. |
 | A trusted Python workflow and a few replayable functions | [Measure where time goes and find tunable settings](docs/tuning-scout.md). |
 | An explicit objective, examples and a correctness check | [Tune a function](docs/tuning.md) or [call an operation in another language](docs/tuning-operation.md). |
 | Several functions in the same workflow | [Collect them in one replay](docs/tuning-scout.md#collect-several-operations-in-one-replay) with separate quotas and correctness checks. |

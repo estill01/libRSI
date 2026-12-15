@@ -222,7 +222,11 @@
       "src/librsi/tuning/accounting.py::account_followup",
       "src/librsi/tuning/scouting.py::_menu",
       "src/librsi/tuning/profiling.py::_direct_sites",
-      "src/librsi/tuning/profiling.py::_Window._enter"
+      "src/librsi/tuning/profiling.py::_Window._enter",
+      "src/librsi/tuning/scouting.py::scout",
+      "src/librsi/tuning/_modules.py::members",
+      "src/librsi/tuning/_modules.py::ModuleProject.check_members",
+      "src/librsi/tuning/_modules.py::ModuleProject.guard_for"
     ],
     "tests": [
       "tests/test_dsc_onboarding.py::test_dsc_016_baseline",
@@ -242,10 +246,17 @@
       "tests/test_tuning_inline_generators.py::test_nested_segments_exclude_external_calls_and_caught_unwinds",
       "tests/test_tuning_inline_generators.py::test_only_supported_direct_sites_can_authorize_expression_time",
       "tests/test_tuning_inline_generators.py::test_generator_suspension_does_not_run_the_expression_clock",
-      "tests/test_tuning_inline_generators.py::test_failed_and_interrupted_profiles_restore_local_calls"
+      "tests/test_tuning_inline_generators.py::test_failed_and_interrupted_profiles_restore_local_calls",
+      "tests/test_tuning_scout_modules.py::test_mixed_module_to_bounded_trial_without_a_function_list",
+      "tests/test_tuning_scout_modules.py::test_explicit_permissions_and_menus_fail_before_execution",
+      "tests/test_tuning_scout_modules.py::test_unsuitable_loaded_members_never_trigger_attribute_hooks",
+      "tests/test_tuning_scout_modules.py::test_changed_source_defaults_and_declarations_cannot_authorize_collection",
+      "tests/test_tuning_scout_modules.py::test_rebinding_stops_the_next_authority_transition",
+      "tests/test_tuning_scout_modules.py::test_rebinding_within_challenger_stops_further_calls_without_rescanning",
+      "tests/test_tuning_scout_modules.py::test_annotation_expressions_are_never_evaluated_during_discovery"
     ],
     "verdict": "covered",
-    "finding": "Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target. A previously counted duplicate could alter the tie breaker under a substitute. Capture now drops the entire conflicting window. Qualification cannot project a gain on an unsupported live call form. A later serving comparison rejects old capture families, aliasing under a substitute function's defaults and underfunded panels before dispatch. A losing alternative can no longer veto a valid new keyword form. A direct control must bind every call it receives, and advice checks its code and defaults. Reopening completed work requires the original host time when priced. A changed series fails verification even under a new report digest. An explicit menu replaces automatic choices only for that function. Its project tests and typed defaults still have to match before a candidate can be compared. Optional profiling attributes only active segments of directly consumed generator expressions. The source site, consumer identity and synchronous caller must match. One economic use remains one outer invocation.",
+    "finding": "Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target. A previously counted duplicate could alter the tie breaker under a substitute. Capture now drops the entire conflicting window. Qualification cannot project a gain on an unsupported live call form. A later serving comparison rejects old capture families, aliasing under a substitute function's defaults and underfunded panels before dispatch. A losing alternative can no longer veto a valid new keyword form. A direct control must bind every call it receives, and advice checks its code and defaults. Reopening completed work requires the original host time when priced. A changed series fails verification even under a new report digest. An explicit menu replaces automatic choices only for that function. Its project tests and typed defaults still have to match before a candidate can be compared. Optional profiling attributes only active segments of directly consumed generator expressions. The source site, consumer identity and synchronous caller must match. One economic use remains one outer invocation. An approved, already loaded Python module now supplies its own list of tunable definitions without imports or dynamic exports. Replacing the selected definition on callback five stops seven remaining calls. Collection, trial dispatch and use still require separate authority.",
     "gap": ""
   },
   "DSC-017": {

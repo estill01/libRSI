@@ -4,7 +4,9 @@ Start with a **trusted, synchronous replay** you already own and a few
 functions that are safe to call again. You can keep the original call sites.
 No component is installed into the running application. Select a directory
 you have permission to inspect and choose functions whose arguments and
-answers you can handle safely.
+answers you can handle safely. If the replay belongs to a trusted, already
+loaded module, you can [let the scout find eligible functions](tuning-modules.md)
+with `modules=[your_module]`. Use `allow=[function]` for a narrower selection.
 
 ## See it run
 
