@@ -2775,16 +2775,24 @@
       "title": "Reduce retry work on completed sessions",
       "needs": [
         "R-06",
-        "R-01"
+        "R-01",
+        "H-29"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "REV-3",
         "EXT-032"
       ],
       "acceptance": "Retain both validated account reads, refreshed receipts and unchanged bills. Eliminate the unused deep copy. Exercise stopped, running, mismatched and altered records.",
-      "limit": "Preserve transaction boundaries. Report both cold and repeated work.",
-      "refs": [],
+      "limit": "One fewer detached history for a stopped retry. The checked reads and fresh receipts remain. Garbage collection and the underlying storage still influence timing.",
+      "refs": [
+        "src/librsi/sessions/controller.py::Sessions.start",
+        "src/librsi/sessions/store.py::SessionStore._load_running",
+        "tests/test_session_retry.py::test_stopped_retry_detaches_one_report_and_keeps_the_original_bill",
+        "tests/test_session_retry.py::test_second_handle_can_cancel_between_validation_and_the_fresh_report",
+        "tests/test_session_retry.py::test_retry_recovers_an_interruption_before_the_first_dispatch",
+        "tests/test_session_retry.py::test_stopped_retry_still_checks_the_checkpoint_and_receipt_keys"
+      ],
       "effect": "not applicable"
     },
     "H-48": {
@@ -2792,15 +2800,26 @@
       "needs": [
         "R-06",
         "R-01",
-        "H-44"
+        "H-39",
+        "H-40"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "REV-3"
       ],
       "acceptance": "Keep durable issuance and outcome commits, serialize configuration changes, verify readers and recover from abrupt exits either side of a result commit.",
-      "limit": "Opt-in on local storage only. Check synchronization, backup, rollback to the default and performance under equivalent work.",
-      "refs": [],
+      "limit": "Only for quiescent configuration on a single local host. FULL synchronization is checked. Backups need the complete closed profile. Process exit tests do not simulate power failure.",
+      "refs": [
+        "docs/journal.md",
+        "src/librsi/autonomous/client.py::RSI.configure_journal",
+        "src/librsi/autonomous/journal.py::_connection",
+        "tests/test_journal_wal.py::test_mode_is_explicit_persistent_and_limited_to_the_investigation_db",
+        "tests/test_journal_wal.py::test_mode_changes_reject_active_owners_and_sqlite_transactions",
+        "tests/test_journal_wal.py::test_wal_snapshot_stays_consistent_during_an_independent_commit",
+        "tests/test_journal_wal.py::test_process_exit_preserves_issued_and_committed_work_under_wal",
+        "tests/test_journal_wal.py::test_offline_profile_copy_recovers_outstanding_wal_receipt",
+        "tests/test_journal_wal.py::test_sqlite_refusing_requested_mode_or_sync_fails_before_work"
+      ],
       "effect": "not applicable"
     },
     "R-14": {
@@ -2811,7 +2830,7 @@
         "R-12",
         "E-17"
       ],
-      "state": "planned",
+      "state": "active",
       "links": [
         "REV-4",
         "DSC-089",
@@ -2819,7 +2838,9 @@
       ],
       "acceptance": "Recheck impacted packaging, installed calls, studies and timing comparisons on the final public revision. Keep the initial 22ee979 results.",
       "limit": "No broad regression, service deployment or field trial is included.",
-      "refs": [],
+      "refs": [
+        "tests/test_audit_observe.py::test_only_pinned_first_build_can_use_the_previous_selection"
+      ],
       "effect": "not applicable"
     }
   }

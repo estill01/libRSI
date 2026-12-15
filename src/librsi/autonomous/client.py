@@ -63,6 +63,14 @@ class RSI:
             return cls(path)
         return cls(path, compact_checkpoints=compact_checkpoints)
 
+    def configure_journal(self, mode: str) -> str:
+        """Persist 'wal' or 'delete' for the local investigation database.
+
+        Stop all profile users and back up the whole directory first.
+        WAL requires a local filesystem with SQLite shared memory support.
+        """
+        return journal.configure(self.directory, mode)
+
     @property
     def search_selector(self) -> Target:
         space = selector_space()

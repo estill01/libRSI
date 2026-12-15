@@ -235,13 +235,26 @@ class SessionStore(Scheduler):
                 raise ValueError("session id already names a different plan or binding")
             return snapshot(account)
 
+    def _bound(self, db: sqlite3.Connection, session_id: str, binding: str | None) -> Record:
+        account = self._read(db, session_id)
+        if binding is not None and account["binding"] != binding:
+            raise ValueError("session binding changed, supply a new plan")
+        return account
+
     def load(self, session_id: str, *, binding: str | None = None) -> Record:
         """Inspect a detached snapshot, including quotes while stopped, without writes."""
         with self._db(read=True) as db:
-            account = self._read(db, session_id)
-            if binding is not None and account["binding"] != binding:
-                raise ValueError("session binding changed, supply a new plan")
-            return snapshot(account)
+            return snapshot(self._bound(db, session_id, binding))
+
+    def _load_running(self, session_id: str, *, binding: str) -> Record | None:
+        """Check the whole account, but only detach a token for a possible worker.
+
+        An inactive start returns a fresh report with receipts. It has no
+        use for a separate deep copy of the history before that snapshot.
+        """
+        with self._db(read=True) as db:
+            account = self._bound(db, session_id, binding)
+            return snapshot(account) if account["status"] == "running" else None
 
     @contextmanager
     def authorize(

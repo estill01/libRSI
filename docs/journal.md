@@ -6,6 +6,51 @@ One writer owns each target while the comparison runs. A separate reader
 can see completed results through `history()`. To resume, supply the same
 request, versions and run ID. A completed request replays its result.
 
+## Optional local write-ahead log
+
+For profiles with many short measurements, SQLite write-ahead logging
+(WAL) can reduce the time spent synchronizing each commit. Use a current
+SQLite build with WAL support on a local filesystem with reliable locks,
+shared memory and disk synchronization. Keep all processes on one host.
+Avoid network mounts. Long-lived readers can delay checkpoints and grow
+the log, so monitor available disk space.
+
+**Stop every profile user and back up the entire profile before changing
+modes.** Close readers, writers, services and workers, including older
+installations. Copy the whole directory offline, including any
+`investigations.sqlite-wal`, `investigations.sqlite-shm` and `-journal`
+files alongside their databases. A committed transaction may exist only
+in the log after a crash. Never discard sidecars manually. Restore the
+complete offline copy together at its original location. SQLite's backup
+API captures a single database snapshot, which cannot by itself restore
+the other profile databases and files. Reconcile external effects before
+resuming work from an older snapshot.
+
+With the profile idle, select a mode once.
+
+```python
+from librsi.autonomous import RSI
+
+client = RSI.open("local-profile")
+mode = client.configure_journal("wal")
+```
+
+The method initializes an empty investigation database if needed and
+returns the verified mode. SQLite persists the setting for
+`investigations.sqlite` across clients and restarts. Ordinary profiles
+keep SQLite's default rollback journal. To switch back, repeat the
+offline preparation and call `client.configure_journal("delete")`.
+Here `delete` selects SQLite's rollback journal and preserves the records.
+Configuration can fail while a target owner is between transactions or
+a reader holds a snapshot. Close all users and retry.
+
+In WAL mode the library checks for at least `synchronous=FULL` on every
+investigation database connection, including recovery and reconciliation.
+Target leases, callback authorization and result commits stay separate.
+The mode leaves other databases unchanged and can be combined with
+compact checkpoints. A storage device that ignores sync requests can
+still lose acknowledged writes.
+
 ## Checkpoints and recovery
 
 Before a new case executes, the writer charges one native compute unit

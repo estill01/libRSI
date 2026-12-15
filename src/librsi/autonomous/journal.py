@@ -202,7 +202,9 @@ def history(directory: Path, target: str | None = None) -> tuple[dict[str, Any],
     path = directory / "investigations.sqlite"
     if not path.exists():
         return ()
-    with closing(sqlite3.connect(path)) as db:
+    with _connection(directory) as db:
+        # Keep the read snapshot through verification of the final row.
+        db.execute("BEGIN")
         rows = db.execute(
             "SELECT body,root FROM runs WHERE (? IS NULL OR name=?) ORDER BY rowid",
             (target, target),
@@ -541,29 +543,91 @@ class Journal:
         return result
 
 
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS runs (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, body TEXT NOT NULL, root TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS target_runs ON runs(name);
+CREATE TABLE IF NOT EXISTS measurements (
+    id TEXT NOT NULL, key TEXT NOT NULL, body TEXT NOT NULL, root TEXT NOT NULL,
+    PRIMARY KEY(id,key));
+CREATE TABLE IF NOT EXISTS splits (
+    name TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL,
+    protected INTEGER NOT NULL, PRIMARY KEY(name,kind,key));
+"""
+
+
+@contextmanager
+def _access(directory: Path, *, exclusive: bool) -> Iterator[None]:
+    """Fence mode changes even while a target owner is between commits."""
+    leases = directory / "owners"
+    leases.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(leases / "journal-mode", timeout=0)) as gate:
+        try:
+            gate.execute("BEGIN EXCLUSIVE" if exclusive else "BEGIN")
+            if not exclusive:
+                # A deferred transaction needs a read to acquire its shared lock.
+                gate.execute("SELECT count(*) FROM sqlite_master").fetchone()
+        except sqlite3.OperationalError as error:
+            raise RuntimeError("journal configuration requires a quiescent profile") from error
+        yield
+
+
+def _full_sync(db: sqlite3.Connection) -> None:
+    # SQLite persists WAL mode, but synchronous is local to the connection.
+    # FULL (2) and EXTRA (3) both sync the log on every commit.
+    if db.execute("PRAGMA synchronous").fetchone() not in ((2,), (3,)):
+        db.execute("PRAGMA synchronous=FULL")
+        if db.execute("PRAGMA synchronous").fetchone() not in ((2,), (3,)):
+            raise RuntimeError("SQLite FULL synchronization is unavailable")
+
+
+@contextmanager
+def _connection(directory: Path, *, timeout: float = 5) -> Iterator[sqlite3.Connection]:
+    with closing(sqlite3.connect(directory / "investigations.sqlite", timeout=timeout)) as db:
+        current = db.execute("PRAGMA journal_mode").fetchone()
+        if current is None:
+            raise RuntimeError("cannot inspect SQLite journal mode")
+        if current == ("wal",):
+            _full_sync(db)
+        yield db
+
+
+def configure(directory: Path, mode: str) -> str:
+    """Switch the shared investigation journal while all targets are idle."""
+    if type(mode) is not str or mode not in ("wal", "delete"):
+        raise ValueError("journal mode must be 'wal' or 'delete'")
+    with _access(directory, exclusive=True):
+        try:
+            with _connection(directory, timeout=0) as db:
+                _full_sync(db)
+                db.executescript(_SCHEMA)
+                sql = "PRAGMA journal_mode=WAL" if mode == "wal" else "PRAGMA journal_mode=DELETE"
+                if db.execute(sql).fetchone() != (mode,):
+                    raise RuntimeError("SQLite did not accept the requested journal mode")
+                _full_sync(db)
+        except sqlite3.OperationalError as error:
+            primary = getattr(error, "sqlite_errorcode", 0) & 0xFF
+            if primary not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                raise
+            raise RuntimeError(
+                "journal configuration requires a quiescent local database"
+            ) from error
+    return mode
+
+
 @contextmanager
 def owner(directory: Path, name: str) -> Iterator[sqlite3.Connection]:
     """A separate SQLite lease serializes one target while leaving reads available."""
-    directory.mkdir(parents=True, exist_ok=True)
-    lease = directory / "owners"
-    lease.mkdir(exist_ok=True)
-    with closing(sqlite3.connect(lease / digest(name), timeout=0)) as lock:
+    with (
+        _access(directory, exclusive=False),
+        closing(sqlite3.connect(directory / "owners" / digest(name), timeout=0)) as lock,
+    ):
         try:
             lock.execute("BEGIN IMMEDIATE")
         except sqlite3.OperationalError as error:
             raise RuntimeError("another investigation owns this target") from error
-        with closing(sqlite3.connect(directory / "investigations.sqlite")) as db:
-            db.executescript("""
-            CREATE TABLE IF NOT EXISTS runs (
-                id TEXT PRIMARY KEY, name TEXT NOT NULL, body TEXT NOT NULL, root TEXT NOT NULL);
-            CREATE INDEX IF NOT EXISTS target_runs ON runs(name);
-            CREATE TABLE IF NOT EXISTS measurements (
-                id TEXT NOT NULL, key TEXT NOT NULL, body TEXT NOT NULL, root TEXT NOT NULL,
-                PRIMARY KEY(id,key));
-            CREATE TABLE IF NOT EXISTS splits (
-                name TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL,
-                protected INTEGER NOT NULL, PRIMARY KEY(name,kind,key));
-            """)
+        with _connection(directory) as db:
+            db.executescript(_SCHEMA)
             yield db
 
 

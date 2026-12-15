@@ -68,6 +68,24 @@ PARAMETERS: dict[str, tuple[str, ...]] = {
     "tests/test_contextual_controls.py::test_direct_veto_and_committed_invoice_survive_profile_reopen": (),
 }
 
+# Keep exact membership of the first build separate from subsequent additions.
+FIRST_RECEIPT = "b87b72ac810bf4adfca173ff27224235fda4d622a106e6e896dd1fc760b1a33d"
+FIRST_SELECTION = tuple(PARAMETERS)
+PARAMETERS.update(
+    {
+        "tests/test_session_retry.py::test_second_handle_can_cancel_between_validation_and_the_fresh_report": (),
+        "tests/test_session_retry.py::test_stopped_retry_detaches_one_report_and_keeps_the_original_bill": (
+            "False",
+            "True",
+        ),
+        "tests/test_journal_wal.py::test_process_exit_preserves_issued_and_committed_work_under_wal": (
+            "False",
+            "True",
+        ),
+        "tests/test_journal_wal.py::test_offline_profile_copy_recovers_outstanding_wal_receipt": (),
+        "tests/test_journal_wal.py::test_wal_snapshot_stays_consistent_during_an_independent_commit": (),
+    }
+)
 CASES = {ref: len(ids) or 1 for ref, ids in PARAMETERS.items()}
 EXPECTED = [
     ref + suffix for ref, ids in PARAMETERS.items() for suffix in ([f"[{i}]" for i in ids] or [""])
@@ -98,7 +116,8 @@ HELPERS = [
 ]
 COPIES = sorted({ref.partition("::")[0] for ref in CASES}.union(HELPERS, ["pyproject.toml"]))
 RUNNER = "docs/implementation/audit/observe.py"
-ARGS = ["-q", "-p", "no:cacheprovider", "--tb=short", *CASES]
+BASE_ARGS = ["-q", "-p", "no:cacheprovider", "--tb=short"]
+ARGS = [*BASE_ARGS, *CASES]
 FLAGS = {
     "OPENBLAS_NUM_THREADS": "1",
     "MKL_NUM_THREADS": "1",
@@ -197,10 +216,11 @@ def function(node: str) -> str:
     return node.partition("[")[0]
 
 
-def check_nodes(nodes: list[str]) -> None:
-    actual, expected = set(nodes), set(EXPECTED)
+def check_nodes(nodes: list[str], *, first_build: bool = False) -> None:
+    actual = set(nodes)
+    expected = {n for n in EXPECTED if not first_build or function(n) in FIRST_SELECTION}
     require(
-        len(nodes) == len(actual) == len(EXPECTED) and actual == expected,
+        len(nodes) == len(actual) == len(expected) and actual == expected,
         f"unreviewed test selection (missing {sorted(expected - actual)}, extra {sorted(actual - expected)}, duplicates {len(nodes) - len(actual)})",
     )
 
@@ -231,16 +251,18 @@ class Capture:
         )
 
 
-def verify_phases(record: Row) -> None:
+def verify_phases(record: Row, *, first_build: bool = False) -> None:
     require(
         record["schema"] == SCHEMA and type(record["exit"]) is int and record["exit"] == 0,
         "unverified observation",
     )
     require(
-        record["command"] == ARGS and record["environment"] == FLAGS, "different test selection"
+        record["command"] == ([*BASE_ARGS, *FIRST_SELECTION] if first_build else ARGS)
+        and record["environment"] == FLAGS,
+        "different test selection",
     )
     nodes = record["collected"]
-    check_nodes(nodes)
+    check_nodes(nodes, first_build=first_build)
     require(set(nodes) == record["tests"].keys(), "unknown test records")
     for node in nodes:
         rows = record["tests"][node]
@@ -261,7 +283,7 @@ def read_report(root: Path, path: Path, *, pin: str, revision: str, wheel: str) 
     content = path.read_bytes()
     require(digest(content) == pin, "unreviewed observation")
     record = json.loads(content, object_pairs_hook=unique)
-    verify_phases(record)
+    verify_phases(record, first_build=pin == FIRST_RECEIPT)
     require(record["revision"] == revision and record["wheel"] == wheel, "different candidate")
     require(record["modules"] > 0 and record["dependencies"]["pytest"], "runtime omitted")
     current = inputs(root)
@@ -275,7 +297,9 @@ def read_report(root: Path, path: Path, *, pin: str, revision: str, wheel: str) 
         changes=differences,
         cases=record["collected"],
         python=record["python"],
-        tests=CASES,
+        tests={
+            ref: CASES[ref] for ref in (FIRST_SELECTION if pin == FIRST_RECEIPT else tuple(CASES))
+        },
         started=record["started"],
     )
 

@@ -19,13 +19,13 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 974 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 985 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
 ## Installed checks
 
-The [isolated observation](evidence/focused-22ee979.json) on `22ee979` contains 32 passing cases from 20 selected functions on CPython 3.12.14. All recorded inputs match this checkout. 14 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
+The [isolated observation](evidence/focused-22ee979.json) on `22ee979` contains 32 passing cases from 20 selected functions on CPython 3.12.14. 7 recorded inputs have changed. The record applies to the named build only. 14 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
 [Build and hashes](build.md) · [Selection and rejected attempts](observations.md)
 
@@ -39,14 +39,13 @@ Of 834 distinct named checks, 468 appear in those reports. For 214 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · H-47, H-48
+**Locally actionable** · R-14
 
 **Awaiting independent input** · X-03, X-04
 
-1. H-47, H-48, X-03, X-04
-2. R-14, X-05
-3. R-02
-4. R-03
+1. R-14, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -150,9 +149,9 @@ Wave | Task | Needs | State | Effect
 13 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | checked | not applicable
 13 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | checked | not applicable
 14 | [E-17](#e-17) Reconstruct the recursive workload's missing prediction labels | E-12 | checked | not applicable
-14 | [H-47](#h-47) Reduce retry work on completed sessions | R-06, R-01 | active | not applicable
-14 | [H-48](#h-48) Support write-ahead logging on local investigation journals | R-06, R-01, H-44 | active | not applicable
-15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | planned | not applicable
+14 | [H-47](#h-47) Reduce retry work on completed sessions | R-06, R-01, H-29 | checked | not applicable
+14 | [H-48](#h-48) Support write-ahead logging on local investigation journals | R-06, R-01, H-39, H-40 | checked | not applicable
+15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | active | not applicable
 16 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, X-01, X-02 | planned | not applicable
 17 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -1393,7 +1392,7 @@ Two order-reversed pairs at 300 cases per split averaged 2,488 to 992 ms CPU wit
 
 Related work includes AUD-009, ADP-014.
 
-- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L315)
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L317)
 - [`EvidenceLedger._checkpoint_revision`](../../../src/librsi/experimental/evidence.py#L68)
 - [`journal.py`](../../../benchmarks/journal.py)
 - [`journal.md`](../../../docs/journal.md)
@@ -1413,8 +1412,8 @@ A trusted host must recover missing invoices. An upgrade cannot reconstruct earl
 
 Related work includes ECO-001, ADP-014.
 
-- [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L500)
-- [`RSI.reconcile_measurement`](../../../src/librsi/autonomous/client.py#L310)
+- [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L502)
+- [`RSI.reconcile_measurement`](../../../src/librsi/autonomous/client.py#L318)
 - [`test_hard_exit_requires_exact_receipt_and_new_paid_attempt`](../../../tests/test_measurement_issuance.py#L89)
 - [`test_hard_exit_cannot_renew_exhausted_compute`](../../../tests/test_measurement_issuance.py#L136)
 - [`test_hard_exit_after_commit_replays_without_renewing_attempt`](../../../tests/test_measurement_issuance.py#L152)
@@ -1511,7 +1510,7 @@ For 300 cases per split, compact mode reduced committed body bytes from 299.62 t
 
 Related work includes ADP-014, AUD-009.
 
-- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L315)
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L317)
 - [`RSI.open`](../../../src/librsi/autonomous/client.py#L55)
 - [`test_mixed_checkpoint_writers_verify_each_root_and_publish_full_evidence`](../../../tests/test_compact_checkpoints.py#L46)
 - [`test_compact_checkpoint_rejects_inconsistent_evidence_before_more_work`](../../../tests/test_compact_checkpoints.py#L86)
@@ -1574,7 +1573,7 @@ Paid monitor and selector operations are fenced across hard exits. Older unmarke
 
 Related work includes ECO-001, ADP-014.
 
-- [`RSI.reconcile_monitoring`](../../../src/librsi/autonomous/client.py#L330)
+- [`RSI.reconcile_monitoring`](../../../src/librsi/autonomous/client.py#L338)
 - [`MonitoringJournal.reconcile`](../../../src/librsi/autonomous/monitoring_journal.py#L54)
 - [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L358)
 - [`_selector`](../../../src/librsi/autonomous/engine.py#L46)
@@ -1673,8 +1672,8 @@ Only explicit matches in the isolated build observation count. Rejected setup an
 
 Related work includes DSC-090, EXT-032, REV-4.
 
-- [`archive_check`](../../../docs/implementation/audit/observe.py#L135)
-- [`verify_phases`](../../../docs/implementation/audit/observe.py#L234)
+- [`archive_check`](../../../docs/implementation/audit/observe.py#L154)
+- [`verify_phases`](../../../docs/implementation/audit/observe.py#L254)
 - [`test_expected_failure_deselection_and_unexpected_phase_do_not_count`](../../../tests/test_audit_observe.py#L37)
 - [`test_pinned_observation_separates_input_drift_from_a_forged_pass`](../../../tests/test_audit_observe.py#L62)
 - [`test_candidate_sources_and_installed_bytes_must_match`](../../../tests/test_audit_observe.py#L96)
@@ -1911,9 +1910,16 @@ Related work includes DSC-082, DSC-084, E2E-009.
 
 Retain both validated account reads, refreshed receipts and unchanged bills. Eliminate the unused deep copy. Exercise stopped, running, mismatched and altered records.
 
-Preserve transaction boundaries. Report both cold and repeated work.
+One fewer detached history for a stopped retry. The checked reads and fresh receipts remain. Garbage collection and the underlying storage still influence timing.
 
 Related work includes REV-3, EXT-032.
+
+- [`Sessions.start`](../../../src/librsi/sessions/controller.py#L190)
+- [`SessionStore._load_running`](../../../src/librsi/sessions/store.py#L249)
+- [`test_stopped_retry_detaches_one_report_and_keeps_the_original_bill`](../../../tests/test_session_retry.py#L16)
+- [`test_second_handle_can_cancel_between_validation_and_the_fresh_report`](../../../tests/test_session_retry.py#L104)
+- [`test_retry_recovers_an_interruption_before_the_first_dispatch`](../../../tests/test_session_retry.py#L65)
+- [`test_stopped_retry_still_checks_the_checkpoint_and_receipt_keys`](../../../tests/test_session_retry.py#L88)
 
 ### H-48
 
@@ -1921,9 +1927,19 @@ Related work includes REV-3, EXT-032.
 
 Keep durable issuance and outcome commits, serialize configuration changes, verify readers and recover from abrupt exits either side of a result commit.
 
-Opt-in on local storage only. Check synchronization, backup, rollback to the default and performance under equivalent work.
+Only for quiescent configuration on a single local host. FULL synchronization is checked. Backups need the complete closed profile. Process exit tests do not simulate power failure.
 
 Related work includes REV-3.
+
+- [`journal.md`](../../../docs/journal.md)
+- [`RSI.configure_journal`](../../../src/librsi/autonomous/client.py#L66)
+- [`_connection`](../../../src/librsi/autonomous/journal.py#L585)
+- [`test_mode_is_explicit_persistent_and_limited_to_the_investigation_db`](../../../tests/test_journal_wal.py#L25)
+- [`test_mode_changes_reject_active_owners_and_sqlite_transactions`](../../../tests/test_journal_wal.py#L56)
+- [`test_wal_snapshot_stays_consistent_during_an_independent_commit`](../../../tests/test_journal_wal.py#L80)
+- [`test_process_exit_preserves_issued_and_committed_work_under_wal`](../../../tests/test_journal_wal.py#L181)
+- [`test_offline_profile_copy_recovers_outstanding_wal_receipt`](../../../tests/test_journal_wal.py#L118)
+- [`test_sqlite_refusing_requested_mode_or_sync_fails_before_work`](../../../tests/test_journal_wal.py#L152)
 
 ### R-14
 
@@ -1934,3 +1950,5 @@ Recheck impacted packaging, installed calls, studies and timing comparisons on t
 No broad regression, service deployment or field trial is included.
 
 Related work includes REV-4, DSC-089, DSC-090.
+
+- [`test_only_pinned_first_build_can_use_the_previous_selection`](../../../tests/test_audit_observe.py#L141)

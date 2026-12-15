@@ -129,10 +129,23 @@ def test_candidate_sources_and_installed_bytes_must_match(
 
 
 def test_same_count_with_an_unreviewed_parameter_is_rejected_before_execution() -> None:
-    assert len(o.EXPECTED) == 32
+    assert len(o.EXPECTED) == 39
     cases = [
         SimpleNamespace(nodeid=node.replace("scoped_owner[False]", "scoped_owner[unknown]"))
         for node in o.EXPECTED
     ]
     with pytest.raises(pytest.UsageError, match="scoped_owner"):
         o.Capture().pytest_collection_finish(SimpleNamespace(items=cases))
+
+
+def test_only_pinned_first_build_can_use_the_previous_selection() -> None:
+    root = Path(__file__).resolve().parents[1]
+    path = root / "docs/implementation/audit/evidence/focused-22ee979.json"
+    raw = json.loads(path.read_bytes())
+    with pytest.raises(ValueError, match="selection"):
+        o.verify_phases(raw)
+    past = o.read_report(
+        root, path, pin=o.FIRST_RECEIPT, revision=raw["revision"], wheel=raw["wheel"]
+    )
+    assert len(past["tests"]) == 20 and len(past["cases"]) == 32
+    assert not any("journal_wal" in ref for ref in past["tests"])

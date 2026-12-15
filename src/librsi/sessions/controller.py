@@ -194,11 +194,11 @@ class Sessions:
         contract = admit(self.host, request)
         with journal.owner(self.directory, self.host.target_id):
             try:
-                token = self.store.load(session_id, binding=contract.root)
+                token = self.store._load_running(session_id, binding=contract.root)
             except KeyError:
                 self._create(session_id, contract)
                 token = self.store.load(session_id)
-            if not self.host.schedule and token["status"] == "running":
+            if token is not None and not self.host.schedule and token["status"] == "running":
                 if token["state"]["phase"] in ("application", "post_application", "withdrawal"):
                     raise PermissionError(
                         "resume the exact application approval to recover this operation"
