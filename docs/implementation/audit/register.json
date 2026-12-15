@@ -3692,7 +3692,7 @@
         "H-52",
         "H-46"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "SRC-010",
         "EVA-012",
@@ -3700,8 +3700,18 @@
       ],
       "acceptance": "Retain exact paired utility under adjacent counts, mixed prices and direct controls. Reject a spurious improvement before exposing protected data.",
       "limit": "A settled score cannot restore precision lost by an upstream evaluator.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "src/librsi/recursion.py::_measure_method",
+        "src/librsi/contextual.py::_Comparison.measure",
+        "tests/test_recursion_counts.py::test_direct_and_adaptive_use_the_same_exact_score_difference_and_real_invoice",
+        "tests/test_recursion_counts.py::test_decimal_tariff_and_mixed_gain_retain_their_exact_fraction",
+        "tests/test_recursion_counts.py::test_unreportable_gain_fails_closed_after_the_actual_charge",
+        "tests/test_recursion_counts.py::test_one_count_does_not_buy_a_ten_count_development_or_held_out_win",
+        "tests/test_recursion_counts.py::test_large_gain_offset_does_not_erase_held_out_uncertainty",
+        "tests/test_recursion_counts.py::test_contextual_direct_contrast_cannot_round_a_one_count_margin_to_128",
+        "tests/test_recursion_counts.py::test_contextual_positive_win_repays_the_whole_comparison_at_the_true_margin"
+      ],
+      "effect": "not applicable"
     },
     "H-56": {
       "title": "Reprice the final independent evidence with the original invoice",

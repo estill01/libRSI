@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1110 distinct tests across the reviews and work register, including 377 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1117 distinct tests across the reviews and work register, including 377 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-deea5f9.json) on `deea5f9` contains 26 passing cases from 22 functions on CPython 3.12.14. 4 candidate inputs have changed. 11 criteria cite at least one such function.
+The [candidate selection](evidence/installed-deea5f9.json) on `deea5f9` contains 26 passing cases from 22 functions on CPython 3.12.14. 6 candidate inputs have changed. 11 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json). Across all wheels 40 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 879 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 70 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 881 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 70 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-19, E-26, H-55, H-56, H-57
+**Locally actionable** · D-19, E-26, H-56, H-57
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-19, E-26, H-55, H-56, H-57, X-03, X-04
+1. D-19, E-26, H-56, H-57, X-03, X-04
 2. D-20, X-05
 3. E-28, R-20
 4. E-27
@@ -187,7 +187,7 @@ Wave | Task | Needs | State | Effect
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
 21 | [H-52](#h-52) Preserve large counts from proposal comparison through history replay | H-49, E-23 | checked | not applicable
-22 | [H-55](#h-55) Settle recursive utility before rounding large observations | H-52, H-46 | planned | untested
+22 | [H-55](#h-55) Settle recursive utility before rounding large observations | H-52, H-46 | checked | not applicable
 22 | [R-18](#r-18) Rebuild the public candidate after the field, search and application changes | R-16, H-51, H-52, D-16, D-17, E-24 | checked | not applicable
 23 | [E-25](#e-25) Compare serving costs to fixed and direct rules on fresh stores | E-24, R-18 | measured | mixed
 23 | [R-19](#r-19) Associate isolated field, history and application checks with their wheel | R-17, R-18 | checked | not applicable
@@ -1926,8 +1926,8 @@ The controls compare per-task caps. A full lifetime claim also requires includin
 Related work includes E2E-009.
 
 - [`contextual-recursion.md`](../../../docs/contextual-recursion.md)
-- [`evaluate_direct`](../../../src/librsi/recursion.py#L165)
-- [`optimize_contextual`](../../../src/librsi/contextual.py#L386)
+- [`evaluate_direct`](../../../src/librsi/recursion.py#L209)
+- [`optimize_contextual`](../../../src/librsi/contextual.py#L390)
 - [`OrderedProbe`](../../../src/librsi/search/strategies.py#L35)
 - [`ContextualPolicy`](../../../src/librsi/autonomous/adaptation.py#L26)
 - [`test_ordered_probe_follows_the_stronger_end_without_reading_hidden_options`](../../../tests/test_contextual_controls.py#L22)
@@ -2603,6 +2603,16 @@ Retain exact paired utility under adjacent counts, mixed prices and direct contr
 A settled score cannot restore precision lost by an upstream evaluator.
 
 Related work includes SRC-010, EVA-012, E2E-009.
+
+- [`_measure_method`](../../../src/librsi/recursion.py#L219)
+- [`_Comparison.measure`](../../../src/librsi/contextual.py#L282)
+- [`test_direct_and_adaptive_use_the_same_exact_score_difference_and_real_invoice`](../../../tests/test_recursion_counts.py#L31)
+- [`test_decimal_tariff_and_mixed_gain_retain_their_exact_fraction`](../../../tests/test_recursion_counts.py#L48)
+- [`test_unreportable_gain_fails_closed_after_the_actual_charge`](../../../tests/test_recursion_counts.py#L61)
+- [`test_one_count_does_not_buy_a_ten_count_development_or_held_out_win`](../../../tests/test_recursion_counts.py#L100)
+- [`test_large_gain_offset_does_not_erase_held_out_uncertainty`](../../../tests/test_recursion_counts.py#L118)
+- [`test_contextual_direct_contrast_cannot_round_a_one_count_margin_to_128`](../../../tests/test_recursion_counts.py#L157)
+- [`test_contextual_positive_win_repays_the_whole_comparison_at_the_true_margin`](../../../tests/test_recursion_counts.py#L176)
 
 ### H-56
 

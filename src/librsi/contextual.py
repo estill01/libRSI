@@ -6,19 +6,25 @@ import math
 from collections.abc import Mapping, Sequence
 from contextlib import nullcontext
 from dataclasses import asdict, dataclass
-from statistics import fmean
 from typing import TYPE_CHECKING, Any
 
 from ._strategy_evidence import checked_selector
 from .comparison.paired import _student_multiplier
-from .experimental import EvidenceLedger, paired_effect
+from .experimental import EvidenceLedger
 from .experimental.evidence import _name
 from .experimental.statistics import _number
 from .identity import FrozenMap, digest
 from .recursion import (
     Configuration,
     SelectorProblem,
+    _Amount,
+    _clears,
     _controls,
+    _delta,
+    _display,
+    _effect,
+    _exact,
+    _mean,
     _support,
     evaluate_direct,
     evaluate_selector,
@@ -106,7 +112,7 @@ class ContextualStudy:
     def cumulative_gain(self) -> float:
         # These stages measure the same intervention. Never add their effects.
         if self.qualified and self.confirmation is not None:
-            return float(self.confirmation["effect"]["mean"])
+            return self.confirmation["effect"]["mean"]
         return 0.0
 
     @property
@@ -247,13 +253,13 @@ def _forecast(
 
 def _contrasts(
     direct: Mapping[str, str], rows: Mapping[str, list[dict[str, Any]]], winner: str
-) -> dict[str, list[float]]:
+) -> dict[str, list[_Amount]]:
     """Every control faces the same frozen finalist on the same tasks."""
     changes = {
-        name: [a["utility"] - b["utility"] for a, b in zip(rows[winner], rows[root], strict=True)]
+        name: [_delta(a, b) for a, b in zip(rows[winner], rows[root], strict=True)]
         for root, name in direct.items()
     }
-    changes["unchanged"] = [a["utility"] for a in rows[winner]]
+    changes["unchanged"] = [_delta(a) for a in rows[winner]]
     return changes
 
 
@@ -269,6 +275,8 @@ class _Comparison:
     ):
         self.account, self.registry, self.plan, self.initial = account, registry, plan, initial
         self.reports: dict[str, dict[str, Any]] = {}
+        self.means: dict[str, _Amount] = {}
+        self.direct_means: dict[str, _Amount] = {}
         self.failure: FrozenMap | None = None
 
     def measure(
@@ -347,38 +355,34 @@ class _Comparison:
         report["cost"] = owner.usage["evaluations"]
         control = rows[digest(self.initial)]
         deltas = {
-            revision.root: [
-                b["utility"] - a["utility"]
-                for a, b in zip(control, rows[revision.root], strict=True)
-            ]
+            revision.root: [_delta(b, a) for a, b in zip(control, rows[revision.root], strict=True)]
             for revision in revisions
         }
-        report["deltas"] = deltas
+        report["deltas"] = {k: list(map(_display, values)) for k, values in deltas.items()}
         if train:
-            means = {k: fmean(v) for k, v in deltas.items()}
-            report["means"] = means
+            self.means = {k: _mean(v) for k, v in deltas.items()}
+            report["means"] = {k: _display(v) for k, v in self.means.items()}
             if direct:
                 # The difference between two finalists is invariant to a
                 # common comparator. Never use a protected row to pick one.
-                winner = max(means, key=lambda k: means[k])
+                winner = max(self.means, key=self.means.__getitem__)
                 peers = _contrasts(direct, rows, winner)
-                report["direct_means"] = {k: fmean(v) for k, v in peers.items()}
+                self.direct_means = {k: _mean(v) for k, v in peers.items()}
+                report["direct_means"] = {k: _display(v) for k, v in self.direct_means.items()}
         else:
             finalist = revisions[0].root
             contrasts = {"incumbent": deltas[finalist]}
             if direct:
                 contrasts.update(_contrasts(direct, rows, finalist))
             effects = {
-                k: paired_effect(
-                    v, alpha=self.plan["alpha"], comparisons=2 * len(contrasts)
-                ).to_dict()
+                k: _effect(v, alpha=self.plan["alpha"], comparisons=2 * len(contrasts))
                 for k, v in contrasts.items()
             }
             report["effect"] = effects["incumbent"]
             if direct:
                 report["effects"] = effects
             report["accepted"] = all(
-                e["lower"] > self.plan["minimum_gain"] for e in effects.values()
+                _clears(e, self.plan["minimum_gain"]) for e in effects.values()
             )
         return True
 
@@ -565,14 +569,11 @@ def optimize_contextual(
             comparison = _Comparison(account, registry, plan, incumbent)
             if not comparison.measure("development", groups["development"], eligible):
                 return finish("evaluation-failed")
-            means = comparison.reports["development"]["means"]
+            means = comparison.means
             selected = max(eligible, key=lambda r: means[r.root])
-            if means[selected.root] <= minimum_gain:
+            if _exact(means[selected.root]) <= _exact(minimum_gain):
                 return finish("no-development-gain")
-            if (
-                controls
-                and min(comparison.reports["development"]["direct_means"].values()) <= minimum_gain
-            ):
+            if any(_exact(v) <= _exact(minimum_gain) for v in comparison.direct_means.values()):
                 return finish("direct-control")
             for stage in ("qualification", "confirmation"):
                 if not comparison.measure(stage, groups[stage], (selected,)):

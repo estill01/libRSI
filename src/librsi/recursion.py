@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
-import math
+import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from fractions import Fraction
 from statistics import fmean
 from typing import Any
 
 from .experimental import paired_effect
 from .identity import FrozenMap, digest
+from .objectives import _bound, _paired, _reported, _units
 from .resources import Budget, Ledger
 from .search import Choice, OrderedProbe, Space, Strategy, search, selector_defaults, selector_space
+from .search.history import _value
 
 # These are tuning surfaces, never the authorization, qualification, or
 # accounting code. A host binds a real implementation and downstream workload.
@@ -41,6 +44,51 @@ COMPONENTS = frozenset(
 
 type Configuration = Mapping[str, Any]
 type Evaluation = Callable[[Configuration], Sequence[float]]
+type _Amount = float | Fraction
+
+
+def _finite(value: float) -> bool:
+    return type(value) in (int, float) and -sys.float_info.max <= value <= sys.float_info.max
+
+
+def _exact(value: _Amount) -> Fraction:
+    return value if isinstance(value, Fraction) else _value(value)
+
+
+def _display(value: _Amount) -> float:
+    return _reported(value) if isinstance(value, Fraction) else value
+
+
+def _mean(values: Sequence[_Amount]) -> _Amount:
+    if any(isinstance(x, Fraction) for x in values):
+        return sum(map(_exact, values), Fraction()) / len(values)
+    return fmean(values)
+
+
+def _delta(row: Configuration, reference: Configuration | None = None) -> _Amount:
+    """Settle large invoices before differencing. Preserve ordinary float records."""
+    if any(
+        r is not None and ("ratios" in r or max(abs(r["gain"]), abs(r["utility"])) >= 2**53)
+        for r in (row, reference)
+    ):
+        return _bound(row, "utility") - (_bound(reference, "utility") if reference else 0)
+    return row["utility"] - reference["utility"] if reference else row["utility"]
+
+
+def _effect(
+    changes: Sequence[_Amount], *, alpha: float = 0.05, comparisons: int = 1
+) -> dict[str, Any]:
+    if any(isinstance(x, Fraction) for x in changes):
+        result = _paired(list(map(_exact, changes)), alpha=alpha, comparisons=comparisons)
+        del result["deltas"]
+        return result
+    return paired_effect(list(map(float, changes)), alpha=alpha, comparisons=comparisons).to_dict()
+
+
+def _clears(effect: Configuration, minimum: float) -> bool:
+    return effect["lower"] > minimum and (
+        "ratios" not in effect or _bound(effect, "lower") > _value(minimum)
+    )
 
 
 @dataclass(frozen=True)
@@ -96,17 +144,13 @@ class SelectorProblem:
         if (
             not isinstance(self.baseline, Sequence)
             or not self.baseline
-            or any(type(x) not in (int, float) or not math.isfinite(x) for x in self.baseline)
+            or any(not _finite(x) for x in self.baseline)
         ):
             raise ValueError("expected finite baseline scores")
         object.__setattr__(self, "baseline", tuple(self.baseline))
         if type(self.gain_index) is not int or not 0 <= self.gain_index < len(self.baseline):
             raise ValueError("gain index is outside the score vector")
-        if (
-            type(self.cost_weight) not in (int, float)
-            or not math.isfinite(self.cost_weight)
-            or self.cost_weight < 0
-        ):
+        if not _finite(self.cost_weight) or self.cost_weight < 0:
             raise ValueError("invalid cost in utility units")
 
     @property
@@ -157,14 +201,14 @@ def _support(space: Space, controls: Sequence[str]) -> None:
 
 def evaluate_selector(
     selector: Configuration, problem: SelectorProblem, *, ledger: Ledger, family: str = ""
-) -> dict[str, float]:
+) -> dict[str, Any]:
     """Return realized downstream gain and invoice, including unsuccessful work."""
     return _measure_method(selector, problem, ledger, family, "adaptive")
 
 
 def evaluate_direct(
     method: str, problem: SelectorProblem, *, ledger: Ledger, family: str = ""
-) -> dict[str, float]:
+) -> dict[str, Any]:
     """Run one fixed search with the same target, exclusion and gain accounting."""
     _support(problem.space, _controls((method,)))
     if problem.child is not None:
@@ -174,7 +218,7 @@ def evaluate_direct(
 
 def _measure_method(
     selector: Configuration, problem: SelectorProblem, ledger: Ledger, family: str, method: str
-) -> dict[str, float]:
+) -> dict[str, Any]:
     if ledger.remaining_evaluations < problem.maximum:
         from .resources import BudgetExceeded
 
@@ -201,6 +245,8 @@ def _measure_method(
         score = evaluate_selector(
             config, problem.child, ledger=ledger.child(problem.child.name), family=family
         )
+        if "gain" in score.get("ratios", {}):
+            raise ValueError("rescale the downstream score before lifting an inexact gain")
         return (score["gain"],)
 
     strategies = dict(target.strategies) if target else None
@@ -221,12 +267,28 @@ def _measure_method(
     )
     index = problem.gain_index
     best = experiment.best
-    gain = 0.0
     # A favorable primary gain may not offset a failed hard constraint.
-    if best and all(x >= 0 for x in best.scores[:index]):
-        gain = max(0.0, best.scores[index] - problem.baseline[index])
-    cost = ledger.usage["evaluations"] - before
-    return {"gain": gain, "cost": float(cost), "utility": gain - cost * problem.cost_weight}
+    base = problem.baseline[index]
+    value = best.scores[index] if best and all(x >= 0 for x in best.scores[:index]) else base
+    cost = int(ledger.usage["evaluations"] - before)
+    charge = cost * problem.cost_weight
+    if max(abs(base), abs(value), abs(value - base), charge) < 2**53:
+        gain = max(0.0, value - base)
+        return {"gain": gain, "cost": float(cost), "utility": gain - charge}
+
+    # A zero floating tariff alone can round an integer gain by many units.
+    # Keep exact count differences and settle the published decimal tariff.
+    gross = max(Fraction(), _value(value) - _value(base))
+    net = gross - cost * _units(problem.cost_weight)
+    receipt: dict[str, Any] = {
+        "gain": _reported(gross),
+        "cost": float(cost),
+        "utility": _reported(net),
+    }
+    for name, amount in (("gain", gross), ("utility", net)):
+        if _units(receipt[name]) != amount:
+            receipt.setdefault("ratios", {})[name] = [amount.numerator, amount.denominator]
+    return receipt
 
 
 @dataclass(frozen=True)
@@ -244,8 +306,7 @@ class RecursionPolicy:
         if (
             type(self.downstream_trials) is not int
             or self.downstream_trials < 2
-            or type(self.cost_weight) not in (int, float)
-            or not math.isfinite(self.cost_weight)
+            or not _finite(self.cost_weight)
             or self.cost_weight < 0
         ):
             raise ValueError("invalid downstream allowance or cost")
@@ -258,11 +319,7 @@ class RecursionPolicy:
             raise ValueError("invalid recursive allowance")
         if self.max_depth is not None and (type(self.max_depth) is not int or self.max_depth < 1):
             raise ValueError("invalid maximum depth")
-        if (
-            type(self.minimum_gain) not in (int, float)
-            or not math.isfinite(self.minimum_gain)
-            or self.minimum_gain < 0
-        ):
+        if not _finite(self.minimum_gain) or self.minimum_gain < 0:
             raise ValueError("invalid recursive threshold")
 
 
@@ -282,7 +339,7 @@ class RecursiveStudy:
         # Effects from different depths overlap. Only the outer downstream
         # outcome represents benefit to the actual target.
         return (
-            float(self.levels[-1]["effect"]["mean"])
+            self.levels[-1]["effect"]["mean"]
             if self.stop_reason == "qualified"
             and self.levels
             and self.levels[-1]["depth"] == 1
@@ -346,12 +403,21 @@ def optimize_selector(
 
         def measure(
             selector: Configuration, cases: Sequence[SelectorProblem]
-        ) -> list[dict[str, float]]:
+        ) -> list[dict[str, Any]]:
             owner = account.child(digest(selector))
             return [evaluate_selector(selector, p, ledger=owner.child(p.name)) for p in cases]
 
+        means: dict[str, _Amount] = {}
+        ratios = {}
+
         def score(selector: Configuration) -> tuple[float, ...]:
-            return (fmean(r["utility"] for r in measure({**current, **selector}, train)),)
+            value = _mean([_delta(r) for r in measure({**current, **selector}, train)])
+            key = digest(_knobs(selector))
+            means[key] = value
+            shown = _display(value)
+            if isinstance(value, Fraction) and _units(shown) != value:
+                ratios[key] = [value.numerator, value.denominator]
+            return (shown,)
 
         baseline = score(current)
         space = selector_space()
@@ -366,13 +432,23 @@ def optimize_selector(
             max_trials=policy.trials,
             exclude=[original],
         )
-        best = trial.best
-        if best is None or best.scores[0] <= baseline[0] + policy.minimum_gain:
+        # A fractional mean on a large offset can tie in the search display.
+        # Compare the original measurements and retain any lost precision.
+        best = max(trial.trials, key=lambda t: means[digest(t.config)], default=None)
+        previous_mean = means[digest(original)]
+        winner = means[digest(best.config)] if best else previous_mean
+        improved = (
+            _exact(winner) - _exact(previous_mean) > _value(policy.minimum_gain)
+            if isinstance(winner, Fraction) or isinstance(previous_mean, Fraction)
+            else winner > previous_mean + policy.minimum_gain
+        )
+        if best is None or not improved:
             rejected = FrozenMap(
                 {
                     "depth": depth,
                     "training": [p.name for p in train],
                     "baseline_utility": baseline[0],
+                    **({"utility_ratios": ratios} if ratios else {}),
                     "candidates": [t.to_dict() for t in trial.trials],
                     "original": original,
                     "accepted": False,
@@ -385,21 +461,21 @@ def optimize_selector(
         proposed = FrozenMap({**current, **best.config})
         previous = measure(current, test)
         revised = measure(proposed, test)
-        deltas = [b["utility"] - a["utility"] for a, b in zip(previous, revised, strict=True)]
-        effect = paired_effect(deltas)
-        accepted = effect.lower > policy.minimum_gain
+        effect = _effect([_delta(b, a) for a, b in zip(previous, revised, strict=True)])
+        accepted = _clears(effect, policy.minimum_gain)
         level = FrozenMap(
             {
                 "depth": depth,
                 "tasks": [p.name for p in test],
                 "training": [p.name for p in train],
                 "baseline_utility": baseline[0],
+                **({"utility_ratios": ratios} if ratios else {}),
                 "baseline": previous,
                 "revision": revised,
                 "candidates": [t.to_dict() for t in trial.trials],
                 "original": original,
                 "proposed": best.config,
-                "effect": effect.to_dict(),
+                "effect": effect,
                 "accepted": accepted,
                 "cost": account.usage,
                 "nested_stop": prior.stop_reason,
