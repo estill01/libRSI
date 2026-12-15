@@ -2437,20 +2437,25 @@
         "R-11",
         "R-13"
       ],
-      "state": "implemented",
+      "state": "checked",
       "links": [
         "DSC-090",
         "EXT-032",
         "REV-4"
       ],
       "acceptance": "Record exact selected tests, observations, archive digests and implementation revision. Detect missing or substituted evidence and unsupported status upgrades. Keep previous and current executions separate.",
-      "limit": "Only directly observed nodes count toward current verification. Neither passing assertions nor preserved history establishes a production release.",
+      "limit": "Only explicit matches in the isolated build observation count. Rejected setup and fixture attempts are separate. The full regression suite was not run.",
       "refs": [
         "docs/implementation/audit/observe.py::archive_check",
         "docs/implementation/audit/observe.py::verify_phases",
         "tests/test_audit_observe.py::test_expected_failure_deselection_and_unexpected_phase_do_not_count",
         "tests/test_audit_observe.py::test_pinned_observation_separates_input_drift_from_a_forged_pass",
-        "tests/test_audit_observe.py::test_candidate_sources_and_installed_bytes_must_match"
+        "tests/test_audit_observe.py::test_candidate_sources_and_installed_bytes_must_match",
+        "docs/implementation/audit/observations.md",
+        "docs/implementation/audit/evidence/focused-22ee979.json",
+        "docs/implementation/audit/plan.py::installed_record",
+        "tests/test_audit_observe.py::test_same_count_with_an_unreviewed_parameter_is_rejected_before_execution",
+        "tests/test_audit_plan.py::test_installed_observations_resolve_to_exact_parameter_variants"
       ],
       "effect": "not applicable"
     },

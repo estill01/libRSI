@@ -45,7 +45,9 @@ def test_historical_records_stay_separate_and_use_only_selected_metadata(data: p
     )
     assert "2 failures" in views["README.md"] and "No second full run" in views["README.md"]
     html = views["graph.html"]
-    assert 'aria-label="Historical test records" hidden' in html
+    assert 'aria-label="Test records" hidden' in html
+    assert '<optgroup label="Historical reports">' in html
+    assert '<option value="installed">Installed case recorded</option>' in html
     script = html.split('<script id="payload" type="application/json">')[1].split("</script>")[0]
     embedded = json.loads(script)
     assert embedded["items"] == data["items"] and embedded["tasks"] == data["tasks"]
@@ -160,3 +162,20 @@ def test_check_locations_cover_each_cited_test_including_delegated_cases(data: p
             assert site["ranges"][0][0] > data["lines"][ref]
     graph = plan.render(data)["graph.html"]
     assert "Check locations" in graph and "Static code locations only." in graph
+
+
+def test_installed_observations_resolve_to_exact_parameter_variants(data: plan.Row) -> None:
+    record = data["installed"]
+    assert not record["changes"]
+    assert len(record["cases"]) == 32 and len(record["tests"]) == 20
+    refs = {r for task in data["tasks"].values() for r in task["refs"]}
+    assert set(record["tests"]) <= refs
+    installed = plan.installed_cases(data, "T-08")
+    assert len(installed["cases"]) == 2
+    assert {
+        n.split("[")[-1] for nodes in installed["cases"].values() for n in nodes if "[" in n
+    } == {"True]", "False]"}
+    assert plan.installed_cases(data, "T-13")["cases"] == {}
+    assert record["sha256"] == installed["sha256"]
+    # The set of archived reports remains independent of the installed roster.
+    assert record["receipt"] not in json.dumps(data["historical"])

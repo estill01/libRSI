@@ -26,9 +26,9 @@ aside:focus{outline:none}.main{align-items:stretch}.box{display:flex;flex-direct
 @media(min-width:781px){.box .viewport{height:0}aside{height:clamp(465px,calc(100vh - 318px),830px)}}
 @media(max-width:780px){.back{display:block;font-size:13px;margin-bottom:14px}.top{padding:9px}.filters{gap:6px}.side{width:100%;gap:6px}.side .pair{margin-left:auto}.top button{font-size:12px;padding:7px}.stat{min-width:0;flex:1}.numbers{width:100%;gap:5px}.lead{gap:14px}.stat:first-child{border:0;padding-left:0}.stat b{font-size:22px}.lead p{font-size:13px}.row{display:grid;grid-template-columns:1fr auto;align-items:start}.row .maintext{grid-column:1/-1;grid-row:2}.row .tag{grid-row:1;grid-column:2}.tabs{flex-wrap:nowrap}.tabs button{font-weight:600;padding:8px 7px}.foot{padding-bottom:20px}}
 @media(max-width:405px){.top .side{display:grid;grid-template-columns:auto auto auto}.top .pair{grid-column:1/-1;margin:0}.top .pair button{width:50%}.stat{padding-left:7px}}
-.links .sites{margin:5px 0 12px;border:0;padding:0;font-size:12px}
-.sites summary{font-weight:550;color:var(--teal);cursor:pointer}
-.sites p{margin-bottom:6px;color:var(--ink2);line-height:1.4;overflow-wrap:anywhere}
+.links .installed,.links .sites{margin:5px 0 12px;border:0;padding:0;font-size:12px}
+.installed summary,.sites summary{font-weight:550;color:var(--teal);cursor:pointer}
+.installed p,.sites p{margin-bottom:6px;color:var(--ink2);line-height:1.4;overflow-wrap:anywhere}
 .sites .ranges{display:flex;flex-wrap:wrap;gap:6px}
 .ranges a{font:12px var(--mono);padding:5px 7px;background:var(--pale);border-radius:4px}
 </style>
@@ -44,12 +44,15 @@ aside:focus{outline:none}.main{align-items:stretch}.box{display:flex;flex-direct
 <div class="filters">
 <input id="query" type="search" placeholder="Find an ID, test or topic" aria-label="Search">
 <select id="series" aria-label="Register"></select><select id="status" aria-label="Review or work status"></select>
-<select id="archive" aria-label="Historical test records" hidden>
-<option value="">Historical records · All</option>
+<select id="archive" aria-label="Test records" hidden>
+<option value="">Test records · All</option>
+<option value="installed">Installed case recorded</option>
+<optgroup label="Historical reports">
 <option value="all">All tests recorded</option>
 <option value="some">Some tests recorded</option>
 <option value="none">No tests recorded</option>
 <option value="same">All direct files match</option>
+</optgroup>
 </select>
 <button id="reset">Reset</button></div>
 </nav>
@@ -163,6 +166,16 @@ function archivedResult(parent,ref){
     reference(parent,'Earlier '+run.date+' UTC · '+name+' · '+outcomes(counts),run.junit);
   }
 }
+function installedResult(parent,ref){
+  const run=data.installed, n=run.tests[ref];
+  if(!n)return;
+  const fold=text(parent,'details','','installed');
+  text(fold,'summary','Installed · '+run.revision.slice(0,7)+' · '+n+' passed');
+  text(fold,'p','CPython '+run.python+' · '+run.started.slice(0,10)+' UTC');
+  text(fold,'p',run.changes.length?'Historical only. '+run.changes.length+' inputs changed.':'Recorded inputs match. Only these cases ran in this selection.');
+  for(const node of run.cases)if(node.split('[')[0]===ref)text(fold,'p',node);
+  reference(fold,'View all phases and hashes',run.receipt);
+}
 function locationLinks(parent,ref){
   const site=data.sites[ref];
   if(!site)return;
@@ -187,6 +200,7 @@ function citations(parent,heading,refs,showHistory=false){
     reference(li,parts.length?parts.join('.') : path.split('/').pop(),path,lines[ref]);
     text(li,'span',path,'subtext');
     if(showHistory)archivedResult(li,ref);
+    installedResult(li,ref);
     locationLinks(li,ref);
   }
 }
@@ -249,6 +263,7 @@ function matches(){
     if(scope&&(mode==='work'?k[0]:node.series)!==scope)return false;
     if(mode!=='work'&&archive){
       const {recorded,both_same}=historical.items[k], total=node.tests?.length||0;
+      if(archive==='installed'&&!node.tests?.some(ref=>data.installed.tests[ref]))return false;
       if(archive==='same'&&(!total||both_same!==total))return false;
       if(archive==='all'&&(!total||recorded!==total))return false;
       if(archive==='some'&&(!recorded||recorded===total))return false;
@@ -279,7 +294,10 @@ function render(focus=false) {
   sheet.replaceChildren();sheet.className=list?'rows':'sheet';
   sheet.style.width=sheet.style.height='';
   inspect(chosen);
-  if(!chosen){text(sheet,'p','No matches. Reset filters or enter another term.','empty');return}
+  if(!chosen){
+    const message=ready&&!data.ready.length?'No local tasks are ready. Select Remaining to see dependencies and requests for independent input.':'No matches. Reset filters or enter another term.';
+    text(sheet,'p',message,'empty');return;
+  }
   const coords={}, cards={};
   if(!list){
     const batches=((pending||ready)?data.pending:waves).map(g=>g.filter(k=>keys.includes(k)));

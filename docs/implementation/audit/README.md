@@ -19,9 +19,15 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 968 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 970 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
+
+## Installed checks
+
+The [isolated observation](evidence/focused-22ee979.json) on `22ee979` contains 32 passing cases from 20 selected functions on CPython 3.12.14. All recorded inputs match this checkout. 14 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
+
+[Build and hashes](build.md) · [Selection and rejected attempts](observations.md)
 
 ## Historical test records
 
@@ -33,11 +39,11 @@ Of 831 distinct named checks, 468 appear in those reports. For 215 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-01, R-12
+**Locally actionable** · R-01
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-01, R-12, X-03, X-04
+1. R-01, X-03, X-04
 2. R-02, X-05
 3. R-03
 
@@ -141,7 +147,7 @@ Wave | Task | Needs | State | Effect
 12 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, H-46, R-10, R-11 | checked | not applicable
 13 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | measured | mixed
 13 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
-13 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | implemented | not applicable
+13 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | checked | not applicable
 14 | [E-17](#e-17) Reconstruct the recursive workload's missing prediction labels | E-12 | checked | not applicable
 15 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
 16 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
@@ -1637,7 +1643,7 @@ Related work includes DSC-090, EXT-032.
 - [`graph.in.html`](../../../docs/implementation/audit/graph.in.html)
 - [`inspect`](../../../docs/implementation/audit/verify_graph.py#L14)
 - [`frontier`](../../../docs/implementation/audit/plan.py#L209)
-- [`test_frontier_separates_actionable_work_from_independent_decisions`](../../../tests/test_audit_plan.py#L126)
+- [`test_frontier_separates_actionable_work_from_independent_decisions`](../../../tests/test_audit_plan.py#L128)
 
 ### R-12
 
@@ -1645,7 +1651,7 @@ Related work includes DSC-090, EXT-032.
 
 Record exact selected tests, observations, archive digests and implementation revision. Detect missing or substituted evidence and unsupported status upgrades. Keep previous and current executions separate.
 
-Only directly observed nodes count toward current verification. Neither passing assertions nor preserved history establishes a production release.
+Only explicit matches in the isolated build observation count. Rejected setup and fixture attempts are separate. The full regression suite was not run.
 
 Related work includes DSC-090, EXT-032, REV-4.
 
@@ -1654,6 +1660,11 @@ Related work includes DSC-090, EXT-032, REV-4.
 - [`test_expected_failure_deselection_and_unexpected_phase_do_not_count`](../../../tests/test_audit_observe.py#L37)
 - [`test_pinned_observation_separates_input_drift_from_a_forged_pass`](../../../tests/test_audit_observe.py#L62)
 - [`test_candidate_sources_and_installed_bytes_must_match`](../../../tests/test_audit_observe.py#L96)
+- [`observations.md`](../../../docs/implementation/audit/observations.md)
+- [`focused-22ee979.json`](../../../docs/implementation/audit/evidence/focused-22ee979.json)
+- [`installed_record`](../../../docs/implementation/audit/plan.py#L233)
+- [`test_same_count_with_an_unreviewed_parameter_is_rejected_before_execution`](../../../tests/test_audit_observe.py#L131)
+- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L167)
 
 ### D-12
 
@@ -1742,7 +1753,7 @@ Related work includes DSC-090.
 
 - [`inspect`](../../../docs/implementation/audit/assertion_sites.py#L238)
 - [`verify_graph.py`](../../../docs/implementation/audit/verify_graph.py)
-- [`test_check_locations_cover_each_cited_test_including_delegated_cases`](../../../tests/test_audit_plan.py#L144)
+- [`test_check_locations_cover_each_cited_test_including_delegated_cases`](../../../tests/test_audit_plan.py#L146)
 - [`test_rechecks_current_bytes_and_rejects_bare_or_disappeared_tests`](../../../tests/test_audit_assertion_sites.py#L49)
 - [`test_only_verified_scenario_helpers_supply_wrapper_ranges`](../../../tests/test_audit_assertion_sites.py#L89)
 

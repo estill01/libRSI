@@ -230,6 +230,34 @@ def historical_records(items: Index) -> Row:
     return checker("historical_cases").inspect(items)
 
 
+def installed_record() -> Row:
+    """Only the pinned isolated observer supplies per-case installed results."""
+    build = checker("candidate")
+    candidate = build.reviewed()
+    path = HERE / "evidence/focused-22ee979.json"
+    observation: Row = checker("observe").read_report(
+        ROOT,
+        path,
+        pin="b87b72ac810bf4adfca173ff27224235fda4d622a106e6e896dd1fc760b1a33d",
+        revision=candidate["revision"],
+        wheel=candidate["artifacts"][build.WHEEL],
+    )
+    check(read(path)["source"] == candidate["archive"], "different observation source")
+    return observation
+
+
+def installed_cases(data: Row, key: str) -> Row:
+    """Select only citations with an exact observed test function."""
+    row = data["tasks"].get(key) or data["items"][key]
+    record = data["installed"]
+    cases = {
+        ref: [node for node in record["cases"] if node.partition("[")[0] == ref]
+        for ref in row.get("tests", row.get("refs", []))
+        if ref in record["tests"]
+    }
+    return {**{k: v for k, v in record.items() if k not in ("cases", "tests")}, "cases": cases}
+
+
 def compile_plan(*, complete: bool = False) -> Row:
     items, blocks = history()
     lines = review(items, sorted((HERE / "reviews").glob("*.json")))
@@ -295,6 +323,7 @@ def compile_plan(*, complete: bool = False) -> Row:
         remaining={key: remaining(tasks, [key]) for key in tasks},
         items=items,
         historical=historical_records(items),
+        installed=installed_record(),
         blocks=blocks,
         lines=lines,
         counts=dict(sorted(counts.items())),
@@ -307,6 +336,14 @@ def markdown(data: Row) -> str:
     items, tasks, counts = data["items"], data["tasks"], data["counts"]
     archived = data["historical"]["summary"]
     observed = archived["counts"]
+    installed = data["installed"]
+    count = sum(bool(installed_cases(data, key)["cases"]) for key in items)
+    relation = (
+        f"{len(installed['changes'])} recorded inputs have changed. The record applies "
+        "to the named build only."
+        if installed["changes"]
+        else "All recorded inputs match this checkout."
+    )
     all_refs = archived["all_references"]
     weak = Counter(x.get("verdict", "unreviewed") for x in items.values() if x["evidence"] == "S")
     indirect = sum(bool(x["caveats"]) for x in data["sites"].values())
@@ -350,6 +387,18 @@ def markdown(data: Row) -> str:
         "measurement and release decisions. A measured loss or a null result is a finished "
         "measurement. Only separately authorized deployment evidence can establish production "
         "readiness. No general release or field claim follows from this graph.",
+        "",
+        "## Installed checks",
+        "",
+        f"The [isolated observation](evidence/{Path(installed['receipt']).name}) on "
+        f"`{installed['revision'][:7]}` contains {len(installed['cases'])} passing cases "
+        f"from {len(installed['tests'])} selected functions on CPython {installed['python']}. "
+        f"{relation} {count} criteria cite at least one selected function. "
+        "This does not establish full coverage of those criteria. "
+        "Use the **Installed case recorded** filter in the graph or "
+        "`python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.",
+        "",
+        "[Build and hashes](build.md) · [Selection and rejected attempts](observations.md)",
         "",
         "## Historical test records",
         "",
@@ -493,6 +542,14 @@ def criteria(data: Row) -> str:
                     f"**{name}** — " + ", ".join(link(r, data["lines"]) for r in row[field]),
                     "",
                 ]
+        selection = installed_cases(data, key)
+        if selection["cases"]:
+            total = sum(len(v) for v in selection["cases"].values())
+            lines += [
+                f"[Installed cases](graph.html#{key}) · {selection['revision'][:7]} · "
+                f"{total} passed · {len(selection['cases'])} of {len(row['tests'])} cited functions",
+                "",
+            ]
         archived = data["historical"]["items"][key]
         lines += [
             f"[Historical records](graph.html#{key}) · {archived['recorded']} of "
@@ -556,6 +613,9 @@ def main() -> None:
     group.add_argument(
         "--checks", metavar="ID", help="Static assertion ranges for a review or task"
     )
+    group.add_argument(
+        "--observed", metavar="ID", help="Exact installed cases observed for a review or task"
+    )
     group.add_argument("--remaining", nargs="+")
     group.add_argument("--impact")
     group.add_argument("--ready", action="store_true", help="Unblocked local work")
@@ -563,7 +623,11 @@ def main() -> None:
     args = cli.parse_args()
     data = compile_plan(complete=args.complete)
     tasks = data["tasks"]
-    if args.checks:
+    if args.observed:
+        if args.observed not in tasks and args.observed not in data["items"]:
+            cli.error("Choose an ID in the work register or criterion reviews")
+        print(json.dumps(installed_cases(data, args.observed), indent=2))
+    elif args.checks:
         row = tasks.get(args.checks) or data["items"].get(args.checks)
         if row is None:
             cli.error("Choose an ID in the work register or criterion reviews")

@@ -88,6 +88,19 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
     page.locator("#query").fill("invalid criterion with no matches")
     assert not ids() and "No matches" in page.locator("#content").inner_text()
     page.locator("#reset").click()
+    page.locator("#archive").select_option("installed")
+    installed = data["installed"]
+    assert set(ids()) == {
+        k for k, v in data["items"].items() if set(v["tests"]) & installed["tests"].keys()
+    }
+    page.locator("#T-08").press("Enter")
+    observed = detail.locator(".installed").first
+    observed.locator("summary").click()
+    assert installed["revision"][:7] in observed.inner_text()
+    href = observed.locator("a").get_attribute("href")
+    assert href and href.endswith(installed["receipt"])
+    assert any(node in observed.inner_text() for node in installed["cases"])
+    layout()
     archive = data["historical"]["items"]
     for selector in ("none", "all", "some", "same"):
         page.locator("#archive").select_option(selector)
