@@ -487,17 +487,24 @@
     "source": [
       "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
       "src/librsi/contextual.py::ReuseEconomics.discounted_uses",
-      "src/librsi/resources/allocation.py::AllocationPolicy._estimate"
+      "src/librsi/resources/allocation.py::AllocationPolicy._estimate",
+      "src/librsi/tuning/priorities.py::prioritize",
+      "src/librsi/tuning/priorities.py::TrialEstimate._ceiling",
+      "src/librsi/tuning/priorities.py::TrialDecision.run",
+      "src/librsi/tuning/selection.py::_candidates"
     ],
     "tests": [
       "tests/test_resources.py::test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search",
       "tests/test_contextual_recursion.py::test_contextual_economics",
       "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work",
       "tests/test_allocation_precision.py::test_integer_volumes_and_history_keep_the_last_spendable_unit",
-      "tests/test_allocation_precision.py::test_nonterminating_mean_and_discount_do_not_authorize_a_tie"
+      "tests/test_allocation_precision.py::test_nonterminating_mean_and_discount_do_not_authorize_a_tie",
+      "tests/test_tuning_priorities.py::test_declared_utility_requires_a_ceiling_and_retains_failed_history",
+      "tests/test_tuning_priorities.py::test_measured_upper_bound_keeps_an_indivisible_unit_and_blocks_ties",
+      "tests/test_tuning_priorities.py::test_profile_self_time_can_supply_a_cap_only_with_adequate_coverage"
     ],
     "verdict": "covered",
-    "finding": "Utilization is estimated from recent equal-duration traffic and a planning horizon. Tests exclude an older high-traffic period, project 200 uses from the latest 80 and 120, and independently compute discounted future uses for a contextual selector. Recent traffic enters the calculation as a rational mean. A nonterminating mean and three discounted periods preserve exact break-even.",
+    "finding": "Utilization is estimated from recent equal-duration traffic and a planning horizon. Tests exclude an older high-traffic period, project 200 uses from the latest 80 and 120, and independently compute discounted future uses for a contextual selector. Recent traffic enters the calculation as a rational mean. A nonterminating mean and three discounted periods preserve exact break-even. A local decision now connects per-operation traffic to a prepared trial. The allocator retains the exact ratio of total observed work or self time to calls for the measured ceiling. The host chooses the horizon.",
     "gap": ""
   },
   "ECO-008": {
@@ -510,7 +517,11 @@
       "src/librsi/sessions/policies.py::Policy._estimate",
       "src/librsi/sessions/policies.py::Policy.decide",
       "src/librsi/sessions/rounds.py::Investigation._options",
-      "src/librsi/sessions/host.py::total"
+      "src/librsi/sessions/host.py::total",
+      "src/librsi/tuning/priorities.py::prioritize",
+      "src/librsi/tuning/priorities.py::TrialEstimate._ceiling",
+      "src/librsi/tuning/priorities.py::TrialDecision.run",
+      "src/librsi/tuning/selection.py::_candidates"
     ],
     "tests": [
       "tests/test_resources.py::test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search",
@@ -522,10 +533,15 @@
       "tests/test_session_value_precision.py::test_exact_net_order_and_strict_margin_survive_equal_display_values",
       "tests/test_session_value_precision.py::test_rank_exact_cost_per_success_before_stable_ties",
       "tests/test_session_value_precision.py::test_session_least_cost_distinguishes_small_confirmation_prices",
-      "tests/test_session_value_precision.py::test_unaffordable_fractional_charge_cannot_displace_a_funded_route"
+      "tests/test_session_value_precision.py::test_unaffordable_fractional_charge_cannot_displace_a_funded_route",
+      "tests/test_tuning_priorities.py::test_busiest_trial_loses_to_a_better_net_and_only_the_winner_runs",
+      "tests/test_tuning_priorities.py::test_positive_forecast_does_not_weaken_qualification_or_retry_the_runner_up",
+      "tests/test_tuning_priorities.py::test_inadequate_dropped_or_cancelled_work_cannot_consume_an_alternative",
+      "tests/test_tuning_priorities.py::test_declared_utility_requires_a_ceiling_and_retains_failed_history",
+      "tests/test_tuning_priorities.py::test_measured_upper_bound_keeps_an_indivisible_unit_and_blocks_ties"
     ],
     "verdict": "covered",
-    "finding": "The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance. Selection now uses the unrounded figures for affordability, comparison with the minimum net, and ranking. Tests distinguish a tied amount from the next unit even above 2**53. A route that exceeds the remaining allowance by a small confirmation fee no longer displaces an affordable one. The funded route reaches qualification.",
+    "finding": "The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance. Selection now uses the unrounded figures for affordability, comparison with the minimum net, and ranking. Tests distinguish a tied amount from the next unit even above 2**53. A route that exceeds the remaining allowance by a small confirmation fee no longer displaces an affordable one. The funded route reaches qualification. A measured workload with two candidate trials selects the smaller workload because its expected net benefit is higher. A call cap, missing coverage, dropped observations, prior stagnation, or a failed qualification prevents further calls outside the approved trial.",
     "gap": ""
   },
   "ECO-009": {

@@ -8,6 +8,7 @@ from .activity import Activity, Opportunity
 from .capturing import Capture, capture
 from .followup import FollowUp
 from .operation import prepare_operation
+from .priorities import TrialDecision, TrialEstimate, prioritize
 from .profiling import FunctionProfile, ProfileReport, profile_workload
 from .project import Project
 from .routing import Route
@@ -27,6 +28,9 @@ __all__ = [
     "scout",
     "Investigation",
     "select",
+    "prioritize",
+    "TrialDecision",
+    "TrialEstimate",
     "FunctionProfile",
     "ProfileReport",
     "profile_workload",

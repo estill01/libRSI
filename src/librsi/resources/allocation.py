@@ -156,12 +156,20 @@ class AllocationPolicy:
         """Estimate benefit from recent marginal gains, bounded by remaining headroom."""
         return self._estimate(opportunity)[0]
 
-    def _estimate(self, opportunity: Opportunity) -> tuple[ValueForecast, Fraction]:
+    def _estimate(
+        self, opportunity: Opportunity, *, measured_cap: Fraction | None = None
+    ) -> tuple[ValueForecast, Fraction]:
         traffic = opportunity.recent_uses[-self.window :]
         uses = Fraction(self.periods * sum(traffic), len(traffic))
         history = opportunity.returns
         recent = history[-self.window :]
         potential = _price(opportunity.remaining_gain_per_use)
+        if measured_cap is not None:
+            # A trial can measure a total over multiple calls. Keep its per-use
+            # limit as a ratio so multiplying by traffic recovers the actual total.
+            if _display(measured_cap) != opportunity.remaining_gain_per_use or measured_cap < 0:
+                raise ValueError("measured cap differs from the declared opportunity")
+            potential = measured_cap
         if recent:
             gain = min(potential, sum((r._net for r in recent), Fraction()) / len(recent))
             loss = sum((r._loss for r in recent), Fraction()) / len(recent)

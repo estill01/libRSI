@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1286 distinct tests across the reviews and work register, including 478 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1292 distinct tests across the reviews and work register, including 484 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 34 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 36 candidate inputs have changed. 3 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,20 +37,19 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1002 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1008 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-22
+**Locally actionable** · R-22
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-22, X-03, X-04
-2. R-22, X-05
-3. R-02
-4. R-03
+1. R-22, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -163,7 +162,7 @@ Wave | Task | Needs | State | Effect
 8 | [H-56](#h-56) Reprice the final independent evidence with the original invoice | D-08, H-35 | checked | not applicable
 8 | [H-70](#h-70) Order measured opportunities before rounding display shares | D-11, D-09 | checked | not applicable
 8 | [H-75](#h-75) Compare expected value and costs before rounding | H-35, H-63 | checked | not applicable
-9 | [D-22](#d-22) Choose an affordable trial by its expected incremental value | H-70, H-75, D-11 | active | untested
+9 | [D-22](#d-22) Choose an affordable trial by its expected incremental value | H-70, H-75, D-11 | checked | not applicable
 9 | [E-15](#e-15) Specify order-aware direct controls for the 512-use result | E-01, E-14 | reviewed | not applicable
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
 9 | [H-49](#h-49) Use the review population and exact values to freeze finalists | D-12, H-19 | checked | not applicable
@@ -3311,7 +3310,7 @@ The host supplies traffic, costs, qualification and gains. Very deep discount po
 Related work includes ECO-005, ECO-006, ECO-007, ECO-008, ECO-011, ECO-012.
 
 - [`AllocationPolicy._estimate`](../../../src/librsi/resources/allocation.py#L159)
-- [`AllocationPolicy.choose`](../../../src/librsi/resources/allocation.py#L192)
+- [`AllocationPolicy.choose`](../../../src/librsi/resources/allocation.py#L200)
 - [`_discount`](../../../src/librsi/resources/allocation.py#L30)
 - [`resources.md`](../../../docs/resources.md)
 - [`test_zero_and_decimal_margins_hold_at_exact_break_even`](../../../tests/test_allocation_precision.py#L16)
@@ -3355,3 +3354,16 @@ Connect a measured window and separate opportunity assumptions to a prepared tri
 A measurement window supports prioritization. It cannot establish transfer or net improvement by itself.
 
 Related work includes B36, B46, ECO-007, ECO-008.
+
+- [`prioritize`](../../../src/librsi/tuning/priorities.py#L95)
+- [`TrialEstimate._ceiling`](../../../src/librsi/tuning/priorities.py#L63)
+- [`TrialDecision.run`](../../../src/librsi/tuning/priorities.py#L80)
+- [`_candidates`](../../../src/librsi/tuning/selection.py#L59)
+- [`AllocationPolicy._estimate`](../../../src/librsi/resources/allocation.py#L159)
+- [`test_busiest_trial_loses_to_a_better_net_and_only_the_winner_runs`](../../../tests/test_tuning_priorities.py#L41)
+- [`test_positive_forecast_does_not_weaken_qualification_or_retry_the_runner_up`](../../../tests/test_tuning_priorities.py#L75)
+- [`test_inadequate_dropped_or_cancelled_work_cannot_consume_an_alternative`](../../../tests/test_tuning_priorities.py#L92)
+- [`test_declared_utility_requires_a_ceiling_and_retains_failed_history`](../../../tests/test_tuning_priorities.py#L121)
+- [`test_measured_upper_bound_keeps_an_indivisible_unit_and_blocks_ties`](../../../tests/test_tuning_priorities.py#L145)
+- [`test_profile_self_time_can_supply_a_cap_only_with_adequate_coverage`](../../../tests/test_tuning_priorities.py#L161)
+- [`activity.md`](../../../docs/activity.md)

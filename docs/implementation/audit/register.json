@@ -4711,7 +4711,7 @@
         "H-75",
         "D-11"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "B36",
         "B46",
@@ -4720,8 +4720,21 @@
       ],
       "acceptance": "Connect a measured window and separate opportunity assumptions to a prepared trial, keep the call ceiling, explain abstentions, run only the chosen comparison and leave the application unchanged.",
       "limit": "A measurement window supports prioritization. It cannot establish transfer or net improvement by itself.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "src/librsi/tuning/priorities.py::prioritize",
+        "src/librsi/tuning/priorities.py::TrialEstimate._ceiling",
+        "src/librsi/tuning/priorities.py::TrialDecision.run",
+        "src/librsi/tuning/selection.py::_candidates",
+        "src/librsi/resources/allocation.py::AllocationPolicy._estimate",
+        "tests/test_tuning_priorities.py::test_busiest_trial_loses_to_a_better_net_and_only_the_winner_runs",
+        "tests/test_tuning_priorities.py::test_positive_forecast_does_not_weaken_qualification_or_retry_the_runner_up",
+        "tests/test_tuning_priorities.py::test_inadequate_dropped_or_cancelled_work_cannot_consume_an_alternative",
+        "tests/test_tuning_priorities.py::test_declared_utility_requires_a_ceiling_and_retains_failed_history",
+        "tests/test_tuning_priorities.py::test_measured_upper_bound_keeps_an_indivisible_unit_and_blocks_ties",
+        "tests/test_tuning_priorities.py::test_profile_self_time_can_supply_a_cap_only_with_adequate_coverage",
+        "docs/activity.md"
+      ],
+      "effect": "not applicable"
     }
   }
 }
