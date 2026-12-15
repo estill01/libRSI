@@ -4,12 +4,22 @@
 
 **Try a change, measure its effect on fresh cases, and use it only if it earns adoption.**
 
-libRSI searches for better configurations, programs and search strategies.
-You provide the target, a way to score its output, a workload and a budget.
-It records what it tried, why it chose a candidate and whether the change
-survived verification. By default, you get a recommendation.
+libRSI finds places to improve an application, searches for better configurations,
+programs or search strategies, and records the evidence behind its recommendation.
+You decide which operations it may observe, what it can try, how to judge
+the result and how much to spend. You can work entirely offline.
 
 **Python 3.12–3.14 · Typed API · MIT** · [Dependencies and migration](docs/dependencies.md)
+
+## Where to start
+
+| What you have | First step |
+| --- | --- |
+| A project directory | [Inspect the workspace](docs/tuning-workspace.md) without importing the application. |
+| A trusted Python workflow and a few replayable functions | [Measure where time goes and find tunable settings](docs/tuning-scout.md). |
+| An explicit objective, examples and a correctness check | [Tune a function](docs/tuning.md) or [call an operation in another language](docs/tuning-operation.md). |
+| A request in natural language | [Bind it to a registered target and metric](docs/grounded-intake.md). |
+| A proposal from another project | [Check the definitions and local evidence](docs/exchange-recipient.md) before trying it. |
 
 ## Run an offline experiment
 
@@ -36,7 +46,36 @@ includes relative paths and identifiers. Review it before sharing.
 
 ```bash
 python -I -m librsi inspect ./project --human
+python -I -m librsi inspect ./project --workspace --human
 ```
+
+For a runnable example, try `python -I examples/stockroom/run.py`. A
+[stockroom service](examples/stockroom/run.py) repeatedly scans inventory
+changes. libRSI profiles the requests, identifies a choice of lookup method
+and collects a separate sample for comparison. SQLite independently checks
+answers for eight new stores. The budget allows up to 120 trial calls.
+Compare `suggested` to `active` in the output. The service keeps its
+original method. Timings depend on the machine.
+
+To use the same approach with a trusted, synchronous Python application,
+provide two fresh replays and the functions you approve for inspection.
+For a function with a keyword-only `Literal` setting, the first step is
+
+```python
+from librsi.tuning import scout
+
+ranking = scout("./project", initial_workload, allow=[lookup])
+if ranking.lead:
+    print(ranking.lead.component, ranking.lead.share, ranking.controls)
+```
+
+Here `lookup` and `initial_workload` come from your application. This runs
+the first workload once. The [next steps](docs/tuning-scout.md) show how to
+authorize a second replay, retain a small window of examples and plan a
+comparison. A large share of elapsed time alone says little about possible
+savings. In [three application studies](docs/application-evaluations.md),
+all three changes met the local objective, but only one scenario supported
+switching after costs.
 
 The [discovery guide](docs/discovery-guide.md) starts with a project folder
 and a short request. Preview the plan, approve a bounded investigation, then
@@ -177,6 +216,12 @@ On [1,344 offline trials](docs/qualification.md) the recursive arm spent
 more effort and showed no clear average advantage over direct adaptive search.
 No selector revision qualified in that study. The [full report](docs/benchmarks/qualification/report.md)
 includes the negative results, costs and uncertainty intervals.
+
+A [follow-up on 36 streams](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/recursion-results.md)
+charged 5,904 additional evaluations for selector training. Every revision
+was declined. Start with direct search. Use a [matched pilot](docs/reuse.md)
+before paying for another layer of optimization. Compare against spending
+the same effort on the underlying tasks, a fixed rule and doing nothing.
 
 A separate [scheduling study](docs/native-sequence-benchmark.md) measured
 retained programs over 512 unseen synthetic workloads. Ordinary optimization
@@ -328,6 +373,9 @@ chooses among prewritten configurations and portfolios.
 
 ## Guides
 
+- [Tuning with providers](docs/tuning-providers.md) · [Component tuning](docs/component-tuning.md) · [Impact and costs](docs/tuning-impact.md)
+- [Persistent comparisons](docs/journal.md) · [Session upgrades and recovery](docs/session-storage.md) · [Reproducible builds](docs/reproducible-builds.md)
+- [Application results](docs/application-evaluations.md) · [Ablation results](docs/ablation-results.md) · [When recursion pays](docs/reuse.md)
 - [Autonomous profiles](docs/autonomous.md) · [Strategies and transfer](docs/search.md) · [Lifecycle](docs/lifecycle.md)
 - [JAZ, DSPy and GEPA](docs/computational-procedures.md) · [Symbolic programs](docs/symbolic.md) · [Discovery library](docs/discovery.md)
 - [Experimental design](docs/experimental-design.md) · [Paired comparisons](docs/paired-comparisons.md) · [Resources](docs/resources.md)
@@ -338,6 +386,9 @@ chooses among prewritten configurations and portfolios.
 
 Your application owns metric quality, execution isolation and external effects.
 libRSI owns the experiment and decision records. Maintainers can inspect the
-[implementation graph and verification register](https://github.com/estill01/libRSI/blob/main/docs/implementation/program.md).
+[engineering audit](https://github.com/estill01/libRSI/tree/main/docs/implementation/audit)
+and [original register](https://github.com/estill01/libRSI/blob/main/docs/implementation/program.md).
+Download the audit's `graph.html` and open it offline to explore dependencies,
+individual requirements, named checks and remaining limitations.
 
 libRSI-owned material is [MIT licensed](LICENSE). [Separate upstream license boundaries](docs/license-decision.md).

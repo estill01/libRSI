@@ -5,7 +5,33 @@ not been published or tagged by this tracker run.
 
 ## 0.3.0 - Unreleased
 
+### Upgrading a working profile
+
+Stop all writers, reconcile outstanding effects and back up the whole profile
+before changing versions. Upgrade readers and workers together. New writes to
+[large sessions](docs/session-storage.md) can use a separate checkpoint that
+older clients reject. The native [compact checkpoint](docs/journal.md) is
+opt-in. Old interruptions can lack an operation ID. Check external records
+before restarting. An unresolved charge must never be counted as a free retry.
+
 ### Added
+
+- [Local tuning](docs/tuning.md) can start from a single function, an observed
+  workflow or an explicit objective. [Workspace inspection](docs/tuning-workspace.md)
+  includes Python, Node, Cargo and Go declarations. [Scouting](docs/tuning-scout.md)
+  keeps profiling, capture and comparison separately authorized.
+- [Operation adapters](docs/tuning-operation.md) accept independent hosts.
+  [Impact analysis](docs/tuning-impact.md) includes fresh groups, costs,
+  stronger controls and protected outcomes. [Application studies](docs/application-evaluations.md)
+  report held-out gains and losses alongside the original decisions.
+- [Persistent comparisons](docs/journal.md) reserve work before measurement,
+  retain interrupted monitoring costs and require explicit reconciliation.
+  Revoking a study stops subsequent dispatch. The host remains responsible for
+  stopping calls already in flight and settling their bills.
+- [Field comparisons](docs/exchange-field.md) distinguish independent populations,
+  semantic challenges and the evidence required to extend a decision. A
+  [matched pilot](docs/reuse.md) estimates whether tuning a search policy
+  pays for its extra work.
 
 - Added [local registry watches](docs/exchange-watch.md) with durable change
   records and [two-stage screening](docs/exchange.md#reserve-a-second-comparison).
