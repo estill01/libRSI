@@ -5030,7 +5030,7 @@
       "needs": [
         "H-77"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "ECO-008",
         "REP-006",
@@ -5038,7 +5038,20 @@
       ],
       "acceptance": "Refuse an inconsistent profile, a second request claiming the run ID and a missing or changed decision before paying for work. A rejected concurrent attempt must report zero spend.",
       "limit": "Coordination requires the original local profile. Replicated files are outside its control.",
-      "refs": [],
+      "refs": [
+        "src/librsi/autonomous/journal.py::check_pilot",
+        "src/librsi/tuning/_pilot_journal.py::check_main",
+        "src/librsi/tuning/pilot.py::resume_pilot",
+        "docs/tuning-pilot.md",
+        "tests/test_tuning_pilot_authority.py::test_selected_main_requires_its_profile_at_dispatch",
+        "tests/test_tuning_pilot_authority.py::test_profile_object_cannot_redirect_sampling_or_handoff",
+        "tests/test_tuning_pilot_authority.py::test_resume_rechecks_exact_receipt_under_the_native_lease",
+        "tests/test_tuning_pilot_authority.py::test_live_claim_blocks_conflicting_targets_and_refused_attempt_bills_nothing",
+        "tests/test_tuning_pilot_authority.py::test_claim_arriving_between_preflight_and_reservation_wins",
+        "tests/test_tuning_pilot_authority.py::test_aborted_retry_cannot_claim_old_charges_or_grant_main_authority",
+        "tests/test_tuning_pilot_authority.py::test_legacy_receipts_are_verifiable_but_cannot_fund_new_work",
+        "tests/test_tuning_pilot_authority.py::test_prior_native_collision_flags_review_without_changing_the_receipt"
+      ],
       "effect": "not applicable"
     },
     "H-79": {
@@ -5046,7 +5059,7 @@
       "needs": [
         "D-23"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "ECO-008",
         "EVA-012",
@@ -5054,7 +5067,22 @@
       ],
       "acceptance": "Reject a negative request mix even when the average family improves. Check substitute call forms, bound defaults and deterministic eligibility, preserving the older evidence format for review.",
       "limit": "An adaptive search can decide to try a different setting. The pilot never grants deployment.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/_pilot_plan.py::_roster",
+        "src/librsi/tuning/_pilot_plan.py::_identity_parts",
+        "src/librsi/tuning/_pilot_plan.py::_grid_rank",
+        "src/librsi/tuning/_pilot_review.py::assess",
+        "docs/tuning-pilot.md",
+        "tests/test_tuning_pilot_review.py::test_request_losses_veto_a_positive_group_estimate",
+        "tests/test_tuning_pilot_review.py::test_request_ceiling_and_decimal_conversion_keep_the_exact_tie",
+        "tests/test_tuning_pilot_review.py::test_v1_verifies_the_original_group_only_decision",
+        "tests/test_tuning_pilot_review.py::test_substitute_must_match_lookup_without_expanding_development_forms",
+        "tests/test_tuning_pilot_review.py::test_routed_fallback_can_handle_a_new_form_outside_the_active_branch",
+        "tests/test_tuning_pilot_review.py::test_shared_substitute_binds_hidden_defaults_across_components",
+        "tests/test_tuning_pilot_review.py::test_shared_method_is_tunable_elsewhere_and_accepts_named_inputs",
+        "tests/test_tuning_pilot_review.py::test_typed_grid_rank_and_no_second_pilot_on_a_sampled_trial",
+        "tests/test_tuning_pilot_review.py::test_real_grid_checks_reachability_without_expanding_large_grids"
+      ],
       "effect": "not applicable"
     },
     "H-80": {

@@ -248,11 +248,13 @@ class Trial:
     """A single-use, recommendation-only comparison with an inspectable plan."""
 
     plan: FrozenMap
-    _run: Callable[[], Result] = field(repr=False)
+    _run: Callable[[str | None], Result] = field(repr=False)
     _check: Check = field(repr=False)
     _attempt: _Attempt = field(repr=False)
     _resolution: Resolution = field(repr=False)
     _source: Source = field(repr=False)
+    _native_request: str | None = field(repr=False)
+    _pilot_root: str | None = field(default=None, repr=False)
 
     @property
     def available(self) -> bool:
@@ -282,7 +284,7 @@ class Trial:
             if not self.plan["ready"]:
                 raise BudgetExceeded("insufficient budget for the planned comparison")
             attempt.started = True
-        result = self._run()
+        result = self._run(self._pilot_root)
         self._check()
         with attempt.gate:
             attempt.result = Recommendation(self.plan, result)
@@ -544,9 +546,12 @@ def prepare(
         budget = replace(budget, compute_units=maximum)
     budget = replace(budget, evaluations=cap)
     attempt = _Attempt()
+    directory = profile.directory if profile is not None else None
 
     def check() -> None:
         attempt.check()
+        if profile is not None and profile.directory != directory:
+            raise ValueError("the prepared profile directory changed")
         binding.live()
 
     target = Target(
@@ -587,7 +592,8 @@ def prepare(
         search=search,
         strategies={k: _Guarded(v, check) for k, v in strategies.items()} if strategies else None,
     )
-    preview = (profile or RSI.open(".")).plan(**kwargs)
+    preview, request = (profile or RSI.open("."))._validated_plan(**kwargs)
+    native_request = digest(request.identity) if profile is not None else None
     if budget.compute_units is not None and budget.compute_units < repeats * preview[
         "minimum_samples"
     ] + (4 + review_arms) * len(regressions):
@@ -619,11 +625,14 @@ def prepare(
         persistence=profile is not None,
     )
 
-    def execute() -> Result:
+    def execute(pilot_root: str | None) -> Result:
         if profile is not None:
+            if pilot_root is not None:
+                assert directory is not None
+                return profile.improve(**kwargs, _pilot=(directory, pilot_root))
             return profile.improve(**kwargs)
-        with TemporaryDirectory(prefix="librsi-") as directory:
-            return RSI.open(directory).improve(**kwargs)
+        with TemporaryDirectory(prefix="librsi-") as temporary:
+            return RSI.open(temporary).improve(**kwargs)
 
     def current() -> None:
         check()
@@ -642,12 +651,12 @@ def prepare(
         goal,
         measure,
         repeats,
-        profile.directory if profile is not None else None,
+        directory,
         target,
         criteria_root(goal.root, kwargs["scorer_id"], "group", weighted=bool(frequencies)),
         run_id,
     )
-    return Trial(FrozenMap(preview), execute, current, attempt, resolution, source)
+    return Trial(FrozenMap(preview), execute, current, attempt, resolution, source, native_request)
 
 
 def tune(function: Fn, cases: Sequence[Case], **options: Any) -> Recommendation:

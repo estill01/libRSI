@@ -10,10 +10,17 @@ from typing import Any
 from ..identity import FrozenMap, digest
 from ..objectives import Objective, _bound
 from ..resources.allocation import _discount, _display, _price
-from ._pilot_plan import Row, ratio
+from ._pilot_plan import _SCHEMA, Row, ratio
+
+_DECISIONS = {
+    "librsi.pilot-plan/v1": "librsi.pilot-decision/v1",
+    _SCHEMA: "librsi.pilot-decision/v2",
+}
 
 
-def _effect(offer: Mapping[str, Any], samples: Mapping[str, Any], comparisons: int) -> Row:
+def _effect(
+    offer: Mapping[str, Any], samples: Mapping[str, Any], comparisons: int, *, per_request: bool
+) -> Row:
     goal = Objective(**offer["objective"])
     groups = tuple(samples["groups"])
     if (
@@ -26,7 +33,13 @@ def _effect(offer: Mapping[str, Any], samples: Mapping[str, Any], comparisons: i
     after = tuple(goal.measure(v) for v in samples["challenger"])
     if digest(dict(groups=groups, baseline=before, challenger=after)) != digest(samples):
         raise ValueError("unexpected pilot measurements")
-    effect = goal.compare(before, after, groups=groups, comparisons=comparisons)
+    effect = goal.compare(
+        before,
+        after,
+        groups=groups,
+        comparisons=comparisons,
+        frequencies=(1,) * len(groups) if per_request else None,
+    )
     effect["baseline_violations"] = sorted({v for row in before for v in goal.violations(row)})
     return effect
 
@@ -35,6 +48,11 @@ def assess(
     plan: FrozenMap, observed: Mapping[str, Any], usage: Mapping[str, Any]
 ) -> tuple[FrozenMap, tuple[str, ...]]:
     """Rebuild every paired comparison and threshold from the full registered family."""
+    if plan["schema"] not in _DECISIONS:
+        raise ValueError("unknown pilot pricing rule")
+    # An earlier receipt must reproduce its original group-only calculation.
+    # New decisions also veto any loss on the observed mix of requests.
+    per_request = plan["schema"] == _SCHEMA
     names = plan["order"]
     ready = plan["ready"]
     if (
@@ -52,8 +70,13 @@ def assess(
         row = rows[name] = dict(plan=offer["plan"], decision="held", next_cost=offer["next_cost"])
         if not ready:
             continue
-        effect = _effect(offer, observed[name], len(names))
+        effect = _effect(offer, observed[name], len(names), per_request=per_request)
         lower = _bound(effect["metrics"][offer["primary"]], "lower")
+        if per_request:
+            # Traffic counts calls. A large correlated group still has one
+            # vote in the interval but can dominate the work actually paid.
+            mix = effect["request_mix"]["metrics"][offer["primary"]]
+            lower = min(lower, Fraction(*mix["ratio"]))
         discount = _discount(Decimal(str(policy["depth_discount"])), offer["depth"])
         capped = min(Fraction(*offer["ceiling_ratio"]), lower * _price(offer["value_per_unit"]))
         price = _price(offer["next_cost"])
@@ -74,7 +97,7 @@ def assess(
     if order:
         rows[order[0]]["decision"] = "selected"
     body = dict(
-        schema="librsi.pilot-decision/v1",
+        schema=_DECISIONS[plan["schema"]],
         plan_root=plan["root"],
         evidence_root=plan["evidence_root"],
         selected=order[0] if order else None,
@@ -96,14 +119,15 @@ def verify_pilot(
 ) -> FrozenMap:
     """Verify a saved decision against its independently retained digest and original plan.
 
-    This covers completed and preflight-held pilots. It cannot attest to
-    measurements made by the host or authorize a new call.
+    This covers completed and preflight-held pilots under their original
+    rules. A verified v1 receipt retains its historical group-only price.
+    Verification cannot attest to host measurements or authorize a new call.
     """
     try:
         sealed = FrozenMap(plan)
         fields = sealed.to_dict()
         root = fields.pop("root")
-        if root != digest(fields) or sealed["schema"] != "librsi.pilot-plan/v1":
+        if root != digest(fields) or sealed["schema"] not in _DECISIONS:
             raise ValueError("changed pilot plan")
         rebuilt, _ = assess(sealed, report["observations"], report["resource_usage"])
         if rebuilt["root"] != expected_root or digest(rebuilt) != digest(report):

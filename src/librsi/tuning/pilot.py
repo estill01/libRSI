@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
+import secrets
 import threading
 from collections.abc import Iterator, Sequence
 from contextlib import ExitStack, contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from ..autonomous import RSI, journal
 from ..identity import FrozenMap, digest
 from ..resources import AllocationPolicy, Budget, BudgetExceeded, Cancelled, Ledger
-from ._pilot_journal import Slot, claim, pilot_record
+from ._pilot_journal import Slot, claim, pilot_record, require_current
 from ._pilot_plan import Item, Pilot, Row, design
 from ._pilot_review import assess, verify_pilot
 from .activity import Activity, Opportunity, _Application
@@ -122,7 +123,7 @@ class PilotStudy:
 
     def _abort(self, observed: Row, usage: Row) -> FrozenMap:
         body = dict(
-            schema="librsi.pilot-decision/v1",
+            schema="librsi.pilot-decision/v2",
             plan_root=self.plan["root"],
             state="aborted",
             observations=observed,
@@ -139,6 +140,7 @@ class PilotStudy:
         self._fresh()
 
         def admit() -> None:
+            self._check()
             ledger.check()
             calls = ledger.remaining_compute_units
             if (
@@ -179,7 +181,10 @@ class PilotStudy:
                 winner = items[order[0]]
                 assert winner.lead is not None
                 alternatives = tuple(lead for n in order[1:] if (lead := items[n].lead) is not None)
-                investigation = Investigation(winner.lead, alternatives, winner.trial)
+                trial = winner.trial
+                if trial._source.directory is not None:
+                    trial = replace(trial, _pilot_root=report["root"])
+                investigation = Investigation(winner.lead, alternatives, trial)
             return TrialDecision(investigation, report)
 
     def run(self, *, ledger: Ledger | None = None) -> TrialDecision:
@@ -206,9 +211,13 @@ class PilotStudy:
             tokens=0,
             max_cost_usd=0,
         )
-        account = (
-            Ledger(budget) if ledger is None else ledger.child("pilot-" + self.plan["root"], budget)
-        )
+        # The plan cap survives a retry. Only this attempt's charges belong
+        # on its receipt, including when another owner is using the same cap.
+        if ledger is None:
+            account = Ledger(budget)
+        else:
+            family = ledger.child("pilot-" + self.plan["root"], budget)
+            account = family.child("attempt-" + secrets.token_hex(16))
         observed: Row = {}
         try:
             decision = self._dispatch(account, observed)
@@ -272,8 +281,13 @@ def resume_pilot(trial: Trial, *, expected_root: str) -> TrialDecision:
     plan, report = record["plan"], record["report"]
     if report["root"] != expected_root:
         raise ValueError("different pilot receipt")
+    require_current(record["review"])
     name = trial.plan["component"]
-    if report["selected"] != name or plan["trials"][name]["plan"] != digest(trial.plan):
+    if (
+        report["selected"] != name
+        or plan["trials"][name]["plan"] != digest(trial.plan)
+        or plan["trials"][name]["native_request"] != trial._native_request
+    ):
         raise ValueError("supply the selected trial with the original plan")
     journal.bind_all(source.directory, ((source.native, source.criteria),), existing=True)
 
@@ -292,5 +306,8 @@ def resume_pilot(trial: Trial, *, expected_root: str) -> TrialDecision:
 
     _, order = assess(plan, report["observations"], report["resource_usage"])
     return TrialDecision(
-        Investigation(lead(name), tuple(lead(k) for k in order[1:]), trial), report
+        Investigation(
+            lead(name), tuple(lead(k) for k in order[1:]), replace(trial, _pilot_root=expected_root)
+        ),
+        report,
     )

@@ -243,6 +243,35 @@ def history(directory: Path, target: str | None = None) -> tuple[dict[str, Any],
         )
 
 
+def pilot_key(db: sqlite3.Connection, run_id: str) -> str | None:
+    """An optional pilot claims the same profile-wide run ID as a native investigation."""
+    if not db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='tuning_pilot_claims_v1'"
+    ).fetchone():
+        return None
+    row = db.execute(
+        "SELECT id FROM tuning_pilot_claims_v1 WHERE request=?", (digest(label(run_id)),)
+    ).fetchone()
+    return row[0] if row else None
+
+
+def check_pilot(
+    db: sqlite3.Connection, run_id: str, request: Request, expected_root: str | None
+) -> str | None:
+    """Check any pilot before changing bindings, while holding the target lease."""
+    with db:
+        db.execute("BEGIN")
+        key = pilot_key(db, run_id)
+        if key is None:
+            if expected_root is not None:
+                raise ValueError("missing selected pilot receipt")
+            return None
+        from ..tuning._pilot_journal import check_main
+
+        check_main(db, key, run_id, request.target.name, digest(request.identity), expected_root)
+        return key
+
+
 @dataclass(frozen=True, slots=True)
 class _EvidenceSnapshot:
     ledger: EvidenceLedger
@@ -262,6 +291,7 @@ class Journal:
         head: FrozenMap,
         *,
         compact_checkpoints: bool = False,
+        pilot: str | None = None,
     ) -> None:
         self.db = db
         self.run_id = label(run_id)
@@ -284,6 +314,10 @@ class Journal:
         self._issuing: dict[str, str] | None = None
         identity = digest(request.identity)
         db.execute("BEGIN IMMEDIATE")
+        # Another target could have claimed this ID after the admission
+        # check. Compare again in the transaction that reserves the cases.
+        if pilot_key(db, run_id) != pilot:
+            raise ValueError("pilot claim changed before main investigation")
         existing = db.execute("SELECT body,root FROM runs WHERE id=?", (run_id,)).fetchone()
         if existing is None:
             reserve(

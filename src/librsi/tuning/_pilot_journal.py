@@ -14,6 +14,7 @@ from ..autonomous.contracts import label
 from ..experimental import EvidenceLedger
 from ..identity import FrozenMap, canonical_json, digest
 from ._follow_journal import _checked, _reader, _reserved
+from ._pilot_plan import _SCHEMA as _PLAN_SCHEMA
 from ._pilot_plan import Item, Row
 from ._pilot_review import verify_pilot
 
@@ -138,21 +139,69 @@ def _read(db: sqlite3.Connection, key: str) -> FrozenMap:
     )
 
 
+def _review(db: sqlite3.Connection, plan: FrozenMap, run_id: str) -> tuple[str, ...]:
+    """Check the queried run's compatibility without changing historical evidence."""
+    holds = [] if plan["schema"] == _PLAN_SCHEMA else ["legacy-pilot-plan"]
+    prior = db.execute("SELECT name,body,root FROM runs WHERE id=?", (run_id,)).fetchone()
+    if prior is not None:
+        offer = plan["trials"].get(prior[0])
+        try:
+            state = journal._checked(prior[1], prior[2])
+            matches = bool(
+                offer
+                and offer["request_id"] == digest(run_id)
+                and state["run_id"] == run_id
+                and digest(state["request"]) == state["identity"]
+                and (plan["schema"] != _PLAN_SCHEMA or offer["native_request"] == state["identity"])
+            )
+        except (KeyError, ValueError, TypeError):
+            matches = False
+        if not matches:
+            holds.append("conflicting-main-run")
+    return tuple(holds)
+
+
+def require_current(review: tuple[str, ...]) -> None:
+    if review:
+        reasons = ", ".join(review)
+        raise ValueError(f"pilot requires review ({reasons}), prepare a separate main run ID")
+
+
+def check_main(
+    db: sqlite3.Connection,
+    key: str,
+    run_id: str,
+    name: str,
+    identity: str,
+    expected_root: str | None,
+) -> None:
+    """The claim fences every native request. Only a pilot handoff needs a selection."""
+    entry = _read(db, key)
+    plan, report = entry["plan"], entry["report"]
+    require_current(_review(db, plan, run_id))
+    offer = plan["trials"].get(name)
+    if not offer or offer["request_id"] != digest(run_id) or offer["native_request"] != identity:
+        raise ValueError("pilot reserved this run ID for a different main request")
+    if expected_root is not None and (
+        entry["state"] != "completed"
+        or report["root"] != expected_root
+        or report["selected"] != name
+    ):
+        raise ValueError("different or incomplete selected pilot receipt")
+
+
 def pilot_record(profile: RSI, run_id: str) -> FrozenMap | None:
-    """Inspect the last committed boundary for any main run in a pilot, without claiming it."""
-    request = digest(label(run_id))
+    """Inspect one pilot. The unsealed review reasons describe this run's current profile."""
+    run_id = label(run_id)
     path = profile.directory / "investigations.sqlite"
     if not path.is_file():
         return None
     with _reader(path) as db:
-        if not db.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='tuning_pilot_claims_v1'"
-        ).fetchone():
+        key = journal.pilot_key(db, run_id)
+        if key is None:
             return None
-        row = db.execute(
-            "SELECT id FROM tuning_pilot_claims_v1 WHERE request=?", (request,)
-        ).fetchone()
-        return _read(db, row[0]) if row else None
+        entry = _read(db, key)
+        return FrozenMap({**entry, "review": _review(db, entry["plan"], run_id)})
 
 
 @dataclass(slots=True, repr=False)
@@ -234,6 +283,10 @@ def _open(
             entry = _read(db, key)
             if entry["state"] != "completed":
                 raise RuntimeError(f"pilot already {entry['state']}, inspect pilot_record")
+            for item in items:
+                run_id = item.trial._source.run_id
+                assert run_id is not None
+                require_current(_review(db, plan, run_id))
             journal.bind_all(directory, bindings, existing=True)
             return entry["report"]
         admit()

@@ -183,9 +183,27 @@ class RSI:
         **kwargs: Any,
     ) -> dict[str, Any]:
         """Validate splits and bound work without opening storage or calling providers."""
+        plan, _ = self._validated_plan(
+            run_id=run_id,
+            strategies=strategies,
+            cost_per_sample_usd=cost_per_sample_usd,
+            model_calls_per_sample=model_calls_per_sample,
+            **kwargs,
+        )
+        return plan
+
+    def _validated_plan(
+        self,
+        *,
+        run_id: str | None = None,
+        cost_per_sample_usd: float | None = None,
+        model_calls_per_sample: int | None = None,
+        **kwargs: Any,
+    ) -> tuple[dict[str, Any], Request]:
+        """Retain the exact request for callers that pin a later admission."""
         if run_id is not None:
             label(run_id)
-        request = self._request(**kwargs, strategies=strategies)
+        request = self._request(**kwargs)
         plan = request.plan()
         rates = Budget(max_cost_usd=cost_per_sample_usd, model_calls=model_calls_per_sample)
         if rates.max_cost_usd is not None:
@@ -214,7 +232,7 @@ class RSI:
         ):
             plan["blockers"].append("insufficient-competing-hypotheses")
         plan["ready"] = not plan["blockers"]
-        return plan
+        return plan, request
 
     def improve(
         self,
@@ -241,9 +259,15 @@ class RSI:
         impact: ImpactPolicy | None = None,
         frequencies: Mapping[str, Sequence[int]] | None = None,
         _expected_head: str | None = None,
+        _pilot: tuple[Path, str] | None = None,
     ) -> Result:
         from ..lifecycle import Lifecycle, RequalificationRequired
 
+        directory = self.directory
+        if _pilot is not None and (
+            directory != _pilot[0] or not (directory / "investigations.sqlite").is_file()
+        ):
+            raise ValueError("missing or changed selected pilot profile")
         # Plan and dispatch against the same strategy objects, even if the
         # caller changes its registry while this investigation is running.
         strategies = dict(strategies or {})
@@ -276,19 +300,17 @@ class RSI:
             )
         key = digest(request.identity) if run_id is None else label(run_id)
         with (
-            journal.owner(self.directory, target.name) as db,
-            Lifecycle(self.directory / "lifecycle.sqlite", compress=True) as lifecycle,
+            journal.owner(directory, target.name) as db,
+            Lifecycle(directory / "lifecycle.sqlite", compress=True) as lifecycle,
         ):
-            journal.bind(
-                self.directory,
-                target,
-                journal.criteria_root(
-                    request.objective.root,
-                    request.scorer,
-                    request.group_key,
-                    weighted=bool(request.frequencies),
-                ),
+            pilot = journal.check_pilot(db, key, request, _pilot[1] if _pilot else None)
+            criteria = journal.criteria_root(
+                request.objective.root,
+                request.scorer,
+                request.group_key,
+                weighted=bool(request.frequencies),
             )
+            journal.bind_all(directory, ((target, criteria),), existing=pilot is not None)
             if _expected_head is not None:
                 changes = lifecycle.history(target.name)
                 if not _current(changes, _expected_head, key):
@@ -302,7 +324,7 @@ class RSI:
             if digest(history[-1]["state"]["active"]) != digest(baseline):
                 raise ValueError("lifecycle changed during admission")
             selector = self.search_selector
-            journal.bind(self.directory, selector)
+            journal.bind(directory, selector)
             try:
                 config: FrozenMap | None = lifecycle.initialize(selector.name, selector.initial)
             except RequalificationRequired:
@@ -319,12 +341,13 @@ class RSI:
                     raise
             pending = journal.Journal(
                 db,
-                self.directory,
+                directory,
                 key,
                 request,
                 baseline,
                 history[-1],
                 compact_checkpoints=self.compact_checkpoints,
+                pilot=pilot,
             )
             if "result" in pending.state:
                 return Result.from_dict(pending.state["result"])
@@ -332,9 +355,7 @@ class RSI:
                 raise RequalificationRequired("the search selector needs fresh qualification")
             if not _current(history, pending.state["head"], key):
                 raise ValueError("investigation baseline or monitoring context is stale")
-            with DiscoveryLibrary(
-                self.directory / "knowledge.sqlite", context="profile"
-            ) as library:
+            with DiscoveryLibrary(directory / "knowledge.sqlite", context="profile") as library:
                 survey = Survey(request, pending, evaluator)
                 try:
                     return engine.run(

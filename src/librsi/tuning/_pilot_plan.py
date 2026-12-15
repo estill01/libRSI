@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import secrets
-from collections.abc import Mapping, Sequence
+from collections import Counter
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import KW_ONLY, asdict, dataclass, field
 from decimal import Decimal
 from fractions import Fraction
+from itertools import islice
+from types import MethodType
 from typing import Any
 
 from ..identity import FrozenMap, digest
 from ..resources import AllocationPolicy, Opportunity
 from ..resources.allocation import _discount, _display, _price
 from ..resources.ledger import _number, _text
-from ._binding import signature, validate_calls
-from ._cases import Case, Roster, _canonical, _commit
+from ..search import Choice, Integer, Real, Space
+from ._binding import Fn, distinct_calls, signature
+from ._cases import Case, Roster, _canonical, _commit, _safe
 from ._follow_plan import Source, _inputs
 from .activity import Activity, _Application
 from .activity import Opportunity as Lead
@@ -24,6 +28,8 @@ from .selection import _candidates
 from .study import Trial
 
 type Row = dict[str, Any]
+
+_SCHEMA = "librsi.pilot-plan/v2"
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,26 +75,121 @@ def ratio(amount: Fraction) -> list[int]:
     return [amount.numerator, amount.denominator]
 
 
-def _identity(cases: Sequence[Case], source: Source, key: bytes) -> set[str]:
-    # Compare private arguments across components even with different per-trial
-    # keys. Do not export a reusable or unkeyed corpus of input fingerprints.
-    result = set()
-    sig = signature(source.raw.function)
-    knobs = {} if source.raw.options else source.raw.initial
-    names = () if source.raw.options else tuple(source.raw.domain)
+def _shared_knobs(sources: Sequence[Source]) -> tuple[dict[str, tuple[str, ...]], ...]:
+    """Identify controls on a callable also registered through another component."""
+
+    def owner(fn: Fn) -> tuple[int, ...]:
+        # Two lookups on an instance create distinct bound method objects.
+        if isinstance(fn, MethodType):
+            return id(fn.__self__), id(fn.__func__)
+        return (id(fn),)
+
+    counts: Counter[tuple[int, ...]] = Counter()
+    controls: dict[tuple[int, ...], set[str]] = {}
+    callbacks = []
+    for source in sources:
+        raw = source.raw
+        options = raw.options or {"current": raw.function}
+        keys = {label: owner(fn) for label, fn in options.items()}
+        callbacks.append(keys)
+        counts.update(keys.values())
+        if not raw.options:
+            controls.setdefault(keys["current"], set()).update(raw.domain)
+    # Retain only the public callback labels and parameter names. Process
+    # identities must never become part of an input or receipt digest.
+    return tuple(
+        {
+            label: tuple(sorted(controls[key]))
+            for label, key in entry.items()
+            if key in controls and counts[key] > 1
+        }
+        for entry in callbacks
+    )
+
+
+def _identity_parts(
+    cases: Sequence[Case], source: Source, *, knobs: Mapping[str, Sequence[str]] | None = None
+) -> Iterator[tuple[str, Any]]:
+    """Yield transient, private identities for binding under a host's case key."""
+    raw = source.raw
+    options = raw.options or {"current": raw.function}
+    forms = {label: signature(fn) for label, fn in options.items()}
+    settings = {} if raw.options else raw.initial
+    names = () if raw.options else tuple(raw.domain)
     for case in cases:
         args, named = case.arguments()
-        call = sig.bind(*args, **named, **knobs)
-        call.apply_defaults()
-        data = {k: v for k, v in call.arguments.items() if k not in names}
-        result.add(_commit(key, "input", _canonical(data)))
-        result.add(_commit(key, "arguments", _canonical((args, named))))
+        yield "arguments", _canonical((args, named))
         if case.group is not None:
-            result.add(_commit(key, "group", case.group))
-    return result
+            yield "group", case.group
+        # Two components can share a substitute whose defaults differ from
+        # both callers'. Compare what each applicable function can observe.
+        for label, sig in forms.items():
+            try:
+                call = sig.bind(*args, **named, **settings)
+            except TypeError:
+                if label == "current":
+                    raise
+                continue  # Serving can fall back on an unsupported form.
+            call.apply_defaults()
+            data = {k: v for k, v in call.arguments.items() if k not in names}
+            _safe(data, [64 * 1024 * 1024])
+            yield "input", _canonical(data)
+            # If one component tunes this function and another calls it as
+            # a substitute, those controls cannot identify fresh requests.
+            if knobs and (omit := knobs.get(label)):
+                common = {k: v for k, v in data.items() if k not in omit}
+                yield "shared-input", (tuple(omit), _canonical(common))
 
 
-def _roster(pilot: Pilot, source: Source) -> Roster:
+def _identity(
+    cases: Sequence[Case],
+    source: Source,
+    key: bytes,
+    *,
+    knobs: Mapping[str, Sequence[str]] | None = None,
+) -> set[str]:
+    # Compare private arguments even with different per-trial keys.
+    return {
+        _commit(key, role, value) for role, value in _identity_parts(cases, source, knobs=knobs)
+    }
+
+
+def _grid_rank(trial: Trial, setting: FrozenMap) -> int | None:
+    """Find the challenger in the deterministic, non-transferring main search."""
+    search = trial.plan["search"]
+    methods = {search} if isinstance(search, str) else set(search)
+    if not trial.plan["ready"] or not methods <= {"grid", "exhaustive"}:
+        return None
+    domain = trial._source.target.domain
+    if type(domain) is not Space or any(
+        type(d) not in (Choice, Integer, Real) for d in domain.values()
+    ):
+        return None  # No predictions about arbitrary host implementations.
+    # Choice and Integer already stream their values. Real builds a tuple of
+    # linspace points for each active dimension before the first yield.
+    points = sum(d.points for d in domain.values() if isinstance(d, Real))
+    if points and ("exhaustive" in methods or points > 4096):
+        raise ValueError("use grid with up to 4096 real points in total or choose adaptive search")
+    limit = trial.plan["search_evaluations"]
+    wanted = digest(setting)
+    seen = {digest(trial._source.target.initial)}
+    # At most 4096 challengers and one skipped incumbent. Float rounding
+    # can duplicate points, so require a witnessed rank within this prefix.
+    for point in islice(domain.grid(), limit + 1):
+        key = digest(point)
+        if key in seen:
+            continue
+        if len(seen) > limit:
+            break
+        if key == wanted:
+            return len(seen)
+        seen.add(key)
+    raise ValueError("cannot confirm the pilot setting within the main trial's grid allowance")
+
+
+def _roster(pilot: Pilot, setting: FrozenMap) -> Roster:
+    trial = pilot.estimate.trial
+    source = trial._source
     _, cases, tokens = _inputs(pilot.cases, source, pilot=True)
     groups = {t["group"] for t in tokens}
     if len(groups) < 2 or len(cases) > 256:
@@ -101,17 +202,39 @@ def _roster(pilot: Pilot, source: Source) -> Roster:
         t["case_id"] in prior.cases for t in tokens
     ):
         raise ValueError("pilot inputs and groups must be fresh")
-    validate_calls(
-        source.raw,
-        (*prior.cases.values(), *prior.regressions, *cases),
-        key=source.key,
-        persistent=False,
-    )
+    if source.raw.options:
+        # A different signature can bind a call the serving lookup would
+        # return to the incumbent. A pilot must not extend the observed menu.
+        resolver = trial._resolution
+        active: dict[str, list[Case]] = {}
+        for case in cases:
+            args, named = case.arguments()
+            expected = (
+                resolver.projection.choice(setting, args, named)
+                if resolver.projection is not None
+                else setting
+            )
+            if digest(resolver.choice(setting, args, named)) != digest(expected):
+                raise ValueError("the serving lookup would not use this pilot substitution")
+            if expected["method"] != "current":
+                active.setdefault(expected["method"], []).append(case)
+        for label, rows in active.items():
+            distinct_calls(
+                resolver.substitutes[label],
+                (*prior.cases.values(), *prior.regressions, *rows),
+                source.key,
+            )
     values = {t["case_id"]: c for t, c in zip(tokens, cases, strict=True)}
     return Roster(tuple(tokens), (), (), values, prior.labeled, len(groups), prior.regressions)
 
 
-def _item(pilot: Pilot, unit: str, policy: AllocationPolicy, lead: Lead | None) -> Item:
+def _item(
+    pilot: Pilot,
+    unit: str,
+    policy: AllocationPolicy,
+    lead: Lead | None,
+    knobs: Mapping[str, Sequence[str]],
+) -> Item:
     estimate = pilot.estimate
     trial = estimate.trial
     source = trial._source
@@ -124,12 +247,15 @@ def _item(pilot: Pilot, unit: str, policy: AllocationPolicy, lead: Lead | None) 
     rate = _price(pilot.value_per_unit or 1)
     if estimate._measured(unit) and rate != 1:
         raise ValueError("measured work and time are already in the specified unit")
-    roster = _roster(pilot, source)
+    roster = _roster(pilot, setting)
     discount = _discount(Decimal(str(policy.depth_discount)), estimate.depth)
     calls = 2 * (source.repeats * len(roster.cases) + len(roster.regressions))
     record: Row = dict(
         plan=digest(trial.plan),
         request_id=trial.plan["request_id"],
+        native_request=trial._native_request,
+        grid_rank=_grid_rank(trial, setting),
+        shared_knobs=knobs,
         baseline=source.target.initial,
         challenger=setting,
         primary=primary,
@@ -231,7 +357,8 @@ def design(
     key = secrets.token_bytes(32)
     items = []
     reasons = []
-    for p in entries:
+    shared = _shared_knobs(tuple(t._source for t in trials))
+    for p, knobs in zip(entries, shared, strict=True):
         trial = p.estimate.trial
         name = trial.plan["component"]
         lead = ranked.get(name)
@@ -239,12 +366,22 @@ def design(
             reasons.append(dict(component=name, reason=skipped.get(name, "no-supported-signal")))
         elif lead.dropped:
             reasons.append(dict(component=name, reason="dropped-observations"))
-        item = _item(p, unit, policy, lead)
+        item = _item(p, unit, policy, lead, knobs)
+        # A sampled trial can still be available for its main comparison.
+        # Refuse a second pilot before advertising it as ready to run.
+        with trial._attempt.gate:
+            if trial._attempt.pilot is not None:
+                raise RuntimeError("trial already sampled")
         source = trial._source
         protected.update(
-            _identity((*source.roster.cases.values(), *source.roster.regressions), source, key)
+            _identity(
+                (*source.roster.cases.values(), *source.roster.regressions),
+                source,
+                key,
+                knobs=knobs,
+            )
         )
-        probes.update(_identity(tuple(item.roster.cases.values()), source, key))
+        probes.update(_identity(tuple(item.roster.cases.values()), source, key, knobs=knobs))
         items.append(item)
     if probes & protected:
         raise ValueError("a pilot overlaps a protected input or group in another study")
@@ -261,7 +398,7 @@ def design(
     if not reasons and all(i.upper - cost <= _price(policy.minimum_net) for i in items):
         reasons.append(dict(reason="low-value"))
     body = dict(
-        schema="librsi.pilot-plan/v1",
+        schema=_SCHEMA,
         unit=unit,
         policy=asdict(policy),
         evidence_root=leads[0].evidence_root if leads else None,

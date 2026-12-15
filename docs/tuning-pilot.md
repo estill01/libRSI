@@ -69,7 +69,10 @@ one full trial cost at most 560. The smaller operation could save ten
 reads on each of 500 uses, leaving 4,440. The larger could save one
 read per use, leaving 1,440. The settings and readings here are
 illustrative. The [earlier database experiment](implementation/audit/runtime-results.md)
-shows why measured work alone can give a poor ranking.
+shows why measured work alone can give a poor ranking. In a separate
+[preregistered comparison](implementation/audit/pilot-results.md), the
+pilot recovered most of the missed opportunity in one workload. Its
+own cost sometimes outweighed the information gained.
 
 ## Check the boundaries
 
@@ -84,7 +87,16 @@ shows why measured work alone can give a poor ranking.
   The full family must pass the coverage, affordability and availability
   checks. `plan["reasons"]` describes holds. A hold consumes no pilot
   calls. One weak option can reasonably make a smaller proposal preferable.
-  Choose the family before viewing results.
+  Choose the family before viewing results. Reusing a sampled trial
+  for another pilot raises an error even if the main trial remains available.
+- The serving lookup must actually use the substitute on the proposed
+  calls. Common callables, bound defaults and declared tuning parameters
+  help identify reused inputs. A wrapper with hidden state may still
+  connect requests that look independent. With a built-in grid search
+  the planner requires a witnessed position in the funded prefix
+  (`grid_rank`, starting at one). Real grids support up to 4,096
+  declared points summed across dimensions. Other search policies
+  can return a null rank and decide to explore a different setting.
 - `maximum_calls` includes every pilot plus the largest allowed main
   trial, including repeats, project tests and any verification already
   in the trial. An additional [follow-up](tuning-followup.md) needs
@@ -100,7 +112,13 @@ shows why measured work alone can give a poor ranking.
   the registered comparisons and objectives. Estimating uncertainty
   requires independent groups and the chosen statistical assumptions.
   Small samples can miss rare errors and can yield a zero-width interval.
-- The lower bound times `value_per_unit` supplies the per-use estimate.
+- A group can contain many requests. Version 2 also checks every
+  objective against the observed request mix, counting each request
+  once. Nine small accounts might save one read each while twenty
+  requests from a tenth account each lose a read. The per-account
+  average improves, but the total loss of eleven reads blocks the choice.
+  Multiply the smaller of the group lower bound and the observed
+  per-request mean by `value_per_unit` for the initial estimate.
   Declare a positive conversion when the primary metric differs from the
   planning unit. Use `TrialEstimate.remaining_gain_per_use` when measured
   work or elapsed time in that unit cannot provide a ceiling. The forecast
@@ -148,7 +166,7 @@ collect the original activity window or reconstruct other components.
 from librsi.tuning import pilot_record, resume_pilot
 
 record = pilot_record(profile, run_id)
-if record and record["state"] == "completed":
+if record and not record["review"] and record["state"] == "completed":
     chosen = record["report"]["selected"]
     if chosen is not None:
         trial = restore_trial(chosen)
@@ -162,6 +180,22 @@ counters and ordering, omitting any earlier project-map suggestions.
 Reconstructing the entire original pilot and calling `run` also replays
 a completed decision. That path checks the original plan, including
 the exact measured window. A fresh window usually has a different hash.
+
+Use a single writer version on each profile. The new plan binds the
+exact main request and its run ID. A conflicting native investigation
+cannot claim that ID. The selected decision is checked again against
+the saved profile and request under the target lease. A moved or missing
+profile needs an explicit reopen and a new review of the saved root.
+An independent caller can still authorize the originally named main
+trial on its own terms. A hold or interrupted pilot grants no such authority.
+
+`pilot_record` returns current, unsealed `review` reasons for the
+requested run ID alongside the stored evidence. Version 1 receipts
+remain verifiable under the original group-only rule. These earlier
+plans do not bind enough information for a new dispatch. They carry
+`legacy-pilot-plan`. A conflicting existing run adds `conflicting-main-run`.
+Preserve these results. Use fresh evidence and a separate run ID for
+a subsequent investigation.
 
 The journal takes all target leases in stable order, checks existing
 bindings and refuses already-exposed inputs or families. It reserves all
@@ -186,4 +220,7 @@ These local leases and write-ahead records prevent blind automatic
 retry. They cannot establish exactly-once effects in an arbitrary host.
 Application callbacks run outside SQLite write transactions. An external
 ledger needs its own recovery plan. Replaying a saved result does not
-deduct earlier charges from a new ledger.
+deduct earlier charges from a new ledger. Each new attempt has its
+own child account under the plan cap. A rejected concurrent attempt
+has zero new charges, even when another caller has paid for work.
+Consider child names private details of a ledger checkpoint.
