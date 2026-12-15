@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1547 distinct tests across the reviews and work register, including 600 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1549 distinct tests across the reviews and work register, including 602 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,20 +37,19 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1209 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1211 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-41
+**Locally actionable** · R-24
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-41, X-03, X-04
-2. R-24, X-05
-3. R-02
-4. R-03
+1. R-24, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -266,7 +265,7 @@ Wave | Task | Needs | State | Effect
 32 | [D-30](#d-30) Independently qualify a fixed setting for a versioned job | E-39, H-84, H-82 | checked | not applicable
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
-33 | [E-41](#e-41) Check the same fixed option with and without a direct comparator | D-30, D-31, E-39 | active | not applicable
+33 | [E-41](#e-41) Check the same fixed option with and without a direct comparator | D-30, D-31, E-39 | measured | mixed
 33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, D-22, E-34 | checked | not applicable
 34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, H-77, R-22 | checked | not applicable
 35 | [R-25](#r-25) Check installed utility artifacts against approved digests | R-23 | checked | not applicable
@@ -4479,6 +4478,11 @@ Related work includes ECO-007, ECO-008, B36, B46.
 - [`freight_job.py`](../../../examples/freight_job.py)
 - [`fixed.py`](../../../docs/implementation/audit/freight/fixed.py)
 - [`fixed-plan.md`](../../../docs/implementation/audit/freight/fixed-plan.md)
+- [`test_audit_freight_jobs.py`](../../../tests/test_audit_freight_jobs.py)
+- [`fixed-results.md`](../../../docs/implementation/audit/freight/fixed-results.md)
+- [`jobs.json.gz`](../../../docs/implementation/audit/freight/jobs.json.gz)
+- [`test_all_nine_jobs_retain_their_original_costs_and_strongest_control`](../../../tests/test_audit_freight_jobs.py#L26)
+- [`test_different_clock_comparator_or_proposal_cannot_explain_the_same_handoff`](../../../tests/test_audit_freight_jobs.py#L78)
 
 ### H-96
 

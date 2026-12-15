@@ -6173,7 +6173,7 @@
         "D-31",
         "E-39"
       ],
-      "state": "active",
+      "state": "measured",
       "links": [
         "ECO-007",
         "ECO-008",
@@ -6185,9 +6185,14 @@
       "refs": [
         "examples/freight_job.py",
         "docs/implementation/audit/freight/fixed.py",
-        "docs/implementation/audit/freight/fixed-plan.md"
+        "docs/implementation/audit/freight/fixed-plan.md",
+        "tests/test_audit_freight_jobs.py",
+        "docs/implementation/audit/freight/fixed-results.md",
+        "docs/implementation/audit/freight/jobs.json.gz",
+        "tests/test_audit_freight_jobs.py::test_all_nine_jobs_retain_their_original_costs_and_strongest_control",
+        "tests/test_audit_freight_jobs.py::test_different_clock_comparator_or_proposal_cannot_explain_the_same_handoff"
       ],
-      "effect": "not applicable"
+      "effect": "mixed"
     },
     "H-96": {
       "title": "Keep exact ties out of paid and thresholded optimizer decisions",
