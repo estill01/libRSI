@@ -115,7 +115,7 @@ application is changed.
 ## Evidence and replay
 
 By default the native investigation uses a temporary local profile.
-A trial instance reuses its completed result. To keep a journal, pass
+A trial instance reuses its completed result. To keep a [durable journal](journal.md), pass
 `profile=RSI.open(directory)`, a stable `name`, an explicit `version`
 covering all callbacks and dependencies, and a private `case_key` of at
 least 32 random bytes managed by the host. Preserve the same key and

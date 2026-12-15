@@ -64,6 +64,12 @@ class EvidenceLedger:
     def exposures(self) -> tuple[Exposure, ...]:
         return tuple(self._history)
 
+    @property
+    def _checkpoint_revision(self) -> int:
+        # Reservations and seals are immutable once installed. Every change
+        # appends an entry to one of these collections, including repeated reads.
+        return len(self._splits) + len(self._seals) + len(self._history)
+
     def reserve(
         self,
         stage: str,

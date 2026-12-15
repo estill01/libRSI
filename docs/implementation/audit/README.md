@@ -31,10 +31,9 @@ Of 773 distinct named checks, 468 appear in those reports. For 227 of 394 criter
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. E-12, H-33, H-35, H-36, H-37, R-01, X-03, X-04
-2. H-34, X-05
-3. R-02
-4. R-03
+1. E-12, H-34, H-35, H-36, H-37, R-01, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -97,7 +96,7 @@ Wave | Task | Needs | State | Effect
 4 | [H-18](#h-18) Keep field evidence and authorization distinct | X-01 | checked | not applicable
 4 | [H-24](#h-24) Consolidate transfer evidence without hiding earlier losses | H-11 | checked | not applicable
 4 | [H-32](#h-32) Bind repeated inputs, substitutes and exact baseline prices | D-03 | checked | not applicable
-4 | [H-33](#h-33) Avoid repeated serialization of unchanged evidence | H-10, H-29 | active | not applicable
+4 | [H-33](#h-33) Avoid repeated serialization of unchanged evidence | H-10, H-29 | measured | benefit
 4 | [H-36](#h-36) Carry calibrated custom fits into native evaluation | H-30 | active | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
@@ -1321,9 +1320,19 @@ Related work includes DSC-082, DSC-084.
 
 Validate unchanged durable checkpoints across rollback, replay and historical consumers. Measure cost against the same work without caching.
 
-Whole checkpoint writes can still dominate large investigations.
+Two order-reversed pairs at 300 cases per split averaged 2,488 to 992 ms CPU with identical persisted format. Logical body writes remained quadratic. The timing predates dispatch reservation.
 
 Related work includes AUD-009, ADP-014.
+
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L170)
+- [`EvidenceLedger._checkpoint_revision`](../../../src/librsi/experimental/evidence.py#L68)
+- [`journal.py`](../../../benchmarks/journal.py)
+- [`journal.md`](../../../docs/journal.md)
+- [`test_large_checkpoints_preserve_every_legacy_byte_and_refresh_evidence`](../../../tests/test_journal_checkpoints.py#L49)
+- [`test_large_interruption_resumes_across_writers`](../../../tests/test_journal_checkpoints.py#L83)
+- [`test_large_interrupted_evidence_is_verified_before_reuse`](../../../tests/test_journal_checkpoints.py#L98)
+- [`test_large_checkpoint_failure_rolls_back_sample_and_retains_attempt`](../../../tests/test_journal_checkpoints.py#L113)
+- [`journal-cache.json`](../../../docs/implementation/audit/evidence/journal-cache.json)
 
 ### H-34
 

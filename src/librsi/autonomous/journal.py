@@ -7,6 +7,7 @@ import json
 import sqlite3
 from collections.abc import Iterator, Mapping
 from contextlib import closing, contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -79,6 +80,14 @@ def history(directory: Path, target: str | None = None) -> tuple[dict[str, Any],
         )
 
 
+@dataclass(frozen=True, slots=True)
+class _EvidenceSnapshot:
+    ledger: EvidenceLedger
+    revision: int
+    data: dict[str, Any]
+    text: str
+
+
 class Journal:
     def __init__(
         self,
@@ -95,6 +104,16 @@ class Journal:
         self.directory.mkdir(parents=True, exist_ok=True)
         self.name = request.target.name
         self.evidence = request.evidence
+        # Keep the single-pass encoder for small rosters. Larger ones repeat
+        # three lists of split fingerprints at every per-case checkpoint.
+        rosters = (
+            request.development,
+            request.validation,
+            request.qualification,
+            request.verification,
+        )
+        self._cache_evidence = sum(map(len, rosters)) >= 64
+        self._snapshot: _EvidenceSnapshot | None = None
         identity = digest(request.identity)
         db.execute("BEGIN IMMEDIATE")
         existing = db.execute("SELECT body,root FROM runs WHERE id=?", (run_id,)).fetchone()
@@ -148,12 +167,36 @@ class Journal:
     def secondary_losses(self) -> dict[str, list[float]] | None:
         return self.state.get("secondary_losses_v1")
 
+    def _body(self) -> str:
+        if not self._cache_evidence:
+            self.state["evidence"] = self.evidence.to_dict()
+            return canonical_json(self.state)
+
+        cached = self._snapshot
+        revision = self.evidence._checkpoint_revision
+        if cached is None or cached.ledger is not self.evidence or cached.revision != revision:
+            data = self.evidence.to_dict()
+            cached = self._snapshot = _EvidenceSnapshot(
+                self.evidence, revision, data, canonical_json(data)
+            )
+        self.state["evidence"] = cached.data
+        # Reproduce canonical key order without traversing the immutable
+        # fingerprints again. The baseline and run_id guarantee nonempty sides.
+        before = {key: value for key, value in self.state.items() if key < "evidence"}
+        after = {key: value for key, value in self.state.items() if key > "evidence"}
+        return (
+            canonical_json(before)[:-1]
+            + ',"evidence":'
+            + cached.text
+            + ","
+            + canonical_json(after)[1:]
+        )
+
     def save(self) -> None:
         self.state["ledger"] = self.ledger.checkpoint()
-        self.state["evidence"] = self.evidence.to_dict()
         # identity.digest hashes canonical UTF-8. Reuse the exact body about
         # to be committed instead of encoding the entire run twice per case.
-        body = canonical_json(self.state)
+        body = self._body()
         root = hashlib.sha256(body.encode("utf-8")).hexdigest()
         self.db.execute(
             "INSERT INTO runs VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body,root=excluded.root",

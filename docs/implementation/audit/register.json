@@ -2042,15 +2042,25 @@
         "H-10",
         "H-29"
       ],
-      "state": "active",
+      "state": "measured",
       "links": [
         "AUD-009",
         "ADP-014"
       ],
       "acceptance": "Validate unchanged durable checkpoints across rollback, replay and historical consumers. Measure cost against the same work without caching.",
-      "limit": "Whole checkpoint writes can still dominate large investigations.",
-      "refs": [],
-      "effect": "not applicable"
+      "limit": "Two order-reversed pairs at 300 cases per split averaged 2,488 to 992 ms CPU with identical persisted format. Logical body writes remained quadratic. The timing predates dispatch reservation.",
+      "refs": [
+        "src/librsi/autonomous/journal.py::Journal._body",
+        "src/librsi/experimental/evidence.py::EvidenceLedger._checkpoint_revision",
+        "benchmarks/journal.py",
+        "docs/journal.md",
+        "tests/test_journal_checkpoints.py::test_large_checkpoints_preserve_every_legacy_byte_and_refresh_evidence",
+        "tests/test_journal_checkpoints.py::test_large_interruption_resumes_across_writers",
+        "tests/test_journal_checkpoints.py::test_large_interrupted_evidence_is_verified_before_reuse",
+        "tests/test_journal_checkpoints.py::test_large_checkpoint_failure_rolls_back_sample_and_retains_attempt",
+        "docs/implementation/audit/evidence/journal-cache.json"
+      ],
+      "effect": "benefit"
     },
     "H-34": {
       "title": "Account for dispatch before abrupt process failure",
