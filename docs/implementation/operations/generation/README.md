@@ -1,5 +1,9 @@
 # When a local model could not supply a usable routing depth
 
+A separate [worker reservation study](typed-results.md) later measured two
+valid proposals from a different model binding and task. That one-shot
+result does not alter the three failures documented here.
+
 [Consumer](../../../../examples/model_proposals.py) ·
 [Generation contract](../../../../examples/session_generation.py) ·
 [Session observation](../sessions.md) ·
