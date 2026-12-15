@@ -5233,7 +5233,7 @@
         "X-15",
         "X-16"
       ],
-      "state": "planned",
+      "state": "active",
       "links": [
         "DSC-089",
         "DEP-004",
@@ -5241,7 +5241,15 @@
       ],
       "acceptance": "Rebuild the affected consumer and run selected regressions in isolation. Confirm that earlier reports remain readable without turning them into new authority.",
       "limit": "This is a focused release check on named local environments.",
-      "refs": [],
+      "refs": [
+        "docs/implementation/audit/pilot_upgrade.py",
+        "tests/test_audit_pilot_upgrade.py",
+        "docs/implementation/audit/consumer-selection.json",
+        "tests/test_audit_pilot_upgrade.py::test_archived_pilots_recompute_both_selections_and_both_holds",
+        "tests/test_audit_pilot_upgrade.py::test_missing_held_scenario_or_changed_measurement_fails",
+        "tests/test_audit_pilot_upgrade.py::test_only_the_pinned_fixture_can_run_at_the_shared_path",
+        "tests/test_audit_pilot_upgrade.py::test_only_a_legacy_refusal_without_dispatch_counts"
+      ],
       "effect": "not applicable"
     },
     "H-82": {
