@@ -70,6 +70,51 @@ Call it only after checking the current grant. A host retaining a
 `Trial` can separately authorize its direct execution. Do not hand live
 trial objects to a read-only client.
 
+### Reuse an existing discovery replay
+
+For [a group of functions found by scouting](../../../tuning-batch.md),
+the existing `CaptureSet` prices measured elapsed time after an approved
+collection. Once `prepare_many()` has finished, use the same `target`,
+`permitted` and `current_revision` options with registered functions
+or their canonical names. Omit the target for automatic selection.
+
+```python
+def review_batch(batch, requested, approved_functions, current_grant):
+    return batch.prioritize(
+        available_ns=100_000_000,
+        target=requested,
+        permitted=approved_functions,
+        current_revision=current_grant,
+    )
+```
+
+An explicitly requested function with too few captured groups remains
+held even if other functions have complete data. The summary distinguishes
+capture counts from profile demand and shows the estimated execution,
+setup, overhead and serving costs. The execution grant applies to the
+experiment. Capture still needs separate prior authorization. For a
+two-window forecast, use the ordinary `prioritize` path above with
+comparable exposures and explicit all-in prices. Measured capture pricing
+uses its own replay group and timing checks.
+
+To check a measured quote, read the selected row's `pricing` in the summary.
+Compute the following in nanoseconds before comparing with `next_cost`.
+
+```python
+def measured_cost(row):
+    p = row["pricing"]
+    replay = max(p["estimated_call_ns"] * row["maximum_calls"], p["timing_floor_ns"])
+    execution = max(replay, p["declared_execution_ns"])
+    return execution + max(p["setup_ns"], p["overhead_ns"]) + p["serving_ns"]
+```
+
+The history floor uses the highest comparable full trial duration or
+ledger time. `matched_timings` counts distinct approved receipts. The
+forecast counts outer calls or groups as indicated by `forecast_unit`.
+The measured price cannot override a missing grant, missing required
+timing, insufficient setup coverage or unsupported verification horizon.
+See [capture grant and cost checks](../../../../tests/test_tuning_capture_grants.py).
+
 ### Read the comparison
 
 The worked host uses `AllocationPolicy(periods=50, initial_fraction=0.5)`.

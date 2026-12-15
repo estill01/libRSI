@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import suppress
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from fractions import Fraction
 from math import ceil
 from threading import Lock
 from typing import TYPE_CHECKING, Any, SupportsIndex, TypedDict, Unpack
 
 from ..autonomous import Budget, ImpactPolicy, Objective
-from ..identity import FrozenMap, digest
+from ..identity import FrozenMap
 from ..resources import AllocationPolicy, Cancelled
 from ._binding import Fn
 from ._collection import collect_windows
@@ -320,6 +320,9 @@ class CaptureSet:
         history: Sequence[TrialTiming] = (),
         timing_scope: str = "local",
         require_timing: bool = False,
+        target: Operation | None = None,
+        permitted: Sequence[Operation] | None = None,
+        current_revision: Callable[[], str] | None = None,
     ) -> TrialDecision:
         """Screen the prepared elapsed-time trials in whole ns, without authorizing execution.
 
@@ -330,6 +333,10 @@ class CaptureSet:
         For a trial with an impact review, its setup_cost
         must cover the host's fixed overhead before automatic selection.
         Use the explicit prioritize API for other objectives and price units.
+
+        Restrict the decision to one target or a permit list of registered
+        operations. These apply only to the trial and never authorize capture.
+        A changing host revision withdraws queued work and later advice.
         """
         with self._lock:
             self._check(pricing=True)
@@ -341,6 +348,10 @@ class CaptureSet:
             raise TypeError("supply an allocation policy")
         timings = History(history, timing_scope, require_timing)
         ranking = self._ranking
+        if permitted is not None and (
+            isinstance(permitted, str) or not isinstance(permitted, Sequence)
+        ):
+            raise TypeError("supply a sequence of permitted operations")
         ranking._project.check()
         names = tuple(plans) if batch is None else self.components
         floors = {k: _ns(v) for k, v in _expand(ranking, names, call_floor_ns).items()}
@@ -427,16 +438,11 @@ class CaptureSet:
             maximum_calls=maximum_calls,
             minimum_time_coverage=ranking._minimum_time_coverage,
             prices=prices,
+            target=None if target is None else _label(ranking, target),
+            permitted=None if permitted is None else tuple(_label(ranking, op) for op in permitted),
+            current_revision=current_revision,
+            captures=batch,
         )
-        if batch is not None:
-            body = decision.report.to_dict()
-            body.pop("root")
-            body["schema"] = "librsi.collection-decision/v1"
-            rows = body["trials"]
-            for name, capture in batch.items():
-                row = rows.setdefault(name, {"decision": capture["state"]})
-                row["capture"] = capture
-            decision = replace(decision, report=FrozenMap({**body, "root": digest(body)}))
         with self._lock:
             self._check(pricing=True)
         return decision

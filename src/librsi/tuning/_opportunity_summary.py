@@ -156,12 +156,43 @@ def _result(result: Recommendation) -> dict[str, Any]:
     )
 
 
+def _pricing(price: FrozenMap) -> dict[str, Any]:
+    """Project every operand of the capture quote without timing identities."""
+    timing = price["timing"]
+    return dict(
+        **_numbers(
+            price,
+            "observed_ns",
+            "observed_calls",
+            "call_floor_ns",
+            "estimated_call_ns",
+            "callback_ns",
+            "execution_ns",
+            "setup_ns",
+            "overhead_ns",
+            "serving_ns",
+            "captured_groups",
+            "forecast_uses",
+            "verification_uses",
+            "minimum_net_ns",
+        ),
+        forecast_unit="group" if price["forecast_unit"] == "group" else "outer-call",
+        setup_covered=price["setup_covered"],
+        declared_execution_ns=price["declared_ns"] - price["setup_ns"],
+        timing_floor_ns=timing["floor_ns"],
+        timing_required=timing["required"],
+        matched_timings=len(timing["matched"]),
+    )
+
+
 def _candidate(ordinal: int, row: FrozenMap) -> dict[str, Any]:
     observed = row.get("observed")
     reference = row.get("reference_observed")
     splits = row.get("splits")
     signal = row.get("signal")
     forecast = row.get("expected_net", row.get("screened_net"))
+    capture = row.get("capture")
+    price = row.get("pricing")
     return dict(
         ordinal=ordinal,
         decision=row["decision"] if row["decision"] in _DECISIONS else "other",
@@ -204,6 +235,12 @@ def _candidate(ordinal: int, row: FrozenMap) -> dict[str, Any]:
         else None,
         prior_returns=len(row.get("returns", ())),
         measured_cap=row.get("measured_cap"),
+        capture=(
+            _numbers(capture["counts"], "accepted", "groups", "dropped", "overrides", "unsupported")
+            if capture
+            else None
+        ),
+        pricing=_pricing(price) if price else None,
     )
 
 

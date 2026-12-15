@@ -238,6 +238,7 @@ def _prioritize(
     unit: str = "elapsed_ns",
     focus: str = "auto",
     prices: dict[str, FrozenMap] | None = None,
+    captures: FrozenMap | None = None,
     target: str | None = None,
     permitted: Sequence[str] | None = None,
     reference: Activity | ProfileReport | None = None,
@@ -252,14 +253,15 @@ def _prioritize(
         raise TypeError("supply a trial estimate for each option")
     trials = [option.trial for option in options]
     offers = {option.trial.plan["component"]: option for option in options}
-    if target is not None and (type(target) is not str or target not in offers):
+    registered = set(offers) | set(captures or ())
+    if target is not None and (type(target) is not str or target not in registered):
         raise ValueError("target must be a registered trial component")
-    allowed = set(offers)
+    allowed = registered
     if permitted is not None:
         if isinstance(permitted, str) or not isinstance(permitted, Sequence):
             raise TypeError("supply a sequence of permitted trial names")
         names = tuple(permitted)
-        if any(type(name) is not str or name not in offers for name in names):
+        if any(type(name) is not str or name not in registered for name in names):
             raise ValueError("permit only registered trial components")
         allowed = set(names)
         if len(allowed) != len(names):
@@ -322,13 +324,22 @@ def _prioritize(
             decision=skipped.get(name, "no-supported-signal"),
             permitted=name in allowed,
         )
-        if name not in allowed:
-            rows[name]["decision"] = "not-permitted"
-        elif target is not None and target != name:
-            rows[name]["decision"] = "outside-target"
         if prices is not None:
             rows[name]["pricing"] = prices[name]
             rows[name]["next_cost"] = prices[name]["total_ns"]
+    if captures is not None:
+        # A rejected capture remains a registered target. Selecting one
+        # explicitly must never authorize another operation by fallback.
+        for name, capture in captures.items():
+            row = rows.setdefault(
+                name, {"decision": capture["state"], "permitted": name in allowed}
+            )
+            row["capture"] = capture
+    for name, row in rows.items():
+        if name not in allowed:
+            row["decision"] = "not-permitted"
+        elif target is not None and target != name:
+            row["decision"] = "outside-target"
     candidates: list[tuple[Fraction, Fraction, Lead]] = []
     for index, lead in enumerate(leads, 1):
         name = lead.component
@@ -459,6 +470,8 @@ def _prioritize(
         check_windows=fresh is not None,
         time_coverage=activity.time_coverage if isinstance(activity, ProfileReport) else None,
     )
+    if captures is not None:
+        report["schema"] = "librsi.collection-decision/v1"
     if reference is not None:
         report["reference_root"] = prior[0].evidence_root if prior else None
         if isinstance(reference, ProfileReport):
