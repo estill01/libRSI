@@ -141,3 +141,6 @@ original implementation directly traversed a two-rule grid. The new
 implementation proposes the same two points in the 14-rule space.
 This is a behavioral check with the same data. It supplies no new
 schedules, independent evidence, running time comparison or authorization.
+
+The [development-only comparison](complement.md) checks whether a cheaper
+choice would prescribe the same actions. It adds no terminal outcomes.

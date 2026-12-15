@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1172 distinct tests across the reviews and work register, including 396 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1175 distinct tests across the reviews and work register, including 396 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,20 +37,21 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 905 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 907 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-26, R-20
+**Locally actionable** · E-26, E-30
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-26, R-20, X-03, X-04
-2. E-27, E-28, X-05
-3. R-02
-4. R-03
+1. E-26, E-30, X-03, X-04
+2. R-20, X-05
+3. E-27, E-28, E-31
+4. R-02
+5. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -184,6 +185,7 @@ Wave | Task | Needs | State | Effect
 18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
+21 | [E-29](#e-29) Check whether a simple direct policy already chooses the proposed actions | E-22, E-23 | reviewed | not applicable
 21 | [H-52](#h-52) Preserve large counts from proposal comparison through history replay | H-49, E-23 | checked | not applicable
 22 | [H-55](#h-55) Settle recursive utility before rounding large observations | H-52, H-46 | checked | not applicable
 22 | [R-18](#r-18) Rebuild the public candidate after the field, search and application changes | R-16, H-51, H-52, D-16, D-17, E-24 | checked | not applicable
@@ -192,14 +194,16 @@ Wave | Task | Needs | State | Effect
 23 | [R-19](#r-19) Associate isolated field, history and application checks with their wheel | R-17, R-18 | checked | not applicable
 24 | [D-19](#d-19) Freeze a comparison of the host's actual use of a recommendation | D-18, H-53, E-25 | checked | not applicable
 24 | [E-26](#e-26) Specify a fresh matched cost check for project screening | H-54, E-25 | planned | untested
+24 | [E-30](#e-30) Offer a bounded, cost-aware screen against cheaper two-call policies | E-29, H-58 | planned | untested
 25 | [D-20](#d-20) Measure the recommended path under real serving and monitoring costs | D-19, H-56, H-57 | checked | not applicable
 26 | [H-59](#h-59) Reconcile a later decision from the prior result, frozen plan and retained observations | D-20, H-57 | checked | not applicable
 27 | [H-60](#h-60) Keep advice and actual dispatch identical for type-sensitive settings | D-20, H-59 | checked | not applicable
 28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
-29 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, H-58, H-59, H-60, H-61, D-20, R-19 | planned | untested
+29 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, H-58, H-59, H-60, H-61, D-20, E-30, R-19 | planned | untested
 30 | [E-27](#e-27) Measure lookup costs on the same data in isolated builds | E-26, R-20 | planned | untested
 30 | [E-28](#e-28) Check the value of a frozen recommendation on a fresh application panel | D-20, H-54, H-59, E-26, R-20 | planned | untested
-31 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+30 | [E-31](#e-31) Exercise the cheaper policy and economic screen from an installed package | E-30, R-20 | planned | untested
+31 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 32 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -2826,3 +2830,39 @@ Related work includes DSC-016, EVA-012.
 - [`test_cannot_register_the_incumbent_twice_in_the_original_pricing`](../../../tests/test_tuning_followup.py#L729)
 - [`test_an_advice_handle_checks_direct_defaults_too`](../../../tests/test_tuning_followup.py#L743)
 - [`test_direct_function_with_implicit_defaults_duplicates_a_raw_control_only_at_those_defaults`](../../../tests/test_tuning_followup.py#L763)
+
+### E-29
+
+**Check whether a simple direct policy already chooses the proposed actions**
+
+Reproduce the historical 91 fitted pairs without opening the target archive. Identify the contribution of each development group, test order-independent equivalence and price the extra probe.
+
+A 13-comparison greedy addition and exhaustive fitting chose the same two rules. The whole 0.0752 fitted gain over history came from one job, less than the 0.1 second-probe price when compared with the leader alone. This is a retrospective source diagnostic.
+
+Related work includes E2E-009, DSC-084.
+
+- [`complement.md`](../../../docs/implementation/audit/scheduling/complement.md)
+- [`check`](../../../docs/implementation/audit/scheduling/complement.py#L96)
+- [`test_greedy_recovers_the_exhaustive_pair_and_only_one_source_job_improves`](../../../tests/test_scheduling_complement.py#L10)
+- [`test_changed_source_receipt_missing_probe_and_wrong_pair_score_are_rejected`](../../../tests/test_scheduling_complement.py#L31)
+- [`test_an_optimal_pair_can_exclude_the_best_individual`](../../../tests/test_scheduling_complement.py#L45)
+
+### E-30
+
+**Offer a bounded, cost-aware screen against cheaper two-call policies**
+
+Construct a linear-work complement to the historical leader. Compare a declared pair with the leader, top two and best addition after explicit costs. Distinguish an identical action set from a tie on fitted scores.
+
+Offline development statistics cannot establish transfer. Equivalence requires mandatory independent probes, order-independent scoring and a common fallback.
+
+Related work includes E2E-009, DSC-084, SRC-010.
+
+### E-31
+
+**Exercise the cheaper policy and economic screen from an installed package**
+
+Reconstruct development snapshots in each isolated consumer, require the original comparator order and exact typed matches, count the avoided calls and compare the resulting decisions to the independent source analysis.
+
+Uses only the development outcomes and registered costs. No target reanalysis or credit for hypothetical deployment.
+
+Related work includes E2E-009, DSC-084, SRC-010.

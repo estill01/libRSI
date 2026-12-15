@@ -1084,6 +1084,9 @@
         "E-26",
         "E-27",
         "E-28",
+        "E-29",
+        "E-30",
+        "E-31",
         "H-10",
         "H-11",
         "H-12",
@@ -3906,6 +3909,7 @@
         "H-60",
         "H-61",
         "D-20",
+        "E-30",
         "R-19"
       ],
       "state": "planned",
@@ -4021,6 +4025,62 @@
         "tests/test_tuning_followup.py::test_direct_function_with_implicit_defaults_duplicates_a_raw_control_only_at_those_defaults"
       ],
       "effect": "not applicable"
+    },
+    "E-29": {
+      "title": "Check whether a simple direct policy already chooses the proposed actions",
+      "needs": [
+        "E-22",
+        "E-23"
+      ],
+      "state": "reviewed",
+      "links": [
+        "E2E-009",
+        "DSC-084"
+      ],
+      "acceptance": "Reproduce the historical 91 fitted pairs without opening the target archive. Identify the contribution of each development group, test order-independent equivalence and price the extra probe.",
+      "limit": "A 13-comparison greedy addition and exhaustive fitting chose the same two rules. The whole 0.0752 fitted gain over history came from one job, less than the 0.1 second-probe price when compared with the leader alone. This is a retrospective source diagnostic.",
+      "refs": [
+        "docs/implementation/audit/scheduling/complement.md",
+        "docs/implementation/audit/scheduling/complement.py::check",
+        "tests/test_scheduling_complement.py::test_greedy_recovers_the_exhaustive_pair_and_only_one_source_job_improves",
+        "tests/test_scheduling_complement.py::test_changed_source_receipt_missing_probe_and_wrong_pair_score_are_rejected",
+        "tests/test_scheduling_complement.py::test_an_optimal_pair_can_exclude_the_best_individual"
+      ],
+      "effect": "not applicable"
+    },
+    "E-30": {
+      "title": "Offer a bounded, cost-aware screen against cheaper two-call policies",
+      "needs": [
+        "E-29",
+        "H-58"
+      ],
+      "state": "planned",
+      "links": [
+        "E2E-009",
+        "DSC-084",
+        "SRC-010"
+      ],
+      "acceptance": "Construct a linear-work complement to the historical leader. Compare a declared pair with the leader, top two and best addition after explicit costs. Distinguish an identical action set from a tie on fitted scores.",
+      "limit": "Offline development statistics cannot establish transfer. Equivalence requires mandatory independent probes, order-independent scoring and a common fallback.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "E-31": {
+      "title": "Exercise the cheaper policy and economic screen from an installed package",
+      "needs": [
+        "E-30",
+        "R-20"
+      ],
+      "state": "planned",
+      "links": [
+        "E2E-009",
+        "DSC-084",
+        "SRC-010"
+      ],
+      "acceptance": "Reconstruct development snapshots in each isolated consumer, require the original comparator order and exact typed matches, count the avoided calls and compare the resulting decisions to the independent source analysis.",
+      "limit": "Uses only the development outcomes and registered costs. No target reanalysis or credit for hypothetical deployment.",
+      "refs": [],
+      "effect": "untested"
     }
   }
 }
