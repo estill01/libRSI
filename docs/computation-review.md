@@ -69,7 +69,7 @@ The registered fitting exposure must agree. An older custom fit without that
 binding needs a new, independently qualified report. A proxy can guide search
 during development. Final application scoring still uses the direct evaluator.
 
-`sessions.fit_scorer` and `ScorerPreparation` accept the same `solver=`
+`fit_scorer` and `ScorerPreparation` in `librsi.sessions.studies` accept the same `solver=`
 argument. Reopen a saved preparation with the same versioned solver identity.
 A restart restores the registered fit without invoking the solver again.
 Revise that identity whenever the solver implementation or settings change.

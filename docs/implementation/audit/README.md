@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 378 | 195
-partial | 7 | 0
+covered | 379 | 195
+partial | 6 | 0
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -25,16 +25,15 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 787 distinct named checks, 468 appear in those reports. For 225 of 394 criteria, every named check has a record. For 88 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 791 distinct named checks, 468 appear in those reports. For 223 of 394 criteria, every named check has a record. For 86 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. E-12, E-13, H-39, H-40, H-41, R-01, R-09, X-03, X-04
-2. R-10, X-05
-3. R-02
-4. R-03
+1. E-12, E-13, H-39, H-40, H-41, R-01, R-10, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -87,7 +86,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-38](#h-38) Decline a search observation after branch cancellation | H-02 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
-3 | [R-09](#r-09) Recover the adaptive implementation and package history | A-05 | active | not applicable
+3 | [R-09](#r-09) Recover the adaptive implementation and package history | A-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
 4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | checked | not applicable
@@ -103,7 +102,7 @@ Wave | Task | Needs | State | Effect
 4 | [H-36](#h-36) Carry calibrated custom fits into native evaluation | H-30 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
-4 | [R-10](#r-10) Make current source releases repeatable | R-09 | planned | not applicable
+4 | [R-10](#r-10) Make current source releases repeatable | R-09 | active | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
 5 | [D-11](#d-11) Pick a comparison directly from a workload profile | D-06, D-04 | checked | not applicable
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05, E-08, E-09, E-10 | measured | mixed
@@ -1469,9 +1468,18 @@ Related work includes E2E-009.
 
 Replay the preserved dependencies and five study inventories. Verify the handoff and rebuild the original wheel, installed examples, source archive and tracker identities where possible.
 
-A missing original compressed archive cannot be compared by unpacking newer files.
+Recovered the exact historical wheel and integrated dashboard. The original compressed source archive and earlier generator remain missing. This qualifies historical identities only.
 
 Related work includes ADP-019, ADP-020.
+
+- [`retained`](../../../docs/implementation/audit/recheck_adaptive.py#L109)
+- [`recover`](../../../docs/implementation/audit/recheck_adaptive.py#L314)
+- [`adaptive-history.md`](../../../docs/implementation/audit/adaptive-history.md)
+- [`adaptive-history.json`](../../../docs/implementation/audit/evidence/adaptive-history.json)
+- [`test_preserved_tasks_dependencies_and_five_study_archives`](../../../tests/test_audit_adaptive_history.py#L14)
+- [`test_report_separates_the_two_releases_and_archive_mismatch`](../../../tests/test_audit_adaptive_history.py#L33)
+- [`test_recovery_rejects_substituted_handoff_and_changed_patch_context`](../../../tests/test_audit_adaptive_history.py#L54)
+- [`test_consumer_must_match_both_installed_source_and_examples`](../../../tests/test_audit_adaptive_history.py#L73)
 
 ### H-40
 

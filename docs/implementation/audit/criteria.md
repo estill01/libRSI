@@ -3896,19 +3896,17 @@ The example test checks the delayed gain, $16 wasted on the flat workload, zero 
 
 ### ADP-019
 
-**partial** · Earlier register verified · Evidence class N
+**covered** · Earlier register verified · Evidence class N
 
 Preserve 252 records and both old studies. Verify the dependency graph, targeted regressions, source integrity and packaged code.
 
-The register check pins the original 252 tasks, dependencies and earlier study digests. The installation utility compares installed package files with the wheel RECORD hashes.
+The register check pins the original 252 tasks, dependencies and earlier study digests. The installation utility compares installed package files with the wheel RECORD hashes. For the historical release, all 478 manifest entries and five retained study archives match. Three clean builds reproduced the exact wheel. The installed 256 files and both example transcripts match the handoff. This does not qualify the current release.
 
-**Limit** — The historic source manifest differs from the current source and tests. Its past regression and package results cannot establish integrated qualification for the current revision.
+**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`installed_files`](../../../tools/check_install.py#L30), [`adaptive-final.sha256`](../../../docs/implementation/adaptive-final.sha256), [`retained`](../../../docs/implementation/audit/recheck_adaptive.py#L109), [`recover`](../../../docs/implementation/audit/recheck_adaptive.py#L314), [`adaptive-history.md`](../../../docs/implementation/audit/adaptive-history.md), [`adaptive-history.json`](../../../docs/implementation/audit/evidence/adaptive-history.json)
 
-**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`installed_files`](../../../tools/check_install.py#L30), [`adaptive-final.sha256`](../../../docs/implementation/adaptive-final.sha256)
+**Assertions** — [`test_preserved_program`](../../../tests/test_adaptive_program.py#L40), [`test_ext_032_compatibility`](../../../tests/test_autonomy_acceptance.py#L274), [`test_preserved_tasks_dependencies_and_five_study_archives`](../../../tests/test_audit_adaptive_history.py#L14), [`test_report_separates_the_two_releases_and_archive_mismatch`](../../../tests/test_audit_adaptive_history.py#L33), [`test_recovery_rejects_substituted_handoff_and_changed_patch_context`](../../../tests/test_audit_adaptive_history.py#L54), [`test_consumer_must_match_both_installed_source_and_examples`](../../../tests/test_audit_adaptive_history.py#L73)
 
-**Assertions** — [`test_preserved_program`](../../../tests/test_adaptive_program.py#L40), [`test_ext_032_compatibility`](../../../tests/test_autonomy_acceptance.py#L274)
-
-[Historical records](graph.html#ADP-019) · 2 of 2 checks recorded · 2 with matching files
+[Historical records](graph.html#ADP-019) · 2 of 6 checks recorded · 0 with matching files
 
 ### ADP-020
 
@@ -3916,15 +3914,15 @@ The register check pins the original 252 tasks, dependencies and earlier study d
 
 Verify benchmark and archive fingerprints and reproduce the tracker and package identities from the handoff.
 
-The checks verify retained exploration, contextual and follow-up counts, design hashes, archive digests and the first 272 task identities.
+The checks verify retained exploration, contextual and follow-up counts, design hashes, archive digests and the first 272 task identities. The public handoff includes the later integrated packages. The integrated dashboard regenerates exactly. The original adaptive wheel is reproducible from reconstructed sources.
 
-**Limit** — The handoff archive and original installed distribution are needed to reproduce the historical tracker and package identities together. The current tree differs from the archived source manifest.
+**Limit** — The original compressed adaptive source archive and the earlier dashboard generator were unavailable. Three builds agreed on all 421 regular archive members but did not reproduce the earlier compressed hash.
 
-**Implementation** — [`dashboard.py`](../../../docs/implementation/dashboard.py), [`adaptive-verification.md`](../../../docs/implementation/adaptive-verification.md), [`adaptive-final.sha256`](../../../docs/implementation/adaptive-final.sha256)
+**Implementation** — [`dashboard.py`](../../../docs/implementation/dashboard.py), [`adaptive-verification.md`](../../../docs/implementation/adaptive-verification.md), [`adaptive-final.sha256`](../../../docs/implementation/adaptive-final.sha256), [`retained`](../../../docs/implementation/audit/recheck_adaptive.py#L109), [`recover`](../../../docs/implementation/audit/recheck_adaptive.py#L314), [`adaptive-history.md`](../../../docs/implementation/audit/adaptive-history.md), [`adaptive-history.json`](../../../docs/implementation/audit/evidence/adaptive-history.json)
 
-**Assertions** — [`test_adaptive_evidence`](../../../tests/test_adaptive_program.py#L79), [`test_preserved_program`](../../../tests/test_adaptive_program.py#L40)
+**Assertions** — [`test_adaptive_evidence`](../../../tests/test_adaptive_program.py#L79), [`test_preserved_program`](../../../tests/test_adaptive_program.py#L40), [`test_preserved_tasks_dependencies_and_five_study_archives`](../../../tests/test_audit_adaptive_history.py#L14), [`test_report_separates_the_two_releases_and_archive_mismatch`](../../../tests/test_audit_adaptive_history.py#L33), [`test_recovery_rejects_substituted_handoff_and_changed_patch_context`](../../../tests/test_audit_adaptive_history.py#L54), [`test_consumer_must_match_both_installed_source_and_examples`](../../../tests/test_audit_adaptive_history.py#L73)
 
-[Historical records](graph.html#ADP-020) · 2 of 2 checks recorded · 2 with matching files
+[Historical records](graph.html#ADP-020) · 2 of 6 checks recorded · 0 with matching files
 
 ## B34 · Investigation contracts and compatibility
 

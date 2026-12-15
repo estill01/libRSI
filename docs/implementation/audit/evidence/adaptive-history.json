@@ -1,0 +1,52 @@
+{
+  "history": {
+    "adaptive_consumer": {
+      "examples": {
+        "buffer.json": "fb716883eeffbd4d23fb458284c9db9186104c2d5387ca413fd69da9a11d5772",
+        "reuse.json": "828f186f04bc35d737975b64f39a56a2b0184235b64266570d1f81995a36f88e"
+      },
+      "installed_files": 256
+    },
+    "adaptive_rebuild": {
+      "expected_sdist": "ad26b3ec22208eec2a32bde1b55f2f163d2555648e05b944b57d5a45d310682c",
+      "files": 421,
+      "member_digest": "f6004ba33300a974e540c3c2c1f695c3f5ea43fb85c78e524f809b63b124b412",
+      "modules": 252,
+      "sdist": "c778cca3a4077096648afa2e011313fab8d3cc3dfd558adef27e4e41827150bd",
+      "sdist_identical": false,
+      "source_matches": 413,
+      "wheel": "828da9284b5e63cdce42fb158fc19f6ce469723f17a223561901729386d26708"
+    },
+    "adaptive_tree": "4e2a2bb5ba8af5f94a773943b64fcea1f2a052f004e1f62dcbb293977d703db6",
+    "checksums": 135,
+    "handoff": "e32d6e0bc1732cada680233e98d7f7267351a8a876e086eff11c7e0c837b1923",
+    "integrated_package": {
+      "expected_sdist": "b4e8a4b54a3574164540592d84ece1863940f1f37449f8170a7f3d7f334027f3",
+      "files": 423,
+      "member_digest": "0932ee1f3b9790182462bda2029cb8131b4d527361b14dde4ee02d874d5f983f",
+      "modules": 252,
+      "sdist": "b4e8a4b54a3574164540592d84ece1863940f1f37449f8170a7f3d7f334027f3",
+      "sdist_identical": true,
+      "source_matches": 415,
+      "wheel": "7f6b8738886fdd7fdd4640c3708d2e82456b5c9d4b7370766f723ef0f1da7bd9"
+    },
+    "manifest": "7dbb86551dc4b81db7065b26a136f84c38866fd97f8c572b36fd29f1102f5ff8",
+    "regenerated_html": "46031837b0c3dfa2fbd8b1c4686ee4e836e24d9048970b5848187be8dcec94e2"
+  },
+  "retained": {
+    "blocks": 34,
+    "earlier_html": "7c8b9d8c897e1e7e9d81f2649d2775004305aabece58e6362768a1ea48bd1019",
+    "edges": 94,
+    "integrated_html": "46031837b0c3dfa2fbd8b1c4686ee4e836e24d9048970b5848187be8dcec94e2",
+    "register": "18b306a09acea59683e609f4007d18d48d60623c9839c048cc174b276ac695e0",
+    "runs": {
+      "contextual": 12480,
+      "contextual/followup": 2048,
+      "exploration": 5440,
+      "qualification": 1344,
+      "session-policies": 768
+    },
+    "tasks": 272,
+    "waves": 18
+  }
+}
