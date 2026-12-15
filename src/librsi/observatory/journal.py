@@ -7,10 +7,13 @@ import json
 import re
 import sqlite3
 import uuid
+from collections import OrderedDict, deque
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 from .contracts import KINDS, Document, canonical, digest, require
@@ -29,6 +32,8 @@ STATE_CHANGES = {
 }
 MAX_EVENTS = 1500
 SCHEMA = "librsi.observatory/v1"
+_MAX_SUMMARY_BYTES = 8 * 1024 * 1024
+_MAX_SUMMARIES = 200
 
 
 class Conflict(ValueError):
@@ -83,7 +88,20 @@ def _tail(db: sqlite3.Connection, row: sqlite3.Row) -> Document:
     return item
 
 
-def _events(db: sqlite3.Connection, row: sqlite3.Row) -> Iterator[Document]:
+def _bodies(db: sqlite3.Connection, row: sqlite3.Row) -> Iterator[bytes]:
+    """Always read each position in this SQLite snapshot, including on a cache hit."""
+    count = 0
+    _verify(type(row["seq"]) is int and 0 < row["seq"] <= MAX_EVENTS + 2)
+    for item in db.execute("SELECT seq,body FROM events WHERE run=? ORDER BY seq", (row["id"],)):
+        count += 1
+        _verify(item["seq"] == count <= row["seq"] and type(item["body"]) is bytes)
+        yield item["body"]
+    _verify(count == row["seq"])
+
+
+def _events(
+    db: sqlite3.Connection, row: sqlite3.Row, *, capture: list[bytes] | None = None
+) -> Iterator[Document]:
     """Check the entire chain in this transaction, including hidden events.
 
     Heads alone cannot vouch for older observations. A streaming reader
@@ -91,22 +109,56 @@ def _events(db: sqlite3.Connection, row: sqlite3.Row) -> Iterator[Document]:
     """
     previous = row["root"]
     old = "queued"
-    count = 0
-    _verify(0 < row["seq"] <= MAX_EVENTS + 2)
-    for r in db.execute("SELECT seq,body FROM events WHERE run=? ORDER BY seq", (row["id"],)):
-        count += 1
-        event = _load(r["body"])
-        _verify(
-            event.get("seq") == r["seq"] == count <= row["seq"]
-            and event.get("previous") == previous
-        )
+    size = 0
+    for count, body in enumerate(_bodies(db, row), 1):
+        event = _load(body)
+        _verify(event.get("seq") == count and event.get("previous") == previous)
         state = event.get("state")
         _verify(state == old or state in STATE_CHANGES.get(old, ()))
         _verify((state == "completed") == ("outcome" in event))
-        previous = hashlib.sha256(r["body"]).hexdigest()
+        previous = hashlib.sha256(body).hexdigest()
+        if capture is not None:
+            size += len(body)
+            if size <= _MAX_SUMMARY_BYTES:
+                capture.append(body)
+            else:
+                capture.clear()
+                capture = None
         yield {**event, "revision": previous}
         old = str(state)
-    _verify(count == row["seq"] and old == row["state"] and previous == row["tail"])
+    _verify(old == row["state"] and previous == row["tail"])
+
+
+class _Account:
+    """Fold confirmed meter patches and the latest connection checkpoint together."""
+
+    def __init__(self) -> None:
+        self.usage: Document = {}
+        self.pending = False
+
+    def observe(self, event: Document) -> None:
+        patch = event.get("usage", {})
+        _verify(type(patch) is dict)
+        self.usage.update(patch)
+        if event["kind"] == "routing" and event.get("source") == "Connections":
+            evidence = event.get("evidence", {})
+            _verify(type(evidence) is dict)
+            self.pending = (
+                evidence.get("schema") == "librsi.model-request/v1"
+                and evidence.get("status") == "pending"
+            )
+
+    def fields(self) -> Document:
+        # Even a confirmed zero is only a subtotal while a request is pending.
+        return dict(usage=self.usage, **({"unconfirmed_model_use": True} if self.pending else {}))
+
+
+@dataclass(frozen=True, slots=True)
+class _CheckedSummary:
+    seal: str
+    bodies: tuple[bytes, ...]
+    encoded: bytes
+    size: int
 
 
 def _submission(db: sqlite3.Connection, key: str) -> sqlite3.Row | None:
@@ -139,6 +191,9 @@ class Journal:
         self.folder = folder
         self.file = folder / "activity.sqlite3"
         self.readonly = readonly
+        self._summaries: OrderedDict[str, _CheckedSummary] = OrderedDict()
+        self._summary_size = 0
+        self._summary_lock = Lock()
         require(
             not folder.is_symlink() and not self.file.is_symlink(),
             "Use a dedicated local workspace",
@@ -282,6 +337,72 @@ class Journal:
                 if r["state"] not in TERMINAL
             ]
 
+    def _remember(self, row: sqlite3.Row, bodies: list[bytes], summary: Document) -> None:
+        if not bodies:
+            return
+        encoded = canonical(summary)
+        size = len(encoded) + sum(map(len, bodies))
+        if size > _MAX_SUMMARY_BYTES:
+            return
+        entry = _CheckedSummary(row["seal"], tuple(bodies), encoded, size)
+        with self._summary_lock:
+            previous = self._summaries.pop(row["id"], None)
+            if previous is not None:
+                self._summary_size -= previous.size
+            self._summaries[row["id"]] = entry
+            self._summary_size += size
+            while self._summary_size > _MAX_SUMMARY_BYTES or len(self._summaries) > _MAX_SUMMARIES:
+                self._summary_size -= self._summaries.popitem(last=False)[1].size
+
+    def _summary(self, db: sqlite3.Connection, row: sqlite3.Row) -> Document:
+        """Reuse a projection only after the header and every event still match."""
+        with self._summary_lock:
+            checked = self._summaries.get(row["id"])
+            if checked is not None:
+                if checked.seal == row["seal"] and len(checked.bodies) == row["seq"]:
+                    self._summaries.move_to_end(row["id"])
+                else:
+                    del self._summaries[row["id"]]
+                    self._summary_size -= checked.size
+                    checked = None
+        if checked is not None:
+            for index, body in enumerate(_bodies(db, row)):
+                _verify(body == checked.bodies[index])
+            # No mutable data can pass between callers or parallel readers.
+            return json.loads(checked.encoded)
+
+        capture: list[bytes] = []
+        findings: deque[Document] = deque(maxlen=16)
+        count = 0
+        account = _Account()
+        last: Document = {}
+        for last in _events(db, row, capture=capture):
+            account.observe(last)
+            # Earlier findings can be provisional or superseded. Keep their
+            # event pointers without retaining an unbounded list of details.
+            if last["kind"] in {"finding", "decision"}:
+                count += 1
+                findings.append(
+                    dict(
+                        seq=last["seq"],
+                        title=last["title"],
+                        detail=last["detail"][:360],
+                        at=last["at"],
+                        disposition=last.get("disposition", ""),
+                        actor=last.get("actor", ""),
+                    )
+                )
+        summary = dict(
+            updated=last["at"],
+            latest=last["title"],
+            findings=list(findings),
+            finding_count=count,
+            outcome=last.get("outcome"),
+            **account.fields(),
+        )
+        self._remember(row, capture, summary)
+        return summary
+
     def recent(self, *, before: int | None = None, limit: int = 100) -> list[Document]:
         if self.readonly and not self.file.exists():
             return []
@@ -295,34 +416,14 @@ class Journal:
             for row in rows:
                 try:
                     head = _header(row)
-                    # A finding may be provisional, superseded or present even
-                    # when a later check failed. Preserve its event pointer.
-                    findings = []
-                    last = {}
-                    for last in _events(db, row):
-                        if last["kind"] in {"finding", "decision"}:
-                            findings.append(
-                                dict(
-                                    seq=last["seq"],
-                                    title=last["title"],
-                                    detail=last["detail"][:360],
-                                    at=last["at"],
-                                    disposition=last.get("disposition", ""),
-                                    actor=last.get("actor", ""),
-                                )
-                            )
                     result.append(
                         dict(
                             **head,
                             state=row["state"],
                             seq=row["seq"],
                             revision=row["tail"],
-                            updated=last["at"],
-                            latest=last["title"],
                             cursor=row["rowid"],
-                            findings=findings[-16:],
-                            finding_count=len(findings),
-                            outcome=last.get("outcome"),
+                            **self._summary(db, row),
                         )
                     )
                 except (CorruptHistory, KeyError):
@@ -339,27 +440,13 @@ class Journal:
             n = row["seq"] if through is None else through
             require(type(n) is int and 0 < n <= row["seq"], "Invalid replay position")
             events = []
-            usage = {}
+            account = _Account()
             for event in _events(db, row):
                 if event["seq"] <= n:
-                    usage.update(event.get("usage", {}))
+                    account.observe(event)
                     events.append(event)
             previous = events[-1]["revision"]
             last = events[-1]
-            model: Document = next(
-                (
-                    e.get("evidence", {})
-                    for e in reversed(events)
-                    if e["kind"] == "routing" and e.get("source") == "Connections"
-                ),
-                {},
-            )
-            # A previous zero is a confirmed subtotal, never a final receipt
-            # for an operation that may already have reached the provider.
-            pending = (
-                model.get("schema") == "librsi.model-request/v1"
-                and model.get("status") == "pending"
-            )
             return dict(
                 **head,
                 state=last["state"],
@@ -368,6 +455,5 @@ class Journal:
                 revision=previous,
                 events=events,
                 outcome=last.get("outcome"),
-                usage=usage,
-                **({"unconfirmed_model_use": True} if pending else {}),
+                **account.fields(),
             )

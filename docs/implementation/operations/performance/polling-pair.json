@@ -1,0 +1,416 @@
+{
+  "baseline": "10e201b9e7e79245100bfc8bd3743e4b7d5dc62b",
+  "journal_sha256": "ecdde4f14208edccfc52c890d9fba35a133664abc634546ccc2dce15a9d59494",
+  "machine": "x86_64",
+  "measure_sha256": "559aa8fde2d0ac7bada97f98c4a965b65f763b5029009a5145fd7150df891d87",
+  "observations": {
+    "active": {
+      "common": "e444ec1868552903357161eef8292b71e3a67e2a3fa2ba1e536db57bd6e1607b",
+      "older": 0,
+      "rows": 24,
+      "selected_events": 1152
+    },
+    "paged": {
+      "common": "c6fbfdf3f6503375ec7c5f676aef4afe9b6fc0d7063d3cfdf1943bc5d4765a38",
+      "older": 8,
+      "rows": 100,
+      "selected_events": 600
+    },
+    "single": {
+      "common": "fe881d38ad8da9f7b6e209ecdab51fcd2ed10d30297036f86464339128c74b10",
+      "older": 0,
+      "rows": 1,
+      "selected_events": 8
+    }
+  },
+  "os": "Linux",
+  "python": "3.12.14",
+  "samples": {
+    "active": {
+      "after": {
+        "changed_cpu_us": [
+          2690,
+          2951,
+          3158,
+          2728,
+          2634,
+          2791
+        ],
+        "changed_peak_bytes": [
+          182759,
+          182759
+        ],
+        "changed_wall_us": [
+          2695,
+          2954,
+          3161,
+          2731,
+          2636,
+          2798
+        ],
+        "first_cpu_us": [
+          15385,
+          17035,
+          17086,
+          16467,
+          15774,
+          16902
+        ],
+        "first_peak_bytes": [
+          741840,
+          741840
+        ],
+        "first_wall_us": [
+          15388,
+          17101,
+          17120,
+          16476,
+          15898,
+          16909
+        ],
+        "retained_bytes": 532009,
+        "unchanged_cpu_us": [
+          2063,
+          2130,
+          2459,
+          2136,
+          2053,
+          2110
+        ],
+        "unchanged_peak_bytes": [
+          158174,
+          158174
+        ],
+        "unchanged_wall_us": [
+          2065,
+          2134,
+          2462,
+          2140,
+          2056,
+          2119
+        ]
+      },
+      "before": {
+        "changed_cpu_us": [
+          15259,
+          15648,
+          14757,
+          24807,
+          14451,
+          16093
+        ],
+        "changed_peak_bytes": [
+          145734,
+          145734
+        ],
+        "changed_wall_us": [
+          15265,
+          15661,
+          14763,
+          24812,
+          14455,
+          16098
+        ],
+        "first_cpu_us": [
+          15742,
+          15867,
+          19754,
+          16075,
+          14353,
+          24260
+        ],
+        "first_peak_bytes": [
+          145757,
+          145757
+        ],
+        "first_wall_us": [
+          15747,
+          15871,
+          19759,
+          16079,
+          14356,
+          24265
+        ],
+        "retained_bytes": 0,
+        "unchanged_cpu_us": [
+          14962,
+          14739,
+          24602,
+          15133,
+          14443,
+          24898
+        ],
+        "unchanged_peak_bytes": [
+          145741,
+          145741
+        ],
+        "unchanged_wall_us": [
+          14967,
+          14744,
+          24606,
+          15138,
+          14446,
+          25023
+        ]
+      }
+    },
+    "paged": {
+      "after": {
+        "changed_cpu_us": [
+          4040,
+          3699,
+          3456,
+          3113,
+          3164,
+          3816
+        ],
+        "changed_peak_bytes": [
+          297094,
+          297094
+        ],
+        "changed_wall_us": [
+          4044,
+          3710,
+          3469,
+          3117,
+          3168,
+          3827
+        ],
+        "first_cpu_us": [
+          9435,
+          9885,
+          11362,
+          9752,
+          12466,
+          9707
+        ],
+        "first_peak_bytes": [
+          556050,
+          556050
+        ],
+        "first_wall_us": [
+          9440,
+          9898,
+          11371,
+          9763,
+          12470,
+          9710
+        ],
+        "retained_bytes": 213121,
+        "unchanged_cpu_us": [
+          3507,
+          3487,
+          4769,
+          3095,
+          3874,
+          3317
+        ],
+        "unchanged_peak_bytes": [
+          294058,
+          294058
+        ],
+        "unchanged_wall_us": [
+          3512,
+          3496,
+          4775,
+          3102,
+          3878,
+          3321
+        ]
+      },
+      "before": {
+        "changed_cpu_us": [
+          8606,
+          8668,
+          8424,
+          8695,
+          8177,
+          8001
+        ],
+        "changed_peak_bytes": [
+          245983,
+          245983
+        ],
+        "changed_wall_us": [
+          8611,
+          8674,
+          8428,
+          8700,
+          8181,
+          8036
+        ],
+        "first_cpu_us": [
+          8818,
+          8553,
+          8421,
+          9838,
+          8278,
+          8654
+        ],
+        "first_peak_bytes": [
+          245998,
+          245998
+        ],
+        "first_wall_us": [
+          8823,
+          8578,
+          8425,
+          9843,
+          8281,
+          8672
+        ],
+        "retained_bytes": 0,
+        "unchanged_cpu_us": [
+          8901,
+          8743,
+          9555,
+          8376,
+          8245,
+          8278
+        ],
+        "unchanged_peak_bytes": [
+          245990,
+          245990
+        ],
+        "unchanged_wall_us": [
+          8905,
+          8747,
+          9559,
+          8379,
+          8247,
+          8282
+        ]
+      }
+    },
+    "single": {
+      "after": {
+        "changed_cpu_us": [
+          410,
+          457,
+          571,
+          501,
+          415,
+          429
+        ],
+        "changed_peak_bytes": [
+          21269,
+          21269
+        ],
+        "changed_wall_us": [
+          412,
+          460,
+          580,
+          504,
+          418,
+          432
+        ],
+        "first_cpu_us": [
+          780,
+          1486,
+          948,
+          1301,
+          796,
+          753
+        ],
+        "first_peak_bytes": [
+          20870,
+          20870
+        ],
+        "first_wall_us": [
+          785,
+          1526,
+          953,
+          1307,
+          801,
+          757
+        ],
+        "retained_bytes": 3142,
+        "unchanged_cpu_us": [
+          319,
+          400,
+          332,
+          366,
+          279,
+          329
+        ],
+        "unchanged_peak_bytes": [
+          11878,
+          11878
+        ],
+        "unchanged_wall_us": [
+          321,
+          408,
+          336,
+          369,
+          282,
+          332
+        ]
+      },
+      "before": {
+        "changed_cpu_us": [
+          440,
+          535,
+          546,
+          363,
+          368,
+          373
+        ],
+        "changed_peak_bytes": [
+          16341,
+          16341
+        ],
+        "changed_wall_us": [
+          444,
+          538,
+          550,
+          367,
+          371,
+          376
+        ],
+        "first_cpu_us": [
+          899,
+          964,
+          1196,
+          718,
+          703,
+          725
+        ],
+        "first_peak_bytes": [
+          16357,
+          16357
+        ],
+        "first_wall_us": [
+          904,
+          969,
+          1204,
+          723,
+          708,
+          732
+        ],
+        "retained_bytes": 0,
+        "unchanged_cpu_us": [
+          519,
+          413,
+          634,
+          491,
+          383,
+          392
+        ],
+        "unchanged_peak_bytes": [
+          16349,
+          16349
+        ],
+        "unchanged_wall_us": [
+          524,
+          416,
+          638,
+          493,
+          386,
+          394
+        ]
+      }
+    }
+  },
+  "script_sha256": "061bd32d09d56bd2a962b992006fe5920ba0adfe9a2572a465a03d0ed0f90fb6",
+  "sqlite": "3.53.1"
+}
