@@ -14,7 +14,20 @@ from typing import Protocol, Self
 
 from ..identity import canonical_json, digest
 from ._database import ExchangeError, _new_file
-from .contracts import DESTINATION, Record, Release, decode, fingerprint, integer, nested, timestamp
+from .contracts import (
+    DESTINATION,
+    MAX_REPORTS,
+    Record,
+    Release,
+    Row,
+    decode,
+    fingerprint,
+    identifier,
+    integer,
+    nested,
+    one_of,
+    timestamp,
+)
 from .portable import Publication
 from .registry import Batch, Identity
 from .scoring import Profile, assess
@@ -22,6 +35,14 @@ from .scoring import Profile, assess
 
 class _Cancelled(Exception):
     pass
+
+
+class _ClockError(Exception):
+    pass
+
+
+class WatchIntegrityError(ValueError):
+    """The local subscription cannot safely advance or deliver changes."""
 
 
 class _Source(Protocol):
@@ -47,6 +68,22 @@ class Snapshot(Record):
     reasons: tuple[str, ...]
 
     def __post_init__(self) -> None:
+        fingerprint(self.package)
+        identifier(self.publisher)
+        identifier(self.name)
+        integer(self.version, 1)
+        timestamp(self.expires_at)
+        fingerprint(self.release)
+        integer(self.retracted, 0, MAX_REPORTS)
+        if self.knowledge is not None:
+            fingerprint(self.knowledge)
+        one_of(self.decision, ("trial", "hold", "incompatible"))
+        if (
+            not isinstance(self.reasons, (list, tuple))
+            or any(not isinstance(reason, str) or not reason for reason in self.reasons)
+            or (self.decision == "trial") == bool(self.reasons)
+        ):
+            raise ValueError("inconsistent watch assessment")
         object.__setattr__(self, "reasons", tuple(self.reasons))
 
 
@@ -62,11 +99,40 @@ class Change(Record):
     after: Snapshot | None
 
     def __post_init__(self) -> None:
+        fingerprint(self.id)
+        timestamp(self.observed_at)
+        fingerprint(self.package)
         object.__setattr__(self, "causes", tuple(self.causes))
         if self.before is not None:
             object.__setattr__(self, "before", nested(Snapshot, self.before))
         if self.after is not None:
             object.__setattr__(self, "after", nested(Snapshot, self.after))
+        if self.after is None:
+            if (
+                self.before is None
+                or self.before.package != self.package
+                or self.causes not in (("expired",), ("withdrawn",), ("superseded",))
+            ):
+                raise ValueError("inconsistent watch retirement")
+        elif (
+            self.after.package != self.package
+            or not self.causes
+            or any(
+                cause not in ("new", "updated", "evidence", "revoked", "knowledge", "eligibility")
+                for cause in self.causes
+            )
+            or (self.before is None and self.causes != ("new",))
+            or (
+                self.before is not None
+                and self.before.package != self.package
+                and (
+                    self.causes != ("updated",)
+                    or self.before.publisher != self.after.publisher
+                    or self.before.name != self.after.name
+                )
+            )
+        ):
+            raise ValueError("inconsistent watch change")
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,8 +170,127 @@ def _pin(identifier: str, destination: str, profile: Profile) -> str:
     return digest(["librsi.exchange.watch.v1", identifier, destination, profile.to_dict()])
 
 
-def _stored(row: sqlite3.Row) -> Snapshot:
-    return Snapshot.from_dict(decode(row["document"].encode()))
+# A row checksum alone cannot detect a missing row. Invalidate a single
+# commit marker whenever SQLite changes a table. Only a successful Watch
+# transaction restores it, without recounting or rehashing either collection.
+_VERSION = 2
+_TRIGGERS = tuple(
+    f"CREATE TRIGGER watch_{table}_{op} AFTER {op} ON {table} BEGIN DELETE FROM watch_guard; END"
+    for table in ("active", "changes")
+    for op in ("INSERT", "UPDATE", "DELETE")
+)
+_FIELDS = {
+    "active": ("package", "series", "seen", "announced", "document"),
+    "changes": ("seq", "id", "document", "acknowledged"),
+}
+
+
+def _stamp(meta: sqlite3.Row, table: str, *values: object) -> str:
+    return digest(["librsi.exchange.watch.v2", meta["pin"], table, *values])
+
+
+def _commit_state(db: sqlite3.Connection) -> None:
+    meta = db.execute("SELECT * FROM watch_v1").fetchone()
+    db.execute(
+        "INSERT OR REPLACE INTO watch_guard VALUES(1,?)",
+        (_stamp(meta, "state", dict(meta)),),
+    )
+
+
+def _read(meta: sqlite3.Row, row: sqlite3.Row, table: str, *, legacy: bool) -> Row:
+    document = row["document"]
+    if not legacy and row["seal"] != _stamp(meta, table, *(row[k] for k in _FIELDS[table])):
+        raise WatchIntegrityError("watch row checksum mismatch")
+    if not isinstance(document, str):
+        raise WatchIntegrityError("invalid watch document")
+    return decode(document.encode())
+
+
+def _stored(meta: sqlite3.Row, row: sqlite3.Row, *, legacy: bool = False) -> Snapshot:
+    try:
+        item = Snapshot.from_dict(_read(meta, row, "active", legacy=legacy))
+        integer(row["seen"], 1, meta["generation"])
+        integer(row["announced"], 0, 1)
+        if (
+            row["package"] != item.package
+            or row["series"] != digest([item.publisher, item.name])
+            or (item.decision == "trial" and not row["announced"])
+            or meta["phase"] == "cancelled"
+            or row["document"] != canonical_json(item.to_dict())
+        ):
+            raise ValueError("invalid active release")
+        return item
+    except (ValueError, TypeError) as exc:
+        raise WatchIntegrityError("damaged active watch record") from exc
+
+
+def _change(meta: sqlite3.Row, row: sqlite3.Row, *, legacy: bool = False) -> Change:
+    try:
+        event = Change.from_dict(_read(meta, row, "changes", legacy=legacy))
+        integer(row["seq"], 1, 2**63 - 1)
+        acknowledged = row["acknowledged"]
+        if (
+            event.id != row["id"]
+            or event.observed_at > meta["checked"]
+            or (acknowledged is not None and timestamp(acknowledged) < event.observed_at)
+            or (acknowledged is not None and not legacy and acknowledged > meta["checked"])
+            or row["document"] != canonical_json(event.to_dict())
+        ):
+            raise ValueError("inconsistent event identity or time")
+        return event
+    except (ValueError, TypeError) as exc:
+        raise WatchIntegrityError("damaged watch change") from exc
+
+
+def _upgrade(db: sqlite3.Connection, meta: sqlite3.Row) -> None:
+    """Seal a trusted legacy subscription once, in bounded batches under one write lock."""
+    try:
+        fingerprint(meta["id"])
+        integer(meta["revision"], 0, 2**63 - 1)
+        integer(meta["generation"], 1, meta["revision"] + 1)
+        one_of(meta["phase"], ("scan", "verify", "cancelled"))
+        if meta["cursor"] is not None:
+            integer(meta["cursor"], 1)
+            one_of(meta["phase"], ("scan",))
+        if meta["checked"] != 0:
+            timestamp(meta["checked"])
+    except ValueError as exc:
+        raise WatchIntegrityError("inconsistent watch metadata") from exc
+    checked = meta["checked"]
+    for table, fields in _FIELDS.items():
+        if tuple(r["name"] for r in db.execute(f"PRAGMA table_info({table})")) != fields:
+            raise WatchIntegrityError("unexpected watch schema")
+        db.execute(f"ALTER TABLE {table} ADD COLUMN seal TEXT NOT NULL DEFAULT ''")
+        key = fields[0]
+        cursor: str | int | None = None
+        while True:
+            where = "" if cursor is None else f"WHERE {key}>?"
+            rows = db.execute(
+                f"SELECT * FROM {table} {where} ORDER BY {key} LIMIT 128",
+                () if cursor is None else (cursor,),
+            ).fetchall()
+            if not rows:
+                break
+            for row in rows:
+                if table == "active":
+                    _stored(meta, row, legacy=True)
+                else:
+                    _change(meta, row, legacy=True)
+                    checked = max(checked, row["acknowledged"] or 0)
+                cursor = row[key]
+                db.execute(
+                    f"UPDATE {table} SET seal=? WHERE {key}=?",
+                    (_stamp(meta, table, *(row[k] for k in fields)), cursor),
+                )
+    # Legacy acknowledgements did not advance the poll clock.
+    db.execute("UPDATE watch_v1 SET checked=?", (checked,))
+    db.execute(
+        "CREATE TABLE watch_guard(slot INTEGER PRIMARY KEY CHECK(slot=1), root TEXT NOT NULL)"
+    )
+    for statement in _TRIGGERS:
+        db.execute(statement)
+    db.execute(f"PRAGMA user_version={_VERSION}")
+    _commit_state(db)
 
 
 def _save(
@@ -117,7 +302,7 @@ def _save(
     retired: str | None,
 ) -> int:
     row = db.execute("SELECT * FROM active WHERE package=?", (package,)).fetchone()
-    before = _stored(row) if row else None
+    before = _stored(meta, row) if row else None
     announced = bool(row and row["announced"])
     causes: list[str] = []
     previous_version = None
@@ -130,11 +315,11 @@ def _save(
         series = digest([current.publisher, current.name])
         if not announced and current.decision == "trial":
             prior = db.execute(
-                "SELECT document FROM active WHERE series=? AND announced=1 ORDER BY seen DESC LIMIT 1",
+                "SELECT * FROM active WHERE series=? AND announced=1 ORDER BY seen DESC LIMIT 1",
                 (series,),
             ).fetchone()
             if prior:
-                previous_version = _stored(prior)
+                previous_version = _stored(meta, prior)
             causes.append("updated" if prior else "new")
             announced = True
         if before and announced:
@@ -146,16 +331,18 @@ def _save(
                 causes.append("knowledge")
             if (current.decision, current.reasons) != (before.decision, before.reasons):
                 causes.append("eligibility")
+        values = (
+            package,
+            series,
+            meta["generation"],
+            int(announced),
+            canonical_json(current.to_dict()),
+        )
         db.execute(
-            """INSERT INTO active VALUES (?,?,?,?,?) ON CONFLICT(package) DO UPDATE SET
-            seen=excluded.seen, announced=excluded.announced, document=excluded.document""",
-            (
-                package,
-                series,
-                meta["generation"],
-                int(announced),
-                canonical_json(current.to_dict()),
-            ),
+            """INSERT INTO active VALUES (?,?,?,?,?,?) ON CONFLICT(package) DO UPDATE SET
+            seen=excluded.seen, announced=excluded.announced,
+            document=excluded.document, seal=excluded.seal""",
+            (*values, _stamp(meta, "active", *values)),
         )
     if not causes:
         return 0
@@ -172,8 +359,11 @@ def _save(
         ]
     )
     event = Change(key, now, package, tuple(causes), before, current)
+    document = canonical_json(event.to_dict())
+    seq = db.execute("INSERT INTO changes(id,document) VALUES (?,?)", (key, document)).lastrowid
     db.execute(
-        "INSERT INTO changes(id,document) VALUES (?,?)", (key, canonical_json(event.to_dict()))
+        "UPDATE changes SET seal=? WHERE seq=?",
+        (_stamp(meta, "changes", seq, key, document, None), seq),
     )
     return 1
 
@@ -194,8 +384,10 @@ class Watch:
         key = secrets.token_hex(32)
         pin = _pin(key, destination, profile)
         with _new_file(Path(path)) as db:
+            db.row_factory = sqlite3.Row
             db.executescript(_SCHEMA)
             db.execute("INSERT INTO watch_v1(id,pin) VALUES(?,?)", (key, pin))
+            _upgrade(db, db.execute("SELECT * FROM watch_v1").fetchone())
         return cls(path, destination=destination, profile=profile, clock=clock)
 
     def __init__(
@@ -219,16 +411,43 @@ class Watch:
         uri = self._path.as_uri() + "?mode=rw"
         with closing(sqlite3.connect(uri, uri=True)) as db:
             db.row_factory = sqlite3.Row
-            db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
-            meta = db.execute("SELECT * FROM watch_v1").fetchone()
+            migrate = self._id is None and db.execute("PRAGMA user_version").fetchone()[0] == 0
+            db.execute("BEGIN IMMEDIATE" if write or migrate else "BEGIN")
+            rows = db.execute("SELECT * FROM watch_v1 LIMIT 2").fetchall()
             if (
-                not meta
-                or (self._id is not None and meta["id"] != self._id)
-                or meta["pin"] != _pin(meta["id"], self._destination, self._profile)
+                len(rows) != 1
+                or (self._id is not None and rows[0]["id"] != self._id)
+                or rows[0]["pin"] != _pin(rows[0]["id"], self._destination, self._profile)
             ):
-                raise ValueError("watch identity, destination or profile changed")
+                raise WatchIntegrityError("watch identity, destination or profile changed")
+            meta = rows[0]
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if migrate and version == 0:
+                _upgrade(db, meta)
+                meta = db.execute("SELECT * FROM watch_v1").fetchone()
+            elif version != _VERSION:
+                raise WatchIntegrityError("unsupported watch schema")
+            triggers = db.execute(
+                "SELECT sql FROM sqlite_schema WHERE type='trigger' AND name GLOB 'watch_*'"
+            )
+            if {row["sql"] for row in triggers} != set(_TRIGGERS):
+                raise WatchIntegrityError("watch change tracking is incomplete")
+            guard = db.execute("SELECT root FROM watch_guard WHERE slot=1").fetchone()
+            if guard is None or guard["root"] != _stamp(meta, "state", dict(meta)):
+                raise WatchIntegrityError("watch state changed outside a committed transaction")
             yield db, meta
+            if write and db.total_changes:
+                _commit_state(db)
             db.commit()
+
+    def _now(self) -> int:
+        try:
+            value = self._clock()
+            if type(value) not in (int, float):
+                raise ValueError("expected a numeric clock")
+            return timestamp(int(value))
+        except (ValueError, TypeError, OverflowError, OSError) as exc:
+            raise _ClockError from exc
 
     def _check_active(self) -> None:
         # A request already in flight may finish. Check again before the next one.
@@ -254,9 +473,10 @@ class Watch:
                 not isinstance(publication, Publication)
                 or publication.state != "published"
                 or publication.release != item
-                or publication.submitted_at > now
             ):
                 raise ValueError("inconsistent graph snapshot")
+            if publication.submitted_at > now:
+                raise _ClockError
             knowledge = publication.root
         score = assess(item, self._profile, now=now)
         return Snapshot(
@@ -295,11 +515,16 @@ class Watch:
             or item.package.destination != self._destination
             or item.package.workload.family != self._profile.workload.family
             or item.state == "pending"
-            or item.submitted_at > now
         ):
             raise ValueError("wrong release")
-        if item.package.expires_at <= now:
-            return package, None, "expired"
+        if not item.submitted_at <= now < item.package.expires_at or any(
+            report.submitted_at > now
+            or (report.expires_at is not None and report.expires_at <= now)
+            for report in item.replications
+        ):
+            # A source still serving an expired item or returning future
+            # evidence disagrees with the local clock. Keep the last snapshot.
+            raise _ClockError
         if item.state == "superseded":
             return package, None, "superseded"
         return package, self._snapshot(source, item, now), None
@@ -315,18 +540,18 @@ class Watch:
                 []
                 if scan
                 else [
-                    _stored(row)
+                    _stored(state, row)
                     for row in db.execute(
-                        "SELECT document FROM active WHERE seen<? ORDER BY seen,package LIMIT ?",
+                        "SELECT * FROM active WHERE seen<? ORDER BY seen,package LIMIT ?",
                         (state["generation"], limit),
                     )
                 ]
             )
-        now = timestamp(int(self._clock()))
-        if now < state["checked"]:
-            return Poll("unavailable", "clock")
         cursor = state["cursor"]
         try:
+            now = self._now()
+            if now < state["checked"]:
+                return Poll("unavailable", "clock")
             who = source.identity()
             if (
                 not isinstance(who, Identity)
@@ -350,8 +575,17 @@ class Watch:
             self._check_active()
             if source.identity() != who:
                 return Poll("unavailable", "registry")
+            finished = self._now()
+            if finished < now or any(
+                current and current.expires_at <= finished for _, current, _ in updates
+            ):
+                return Poll("unavailable", "clock")
         except _Cancelled:
             return Poll("cancelled")
+        except _ClockError:
+            return Poll("unavailable", "clock")
+        except WatchIntegrityError:
+            raise
         except ExchangeError as exc:
             return Poll("unavailable", "membership" if exc.status in (401, 403) else "source")
         except (OSError, TypeError, ValueError, AttributeError):
@@ -362,7 +596,7 @@ class Watch:
         with self._db(write=True) as (db, meta):
             if meta["phase"] == "cancelled":
                 return Poll("cancelled")
-            if meta["revision"] != state["revision"]:
+            if meta["revision"] != state["revision"] or meta["checked"] != state["checked"]:
                 return Poll("incomplete", "concurrent")
             if scan and any(
                 db.execute(
@@ -381,7 +615,7 @@ class Watch:
             db.execute(
                 """UPDATE watch_v1 SET revision=revision+1, generation=generation+?,
                 cursor=?,phase=?,checked=?""",
-                (int(complete), cursor, "verify" if verify else "scan", now),
+                (int(complete), cursor, "verify" if verify else "scan", finished),
             )
             if complete:
                 return Poll("complete", None, len(updates), count)
@@ -400,35 +634,52 @@ class Watch:
     def pending(self, *, limit: int = 50) -> tuple[Change, ...]:
         """Return the oldest changes first. Reading does not acknowledge delivery."""
         integer(limit, 1, 500)
-        with self._db() as (db, _):
+        with self._db() as (db, meta):
             return tuple(
-                Change.from_dict(decode(row["document"].encode()))
+                _change(meta, row)
                 for row in db.execute(
-                    "SELECT document FROM changes WHERE acknowledged IS NULL ORDER BY seq LIMIT ?",
+                    "SELECT * FROM changes WHERE acknowledged IS NULL ORDER BY seq LIMIT ?",
                     (limit,),
                 )
             )
 
     def acknowledge(self, event_id: str) -> bool:
         """Return true only for the first acknowledgement of this exact event."""
-        with self._db(write=True) as (db, _):
-            return bool(
-                db.execute(
-                    "UPDATE changes SET acknowledged=? WHERE id=? AND acknowledged IS NULL",
-                    (timestamp(int(self._clock())), fingerprint(event_id)),
-                ).rowcount
+        with self._db(write=True) as (db, meta):
+            row = db.execute(
+                "SELECT * FROM changes WHERE id=?", (fingerprint(event_id),)
+            ).fetchone()
+            if row is None:
+                return False
+            _change(meta, row)
+            if row["acknowledged"] is not None:
+                return False
+            try:
+                now = self._now()
+            except _ClockError as exc:
+                raise ValueError("invalid watch clock") from exc
+            if now < meta["checked"]:
+                raise ValueError("watch clock moved backwards")
+            seal = _stamp(meta, "changes", row["seq"], row["id"], row["document"], now)
+            db.execute(
+                "UPDATE changes SET acknowledged=?, seal=? WHERE seq=?", (now, seal, row["seq"])
             )
+            db.execute("UPDATE watch_v1 SET checked=?", (now,))
+            return True
 
     def prune(self, *, before: int, limit: int = 500) -> int:
         """Discard only acknowledged events strictly older than the cutoff."""
         timestamp(before)
         integer(limit, 1, 500)
-        with self._db(write=True) as (db, _):
-            return db.execute(
-                """DELETE FROM changes WHERE seq IN (
-                SELECT seq FROM changes WHERE acknowledged<? ORDER BY acknowledged,seq LIMIT ?)""",
+        with self._db(write=True) as (db, meta):
+            rows = db.execute(
+                "SELECT * FROM changes WHERE acknowledged<? ORDER BY acknowledged,seq LIMIT ?",
                 (before, limit),
-            ).rowcount
+            ).fetchall()
+            for row in rows:
+                _change(meta, row)
+            db.executemany("DELETE FROM changes WHERE seq=?", ((row["seq"],) for row in rows))
+            return len(rows)
 
     def cancel(self, *, purge: bool = False) -> None:
         """Permanently stop this watch. Retain delivery history unless explicitly purged."""

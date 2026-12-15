@@ -38,6 +38,40 @@ Each call advances at most one page or checks up to `limit` previous releases in
 
 The saved cursor, fingerprints and new events commit together. A failed page leaves the cursor and previous observations intact. A poll can make two identity checks, one evidence request and up to two additional reads per release. A retirement pass can make two identity checks and up to three reads per prior release. Set a client timeout and an outer scheduling budget. Local storage errors propagate to the host.
 
+## Handle local damage and clock changes
+
+The watch checks its subscription metadata and a commit marker before every operation.
+SQLite triggers invalidate that marker on changes to the queue or tracked releases.
+A successful watch transaction restores it together with the cursor and observations.
+Checksums bind each release to its package, series, generation and announcement state.
+Each event checksum includes the stored ID, queue position, document and acknowledgement
+time. Reads verify only the selected rows. A damaged member of a requested batch stops
+the entire read or prune.
+
+If `librsi.exchange.watch.WatchIntegrityError` or a SQLite error occurs, stop polling
+and delivery. Preserve the affected file for diagnosis and restore a trusted backup.
+Check the restored IDs against the host inbox before resuming delivery. Without a
+trusted backup, obtain fresh consent for a new subscription and reconcile prior
+deliveries separately. A new subscription generates different event IDs.
+`rescan()` addresses an invalid registry cursor and cannot repair damaged storage.
+
+Before opening a subscription from an earlier version, back it up and stop older
+writers. The first open upgrades it in one local transaction. This reads the existing
+rows in batches of 128, checks canonical documents and linked identities, and retains
+the original cursor, IDs, acknowledgements and cancellation state. A failed upgrade
+rolls back. Later opens check fixed metadata without reading the delivery backlog.
+Migration assumes a trusted starting file. The older format lacks checksums and
+cannot establish whether a row was already missing or altered. These local checks
+detect accidental edits. They cannot authenticate a writer, detect a complete rollback
+to an earlier valid file or defend against someone who can rewrite the checksums.
+
+Use a reliable UTC clock. A poll reports `unavailable` with reason `clock` if time
+moves backwards, if a returned release or report is already expired locally, or if
+the subscription sees evidence dated in the future. The saved page stays unchanged.
+A first acknowledgement requires a valid time at least as recent as the last
+committed poll or acknowledgement. An invalid or earlier clock raises `ValueError`
+and the event stays pending. Correct the clock before retrying.
+
 ## Interpret changes
 
 The watch evaluates the local profile against each release. A root first becomes visible in the queue when `assess` returns `trial`. Previously announced roots continue to produce changes even if the evidence subsequently disqualifies them. Each event contains a stable `id`, `observed_at` in UTC Unix seconds, the package fingerprint, one or more `causes` and local `before` and `after` summaries.

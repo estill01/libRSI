@@ -321,18 +321,28 @@
       "src/librsi/exchange/watch.py::Watch.pending",
       "src/librsi/exchange/watch.py::Watch.cancel",
       "src/librsi/exchange/watch.py::Watch._inspect",
-      "docs/exchange-watch.md"
+      "docs/exchange-watch.md",
+      "src/librsi/exchange/watch.py::_upgrade",
+      "src/librsi/exchange/watch.py::_stored",
+      "src/librsi/exchange/watch.py::_change",
+      "src/librsi/exchange/watch.py::Watch._db"
     ],
     "tests": [
       "tests/test_exchange_watch.py::test_loopback_client_follows_reviewed_graph_updates_without_facts",
       "tests/test_exchange_watch.py::test_late_poll_cannot_overwrite_newer_state_or_resurrect_cancelled_queue",
       "tests/test_exchange_watch.py::test_partial_pages_and_unavailable_lookups_never_imply_retirement",
       "tests/test_exchange_watch.py::test_private_subscription_reopens_deduplicates_and_prunes_only_acknowledged",
-      "tests/test_exchange_watch.py::test_report_changes_and_revocation_survive_restart"
+      "tests/test_exchange_watch.py::test_report_changes_and_revocation_survive_restart",
+      "tests/test_audit_watch.py::test_untracked_edit_stops_delivery_and_poll_before_any_request",
+      "tests/test_audit_watch.py::test_changed_event_id_and_document_cannot_be_delivered_or_acknowledged",
+      "tests/test_audit_watch.py::test_missing_release_cannot_be_retired_from_an_altered_snapshot",
+      "tests/test_audit_watch.py::test_legacy_upgrade_resumes_original_cursor_and_preserves_retention",
+      "tests/test_audit_watch.py::test_normal_reads_and_pruning_validate_only_requested_rows",
+      "tests/test_audit_watch.py::test_clock_disagreement_and_rollback_preserve_last_confirmed_observation"
     ],
-    "verdict": "partial",
-    "finding": "An opt-in family poll persists its cursor, separates retirement verification from paging and checks source identity before committing changes. Reopen and acknowledgement preserve deduplication. Interrupted reads cannot declare retirement and a late response cannot resurrect a cancelled subscription.",
-    "gap": "The delivery reader trusts the stored change body without binding it to its row identity. An edited body could direct the receiver to acknowledge a different event."
+    "verdict": "covered",
+    "finding": "An opt-in family poll persists its cursor, separates retirement verification from paging and checks source identity before committing changes. Reopen and acknowledgement preserve deduplication. Interrupted reads cannot declare retirement and a late response cannot resurrect a cancelled subscription. Row identity checks and a metadata seal catch edited bodies, deletions and contradictory clocks before delivery or acknowledgement. Existing subscriptions keep their cursors after a trusted atomic migration. A hostile rewrite of the entire database remains outside this local check.",
+    "gap": ""
   },
   "T-19": {
     "source": [

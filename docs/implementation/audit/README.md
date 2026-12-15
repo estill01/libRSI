@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 355 | 185
-partial | 30 | 10
+covered | 356 | 185
+partial | 29 | 10
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -64,6 +64,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-16](#h-16) Measure interactions between adopted revisions | H-04 | checked | not applicable
 3 | [H-17](#h-17) Bind generated program review to application | H-04, A-02 | checked | not applicable
 3 | [H-19](#h-19) Protect final partitions and distinguish recovery from ordinary work | E-02 | checked | not applicable
+3 | [H-20](#h-20) Bind watch deliveries to stored events and a consistent observation time | A-05 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -77,7 +78,7 @@ Wave | Task | Needs | State | Effect
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05 | planned | untested
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -741,3 +742,18 @@ Related work includes DSC-075, DSC-076, DSC-083.
 - [`test_repriced_tuning_row_after_exposure_fails_replay`](../../../tests/test_audit_discovery_measurement.py#L87)
 - [`test_verified_recovery_only_charges_work_after_target_loss`](../../../tests/test_audit_discovery_measurement.py#L141)
 - [`test_favorable_demonstration_cannot_improve_the_primary_comparison`](../../../tests/test_audit_discovery_measurement.py#L203)
+
+### H-20
+
+**Bind watch deliveries to stored events and a consistent observation time**
+
+Reject damaged subscriptions before acknowledging or delivering. Preserve cursors, retention bounds and cancellation through a guarded upgrade.
+
+Migration trusts the old file and requires stopping older writers. The local digest cannot detect deliberate resealing or whole-file rollback.
+
+Related work includes T-18.
+
+- [`test_changed_event_id_and_document_cannot_be_delivered_or_acknowledged`](../../../tests/test_audit_watch.py#L87)
+- [`test_missing_release_cannot_be_retired_from_an_altered_snapshot`](../../../tests/test_audit_watch.py#L127)
+- [`test_legacy_upgrade_resumes_original_cursor_and_preserves_retention`](../../../tests/test_audit_watch.py#L244)
+- [`test_normal_reads_and_pruning_validate_only_requested_rows`](../../../tests/test_audit_watch.py#L302)

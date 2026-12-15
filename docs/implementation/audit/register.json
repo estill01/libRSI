@@ -983,6 +983,7 @@
         "H-17",
         "H-18",
         "H-19",
+        "H-20",
         "R-01",
         "R-04",
         "R-05",
@@ -1309,6 +1310,25 @@
         "tests/test_audit_discovery_measurement.py::test_repriced_tuning_row_after_exposure_fails_replay",
         "tests/test_audit_discovery_measurement.py::test_verified_recovery_only_charges_work_after_target_loss",
         "tests/test_audit_discovery_measurement.py::test_favorable_demonstration_cannot_improve_the_primary_comparison"
+      ],
+      "effect": "not applicable"
+    },
+    "H-20": {
+      "title": "Bind watch deliveries to stored events and a consistent observation time",
+      "needs": [
+        "A-05"
+      ],
+      "state": "checked",
+      "links": [
+        "T-18"
+      ],
+      "acceptance": "Reject damaged subscriptions before acknowledging or delivering. Preserve cursors, retention bounds and cancellation through a guarded upgrade.",
+      "limit": "Migration trusts the old file and requires stopping older writers. The local digest cannot detect deliberate resealing or whole-file rollback.",
+      "refs": [
+        "tests/test_audit_watch.py::test_changed_event_id_and_document_cannot_be_delivered_or_acknowledged",
+        "tests/test_audit_watch.py::test_missing_release_cannot_be_retired_from_an_altered_snapshot",
+        "tests/test_audit_watch.py::test_legacy_upgrade_resumes_original_cursor_and_preserves_retention",
+        "tests/test_audit_watch.py::test_normal_reads_and_pruning_validate_only_requested_rows"
       ],
       "effect": "not applicable"
     }

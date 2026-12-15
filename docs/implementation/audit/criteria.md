@@ -4858,17 +4858,15 @@ The reader reconstructs the exact release, profile, local evidence and assessmen
 
 ### T-18
 
-**partial** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Let a host opt in to one family and receive durable, deduplicated hints about revised evidence, eligibility and retirement. Pause on partial or unavailable records and respect local cancellation.
 
-An opt-in family poll persists its cursor, separates retirement verification from paging and checks source identity before committing changes. Reopen and acknowledgement preserve deduplication. Interrupted reads cannot declare retirement and a late response cannot resurrect a cancelled subscription.
+An opt-in family poll persists its cursor, separates retirement verification from paging and checks source identity before committing changes. Reopen and acknowledgement preserve deduplication. Interrupted reads cannot declare retirement and a late response cannot resurrect a cancelled subscription. Row identity checks and a metadata seal catch edited bodies, deletions and contradictory clocks before delivery or acknowledgement. Existing subscriptions keep their cursors after a trusted atomic migration. A hostile rewrite of the entire database remains outside this local check.
 
-**Limit** — The delivery reader trusts the stored change body without binding it to its row identity. An edited body could direct the receiver to acknowledge a different event.
+**Implementation** — [`Watch.poll`](../../../src/librsi/exchange/watch.py#L532), [`Watch.pending`](../../../src/librsi/exchange/watch.py#L634), [`Watch.cancel`](../../../src/librsi/exchange/watch.py#L684), [`Watch._inspect`](../../../src/librsi/exchange/watch.py#L495), [`exchange-watch.md`](../../../docs/exchange-watch.md), [`_upgrade`](../../../src/librsi/exchange/watch.py#L245), [`_stored`](../../../src/librsi/exchange/watch.py#L209), [`_change`](../../../src/librsi/exchange/watch.py#L227), [`Watch._db`](../../../src/librsi/exchange/watch.py#L410)
 
-**Implementation** — [`Watch.poll`](../../../src/librsi/exchange/watch.py#L307), [`Watch.pending`](../../../src/librsi/exchange/watch.py#L400), [`Watch.cancel`](../../../src/librsi/exchange/watch.py#L433), [`Watch._inspect`](../../../src/librsi/exchange/watch.py#L275), [`exchange-watch.md`](../../../docs/exchange-watch.md)
-
-**Assertions** — [`test_loopback_client_follows_reviewed_graph_updates_without_facts`](../../../tests/test_exchange_watch.py#L203), [`test_late_poll_cannot_overwrite_newer_state_or_resurrect_cancelled_queue`](../../../tests/test_exchange_watch.py#L258), [`test_partial_pages_and_unavailable_lookups_never_imply_retirement`](../../../tests/test_exchange_watch.py#L103), [`test_private_subscription_reopens_deduplicates_and_prunes_only_acknowledged`](../../../tests/test_exchange_watch.py#L60), [`test_report_changes_and_revocation_survive_restart`](../../../tests/test_exchange_watch.py#L171)
+**Assertions** — [`test_loopback_client_follows_reviewed_graph_updates_without_facts`](../../../tests/test_exchange_watch.py#L203), [`test_late_poll_cannot_overwrite_newer_state_or_resurrect_cancelled_queue`](../../../tests/test_exchange_watch.py#L258), [`test_partial_pages_and_unavailable_lookups_never_imply_retirement`](../../../tests/test_exchange_watch.py#L103), [`test_private_subscription_reopens_deduplicates_and_prunes_only_acknowledged`](../../../tests/test_exchange_watch.py#L60), [`test_report_changes_and_revocation_survive_restart`](../../../tests/test_exchange_watch.py#L171), [`test_untracked_edit_stops_delivery_and_poll_before_any_request`](../../../tests/test_audit_watch.py#L56), [`test_changed_event_id_and_document_cannot_be_delivered_or_acknowledged`](../../../tests/test_audit_watch.py#L87), [`test_missing_release_cannot_be_retired_from_an_altered_snapshot`](../../../tests/test_audit_watch.py#L127), [`test_legacy_upgrade_resumes_original_cursor_and_preserves_retention`](../../../tests/test_audit_watch.py#L244), [`test_normal_reads_and_pruning_validate_only_requested_rows`](../../../tests/test_audit_watch.py#L302), [`test_clock_disagreement_and_rollback_preserve_last_confirmed_observation`](../../../tests/test_audit_watch.py#L169)
 
 ### T-19
 
