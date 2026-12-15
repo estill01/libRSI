@@ -8,6 +8,7 @@ import sqlite3
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
+from itertools import batched
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -560,12 +561,11 @@ class Journal:
         # Carry forward only fingerprints, including those from earlier transfers.
         if not self.db.in_transaction:
             self.db.execute("BEGIN IMMEDIATE")
-        for stage, kind, key in _fingerprints(self.evidence, self._gepa_payloads):
-            seen = self.db.execute(
-                "SELECT protected FROM splits WHERE name=? AND kind=? AND key=?",
-                (name, kind, key),
-            ).fetchone()
-            if seen and (seen[0] or stage != "development"):
+        for kind, protected, keys in _fingerprints(
+            self.db, self.evidence.to_dict(), self._gepa_payloads
+        ):
+            existing = _existing(self.db, name, kind, keys)
+            if existing and (protected or any(existing.values())):
                 return False
         self.db.execute(
             """INSERT INTO splits SELECT ?,kind,key,protected FROM splits WHERE name=?
@@ -722,15 +722,45 @@ def owner(directory: Path, name: str) -> Iterator[sqlite3.Connection]:
 
 
 def _fingerprints(
-    evidence: EvidenceLedger, gepa_payloads: frozenset[str]
-) -> Iterator[tuple[str, str, str]]:
-    for stage, split in evidence.to_dict()["splits"].items():
+    db: sqlite3.Connection, data: Mapping[str, Any], gepa_payloads: frozenset[str] = frozenset()
+) -> Iterator[tuple[str, bool, tuple[str, ...]]]:
+    """Keep one kind and permission per batch, including on reduced SQLite limits."""
+    # The write needs three bindings in addition to the keys. Retain the
+    # default cap even when the backend allows much larger statements.
+    width = min(256, db.getlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER) - 3)
+    if width < 1:
+        raise ValueError("SQLite must support at least four bound parameters")
+    for stage, split in data["splits"].items():
+        protected = stage != "development" or split["protected"]
         for kind in ("ids", "payloads", "families"):
             keys = set(split[kind])
             if stage == "development" and kind == "payloads":
                 keys.update(gepa_payloads)
-            for key in sorted(keys):
-                yield stage, kind, key
+            for page in batched(sorted(keys), width):
+                yield kind, protected, page
+
+
+def _existing(
+    db: sqlite3.Connection, name: str, kind: str, keys: tuple[str, ...]
+) -> dict[str, int]:
+    marks = ",".join("?" for _ in keys)
+    rows = dict(
+        db.execute(
+            f"SELECT key,protected FROM splits WHERE name=? AND kind=? AND key IN ({marks})",
+            (name, kind, *keys),
+        )
+    )
+    if any(type(flag) is not int or flag not in (0, 1) for flag in rows.values()):
+        raise ValueError("invalid investigation evidence reservation")
+    return rows
+
+
+def check_reserved(db: sqlite3.Connection, name: str, data: Mapping[str, Any]) -> None:
+    """Check a complete roster under the caller's stable read transaction."""
+    for kind, protected, keys in _fingerprints(db, data):
+        existing = _existing(db, name, kind, keys)
+        if len(existing) != len(keys) or (protected and not all(existing.values())):
+            raise ValueError("missing investigation evidence reservation")
 
 
 def reserve(
@@ -741,18 +771,33 @@ def reserve(
     protect: bool = False,
     gepa_payloads: frozenset[str] = frozenset(),
 ) -> None:
-    if not db.in_transaction:
-        db.execute("BEGIN IMMEDIATE")
-    # Reusing exposed development cases for development is permitted.
-    # No earlier cohort may become a fresh independent test.
-    for stage, kind, key in _fingerprints(evidence, gepa_payloads):
-        seen = db.execute(
-            "SELECT protected FROM splits WHERE name=? AND kind=? AND key=?",
-            (name, kind, key),
-        ).fetchone()
-        if seen and (protect or seen[0] or stage != "development"):
-            raise ValueError("evidence already used by this target, supply fresh independent cases")
-        db.execute(
-            "INSERT OR IGNORE INTO splits VALUES (?,?,?,?)",
-            (name, kind, key, int(protect or stage != "development")),
-        )
+    """Install a whole roster or none, leaving a successful transaction open for its caller."""
+    nested = db.in_transaction
+    db.execute("SAVEPOINT reserve_roster" if nested else "BEGIN IMMEDIATE")
+    try:
+        for kind, protected, keys in _fingerprints(db, evidence.to_dict(), gepa_payloads):
+            locked = protect or protected
+            existing = _existing(db, name, kind, keys)
+            # Development may reuse unprotected development inputs only.
+            if existing and (locked or any(existing.values())):
+                raise ValueError(
+                    "evidence already used by this target, supply fresh independent cases"
+                )
+            new = tuple(k for k in keys if k not in existing)
+            if new:
+                marks = ",".join("(?)" for _ in new)
+                db.execute(
+                    f"WITH entries(fingerprint) AS (VALUES {marks}) "
+                    "INSERT INTO splits (name,kind,key,protected) SELECT ?,?,fingerprint,? FROM entries",
+                    (*new, name, kind, int(locked)),
+                )
+        if nested:
+            db.execute("RELEASE reserve_roster")
+    except BaseException:
+        if db.in_transaction:
+            if nested:
+                db.execute("ROLLBACK TO reserve_roster")
+                db.execute("RELEASE reserve_roster")
+            else:
+                db.rollback()
+        raise

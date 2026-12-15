@@ -24,16 +24,8 @@ CREATE TABLE IF NOT EXISTS tuning_followups_v1 (
 
 
 def _reserved(db: sqlite3.Connection, component: str, evidence: Mapping[str, Any]) -> None:
-    """Verify the original fences in place without reserving them a second time."""
-    for split in evidence["splits"].values():
-        for kind in ("ids", "payloads", "families"):
-            for key in set(split[kind]):
-                row = db.execute(
-                    "SELECT protected FROM splits WHERE name=? AND kind=? AND key=?",
-                    (component, kind, key),
-                ).fetchone()
-                if not row or (split["protected"] and row != (1,)):
-                    raise ValueError("missing investigation evidence reservation")
+    """Verify the original reservations without changing their scope."""
+    journal.check_reserved(db, component, evidence)
 
 
 @dataclass(frozen=True, slots=True)

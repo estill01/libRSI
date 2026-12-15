@@ -5243,14 +5243,25 @@
         "H-81",
         "H-72"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "AUD-009",
         "EVA-012"
       ],
       "acceptance": "Verify existing and new fingerprints in bounded batches with unchanged overlap, rollback and replay behavior. Record SQLite work at two sizes.",
       "limit": "Statement counts describe specific local paths and cannot guarantee a deployment latency.",
-      "refs": [],
+      "refs": [
+        "src/librsi/autonomous/journal.py",
+        "src/librsi/tuning/_follow_journal.py",
+        "tests/test_batched_reservations.py",
+        "docs/implementation/audit/reservation-results.md",
+        "tests/test_batched_reservations.py::test_many_inputs_use_bounded_indexed_queries_and_one_receipt",
+        "tests/test_batched_reservations.py::test_low_parameter_limit_new_and_reused_fingerprints",
+        "tests/test_batched_reservations.py::test_late_overlap_restores_all_pages_and_keeps_independent_parent_work",
+        "tests/test_batched_reservations.py::test_explicit_development_protection_and_missing_last_group_are_observed",
+        "tests/test_batched_reservations.py::test_storage_failure_inside_batch_does_not_leave_partial_reservations",
+        "tests/test_batched_reservations.py::test_invalid_protection_is_not_a_valid_receipt"
+      ],
       "effect": "not applicable"
     }
   }

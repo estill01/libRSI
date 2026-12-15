@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1372 distinct tests across the reviews and work register, including 524 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1378 distinct tests across the reviews and work register, including 530 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,20 +37,19 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1055 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1061 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · H-83
+**Locally actionable** · R-24
 
 **Awaiting independent input** · X-03, X-04
 
-1. H-83, X-03, X-04
-2. R-24, X-05
-3. R-02
-4. R-03
+1. R-24, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -199,7 +198,7 @@ Wave | Task | Needs | State | Effect
 14 | [H-81](#h-81) Retain exposure to related pilots when confirming future outcomes | H-77, H-79 | checked | not applicable
 15 | [E-19](#e-19) Verify measured release differences and price cache warming | E-17 | measured | mixed
 15 | [H-57](#h-57) Reserve follow-up exposures before starting host measurements | H-34, H-40, H-48 | checked | not applicable
-15 | [H-83](#h-83) Bound the cost of checking large local evidence reservations | H-81, H-72 | planned | not applicable
+15 | [H-83](#h-83) Bound the cost of checking large local evidence reservations | H-81, H-72 | checked | not applicable
 15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | checked | not applicable
 16 | [A-08](#a-08) Resolve an installed case for every transfer criterion | A-05, R-14 | checked | not applicable
 16 | [H-80](#h-80) Isolate project regression families throughout a measured study | D-17, H-57 | checked | not applicable
@@ -1483,7 +1482,7 @@ Two order-reversed pairs at 300 cases per split averaged 2,488 to 992 ms CPU wit
 
 Related work includes AUD-009, ADP-014.
 
-- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L403)
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L404)
 - [`EvidenceLedger._checkpoint_revision`](../../../src/librsi/experimental/evidence.py#L68)
 - [`journal.py`](../../../benchmarks/journal.py)
 - [`journal.md`](../../../docs/journal.md)
@@ -1601,7 +1600,7 @@ For 300 cases per split, compact mode reduced committed body bytes from 299.62 t
 
 Related work includes ADP-014, AUD-009.
 
-- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L403)
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L404)
 - [`RSI.open`](../../../src/librsi/autonomous/client.py#L73)
 - [`test_mixed_checkpoint_writers_verify_each_root_and_publish_full_evidence`](../../../tests/test_compact_checkpoints.py#L46)
 - [`test_compact_checkpoint_rejects_inconsistent_evidence_before_more_work`](../../../tests/test_compact_checkpoints.py#L86)
@@ -2689,9 +2688,9 @@ The host must reconcile actual work in progress at a hard exit.
 
 Related work includes DSC-010, DSC-016, B46.
 
-- [`open_followup`](../../../src/librsi/tuning/_follow_journal.py#L270)
-- [`Slot.finish`](../../../src/librsi/tuning/_follow_journal.py#L238)
-- [`record`](../../../src/librsi/tuning/_follow_journal.py#L207)
+- [`open_followup`](../../../src/librsi/tuning/_follow_journal.py#L262)
+- [`Slot.finish`](../../../src/librsi/tuning/_follow_journal.py#L230)
+- [`record`](../../../src/librsi/tuning/_follow_journal.py#L199)
 - [`test_one_atomic_claim_and_exact_completed_replay`](../../../tests/test_tuning_follow_journal.py#L116)
 - [`test_parent_family_overlap_rolls_back_plan_and_every_new_case`](../../../tests/test_tuning_follow_journal.py#L157)
 - [`test_component_lease_excludes_writers_without_blocking_accounting`](../../../tests/test_tuning_follow_journal.py#L175)
@@ -3584,7 +3583,7 @@ Related work includes ECO-008, AUD-009, REP-006, EVA-012.
 - [`_open`](../../../src/librsi/tuning/_pilot_journal.py#L345)
 - [`pilot_record`](../../../src/librsi/tuning/_pilot_journal.py#L270)
 - [`resume_pilot`](../../../src/librsi/tuning/pilot.py#L283)
-- [`bind_all`](../../../src/librsi/autonomous/journal.py#L50)
+- [`bind_all`](../../../src/librsi/autonomous/journal.py#L51)
 - [`tuning-pilot.md`](../../../docs/tuning-pilot.md)
 - [`test_atomic_family_recovers_once_without_spending_again`](../../../tests/test_tuning_pilot_journal.py#L76)
 - [`test_cannot_sample_an_already_exposed_group_even_under_another_run`](../../../tests/test_tuning_pilot_journal.py#L107)
@@ -3623,7 +3622,7 @@ Coordination requires the original local profile. Replicated files are outside i
 
 Related work includes ECO-008, REP-006, AUD-009.
 
-- [`check_pilot`](../../../src/librsi/autonomous/journal.py#L258)
+- [`check_pilot`](../../../src/librsi/autonomous/journal.py#L259)
 - [`check_main`](../../../src/librsi/tuning/_pilot_journal.py#L210)
 - [`resume_pilot`](../../../src/librsi/tuning/pilot.py#L283)
 - [`tuning-pilot.md`](../../../docs/tuning-pilot.md)
@@ -3700,7 +3699,7 @@ Related work includes DSC-016, EVA-012, AUD-009.
 - [`test_deleted_claim_cannot_silently_erase_the_attached_history`](../../../tests/test_tuning_pilot_family.py#L191)
 - [`_protect`](../../../src/librsi/tuning/_pilot_plan.py#L158)
 - [`fresh_panel`](../../../src/librsi/tuning/_pilot_journal.py#L248)
-- [`_Source.verify`](../../../src/librsi/tuning/_follow_journal.py#L49)
+- [`_Source.verify`](../../../src/librsi/tuning/_follow_journal.py#L41)
 - [`tuning-pilot.md`](../../../docs/tuning-pilot.md)
 - [`tuning-followup.md`](../../../docs/tuning-followup.md)
 
@@ -3779,3 +3778,14 @@ Verify existing and new fingerprints in bounded batches with unchanged overlap, 
 Statement counts describe specific local paths and cannot guarantee a deployment latency.
 
 Related work includes AUD-009, EVA-012.
+
+- [`journal.py`](../../../src/librsi/autonomous/journal.py)
+- [`_follow_journal.py`](../../../src/librsi/tuning/_follow_journal.py)
+- [`test_batched_reservations.py`](../../../tests/test_batched_reservations.py)
+- [`reservation-results.md`](../../../docs/implementation/audit/reservation-results.md)
+- [`test_many_inputs_use_bounded_indexed_queries_and_one_receipt`](../../../tests/test_batched_reservations.py#L45)
+- [`test_low_parameter_limit_new_and_reused_fingerprints`](../../../tests/test_batched_reservations.py#L78)
+- [`test_late_overlap_restores_all_pages_and_keeps_independent_parent_work`](../../../tests/test_batched_reservations.py#L96)
+- [`test_explicit_development_protection_and_missing_last_group_are_observed`](../../../tests/test_batched_reservations.py#L115)
+- [`test_storage_failure_inside_batch_does_not_leave_partial_reservations`](../../../tests/test_batched_reservations.py#L133)
+- [`test_invalid_protection_is_not_a_valid_receipt`](../../../tests/test_batched_reservations.py#L146)
