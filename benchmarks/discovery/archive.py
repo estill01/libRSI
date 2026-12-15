@@ -22,7 +22,7 @@ from librsi.identity import canonical_json, digest
 from .controls import adverse
 from .evidence import Record, RestrictedInput, View, checksum, manifest, record, verify, write
 from .investigate import Investigation
-from .measurements import match
+from .measurements import MEASUREMENT_VERSION, match
 from .protocol import (
     ARCHIVE,
     CAPS,
@@ -193,6 +193,7 @@ def prepare(
     tree = snapshot()
     record = dict(
         schema=1,
+        measurement_version=MEASUREMENT_VERSION,
         created=datetime.now(UTC).isoformat(),
         protocol=protocol["root"],
         release=digest(tree),
@@ -222,6 +223,8 @@ def _binding(path: Path) -> tuple[Record, Record]:
     protocol = read_protocol(path)
     release = json.loads((path / "frozen.json").read_bytes())
     match(release["root"], digest({k: v for k, v in release.items() if k != "root"}))
+    if "measurement_version" in release:
+        match(release["measurement_version"], MEASUREMENT_VERSION)
     match(release["limits"], CAPS)
     match(release["procedure"], PROCEDURE)
     match(release["inputs"], PUBLIC_INPUTS)
@@ -290,6 +293,7 @@ def _collect(
     actors: dict[str, Investigation] = {}
     data: Record = dict(
         domain=name,
+        measurement_version=release.get("measurement_version", 1),
         study=study["root"],
         execution=release["root"],
         strata=source.strata,
@@ -411,6 +415,7 @@ def _recompute(path: Path) -> Record:
             results[name] = _blocked(data["blocked"], completed)
             continue
         match(data["scope"], release["scope"])
+        match(data.get("measurement_version", 1), release.get("measurement_version", 1))
         if name == "retrieval":
             match(digest(data["topics"]), release["topic_root"])
         locked = json.loads((path / f"{name}.lock.json").read_bytes())
@@ -426,6 +431,11 @@ def _recompute(path: Path) -> Record:
         results[name] = score(data, study, jobs)
     return dict(
         schema=1,
+        **(
+            {"measurement_version": release["measurement_version"]}
+            if "measurement_version" in release
+            else {}
+        ),
         protocol=protocol["root"],
         release=release["release"],
         execution=release["root"],

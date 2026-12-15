@@ -7,7 +7,8 @@ from pathlib import Path
 from statistics import fmean
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
-from typing import Any
+from types import MappingProxyType
+from typing import Any, Never
 
 from librsi.discovery.acquisition import Inquiry, Snapshot
 from librsi.discovery.client import Discovery
@@ -31,8 +32,8 @@ from librsi.sessions import (
 
 from .applications import Application, Completion, Predictive, Retrieval
 from .computation import Kernel, Software
-from .evidence import Record, audit, record
-from .protocol import ABLATIONS, CAPS, DOMAINS, PANELS, REGIMES, stream_seed
+from .evidence import Record, audit, check_partitions, record
+from .protocol import ABLATIONS, CAPS, DEVELOPMENT, DOMAINS, PANELS, REGIMES, stream_seed
 from .research import DEFAULT_WHEEL, Research
 from .scheduling import JobShop
 from .sources import Source
@@ -140,10 +141,12 @@ class Investigation:
         *,
         wheel: Path = DEFAULT_WHEEL,
     ):
-        self.domain, self.name, self.source, self.panels = domain, name, source, panels
+        self.domain, self.name, self.source = domain, name, source
+        self.panels = MappingProxyType({key: tuple(values) for key, values in panels.items()})
+        check_partitions(self.panels)
         self.design = DOMAINS[domain]
         self.seeds = self.design.seeds
-        training = {k: source.records[k] for k in panels["training"]}
+        training = {k: source.records[k] for k in self.panels["training"]}
         start = perf_counter_ns()
         self.app: Application = (
             Research(training, None, arm=name, wheel=wheel, isolated=True)
@@ -156,12 +159,26 @@ class Investigation:
                 "setup",
                 "prepare",
                 perf_counter_ns() - start,
-                details={"training": digest(panels["training"])},
+                details={"training": digest(self.panels["training"])},
             )
         ]
         self.selection: Record = {}
         self.evidence: Record = {}
         self.selected = "base"
+        self._locked: str | None = None
+        self._invalid = False
+        self._held = iter(
+            [
+                (stage, key, seed)
+                for stage in PANELS
+                for key in self.panels[stage]
+                for seed in self.seeds
+            ]
+        )
+
+    def _invalidate(self, reason: str) -> Never:
+        self._invalid = True
+        raise ValueError(reason)
 
     def _ready(self, method: str, phase: str = "development") -> None:
         if isinstance(self.app, Predictive):
@@ -175,8 +192,23 @@ class Investigation:
         return REGIMES[pos % len(REGIMES)]
 
     def observe(self, phase: str, entity: str, method: str, seed: int) -> Record:
-        if entity not in self.panels[phase] or (phase in PANELS and method != self.selected):
-            raise ValueError("unauthorized measurement")
+        # Reject requests before reading the case, preparing a model or calling
+        # the evaluator. A caller cannot catch the refusal and export a valid run.
+        if self._invalid or type(seed) is not int:
+            self._invalidate("invalid investigation or seed")
+        if phase in PANELS:
+            if self._locked is None:
+                self._invalidate("final measurements require sealed selection")
+            if (
+                method != self._locked
+                or self.selected != self._locked
+                or (phase, entity, seed) != next(self._held, None)
+            ):
+                self._invalidate("unauthorized or repeated final exposure")
+        elif self._locked is not None:
+            self._invalidate("attempted tuning after selection")
+        elif phase not in DEVELOPMENT or entity not in self.panels[phase] or seed != self.seeds[0]:
+            self._invalidate("unauthorized measurement")
         if (
             len(self.attempts) + len(self.app.preparation.get("history", [])) >= CAPS["calls"]
             or sum(r["ns"] for r in self.attempts) >= CAPS["seconds"] * 1e9
@@ -411,6 +443,8 @@ class Investigation:
         )
 
     def select(self) -> None:
+        if self._invalid or self._locked is not None:
+            self._invalidate("invalid or repeated selection")
         start = perf_counter_ns()
         if self.name in (*ABLATIONS, "discovery", "learner", "without_transfer", "grid") or (
             self.name == "adaptive" and self.domain != "self"
@@ -420,13 +454,18 @@ class Investigation:
             self.static()
         for phase in PANELS:
             self._ready(self.selected, phase)
+        if isinstance(self.app, Predictive):
+            self.app.seal()
         overhead = perf_counter_ns() - start - sum(r["ns"] for r in self.attempts[1:])
         self.attempts.append(record(self.name, "selection", self.selected, overhead))
         self.selection["invoices"] = digest([r["receipt"] for r in self.attempts])
         self.selection["prepared"] = digest(self.app.preparation)
         self.selection["root"] = digest(self.selection)
+        self._locked = self.selected
 
     def export(self) -> Record:
+        if self._invalid or self._locked != self.selected:
+            raise ValueError("invalid investigation or changed selection")
         row = dict(
             name=self.name,
             baseline="base",
@@ -439,7 +478,7 @@ class Investigation:
             preparation=self.app.preparation,
             ns=sum(r["ns"] for r in self.attempts),
         )
-        audit(row, self.panels, self.seeds)
+        audit(row, self.panels, self.seeds, require_origin=True)
         return row
 
     def close(self) -> None:

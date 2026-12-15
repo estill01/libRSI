@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 352 | 185
-partial | 33 | 10
+covered | 355 | 185
+partial | 30 | 10
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -63,6 +63,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-15](#h-15) Protect cold starts and failed searches | A-02, H-03 | checked | not applicable
 3 | [H-16](#h-16) Measure interactions between adopted revisions | H-04 | checked | not applicable
 3 | [H-17](#h-17) Bind generated program review to application | H-04, A-02 | checked | not applicable
+3 | [H-19](#h-19) Protect final partitions and distinguish recovery from ordinary work | E-02 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -76,7 +77,7 @@ Wave | Task | Needs | State | Effect
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05 | planned | untested
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -564,7 +565,7 @@ Related work includes DSC-010.
 - [`test_export_rejects_substituted_public_input`](../../../tests/test_audit_journey.py#L64)
 - [`test_private_reference_requires_host_permission_and_unchanged_bytes`](../../../tests/test_audit_journey.py#L82)
 - [`prepare`](../../../benchmarks/discovery/archive.py#L133)
-- [`resolve_input`](../../../benchmarks/discovery/archive.py#L237)
+- [`resolve_input`](../../../benchmarks/discovery/archive.py#L240)
 - [`RestrictedInput.resolve`](../../../benchmarks/discovery/evidence.py#L65)
 
 ### H-13
@@ -724,3 +725,17 @@ Related work includes T-13, T-15.
 - [`test_revocation_during_collection_keeps_costs_and_adverse_evidence`](../../../tests/test_audit_field_limits.py#L81)
 - [`test_changed_postcheck_blocks_passing_scope_and_is_bound_on_replay`](../../../tests/test_audit_field_limits.py#L107)
 - [`test_review_reuse_requires_matching_author_and_a_fresh_grant`](../../../tests/test_audit_field_limits.py#L125)
+
+### H-19
+
+**Protect final partitions and distinguish recovery from ordinary work**
+
+Catch early final exposure, extra fits and repriced tuning. Isolate post-loss work, keep censored failures, preserve original cost semantics and exclude favorable demonstrations.
+
+Origin labels are host claims. Recovery time is descriptive. These checks do not identify a positive effect.
+
+Related work includes DSC-075, DSC-076, DSC-083.
+
+- [`test_repriced_tuning_row_after_exposure_fails_replay`](../../../tests/test_audit_discovery_measurement.py#L87)
+- [`test_verified_recovery_only_charges_work_after_target_loss`](../../../tests/test_audit_discovery_measurement.py#L141)
+- [`test_favorable_demonstration_cannot_improve_the_primary_comparison`](../../../tests/test_audit_discovery_measurement.py#L203)

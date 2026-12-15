@@ -977,6 +977,7 @@
         "H-16",
         "H-17",
         "H-18",
+        "H-19",
         "R-01",
         "R-04",
         "R-05",
@@ -1283,6 +1284,26 @@
         "tests/test_audit_field_limits.py::test_revocation_during_collection_keeps_costs_and_adverse_evidence",
         "tests/test_audit_field_limits.py::test_changed_postcheck_blocks_passing_scope_and_is_bound_on_replay",
         "tests/test_audit_field_limits.py::test_review_reuse_requires_matching_author_and_a_fresh_grant"
+      ],
+      "effect": "not applicable"
+    },
+    "H-19": {
+      "title": "Protect final partitions and distinguish recovery from ordinary work",
+      "needs": [
+        "E-02"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-075",
+        "DSC-076",
+        "DSC-083"
+      ],
+      "acceptance": "Catch early final exposure, extra fits and repriced tuning. Isolate post-loss work, keep censored failures, preserve original cost semantics and exclude favorable demonstrations.",
+      "limit": "Origin labels are host claims. Recovery time is descriptive. These checks do not identify a positive effect.",
+      "refs": [
+        "tests/test_audit_discovery_measurement.py::test_repriced_tuning_row_after_exposure_fails_replay",
+        "tests/test_audit_discovery_measurement.py::test_verified_recovery_only_charges_work_after_target_loss",
+        "tests/test_audit_discovery_measurement.py::test_favorable_demonstration_cannot_improve_the_primary_comparison"
       ],
       "effect": "not applicable"
     }

@@ -997,30 +997,42 @@
       "benchmarks/discovery/applications.py::Predictive.fit",
       "benchmarks/discovery/measurements.py::verify_training",
       "benchmarks/discovery/measurements.py::diagnostics",
-      "benchmarks/discovery/evidence.py::audit"
+      "benchmarks/discovery/evidence.py::audit",
+      "benchmarks/discovery/investigate.py::Investigation.observe",
+      "benchmarks/discovery/evidence.py::check_partitions"
     ],
     "tests": [
       "tests/test_dsc_workloads.py::test_dsc_075_ml",
-      "tests/test_dsc_outcomes.py::test_dsc_082_run"
+      "tests/test_dsc_outcomes.py::test_dsc_082_run",
+      "tests/test_audit_discovery_measurement.py::test_predictive_final_inputs_are_unavailable_before_sealing",
+      "tests/test_audit_discovery_measurement.py::test_predictive_overlap_cannot_turn_a_final_input_into_development",
+      "tests/test_audit_discovery_measurement.py::test_predictive_tuning_after_exposure_invalidates_export",
+      "tests/test_audit_discovery_measurement.py::test_predictive_post_selection_fit_and_duplicate_access_are_blocked",
+      "tests/test_audit_discovery_measurement.py::test_repriced_tuning_row_after_exposure_fails_replay"
     ],
-    "verdict": "partial",
-    "finding": "The fitted pipeline is tied to training identities. The fixture detects an altered training root, overlapping evaluation rows and duplicate entities. Retained records expose probability loss, calibration, subgroup errors, timing and three-seed variability.",
-    "gap": "The comparison code forbids tuning after final exposure, but the ML test does not inject final-split tuning and verify that the run is invalidated."
+    "verdict": "covered",
+    "finding": "The fitted pipeline is tied to training identities. The fixture detects an altered training root, overlapping evaluation rows and duplicate entities. Retained records expose probability loss, calibration, subgroup errors, timing and three-seed variability. The runner freezes disjoint partitions, seals fits and invalidates tuning or repeated exposure. Replay rejects an extra tuning row even with a valid receipt and reconciled price.",
+    "gap": ""
   },
   "DSC-076": {
     "source": [
       "benchmarks/discovery/research.py::Research.evaluate",
       "benchmarks/discovery/measurements.py::_generations",
       "benchmarks/discovery/results.py::_arm",
-      "benchmarks/discovery/results.py::_invoice"
+      "benchmarks/discovery/results.py::_invoice",
+      "benchmarks/discovery/measurements.py::verify_observation",
+      "benchmarks/discovery/archive.py::_recompute"
     ],
     "tests": [
       "tests/test_dsc_workloads.py::test_dsc_076_self",
-      "tests/test_dsc_outcomes.py::test_dsc_084_replicate"
+      "tests/test_dsc_outcomes.py::test_dsc_084_replicate",
+      "tests/test_audit_discovery_measurement.py::test_verified_recovery_only_charges_work_after_target_loss",
+      "tests/test_audit_discovery_measurement.py::test_generation_receipts_fit_inside_the_billed_invocation",
+      "tests/test_audit_discovery_measurement.py::test_recovery_version_preserves_the_original_report"
     ],
-    "verdict": "partial",
-    "finding": "Three generations retain failed gates, baseline fallback, task quality, target hits, lost and recovered outcomes. The archive prices history and setup and reports declines and qualification failures.",
-    "gap": "Recovery seconds represent all final-generation work, including tasks that never regressed. The tests do not isolate the incremental cost of recovering a lost target."
+    "verdict": "covered",
+    "finding": "Three generations retain failed gates, baseline fallback, task quality, target hits, lost and recovered outcomes. The archive prices history and setup and reports declines and qualification failures. New freezes charge successful and censored final attempts only on streams that lost an initially verified target. The timing delta subtracts those streams’ initial calls. Original replay retains the older full-generation figure. Neither identifies a causal cost.",
+    "gap": ""
   },
   "DSC-077": {
     "source": [
@@ -1109,14 +1121,19 @@
       "benchmarks/discovery/investigate.py::registration",
       "benchmarks/discovery/results.py::_panel",
       "benchmarks/discovery/results.py::_contrast",
-      "benchmarks/discovery/controls.py::adverse"
+      "benchmarks/discovery/controls.py::adverse",
+      "benchmarks/discovery/results.py::score",
+      "benchmarks/discovery/evidence.py::exclude_demonstrations",
+      "benchmarks/discovery/evidence.py::audit"
     ],
     "tests": [
-      "tests/test_dsc_outcomes.py::test_dsc_083_increments"
+      "tests/test_dsc_outcomes.py::test_dsc_083_increments",
+      "tests/test_audit_discovery_measurement.py::test_favorable_demonstration_cannot_improve_the_primary_comparison",
+      "tests/test_audit_discovery_measurement.py::test_new_invoices_require_explicit_origin_even_after_rehashing"
     ],
-    "verdict": "partial",
-    "finding": "The scorecard pairs billed arms and checks retrieval ablations, a shuffled control and the diagnosis by invention interaction. Every retrieval ablation retained the same base. Their zero contrasts identify no incremental gain.",
-    "gap": "The full set of single-capability ablations is confined to retrieval. The tests do not inject an intentionally favorable demonstration into the primary comparison and assert its exclusion."
+    "verdict": "covered",
+    "finding": "The scorecard pairs billed arms and checks retrieval ablations, a shuffled control and the diagnosis by invention interaction. Every retrieval ablation retained the same base. Their zero contrasts identify no incremental gain. An explicitly favorable demonstration left all software panels, attempts and invoices unchanged. Scoring rejects a rehashed demonstration in a billed panel and prevents relabeling a registered case for exclusion. Single-capability evidence remains limited to the registered contrasts.",
+    "gap": ""
   },
   "DSC-084": {
     "source": [

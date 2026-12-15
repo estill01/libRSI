@@ -262,6 +262,11 @@ class Predictive(Application):
         super().__init__(training, shared)
         self.models: dict[tuple[str, int, str], Any] = {}
         self.preparation["fits"] = {}
+        self._sealed = False
+
+    def seal(self) -> None:
+        """Final-panel inference can reuse only the models fitted before selection."""
+        self._sealed = True
 
     def fit(self, method: str, seed: int, group: str) -> Any:
         from sklearn.ensemble import RandomForestClassifier  # type: ignore[import-untyped]
@@ -273,6 +278,8 @@ class Predictive(Application):
         key = method, seed, group
         if key in self.models:
             return self.models[key]
+        if self._sealed:
+            raise PermissionError("cannot fit a sealed predictive pipeline")
         begin = perf_counter_ns()
         # Training features and targets originate solely from the registered
         # training partition. Pipelines fit every transformation within it.

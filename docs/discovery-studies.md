@@ -329,7 +329,10 @@ other machines, pricing schedules or future levels of demand.
   Three seeds are clustered by entity. The report includes equal-width
   ten-bin top-label calibration error, errors by data source, fit and
   inference time, and seed variation. Distinct feature vectors approximate
-  separate entities. This is an offline model comparison.
+  separate entities. This is an offline model comparison. The runner
+  freezes the partition membership and prepares every required model before
+  sealing selection. An early, repeated or out-of-order final request, a
+  method change or an attempt to resume tuning invalidates the investigation.
 * **Research policy** uses UCI handwritten digits, holding out disjoint
   six-image streams. The first 45 training groups supply the shared gallery
   and eight others supply fixed public probes. A further 24 groups supply
@@ -347,6 +350,23 @@ other machines, pricing schedules or future levels of demand.
   declined-change and forgetting measures. The policy is frozen throughout
   each comparison. Recovery can reflect a return to familiar demand.
   Writer identities are unavailable.
+
+### Reading recovery costs
+
+The original archives used `recovery_seconds` for all final-generation
+work and `recovered` for any downstream improvement from the middle to the
+last generation. Replay preserves those definitions. New freezes specify
+`measurement_version` 2. A target now requires both the independent check
+and the downstream result. A recovery attempt starts only when a stream
+met the target initially and lost it in the middle generation.
+
+`recovery_seconds` totals final-generation work on those streams.
+Successful and censored attempts are reported separately.
+`seconds_per_recovery` includes both costs and is undefined if none
+recovered. `recovery_delta_seconds` subtracts the same streams' initial
+generation times. This paired timing difference can be negative and
+does not establish the causal cost of a distribution shift. The full
+generation and arm invoices still include every billed observation.
 
 ### Interpreting ablations
 
@@ -367,6 +387,12 @@ late gains, proxy errors, confounding, interactions, rare groups, reversal,
 stale transfer and infeasibility. The null experiment checks multiplicity
 on 10,000 simulated panels with three candidates and four cumulative looks.
 Constructed examples are excluded from all application comparisons.
+For supplemental examples, pass their receipts in the domain record's
+`demonstrations` list with both phase and origin set to `demonstration`.
+The scorecard lists each excluded receipt and its elapsed time. A registered
+entity cannot be excluded this way. A demonstration inside a comparison
+invoice invalidates the comparison. New invoices require explicit origins.
+The host remains responsible for truthful source declarations.
 
 ## Running another version
 

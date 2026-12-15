@@ -8,8 +8,15 @@ from statistics import fmean
 
 from librsi.identity import digest
 
-from .evidence import Record, View, audit, paired, quality
-from .measurements import Rows, diagnostics, match, verify_observation, verify_training
+from .evidence import Record, View, audit, exclude_demonstrations, paired, quality
+from .measurements import (
+    MEASUREMENT_VERSION,
+    Rows,
+    diagnostics,
+    match,
+    verify_observation,
+    verify_training,
+)
 from .protocol import (
     DOMAINS,
     FAMILY,
@@ -105,7 +112,7 @@ def _success(r: View, target: float) -> bool:
     return generations is None or fmean(g["verified_target"] for g in generations) >= target
 
 
-def _arm(design: Design, actor: View, rows: Rows) -> Record:
+def _arm(design: Design, actor: View, rows: Rows, *, measurement_version: int) -> Record:
     setup = [r for r in actor["attempts"] if r["phase"] not in PANELS]
     seconds = sum(r["ns"] for r in setup) * 1e-9
     hits = [r for r in rows if _success(r, design.target)]
@@ -124,7 +131,7 @@ def _arm(design: Design, actor: View, rows: Rows) -> Record:
         # One reused deployment over this panel with every miss still billed.
         seconds_per_hit=(seconds + output["serving_seconds"]) / len(hits) if hits else None,
         net={n: r["net"] for n, r in amounts.items()},
-        measures=diagnostics(design.domain, rows),
+        measures=diagnostics(design.domain, rows, measurement_version=measurement_version),
     )
     return output
 
@@ -183,7 +190,9 @@ def _contrast(design: Design, left: Rows, right: Rows, setup: float, *, primary:
     return report
 
 
-def _panel(design: Design, actors: View, phase: str, entities: list[str]) -> Record:
+def _panel(
+    design: Design, actors: View, phase: str, entities: list[str], *, measurement_version: int
+) -> Record:
     members = set(entities)
     rows = {
         k: [r for r in v["attempts"] if r["phase"] == phase and r["entity"] in members]
@@ -192,7 +201,10 @@ def _panel(design: Design, actors: View, phase: str, entities: list[str]) -> Rec
     target, control = (
         ("learner", "adaptive") if design.domain == "self" else ("discovery", "expert")
     )
-    table = {k: _arm(design, actors[k], r) for k, r in rows.items()}
+    table = {
+        k: _arm(design, actors[k], r, measurement_version=measurement_version)
+        for k, r in rows.items()
+    }
     entry = "adaptive" if design.domain == "self" else "incumbent"
     for key, summary in table.items():
         summary["checkpoints"] = {
@@ -301,19 +313,23 @@ def _topics(raw: View, panels: View, stage: str) -> Record:
 
 def score(raw: View, study: View, jobs: View) -> Record:
     """Validate access, accounting and panel identity before looking at effects."""
+    version = raw.get("measurement_version", 1)
+    if type(version) is not int or version not in (1, MEASUREMENT_VERSION):
+        raise ValueError("unsupported discovery measurement version")
     name = raw["domain"]
     design = DOMAINS[name]
     panels = assignment(design, raw["strata"], study["seed"])
     bound = freeze(design, panels, seed=study["seed"], inputs=raw["inputs"])
     match(bound["root"], study["root"])
     match(raw["study"], study["root"])
+    exclusions = exclude_demonstrations(raw.get("demonstrations", ()), panels)
     actors = raw["arms"]
     if set(actors) != set(design.arms):
         raise ValueError("missing comparator or extra arm")
     held = [(phase, k, s) for phase in PANELS for k in panels[phase] for s in design.seeds]
     for arm, actor in actors.items():
         match(arm, actor["name"])
-        audit(actor, panels, design.seeds)
+        audit(actor, panels, design.seeds, require_origin=version >= 2)
         _check_selection(design, actor, panels)
         verify_training(name, actor, panels["training"], raw["strata"])
         if name == "self":
@@ -336,11 +352,13 @@ def score(raw: View, study: View, jobs: View) -> Record:
         keys = panels[stage]
         phases[stage] = (
             {
-                k: _panel(design, actors, stage, keys[i :: len(REGIMES)])
+                k: _panel(
+                    design, actors, stage, keys[i :: len(REGIMES)], measurement_version=version
+                )
                 for i, k in enumerate(REGIMES)
             }
             if name == "self"
-            else {"all": _panel(design, actors, stage, keys)}
+            else {"all": _panel(design, actors, stage, keys, measurement_version=version)}
         )
         if name == "retrieval":
             phases[stage]["all"]["topics"] = _topics(raw, panels, stage)
@@ -351,7 +369,7 @@ def score(raw: View, study: View, jobs: View) -> Record:
         attempts=sum(a["calls"] for a in actors.values()),
         panels=phases,
         invoices={k: _invoice(v) for k, v in actors.items()},
-        exclusions=[],
+        exclusions=exclusions,
         study=study["root"],
         locked=raw["locked"],
     )

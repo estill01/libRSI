@@ -15,7 +15,7 @@ from typing import Any
 from librsi.experimental import paired_effect
 from librsi.identity import canonical_json, digest
 
-from .protocol import ALPHA, CAPS, FAMILY, PANELS
+from .protocol import ALPHA, CAPS, DEVELOPMENT, FAMILY, PANELS
 
 type Record = dict[str, Any]
 type View = Mapping[str, Any]
@@ -110,9 +110,13 @@ def record(
     score: float = 0,
     status: str = "ok",
     details: View | None = None,
+    origin: str = "measurement",
 ) -> Record:
     """One charged invocation. Seconds are measured locally, inclusive costs reconciled later."""
+    if origin not in ("measurement", "demonstration"):
+        raise ValueError("unknown observation origin")
     row = dict(
+        origin=origin,
         arm=arm,
         phase=phase,
         method=method,
@@ -126,13 +130,51 @@ def record(
     return {**row, "receipt": digest(row)}
 
 
+def _check_receipt(row: View) -> None:
+    if digest({k: v for k, v in row.items() if k != "receipt"}) != row["receipt"]:
+        raise ValueError("altered receipt")
+    if type(row["ns"]) is not int or row["ns"] <= 0:
+        raise ValueError("unpriced invocation")
+
+
+def check_partitions(panels: Mapping[str, Sequence[str]]) -> None:
+    """Reject an overlapping registration before fitting and again on replay."""
+    members = [key for panel in panels.values() for key in panel]
+    if len(members) != len(set(members)):
+        raise ValueError("duplicate entity across study partitions")
+
+
+def exclude_demonstrations(
+    rows: Sequence[View], panels: Mapping[str, Sequence[str]]
+) -> list[Record]:
+    """Document supplemental controls separately. Never discard a registered attempt."""
+    enrolled = {key for panel in panels.values() for key in panel}
+    excluded = []
+    seen = set()
+    for row in rows:
+        _check_receipt(row)
+        if (
+            row.get("origin") != "demonstration"
+            or row["phase"] != "demonstration"
+            or not row["entity"]
+            or row["entity"] in enrolled
+            or row["receipt"] in seen
+        ):
+            raise ValueError("only distinct demonstrations outside the study can be excluded")
+        seen.add(row["receipt"])
+        excluded.append(dict(reason="demonstration", receipt=row["receipt"], ns=row["ns"]))
+    return excluded
+
+
 def audit(
     arm: View,
     panels: Mapping[str, Sequence[str]],
     seeds: Sequence[int],
     *,
     baseline: str = "base",
+    require_origin: bool = False,
 ) -> None:
+    check_partitions(panels)
     if arm["limits"] != CAPS or arm["baseline"] != baseline or arm["access"] != digest(panels):
         raise ValueError("unmatched caps, shared baseline or evaluator access")
     attempts = arm["attempts"]
@@ -148,10 +190,11 @@ def audit(
         raise ValueError("missing setup invoice")
     locked = False
     for row in attempts:
-        if digest({k: v for k, v in row.items() if k != "receipt"}) != row["receipt"]:
-            raise ValueError("altered receipt")
-        if row["arm"] != arm["name"] or type(row["ns"]) is not int or row["ns"] <= 0:
-            raise ValueError("unpriced training, comparison or invalid charge")
+        _check_receipt(row)
+        if row.get("origin", None if require_origin else "measurement") != "measurement":
+            raise ValueError("demonstration or missing measurement origin in a comparison")
+        if row["arm"] != arm["name"]:
+            raise ValueError("unmatched comparison arm")
         phase = row["phase"]
         if locked and phase not in (*PANELS, "teardown"):
             raise ValueError("attempted tuning after accessing final answers")
@@ -160,7 +203,7 @@ def audit(
         if phase in ("setup", "selection", "teardown"):
             if row["entity"]:
                 raise ValueError("setup cannot read evaluator answers")
-        elif row["entity"] not in panels.get(phase, ()):
+        elif phase not in (*DEVELOPMENT, *PANELS) or row["entity"] not in panels.get(phase, ()):
             raise ValueError("unauthorized evaluator access")
         if phase in PANELS:
             locked = True

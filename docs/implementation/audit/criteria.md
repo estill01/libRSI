@@ -3492,7 +3492,7 @@ Shared baselines and paired workload IDs match. A cost mismatch, free training s
 
 Comparator checks reject unmatched baselines, access, billing, free fitting and a missing timeout. A three-arm hand calculation checks equal starting quality and retained quality at each actual cost, including setup and a timeout.
 
-**Implementation** — [`audit`](../../../benchmarks/discovery/evidence.py#L129), [`_check_selection`](../../../benchmarks/discovery/results.py#L31), [`_panel`](../../../benchmarks/discovery/results.py#L186)
+**Implementation** — [`audit`](../../../benchmarks/discovery/evidence.py#L169), [`_check_selection`](../../../benchmarks/discovery/results.py#L38), [`_panel`](../../../benchmarks/discovery/results.py#L193)
 
 **Assertions** — [`test_dsc_007_comparisons`](../../../tests/test_dsc_design.py#L82), [`test_common_checkpoints_bill_setup_and_timeouts`](../../../tests/test_audit_discovery.py#L71)
 
@@ -3504,7 +3504,7 @@ On a hand-calculated panel, a failed arm stays in the denominator. Correlated se
 
 One failure in two observations gives quality 0.4 and target success 0.5. Two seeds per entity still count as 20 groups. Adjusted intervals distinguish benefit, harm, practical equivalence and uncertainty.
 
-**Implementation** — [`quality`](../../../benchmarks/discovery/evidence.py#L219), [`paired`](../../../benchmarks/discovery/evidence.py#L180)
+**Implementation** — [`quality`](../../../benchmarks/discovery/evidence.py#L262), [`paired`](../../../benchmarks/discovery/evidence.py#L223)
 
 **Assertions** — [`test_dsc_008_estimands`](../../../tests/test_dsc_design.py#L103)
 
@@ -3528,7 +3528,7 @@ Rebuild a summary from raw records in a clean process. A removed failed run, alt
 
 A fresh Python process verifies the file manifest and reconstructs the failed count. Replacing the raw bundle with different costs, attempts or panels fails the digest check. The exporter copies only the four pinned public files. A zero-attempt archive verifies without private access. The keyed reference requires host permission, the correct release root and matching bytes. Tests reject substitutions, links and revoked access.
 
-**Implementation** — [`manifest`](../../../benchmarks/discovery/evidence.py#L85), [`verify`](../../../benchmarks/discovery/evidence.py#L95), [`audit`](../../../benchmarks/discovery/evidence.py#L129), [`prepare`](../../../benchmarks/discovery/archive.py#L133), [`resolve_input`](../../../benchmarks/discovery/archive.py#L237), [`RestrictedInput.resolve`](../../../benchmarks/discovery/evidence.py#L65)
+**Implementation** — [`manifest`](../../../benchmarks/discovery/evidence.py#L85), [`verify`](../../../benchmarks/discovery/evidence.py#L95), [`audit`](../../../benchmarks/discovery/evidence.py#L169), [`prepare`](../../../benchmarks/discovery/archive.py#L133), [`resolve_input`](../../../benchmarks/discovery/archive.py#L240), [`RestrictedInput.resolve`](../../../benchmarks/discovery/evidence.py#L65)
 
 **Assertions** — [`test_dsc_010_archive`](../../../tests/test_dsc_design.py#L144), [`test_export_never_copies_unregistered_private_inputs`](../../../tests/test_audit_journey.py#L36), [`test_export_rejects_substituted_public_input`](../../../tests/test_audit_journey.py#L64), [`test_private_reference_requires_host_permission_and_unchanged_bytes`](../../../tests/test_audit_journey.py#L82)
 
@@ -4280,7 +4280,7 @@ Reproduce nDCG at 10, recall, query latency and indexing cost from actual rankin
 
 The second corpus uses SciPy documentation with independent links removed before indexing. Tests check index and query time, recall from actual rankings, nDCG and empty hits. Topic counts distinguish zero unseen topics at qualification and one at replication. SciFact contributes no scores.
 
-**Implementation** — [`retrieval`](../../../benchmarks/discovery/sources.py#L48), [`Retrieval.evaluate`](../../../benchmarks/discovery/applications.py#L123), [`relevance`](../../../benchmarks/discovery/applications.py#L43), [`_topics`](../../../benchmarks/discovery/results.py#L275)
+**Implementation** — [`retrieval`](../../../benchmarks/discovery/sources.py#L48), [`Retrieval.evaluate`](../../../benchmarks/discovery/applications.py#L123), [`relevance`](../../../benchmarks/discovery/applications.py#L43), [`_topics`](../../../benchmarks/discovery/results.py#L287)
 
 **Assertions** — [`test_dsc_070_retrieval`](../../../tests/test_dsc_workloads.py#L51), [`test_dsc_083_increments`](../../../tests/test_dsc_outcomes.py#L104)
 
@@ -4292,7 +4292,7 @@ Run genuine inference with an available authorized local or hosted provider. Rep
 
 A focused local run fits the conditional language model on separate files, performs inference and rejects replay provenance. Retained three-seed records include success, calls, tokens, escalation, tool failures and p95 latency. This workload does not test a hosted model.
 
-**Implementation** — [`Completion.infer`](../../../benchmarks/discovery/applications.py#L205), [`Completion.evaluate`](../../../benchmarks/discovery/applications.py#L217), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L37), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L166)
+**Implementation** — [`Completion.infer`](../../../benchmarks/discovery/applications.py#L205), [`Completion.evaluate`](../../../benchmarks/discovery/applications.py#L217), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L41), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L203)
 
 **Assertions** — [`test_dsc_071_llm`](../../../tests/test_dsc_workloads.py#L76), [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
 
@@ -4316,7 +4316,7 @@ Apply each artifact to a clean tree. Reproduce functional tests, throughput, tai
 
 Each software build copies the pinned package into a fresh directory and checks normalization and error behavior. A broken fast implementation fails. Repeated interleaved records expose throughput, p95 and peak Python allocation. The retained cache matched the adaptive choice.
 
-**Implementation** — [`build`](../../../benchmarks/discovery/computation.py#L132), [`Software.evaluate`](../../../benchmarks/discovery/computation.py#L215), [`_collect`](../../../benchmarks/discovery/archive.py#L284), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L166)
+**Implementation** — [`build`](../../../benchmarks/discovery/computation.py#L132), [`Software.evaluate`](../../../benchmarks/discovery/computation.py#L215), [`_collect`](../../../benchmarks/discovery/archive.py#L287), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L203)
 
 **Assertions** — [`test_dsc_073_software`](../../../tests/test_dsc_workloads.py#L112), [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
 
@@ -4328,37 +4328,33 @@ Report feasible rate, optimality gap when a bound exists, objective and time-to-
 
 The checker independently validates required work, machine use, elapsed time, makespan and published bounds. Tests reject an omitted operation and an expired solver. Feasibility retains timeouts in its denominator. The archived winner over beam search was the unchanged incumbent.
 
-**Implementation** — [`JobShop.evaluate`](../../../benchmarks/discovery/scheduling.py#L92), [`check`](../../../benchmarks/discovery/scheduling.py#L16), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L166), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L37)
+**Implementation** — [`JobShop.evaluate`](../../../benchmarks/discovery/scheduling.py#L92), [`check`](../../../benchmarks/discovery/scheduling.py#L16), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L203), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L41)
 
 **Assertions** — [`test_dsc_074_operations`](../../../tests/test_dsc_workloads.py#L131), [`test_common_checkpoints_bill_setup_and_timeouts`](../../../tests/test_audit_discovery.py#L71), [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
 
 ### DSC-075
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 Reproduce a predictive metric, calibration, subgroup errors, training and inference costs. Fitting a scaler on evaluation rows, duplicating an entity or tuning on the final split invalidates the run. Report seed variability.
 
-The fitted pipeline is tied to training identities. The fixture detects an altered training root, overlapping evaluation rows and duplicate entities. Retained records expose probability loss, calibration, subgroup errors, timing and three-seed variability.
+The fitted pipeline is tied to training identities. The fixture detects an altered training root, overlapping evaluation rows and duplicate entities. Retained records expose probability loss, calibration, subgroup errors, timing and three-seed variability. The runner freezes disjoint partitions, seals fits and invalidates tuning or repeated exposure. Replay rejects an extra tuning row even with a valid receipt and reconciled price.
 
-**Limit** — The comparison code forbids tuning after final exposure, but the ML test does not inject final-split tuning and verify that the run is invalidated.
+**Implementation** — [`Predictive.fit`](../../../benchmarks/discovery/applications.py#L271), [`verify_training`](../../../benchmarks/discovery/measurements.py#L120), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L203), [`audit`](../../../benchmarks/discovery/evidence.py#L169), [`Investigation.observe`](../../../benchmarks/discovery/investigate.py#L194), [`check_partitions`](../../../benchmarks/discovery/evidence.py#L140)
 
-**Implementation** — [`Predictive.fit`](../../../benchmarks/discovery/applications.py#L266), [`verify_training`](../../../benchmarks/discovery/measurements.py#L110), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L166), [`audit`](../../../benchmarks/discovery/evidence.py#L129)
-
-**Assertions** — [`test_dsc_075_ml`](../../../tests/test_dsc_workloads.py#L150), [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
+**Assertions** — [`test_dsc_075_ml`](../../../tests/test_dsc_workloads.py#L150), [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55), [`test_predictive_final_inputs_are_unavailable_before_sealing`](../../../tests/test_audit_discovery_measurement.py#L39), [`test_predictive_overlap_cannot_turn_a_final_input_into_development`](../../../tests/test_audit_discovery_measurement.py#L46), [`test_predictive_tuning_after_exposure_invalidates_export`](../../../tests/test_audit_discovery_measurement.py#L60), [`test_predictive_post_selection_fit_and_duplicate_access_are_blocked`](../../../tests/test_audit_discovery_measurement.py#L75), [`test_repriced_tuning_row_after_exposure_fails_replay`](../../../tests/test_audit_discovery_measurement.py#L87)
 
 ### DSC-076
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 Report cost to verified target, quality at equal cost, new feasible outcomes, setup and recovery costs, retention and forgetting by generation. Count declined changes and failed qualification attempts.
 
-Three generations retain failed gates, baseline fallback, task quality, target hits, lost and recovered outcomes. The archive prices history and setup and reports declines and qualification failures.
+Three generations retain failed gates, baseline fallback, task quality, target hits, lost and recovered outcomes. The archive prices history and setup and reports declines and qualification failures. New freezes charge successful and censored final attempts only on streams that lost an initially verified target. The timing delta subtracts those streams’ initial calls. Original replay retains the older full-generation figure. Neither identifies a causal cost.
 
-**Limit** — Recovery seconds represent all final-generation work, including tasks that never regressed. The tests do not isolate the incremental cost of recovering a lost target.
+**Implementation** — [`Research.evaluate`](../../../benchmarks/discovery/research.py#L188), [`_generations`](../../../benchmarks/discovery/measurements.py#L150), [`_arm`](../../../benchmarks/discovery/results.py#L115), [`_invoice`](../../../benchmarks/discovery/results.py#L253), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L41), [`_recompute`](../../../benchmarks/discovery/archive.py#L398)
 
-**Implementation** — [`Research.evaluate`](../../../benchmarks/discovery/research.py#L188), [`_generations`](../../../benchmarks/discovery/measurements.py#L140), [`_arm`](../../../benchmarks/discovery/results.py#L108), [`_invoice`](../../../benchmarks/discovery/results.py#L241)
-
-**Assertions** — [`test_dsc_076_self`](../../../tests/test_dsc_workloads.py#L178), [`test_dsc_084_replicate`](../../../tests/test_dsc_outcomes.py#L145)
+**Assertions** — [`test_dsc_076_self`](../../../tests/test_dsc_workloads.py#L178), [`test_dsc_084_replicate`](../../../tests/test_dsc_outcomes.py#L145), [`test_verified_recovery_only_charges_work_after_target_loss`](../../../tests/test_audit_discovery_measurement.py#L141), [`test_generation_receipts_fit_inside_the_billed_invocation`](../../../tests/test_audit_discovery_measurement.py#L167), [`test_recovery_version_preserves_the_original_report`](../../../tests/test_audit_discovery_measurement.py#L177)
 
 ## B48 · End-to-end acceptance scenarios
 
@@ -4436,23 +4432,21 @@ Both historical archives independently reconcile 9,987 attempts each across seve
 
 **Limit** — No fresh run of the current candidate is established by the archives. A genuine recorded observation cannot be distinguished from one fabricated with valid-looking provenance solely by recomputing its score.
 
-**Implementation** — [`_recompute`](../../../benchmarks/discovery/archive.py#L394), [`check`](../../../benchmarks/discovery/archive.py#L486), [`score`](../../../benchmarks/discovery/results.py#L302), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L37)
+**Implementation** — [`_recompute`](../../../benchmarks/discovery/archive.py#L398), [`check`](../../../benchmarks/discovery/archive.py#L496), [`score`](../../../benchmarks/discovery/results.py#L314), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L41)
 
 **Assertions** — [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
 
 ### DSC-083
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 Report paired effects and total costs for each applicable contrast, interactions and negative controls. A deliberately favorable demonstration is excluded from the primary comparison. Explain which benefits are unidentified.
 
-The scorecard pairs billed arms and checks retrieval ablations, a shuffled control and the diagnosis by invention interaction. Every retrieval ablation retained the same base. Their zero contrasts identify no incremental gain.
+The scorecard pairs billed arms and checks retrieval ablations, a shuffled control and the diagnosis by invention interaction. Every retrieval ablation retained the same base. Their zero contrasts identify no incremental gain. An explicitly favorable demonstration left all software panels, attempts and invoices unchanged. Scoring rejects a rehashed demonstration in a billed panel and prevents relabeling a registered case for exclusion. Single-capability evidence remains limited to the registered contrasts.
 
-**Limit** — The full set of single-capability ablations is confined to retrieval. The tests do not inject an intentionally favorable demonstration into the primary comparison and assert its exclusion.
+**Implementation** — [`registration`](../../../benchmarks/discovery/investigate.py#L51), [`_panel`](../../../benchmarks/discovery/results.py#L193), [`_contrast`](../../../benchmarks/discovery/results.py#L153), [`adverse`](../../../benchmarks/discovery/controls.py#L48), [`score`](../../../benchmarks/discovery/results.py#L314), [`exclude_demonstrations`](../../../benchmarks/discovery/evidence.py#L147), [`audit`](../../../benchmarks/discovery/evidence.py#L169)
 
-**Implementation** — [`registration`](../../../benchmarks/discovery/investigate.py#L50), [`_panel`](../../../benchmarks/discovery/results.py#L186), [`_contrast`](../../../benchmarks/discovery/results.py#L146), [`adverse`](../../../benchmarks/discovery/controls.py#L48)
-
-**Assertions** — [`test_dsc_083_increments`](../../../tests/test_dsc_outcomes.py#L104)
+**Assertions** — [`test_dsc_083_increments`](../../../tests/test_dsc_outcomes.py#L104), [`test_favorable_demonstration_cannot_improve_the_primary_comparison`](../../../tests/test_audit_discovery_measurement.py#L203), [`test_new_invoices_require_explicit_origin_even_after_rehashing`](../../../tests/test_audit_discovery_measurement.py#L102)
 
 ### DSC-084
 
@@ -4464,7 +4458,7 @@ The archived replication panel uses disjoint entities and separate seed streams.
 
 **Limit** — The retained result is inconclusive for benefit. No approved learner displaced adaptive search on these panels.
 
-**Implementation** — [`assignment`](../../../benchmarks/discovery/protocol.py#L202), [`stream_seed`](../../../benchmarks/discovery/protocol.py#L195), [`_panel`](../../../benchmarks/discovery/results.py#L186), [`_contrast`](../../../benchmarks/discovery/results.py#L146)
+**Implementation** — [`assignment`](../../../benchmarks/discovery/protocol.py#L202), [`stream_seed`](../../../benchmarks/discovery/protocol.py#L195), [`_panel`](../../../benchmarks/discovery/results.py#L193), [`_contrast`](../../../benchmarks/discovery/results.py#L153)
 
 **Assertions** — [`test_dsc_084_replicate`](../../../tests/test_dsc_outcomes.py#L145)
 
@@ -4476,7 +4470,7 @@ A clean rerun on frozen records reproduces the scorecard. A new version with a p
 
 The offline fixture blocks socket connections while rebuilding the scorecard. A planted failure marks retrieval replication as regressed. A new seed changes the protocol root and the frozen archive rejects overwrites.
 
-**Implementation** — [`check`](../../../benchmarks/discovery/archive.py#L486), [`compare`](../../../benchmarks/discovery/archive.py#L493), [`prepare`](../../../benchmarks/discovery/archive.py#L133)
+**Implementation** — [`check`](../../../benchmarks/discovery/archive.py#L496), [`compare`](../../../benchmarks/discovery/archive.py#L503), [`prepare`](../../../benchmarks/discovery/archive.py#L133)
 
 **Assertions** — [`test_dsc_085_recurring`](../../../tests/test_dsc_outcomes.py#L188)
 

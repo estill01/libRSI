@@ -16,6 +16,10 @@ from .scheduling import LIMIT, check
 
 type Rows = Sequence[View]
 
+# Version 1 priced every last generation as recovery. Existing archives
+# retain that meaning. Version 2 counts work following a verified target loss.
+MEASUREMENT_VERSION = 2
+
 
 def match(actual: Any, expected: Any) -> None:
     """Fail closed on replay, tolerating only numerical evaluation noise."""
@@ -94,13 +98,19 @@ def verify_observation(domain: str, row: View, jobs: Mapping[str, Any]) -> None:
             match(g["generation"], i)
             if (
                 len(g["attempts"]) != 2
+                or type(g["quality"]) is not int
                 or g["quality"] not in (0, 1)
+                or type(g["passed"]) is not bool
+                or type(g["gate_ns"]) is not int
+                or type(g["ns"]) is not int
                 or not 0 < g["gate_ns"] <= g["ns"]
                 or g["proposed"] not in dict(g["attempts"])
             ):
                 raise ValueError("invalid search or missing check")
             match(g["retained"], g["proposed"] if g["passed"] else "identity")
             match(g["verified_target"], bool(g["passed"] and g["quality"]))
+        if sum(g["ns"] for g in m["generations"]) > row["ns"]:
+            raise ValueError("stream work exceeds its invocation invoice")
         score = sum(g["quality"] for g in m["generations"]) / 3
     else:
         raise ValueError("unknown measurement")
@@ -137,7 +147,7 @@ def verify_training(domain: str, arm: View, training: Sequence[str], strata: Vie
             match(prep["training_cost"], float(1 + len(history)))
 
 
-def _generations(rows: Rows) -> Record:
+def _generations(rows: Rows, *, measurement_version: int = MEASUREMENT_VERSION) -> Record:
     outcomes = [r["generations"] for r in rows]
     series = []
     for i in range(3):
@@ -153,17 +163,46 @@ def _generations(rows: Rows) -> Record:
                 qualification_seconds=1e-9 * sum(t["gate_ns"] for t in trials),
             )
         )
-    return dict(
+    result: Record = dict(
         generations=series,
         initial_successes=sum(r[0]["quality"] for r in outcomes),
         forgotten=sum(r[0]["quality"] > r[-1]["quality"] for r in outcomes),
-        recovered=sum(r[1]["quality"] < r[2]["quality"] for r in outcomes),
-        recovery_seconds=series[-1]["seconds"],
         retained_delta=series[-1]["quality"] - series[0]["quality"],
+    )
+    if measurement_version == 1:
+        return dict(
+            result,
+            recovered=sum(r[1]["quality"] < r[2]["quality"] for r in outcomes),
+            recovery_seconds=series[-1]["seconds"],
+        )
+    if measurement_version != MEASUREMENT_VERSION:
+        raise ValueError("unsupported discovery measurement version")
+    # Start the clock only after an established target is lost. Include a
+    # failed restoration through the end of its observation window.
+    lost = [
+        stream
+        for stream in outcomes
+        if stream[0]["verified_target"] and not stream[1]["verified_target"]
+    ]
+    restored = [stream for stream in lost if stream[2]["verified_target"]]
+    elapsed = sum(stream[2]["ns"] for stream in lost)
+    successful = sum(stream[2]["ns"] for stream in restored)
+    return dict(
+        result,
+        lost_targets=len(lost),
+        recovered=len(restored),
+        recovery_censored=len(lost) - len(restored),
+        recovery_seconds=elapsed * 1e-9,
+        successful_recovery_seconds=successful * 1e-9,
+        censored_recovery_seconds=(elapsed - successful) * 1e-9,
+        seconds_per_recovery=elapsed * 1e-9 / len(restored) if restored else None,
+        recovery_delta_seconds=(elapsed - sum(stream[0]["ns"] for stream in lost)) * 1e-9,
     )
 
 
-def diagnostics(domain: str, rows: Rows) -> Record:
+def diagnostics(
+    domain: str, rows: Rows, *, measurement_version: int = MEASUREMENT_VERSION
+) -> Record:
     """Retain failures in the primary denominator. Label conditional metrics."""
     ok = [r["details"] for r in rows if r["status"] == "ok"]
     seeds = sorted({r["seed"] for r in rows})
@@ -231,5 +270,5 @@ def diagnostics(domain: str, rows: Rows) -> Record:
             },
         )
     else:
-        result.update(_generations(ok))
+        result.update(_generations(ok, measurement_version=measurement_version))
     return result
