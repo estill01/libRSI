@@ -5566,14 +5566,24 @@
         "X-09",
         "X-10"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "T-13",
         "T-15"
       ],
       "acceptance": "Use the installed package to evaluate field sample sizes against the planned costs, uncertainty, multiplicity and family limits. Check parity with the original audit tool.",
       "limit": "Feasibility calculations supply no recipient consent or field evidence.",
-      "refs": [],
+      "refs": [
+        "src/librsi/exchange/field/planning.py",
+        "src/librsi/exchange/field/__init__.py",
+        "docs/implementation/audit/field_plan.py",
+        "tests/test_field_planning.py",
+        "docs/exchange-field.md",
+        "docs/implementation/audit/field-readiness.md",
+        "tests/test_field_planning.py::test_preserve_original_scenario_and_projection_in_logarithmic_work",
+        "tests/test_field_planning.py::test_first_size_matches_exhaustive_affordable_multiples",
+        "tests/test_field_planning.py::test_preserve_every_cell_including_held_and_sparse_populations"
+      ],
       "effect": "not applicable"
     },
     "H-88": {

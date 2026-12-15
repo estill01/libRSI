@@ -42,6 +42,37 @@ and never reopen their panels.
    allocation blocks observation. Reservations persist even on an infeasible
    design. Plan adequate sample sizes before enrolling anyone.
 
+## Price the proposed mix before enrollment
+
+The installed package can check whether assumed gains, losses, selection
+rates and unavoidable charges even permit both required comparisons.
+Use the same integer units as the plan. For each population and stratum,
+supply the total families and the number the rule would select.
+
+```python
+from librsi.exchange.field import Limits, assess, check_registration, first_size
+
+limits = Limits(gain=95, loss=95, study_floor=1, transfer_floor=3)
+cells = {("pilot", "small"): (200, 100)}
+report = assess(plan, design, limits, cells)
+print(report["possible"], report["groups"])
+print(first_size(plan, design, limits, cells))
+```
+
+`gain` caps net advantage on selected families and `loss` caps avoided harm
+on held families. Supply the minimum additional study and transfer charges
+separately. Use realistic bounds anchored in the application. A study can
+have nominal power and still be unable to beat blanket transfer.
+`first_size` searches affordable multiples of the **exact** proportions.
+It returns `None` if no such mix clears every overall and subgroup gate
+under the design's own budget and the 4,096-family limit.
+
+Keep the projection digest of the chosen design. In the host's registration
+and permission checks, call `check_registration(study, limits, projection)`
+alongside the release, roster and consent checks. This verifies the mix
+and assumptions only. It grants no authorization. See the [worked example
+and local JSON tool](implementation/audit/field-readiness.md).
+
 ## Bind the screen and the measurement
 
 Suppose an original graph requires an audit and checks operating costs. A

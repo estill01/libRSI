@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1475 distinct tests across the reviews and work register, including 576 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1478 distinct tests across the reviews and work register, including 576 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1143 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1146 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-29, H-90, H-91, H-92, R-25, X-11
+**Locally actionable** · D-29, H-90, H-91, H-92, R-25
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-29, H-90, H-91, H-92, R-25, X-03, X-04, X-11
+1. D-29, H-90, H-91, H-92, R-25, X-03, X-04
 2. E-39, X-05
 3. R-24
 4. R-02
@@ -164,7 +164,7 @@ Wave | Task | Needs | State | Effect
 7 | [H-67](#h-67) Carry adverse fallback evidence into an authorized rollback | H-40 | checked | not applicable
 7 | [H-69](#h-69) Resume a learning pass across the change to retry accounting | H-65 | checked | not applicable
 7 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
-7 | [X-11](#x-11) Let an installed recipient assess field feasibility locally | X-07, X-09, X-10 | planned | not applicable
+7 | [X-11](#x-11) Let an installed recipient assess field feasibility locally | X-07, X-09, X-10 | checked | not applicable
 7 | [X-12](#x-12) Reduce matched, priced observations from a field host | X-09, X-10 | checked | not applicable
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
 8 | [D-25](#d-25) Use a host-supplied search policy for external operations | D-05, D-10 | checked | not applicable
@@ -4020,6 +4020,16 @@ Use the installed package to evaluate field sample sizes against the planned cos
 Feasibility calculations supply no recipient consent or field evidence.
 
 Related work includes T-13, T-15.
+
+- [`planning.py`](../../../src/librsi/exchange/field/planning.py)
+- [`__init__.py`](../../../src/librsi/exchange/field/__init__.py)
+- [`field_plan.py`](../../../docs/implementation/audit/field_plan.py)
+- [`test_field_planning.py`](../../../tests/test_field_planning.py)
+- [`exchange-field.md`](../../../docs/exchange-field.md)
+- [`field-readiness.md`](../../../docs/implementation/audit/field-readiness.md)
+- [`test_preserve_original_scenario_and_projection_in_logarithmic_work`](../../../tests/test_field_planning.py#L21)
+- [`test_first_size_matches_exhaustive_affordable_multiples`](../../../tests/test_field_planning.py#L44)
+- [`test_preserve_every_cell_including_held_and_sparse_populations`](../../../tests/test_field_planning.py#L77)
 
 ### H-88
 

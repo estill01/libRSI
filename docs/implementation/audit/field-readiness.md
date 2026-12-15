@@ -37,8 +37,12 @@ be used to enroll field participants.
 
 ## Run the preflight
 
-Use a checkout with the library available. Alternatively run the
-[standalone script](field_plan.py) against an installed wheel.
+Use the [installed field API](../../exchange-field.md#price-the-proposed-mix-before-enrollment)
+or the [JSON driver](field_plan.py) with a matching checkout or wheel.
+The API preserves the two complete pre-extraction reports, including their
+projection hashes. The search bounds the affordable population first and
+uses binary search over exact multiples of the same mix. In the sensitivity
+case it now needs at most 15 assessments, including input checks.
 Keep inputs and outputs private. No observations, network calls,
 enrollment, ledger writes or host callbacks are involved.
 
