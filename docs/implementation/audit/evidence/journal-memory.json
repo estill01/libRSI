@@ -1,0 +1,78 @@
+{
+  "python": "3.12.14",
+  "system": "linux",
+  "samples": [
+    {
+      "size": 32,
+      "writer": "current",
+      "warmup_peak_kib": 62116,
+      "peak_kib": 62372,
+      "callbacks": 128,
+      "checkpoints": 264,
+      "root": "301676a420bdfa9c8193a656e2713fe3c21715b76dd4df04d45c63635a05ea6a"
+    },
+    {
+      "size": 32,
+      "writer": "compact",
+      "warmup_peak_kib": 62120,
+      "peak_kib": 62248,
+      "callbacks": 128,
+      "checkpoints": 264,
+      "root": "301676a420bdfa9c8193a656e2713fe3c21715b76dd4df04d45c63635a05ea6a"
+    },
+    {
+      "size": 32,
+      "writer": "compact",
+      "warmup_peak_kib": 62068,
+      "peak_kib": 62196,
+      "callbacks": 128,
+      "checkpoints": 264,
+      "root": "301676a420bdfa9c8193a656e2713fe3c21715b76dd4df04d45c63635a05ea6a"
+    },
+    {
+      "size": 32,
+      "writer": "current",
+      "warmup_peak_kib": 62104,
+      "peak_kib": 62232,
+      "callbacks": 128,
+      "checkpoints": 264,
+      "root": "301676a420bdfa9c8193a656e2713fe3c21715b76dd4df04d45c63635a05ea6a"
+    },
+    {
+      "size": 300,
+      "writer": "current",
+      "warmup_peak_kib": 62108,
+      "peak_kib": 63900,
+      "callbacks": 1200,
+      "checkpoints": 2408,
+      "root": "b06610a74ff198d8510dbf925664a783730b2c62f90294be693c8efcbc59dfcd"
+    },
+    {
+      "size": 300,
+      "writer": "compact",
+      "warmup_peak_kib": 62080,
+      "peak_kib": 63872,
+      "callbacks": 1200,
+      "checkpoints": 2408,
+      "root": "b06610a74ff198d8510dbf925664a783730b2c62f90294be693c8efcbc59dfcd"
+    },
+    {
+      "size": 300,
+      "writer": "compact",
+      "warmup_peak_kib": 62232,
+      "peak_kib": 64024,
+      "callbacks": 1200,
+      "checkpoints": 2408,
+      "root": "b06610a74ff198d8510dbf925664a783730b2c62f90294be693c8efcbc59dfcd"
+    },
+    {
+      "size": 300,
+      "writer": "current",
+      "warmup_peak_kib": 62244,
+      "peak_kib": 64036,
+      "callbacks": 1200,
+      "checkpoints": 2408,
+      "root": "b06610a74ff198d8510dbf925664a783730b2c62f90294be693c8efcbc59dfcd"
+    }
+  ]
+}

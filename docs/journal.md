@@ -209,3 +209,26 @@ milliseconds. MB counts cumulative logical run-body bytes in millions.
 Compact checkpoints reduced cumulative bytes at all four sizes. At 128
 cases per split they used slightly more CPU. These short local comparisons
 do not establish a reliable speedup for other workloads or storage systems.
+
+## Process memory
+
+The [separate Linux measurement](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/evidence/journal-memory.json)
+used fresh Python 3.12.14 processes on `5bb2ff2`. Each process ran a
+two-case warm-up and one full write and replay comparison. Two runs per
+size and writer used reversed order. At 300 cases per split, peak resident
+memory averaged 63,968 KiB for the default and 63,948 KiB for compact
+checkpoints. All four processes rose 1,792 KiB above their warm-up high
+water mark. This small sample suggests no meaningful memory advantage.
+Shrinking stored bytes still requires the full input roster in memory.
+The peak includes Python, dependencies, SQLite and receipt verification.
+A previous high water mark can mask changes in smaller allocations.
+
+To repeat on a trusted checkout, use the project environment with base
+dependencies and the [measurement script](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/journal_memory.py).
+
+```bash
+work=$(mktemp -d)
+git archive 5bb2ff2 -- src/librsi benchmarks/journal.py benchmarks/__init__.py pyproject.toml | tar -xf - -C "$work"
+OPENBLAS_NUM_THREADS=1 LITELLM_LOCAL_MODEL_COST_MAP=True HF_HUB_OFFLINE=1 \
+  python -IB docs/implementation/audit/journal_memory.py "$work"
+```

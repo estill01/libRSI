@@ -2229,7 +2229,9 @@
         "tests/test_compact_checkpoints.py::test_compact_is_explicit_and_reduces_logical_bytes",
         "docs/journal.md",
         "benchmarks/journal.py",
-        "docs/implementation/audit/evidence/journal-compact.json"
+        "docs/implementation/audit/evidence/journal-compact.json",
+        "docs/implementation/audit/journal_memory.py",
+        "docs/implementation/audit/evidence/journal-memory.json"
       ],
       "effect": "mixed"
     },

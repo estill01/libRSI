@@ -1479,6 +1479,8 @@ Related work includes ADP-014, AUD-009.
 - [`journal.md`](../../../docs/journal.md)
 - [`journal.py`](../../../benchmarks/journal.py)
 - [`journal-compact.json`](../../../docs/implementation/audit/evidence/journal-compact.json)
+- [`journal_memory.py`](../../../docs/implementation/audit/journal_memory.py)
+- [`journal-memory.json`](../../../docs/implementation/audit/evidence/journal-memory.json)
 
 ### E-13
 
