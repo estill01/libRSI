@@ -29,12 +29,18 @@ Of 791 distinct named checks, 468 appear in those reports. For 223 of 394 criter
 
 ## Work that can proceed in parallel
 
-Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
+Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-1. D-12, E-12, E-13, H-39, H-40, H-41, H-42, R-01, R-10, R-11, X-03, X-04
-2. R-12, X-05
-3. R-02
-4. R-03
+**Locally actionable** · D-12, E-13, H-40, H-41, H-42, R-10
+
+**Awaiting independent input** · X-03, X-04
+
+1. D-12, E-13, H-40, H-41, H-42, R-10, X-03, X-04
+2. H-39, X-05
+3. R-13
+4. E-12, R-01, R-12
+5. R-02
+6. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -63,7 +69,6 @@ Wave | Task | Needs | State | Effect
 3 | [E-03](#e-03) Freeze recursion comparison | E-01 | reviewed | not applicable
 3 | [E-06](#e-06) Repeat the contextual routing study | H-01, A-05 | measured | adverse
 3 | [E-11](#e-11) Measure the contribution of nine computational choices | E-01 | measured | mixed
-3 | [E-12](#e-12) Repeat the seven application protocols | E-02 | active | untested
 3 | [H-09](#h-09) Settle late native invoices | H-02 | checked | not applicable
 3 | [H-11](#h-11) Reject reused cohorts and conflicting reports | A-04 | checked | not applicable
 3 | [H-12](#h-12) Limit exported inputs to approved content | A-03 | checked | not applicable
@@ -87,7 +92,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-38](#h-38) Decline a search observation after branch cancellation | H-02 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
-3 | [R-09](#r-09) Recover the adaptive implementation and package history | A-05 | checked | not applicable
+3 | [R-09](#r-09) Recover the adaptive implementation and package history | A-03 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
 4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | checked | not applicable
@@ -105,7 +110,7 @@ Wave | Task | Needs | State | Effect
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [R-10](#r-10) Make current source releases repeatable | R-09 | active | not applicable
-4 | [R-11](#r-11) Navigate remaining work and inspect each evidence claim | A-06 | active | not applicable
+4 | [R-11](#r-11) Navigate remaining work and inspect each evidence claim | A-06 | checked | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
 5 | [D-11](#d-11) Pick a comparison directly from a workload profile | D-06, D-04 | checked | not applicable
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05, E-08, E-09, E-10 | measured | mixed
@@ -113,22 +118,24 @@ Wave | Task | Needs | State | Effect
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [H-34](#h-34) Account for dispatch before abrupt process failure | H-33, H-02 | checked | not applicable
 5 | [H-41](#h-41) Count independent support across knowledge records | H-24 | active | not applicable
-5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
-5 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
 6 | [D-08](#d-08) Challenge recommendations on fresh workload and cost panels | D-04, E-05 | checked | not applicable
 6 | [E-13](#e-13) Bound the value of selector research for checkpoint recovery | H-27, E-09 | active | untested
-6 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34 | planned | not applicable
 6 | [H-40](#h-40) Settle interrupted monitoring and selector spending | H-34 | active | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
-8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | planned | not applicable
-9 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, D-12, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, X-01, X-02 | planned | not applicable
-10 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | planned | not applicable
+8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | active | not applicable
+9 | [R-13](#r-13) Freeze the candidate and compare independent builds | H-39, H-41, H-42, D-10, D-12, R-10, R-11, E-13 | planned | not applicable
+10 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
+10 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
+10 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | planned | not applicable
+11 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, D-12, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
+12 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -136,11 +143,15 @@ Use Python 3.12 or later from this directory. Regenerating the views uses only t
 
 ```sh
 python -IB plan.py --check
+python -IB plan.py --ready
+python -IB plan.py --awaiting
 python -IB plan.py --remaining R-02 X-05
 python -IB plan.py --id E2E-009
 python -IB plan.py --impact H-01
 python -IB historical_cases.py --details
 ```
+
+For an optional offline browser check use a Python with Playwright installed and run `python -IB verify_graph.py --chromium /path/to/chromium`. This loads the generated HTML in memory at desktop and mobile widths, with the network disabled.
 
 Edit [register.json](register.json) and [criterion reviews](reviews/), then run `python -IB plan.py`. Add `--complete` to require a judgment for every historical ID. The checker rejects duplicate reviews, stale views, missing symbols and edges, dependency cycles and changed historical register digests. The original evidence remains available even when its illustrative case supplies little support for an individual claim.
 
@@ -1538,9 +1549,14 @@ Related work includes EX-5, T-08, T-09.
 
 Keep full labels visible and make local tasks, externally blocked work, dependencies and historical references distinguishable in the offline graph. Check mobile and desktop interaction.
 
-The work plan and its execution history have different evidence standards.
+Offline interaction checked at 390 and 1,410 pixels. Only the listed historical tests have archived observations. Source links need network access.
 
 Related work includes DSC-090, EXT-032.
+
+- [`graph.in.html`](../../../docs/implementation/audit/graph.in.html)
+- [`inspect`](../../../docs/implementation/audit/verify_graph.py#L14)
+- [`frontier`](../../../docs/implementation/audit/plan.py#L209)
+- [`test_frontier_separates_actionable_work_from_independent_decisions`](../../../tests/test_audit_plan.py#L126)
 
 ### R-12
 
@@ -1561,3 +1577,13 @@ Identify tunable controls among allowed host functions and choose an affordable 
 A trusted host must allow the functions, choose representative data and supply independent correctness checks where exact replay is insufficient.
 
 Related work includes B36, B46.
+
+### R-13
+
+**Freeze the candidate and compare independent builds**
+
+Bind a clean public Git tree to repeatable source and wheel digests before running independent experiments, registrations and smoke tests. Verify public package boundaries.
+
+Changes to implementation, shipped guides or included benchmarks require another build.
+
+Related work includes REV-4, DSC-089.

@@ -121,3 +121,21 @@ def test_reviews_reject_forged_assertions_and_collisions(tmp_path: Path) -> None
     one.write_text('{"A":{"source":[],"tests":[],"verdict":"gap","finding":"none","gap":"absent"}}')
     with pytest.raises(ValueError, match="repeated"):
         plan.review({"A": {}}, [one, one])
+
+
+def test_frontier_separates_actionable_work_from_independent_decisions(data: plan.Row) -> None:
+    tasks = {
+        "done": dict(state="checked", needs=[]),
+        "test": dict(state="active", needs=["done"]),
+        "pilot": dict(state="external", needs=["done"]),
+        "decide": dict(state="planned", needs=["test", "pilot"]),
+        "release": dict(state="external", needs=["decide"]),
+    }
+    assert plan.frontier(tasks) == {"ready": ["test"], "awaiting": ["pilot"]}
+    assert plan.frontier({}) == {"ready": [], "awaiting": []}
+    assert set(data["ready"]).isdisjoint(data["awaiting"])
+    assert sorted(data["ready"] + data["awaiting"]) == data["pending"][0]
+    assert set(data["awaiting"]) >= {"X-03", "X-04"}
+    assert all(data["tasks"][k]["state"] != "external" for k in data["ready"])
+    html = plan.render(data)["graph.html"]
+    assert 'id="openWork"' in html and 'id="frontier">Ready locally' in html

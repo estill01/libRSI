@@ -1003,7 +1003,8 @@
       "needs": [
         "D-04",
         "H-08",
-        "H-09"
+        "H-09",
+        "R-13"
       ],
       "state": "planned",
       "links": [
@@ -1083,6 +1084,7 @@
         "R-10",
         "R-11",
         "R-12",
+        "R-13",
         "X-01",
         "X-02"
       ],
@@ -2038,7 +2040,8 @@
     "E-12": {
       "title": "Repeat the seven application protocols",
       "needs": [
-        "E-02"
+        "E-02",
+        "R-13"
       ],
       "state": "active",
       "links": [
@@ -2204,7 +2207,8 @@
     "H-39": {
       "title": "Avoid repeated writes of immutable split identities",
       "needs": [
-        "H-34"
+        "H-34",
+        "H-40"
       ],
       "state": "planned",
       "links": [
@@ -2240,7 +2244,7 @@
     "R-09": {
       "title": "Recover the adaptive implementation and package history",
       "needs": [
-        "A-05"
+        "A-03"
       ],
       "state": "checked",
       "links": [
@@ -2331,20 +2335,26 @@
       "needs": [
         "A-06"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "DSC-090",
         "EXT-032"
       ],
       "acceptance": "Keep full labels visible and make local tasks, externally blocked work, dependencies and historical references distinguishable in the offline graph. Check mobile and desktop interaction.",
-      "limit": "The work plan and its execution history have different evidence standards.",
-      "refs": [],
+      "limit": "Offline interaction checked at 390 and 1,410 pixels. Only the listed historical tests have archived observations. Source links need network access.",
+      "refs": [
+        "docs/implementation/audit/graph.in.html",
+        "docs/implementation/audit/verify_graph.py::inspect",
+        "docs/implementation/audit/plan.py::frontier",
+        "tests/test_audit_plan.py::test_frontier_separates_actionable_work_from_independent_decisions"
+      ],
       "effect": "not applicable"
     },
     "R-12": {
       "title": "Bind focused checks and measured outcomes to a candidate",
       "needs": [
-        "R-11"
+        "R-11",
+        "R-13"
       ],
       "state": "planned",
       "links": [
@@ -2363,13 +2373,35 @@
         "D-09",
         "D-11"
       ],
-      "state": "planned",
+      "state": "active",
       "links": [
         "B36",
         "B46"
       ],
       "acceptance": "Identify tunable controls among allowed host functions and choose an affordable measured lead. Keep observation, replay and scoring separate, refuse ambiguous samples and preserve an independent check.",
       "limit": "A trusted host must allow the functions, choose representative data and supply independent correctness checks where exact replay is insufficient.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "R-13": {
+      "title": "Freeze the candidate and compare independent builds",
+      "needs": [
+        "H-39",
+        "H-41",
+        "H-42",
+        "D-10",
+        "D-12",
+        "R-10",
+        "R-11",
+        "E-13"
+      ],
+      "state": "planned",
+      "links": [
+        "REV-4",
+        "DSC-089"
+      ],
+      "acceptance": "Bind a clean public Git tree to repeatable source and wheel digests before running independent experiments, registrations and smoke tests. Verify public package boundaries.",
+      "limit": "Changes to implementation, shipped guides or included benchmarks require another build.",
       "refs": [],
       "effect": "not applicable"
     }

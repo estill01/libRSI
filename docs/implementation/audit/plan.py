@@ -206,6 +206,16 @@ def remaining(tasks: Index, targets: list[str]) -> list[list[str]]:
     return waves(work)
 
 
+def frontier(tasks: Index) -> dict[str, list[str]]:
+    """Partition only the first pending wave by who can supply its inputs."""
+    schedule = remaining(tasks, list(tasks))
+    first = schedule[0] if schedule else []
+    return {
+        "ready": [k for k in first if tasks[k]["state"] != "external"],
+        "awaiting": [k for k in first if tasks[k]["state"] == "external"],
+    }
+
+
 def historical_records(items: Index) -> Row:
     """Load the sibling checker by path for isolated CLI and standalone importlib callers."""
     spec = spec_from_file_location("historical_cases", HERE / "historical_cases.py")
@@ -281,6 +291,7 @@ def compile_plan(*, complete: bool = False) -> Row:
         lines=lines,
         counts=dict(sorted(counts.items())),
         pending=remaining(tasks, list(tasks)),
+        **frontier(tasks),
     )
 
 
@@ -339,8 +350,12 @@ def markdown(data: Row) -> str:
         "",
         "## Work that can proceed in parallel",
         "",
-        "Only unresolved prerequisites count toward the next step. An external item in the first "
-        "step is ready to request from its owner. It cannot be signed off by the local workflow.",
+        "Only unresolved prerequisites count toward each step. A local task can proceed when all "
+        "its dependencies are complete. Independent input is needed for external work.",
+        "",
+        f"**Locally actionable** · {', '.join(data['ready']) or 'None'}",
+        "",
+        f"**Awaiting independent input** · {', '.join(data['awaiting']) or 'None'}",
         "",
     ]
     lines += [f"{i}. " + ", ".join(group) for i, group in enumerate(data["pending"], 1)]
@@ -361,11 +376,17 @@ def markdown(data: Row) -> str:
         "",
         "```sh",
         "python -IB plan.py --check",
+        "python -IB plan.py --ready",
+        "python -IB plan.py --awaiting",
         "python -IB plan.py --remaining R-02 X-05",
         "python -IB plan.py --id E2E-009",
         "python -IB plan.py --impact H-01",
         "python -IB historical_cases.py --details",
         "```",
+        "",
+        "For an optional offline browser check use a Python with Playwright installed and "
+        "run `python -IB verify_graph.py --chromium /path/to/chromium`. This loads the "
+        "generated HTML in memory at desktop and mobile widths, with the network disabled.",
         "",
         "Edit [register.json](register.json) and [criterion reviews](reviews/), then run "
         "`python -IB plan.py`. Add `--complete` to require a judgment for every historical ID. "
@@ -515,7 +536,8 @@ def main() -> None:
     group.add_argument("--id")
     group.add_argument("--remaining", nargs="+")
     group.add_argument("--impact")
-    group.add_argument("--ready", action="store_true")
+    group.add_argument("--ready", action="store_true", help="Unblocked local work")
+    group.add_argument("--awaiting", action="store_true", help="Independent input needed now")
     args = cli.parse_args()
     data = compile_plan(complete=args.complete)
     tasks = data["tasks"]
@@ -524,12 +546,13 @@ def main() -> None:
         if item is None:
             cli.error("Unknown task or requirement")
         print(json.dumps(item, indent=2, ensure_ascii=False))
-    elif args.remaining or args.ready:
-        targets = args.remaining or list(tasks)
+    elif args.ready or args.awaiting:
+        print(json.dumps(data["ready" if args.ready else "awaiting"]))
+    elif args.remaining:
+        targets = args.remaining
         if set(targets) - tasks.keys():
             cli.error("Choose IDs in the work register")
-        result = remaining(tasks, targets)
-        print(json.dumps((result[0] if result else []) if args.ready else result))
+        print(json.dumps(remaining(tasks, targets)))
     elif args.impact:
         if args.impact not in tasks:
             cli.error("Choose an ID in the work register")
