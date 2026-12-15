@@ -87,3 +87,25 @@ These estimates are observational. Search order, different task difficulty and e
 ## Replay and storage
 
 `StrategyMemory`, `TaskContext` and `SelectorRevision` each expose `to_dict()`, `from_dict()` and a versioned content digest named `root`. Snapshots retain reduced method outcomes, costs, context, program definitions and source fingerprints. They omit evaluator code and raw input configurations. Save from one coordinated writer. File replacement is atomic, and readers verify the snapshot before reconstructing it. Checksums detect accidental changes. Protect the snapshot and its provenance with the host’s access controls.
+
+## Large measurements and old histories
+
+Keep large counts as integers from the evaluator onward. A one-unit
+difference near 10¹⁸ can look 128 times larger after conversion to a
+floating-point number. An excessive forecast can then admit a study that
+has no plausible way to cover its costs.
+
+Where needed, `ratios` on a sample and `forecast_ratios` on revision
+evidence preserve a reduced numerator and denominator. The
+[contextual comparison](contextual-recursion.md) uses these values before
+display rounding, including at the repayment threshold. An exact lower
+limit of 10¹⁸ + 0.75 can pay a 10¹⁸ invoice even when both display as 10¹⁸.
+Student interval widths and discounts remain numerical estimates.
+
+Earlier snapshots remain readable. A relevant floating-point gain at or
+above 2⁵³ without the information needed to verify precision prevents a
+supported forecast. Such history can still suggest settings. Small gains
+already rounded during subtraction and previously exported proposals
+cannot reliably be identified from their values alone. Reconstruct any
+affected history from the original scores before using it for admission.
+An explicit host prior remains a separate assumption.

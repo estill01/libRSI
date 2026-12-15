@@ -794,7 +794,7 @@ Develop a representation of problem characteristics and search conditions. Asses
 
 Selector contexts describe conditional and structural dimensions, family, shape, trial allowance and score semantics. Tests distinguish scale changes from renaming and reject incompatible histories. The portfolio comparison applies frozen policies to a common unseen task list under matched budgets.
 
-**Implementation** — [`characterize`](../../../src/librsi/search/portfolio.py#L43), [`TaskContext.from_problem`](../../../src/librsi/_strategy_evidence.py#L115), [`TaskContext.relatedness`](../../../src/librsi/_strategy_evidence.py#L157), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`characterize`](../../../src/librsi/search/portfolio.py#L43), [`TaskContext.from_problem`](../../../src/librsi/_strategy_evidence.py#L144), [`TaskContext.relatedness`](../../../src/librsi/_strategy_evidence.py#L186), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_conditionals_structures_and_portable_identity`](../../../tests/test_search_engine.py#L43), [`test_task_characterization_uses_structure_without_reading_labels`](../../../tests/test_strategy_memory.py#L240), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -808,7 +808,7 @@ Maintain historical performance distributions for every strategy. Assess on unse
 
 The portfolio keeps up to 128 rewards per method and context. Tests compare each method’s samples to actual trial rewards, preserve paid failures across reload and recover compatible development history without changing active settings. Held-out arms include a frozen learned history.
 
-**Implementation** — [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L247), [`StrategyMemory.observe`](../../../src/librsi/strategy_memory.py#L240), [`_bounded`](../../../src/librsi/strategy_memory.py#L178), [`Journal.selector`](../../../src/librsi/autonomous/journal.py#L378), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L247), [`StrategyMemory.observe`](../../../src/librsi/strategy_memory.py#L295), [`_bounded`](../../../src/librsi/strategy_memory.py#L233), [`Journal.selector`](../../../src/librsi/autonomous/journal.py#L378), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_large_histories_keep_early_failures_and_bound_native_priors`](../../../tests/test_strategy_memory.py#L283), [`test_replay_and_import_preserve_failures`](../../../tests/test_strategy_memory.py#L115), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -864,7 +864,7 @@ Estimate expected improvement, uncertainty and information gain. Assess on unsee
 
 For three observations with one win the test checks expected gain of one third, success probability of 0.4, posterior deviation of 0.2 and expected variance reduction of 0.24 divided by 36. Separate task contrasts include failures and effort. Held-out trials compare the selector against fixed arms.
 
-**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L254), [`_forecast`](../../../src/librsi/strategy_memory.py#L126), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L254), [`_forecast`](../../../src/librsi/strategy_memory.py#L135), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_utility_contrasts_include_failed_and_partial_work`](../../../tests/test_strategy_memory.py#L202), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -938,7 +938,7 @@ Enable search strategies themselves to become improvement targets. Assess on uns
 
 Search settings become candidate revisions evaluated against the original selector on unseen tasks with equal probe counts. Tests examine both acceptance and rejection, charge development and evaluation, and verify that a separately approved revision governs a later search after restart.
 
-**Implementation** — [`selector_space`](../../../src/librsi/search/portfolio.py#L19), [`optimize_selector`](../../../src/librsi/recursion.py#L351), [`_selector`](../../../src/librsi/autonomous/engine.py#L47), [`run`](../../../examples/verified_selector.py#L39), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`selector_space`](../../../src/librsi/search/portfolio.py#L19), [`optimize_selector`](../../../src/librsi/recursion.py#L361), [`_selector`](../../../src/librsi/autonomous/engine.py#L47), [`run`](../../../examples/verified_selector.py#L39), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -952,7 +952,7 @@ Develop transferable algorithm-selection policies. Assess on unseen tasks agains
 
 A reusable revision carries evidence and compatible method priors. Tests price equal three-evaluation downstream arms, reject overlap with source tasks and resume a qualified selector that changes the next method. The held-out comparison charges the learned arm for its development work and tests the reuse decision against its adjusted lower bound.
 
-**Implementation** — [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L275), [`Journal.selector`](../../../src/librsi/autonomous/journal.py#L378), [`select`](../../../src/librsi/autonomous/adaptation.py#L215), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L330), [`Journal.selector`](../../../src/librsi/autonomous/journal.py#L378), [`select`](../../../src/librsi/autonomous/adaptation.py#L215), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_revision_drives_native_search`](../../../tests/test_strategy_memory.py#L47), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -966,7 +966,7 @@ Maintain uncertainty about strategy effectiveness in unfamiliar conditions. Asse
 
 Unfamiliar families start without transferred weight and untried methods retain positive uncertainty. Tests reject incompatible versions, features and allowances, verify zero prior weight after a context change and check greater uncertainty for an untried method. The cold arm shares the held-out comparison budget. An earlier catalog could suppress a method independently discovered in a new family. The corrected policy matches a cold start through all nine trials including a rediscovery. Old issued tickets still replay with their exact earlier forecasts and invoices.
 
-**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L254), [`TaskContext.relatedness`](../../../src/librsi/_strategy_evidence.py#L157), [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L275), [`compare`](../../../examples/search_portfolio.py#L64), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L160)
+**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L254), [`TaskContext.relatedness`](../../../src/librsi/_strategy_evidence.py#L186), [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L330), [`compare`](../../../examples/search_portfolio.py#L64), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L160)
 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_changed_family_matches_the_entire_cold_schedule_including_reinvented_methods`](../../../tests/test_audit_search_paths.py#L53), [`test_legacy_catalog_prefix_replays_strictly_without_recharging_the_pending_ticket`](../../../tests/test_audit_search_paths.py#L90)
 
@@ -1936,7 +1936,7 @@ Estimate future utilization of improved procedures. Nested accounting reconciles
 
 Utilization is estimated from recent equal-duration traffic and a planning horizon. Tests exclude an older high-traffic period, project 200 uses from the latest 80 and 120, and independently compute discounted future uses for a contextual selector.
 
-**Implementation** — [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L104), [`ReuseEconomics.discounted_uses`](../../../src/librsi/contextual.py#L74)
+**Implementation** — [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L104), [`ReuseEconomics.discounted_uses`](../../../src/librsi/contextual.py#L78)
 
 **Assertions** — [`test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search`](../../../tests/test_resources.py#L228), [`test_contextual_economics`](../../../tests/test_contextual_recursion.py#L125), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194)
 
@@ -2008,7 +2008,7 @@ Optimize the economic value of recursive improvement itself. Nested accounting r
 
 Recursive evaluation subtracts nested work from utility, reserves the outer comparison and credits only the final downstream gain. Tests charge infeasible and lifted work, decline negative-value investigations and recover an economically justified selector choice with its prior invoice.
 
-**Implementation** — [`evaluate_selector`](../../../src/librsi/recursion.py#L202), [`optimize_selector`](../../../src/librsi/recursion.py#L351), [`optimize_contextual`](../../../src/librsi/contextual.py#L390), [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L104)
+**Implementation** — [`evaluate_selector`](../../../src/librsi/recursion.py#L213), [`optimize_selector`](../../../src/librsi/recursion.py#L361), [`optimize_contextual`](../../../src/librsi/contextual.py#L441), [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L104)
 
 **Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L153), [`test_contextual_economics`](../../../tests/test_contextual_recursion.py#L125), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194)
 
@@ -2066,7 +2066,7 @@ Support nested improvement experiments under shared budgets. Bounded downstream 
 
 Each nested selector runs against a child ledger after reserving the parent's full comparison. Tests show one level at a cap of 75 and two at 76, account for all 52 evaluations actually spent and reject an underfunded lifted trial before dispatch.
 
-**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L351), [`evaluate_selector`](../../../src/librsi/recursion.py#L202), [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L361), [`evaluate_selector`](../../../src/librsi/recursion.py#L213), [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
 
 **Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_recursive_arms_and_stopping_policy_are_charged_under_one_cap`](../../../tests/test_autonomous.py#L221), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L153)
 
@@ -2080,7 +2080,7 @@ Evaluate improvements according to downstream target outcomes. Bounded downstrea
 
 The selector earns realized best feasible gain less evaluation cost. Tests reconstruct utility from downstream probes on unseen tasks, charge a failed constraint despite a large primary score and give zero improvement credit to a secondary regression.
 
-**Implementation** — [`evaluate_selector`](../../../src/librsi/recursion.py#L202), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L89), [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
+**Implementation** — [`evaluate_selector`](../../../src/librsi/recursion.py#L213), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L89), [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
 
 **Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L153), [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L426)
 
@@ -2094,7 +2094,7 @@ Compare revised improvement strategies against previous implementations. Bounded
 
 The incumbent and frozen revision run on matched seeds and budgets. Tests recompute paired effects, reject a positive mean with a negative lower bound, keep the incumbent on rejection and prevent using the failed panel to choose a different revision.
 
-**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L351), [`evaluate_selector`](../../../src/librsi/recursion.py#L202), [`optimize_contextual`](../../../src/librsi/contextual.py#L390)
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L361), [`evaluate_selector`](../../../src/librsi/recursion.py#L213), [`optimize_contextual`](../../../src/librsi/contextual.py#L441)
 
 **Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_contextual_qualification`](../../../tests/test_contextual_recursion.py#L78), [`test_rejection_never_uses_a_holdout_to_select_an_alternative`](../../../tests/test_contextual_recursion.py#L283)
 
@@ -2108,7 +2108,7 @@ Support independent historical, forward and held-out qualification. Bounded down
 
 The native gates distinguish historical evaluation and forward shadow. Tests reject a reused historical batch, exercise independent qualification and confirmation panels with disjoint training identities and verify a publication with zero repeated verification cases.
 
-**Implementation** — [`SelfChangeGovernanceResult.__post_init__`](../../../src/librsi/rsi/records.py#L552), [`govern`](../../../src/librsi/autonomous/qualification.py#L213), [`optimize_contextual`](../../../src/librsi/contextual.py#L390)
+**Implementation** — [`SelfChangeGovernanceResult.__post_init__`](../../../src/librsi/rsi/records.py#L552), [`govern`](../../../src/librsi/autonomous/qualification.py#L213), [`optimize_contextual`](../../../src/librsi/contextual.py#L441)
 
 **Assertions** — [`test_historical_batch_cannot_be_reused_as_forward_shadow`](../../../tests/test_block17_self_change_governance.py#L396), [`test_contextual_qualification`](../../../tests/test_contextual_recursion.py#L78), [`test_contextual_isolation`](../../../tests/test_contextual_recursion.py#L220), [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260)
 
@@ -2122,7 +2122,7 @@ Preserve rollback capability across recursive changes. Bounded downstream compet
 
 An unqualified selector leaves the prior parameters intact. After a self-change application, tests check the host and result both return to the exact baseline on failed verification and that rollback failure leaves authoritative state unknown.
 
-**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L351), [`SelfChangePolicy.result_fields`](../../../src/librsi/rsi/policy.py#L133), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L406), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500)
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L361), [`SelfChangePolicy.result_fields`](../../../src/librsi/rsi/policy.py#L133), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L406), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500)
 
 **Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_failed_post_activation_verification_rolls_back_exactly`](../../../tests/test_block17_self_change_governance.py#L162), [`test_failed_rollback_never_claims_an_authoritative_state`](../../../tests/test_block17_self_change_governance.py#L184)
 
@@ -2136,7 +2136,7 @@ Detect recursive cycles, self-confirmation and unproductive escalation. Bounded 
 
 Selector studies reject repeated child identities across and within recursive chains before spending, block self-review and stop before opening held-out tasks on insufficient gain. Tests cover different wrappers with a common child. The host must still identify unrelated names that conceal the same data.
 
-**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L351), [`SelfChangeReview.__post_init__`](../../../src/librsi/rsi/records.py#L501), [`optimize_contextual`](../../../src/librsi/contextual.py#L390)
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L361), [`SelfChangeReview.__post_init__`](../../../src/librsi/rsi/records.py#L501), [`optimize_contextual`](../../../src/librsi/contextual.py#L441)
 
 **Assertions** — [`test_freeze_baseline_and_reject_incomplete_or_overlapping_splits`](../../../tests/test_recursive_optimization.py#L201), [`test_same_actor_review_is_rejected_before_runtime_transition`](../../../tests/test_block17_self_change_governance.py#L356), [`test_stops_without_spending_protected_allowance_or_exposing_unseen_work`](../../../tests/test_recursive_optimization.py#L129), [`test_contextual_isolation`](../../../tests/test_contextual_recursion.py#L220), [`test_recursive_panels_reject_shared_children_before_spending`](../../../tests/test_audit_lifecycle.py#L246)
 
@@ -2150,7 +2150,7 @@ Determine the appropriate depth of recursive investigation dynamically. Bounded 
 
 The controller determines feasible depth from the current evidence, available evaluations and optional ceiling. Tests cross the exact threshold for a second level, enforce a one-level ceiling and spend nothing when the outer comparison cannot be funded.
 
-**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L351), [`_minimum_cost`](../../../src/librsi/recursion.py#L326), [`SelectorProblem.lift`](../../../src/librsi/recursion.py#L160)
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L361), [`_minimum_cost`](../../../src/librsi/recursion.py#L336), [`SelectorProblem.lift`](../../../src/librsi/recursion.py#L171)
 
 **Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_stops_without_spending_protected_allowance_or_exposing_unseen_work`](../../../tests/test_recursive_optimization.py#L129), [`test_recursive_arms_and_stopping_policy_are_charged_under_one_cap`](../../../tests/test_autonomous.py#L221)
 
@@ -2192,7 +2192,7 @@ Measure cumulative improvement across successive generations. Bounded downstream
 
 Cumulative gain reports the accepted outer effect for one study and zero after rejection. Tests exclude nested gains from that number and show a reviewed selector serving a later task. The registered study compares both snapshots against the initial selector and charges both attempts. Neither snapshot qualified. A separate engineered fixture actually adopts two reviewed policies and measures both against the same original on 36 fresh tasks. Recomputing all probes finds eight earlier gains lost in the mixed panel. The second revision retains 0.778 net quality points after all measured work at the illustrative prices. No general transfer claim follows.
 
-**Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L338), [`_selector`](../../../src/librsi/autonomous/engine.py#L47), [`RSI.history`](../../../src/librsi/autonomous/client.py#L380), [`summarize`](../../../benchmarks/recursion/analysis.py#L181), [`run`](../../../examples/selector_generations.py#L104), [`_panel`](../../../examples/selector_generations.py#L77)
+**Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L348), [`_selector`](../../../src/librsi/autonomous/engine.py#L47), [`RSI.history`](../../../src/librsi/autonomous/client.py#L380), [`summarize`](../../../benchmarks/recursion/analysis.py#L181), [`run`](../../../examples/selector_generations.py#L104), [`_panel`](../../../examples/selector_generations.py#L77)
 
 **Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92), [`test_successive_adoptions_recover_independent_native_reviews_and_fallbacks`](../../../tests/test_audit_selector_generations.py#L27), [`test_remeasure_against_fixed_initial_after_all_costs_and_detect_forgetting`](../../../tests/test_audit_selector_generations.py#L83), [`test_synthetic_study_cannot_change_an_existing_profile`](../../../tests/test_audit_selector_generations.py#L145)
 
@@ -2206,7 +2206,7 @@ Establish cross-domain recursive improvement benchmarks. Bounded downstream comp
 
 The benchmark invokes selector optimization under a bounded allowance. Tests check separate evidence stages per workload family, compare charged discovery on a transfer task and regenerate all arms for a numerical task. A separate selector study checks that a recommendation leaves serving authority unchanged. Full deterministic regeneration matched all 11,520 downstream job decisions and scores across three new implementations. The registered comparison charges both rejected rounds and uses separate source, qualification and monitoring samples.
 
-**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L351), [`evaluate_selector`](../../../src/librsi/recursion.py#L202), [`_calibrate`](../../../benchmarks/study.py#L78), [`run`](../../../benchmarks/qualification.py#L67), [`execute`](../../../benchmarks/recursion/run.py#L178), [`replay`](../../../benchmarks/recursion/analysis.py#L249), [`recheck`](../../../docs/implementation/audit/recheck_reuse.py#L374), [`assess_reuse`](../../../src/librsi/reuse.py#L139)
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L361), [`evaluate_selector`](../../../src/librsi/recursion.py#L213), [`_calibrate`](../../../benchmarks/study.py#L78), [`run`](../../../benchmarks/qualification.py#L67), [`execute`](../../../benchmarks/recursion/run.py#L178), [`replay`](../../../benchmarks/recursion/analysis.py#L249), [`recheck`](../../../docs/implementation/audit/recheck_reuse.py#L374), [`assess_reuse`](../../../src/librsi/reuse.py#L139)
 
 **Assertions** — [`test_every_workload_has_matched_inputs_and_separate_admission_and_final_splits`](../../../tests/test_qualification_benchmark.py#L27), [`test_reuse_and_masked_control_pay_identical_discovery_costs`](../../../tests/test_qualification_benchmark.py#L62), [`test_full_arm_set_can_be_regenerated_and_is_hash_checked`](../../../tests/test_qualification_benchmark.py#L117), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92), [`test_reuse_payments_match_and_memory_flows_from_development_only`](../../../tests/test_audit_reuse.py#L34), [`test_stalled_search_reinvests_exact_remainder_without_repeated_configurations`](../../../tests/test_audit_reuse.py#L70), [`test_reuse_archive_reconciles_all_effects_and_rejects_altered_claims`](../../../tests/test_audit_recheck_reuse.py#L21)
 
@@ -3008,7 +3008,7 @@ Check recursive gains against equal-cost baselines. Reproduce the original behav
 
 The controlled comparison checks identical downstream probe counts and the portfolio example checks equal total evaluations. The archived multi-family recursive comparison charges discovery and uses a common ceiling. A fresh two-generation comparison reinvests the actual setup invoice per stream. Ordinary and memory-assisted controls use equal realized work under all settings. Reconciliation rejected altered claims, missing charges and broken history. All setup attempts count even on fallback.
 
-**Implementation** — [`Trial._develop`](../../../benchmarks/study.py#L249), [`_audit`](../../../benchmarks/qualification.py#L85), [`summarize`](../../../benchmarks/qualification.py#L313), [`optimize_selector`](../../../src/librsi/recursion.py#L351), [`compare`](../../../examples/search_portfolio.py#L64), [`recheck`](../../../docs/implementation/audit/recheck_qualification.py#L100), [`execute`](../../../benchmarks/recursion/run.py#L178), [`replay`](../../../benchmarks/recursion/analysis.py#L249), [`recheck`](../../../docs/implementation/audit/recheck_reuse.py#L374), [`assess_reuse`](../../../src/librsi/reuse.py#L139)
+**Implementation** — [`Trial._develop`](../../../benchmarks/study.py#L249), [`_audit`](../../../benchmarks/qualification.py#L85), [`summarize`](../../../benchmarks/qualification.py#L313), [`optimize_selector`](../../../src/librsi/recursion.py#L361), [`compare`](../../../examples/search_portfolio.py#L64), [`recheck`](../../../docs/implementation/audit/recheck_qualification.py#L100), [`execute`](../../../benchmarks/recursion/run.py#L178), [`replay`](../../../benchmarks/recursion/analysis.py#L249), [`recheck`](../../../docs/implementation/audit/recheck_reuse.py#L374), [`assess_reuse`](../../../src/librsi/reuse.py#L139)
 
 **Assertions** — [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92), [`test_reuse_payments_match_and_memory_flows_from_development_only`](../../../tests/test_audit_reuse.py#L34), [`test_stalled_search_reinvests_exact_remainder_without_repeated_configurations`](../../../tests/test_audit_reuse.py#L70), [`test_reuse_archive_reconciles_all_effects_and_rejects_altered_claims`](../../../tests/test_audit_recheck_reuse.py#L21), [`test_assignments_charges_restarts_and_memory_are_checked_per_job`](../../../tests/test_audit_recheck_reuse.py#L81)
 
@@ -3154,7 +3154,7 @@ The original 1,344-row study averages 14 synthetic families within eight paired 
 
 **Limit** — The decision to try recursion lost value under these conditions. The incremental effect of an actually qualified revision is unidentified on this panel. There is no evidence for general transfer.
 
-**Implementation** — [`_calibrate`](../../../benchmarks/study.py#L78), [`summarize`](../../../benchmarks/qualification.py#L313), [`recheck`](../../../docs/implementation/audit/recheck_qualification.py#L100), [`execute`](../../../benchmarks/recursion/run.py#L178), [`replay`](../../../benchmarks/recursion/analysis.py#L249), [`recheck`](../../../docs/implementation/audit/recheck_reuse.py#L374), [`assess_reuse`](../../../src/librsi/reuse.py#L139), [`checkpoint-results.md`](../../../docs/implementation/audit/checkpoint-results.md), [`_summary`](../../../benchmarks/recursion/ceiling.py#L187), [`recheck`](../../../docs/implementation/audit/recheck_ceiling.py#L219), [`checkpoint-ceiling.json.gz`](../../../docs/implementation/audit/evidence/checkpoint-ceiling.json.gz), [`checkpoint-report.json`](../../../docs/implementation/audit/evidence/checkpoint-report.json), [`screen_reuse`](../../../src/librsi/_reuse_ceiling.py#L109), [`direct-results.md`](../../../docs/implementation/audit/direct-results.md), [`block`](../../../docs/implementation/audit/direct_controls.py#L177), [`direct-controls.json`](../../../docs/implementation/audit/evidence/direct-controls.json), [`direct-controls.json.gz`](../../../docs/implementation/audit/evidence/direct-controls.json.gz), [`evaluate_direct`](../../../src/librsi/recursion.py#L209), [`optimize_contextual`](../../../src/librsi/contextual.py#L390), [`OrderedProbe`](../../../src/librsi/search/strategies.py#L35), [`ContextualPolicy`](../../../src/librsi/autonomous/adaptation.py#L26), [`sensitivity`](../../../docs/implementation/audit/restore_rule.py#L125), [`restore-rule.md`](../../../docs/implementation/audit/restore-rule.md), [`software-timing.md`](../../../docs/implementation/audit/software-timing.md), [`README.md`](../../../docs/implementation/audit/scheduling/README.md), [`contrasts`](../../../docs/implementation/audit/scheduling/verify.py#L307), [`check`](../../../docs/implementation/audit/scheduling/history.py#L110), [`shortlist`](../../../src/librsi/search/history.py#L190), [`_delta`](../../../src/librsi/recursion.py#L68), [`_Comparison.measure`](../../../src/librsi/contextual.py#L282)
+**Implementation** — [`_calibrate`](../../../benchmarks/study.py#L78), [`summarize`](../../../benchmarks/qualification.py#L313), [`recheck`](../../../docs/implementation/audit/recheck_qualification.py#L100), [`execute`](../../../benchmarks/recursion/run.py#L178), [`replay`](../../../benchmarks/recursion/analysis.py#L249), [`recheck`](../../../docs/implementation/audit/recheck_reuse.py#L374), [`assess_reuse`](../../../src/librsi/reuse.py#L139), [`checkpoint-results.md`](../../../docs/implementation/audit/checkpoint-results.md), [`_summary`](../../../benchmarks/recursion/ceiling.py#L187), [`recheck`](../../../docs/implementation/audit/recheck_ceiling.py#L219), [`checkpoint-ceiling.json.gz`](../../../docs/implementation/audit/evidence/checkpoint-ceiling.json.gz), [`checkpoint-report.json`](../../../docs/implementation/audit/evidence/checkpoint-report.json), [`screen_reuse`](../../../src/librsi/_reuse_ceiling.py#L109), [`direct-results.md`](../../../docs/implementation/audit/direct-results.md), [`block`](../../../docs/implementation/audit/direct_controls.py#L177), [`direct-controls.json`](../../../docs/implementation/audit/evidence/direct-controls.json), [`direct-controls.json.gz`](../../../docs/implementation/audit/evidence/direct-controls.json.gz), [`evaluate_direct`](../../../src/librsi/recursion.py#L224), [`optimize_contextual`](../../../src/librsi/contextual.py#L441), [`OrderedProbe`](../../../src/librsi/search/strategies.py#L35), [`ContextualPolicy`](../../../src/librsi/autonomous/adaptation.py#L26), [`sensitivity`](../../../docs/implementation/audit/restore_rule.py#L125), [`restore-rule.md`](../../../docs/implementation/audit/restore-rule.md), [`software-timing.md`](../../../docs/implementation/audit/software-timing.md), [`README.md`](../../../docs/implementation/audit/scheduling/README.md), [`contrasts`](../../../docs/implementation/audit/scheduling/verify.py#L307), [`check`](../../../docs/implementation/audit/scheduling/history.py#L110), [`shortlist`](../../../src/librsi/search/history.py#L190), [`_delta`](../../../src/librsi/recursion.py#L75), [`_Comparison.measure`](../../../src/librsi/contextual.py#L333)
 
 **Assertions** — [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92), [`test_reuse_archive_reconciles_all_effects_and_rejects_altered_claims`](../../../tests/test_audit_recheck_reuse.py#L21), [`test_assignments_charges_restarts_and_memory_are_checked_per_job`](../../../tests/test_audit_recheck_reuse.py#L81), [`test_adjusted_intervals_cpu_cost_and_critical_rollback_all_govern_eligibility`](../../../tests/test_audit_recheck_reuse.py#L131), [`test_robustness_requires_both_regimes_on_the_same_snapshot_and_horizon`](../../../tests/test_audit_recheck_reuse.py#L150), [`test_decimal_ties_cannot_clear_the_nominal_or_stress_margin`](../../../tests/test_reuse_decision.py#L109), [`test_large_common_invoice_preserves_integer_receipts_and_small_real_advantages`](../../../tests/test_reuse_decision.py#L137), [`test_v1_reporting_is_limited_to_the_exact_archive`](../../../tests/test_audit_reuse.py#L123), [`test_closed_form_matches_every_practice_fault_draw_and_its_exact_probability`](../../../tests/test_recursion_ceiling.py#L20), [`test_incremental_cost_floor_and_strict_crossover`](../../../tests/test_recursion_ceiling.py#L50), [`test_practice_archive_rechecks_without_running_the_processor`](../../../tests/test_recursion_ceiling.py#L72), [`test_checkpoint_receipts_reproduce_all_thresholds_and_net_bounds_without_a_workload`](../../../tests/test_reuse_ceiling.py#L21), [`test_ceiling_vetoes_conflicts_but_never_upgrades_pilot_support`](../../../tests/test_reuse_ceiling.py#L160), [`test_responsive_policy_only_needs_observed_probes_and_stops_at_its_budget`](../../../tests/test_audit_direct_controls.py#L18), [`test_observed_action_failure_budget_and_stage_receipts_cannot_be_substituted`](../../../tests/test_audit_direct_controls.py#L28), [`test_every_paired_effect_and_volume_uses_an_independent_stream`](../../../tests/test_audit_direct_controls.py#L48), [`test_new_actions_agree_with_the_original_task_implementation_for_all_streams`](../../../tests/test_audit_direct_controls.py#L92), [`test_direct_control_stops_after_development_without_reopening_the_panel`](../../../tests/test_contextual_controls.py#L45), [`test_protected_control_can_veto_a_positive_incumbent_contrast`](../../../tests/test_contextual_controls.py#L74), [`test_unrecovered_comparison_cost_cannot_be_hidden_by_optimistic_history`](../../../tests/test_contextual_controls.py#L102), [`test_returned_calls_reverse_the_decision_and_count_in_the_comparison_family`](../../../tests/test_reuse_capped.py#L24), [`test_budget_declaration_binds_even_at_full_spend_and_old_roots_survive`](../../../tests/test_reuse_capped.py#L53), [`test_large_common_gain_cannot_hide_stream_variation`](../../../tests/test_reuse_capped.py#L176), [`test_switch_cost_matches_every_short_schedule`](../../../tests/test_audit_restore_rule.py#L50), [`test_joint_comparison_respects_the_same_mix_and_integer_ties`](../../../tests/test_audit_restore_rule.py#L73), [`test_warm_time_crossover_charges_setup_and_both_panels`](../../../tests/test_audit_software_timing.py#L13), [`test_history_reconstructs_the_original_order_and_measured_outcomes`](../../../tests/test_audit_history.py#L8), [`test_fallback_changes_order_and_parallel_target_can_lose_under_shift`](../../../tests/test_search_history.py#L61), [`test_one_count_does_not_buy_a_ten_count_development_or_held_out_win`](../../../tests/test_recursion_counts.py#L100), [`test_contextual_direct_contrast_cannot_round_a_one_count_margin_to_128`](../../../tests/test_recursion_counts.py#L157)
 
@@ -3746,11 +3746,11 @@ Reject inconsistent duplicates and protected rows. Restore evidence and reproduc
 
 Reload and import reproduce proposal identities and preserve failed trials and spend. Conflicting task traces, duplicate evidence, protected rows and rehashed envelopes with altered inner evidence are rejected.
 
-**Implementation** — [`StrategyMemory.observe`](../../../src/librsi/strategy_memory.py#L240), [`StrategyMemory._add`](../../../src/librsi/strategy_memory.py#L228), [`StrategyMemory.load`](../../../src/librsi/strategy_memory.py#L402), [`check_stage`](../../../src/librsi/_strategy_evidence.py#L326)
+**Implementation** — [`StrategyMemory.observe`](../../../src/librsi/strategy_memory.py#L295), [`StrategyMemory._add`](../../../src/librsi/strategy_memory.py#L283), [`StrategyMemory.load`](../../../src/librsi/strategy_memory.py#L463), [`check_stage`](../../../src/librsi/_strategy_evidence.py#L362)
 
 **Assertions** — [`test_replay_and_import_preserve_failures`](../../../tests/test_strategy_memory.py#L115), [`test_deduplicate_task_trace_and_declared_evidence_before_training`](../../../tests/test_strategy_memory.py#L155), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_rehashed_envelopes_still_validate_inner_invariants`](../../../tests/test_strategy_memory.py#L318)
 
-[Historical records](graph.html#ADP-006) · 4 of 4 checks recorded · 4 with matching files
+[Historical records](graph.html#ADP-006) · 4 of 4 checks recorded · 0 with matching files
 
 ### ADP-007
 
@@ -3760,7 +3760,7 @@ Proposals execute in the existing portfolio and reflect successes and failures w
 
 The learned grid preference changes the native search score from 0 to 1 at the same three-evaluation limit. Failures influence later revisions. Proposals can be reproduced from serialized measurements without source evaluators.
 
-**Implementation** — [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L275), [`_history`](../../../src/librsi/strategy_memory.py#L187), [`evaluate_selector`](../../../src/librsi/recursion.py#L202)
+**Implementation** — [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L330), [`_history`](../../../src/librsi/strategy_memory.py#L242), [`evaluate_selector`](../../../src/librsi/recursion.py#L213)
 
 **Assertions** — [`test_revision_drives_native_search`](../../../tests/test_strategy_memory.py#L47), [`test_replay_and_import_preserve_failures`](../../../tests/test_strategy_memory.py#L115), [`test_only_measured_native_programs_are_portable`](../../../tests/test_strategy_memory.py#L263)
 
@@ -3774,11 +3774,11 @@ Reject incompatible sources, avoid holdout leakage and decline unsupported trans
 
 Mismatched family, version, features, size, baseline or cost exclude sources. Protected observations cannot train a proposal. Unsupported transfers return no candidate and failed or transferred attempts earn no credit.
 
-**Implementation** — [`TaskContext.relatedness`](../../../src/librsi/_strategy_evidence.py#L157), [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L275), [`SelectorRevision.compatible`](../../../src/librsi/strategy_memory.py#L80)
+**Implementation** — [`TaskContext.relatedness`](../../../src/librsi/_strategy_evidence.py#L186), [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L330), [`SelectorRevision.compatible`](../../../src/librsi/strategy_memory.py#L89)
 
 **Assertions** — [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_constraints_and_failed_or_transferred_runs_never_earn_credit`](../../../tests/test_strategy_memory.py#L181), [`test_deduplicate_task_trace_and_declared_evidence_before_training`](../../../tests/test_strategy_memory.py#L155)
 
-[Historical records](graph.html#ADP-008) · 3 of 3 checks recorded · 3 with matching files
+[Historical records](graph.html#ADP-008) · 3 of 3 checks recorded · 0 with matching files
 
 ## B28 · Authorized exploration across sessions
 
@@ -3834,7 +3834,7 @@ Show short and long reuse horizons and decline work before evaluations when econ
 
 A discounted two-period forecast funds 48 evaluations and two units of overhead for long reuse. Short horizons, break-even value, unsupported history or an insufficient downstream reserve trigger a skip before selector calls.
 
-**Implementation** — [`_forecast`](../../../src/librsi/contextual.py#L184), [`optimize_contextual`](../../../src/librsi/contextual.py#L390), [`ReuseEconomics.benefit`](../../../src/librsi/contextual.py#L81)
+**Implementation** — [`_forecast`](../../../src/librsi/contextual.py#L215), [`optimize_contextual`](../../../src/librsi/contextual.py#L441), [`ReuseEconomics.benefit`](../../../src/librsi/contextual.py#L85)
 
 **Assertions** — [`test_contextual_economics`](../../../tests/test_contextual_recursion.py#L125), [`test_contextual_isolation`](../../../tests/test_contextual_recursion.py#L220), [`test_contextual_compute_reserves_are_enforced`](../../../tests/test_contextual_profile.py#L278), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24)
 
@@ -3848,7 +3848,7 @@ Enforce task isolation, symmetric evaluation limits, protected scores and failur
 
 The comparison freezes one finalist before independent panels and gives both arms the same three-evaluation limit. Reused tasks fail isolation. Failures at cumulative calls 1, 13 or 31 retain their cost and keep the incumbent.
 
-**Implementation** — [`_Comparison.measure`](../../../src/librsi/contextual.py#L282), [`optimize_contextual`](../../../src/librsi/contextual.py#L390)
+**Implementation** — [`_Comparison.measure`](../../../src/librsi/contextual.py#L333), [`optimize_contextual`](../../../src/librsi/contextual.py#L441)
 
 **Assertions** — [`test_contextual_qualification`](../../../tests/test_contextual_recursion.py#L78), [`test_freeze_one_finalist_before_opening_two_independent_panels`](../../../tests/test_contextual_recursion.py#L170), [`test_contextual_isolation`](../../../tests/test_contextual_recursion.py#L220), [`test_rejection_never_uses_a_holdout_to_select_an_alternative`](../../../tests/test_contextual_recursion.py#L283), [`test_failed_attempts_consume_their_share_and_close_the_study`](../../../tests/test_contextual_recursion.py#L309)
 

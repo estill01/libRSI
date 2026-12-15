@@ -6,6 +6,7 @@ import math
 from collections.abc import Mapping, Sequence
 from contextlib import nullcontext
 from dataclasses import asdict, dataclass
+from fractions import Fraction
 from typing import TYPE_CHECKING, Any
 
 from ._strategy_evidence import checked_selector
@@ -14,6 +15,7 @@ from .experimental import EvidenceLedger
 from .experimental.evidence import _name
 from .experimental.statistics import _number
 from .identity import FrozenMap, digest
+from .objectives import _bound, _units
 from .recursion import (
     Configuration,
     SelectorProblem,
@@ -24,7 +26,9 @@ from .recursion import (
     _display,
     _effect,
     _exact,
+    _lower,
     _mean,
+    _put,
     _support,
     evaluate_direct,
     evaluate_selector,
@@ -79,12 +83,31 @@ class ReuseEconomics:
         return float(self.uses_per_period * annuity)
 
     def benefit(self, gain: float) -> float:
+        return _display(self._benefit(gain))
+
+    def _benefit(self, gain: _Amount) -> _Amount:
         # Do not discount away adverse evidence through optimistic risk assumptions.
-        value = self.discounted_uses * self.value_per_unit * gain
-        return _number(value * (1 - self.risk) if value > 0 else value)
+        if not isinstance(gain, Fraction) and abs(gain) < 2**53:
+            value = self.discounted_uses * self.value_per_unit * gain
+            if abs(value) < 2**53:
+                return _number(value * (1 - self.risk) if value > 0 else value)
+        uses = (
+            _units(self.discounted_uses)
+            if self.discount_rate
+            else self.uses_per_period * self.periods
+        )
+        gross = _exact(gain) * uses * _units(self.value_per_unit)
+        return gross * (1 - _units(self.risk)) if gross > 0 else gross
 
     def effort(self, evaluations: int) -> float:
-        return _number(self.fixed_cost + self.cost_per_evaluation * evaluations)
+        return _display(self._effort(evaluations))
+
+    def _effort(self, evaluations: int, *, exact: bool = False) -> _Amount:
+        if not exact:
+            cost = self.fixed_cost + self.cost_per_evaluation * evaluations
+            if abs(cost) < 2**53:
+                return _number(cost)
+        return _units(self.fixed_cost) + _units(self.cost_per_evaluation) * evaluations
 
 
 @dataclass(frozen=True, slots=True)
@@ -174,11 +197,19 @@ def _tasks(tasks: Sequence[SelectorProblem]) -> tuple[list[str], list[dict[str, 
     return ids, descriptors
 
 
-def _net(value: float, effort: float) -> float:
+def _settle(economics: ReuseEconomics, evaluations: int, value: _Amount) -> tuple[_Amount, _Amount]:
+    """Price the same lower limit that cleared the comparison."""
+    effort = economics._effort(evaluations, exact=isinstance(value, Fraction))
+    if isinstance(effort, Fraction):
+        value = _exact(value)
+        if not economics.discount_rate:
+            return effort, value - effort
+    # A floating discount estimate still needs the roundoff guard.
     # A few rounding units in a product such as 3 × 0.10 must never
     # turn a break-even comparison into authorization to spend.
     difference = value - effort
-    return 0.0 if abs(difference) <= 4 * max(math.ulp(value), math.ulp(effort)) else difference
+    tolerance = 4 * max(math.ulp(value), math.ulp(effort))
+    return effort, 0.0 if -tolerance <= difference <= tolerance else difference
 
 
 def _forecast(
@@ -193,30 +224,47 @@ def _forecast(
 ) -> tuple[dict[str, Any], tuple[SelectorRevision, ...]]:
     """Require every funded candidate to cover the whole proposed comparison."""
     estimates: list[dict[str, Any]] = []
-    supported: list[tuple[float, SelectorRevision]] = []
+    supported: list[tuple[_Amount, SelectorRevision]] = []
+    benefits: dict[str, _Amount] = {}
     for revision in proposals:
         # Repeated measurements of a single problem cannot buy more support.
         count = min(revision.sample_count, len(set(revision.training_ids)))
-        lower = None
+        estimate: dict[str, Any] = {
+            "revision": revision.root,
+            "support": count,
+            "expected_gain": revision.expected_gain,
+            "variance": revision.variance,
+            "success_probability": revision.success_probability,
+            "lower": None,
+            "gain": None,
+            "benefit": None,
+        }
+        if "forecast_ratios" in revision.evidence:
+            estimate["ratios"] = revision.evidence["forecast_ratios"].to_dict()
+        lower: _Amount | None = None
         if count >= 3:
             scale = _student_multiplier(count - 1, alpha / len(proposals), 2)
-            lower = revision.expected_gain - scale * math.sqrt(revision.variance / count)
+            spread = _bound(estimate, "variance") if "ratios" in estimate else revision.variance
+            radius = scale * math.sqrt(spread / count)
+            if "ratios" in estimate or max(abs(revision.expected_gain), radius) >= 2**53:
+                center = (
+                    _bound(estimate, "expected_gain")
+                    if "ratios" in estimate
+                    else _exact(revision.expected_gain)
+                )
+                lower = center - _units(radius)
+            else:
+                lower = revision.expected_gain - radius
+            _put(estimate, "lower", lower)
         gain = lower if economics.prior_gain is None else economics.prior_gain
-        value = economics.benefit(gain) if gain is not None else None
-        estimates.append(
-            {
-                "revision": revision.root,
-                "support": count,
-                "expected_gain": revision.expected_gain,
-                "variance": revision.variance,
-                "success_probability": revision.success_probability,
-                "lower": lower,
-                "gain": gain,
-                "benefit": value,
-            }
-        )
-        if value is not None and gain is not None and gain > minimum_gain:
-            supported.append((value, revision))
+        if gain is not None:
+            value = economics._benefit(gain)
+            _put(estimate, "gain", gain)
+            _put(estimate, "benefit", value)
+            benefits[revision.root] = value
+            if _exact(gain) > _exact(minimum_gain):
+                supported.append((value, revision))
+        estimates.append(estimate)
 
     def quote(count: int) -> int:
         return (count + 1 + controls) * development + (2 + controls) * protected
@@ -225,30 +273,33 @@ def _forecast(
     # arm must not make a smaller, worthwhile comparison unaffordable.
     eligible: list[SelectorRevision] = []
     for value, revision in sorted(supported, key=lambda row: (-row[0], row[1].root)):
-        if _net(value, economics.effort(quote(len(eligible) + 1))) <= 0:
+        if _settle(economics, quote(len(eligible) + 1), value)[1] <= 0:
             break
         eligible.append(revision)
     required = quote(max(1, len(eligible)))
-    effort = economics.effort(required)
     # Development can pick any of the admitted revisions. Report the least
     # favorable forecast among them, or the best declined opportunity.
     eligible_roots = [revision.root for revision in eligible]
-    values = [row["benefit"] for row in estimates if row["benefit"] is not None]
     benefit = min(
-        (row["benefit"] for row in estimates if row["revision"] in eligible_roots),
-        default=max(values, default=None),
+        (benefits[root] for root in eligible_roots),
+        default=max(benefits.values(), default=None),
     )
-    return {
+    summary: dict[str, Any] = {
         "source": "history" if economics.prior_gain is None else "explicit-prior",
         "assumptions": asdict(economics),
         "estimates": estimates,
         "discounted_uses": economics.discounted_uses,
         "required_evaluations": required,
-        "effort_cost": effort,
-        "benefit": benefit,
-        "expected_net": None if benefit is None else _net(benefit, effort),
+        "benefit": None,
+        "expected_net": None,
         "eligible": eligible_roots,
-    }, tuple(eligible)
+    }
+    effort, net = _settle(economics, required, benefit if benefit is not None else 0.0)
+    _put(summary, "effort_cost", effort)
+    if benefit is not None:
+        _put(summary, "benefit", benefit)
+        _put(summary, "expected_net", net)
+    return summary, tuple(eligible)
 
 
 def _contrasts(
@@ -582,19 +633,18 @@ def optimize_contextual(
                     return finish(stage + "-failed")
             if controls:
                 floor = min(
-                    effect["lower"]
+                    _lower(effect)
                     for stage in ("qualification", "confirmation")
                     for effect in comparison.reports[stage]["effects"].values()
                 )
-                cost = economics.effort(int(account.usage["evaluations"]))
-                benefit = economics.benefit(floor)
-                net = _net(benefit, cost)
-                comparison.reports["confirmation"]["repayment"] = dict(
-                    gain_lower=floor,
-                    benefit=benefit,
-                    effort=cost,
-                    net=net,
-                )
+                benefit = economics._benefit(floor)
+                cost, net = _settle(economics, int(account.usage["evaluations"]), benefit)
+                payment: dict[str, Any] = {}
+                _put(payment, "gain_lower", floor)
+                _put(payment, "benefit", benefit)
+                _put(payment, "effort", cost)
+                _put(payment, "net", net)
+                comparison.reports["confirmation"]["repayment"] = payment
                 if net <= 0:
                     return finish("unrecovered-cost")
             return finish("qualified")

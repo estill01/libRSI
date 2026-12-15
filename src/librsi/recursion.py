@@ -59,13 +59,20 @@ def _display(value: _Amount) -> float:
     return _reported(value) if isinstance(value, Fraction) else value
 
 
+def _put(row: dict[str, Any], name: str, value: _Amount) -> None:
+    """Keep a numeric display and the exact amount if the display loses precision."""
+    row[name] = shown = _display(value)
+    if isinstance(value, Fraction) and _units(shown) != value:
+        row.setdefault("ratios", {})[name] = [value.numerator, value.denominator]
+
+
 def _mean(values: Sequence[_Amount]) -> _Amount:
     if any(isinstance(x, Fraction) for x in values):
         return sum(map(_exact, values), Fraction()) / len(values)
     return fmean(values)
 
 
-def _delta(row: Configuration, reference: Configuration | None = None) -> _Amount:
+def _delta(row: Mapping[str, Any], reference: Mapping[str, Any] | None = None) -> _Amount:
     """Settle large invoices before differencing. Preserve ordinary float records."""
     if any(
         r is not None and ("ratios" in r or max(abs(r["gain"]), abs(r["utility"])) >= 2**53)
@@ -85,10 +92,14 @@ def _effect(
     return paired_effect(list(map(float, changes)), alpha=alpha, comparisons=comparisons).to_dict()
 
 
-def _clears(effect: Configuration, minimum: float) -> bool:
-    return effect["lower"] > minimum and (
-        "ratios" not in effect or _bound(effect, "lower") > _value(minimum)
-    )
+def _lower(effect: Mapping[str, Any]) -> _Amount:
+    if "ratios" in effect or abs(effect["lower"]) >= 2**53:
+        return _bound(effect, "lower")
+    return effect["lower"]
+
+
+def _clears(effect: Mapping[str, Any], minimum: float) -> bool:
+    return _exact(_lower(effect)) > _value(minimum)
 
 
 @dataclass(frozen=True)
@@ -202,7 +213,11 @@ def _support(space: Space, controls: Sequence[str]) -> None:
 def evaluate_selector(
     selector: Configuration, problem: SelectorProblem, *, ledger: Ledger, family: str = ""
 ) -> dict[str, Any]:
-    """Return realized downstream gain and invoice, including unsuccessful work."""
+    """Return gain and invoice, including unsuccessful work.
+
+    Optional ratios preserve gain or utility that a numeric field can only
+    approximate. A lifted task needs a single lossless numeric child gain.
+    """
     return _measure_method(selector, problem, ledger, family, "adaptive")
 
 
@@ -280,14 +295,9 @@ def _measure_method(
     # Keep exact count differences and settle the published decimal tariff.
     gross = max(Fraction(), _value(value) - _value(base))
     net = gross - cost * _units(problem.cost_weight)
-    receipt: dict[str, Any] = {
-        "gain": _reported(gross),
-        "cost": float(cost),
-        "utility": _reported(net),
-    }
-    for name, amount in (("gain", gross), ("utility", net)):
-        if _units(receipt[name]) != amount:
-            receipt.setdefault("ratios", {})[name] = [amount.numerator, amount.denominator]
+    receipt: dict[str, Any] = {"cost": float(cost)}
+    _put(receipt, "gain", gross)
+    _put(receipt, "utility", net)
     return receipt
 
 

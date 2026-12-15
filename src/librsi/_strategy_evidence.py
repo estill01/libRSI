@@ -5,11 +5,14 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Any
 
 from .identity import FrozenMap, digest
-from .recursion import SelectorProblem
+from .objectives import _reported, _units
+from .recursion import SelectorProblem, _finite, _put
 from .search import Choice, Hybrid, Integer, Real, Trial, characterize
+from .search.history import _value
 from .search.portfolio import _prior, reward
 from .search.records import scores
 
@@ -23,9 +26,35 @@ def name(value: str) -> str:
 
 
 def finite(value: float) -> float:
-    if type(value) not in (float, int) or not math.isfinite(value):
+    if not _finite(value):
         raise ValueError("expected finite evidence and costs")
-    return float(value)
+    return value if abs(value) >= 2**53 else float(value)
+
+
+def checked_ratios(ratios: Data, **values: float) -> None:
+    """Only accept reduced fractions matching their displayed fields."""
+    if not isinstance(ratios, Mapping) or not ratios or not ratios.keys() <= values.keys():
+        raise ValueError("invalid historical ratios")
+    for key, pair in ratios.items():
+        if (
+            not isinstance(pair, tuple)
+            or len(pair) != 2
+            or any(type(x) is not int for x in pair)
+            or pair[1] <= 0
+        ):
+            raise ValueError("invalid historical ratio")
+        exact = Fraction(*pair)
+        if (
+            exact.as_integer_ratio() != pair
+            or _reported(exact) != values[key]
+            or _units(values[key]) == exact
+        ):
+            raise ValueError("inconsistent historical ratio")
+
+
+def _endpoint(value: float) -> float:
+    # A change of numeric type alone cannot buy another independent task.
+    return float(value) if value == float(value) else value
 
 
 def envelope(kind: str, body: Data) -> dict[str, Any]:
@@ -149,7 +178,7 @@ class TaskContext:
             problem.seed,
             len(problem.baseline),
             problem.gain_index,
-            float(problem.cost_weight),
+            finite(problem.cost_weight),
             tuple(children),
             digest(hierarchy),
         )
@@ -243,6 +272,9 @@ class Observation:
             )
         ):
             raise ValueError("invalid historical strategy observation")
+        for item in result.samples:
+            if "ratios" in item:
+                checked_ratios(item["ratios"], gain=item["gain"])
         return result
 
 
@@ -302,22 +334,26 @@ def observe(
             raise ValueError("development score or seed does not match the task")
         if method in programs:
             observed_programs[method] = programs[method]
-        trajectory.append((method, row["seed"], config, values))
+        trajectory.append((method, row["seed"], config, tuple(map(_endpoint, values))))
         # Derive credit from measured scores, never a provider's self-reported
         # reward. A prior transfer is billed, but cannot win credit as a method.
         value = values[index]
         eligible = not failed and method != "transfer" and all(x >= 0 for x in values[:index])
-        gain = finite(max(0.0, value - baseline)) if eligible else 0.0
         improvement = reward((value,), (best,)) if eligible else 0.0
         if eligible:
             best = max(best, value)
-        samples.append(FrozenMap(dict(strategy=method, gain=gain, reward=improvement)))
+        sample: dict[str, Any] = dict(strategy=method, reward=improvement)
+        if eligible and max(abs(value), abs(baseline), abs(value - baseline)) >= 2**53:
+            _put(sample, "gain", max(Fraction(), _value(value) - _value(baseline)))
+        else:
+            sample["gain"] = finite(max(0.0, value - baseline)) if eligible else 0.0
+        samples.append(FrozenMap(sample))
     if not samples and failed_strategy is not None:
         samples.append(FrozenMap(dict(strategy=name(failed_strategy), gain=0.0, reward=0.0)))
     source = trajectory if trajectory else [context.task_id, failed_strategy]
     # Individual ticket seeds are part of the trace. Changing only the task
     # name or declared seed cannot turn copied measurements into new support.
-    fingerprint = digest([problem.space.root, tuple(map(float, problem.baseline)), source, ids])
+    fingerprint = digest([problem.space.root, tuple(map(_endpoint, problem.baseline)), source, ids])
     return Observation(
         context, fingerprint, ids, invoice, failed, tuple(samples), FrozenMap(observed_programs)
     )

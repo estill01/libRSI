@@ -11,8 +11,9 @@ import math
 import os
 from bisect import bisect_left
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 from statistics import fmean, variance
 from tempfile import NamedTemporaryFile
@@ -23,6 +24,7 @@ from ._strategy_evidence import (
     Observation,
     TaskContext,
     check_stage,
+    checked_ratios,
     checked_selector,
     envelope,
     finite,
@@ -31,7 +33,8 @@ from ._strategy_evidence import (
     unpack,
 )
 from .identity import FrozenMap, canonical_json, digest
-from .recursion import SelectorProblem
+from .objectives import _bound, _reported, _units
+from .recursion import SelectorProblem, _Amount, _exact, _mean, _put
 from .search import Trial
 from .search.portfolio import Portfolio
 
@@ -72,6 +75,12 @@ class SelectorRevision:
         ):
             raise ValueError("invalid selector revision support or context")
         finite(self.expected_gain)
+        if "forecast_ratios" in self.evidence:
+            checked_ratios(
+                self.evidence["forecast_ratios"],
+                expected_gain=self.expected_gain,
+                variance=self.variance,
+            )
 
     @property
     def initial_root(self) -> str:
@@ -125,7 +134,7 @@ class SelectorRevision:
 
 def _forecast(
     rows: Sequence[Observation], method: str, incumbent: str
-) -> tuple[float, float, int, float]:
+) -> tuple[_Amount, _Amount, int, float]:
     """Estimate task utility contrast, counting an independent task at most once.
 
     Compare equal numbers of attempts within a mixed run. For single-method
@@ -135,26 +144,56 @@ def _forecast(
     """
     if incumbent == method:
         return 0.0, 0.0, 0, 0.5
-    paired = []
-    groups: dict[int, tuple[list[float], list[float]]] = defaultdict(lambda: ([], []))
+    exact = False
     for row in rows:
-        gains: dict[str, list[float]] = defaultdict(list)
         for item in row.samples:
-            gains[item["strategy"]].append(item["gain"])
+            if item["strategy"] not in (method, incumbent):
+                continue
+            gain = item["gain"]
+            if type(gain) is float and gain >= 2**53 and "ratios" not in item:
+                # Older observations can have lost counts before serialization.
+                # Keep the whole history for proposals, but do not fund a
+                # contrast by dropping potentially adverse evidence.
+                return 0.0, 0.0, 0, 0.5
+            exact |= (
+                "ratios" in item or max(gain, row.cost, row.context.cost_weight * row.cost) >= 2**53
+            )
+
+    paired: list[_Amount] = []
+    groups: dict[int, tuple[list[_Amount], list[_Amount]]] = defaultdict(lambda: ([], []))
+    for row in rows:
+        gains: dict[str, list[_Amount]] = defaultdict(list)
+        for item in row.samples:
+            gains[item["strategy"]].append(_bound(item, "gain") if exact else item["gain"])
         if method in gains and incumbent in gains:
             n = min(len(gains[method]), len(gains[incumbent]))
             paired.append(max(gains[method][:n]) - max(gains[incumbent][:n]))
         elif len(gains) == 1 and (method in gains or incumbent in gains):
             key = next(iter(gains))
-            utility = max(gains[key]) - row.context.cost_weight * row.cost
-            groups[row.context.trials][int(key == incumbent)].append(finite(utility))
-    stats = []
+            charge = (
+                _units(row.context.cost_weight) * _units(row.cost)
+                if exact
+                else row.context.cost_weight * row.cost
+            )
+            utility = max(gains[key]) - charge
+            if isinstance(utility, Fraction):
+                _reported(utility)
+            else:
+                finite(utility)
+            groups[row.context.trials][int(key == incumbent)].append(utility)
+
+    def dispersion(values: list[_Amount]) -> _Amount:
+        if len(values) < 2:
+            return Fraction() if exact else 0.0
+        return variance(map(_exact, values)) if exact else variance(map(float, values))
+
+    stats: list[tuple[int, _Amount, _Amount, float]] = []
     if paired:
         stats.append(
             (
                 len(paired),
-                fmean(paired),
-                variance(paired) if len(paired) > 1 else 0.0,
+                _mean(paired),
+                dispersion(paired),
                 float(sum(x > 0 for x in paired)),
             )
         )
@@ -162,17 +201,33 @@ def _forecast(
         count = min(len(candidate), len(control))
         if not count:
             continue
-        spread = sum(variance(x) for x in (candidate, control) if len(x) > 1)
+        spread = dispersion(candidate) + dispersion(control)
         control.sort()
         wins = sum(bisect_left(control, x) for x in candidate) / (len(candidate) * len(control))
-        stats.append((count, fmean(candidate) - fmean(control), spread, count * wins))
+        stats.append((count, _mean(candidate) - _mean(control), spread, count * wins))
     total = sum(n for n, _, _, _ in stats)
+    probability = (1 + math.fsum(w for _, _, _, w in stats)) / (total + 2)
+    if exact:
+        # Keep both within-group variance and offsets between group means.
+        center = sum((n * _exact(m) for n, m, _, _ in stats), Fraction()) / (total or 1)
+        squares = sum(
+            ((n - 1) * _exact(v) + n * (_exact(m) - center) ** 2 for n, m, v, _ in stats),
+            Fraction(),
+        )
+        return center, squares / max(1, total - 1), total, probability
     mean = math.fsum(n * m for n, m, _, _ in stats) / (total or 1)
     spread = math.fsum((n - 1) * v + n * (m - mean) ** 2 for n, m, v, _ in stats) / max(
         1, total - 1
     )
-    probability = (1 + math.fsum(w for _, _, _, w in stats)) / (total + 2)
     return mean, spread, total, probability
+
+
+def _invoice(rows: Collection[Observation]) -> float:
+    if all(row.cost < 2**53 for row in rows):
+        total = math.fsum(row.cost for row in rows)
+        if total < 2**53:
+            return total
+    return _reported(sum((_units(row.cost) for row in rows), Fraction()))
 
 
 def _bounded(values: list[float]) -> list[float]:
@@ -223,7 +278,7 @@ class StrategyMemory:
 
     @property
     def total_cost(self) -> float:
-        return math.fsum(row.cost for row in self._rows.values())
+        return _invoice(self._rows.values())
 
     def _add(self, row: Observation) -> None:
         key = row.context.task_id
@@ -321,7 +376,7 @@ class StrategyMemory:
                 root=digest([r.to_dict()["root"] for r in rows]),
                 tasks=len(rows),
                 failed=failed,
-                cost=math.fsum(row.cost for row in rows),
+                cost=_invoice(rows),
                 attempts=attempts,
                 non_improvements=stalls,
                 incumbent=control,
@@ -340,17 +395,23 @@ class StrategyMemory:
             candidate = Portfolio(problem.space, "adaptive", {}, config, native_family)
             method = candidate.ranking([], problem.seed, [])[0][0]
             mean, spread, support, p = _forecast(rows, method, control)
+            amounts: dict = {}
+            _put(amounts, "expected_gain", mean)
+            _put(amounts, "variance", spread)
+            facts = {**evidence, "method": method}
+            if "ratios" in amounts:
+                facts["forecast_ratios"] = amounts["ratios"]
             revision = SelectorRevision(
                 target,
                 native_family,
                 base,
                 FrozenMap(config),
                 ids,
-                mean,
-                spread,
+                amounts["expected_gain"],
+                amounts["variance"],
                 support,
                 p,
-                FrozenMap({**evidence, "method": method}),
+                FrozenMap(facts),
             )
             if revision.selector != base and revision.selector not in [
                 r.selector for r in revisions

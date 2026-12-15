@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1125 distinct tests across the reviews and work register, including 380 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1132 distinct tests across the reviews and work register, including 380 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-deea5f9.json) on `deea5f9` contains 26 passing cases from 22 functions on CPython 3.12.14. 8 candidate inputs have changed. 11 criteria cite at least one such function.
+The [candidate selection](evidence/installed-deea5f9.json) on `deea5f9` contains 26 passing cases from 22 functions on CPython 3.12.14. 10 candidate inputs have changed. 11 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json). Across all wheels 40 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,7 +37,7 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 884 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 70 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 884 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
@@ -190,14 +190,15 @@ Wave | Task | Needs | State | Effect
 22 | [H-55](#h-55) Settle recursive utility before rounding large observations | H-52, H-46 | checked | not applicable
 22 | [R-18](#r-18) Rebuild the public candidate after the field, search and application changes | R-16, H-51, H-52, D-16, D-17, E-24 | checked | not applicable
 23 | [E-25](#e-25) Compare serving costs to fixed and direct rules on fresh stores | E-24, R-18 | measured | mixed
+23 | [H-58](#h-58) Reject unsupported historical spending and preserve exact repayment limits | H-55, E-23 | checked | not applicable
 23 | [R-19](#r-19) Associate isolated field, history and application checks with their wheel | R-17, R-18 | checked | not applicable
 24 | [D-19](#d-19) Freeze a comparison of the host's actual use of a recommendation | D-18, H-53, E-25 | planned | untested
 24 | [E-26](#e-26) Specify a fresh matched cost check for project screening | H-54, E-25 | planned | untested
 25 | [D-20](#d-20) Measure the recommended path under real serving and monitoring costs | D-19, H-56, H-57 | planned | untested
 26 | [E-28](#e-28) Check the value of a frozen recommendation on a fresh application panel | D-20, H-54 | planned | untested
-26 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, D-20, R-19 | planned | untested
+26 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, H-58, D-20, R-19 | planned | untested
 27 | [E-27](#e-27) Measure lookup costs on the same data in isolated builds | E-26, R-20 | planned | untested
-28 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+28 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 29 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -1926,8 +1927,8 @@ The controls compare per-task caps. A full lifetime claim also requires includin
 Related work includes E2E-009.
 
 - [`contextual-recursion.md`](../../../docs/contextual-recursion.md)
-- [`evaluate_direct`](../../../src/librsi/recursion.py#L209)
-- [`optimize_contextual`](../../../src/librsi/contextual.py#L390)
+- [`evaluate_direct`](../../../src/librsi/recursion.py#L224)
+- [`optimize_contextual`](../../../src/librsi/contextual.py#L441)
 - [`OrderedProbe`](../../../src/librsi/search/strategies.py#L35)
 - [`ContextualPolicy`](../../../src/librsi/autonomous/adaptation.py#L26)
 - [`test_ordered_probe_follows_the_stronger_end_without_reading_hidden_options`](../../../tests/test_contextual_controls.py#L22)
@@ -2604,8 +2605,8 @@ A settled score cannot restore precision lost by an upstream evaluator.
 
 Related work includes SRC-010, EVA-012, E2E-009.
 
-- [`_measure_method`](../../../src/librsi/recursion.py#L219)
-- [`_Comparison.measure`](../../../src/librsi/contextual.py#L282)
+- [`_measure_method`](../../../src/librsi/recursion.py#L234)
+- [`_Comparison.measure`](../../../src/librsi/contextual.py#L333)
 - [`test_direct_and_adaptive_use_the_same_exact_score_difference_and_real_invoice`](../../../tests/test_recursion_counts.py#L31)
 - [`test_decimal_tariff_and_mixed_gain_retain_their_exact_fraction`](../../../tests/test_recursion_counts.py#L48)
 - [`test_unreportable_gain_fails_closed_after_the_actual_charge`](../../../tests/test_recursion_counts.py#L61)
@@ -2706,3 +2707,25 @@ Verify source and distribution hashes and reproduce the changed application and 
 Local candidate work excludes CI, broad suites and registry publication.
 
 Related work includes DEP-004, DSC-089, REV-4.
+
+### H-58
+
+**Reject unsupported historical spending and preserve exact repayment limits**
+
+Keep real differences through historical comparison and pricing. Preserve paired support, stop on ambiguous large legacy gains and apply the same protected limit to repayment.
+
+Eight recorded searches forecast a one-count gain and did not open a 72-call comparison. Existing small gains from previously rounded inputs may be indistinguishable from valid ones. Discounts and uncertainty still use numerical approximations.
+
+Related work includes E2E-009, DSC-084, SRC-010.
+
+- [`observe`](../../../src/librsi/_strategy_evidence.py#L281)
+- [`_forecast`](../../../src/librsi/strategy_memory.py#L135)
+- [`_settle`](../../../src/librsi/contextual.py#L200)
+- [`strategy-memory.md`](../../../docs/strategy-memory.md)
+- [`test_history_cannot_authorize_a_72_call_invoice_on_a_one_count_advantage`](../../../tests/test_strategy_forecast_counts.py#L49)
+- [`test_mixed_search_preserves_ties_dispersion_and_success_credit`](../../../tests/test_strategy_forecast_counts.py#L67)
+- [`test_equal_int_and_float_endpoints_cannot_duplicate_a_trace_or_round_a_paid_count`](../../../tests/test_strategy_forecast_counts.py#L84)
+- [`test_historical_decimal_subtraction_and_unequal_invoices_survive_disk`](../../../tests/test_strategy_forecast_counts.py#L103)
+- [`test_legacy_rounded_large_gain_retains_memory_but_cannot_fund_comparison`](../../../tests/test_strategy_forecast_counts.py#L123)
+- [`test_shifted_estimate_applies_student_radius_before_pricing`](../../../tests/test_strategy_forecast_counts.py#L162)
+- [`test_exact_protected_margin_and_repayment_share_one_floor`](../../../tests/test_strategy_forecast_counts.py#L181)

@@ -1132,6 +1132,7 @@
         "H-55",
         "H-56",
         "H-57",
+        "H-58",
         "R-01",
         "R-04",
         "R-05",
@@ -3853,6 +3854,7 @@
         "H-54",
         "H-55",
         "H-56",
+        "H-58",
         "D-20",
         "R-19"
       ],
@@ -3866,6 +3868,35 @@
       "limit": "Local candidate work excludes CI, broad suites and registry publication.",
       "refs": [],
       "effect": "untested"
+    },
+    "H-58": {
+      "title": "Reject unsupported historical spending and preserve exact repayment limits",
+      "needs": [
+        "H-55",
+        "E-23"
+      ],
+      "state": "checked",
+      "links": [
+        "E2E-009",
+        "DSC-084",
+        "SRC-010"
+      ],
+      "acceptance": "Keep real differences through historical comparison and pricing. Preserve paired support, stop on ambiguous large legacy gains and apply the same protected limit to repayment.",
+      "limit": "Eight recorded searches forecast a one-count gain and did not open a 72-call comparison. Existing small gains from previously rounded inputs may be indistinguishable from valid ones. Discounts and uncertainty still use numerical approximations.",
+      "refs": [
+        "src/librsi/_strategy_evidence.py::observe",
+        "src/librsi/strategy_memory.py::_forecast",
+        "src/librsi/contextual.py::_settle",
+        "docs/strategy-memory.md",
+        "tests/test_strategy_forecast_counts.py::test_history_cannot_authorize_a_72_call_invoice_on_a_one_count_advantage",
+        "tests/test_strategy_forecast_counts.py::test_mixed_search_preserves_ties_dispersion_and_success_credit",
+        "tests/test_strategy_forecast_counts.py::test_equal_int_and_float_endpoints_cannot_duplicate_a_trace_or_round_a_paid_count",
+        "tests/test_strategy_forecast_counts.py::test_historical_decimal_subtraction_and_unequal_invoices_survive_disk",
+        "tests/test_strategy_forecast_counts.py::test_legacy_rounded_large_gain_retains_memory_but_cannot_fund_comparison",
+        "tests/test_strategy_forecast_counts.py::test_shifted_estimate_applies_student_radius_before_pricing",
+        "tests/test_strategy_forecast_counts.py::test_exact_protected_margin_and_repayment_share_one_floor"
+      ],
+      "effect": "not applicable"
     }
   }
 }
