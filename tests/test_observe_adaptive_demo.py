@@ -97,6 +97,11 @@ def test_writer_learns_from_failures_without_conflating_review_and_effect(
         if d["pass_number"] == 1 and d["role"] == "guardrail"
     ] == ["failed", "failed"]
     assert stage("selection")[0]["selected"] == []
+    assert stage("selection")[0]["basis"] == "none-accepted"
+    assert all(
+        not item["eligible"] and item["rank"] is None for item in stage("selection")[0]["rankings"]
+    )
+    assert stage("selection")[1]["rankings"] == [{"ordinal": 2, "eligible": True, "rank": 1}]
     assert stage("selection")[1]["selected"] == [retry["candidate_roots"][1]]
     assert all(d["verification_mode"] == "disjoint" for d in stage("inputs"))
     assert stage("historical") and stage("forward-shadow")

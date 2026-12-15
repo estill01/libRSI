@@ -325,10 +325,10 @@ def _publish_pass(
             )
         elif stage == "selection":
             selected = [_describe(settings[root]) for root in evidence["selected"]]
-            detail = (
-                f"Check {', '.join(selected)} on the training cases and fresh shadow streams before approval."
+            detail += (
+                f" Check {', '.join(selected)} on the training cases and fresh shadow streams before approval."
                 if selected
-                else "Neither candidate cleared all requirements. Keep one commit per arrival."
+                else " Keep one commit per arrival."
             )
         elif stage == "governance":
             actor = "Local rule-based reviewer"

@@ -7,14 +7,16 @@ from decimal import Decimal
 from typing import Any
 
 from ..comparison import SelectionDecision
+from ..facade.learning import _winner
 from ..facade.learning_history import _criteria
+from ..facade.learning_records import LearningPolicy
 from ..improvement import ImprovementResult
 from ..records import Metric
 from ._learning_proof import Proof
 from ._learning_reader import PassReader
 from ._native_receipts import receipt
 from ._native_records import _meters, _Timeline
-from .contracts import Document
+from .contracts import Document, require
 
 _STAGES = {
     "training": "Training comparison",
@@ -48,8 +50,8 @@ _TITLES = {
         "The measured signal did not satisfy the full selection policy.",
     ),
     "pareto": (
-        "Trade-off left open",
-        "The passing candidates require a choice between objectives. There is no unique change.",
+        "Selection left open",
+        "Several candidates reached the handoff. The policy did not identify a unique change.",
     ),
     "governance-rejected": (
         "Change rejected",
@@ -87,6 +89,109 @@ def _point(metric: Metric, index: int, phase: str, label: str, value: float) -> 
 
 def _score(value: float | None) -> str:
     return "unknown" if value is None else f"{value:.6g}"
+
+
+def _count(n: int, singular: str, plural: str | None = None) -> str:
+    return f"{n} {singular if n == 1 else plural or singular + 's'}"
+
+
+def _selection(p: Proof, child: Document) -> tuple[str, Document]:
+    """Expose the saved full screen separately from the possibly narrowed handoff."""
+    screen = p.screen
+    evidence: Document = dict(
+        stage="selection",
+        child=child,
+        selected=[],
+        screen_root=None,
+        handoff_root=None,
+        rankings=[],
+        winner=None,
+        basis="pending",
+        priorities=False,
+        objective_order=[],
+    )
+    if not isinstance(screen, SelectionDecision):
+        return "There is no bound training screen. A candidate cannot be inferred.", evidence
+
+    # Restore the frozen policy for the same pure winner function used by AdaptiveLoop.
+    fields = dict(p.policy)
+    metrics = iter(p.metrics)
+    fields["metric"] = next(metrics)
+    for name in ("additional_objectives", "guardrails"):
+        fields[name] = tuple((next(metrics), bound) for _, bound in fields.get(name, ()))
+    policy = LearningPolicy(**fields)
+    order = [p.ids.index(name) + 1 for name in policy.objective_priorities]
+    choice = _winner(screen, policy)
+    roots = {a.candidate_ref: a.batch.candidate.snapshot.root for a in screen.assessments}
+    require(len(set(roots.values())) == len(screen.assessments), "Duplicated screened strategy")
+    if p.investigation is not None:
+        require(
+            set(roots.values())
+            == {root for root, status in p.status.items() if status == "supported"},
+            "Screen differs from the supported investigation branches",
+        )
+    ranks = {r.assessment.candidate_ref: r.rank for r in screen.rankings}
+    rankings = [
+        dict(ordinal=p.groups[root], eligible=ref in ranks, rank=ranks.get(ref))
+        for ref, root in roots.items()
+    ]
+    winner = p.groups[roots[choice]] if choice else None
+    if not screen.selected:
+        basis = "none-accepted"
+        why = "No assessed candidate cleared all training requirements."
+    elif len(screen.selected) == 1:
+        basis = "sole-leader"
+        why = (
+            f"Candidate {winner} was the only eligible proposal."
+            if len(ranks) == 1
+            else f"Candidate {winner} alone ranked first using the lower bounds of favorable objective effects."
+        )
+    elif not policy.additional_objectives:
+        basis = "stable-tie"
+        why = (
+            "The best lower bounds tied on the only objective. The smallest candidate reference "
+            f"digest chose candidate {winner}. The tie-break shows no measured advantage."
+        )
+    elif not order:
+        basis = "unresolved"
+        why = "Several eligible candidates ranked first. The host supplied no objective priority order."
+    else:
+        basis = "priorities" if winner else "priority-tie"
+        why = (
+            "Comparing favorable lower bounds in objective order "
+            + ", ".join(map(str, order))
+            + (
+                f" favored candidate {winner} at the first difference."
+                if winner
+                else " still left a tie for first place."
+            )
+        )
+    evidence.update(
+        screen_root=screen.root,
+        rankings=rankings,
+        winner=winner,
+        basis=basis,
+        priorities=bool(order),
+        objective_order=order,
+    )
+    handoff = p.improvement.handoff if isinstance(p.improvement, ImprovementResult) else None
+    if handoff:
+        refs = handoff.selection.selected
+        require(
+            refs == ((choice,) if choice else screen.selected), "Handoff disagrees with screening"
+        )
+        evidence.update(
+            selected=[
+                roots[a.candidate_ref]
+                for a in handoff.selection.assessments
+                if a.candidate_ref in refs
+            ],
+            handoff_root=handoff.root,
+        )
+        why += f" {_count(len(refs), 'revision')} reached a handoff. It grants no application authority."
+    else:
+        why += " No handoff is bound to this pass."
+    return why, evidence
 
 
 def _sum(usage: Document, add: Mapping[str, Any]) -> None:
@@ -140,7 +245,7 @@ class _Pass:
             "plan",
             f"Pass {row.sequence} · inputs fixed" if row.sequence else "Pass inputs fixed",
             f"{direction} the primary score by at least {_score(proof.policy['minimum_effect'])}. "
-            f"{n} training cases, {len(history)} prior attempts in context. "
+            f"{_count(n, 'training case')}, {_count(len(history), 'prior attempt')} in context. "
             + (
                 "This follow-up reuses its predecessor’s training cases."
                 if previous
@@ -194,7 +299,7 @@ class _Pass:
                 self.add(
                     "routing",
                     "Model routing · " + role.replace("-", " "),
-                    f"{len(bill['attempts'])} provider attempts. "
+                    f"{_count(len(bill['attempts']), 'provider attempt')}. "
                     + (
                         "Usage is incomplete. A retained allowance can exceed the bill."
                         if uncertain
@@ -204,12 +309,12 @@ class _Pass:
                 )
         if result:
             title = (
-                f"{len(proof.candidates)} hypotheses proposed"
+                f"{_count(len(proof.candidates), 'hypothesis', 'hypotheses')} proposed"
                 if generated
                 else "Prior outcomes reviewed"
             )
             detail = (
-                "The host validated distinct candidate configurations. Testing determines whether they work."
+                "The host checked the proposed settings. The experiments measure their effect."
                 if generated
                 else "The next proposal can use this reflection. Held-out observations stay outside its feedback."
             )
@@ -253,7 +358,7 @@ class _Pass:
                     "experiment",
                     f"{label} · {_metric(metric, index)}",
                     f"Training mean {_score(mean)} over {scores['successful']} of {scores['expected']} cases. "
-                    f"{scores['failed']} measurement failures. This is a development signal.",
+                    f"{_count(scores['failed'], 'measurement failure')}. This is a development signal.",
                     dict(
                         stage="training-scores",
                         ordinal=ordinal,
@@ -281,27 +386,10 @@ class _Pass:
             for item in p.screen.assessments:
                 for criterion in _criteria("training", item):
                     self.criterion(criterion)
-        if improvement := self.child("improvement"):
-            accepted: list[str] = []
-            if isinstance(p.improvement, ImprovementResult) and p.improvement.handoff:
-                selection = p.improvement.handoff.selection
-                accepted = [
-                    a.batch.candidate.snapshot.root
-                    for a in selection.assessments
-                    if a.candidate_ref in selection.selected
-                ]
-            self.add(
-                "finding",
-                "Selection and handoff",
-                f"{len(accepted)} revisions reached a handoff. A handoff alone cannot change the host.",
-                dict(
-                    stage="selection",
-                    child=improvement,
-                    selected=accepted,
-                    screen_root=p.screen.root if p.screen else None,
-                    priorities=bool(p.policy.get("objective_priorities")),
-                ),
-            )
+        improvement = self.child("improvement")
+        if improvement or p.screen:
+            why, evidence = _selection(p, improvement)
+            self.add("finding", "Selection and handoff", why, evidence)
 
     def criterion(self, criterion: Mapping[str, Any]) -> None:
         p = self.proof
@@ -478,7 +566,7 @@ class _Pass:
         if self.unknown:
             limitation += " Unknown usage can retain a full allowance."
         if verification and repeat:
-            limitation += f" Verification repeated {repeat} shadow cases."
+            limitation += f" Verification repeated {_count(repeat, 'shadow case')}."
         next_step = (
             "Check outstanding effects with the host before resuming."
             if pending
@@ -489,7 +577,7 @@ class _Pass:
         verified = ""
         if verification:
             verified = (
-                f"{verification} · {repeat} repeated shadow cases"
+                f"{verification} · {_count(repeat, 'repeated shadow case')}"
                 if repeat
                 else f"{verification} · distinct panel"
                 if p.config.get("verification_mode") == "disjoint"
@@ -500,9 +588,9 @@ class _Pass:
             limitation,
             next_step,
             baseline=f"Strategy {p.baseline.root[:12]}",
-            observed=f"{len(p.candidates)} proposed · {len(self.row.measurements)} training records",
+            observed=f"{len(p.candidates)} proposed · {_count(len(self.row.measurements), 'training record')}",
             verified=verified,
-            approved=p.rsi.governance.disposition if p.rsi else "",
+            approved="Application approval recorded" if p.rsi and p.rsi.approval else "",
             active=f"{final.root[:12]} at pass end · current state unknown"
             if final and not pending
             else "",

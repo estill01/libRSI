@@ -1,10 +1,11 @@
 """Use native adaptive passes. No invented traces or network calls."""
 
 import json
+from dataclasses import replace
 
 import pytest
 
-from librsi import LocalLearningStore
+from librsi import LocalLearningStore, TaskMeasurement
 from librsi.observatory import Observatory
 from librsi.observatory.journal import Conflict
 from librsi.observatory.native import Native
@@ -12,7 +13,7 @@ from librsi.observatory.reports import report
 from librsi.observatory.service import Service
 from librsi.providers.connections import Completion
 
-from .test_adaptive_loop import SHADOW, TRAIN, Reviewer, case, loop
+from .test_adaptive_loop import SHADOW, TRAIN, Ideas, Reviewer, case, loop
 from .test_learning_followup import (
     FRESH,
     failed,
@@ -24,6 +25,8 @@ from .test_learning_model_receipts import (
     _completion,
     _session,
 )
+from .test_learning_objectives import POLICY, VERIFY, VectorAdapter
+from .test_learning_objectives import engine as vector_loop
 from .test_observe_native import _files
 
 _PRIVATE = "private-workspace-marker"
@@ -76,6 +79,133 @@ def _decision(view):
     return view["events"][-1]["evidence"]["decision"]
 
 
+def _screen(view):
+    (event,) = (e for e in view["events"] if e["evidence"].get("stage") == "selection")
+    return event
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    "order,equal,basis,winner",
+    [
+        ((), False, "unresolved", None),
+        (("cost", "quality"), False, "priorities", 2),
+        (("cost", "quality"), True, "priority-tie", None),
+    ],
+)
+def test_training_front_is_distinct_from_nomination_and_handoff(
+    tmp_path, monkeypatch, order, equal, basis, winner
+):
+    if equal:
+        evaluate = VectorAdapter.evaluate
+
+        def tie(self, configuration, case):
+            if tuple(configuration["offsets"]) == (4,):
+                configuration = {"offsets": [3, 4]}
+            return evaluate(self, configuration, case)
+
+        monkeypatch.setattr(VectorAdapter, "evaluate", tie)
+    with LocalLearningStore(
+        tmp_path, profile_id=_PRIVATE, initial_configuration={"offsets": [1]}
+    ) as store:
+        engine = vector_loop(store, replace(POLICY, objective_priorities=order))
+        for example in TRAIN:
+            engine.run_task(example)
+        result = engine.learn(
+            _PRIVATE, shadow_cases=SHADOW, verification_cases=VERIFY, activate=True
+        )
+        screen = store.cached(_PRIVATE, "screening")
+        assert screen.disposition == "pareto"
+        handoff = result.native.request.improvement.handoff if winner else result.native.handoff
+        assert result.disposition == ("rolled-back" if winner else "pareto")
+    native = Native(tmp_path)
+    (key,) = _keys(native)
+    view = native.read(key)
+    body = _public(view)
+    event = _screen(view)
+    evidence = event["evidence"]
+    assert {r["ordinal"] for r in evidence["rankings"] if r["eligible"] and r["rank"] == 1} == {
+        1,
+        2,
+    }
+    assert evidence["basis"] == basis and evidence["winner"] == winner
+    assert evidence["objective_order"] == ([2, 1] if order else [])
+    assert evidence["screen_root"] == screen.root and evidence["handoff_root"] == handoff.root
+    assert len(evidence["selected"]) == (1 if winner else 2)
+    assert set(evidence["selected"]) == {
+        a.batch.candidate.snapshot.root
+        for a in handoff.selection.assessments
+        if a.candidate_ref in handoff.selection.selected
+    }
+    if winner:
+        assert _decision(view)["after_root"] not in evidence["selected"]
+    elif order:
+        assert "still left a tie" in event["detail"]
+    else:
+        assert "supplied no objective priority order" in event["detail"]
+    for private in (
+        '"quality"',
+        '"cost"',
+        '"coverage"',
+        "Generate ideas",
+        *[r.root for r in screen.selected],
+    ):
+        assert private not in body
+    earlier = _public(native.read(key, through=event["seq"] - 1))
+    assert all(
+        term not in earlier for term in ("rankings", "objective_order", screen.root, handoff.root)
+    )
+    shown = native.read(key, through=event["seq"])
+    assert shown["events"][-1] == event and result.native.root not in _public(shown)
+
+
+@pytest.mark.slow
+def test_tied_single_objective_has_a_stable_nominee_before_any_handoff(tmp_path, monkeypatch):
+    class Tied(Ideas):
+        def evaluate(self, configuration, case):
+            return TaskMeasurement({}, 2 if tuple(configuration["offsets"]) == (1,) else 0)
+
+    with LocalLearningStore(
+        tmp_path, profile_id=_PRIVATE, initial_configuration={"offsets": [1]}
+    ) as store:
+        engine = loop(store, adapter=Tied())
+        for example in TRAIN:
+            engine.run_task(example)
+        original = store.remember
+
+        def stop_after_screen(pass_id, key, record):
+            original(pass_id, key, record)
+            if key == "screening":
+                raise KeyboardInterrupt
+
+        monkeypatch.setattr(store, "remember", stop_after_screen)
+        with pytest.raises(KeyboardInterrupt):
+            engine.learn(_PRIVATE, shadow_cases=SHADOW)
+        screen = store.cached(_PRIVATE, "screening")
+        native = Native(tmp_path)
+        (key,) = _keys(native)
+        view = native.read(key)
+        entry = _screen(view)
+        data = entry["evidence"]
+        roots = next(
+            e["evidence"]["candidate_roots"]
+            for e in view["events"]
+            if e["evidence"].get("candidate_roots")
+        )
+        best = min(screen.assessments, key=lambda a: a.candidate_ref.root)
+        assert data["basis"] == "stable-tie" and "no measured advantage" in entry["detail"]
+        assert data["winner"] == roots.index(best.batch.candidate.snapshot.root) + 1
+        assert (
+            _decision(view)["pending"] and data["handoff_root"] is None and data["selected"] == []
+        )
+        monkeypatch.setattr(store, "remember", original)
+        engine.learn(_PRIVATE, shadow_cases=SHADOW)
+        completed = _screen(native.read(key))["evidence"]
+        assert completed["winner"] == data["winner"]
+        assert completed["selected"] == [best.batch.candidate.snapshot.root]
+        assert completed["handoff_root"]
+
+
 @pytest.mark.slow
 def test_verified_receipts_match_all_phases_without_writes_or_early_disclosure(
     tmp_path, monkeypatch
@@ -97,6 +227,7 @@ def test_verified_receipts_match_all_phases_without_writes_or_early_disclosure(
         assert decision["after_root"] == attempt.result.strategy_after.root
         assert decision["active_changed"] and decision["historical_only"]
         assert decision["independent_review"] == "accepted"
+        assert run["outcome"]["approved"] == "Application approval recorded"
         assert decision["repeated_cases"] == 2
         assert decision["reasoning_calls"] == 1 and decision["provider_attempts"] == 0
         assert "no model receipt" in run["limitation"] and "repeated 2 shadow" in report(run)
@@ -107,6 +238,11 @@ def test_verified_receipts_match_all_phases_without_writes_or_early_disclosure(
         assert direct["outcome"] is None and decision["result_root"] not in _public(direct)
         assert "no-supported-revision" not in body
         events = run["events"]
+        selection = _screen(run)
+        assert "1 revision reached" in selection["detail"]
+        assert selection["evidence"]["basis"] == "sole-leader"
+        assert selection["evidence"]["winner"] == 1
+        assert {r["ordinal"]: r["rank"] for r in selection["evidence"]["rankings"]} == {1: 1, 2: 2}
         checks = [e["evidence"] for e in events if "threshold" in e["evidence"]]
         assert [row["stage"] for row in checks] == [
             "training",
@@ -182,6 +318,10 @@ def test_a_completed_child_cannot_report_adoption(tmp_path, code):
     assert receipt["rolled_back"] == (code == "rolled-back")
     assert not receipt["active_changed"]
     assert receipt["baseline_root"] == receipt["after_root"]
+    assert bool(view["approved"]) is (code == "rolled-back")
+    if code == "activation-disabled":
+        assert receipt["independent_review"] == "accepted"
+        assert not any(e["evidence"].get("approval_root") for e in view["events"])
     assert any(e["evidence"].get("child", {}).get("status") == "completed" for e in view["events"])
     if verification:
         (applied,) = [
@@ -230,6 +370,8 @@ def test_followup_links_frozen_predecessor_and_separates_scoped_model_debits(tmp
     routes = [e for e in v2["events"] if e["kind"] == "routing"]
     assert [e["evidence"]["role"] for e in routes] == ["reflection", "hypothesis-generation"]
     assert [len(e["evidence"]["attempts"]) for e in routes] == [1, 2]
+    assert routes[0]["detail"].startswith("1 provider attempt.")
+    assert routes[1]["detail"].startswith("2 provider attempts.")
     assert [e["usage"]["tokens"] for e in routes] == [19, 164]
     assert _decision(v2)["reasoning_calls"] == 2 and _decision(v2)["provider_attempts"] == 3
     for meter in ("tokens", "model_calls", "compute_units", "cost_usd"):

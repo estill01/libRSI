@@ -37,6 +37,14 @@ For an isolated example, run `python examples/adaptive_strategy.py --data-dir /t
 
 To reconcile with the owner, use `attempt = engine.history(limit=1)[0]` on the serialized host, or request a larger limit to locate the exact input root. Compare the native result root to `attempt.result.native.root` when present, then compare `attempt.report()["criteria"]` to the stages. The report follows the selected candidates through improvement. The reader also includes the earlier comparative screen. Neither requires a new proposal or measurement. Do not forward the operator report to a proposer.
 
+## Read a ranking
+
+At the selection step, `rankings` covers only proposals that reached the [comparative screen](../../../src/librsi/comparison/policy.py). Match `ordinal` to the training rows. Ineligible candidates have no rank. Among those that passed the risk and guardrail checks, rank one means no peer matched or beat every favorable objective lower bound while beating at least one. Remove that group and repeat to get the next rank.
+
+The [learning policy](../../../src/librsi/facade/learning.py) nominates a `winner` from rank one. A single-objective tie uses ascending candidate reference digest order. This deterministic choice shows no measured advantage. With multiple objectives, `objective_order` lists one-based metric indices. Compare lower bounds in that order, stopping at the first difference. Without a declared order, or if the leaders still tie, the trade-off remains open.
+
+Compare `screen_root` with `store.cached(pass_id, "screening").root` on the owner. Only a bound handoff contributes strategy roots to `selected`. It can carry several alternatives. Check `approval_root` separately from review acceptance, then look for application and verification. The [writer demonstration](adaptive-demo.md) shows how earlier proposals can fail or disappear from contention.
+
 ## Name what is safe to show
 
 The default hides case content, configuration, host names, metric names, error messages, prompts and model aliases. If the team needs domain language, the operator can pass `Native(path, labels=captions)` or `--labels reviewed.json`. Map a journal ID to a short title, an input root to the objective, a metric root to a score and unit, or a strategy root to a description of the change. For example, use these owner-approved values when writing the separate file.
