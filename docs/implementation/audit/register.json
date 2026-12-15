@@ -5193,10 +5193,13 @@
         "D-29",
         "D-30",
         "D-31",
+        "D-32",
+        "D-33",
         "E-38",
         "E-39",
         "E-40",
         "E-41",
+        "E-42",
         "H-78",
         "H-79",
         "H-80",
@@ -5216,6 +5219,9 @@
         "H-94",
         "H-95",
         "H-96",
+        "H-97",
+        "H-98",
+        "H-99",
         "R-23",
         "R-25",
         "X-09",
@@ -6226,6 +6232,111 @@
         "tests/test_recursive_optimization.py::test_freeze_baseline_and_reject_incomplete_or_overlapping_splits",
         "tests/test_recursive_optimization.py::test_invalid_recursive_policy"
       ],
+      "effect": "not applicable"
+    },
+    "H-97": {
+      "title": "Count comparable uses before pricing grouped work",
+      "needs": [
+        "D-26",
+        "H-85"
+      ],
+      "state": "checked",
+      "links": [
+        "ECO-008",
+        "DSC-016"
+      ],
+      "acceptance": "Identify distinct captured groups separately from callback count. Do not price a verification use as one independent callback when several requests belong to one group. Preserve replay and serving charges.",
+      "limit": "A profile has no group keys. Treat a declared group forecast as a host assumption and withhold an unsupported horizon.",
+      "refs": [
+        "src/librsi/tuning/collection.py",
+        "src/librsi/tuning/capturing.py",
+        "tests/test_tuning_group_prices.py",
+        "docs/tuning-scout.md",
+        "docs/tuning-capture.md",
+        "tests/test_tuning_group_prices.py::test_group_horizon_does_not_spend_verification_or_repeat_calls",
+        "tests/test_tuning_group_prices.py::test_quota_and_smaller_profile_can_each_limit_group_support",
+        "tests/test_tuning_group_prices.py::test_unpriced_workload_still_forecasts_outer_invocations"
+      ],
+      "effect": "not applicable"
+    },
+    "H-98": {
+      "title": "Recheck cancellation after the final host revision read",
+      "needs": [
+        "H-95",
+        "H-78"
+      ],
+      "state": "planned",
+      "links": [
+        "DSC-016"
+      ],
+      "acceptance": "Cancel pilots, later measurements and handoffs during the last host revision check. Count actual callbacks, retained intent and applied charges. Refuse stale candidate advice.",
+      "limit": "A callback already in progress can finish. The application must check its own authority at use.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-99": {
+      "title": "Compare recursion against direct options with different setup and per-job work",
+      "needs": [
+        "H-50",
+        "H-91"
+      ],
+      "state": "planned",
+      "links": [
+        "E2E-009",
+        "ECO-007"
+      ],
+      "acceptance": "Reconcile explicit per-job probe counts including zeros, direct acquisition, usage and total effort. Keep the original matched controls and old report roots. Demand improvement over the complete priced control set.",
+      "limit": "The host must attest acquisition and charge every decline. Declared controls do not establish independent tasks or downstream improvement.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-32": {
+      "title": "Prepare usable comparisons and retain every hold in a collection",
+      "needs": [
+        "D-31",
+        "H-97"
+      ],
+      "state": "planned",
+      "links": [
+        "B36",
+        "B46",
+        "DSC-016",
+        "ECO-008"
+      ],
+      "acceptance": "Return per-operation reasons when the busiest operation cannot be tested. Price supported siblings on one independent workflow. Preserve cancellation, invalid-policy and stale-source failures, and price no operations when none have evidence.",
+      "limit": "Planning makes no application calls. The host still specifies trusted operations, group meaning and acceptable evaluation policy.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-33": {
+      "title": "Share a checked inventory during bulk planning",
+      "needs": [
+        "D-31",
+        "D-32"
+      ],
+      "state": "planned",
+      "links": [
+        "DSC-016",
+        "B36"
+      ],
+      "acceptance": "Count actual project reads for multiple operations. Reuse a checked inventory only in a bounded local phase. Detect changed applications at the end and before execution.",
+      "limit": "The host must keep the application stationary during planning. A checked phase gives no durable freshness guarantee.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "E-42": {
+      "title": "Bound the gains needed to recover failed recursive investment",
+      "needs": [
+        "E-01",
+        "H-99"
+      ],
+      "state": "planned",
+      "links": [
+        "E2E-009"
+      ],
+      "acceptance": "Count two attempts within one independent stream, price the complete historical setup bill and compute an explicit sensitivity for favorable revision frequency. Specify a veto before authorizing any new field study.",
+      "limit": "Historical generators, equal mixture and the observed invoice are a planning scenario. A new selector or new population needs its own qualification.",
+      "refs": [],
       "effect": "not applicable"
     }
   }

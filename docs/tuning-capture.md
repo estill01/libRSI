@@ -151,7 +151,9 @@ the defined **group** as one use.
 
 ## Inspect omissions and ownership
 
-* `summary()` reports counts, state and retained payload bytes. It contains
+* `summary()` reports counts, state and retained payload bytes. Its `groups`
+  count includes only distinct retained groups with completed examples and
+  returns to zero on disposal or handoff. It contains
   no inputs, answers, family labels or exception messages. `observed.activity`
   records durations and failures of admitted calls, including duplicates.
   To compare several operations, pass a shared `activity=Activity()`, use

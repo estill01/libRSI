@@ -202,10 +202,15 @@ class Capture[**P, R]:
                     max_bytes=self._max_bytes,
                     bytes=self._used,
                     retained=len(self._rows),
+                    groups=self._groups(),
                     pending=len(self._pending),
                     dropped=sum(self._counts[k] for k in _DROPS),
                 )
             )
+
+    def _groups(self) -> int:
+        """Count independent completed examples without disclosing their keys."""
+        return len({row.group or key for key, row in self._rows.items() if isinstance(row, Case)})
 
     def _clear(self, state: str) -> None:
         self._state = state
@@ -397,7 +402,7 @@ class Capture[**P, R]:
                     "review omitted calls in summary() before allowing a partial window"
                 )
             cases = tuple(row for row in self._rows.values() if isinstance(row, Case))
-            if len({row.group or key for key, row in zip(self._rows, cases, strict=True)}) < 4:
+            if self._groups() < 4:
                 raise ValueError("collect at least four distinct input groups")
             omissions = {
                 k: self._counts[k]

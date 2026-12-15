@@ -176,6 +176,18 @@ at a longer horizon could turn a loss into an apparent gain, so this
 decision holds it with `unsupported-horizon`. Set a defensible horizon
 before the study. A shorter verification horizon caps both decisions.
 
+For a trial with an impact review, a use means one independent group
+at its mean workload. The initial profile counts outer calls. Only the
+subsequent capture can count groups. The screen uses the **smaller** of
+profiled calls and retained groups as the number supported per period.
+For example, 16 profiled calls and four captured groups support at most
+400 uses over 100 periods. Repetitions inside a group and fresh verification
+data add no demand. A short window or capacity cutoff can limit support.
+Keep both windows representative of the same period. Quote actual serving
+cost per mean group, including any work outside the timed operation.
+`pricing` shows `captured_groups`, `observed_calls`, `forecast_unit` and
+`forecast_uses`. Trials without an impact review forecast outer calls.
+
 - `capacity`, `group` and `max_bytes` accept either one value per set or a
   mapping with exactly one entry per selected operation. The total storage
   allowance is the sum of the per-window allowances. Counts are available

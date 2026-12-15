@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from contextlib import suppress
+from dataclasses import dataclass
 from fractions import Fraction
 from math import ceil
 from threading import Lock
@@ -70,6 +71,13 @@ def _amount(value: float) -> Fraction:
     return Fraction(str(value))
 
 
+@dataclass(frozen=True, slots=True)
+class _Prepared:
+    trial: Trial
+    structure: str
+    groups: int
+
+
 class CaptureSet:
     """Private windows with one observation scope and individually authorized trials.
 
@@ -109,7 +117,7 @@ class CaptureSet:
             )
             for name in names
         }
-        self._plans: dict[str, tuple[Trial, str]] = {}
+        self._plans: dict[str, _Prepared] = {}
         self._lock = Lock()
         self._state = "open"
 
@@ -131,8 +139,8 @@ class CaptureSet:
             self._state = "cancelled"
             plans = tuple(self._plans.values())
             self._plans.clear()
-        for trial, _ in plans:
-            trial.cancel()
+        for entry in plans:
+            entry.trial.cancel()
         for window in self._windows.values():
             # A successful handoff belongs to a Trial. An in-flight prepare
             # must check cancellation before it can return that Trial.
@@ -171,13 +179,14 @@ class CaptureSet:
             self._check()
             if name not in self._windows:
                 raise ValueError("operation is outside this collection")
+        groups = self._windows[name].summary()["groups"]
         trial = self._windows[name].prepare(**options)
         structure = shape(trial)
         with self._lock:
             if self._state == "cancelled":
                 trial.cancel()
                 raise Cancelled("collection cancelled")
-            self._plans[name] = (trial, structure)
+            self._plans[name] = _Prepared(trial, structure, groups)
         return trial
 
     def prioritize(
@@ -218,7 +227,8 @@ class CaptureSet:
         profiles = {p.component: p for p in ranking.profile.functions}
         estimates = []
         prices = {}
-        for name, (trial, structure) in plans.items():
+        for name, entry in plans.items():
+            trial, structure = entry.trial, entry.structure
             impact = trial.plan.get("impact")
             goal = trial.plan["objective"]
             if goal["priorities"][0] != "elapsed_ns" or "elapsed_ns" not in goal["minimize"]:
@@ -234,7 +244,11 @@ class CaptureSet:
             timing = timings.quote(structure, count)
             work = max(rate * count, timing["floor_ns"])
             setup = _ns(overhead[name])
-            uses = row.outer_calls * policy.periods
+            # A verified use is one group at its mean workload. The profile
+            # records no keys. Bound group volume by both independent windows.
+            # Verification data and dropped/duplicate cases add no demand.
+            supported = min(row.outer_calls, entry.groups) if impact else row.outer_calls
+            forecast = uses = supported * policy.periods
             declared = running = required = 0
             fixed = Fraction()
             if impact:
@@ -268,7 +282,9 @@ class CaptureSet:
                     setup_covered=impact is None or fixed >= setup,
                     declared_ns=declared + ceil(fixed),
                     total_ns=cost,
-                    forecast_uses=row.outer_calls * policy.periods,
+                    captured_groups=entry.groups,
+                    forecast_unit="group" if impact else "outer-call",
+                    forecast_uses=forecast,
                     verification_uses=impact["uses"] if impact else None,
                     serving_ns=running,
                     minimum_net_ns=required,
