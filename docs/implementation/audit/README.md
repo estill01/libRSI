@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1175 distinct tests across the reviews and work register, including 396 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1176 distinct tests across the reviews and work register, including 396 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -43,11 +43,11 @@ Of 907 distinct named checks, 468 appear in those reports. For 207 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-26, E-30
+**Locally actionable** · E-30
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-26, E-30, X-03, X-04
+1. E-30, X-03, X-04
 2. R-20, X-05
 3. E-27, E-28, E-31
 4. R-02
@@ -193,7 +193,7 @@ Wave | Task | Needs | State | Effect
 23 | [H-58](#h-58) Reject unsupported historical spending and preserve exact repayment limits | H-55, E-23 | checked | not applicable
 23 | [R-19](#r-19) Associate isolated field, history and application checks with their wheel | R-17, R-18 | checked | not applicable
 24 | [D-19](#d-19) Freeze a comparison of the host's actual use of a recommendation | D-18, H-53, E-25 | checked | not applicable
-24 | [E-26](#e-26) Specify a fresh matched cost check for project screening | H-54, E-25 | planned | untested
+24 | [E-26](#e-26) Specify a fresh matched cost check for project screening | H-54, E-25 | reviewed | not applicable
 24 | [E-30](#e-30) Offer a bounded, cost-aware screen against cheaper two-call policies | E-29, H-58 | planned | untested
 25 | [D-20](#d-20) Measure the recommended path under real serving and monitoring costs | D-19, H-56, H-57 | checked | not applicable
 26 | [H-59](#h-59) Reconcile a later decision from the prior result, frozen plan and retained observations | D-20, H-57 | checked | not applicable
@@ -2723,6 +2723,11 @@ Freeze comparison arms, snapshots, fresh workloads, clocks and interpretation be
 The purpose is local serving cost. No change to the prior study's conclusions.
 
 Related work includes DSC-011, DSC-089.
+
+- [`overhead.md`](../../../docs/implementation/audit/routing/overhead.md)
+- [`compare`](../../../docs/implementation/audit/routing/overhead.py#L220)
+- [`later`](../../../docs/implementation/audit/routing/overhead.py#L54)
+- [`test_paired_blocks_alternate_and_unmatched_trials_survive_without_reopening`](../../../tests/test_audit_overhead_plan.py#L10)
 
 ### E-27
 

@@ -3851,15 +3851,20 @@
         "H-54",
         "E-25"
       ],
-      "state": "planned",
+      "state": "reviewed",
       "links": [
         "DSC-011",
         "DSC-089"
       ],
       "acceptance": "Freeze comparison arms, snapshots, fresh workloads, clocks and interpretation before comparing the installed versions.",
       "limit": "The purpose is local serving cost. No change to the prior study's conclusions.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "docs/implementation/audit/routing/overhead.md",
+        "docs/implementation/audit/routing/overhead.py::compare",
+        "docs/implementation/audit/routing/overhead.py::later",
+        "tests/test_audit_overhead_plan.py::test_paired_blocks_alternate_and_unmatched_trials_survive_without_reopening"
+      ],
+      "effect": "not applicable"
     },
     "E-27": {
       "title": "Measure lookup costs on the same data in isolated builds",
