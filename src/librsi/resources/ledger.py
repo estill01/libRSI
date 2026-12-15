@@ -7,7 +7,7 @@ import time
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, fields
-from decimal import Decimal, InvalidOperation
+from decimal import Context, Decimal, InvalidOperation, localcontext
 from threading import RLock
 from typing import Any
 
@@ -39,6 +39,11 @@ def _text(name: str) -> str:
 _COUNTS = ("evaluations", "model_calls", "tokens")
 _ADDITIVE = (*_COUNTS, "cost_usd", "compute_units")
 _METERED = (*_ADDITIVE, "memory_mb")
+
+# Every finite binary64 input has a shortest decimal representation between
+# 5e-324 and 1.8e308. Preserve the full span when adding large and small bills,
+# independently of a host's decimal precision, rounding mode and traps.
+_ACCOUNTING = Context(prec=768)
 
 
 @dataclass(frozen=True)
@@ -111,9 +116,12 @@ def _report(amounts: Mapping[str, Decimal]) -> dict[str, int | float]:
 class _Reservation:
     """A preauthorized upper bound. Unsettled reservations cost their full amount."""
 
-    def __init__(self, ledger: Ledger, maximum: dict[str, Decimal]) -> None:
+    def __init__(
+        self, ledger: Ledger, maximum: dict[str, Decimal], uncapped: tuple[str, ...]
+    ) -> None:
         self._ledger = ledger
         self._maximum = maximum
+        self._uncapped = uncapped
         self._closed = False
 
     def settle(self, **actual: Any) -> None:
@@ -124,7 +132,7 @@ class _Reservation:
             usage = _amounts(**actual)
             self._closed = True
             self._ledger._apply(usage, refund=self._maximum)
-            if any(usage[k] > self._maximum[k] for k in _METERED):
+            if any(usage[k] > self._maximum[k] for k in _METERED if k not in self._uncapped):
                 # The provider broke its declared bound. Preserve the real bill.
                 self._ledger._root.cancel()
                 raise BudgetExceeded("actual usage exceeded the authorized reservation")
@@ -182,7 +190,7 @@ class Ledger:
             node = node._parent
 
     def _duration(self) -> float:
-        return self._elapsed + self._clock() - self._started
+        return self._elapsed + (self._clock() - self._started)
 
     @property
     def usage(self) -> dict[str, int | float]:
@@ -191,7 +199,7 @@ class Ledger:
             return dict(_report(self._total), seconds=self._duration())
 
     def _remaining(self, meter: str) -> Decimal | None:
-        with self._lock:
+        with self._lock, localcontext(_ACCOUNTING):
             return min(
                 (
                     Decimal(str(cap)) - node._total[meter]
@@ -259,24 +267,27 @@ class Ledger:
     ) -> None:
         # Validate the entire path before mutating any node. Settlement must
         # still record actual usage when a deadline expired during execution.
-        if refund is None:
-            self.check()
+        with localcontext(_ACCOUNTING):
+            if refund is None:
+                self.check()
+                for node in self._ancestors():
+                    if node._budget:
+                        for meter, cap in node._budget.limits().items():
+                            prior = (
+                                node._reserved_mb if meter == "memory_mb" else node._total[meter]
+                            )
+                            if prior + amounts[meter] > Decimal(str(cap)):
+                                raise BudgetExceeded(f"{meter} allowance exceeded")
             for node in self._ancestors():
-                if node._budget:
-                    for meter, cap in node._budget.limits().items():
-                        prior = node._reserved_mb if meter == "memory_mb" else node._total[meter]
-                        if prior + amounts[meter] > Decimal(str(cap)):
-                            raise BudgetExceeded(f"{meter} allowance exceeded")
-        for node in self._ancestors():
-            for key in _ADDITIVE:
-                node._total[key] += amounts[key] - (refund[key] if refund else 0)
-            if refund:
-                node._reserved_mb -= refund["memory_mb"]
-            if reserve:
-                node._reserved_mb += amounts["memory_mb"]
-            else:
-                # Concurrent reservations are upper bounds, not observations.
-                node._total["memory_mb"] = max(node._total["memory_mb"], amounts["memory_mb"])
+                for key in _ADDITIVE:
+                    node._total[key] += amounts[key] - (refund[key] if refund else 0)
+                if refund:
+                    node._reserved_mb -= refund["memory_mb"]
+                if reserve:
+                    node._reserved_mb += amounts["memory_mb"]
+                else:
+                    # Concurrent reservations are upper bounds, not observations.
+                    node._total["memory_mb"] = max(node._total["memory_mb"], amounts["memory_mb"])
 
     def charge(
         self,
@@ -322,13 +333,23 @@ class Ledger:
         return self.charge(operation_id=result.action.root, **amounts)
 
     @contextmanager
-    def reserve(self, **maximum: Any) -> Iterator[_Reservation]:
-        """Atomically preauthorize a maximum and reconcile after a nested operation."""
+    def reserve(self, *, uncapped: tuple[str, ...] = (), **maximum: Any) -> Iterator[_Reservation]:
+        """Preauthorize maxima, then reconcile all reported meters in one settlement.
+
+        A meter listed in uncapped can report usage without an advance estimate
+        only if the entire ancestor path leaves it unrestricted.
+        """
+        if type(uncapped) is not tuple or any(
+            key not in _METERED or key in maximum for key in uncapped
+        ):
+            raise ValueError("uncapped meters must be known and have no declared maximum")
         amounts = _amounts(**maximum)
         with self._lock:
+            if any(self._remaining(key) is not None for key in uncapped):
+                raise BudgetExceeded("operation needs per-call upper bounds under an active cap")
             self._apply(amounts, reserve=True)
             self._root._reservations += 1
-        reservation = _Reservation(self, amounts)
+        reservation = _Reservation(self, amounts, uncapped)
         try:
             yield reservation
         finally:
@@ -428,8 +449,9 @@ class Ledger:
             raise ValueError("malformed resource checkpoint") from error
 
     def _verify_inclusive(self, rows: list[dict[str, Decimal]]) -> None:
-        for key, total in self._total.items():
-            values = (row[key] for row in rows)
-            amount = max(values, default=Decimal(0)) if key == "memory_mb" else sum(values)
-            if amount > total:
-                raise ValueError("inconsistent resource totals")
+        with localcontext(_ACCOUNTING):
+            for key, total in self._total.items():
+                values = (row[key] for row in rows)
+                amount = max(values, default=Decimal(0)) if key == "memory_mb" else sum(values)
+                if amount > total:
+                    raise ValueError("inconsistent resource totals")

@@ -143,6 +143,25 @@ class Choice(Dimension):
         return {"kind": "choice", "values": thaw(self.values), "when": thaw(self.when)}
 
 
+def _decode_dimensions(value: Mapping[str, Any]) -> dict[str, Dimension]:
+    """Decode additions before resolving their parents in the combined space."""
+    if not isinstance(value, Mapping):
+        raise ValueError("expected a mapping of search dimensions")
+    dimensions: dict[str, Dimension] = {}
+    for key, spec in value.items():
+        options = dict(spec)
+        kind = options.pop("kind", None)
+        if kind == "real":
+            dimensions[key] = Real(**options)
+        elif kind == "integer":
+            dimensions[key] = Integer(**options)
+        elif kind == "choice":
+            dimensions[key] = Choice(**options)
+        else:
+            raise ValueError("unrecognized search dimension")
+    return dimensions
+
+
 @dataclass(frozen=True, init=False, eq=False, slots=True)
 class Space(Mapping[str, Dimension]):
     """An immutable search space with deterministic parent-before-child traversal."""
@@ -189,19 +208,7 @@ class Space(Mapping[str, Dimension]):
 
     @classmethod
     def from_dict(cls, value: Mapping[str, Any]) -> Space:
-        dimensions: dict[str, Dimension] = {}
-        for key, spec in value.items():
-            options = dict(spec)
-            kind = options.pop("kind", None)
-            if kind == "real":
-                dimensions[key] = Real(**options)
-            elif kind == "integer":
-                dimensions[key] = Integer(**options)
-            elif kind == "choice":
-                dimensions[key] = Choice(**options)
-            else:
-                raise ValueError("unrecognized search dimension")
-        return cls(dimensions)
+        return cls(_decode_dimensions(value))
 
     def validate(self, config: Mapping[str, Any]) -> FrozenMap:
         normalized: dict[str, Any] = {}

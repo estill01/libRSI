@@ -65,35 +65,27 @@ class Model:
         *,
         before_send: Callable[[], None] | None = None,
     ) -> Reply:
-        from ..resources import BudgetExceeded
-
-        if (ledger.remaining_tokens is not None and self.max_tokens is None) or (
-            ledger.remaining_cost_usd is not None and self.max_cost_usd is None
-        ):
-            raise BudgetExceeded("model needs per-call upper bounds under an active cap")
         maximum = {"tokens": self.max_tokens, "cost_usd": self.max_cost_usd}
         envelope = tuple(FrozenMap(msg) for msg in messages)
         bounds = {key: limit for key, limit in maximum.items() if limit is not None}
-        with ledger.reserve(model_calls=1, **bounds) as reservation:
+        uncapped = tuple(key for key, limit in maximum.items() if limit is None)
+        with ledger.reserve(model_calls=1, uncapped=uncapped, **bounds) as reservation:
             if before_send is not None:
                 try:
                     before_send()
+                    ledger.check()
                 except BaseException:
                     reservation.settle()
                     raise
             reply = self.generate(envelope)
             if not isinstance(reply, Reply):
                 raise TypeError("model must return Reply")
-            actual = {"tokens": reply.tokens, "cost_usd": reply.cost_usd}
-            reserved = {
-                k: (limit if actual[k] is None else actual[k]) for k, limit in bounds.items()
-            }
-            reservation.settle(model_calls=1, **reserved)
-        if self.max_tokens is None or self.max_cost_usd is None:
-            # Meter other reported consumption when the caller imposed no cap.
-            ledger.charge(
-                tokens=(reply.tokens or 0) if self.max_tokens is None else 0,
-                cost_usd=(reply.cost_usd or 0) if self.max_cost_usd is None else 0,
+            # Reconcile reported usage even if the provider was interrupted,
+            # exceeded a bound or cancelled the ledger while replying.
+            reservation.settle(
+                model_calls=1,
+                tokens=reply.tokens if reply.tokens is not None else self.max_tokens or 0,
+                cost_usd=reply.cost_usd if reply.cost_usd is not None else self.max_cost_usd or 0,
             )
         ledger.check()
         return reply
@@ -119,13 +111,14 @@ def search_prompt(context: SearchContext) -> str:
 def search_proposal(
     result: Any, context: SearchContext, provenance: Mapping[str, Any]
 ) -> Proposal | None:
-    from ..search import Proposal, Space
+    from ..search import Proposal
+    from ..search.space import _decode_dimensions
 
     if result is None:
         return None
     if not isinstance(result, Mapping) or not isinstance(result.get("config"), Mapping):
         raise ValueError("expected a search proposal")
-    dimensions = dict(Space.from_dict(result["dimensions"])) if result.get("dimensions") else {}
+    dimensions = _decode_dimensions(result["dimensions"]) if result.get("dimensions") else {}
     return Proposal(
         context.space.extend(dimensions).validate(result["config"]),
         dimensions,

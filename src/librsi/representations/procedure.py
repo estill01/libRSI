@@ -188,8 +188,13 @@ class Procedure:
 
             # Switching a parent can deactivate old choices. Explicitly supplied
             # inactive keys still fail validation rather than vanishing silently.
+            # Use the same normalized parent values as Space.validate.
+            active: dict[str, Any] = {}
             for name, dim in Space.from_dict(self.parameters).items():
-                if name not in config and not dim.active(combined):
+                if dim.active(active):
+                    if name in combined:
+                        active[name] = dim.normalize(combined[name])
+                elif name not in config:
                     combined.pop(name, None)
         return replace(self, config=combined, parent=self.root)
 

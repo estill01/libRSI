@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
-from string import hexdigits
 from typing import Any
 
 from ..identity import digest
@@ -169,7 +168,14 @@ class EvidenceLedger:
 
             def hashes(key: str, row: Mapping[str, Any] = descriptor) -> tuple[str, ...]:
                 items = tuple(row[key])
-                if any(len(item) != 64 or set(item) - set(hexdigits) for item in items):
+                # Equality during overlap checks uses the exact lowercase
+                # digest text produced when the split was first reserved.
+                if any(
+                    not isinstance(item, str)
+                    or len(item) != 64
+                    or not set(item).issubset("0123456789abcdef")
+                    for item in items
+                ):
                     raise ValueError("invalid split fingerprint")
                 return items
 

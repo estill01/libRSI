@@ -297,6 +297,11 @@ class _Session:
         if op == "artifact" and name not in self.explorer.knowledge:
             return {"artifact": name, "value": cmd["value"]}
         if op == "define":
+            for field_name in ("inputs", "outputs"):
+                if field_name in cmd:
+                    names = cmd[field_name]
+                    if not isinstance(names, tuple) or len(set(names)) != len(names):
+                        raise ValueError("expected an array of distinct field names")
             if cmd["kind"] == "dspy":
                 program = dspy_program(
                     name,

@@ -18,7 +18,7 @@ from ..identity import FrozenMap, canonical_json, digest
 from ..resources import Ledger
 from .portfolio import Portfolio, reward
 from .records import Proposal, SearchContext, SearchResult, Strategy, Trial, scores
-from .space import Dimension, Space
+from .space import Dimension, Space, _decode_dimensions
 from .strategies import BUILTINS, Grid
 
 type Config = Mapping[str, Any]
@@ -191,7 +191,7 @@ class SearchSession:
             rankings = dict(
                 policy.ranking(self._trials, rng.getrandbits(32), [t.strategy for t in pending])
             )
-            expanded = self._expand(Space.from_dict(ticket.dimensions) if ticket.dimensions else {})
+            expanded = self._expand(_decode_dimensions(ticket.dimensions))
             if (
                 digest(expanded.validate(ticket.config)) != digest(ticket.config)
                 or not self._eligible(ticket.config)
@@ -281,11 +281,16 @@ class SearchSession:
         # Persist the operation identity before charging. The caller may have
         # checkpointed the parent ledger midway through a multi-case evaluation.
         ticket = self._queue[0]
-        self.ledger.child(ticket.strategy).charge(
+        account = self.ledger.child(ticket.strategy)
+        charged = account.charge(
             evaluations=int(self._meter == "evaluations"),
             compute_units=int(self._meter == "compute_units"),
             operation_id=ticket.operation_id,
         )
+        if not charged and ticket.operation_id not in self._answers:
+            # A duplicate invoice confirms payment only. The branch may have
+            # been stopped since the interrupted ticket was first issued.
+            account.check()
         self._pending.append(self._queue.pop(0))
         return ticket
 
@@ -293,6 +298,7 @@ class SearchSession:
         observed = scores(result)
         if self._best is not None and len(self._best) != len(observed):
             raise ValueError("development score dimension changed")
+        expanded = self._expand(_decode_dimensions(ticket.dimensions))
         gain = reward(observed, self._best)
         if self._best is None or observed > self._best:
             self._best = observed
@@ -308,8 +314,7 @@ class SearchSession:
         )
         self._trials.append(trial)
         self._portfolio.record(trial)
-        if ticket.dimensions:
-            self.space = self.space.extend(Space.from_dict(ticket.dimensions))
+        self.space = expanded
         return trial
 
     def ask(self) -> Ticket | None:

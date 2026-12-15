@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from statistics import fmean
+from types import MethodType
 from typing import Any
 
 from ..identity import FrozenMap, digest, freeze
@@ -125,8 +126,11 @@ class BayesianDesign:
         """Charge resources before each execution, stopping when no test is justified."""
         start = len(self._steps)
         while option := self.choose(available):
-            ledger.child(option.name).charge(evaluations=1, compute_units=option.cost)
-            self.observe(option.name, execute(option))
+            account = ledger.child(option.name)
+            account.charge(evaluations=1, compute_units=option.cost)
+            outcome = execute(option)
+            account.check()
+            self.observe(option.name, outcome)
             available -= option.cost
         return self.history[start:]
 
@@ -225,9 +229,15 @@ def counterfactual(
     case_root = EvidenceLedger().reserve("controlled", cases, families=families)
     units = tuple(families) if families is not None else tuple(str(i) for i in range(len(cases)))
     threshold = _number(threshold)
+    # Looking up the same instance method twice creates distinct wrappers.
+    # Compare its underlying function and receiver before funding replication.
+    runners = {
+        (id(fn.__self__), id(fn.__func__)) if isinstance(fn, MethodType) else id(fn)
+        for fn in executors.values()
+    }
     if (
         not executors
-        or len({id(fn) for fn in executors.values()}) != len(executors)
+        or len(runners) != len(executors)
         or any(not callable(fn) for fn in executors.values())
         or not environments
         or isinstance(environments, str)
@@ -258,7 +268,9 @@ def counterfactual(
                 values = []
                 for settings in pair[::-1] if i % 2 else pair:
                     account.charge(evaluations=1)
-                    values.append(_number(execute(settings, case, environment, seeds[i])))
+                    value = execute(settings, case, environment, seeds[i])
+                    account.check()
+                    values.append(_number(value))
                 before, after = reversed(values) if i % 2 else values
                 scores.append((before, after))
                 grouped[unit].append(after - before if higher_is_better else before - after)
