@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from decimal import Decimal, localcontext
 from typing import Any
 
 from ..identity import digest
+from ..resources.ledger import _ACCOUNTING
+from ..sessions._account import amounts, meters
 from ..sessions._trials import ARMS
 from ..sessions.host import total
 
@@ -20,11 +23,36 @@ def charge(receipt: Record) -> Record:
     return bill
 
 
+def _verify_settlement(token: Record, receipt: Record) -> None:
+    failed = receipt["status"] == "failed"
+    actual, maximum = meters(receipt["actual"]), meters(receipt["maximum"])
+    overrun = any(
+        actual.get(key, 0) > maximum.get(key, 0)
+        for key in {"dollars", *token["caps"], *token["period_caps"]}
+    )
+    if receipt.get("overrun", False) is not overrun or (overrun and not failed):
+        raise ValueError("inconsistent settlement overrun")
+    # The original bill records the provider's success flag. Exceeding
+    # authority also fails the action, even if the provider succeeded.
+    flags = (False, True) if overrun else (failed,)
+    if not any(
+        receipt.get("invoice") == digest([receipt["actual"], receipt["result"], flag])
+        for flag in flags
+    ):
+        raise ValueError("altered settlement receipt")
+
+
 def invoice(token: Record, receipts: Sequence[Record]) -> Record:
-    """Reconcile inclusive charges from independent receipts, without repricing."""
+    """Reconcile inclusive charges without inheriting the caller’s decimal precision."""
+    with localcontext(_ACCOUNTING):
+        return _invoice(token, receipts)
+
+
+def _invoice(token: Record, receipts: Sequence[Record]) -> Record:
     unique: dict[str, Record] = {}
     charges: dict[str, list[Record]] = {}
     unresolved = []
+    held: dict[str, Decimal] = {}
     for receipt in receipts:
         key = receipt["action_id"]
         if receipt["session_id"] != token["session_id"]:
@@ -36,8 +64,20 @@ def invoice(token: Record, receipts: Sequence[Record]) -> Record:
         unique[key] = receipt
         if receipt["status"] in ("dispatched", "reserved"):
             unresolved.append(key)
+            # All live holds share the cap, including concurrent memory.
+            for meter, value in meters(receipt["maximum"]).items():
+                held[meter] = held.get(meter, Decimal(0)) + value
         elif receipt["status"] in ("settled", "failed"):
+            _verify_settlement(token, receipt)
             charges.setdefault(receipt["stage"], []).append(charge(receipt))
+        elif receipt["status"] != "released":
+            raise ValueError("unknown receipt status")
+    reserved = amounts(held)
+    if len(unresolved) != token["open"] or any(
+        reserved.get(k, 0) != token["reserved"].get(k, 0)
+        for k in reserved.keys() | token["reserved"].keys()
+    ):
+        raise ValueError("session reservations and receipts disagree")
     by_stage = {k: total(*rows) for k, rows in charges.items()}
     # Aggregate original invoices once to avoid rounding intermediate stage totals.
     spent = total(*(bill for bills in charges.values() for bill in bills))
