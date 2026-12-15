@@ -25,15 +25,16 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 786 distinct named checks, 468 appear in those reports. For 226 of 394 criteria, every named check has a record. For 88 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 787 distinct named checks, 468 appear in those reports. For 225 of 394 criteria, every named check has a record. For 88 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. E-12, E-13, H-39, R-01, R-09, X-03, X-04
-2. R-02, X-05
-3. R-03
+1. E-12, E-13, H-39, H-40, H-41, R-01, R-09, X-03, X-04
+2. R-10, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -102,12 +103,14 @@ Wave | Task | Needs | State | Effect
 4 | [H-36](#h-36) Carry calibrated custom fits into native evaluation | H-30 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
+4 | [R-10](#r-10) Make current source releases repeatable | R-09 | planned | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
 5 | [D-11](#d-11) Pick a comparison directly from a workload profile | D-06, D-04 | checked | not applicable
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05, E-08, E-09, E-10 | measured | mixed
 5 | [E-07](#e-07) Trace two real selector adoptions on a favorable fixture | E-04 | measured | mixed
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [H-34](#h-34) Account for dispatch before abrupt process failure | H-33, H-02 | checked | not applicable
+5 | [H-41](#h-41) Count independent support across knowledge records | H-24 | active | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
@@ -115,11 +118,12 @@ Wave | Task | Needs | State | Effect
 6 | [D-08](#d-08) Challenge recommendations on fresh workload and cost panels | D-04, E-05 | checked | not applicable
 6 | [E-13](#e-13) Bound the value of selector research for checkpoint recovery | H-27, E-09 | active | untested
 6 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34 | planned | not applicable
+6 | [H-40](#h-40) Settle interrupted monitoring and selector spending | H-34 | active | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
-8 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, R-01, R-04, R-05, R-06, R-07, R-08, R-09, X-01, X-02 | planned | not applicable
+8 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, X-01, X-02 | planned | not applicable
 9 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -1402,9 +1406,12 @@ Related work includes DEP-008, EVA-009.
 
 - [`EvaluatorResult._require_plan`](../../../src/librsi/evaluators.py#L235)
 - [`CalibratedEvaluator`](../../../src/librsi/autonomous/calibration.py#L18)
-- [`test_versioned_fitted_proxy_guides_development_only`](../../../tests/test_fitter_and_replication.py#L27)
-- [`test_fitter_binding_rejects_stale_exposures_and_substituted_solver`](../../../tests/test_fitter_and_replication.py#L57)
+- [`test_versioned_fitted_proxy_guides_development_only`](../../../tests/test_fitter_and_replication.py#L33)
+- [`test_fitter_binding_rejects_stale_exposures_and_substituted_solver`](../../../tests/test_fitter_and_replication.py#L63)
 - [`computation-review.md`](../../../docs/computation-review.md)
+- [`ScorerPreparation`](../../../src/librsi/sessions/studies.py#L478)
+- [`_restore_report`](../../../src/librsi/sessions/studies.py#L432)
+- [`test_registered_solver_survives_process_restart_and_rejects_rebinding`](../../../tests/test_fitter_and_replication.py#L126)
 
 ### H-37
 
@@ -1417,7 +1424,7 @@ Code identity is insufficient to establish independent evidence.
 Related work includes EXP-016.
 
 - [`_executor_key`](../../../src/librsi/experimental/design.py#L219)
-- [`test_replication_rejects_transparent_aliases_but_accepts_different_runners`](../../../tests/test_fitter_and_replication.py#L94)
+- [`test_replication_rejects_transparent_aliases_but_accepts_different_runners`](../../../tests/test_fitter_and_replication.py#L165)
 - [`experimental-design.md`](../../../docs/experimental-design.md)
 
 ### H-38
@@ -1465,3 +1472,33 @@ Replay the preserved dependencies and five study inventories. Verify the handoff
 A missing original compressed archive cannot be compared by unpacking newer files.
 
 Related work includes ADP-019, ADP-020.
+
+### H-40
+
+**Settle interrupted monitoring and selector spending**
+
+Recover a hard exit after authorizing a monitor observation, selector trial and contextual search. Require a receipt for missing bills. Retain actual overruns without renewing authority.
+
+A host must know the outstanding costs to resume a disputed operation.
+
+Related work includes ECO-001, ADP-014.
+
+### H-41
+
+**Count independent support across knowledge records**
+
+Traverse evidence cited through previous findings and prevent common observations from buying extra replications. Check withdrawals and preserve independent outcomes.
+
+Different record keys cannot establish independence of hidden inputs.
+
+Related work includes KNW-004, KNW-007, KNW-008, KNW-010, KNW-014.
+
+### R-10
+
+**Make current source releases repeatable**
+
+Build twice, compare all source payloads, normalize variable archive metadata in a separate artifact and rebuild the wheel from it. Keep upstream build products unchanged.
+
+A reproducible current source package cannot reconstruct the missing historical archive.
+
+Related work includes REV-4, ADP-020.

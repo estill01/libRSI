@@ -1069,6 +1069,8 @@
         "H-37",
         "H-38",
         "H-39",
+        "H-40",
+        "H-41",
         "R-01",
         "R-04",
         "R-05",
@@ -1076,6 +1078,7 @@
         "R-07",
         "R-08",
         "R-09",
+        "R-10",
         "X-01",
         "X-02"
       ],
@@ -2148,7 +2151,10 @@
         "src/librsi/autonomous/calibration.py::CalibratedEvaluator",
         "tests/test_fitter_and_replication.py::test_versioned_fitted_proxy_guides_development_only",
         "tests/test_fitter_and_replication.py::test_fitter_binding_rejects_stale_exposures_and_substituted_solver",
-        "docs/computation-review.md"
+        "docs/computation-review.md",
+        "src/librsi/sessions/studies.py::ScorerPreparation",
+        "src/librsi/sessions/studies.py::_restore_report",
+        "tests/test_fitter_and_replication.py::test_registered_solver_survives_process_restart_and_rejects_rebinding"
       ],
       "effect": "not applicable"
     },
@@ -2233,6 +2239,54 @@
       ],
       "acceptance": "Replay the preserved dependencies and five study inventories. Verify the handoff and rebuild the original wheel, installed examples, source archive and tracker identities where possible.",
       "limit": "A missing original compressed archive cannot be compared by unpacking newer files.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-40": {
+      "title": "Settle interrupted monitoring and selector spending",
+      "needs": [
+        "H-34"
+      ],
+      "state": "active",
+      "links": [
+        "ECO-001",
+        "ADP-014"
+      ],
+      "acceptance": "Recover a hard exit after authorizing a monitor observation, selector trial and contextual search. Require a receipt for missing bills. Retain actual overruns without renewing authority.",
+      "limit": "A host must know the outstanding costs to resume a disputed operation.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-41": {
+      "title": "Count independent support across knowledge records",
+      "needs": [
+        "H-24"
+      ],
+      "state": "active",
+      "links": [
+        "KNW-004",
+        "KNW-007",
+        "KNW-008",
+        "KNW-010",
+        "KNW-014"
+      ],
+      "acceptance": "Traverse evidence cited through previous findings and prevent common observations from buying extra replications. Check withdrawals and preserve independent outcomes.",
+      "limit": "Different record keys cannot establish independence of hidden inputs.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "R-10": {
+      "title": "Make current source releases repeatable",
+      "needs": [
+        "R-09"
+      ],
+      "state": "planned",
+      "links": [
+        "REV-4",
+        "ADP-020"
+      ],
+      "acceptance": "Build twice, compare all source payloads, normalize variable archive metadata in a separate artifact and rebuild the wheel from it. Keep upstream build products unchanged.",
+      "limit": "A reproducible current source package cannot reconstruct the missing historical archive.",
       "refs": [],
       "effect": "not applicable"
     }

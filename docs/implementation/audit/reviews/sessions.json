@@ -91,14 +91,17 @@
       "src/librsi/sessions/studies.py::fit_scorer",
       "src/librsi/sessions/studies.py::DevelopmentScorer.__call__",
       "src/librsi/sessions/studies.py::DevelopmentScorer.direct",
-      "src/librsi/sessions/execution.py::Actions.sample"
+      "src/librsi/sessions/execution.py::Actions.sample",
+      "src/librsi/sessions/studies.py::ScorerPreparation",
+      "src/librsi/sessions/studies.py::_restore_report"
     ],
     "tests": [
       "tests/test_delegated_inputs.py::test_ext_007_proxy",
-      "tests/test_delegated_inputs.py::test_ext_007_scorer_and_fresh_study_share_one_session"
+      "tests/test_delegated_inputs.py::test_ext_007_scorer_and_fresh_study_share_one_session",
+      "tests/test_fitter_and_replication.py::test_registered_solver_survives_process_restart_and_rejects_rebinding"
     ],
     "verdict": "covered",
-    "finding": "Calibration replaces the length proxy with signal. A development gain of 1 becomes a direct loss of 1 and yields no recommendation. Without direct observations the exploratory report has no audit or target claim.",
+    "finding": "Calibration replaces the length proxy with signal. A development gain of 1 becomes a direct loss of 1 and yields no recommendation. Without direct observations the exploratory report has no audit or target claim. Custom fit preparations also resume from a separate process without calling the fitter. A different solver identity cannot supply the saved report.",
     "gap": ""
   },
   "EXT-008": {

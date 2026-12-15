@@ -1,5 +1,8 @@
 """Exercise the handoffs from fitting to qualification and from runner names to replication."""
 
+import json
+import subprocess
+import sys
 from collections.abc import Mapping
 from dataclasses import replace
 from functools import partial
@@ -13,10 +16,13 @@ from librsi.autonomous import RSI, CalibratedEvaluator
 from librsi.evaluators import EvaluatorResult, Proxy
 from librsi.experimental import EvidenceLedger, Intervention, counterfactual
 from librsi.fitting import Design, LinearSolver, Vector
-from librsi.identity import FrozenMap, digest
+from librsi.identity import FrozenMap, canonical_json, digest
 from librsi.resources import Budget, Ledger
-from tests.test_audit_computation import _study
+from librsi.sessions import Request, Sessions
+from librsi.sessions.studies import ScorerPreparation
+from tests.test_audit_computation import _reference, _study
 from tests.test_calibrated_evaluation import request
+from tests.test_delegated_inputs import _cohorts, _fit_inputs, _paid_host
 
 
 def _fit(design: Design, targets: Vector) -> Vector:
@@ -89,6 +95,71 @@ def test_fitter_binding_rejects_stale_exposures_and_substituted_solver() -> None
             altered.measure(plan=altered.plan, signals={"signal": 0.75}, direct={})
     with pytest.raises(ValueError, match="qualified calibration"):
         CalibratedEvaluator(replace(report, validation=report.validation[:-1]), unused, unused)
+
+
+def _preparation(directory: Path, solver: LinearSolver) -> ScorerPreparation:
+    args = _fit_inputs(_cohorts())
+    args.update(
+        plan=replace(args["plan"], nuisance_signals=()),
+        incumbent=Proxy("inverse", {"signal": -2}, 1.5),
+        development=_reference("development", 4),
+        validation=_reference("validation", 6),
+        qualification=_reference("qualification", 16),
+        signals=lambda config, payload: {"signal": 0.25 + 0.5 * config["n"]},
+    )
+    return ScorerPreparation(directory=directory / "private", solver=solver, **args)
+
+
+def _reopen(directory: Path) -> str:
+    def no_refit(*args: Any) -> Vector:
+        raise AssertionError("reopening a saved scorer must not run the solver")
+
+    restored = _preparation(directory, LinearSolver("linear-v1", no_refit))
+    ledger = Ledger(Budget(evaluations=0))
+    restored.prepare(ledger=ledger)
+    assert ledger.usage["evaluations"] == 0
+    with Sessions(directory / "study", _paid_host(restored)) as sessions:
+        result = sessions.start("calibrate", Request())
+    return digest([restored.scorer.root, result])
+
+
+def test_registered_solver_survives_process_restart_and_rejects_rebinding(tmp_path: Path) -> None:
+    preparation = _preparation(tmp_path, LinearSolver("linear-v1", _fit))
+    with Sessions(tmp_path / "study", _paid_host(preparation)) as sessions:
+        result = sessions.start("calibrate", Request())
+    assert result["active"] == {"n": 0} and result["recommended"] is None
+    assert preparation.scorer.calibration.result.active.name == "fit:linear-v1:signal"
+    restart = subprocess.run(
+        [
+            sys.executable,
+            "-IB",
+            "-c",
+            "import sys, pathlib; sys.path[:0] = ['.', 'src']; "
+            "from tests.test_fitter_and_replication import _reopen; "
+            "print(_reopen(pathlib.Path(sys.argv[1])))",
+            str(tmp_path),
+        ],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert restart.returncode == 0, restart.stderr
+    assert restart.stdout.strip() == digest([preparation.scorer.root, result])
+
+    default = replace(preparation, solver=None)
+    other = replace(preparation, solver=LinearSolver("linear-v2", _fit))
+    assert len({p.path for p in (preparation, default, other)}) == 3
+    default.prepare(ledger=Ledger(Budget()))
+    assert "solver_identity" not in default.scorer.calibration.result.to_dict()
+    assert default.scorer.calibration.result.evidence["exposures"][0]["recipient"] == "fit"
+
+    event = json.loads(preparation.path.read_bytes())
+    event["binding"] = other.root
+    event["digest"] = digest([other.root, event["report"]])
+    other.path.write_text(canonical_json(event))
+    with pytest.raises(ValueError, match="solver identity changed"):
+        _ = other.scorer
 
 
 def test_replication_rejects_transparent_aliases_but_accepts_different_runners() -> None:

@@ -31,6 +31,7 @@ from ..evaluators import (
 from ..experimental import EvidenceLedger, paired_power, sample_balance, sample_size
 from ..experimental.evidence import _name
 from ..experimental.statistics import Effect, _number
+from ..fitting import LinearSolver
 from ..identity import FrozenMap, canonical_json, digest
 from ..resources import Ledger
 from .inputs import Cohort, Cohorts, Config
@@ -406,6 +407,7 @@ def fit_scorer(
     ledger: Ledger,
     protected: Measurement | None = None,
     alternatives: Sequence[Proxy] = (),
+    solver: LinearSolver | None = None,
 ) -> DevelopmentScorer:
     """Develop a scorer under the shared preparation budget, with three reference splits."""
 
@@ -419,6 +421,7 @@ def fit_scorer(
         qualification=qualification,
         ledger=ledger,
         alternatives=alternatives,
+        solver=solver,
     )
     calibrated = CalibratedEvaluator(
         report, signals, direct if direct is not None else _unavailable, protected
@@ -427,9 +430,14 @@ def fit_scorer(
 
 
 def _restore_report(
-    plan: EvaluatorPlan, document: Config, references: FrozenMap, incumbent: Proxy
+    plan: EvaluatorPlan,
+    document: Config,
+    references: FrozenMap,
+    incumbent: Proxy,
+    *,
+    solver_identity: str | None = None,
 ) -> EvaluatorResult:
-    """Reconstruct only the built-in linear model and its sealed calibration report."""
+    """Restore a sealed linear model without executing the fitter again."""
 
     def quality(record: Config) -> EvaluatorQuality:
         return EvaluatorQuality(
@@ -444,6 +452,8 @@ def _restore_report(
     )
     if FrozenMap(document["references"]) != references or candidates[0] != incumbent:
         raise ValueError("saved calibration references or incumbent changed")
+    if document.get("solver_identity") != solver_identity:
+        raise ValueError("saved calibration solver identity changed")
     by_root = {p.root: p for p in candidates}
     result = EvaluatorResult(
         plan,
@@ -456,6 +466,7 @@ def _restore_report(
         document["disposition"],
         FrozenMap(document["evidence"]),
         references,
+        solver_identity=solver_identity,
         _restored_binding=digest([plan.root, incumbent.root, references]),
     )
     if digest(result.to_dict()) != digest(document):
@@ -483,9 +494,12 @@ class ScorerPreparation:
     direct: Measurement | None
     protected: Measurement | None = None
     alternatives: Sequence[Proxy] = ()
+    solver: LinearSolver | None = None
 
     def __post_init__(self) -> None:
         _bindings(self.plan, self.version, self.signals, self.direct, self.protected)
+        if self.solver is not None and not isinstance(self.solver, LinearSolver):
+            raise TypeError("supply a LinearSolver")
         for key in ("development", "validation", "qualification", "alternatives"):
             object.__setattr__(self, key, tuple(getattr(self, key)))
         _isolated_references(
@@ -521,7 +535,7 @@ class ScorerPreparation:
 
     @cached_property
     def root(self) -> str:
-        return digest(
+        original = digest(
             [
                 "scorer-preparation-v1",
                 self.cohorts_root,
@@ -534,6 +548,9 @@ class ScorerPreparation:
                 self._references,
             ]
         )
+        if self.solver is None:
+            return original
+        return digest(["scorer-preparation-solver-v1", original, self.solver.identity])
 
     @property
     def path(self) -> Path:
@@ -554,6 +571,7 @@ class ScorerPreparation:
                 direct=self.direct,
                 protected=self.protected,
                 alternatives=self.alternatives,
+                solver=self.solver,
                 ledger=ledger,
             )
             report = fitted.calibration.result.to_dict()
@@ -577,7 +595,13 @@ class ScorerPreparation:
             [self.root, event.get("report")]
         ):
             raise ValueError("invalid saved calibration or changed scorer binding")
-        report = _restore_report(self.plan, event["report"], self._references, self.incumbent)
+        report = _restore_report(
+            self.plan,
+            event["report"],
+            self._references,
+            self.incumbent,
+            solver_identity=None if self.solver is None else self.solver.identity,
+        )
         calibrated = CalibratedEvaluator(
             report,
             self.signals,
