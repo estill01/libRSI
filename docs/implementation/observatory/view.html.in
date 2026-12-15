@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Implementation dependencies</title>
+<style>
+:root{--ink:#152d39;--muted:#465f70;--blue:#215a94;--paper:#f6f7f6;--line:#ccd8d9;--sea:#086856;--pale:#e0f2eb;--ochre:#854717}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}a{color:var(--blue)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #d6731d;outline-offset:3px}
+header{background:#12303f;color:#f5fbfa;padding:26px clamp(16px,4vw,68px);border-bottom:4px solid #69b9a8}
+main{max-width:1900px;margin:auto;padding:0 clamp(14px,3vw,52px) 40px}
+h1{font-size:clamp(23px,3.2vw,39px);letter-spacing:-.03em;margin:4px 0 9px;line-height:1.15}
+header p{max-width:920px;color:#d1e2e6;margin:0}
+.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.15em;font-weight:700;color:#94d6c8}
+.toolbar,.facts,.modes,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.facts{margin:22px 0;gap:14px 36px}.facts span{color:var(--muted)}.facts b{font:600 26px/1 system-ui;color:var(--ink);margin-right:6px}
+.toolbar{justify-content:space-between;margin:0 0 12px}.modes{gap:6px}
+.toolbar button,select,input{border:1px solid #bbcacf;background:white;border-radius:7px;padding:8px 12px}
+.toolbar [aria-pressed=true]{color:white;background:#214e60;border-color:#214e60}input{max-width:100%}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,25%);gap:18px}
+article,aside{background:white;border:1px solid var(--line);border-radius:12px;min-width:0}
+.legend{padding:14px 18px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.legend .start{margin-right:auto;font-size:13px}.key{display:flex;align-items:center;gap:5px}
+.key:before{background:var(--key);content:"";border-radius:8px;width:9px;height:9px}
+#map{overflow:auto;max-height:66vh}.canvas{position:relative;background:linear-gradient(90deg,#f5f8f8 1px,transparent 1px);background-size:244px 100%}
+svg{position:absolute;inset:0;pointer-events:none}path{stroke:#a8babe;stroke-width:1.5;fill:none}
+path.on{stroke:#247864;stroke-width:2.7}
+.wave{position:absolute;font:600 12px/1.2 system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.task{display:flex;flex-direction:column;position:absolute;align-items:stretch;gap:4px;border:1px solid #bbcdd0;border-left:5px solid var(--tone);
+ background:#fff;text-align:left;padding:11px;width:198px;height:111px;border-radius:9px;box-shadow:0 2px 4px #18334a0a}
+.task:hover{background:#f3f9fa}.task[aria-pressed=true]{outline:2px solid #173e50;outline-offset:2px;background:#eef7f6}
+.checked{--tone:var(--sea)}.measured{--tone:#3b61ad}.external{--tone:var(--ochre)}.planned,.active{--tone:#5f6871}
+.dim{opacity:.35}.dim:hover,.dim:focus-visible{opacity:1}.task .label{font-size:14px;line-height:1.2;font-weight:650}
+.stamp{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.stamp em{font-style:normal;color:var(--tone);text-transform:capitalize}.owner{font-size:12px;color:var(--muted);margin-top:auto}
+aside{padding:18px;max-height:calc(66vh + 62px);overflow:auto}
+aside h2{font-size:21px;line-height:1.25;letter-spacing:-.02em;margin:14px 0 8px}
+aside h3{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:18px 0 6px}
+aside p{font-size:14px;margin:7px 0}aside a,aside code{font-size:12px;overflow-wrap:anywhere}
+.ref{background:#eff4f5;border:1px solid #d0dede;border-radius:6px;padding:4px 8px;font-size:13px;margin:0 5px 5px 0}
+.ref:hover{background:var(--pale)}.foot{font-size:13px;color:var(--muted);margin:15px 0}
+#rows{padding:8px}#rows>button{width:100%;display:grid;grid-template-columns:65px 1fr 90px;gap:8px;align-items:center;text-align:left;background:white;border:0;border-left:5px solid var(--tone);border-bottom:1px solid #dfe8e7;padding:14px}
+#rows button[aria-pressed=true]{background:#e9f5f3}#rows small{font-size:12px;color:var(--tone)}
+[hidden]{display:none!important}@media(max-width:820px){.grid{display:block}aside{margin-top:14px;max-height:none}#map{max-height:48vh}header{padding:18px}.facts{gap:14px}.facts b{font-size:21px}.modes{width:100%}input{width:100%}}
+aside details{margin:14px 0 6px;padding:10px 12px;border:1px solid #d0dede;border-radius:8px}
+aside summary{cursor:pointer;font-size:14px;font-weight:600}aside details h3{margin:10px 0 5px}
+</style>
+<header><div class="kicker">Implementation register &nbsp; / &nbsp; Dependencies</div><h1 id="title"></h1><p id="objective"></p></header>
+<main>
+<section class="facts" id="counts" aria-label="Program totals"></section>
+<nav class="toolbar" aria-label="Work filters">
+<div class="modes"><button id="graph">Graph</button><button id="list">List</button><button id="frontier">Unblocked only</button></div>
+<div class="modes"><select id="lane" aria-label="Owner"><option value="">All owners</option></select><input id="search" type="search" placeholder="Find a task" aria-label="Find a task"></div>
+</nav>
+<div class="grid">
+<article>
+<div class="legend"><span class="start" id="matches" aria-live="polite"></span><span class="key" style="--key:#086856">Checked</span><span class="key" style="--key:#3b61ad">Measured</span><span class="key" style="--key:#854717">External</span><span class="key" style="--key:#5f6871">Open</span></div>
+<div id="map" tabindex="0" aria-label="Dependency graph, earlier waves on the left"><div class="canvas" id="canvas"></div></div>
+<div id="rows" hidden></div>
+</article>
+<aside id="details" aria-label="Selected task" aria-live="polite"></aside>
+</div>
+<p class="foot">Select a task to trace prerequisites and downstream effects. Work in the same wave can proceed independently. A measured result can be negative or inconclusive. An external item requires outside evidence or review.</p>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+const {items,waves,ready}=data, ids=waves.flat(), owners=[...new Set(ids.map(k=>items[k].owner))].sort();
+const closed=k=>['checked','measured'].includes(items[k].status);
+const parents=k=>items[k].depends_on, children=k=>ids.filter(key=>parents(key).includes(k));
+const pos={}, cards={},paths=[],ordered=ids.filter(k=>!closed(k));
+let selected=ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0], listing=false,filter=false;
+const put=(where,tag,value='',kind='')=>{const x=document.createElement(tag);x.textContent=value;x.className=kind;where.append(x);return x;};
+const toggle=(node,state)=>node.setAttribute('aria-pressed',String(state));
+function stamp(where,t){const r=put(where,'div','','stamp');put(r,'span',t.id);put(r,'em',t.status);}
+$('title').textContent=document.title=data.title;$('objective').textContent=data.objective;
+for(const [n,s] of [[ids.length,'tasks'],[waves.length,'waves'],[ids.filter(closed).length,'checked or measured'],[ready.length,'unblocked']]){
+const c=put($('counts'),'span');put(c,'b',n);c.append(s);}
+for (const owner of owners) put($('lane'),'option',owner);
+const W=waves.length*244,H=Math.max(...waves.map(w=>w.length))*135+60;
+const area=$('canvas');area.style.width=W+'px';area.style.height=H+'px';
+const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('width',W);svg.setAttribute('height',H);area.append(svg);
+waves.forEach((wave,i)=>{
+const heading=put(area,'div','Wave '+(1+i),'wave');heading.style.left=i*244+22+'px';heading.style.top='18px';
+wave.forEach((key,j)=>{
+ const x=i*244+22,y=(H-135*wave.length)/2+24+135*j;
+ pos[key]=[x,y];const t=items[key],card=put(area,'button','','task '+t.status);
+ card.style.left=x+'px';card.style.top=y+'px';card.onclick=()=>select(key);
+ stamp(card,t);put(card,'span',t.title,'label');put(card,'span',t.owner,'owner');cards[key]=card;
+ for(const p of parents(key)){
+ const [px,py]=pos[p],curve=document.createElementNS(svg.namespaceURI,'path');
+ const y1=py+55,y2=y+55,x1=px+198;
+ const d=x-x1>90?'M'+x1+','+y1+' H'+(x1+15)+' V'+(H-8)+' H'+(x-12)+' V'+y2+' H'+x:'M'+x1+','+y1+' C'+(x1+23)+','+y1+' '+(x-23)+','+y2+' '+x+','+y2;
+ curve.setAttribute('d',d);svg.append(curve);paths.push({p,key,curve});
+ }
+});});
+function closure(key,adjacent,seen=new Set()){for(const n of adjacent(key))if(!seen.has(n)){seen.add(n);closure(n,adjacent,seen);}return seen;}
+function select(k){selected=k;location.hash=k;draw();if(!listing)cards[k].scrollIntoView({block:'nearest',inline:'nearest'});}
+function links(panel,label,values){
+ put(panel,'h3',label);
+ if(!values.length)put(panel,'p','None');
+ for(const id of values){const b=put(panel,'button',id,'ref');b.title=items[id].title;b.setAttribute('aria-label',id+' '+b.title);b.onclick=()=>{
+   if(cards[id].classList.contains('dim')){
+    filter=false;$('lane').value='';$('search').value='';
+   }
+   select(id);
+  };}
+}
+function draw(){
+ const term=$('search').value.trim().toLowerCase(), lane=$('lane').value;
+ const matches=ids.filter(k=>(!filter||ready.includes(k))&&(!lane||items[k].owner===lane)&&[k,items[k].title,items[k].owner,items[k].acceptance].join(' ').toLowerCase().includes(term));
+ const up=closure(selected,parents),down=closure(selected,children);
+ $('matches').textContent=matches.length+' of '+ids.length+' tasks';
+ $('rows').replaceChildren();$('rows').hidden=!listing;$('map').hidden=listing;
+ toggle($('list'),listing);toggle($('graph'),!listing);toggle($('frontier'),filter);
+ const active=Boolean(term||lane||filter);
+ for (const k of ids){
+ const card=cards[k],focus=k===selected;
+ card.classList.toggle('dim',active?!matches.includes(k):!focus&&!up.has(k)&&!down.has(k));
+ toggle(card,focus);
+ if(matches.includes(k)){
+ const t=items[k],r=put($('rows'),'button','',t.status);toggle(r,focus);r.onclick=()=>select(k);
+ put(r,'span',k);put(r,'span',t.title);put(r,'small',t.status);
+ }}
+ for(const e of paths)e.curve.classList.toggle('on',e.p===selected||e.key===selected);
+ const panel=$('details'),t=items[selected];panel.replaceChildren();panel.className=t.status;stamp(panel,t);
+ put(panel,'h2',t.title);put(panel,'span',t.owner+' · Wave '+(waves.findIndex(w=>w.includes(selected))+1),'owner');
+ panel.scrollTop=0;put(panel,'h3','Acceptance');put(panel,'p',t.acceptance);put(panel,'h3','Verification');put(panel,'p',t.verify);put(panel,'h3','Limits');put(panel,'p',t.limit);
+ const path=data.remaining[selected];
+  if(path){
+    const box=put(panel,'details');
+    put(box,'summary','Remaining work · '+path.length+(path.length===1?' step':' steps'));
+    put(box,'p','Tasks in each step can run in parallel after their own prerequisites clear.');
+    path.forEach((ids,index)=>links(box,'Step '+(index+1),ids));
+  }
+  links(panel,'Direct prerequisites',parents(selected));links(panel,'Downstream tasks',[...down]);
+ put(panel,'h3','Evidence');if(!t.evidence.length)put(panel,'p','Awaiting evidence');
+ for(const ref of t.evidence) put(panel,'p',ref).style.cssText='font:12px/1.6 monospace;overflow-wrap:anywhere';
+}
+function refilter(){draw();const first=ids.find(k=>!cards[k].classList.contains('dim'));if(first)select(first);}
+$('list').onclick=()=>{listing=true;draw();};$('graph').onclick=()=>{listing=false;select(selected);};
+$('frontier').onclick=()=>{filter=!filter;refilter();};$('search').oninput=refilter;$('lane').onchange=refilter;
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(ids.includes(k)&&k!==selected)select(k);});
+draw();
+</script>
+</html>

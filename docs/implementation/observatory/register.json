@@ -1,0 +1,518 @@
+{
+  "schema": 1,
+  "title": "libRSI Observatory",
+  "objective": "Run a bounded investigation, inspect what changed and why, and revisit the evidence without repeating the work. Local operation and provider choice stay under host control.",
+  "predecessors": {
+    "docs/implementation/program.json": "306865346a3d6a7c4974c28232252e8a99f3ca3e94316e9404fd214a9e67bb42",
+    "docs/implementation/exchange/register.json": "edab9449223da67a73080dc04dc01dcf316a1366fccf52c2e90f08b321cc4db3",
+    "docs/implementation/transfer/register.json": "53f356b0ab0ddeefeb6d396cbf9496a54d01e499adc61856d9d24b3290330d7d",
+    "docs/implementation/audit/register.json": "a1597158a09c51554f61c5337c4f81bdef4a3bc8eef448c23aaf8f46e07547b6",
+    "docs/implementation/audit/qualification.sha256": "1297bcfe836255891a8c8262dfdc367a64f42fa09b3b9fc4d5961123dc43c3e9"
+  },
+  "items": [
+    {
+      "id": "O-01",
+      "owner": "Review",
+      "title": "Preserve the previous assessment",
+      "depends_on": [],
+      "status": "checked",
+      "acceptance": "Compare the existing launcher, session, goal, routing, tuning, projection and Exchange paths against the requested workflows. Pin all previous registers.",
+      "verify": "Reconcile Git revision, registers and public handoff.",
+      "limit": "History is evidence for its own build.",
+      "evidence": [
+        "docs/implementation/observatory/method.md",
+        "docs/implementation/audit/release.md",
+        "docs/implementation/audit/qualification.sha256"
+      ]
+    },
+    {
+      "id": "O-02",
+      "owner": "Runtime",
+      "title": "Define a public observation contract",
+      "depends_on": [
+        "O-01"
+      ],
+      "status": "planned",
+      "acceptance": "Accept bounded, versioned activity, experiments, costs, findings and a distinct terminal disposition. Keep provenance and separate observed, qualified, approved and active choices.",
+      "verify": "Exercise typed validation, native receipts and invalid observations.",
+      "limit": "Host callbacks must supply truthful aggregates.",
+      "evidence": []
+    },
+    {
+      "id": "O-03",
+      "owner": "Runtime",
+      "title": "Keep a durable local history",
+      "depends_on": [
+        "O-02"
+      ],
+      "status": "planned",
+      "acceptance": "Store ordered observations per run in SQLite. Enforce exact submission replay, independent workspace identity, integrity checks and read-only snapshots.",
+      "verify": "Race submissions, interrupt a worker, reopen a journal and change one event.",
+      "limit": "A local disk and its operator are trusted.",
+      "evidence": []
+    },
+    {
+      "id": "O-04",
+      "owner": "Demos",
+      "title": "Run one real offline comparison",
+      "depends_on": [
+        "O-02"
+      ],
+      "status": "planned",
+      "acceptance": "Package an objective, baselines, alternatives, protected answers and a separate qualification panel. Report an unchanged active default.",
+      "verify": "Run the installed comparison twice and reconcile its observations with native results.",
+      "limit": "Demonstration inputs do not measure production performance.",
+      "evidence": []
+    },
+    {
+      "id": "O-05",
+      "owner": "Runtime",
+      "title": "Launch and stop on loopback",
+      "depends_on": [
+        "O-03",
+        "O-04"
+      ],
+      "status": "planned",
+      "acceptance": "Offer observe and demo commands, project preparation, local URL, optional browser, port fallback and clean shutdown using the server extra.",
+      "verify": "Start on a busy port and a free one. Repeat from a clean environment and check help without optional dependencies.",
+      "limit": "No public multi-user control plane.",
+      "evidence": []
+    },
+    {
+      "id": "O-06",
+      "owner": "Runtime",
+      "title": "Separate observation from authority",
+      "depends_on": [
+        "O-05"
+      ],
+      "status": "planned",
+      "acceptance": "Keep reads passive. Require explicit same-origin writes, scope projects at startup, deny arbitrary paths and isolate live work from examples.",
+      "verify": "Record journal, callback and provider state across read requests. Exercise invalid origins and revoked authority.",
+      "limit": "Loopback does not isolate a compromised operating system.",
+      "evidence": []
+    },
+    {
+      "id": "O-07",
+      "owner": "Interface",
+      "title": "Watch a first investigation",
+      "depends_on": [
+        "O-05"
+      ],
+      "status": "planned",
+      "acceptance": "Show a useful first screen, a single launch, running activity, budget and an inspectable result without configuring a provider.",
+      "verify": "Operate an actual browser against the local server and inspect screenshots.",
+      "limit": "A short investigation can finish before the next poll.",
+      "evidence": []
+    },
+    {
+      "id": "O-08",
+      "owner": "Runtime",
+      "title": "Pause, cancel and recover",
+      "depends_on": [
+        "O-03"
+      ],
+      "status": "planned",
+      "acceptance": "Gate new work at safe points, retain prior charges and interrupted events, avoid orphan operations, and never retry ambiguous work silently.",
+      "verify": "Test pause, resume, stop, loss of ownership and concurrent controls.",
+      "limit": "Already dispatched host operations can finish.",
+      "evidence": []
+    },
+    {
+      "id": "O-09",
+      "owner": "Interface",
+      "title": "Compare measurements and cost",
+      "depends_on": [
+        "O-07"
+      ],
+      "status": "planned",
+      "acceptance": "Connect an interactive experiment plot and evidence details to actual observations. Show outcomes, resource use, uncertainty, refusal and next step.",
+      "verify": "Match browser values to the journal and exercise empty and rejected trials.",
+      "limit": "Missing measurements remain unknown.",
+      "evidence": []
+    },
+    {
+      "id": "O-10",
+      "owner": "Interface",
+      "title": "Replay history without new work",
+      "depends_on": [
+        "O-07",
+        "O-08"
+      ],
+      "status": "planned",
+      "acceptance": "Support seek, stepping, speed and return to live view. Reconstruct the visible state at a given sequence without future findings.",
+      "verify": "Inspect a prefix before and after a refresh and compare run and cost counts.",
+      "limit": "Playback timing can be compressed.",
+      "evidence": []
+    },
+    {
+      "id": "O-11",
+      "owner": "Runtime",
+      "title": "Publish scoped human and JSON reports",
+      "depends_on": [
+        "O-03"
+      ],
+      "status": "planned",
+      "acceptance": "Index substantive findings with decisions, contexts, revisions, constraints and costs. Export a consistent snapshot with traceable sources.",
+      "verify": "Read both reports and compare to the journal including negative and incomplete outcomes.",
+      "limit": "The host decides which information may be shared.",
+      "evidence": []
+    },
+    {
+      "id": "O-12",
+      "owner": "Integration",
+      "title": "Observe an existing workspace",
+      "depends_on": [
+        "O-02"
+      ],
+      "status": "planned",
+      "acceptance": "Expose a documented adapter for existing libRSI work and discover compatible local state within the selected scope. Allow external agents to report real progress.",
+      "verify": "Observe an independent producer, restart and verify zero additional evaluation calls.",
+      "limit": "No whole-disk scan or arbitrary code discovery.",
+      "evidence": []
+    },
+    {
+      "id": "O-13",
+      "owner": "Integration",
+      "title": "Ground a goal before spending",
+      "depends_on": [
+        "O-02"
+      ],
+      "status": "planned",
+      "acceptance": "Preview an existing target or project using public intake. Resolve units and constraints and ask focused questions about missing evidence.",
+      "verify": "Try the cost and accuracy goal, ambiguity, an unsupported path and changed constraints.",
+      "limit": "A prompt alone cannot grant permission or supply an evaluator.",
+      "evidence": []
+    },
+    {
+      "id": "O-14",
+      "owner": "Integration",
+      "title": "Run a bounded host investigation",
+      "depends_on": [
+        "O-13",
+        "O-03"
+      ],
+      "status": "planned",
+      "acceptance": "Bind the preview and authorized budget. Drive native evaluation to a terminal recommendation on independent cases with the registered host.",
+      "verify": "Use an external factory and an example target. Try altered bindings, insufficient budgets and a repeated request.",
+      "limit": "No deployment by default.",
+      "evidence": []
+    },
+    {
+      "id": "O-15",
+      "owner": "Demos",
+      "title": "Show autonomous exploration",
+      "depends_on": [
+        "O-04",
+        "O-13"
+      ],
+      "status": "planned",
+      "acceptance": "Generate and test competing hypotheses for a registered example, show reasons to continue or stop, and retain limitations.",
+      "verify": "Inspect the sequence, rejected proposals and terminal evidence.",
+      "limit": "The demonstrated search space is bounded.",
+      "evidence": []
+    },
+    {
+      "id": "O-16",
+      "owner": "Demos",
+      "title": "Reopen experience after change",
+      "depends_on": [
+        "O-02"
+      ],
+      "status": "planned",
+      "acceptance": "Persist feedback, reuse earlier experience on new inputs and show an authorized recovery path after changed conditions.",
+      "verify": "Repeat with separate state and verify the selected procedure before and after restart.",
+      "limit": "Changes inside a sandbox carry no external authority.",
+      "evidence": []
+    },
+    {
+      "id": "O-17",
+      "owner": "Demos",
+      "title": "Test applicability and exceptions",
+      "depends_on": [
+        "O-02"
+      ],
+      "status": "planned",
+      "acceptance": "Learn a scoped condition on real measurements and preserve a counterexample, adverse results and independent reassessment.",
+      "verify": "Compare recorded local decisions under both contexts.",
+      "limit": "Generated cohorts cannot qualify external transfer.",
+      "evidence": []
+    },
+    {
+      "id": "O-18",
+      "owner": "Demos",
+      "title": "Price further research",
+      "depends_on": [
+        "O-02"
+      ],
+      "status": "planned",
+      "acceptance": "Show a worthwhile choice and a hold against cheaper alternatives, verification and research charges. Separate estimates from observed performance.",
+      "verify": "Reconcile a short and long horizon and a refused spend.",
+      "limit": "The chosen valuation and horizon are assumptions.",
+      "evidence": []
+    },
+    {
+      "id": "O-19",
+      "owner": "Demos",
+      "title": "Investigate the search procedure",
+      "depends_on": [
+        "O-02"
+      ],
+      "status": "planned",
+      "acceptance": "Exercise actual selector research, retain the direct competitor, overhead, refusal and any failed qualification.",
+      "verify": "Recheck decisions and costs. Compare interpretation with E2E-009.",
+      "limit": "No general recursive gain is assumed.",
+      "evidence": []
+    },
+    {
+      "id": "O-20",
+      "owner": "Models",
+      "title": "Register optional connections",
+      "depends_on": [
+        "O-01"
+      ],
+      "status": "planned",
+      "acceptance": "Use named credential sources, fixed destinations and host extensions. Explicitly check availability, discover models, support manual entries and disable or remove connections.",
+      "verify": "Run deterministic provider fixtures and check pinning, status transitions, failures and privacy.",
+      "limit": "No hosted inference or live provider qualification without separate authority.",
+      "evidence": []
+    },
+    {
+      "id": "O-21",
+      "owner": "Models",
+      "title": "Route authorized reasoning",
+      "depends_on": [
+        "O-20"
+      ],
+      "status": "planned",
+      "acceptance": "Use the existing router for automatic choices. Preserve no-model and manual modes, budgets, role and effort pins, disclosure and measured or unknown usage.",
+      "verify": "Exercise single and multiple choices, policy drift, restricted scope, failure and escalation against fixtures.",
+      "limit": "Discovery is insufficient evidence of model suitability or quota.",
+      "evidence": []
+    },
+    {
+      "id": "O-22",
+      "owner": "Models",
+      "title": "Test learned routing and fallback",
+      "depends_on": [
+        "O-02",
+        "O-21"
+      ],
+      "status": "planned",
+      "acceptance": "Learn a selection rule against fixed and simple options, include acquisition and selection costs, assess fresh cases and monitor a change.",
+      "verify": "Recheck the incumbent, independent cases, simulated charges and recovery state.",
+      "limit": "Fixture costs are illustrative.",
+      "evidence": []
+    },
+    {
+      "id": "O-23",
+      "owner": "Models",
+      "title": "Use a provider in a real workflow",
+      "depends_on": [
+        "O-14",
+        "O-21"
+      ],
+      "status": "planned",
+      "acceptance": "Offer an explicitly authorized, scoped reasoning step. Bind selection and invoice and separate any model proposal from verified facts.",
+      "verify": "Run a fixture-assisted goal, a denial, and the same investigation with no model.",
+      "limit": "Inference cannot supply missing external evidence.",
+      "evidence": []
+    },
+    {
+      "id": "O-24",
+      "owner": "Network",
+      "title": "Demonstrate two independent instances",
+      "depends_on": [
+        "O-02"
+      ],
+      "status": "planned",
+      "acceptance": "Start separate journals and exchange an authorized measured finding over loopback. Independently check local value and contrasting conditions.",
+      "verify": "Verify HTTP communication, recipient costs, disjoint authority, adverse evidence, retirement and cleanup.",
+      "limit": "Local examples do not provide field evidence.",
+      "evidence": []
+    },
+    {
+      "id": "O-25",
+      "owner": "Network",
+      "title": "Opt in to a compatible registry",
+      "depends_on": [
+        "O-01"
+      ],
+      "status": "planned",
+      "acceptance": "Connect only to approved registries. Discover, review, evaluate, share authorized information, inspect changes and disconnect.",
+      "verify": "Check denied operations, explicit refresh and independent local authority with the public registry contract.",
+      "limit": "Live network access is opt-in.",
+      "evidence": []
+    },
+    {
+      "id": "O-26",
+      "owner": "Interface",
+      "title": "Launch from a stated goal",
+      "depends_on": [
+        "O-07",
+        "O-14",
+        "O-15"
+      ],
+      "status": "planned",
+      "acceptance": "Show available targets, interpreted goal, expected measurements, strategy, limits, missing information and start or control a real comparison.",
+      "verify": "Drive the goal form in a browser from initial entry to inspection of a result.",
+      "limit": "Host authorities and configured adapters determine available controls.",
+      "evidence": []
+    },
+    {
+      "id": "O-27",
+      "owner": "Interface",
+      "title": "Make findings discoverable",
+      "depends_on": [
+        "O-09",
+        "O-10",
+        "O-11"
+      ],
+      "status": "planned",
+      "acceptance": "Provide navigable history, finding details, linked experiments and human and machine reports without replaying work.",
+      "verify": "Inspect a negative result, link back to a trial and retrieve exports.",
+      "limit": "A later correction cannot edit an earlier snapshot.",
+      "evidence": []
+    },
+    {
+      "id": "O-28",
+      "owner": "Interface",
+      "title": "Configure models with explicit scope",
+      "depends_on": [
+        "O-07",
+        "O-20",
+        "O-21",
+        "O-23"
+      ],
+      "status": "planned",
+      "acceptance": "Offer a simple connection flow, discovery, spending controls, defaults and advanced overrides. Show health, refusals and actual charges.",
+      "verify": "Configure a fixture in the browser and verify passive refresh and secret exclusion.",
+      "limit": "Users supply provider access outside the dashboard.",
+      "evidence": []
+    },
+    {
+      "id": "O-29",
+      "owner": "Interface",
+      "title": "See what crosses the network",
+      "depends_on": [
+        "O-07",
+        "O-24",
+        "O-25"
+      ],
+      "status": "planned",
+      "acceptance": "Display separate instances, disclosed evidence, local assessments, changes and withdrawals. Offer explicit connection and disconnection actions.",
+      "verify": "Walk through the network demo and inspect the public aggregates and local results.",
+      "limit": "External organizations keep their own governance.",
+      "evidence": []
+    },
+    {
+      "id": "O-30",
+      "owner": "Demos",
+      "title": "Curate and present the catalog",
+      "depends_on": [
+        "O-04",
+        "O-15",
+        "O-16",
+        "O-17",
+        "O-18",
+        "O-19",
+        "O-22",
+        "O-24"
+      ],
+      "status": "planned",
+      "acceptance": "Make each example available from CLI and UI, show prerequisites and limits, support repeatable isolated runs and provide a five to ten minute tour.",
+      "verify": "Run every catalog item, reopen results, repeat and verify cleanup.",
+      "limit": "Duration is a presentation estimate.",
+      "evidence": []
+    },
+    {
+      "id": "O-31",
+      "owner": "Integration",
+      "title": "Document first use and extension",
+      "depends_on": [
+        "O-05",
+        "O-12",
+        "O-14",
+        "O-25"
+      ],
+      "status": "planned",
+      "acceptance": "Update the README, inventory existing examples, and document installation, application registration, provider configuration, agent access, network participation and local control.",
+      "verify": "Follow the public commands outside the source tree and read a report.",
+      "limit": "No claim of publication to an index.",
+      "evidence": []
+    },
+    {
+      "id": "O-32",
+      "owner": "Release",
+      "title": "Check usability at two widths",
+      "depends_on": [
+        "O-26",
+        "O-27",
+        "O-28",
+        "O-29",
+        "O-30"
+      ],
+      "status": "planned",
+      "acceptance": "Exercise desktop and narrow layouts, live progress, ambiguous input, error states and historical playback. Retain screenshots and address material issues.",
+      "verify": "Run focused real-browser checks and review the rendered images.",
+      "limit": "Testing on a local browser is not universal accessibility certification.",
+      "evidence": []
+    },
+    {
+      "id": "O-33",
+      "owner": "Release",
+      "title": "Rebuild and verify the installed experience",
+      "depends_on": [
+        "O-30",
+        "O-31"
+      ],
+      "status": "planned",
+      "acceptance": "Build the package, verify distributed assets, launch from the source and wheel in isolated environments and run with and without optional support.",
+      "verify": "Record artifacts, interpreter versions, precise commands, outcomes and limits.",
+      "limit": "No CI or broad regression run.",
+      "evidence": []
+    },
+    {
+      "id": "O-34",
+      "owner": "Release",
+      "title": "Assess maintenance readiness",
+      "depends_on": [
+        "O-06",
+        "O-08",
+        "O-12",
+        "O-32",
+        "O-33"
+      ],
+      "status": "planned",
+      "acceptance": "Recheck actionable audit findings and document remaining production, field and scientific questions with the handoff.",
+      "verify": "Compare acceptance evidence to the saved baseline and independent observations.",
+      "limit": "A local demonstration alone does not authorize release or production use.",
+      "evidence": []
+    },
+    {
+      "id": "O-35",
+      "owner": "Evidence",
+      "title": "Obtain independent transfer outcomes",
+      "depends_on": [
+        "O-01"
+      ],
+      "status": "external",
+      "acceptance": "T-13 and T-14 require consenting independent projects and a separate source reviewer before any T-15 scope decision.",
+      "verify": "Review external responses, comparisons and protected groups.",
+      "limit": "Open pending independent participation.",
+      "evidence": []
+    },
+    {
+      "id": "O-36",
+      "owner": "Evidence",
+      "title": "Qualify production deployment",
+      "depends_on": [
+        "O-34"
+      ],
+      "status": "external",
+      "acceptance": "Establish deployment-level reliability and authorized rollbacks in representative supported environments.",
+      "verify": "Independent operational qualification and the deferred release gates.",
+      "limit": "Outside this local operational interface review.",
+      "evidence": []
+    }
+  ]
+}

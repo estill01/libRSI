@@ -1,6 +1,11 @@
 # libRSI implementation program
 
-Start with the [current engineering review](audit/README.md), the
+The [Observatory implementation plan](observatory/README.md) tracks the
+operational interface and its [interactive graph](observatory/graph.html).
+The [frozen audit](https://github.com/estill01/libRSI/tree/91a1f44e6906d1cfed60d0f7c879b2180fa4ccad)
+remains independently reproducible at that revision.
+
+For the preceding program use the [engineering review](audit/README.md), the
 [criterion-by-criterion assessment](audit/criteria.md) and the
 [interactive dependency graph](audit/graph.html). Download and open the HTML
 file locally. It embeds its own data. The earlier registers below retain their
