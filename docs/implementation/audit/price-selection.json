@@ -1,0 +1,22 @@
+{
+  "tests": [
+    "tests/test_tuning_accounting.py::test_automatic_clock_prices_planning_and_first_execution_without_approval_wait",
+    "tests/test_tuning_accounting.py::test_extra_per_request_cost_recomputes_repayment_and_blocks_the_batch",
+    "tests/test_tuning_accounting.py::test_pricing_a_hold_cannot_erase_reasons_or_change_the_frozen_comparisons",
+    "tests/test_tuning_accounting.py::test_precise_ledger_and_clock_disallow_a_positive_rounded_tie",
+    "tests/test_tuning_accounting.py::test_archived_comparison_rejects_incomplete_clocks_or_invalid_prices[inputs0]",
+    "tests/test_tuning_accounting.py::test_archived_comparison_rejects_incomplete_clocks_or_invalid_prices[inputs1]",
+    "tests/test_tuning_accounting.py::test_archived_comparison_rejects_incomplete_clocks_or_invalid_prices[inputs2]",
+    "tests/test_tuning_accounting.py::test_archived_comparison_rejects_incomplete_clocks_or_invalid_prices[inputs3]",
+    "tests/test_tuning_accounting.py::test_reopened_result_needs_a_saved_clock_and_exact_replay_before_repricing",
+    "tests/test_impact_scenarios.py::test_short_horizon_reverses_the_verification_projection_without_another_call",
+    "tests/test_impact_scenarios.py::test_original_vetoes_survive_improving_prices",
+    "tests/test_impact_scenarios.py::test_exact_group_bound_and_extra_per_use_cost_preserve_strict_ties",
+    "tests/test_impact_scenarios.py::test_exact_prior_bill_survives_round_trip_and_low_decimal_precision"
+  ],
+  "fixtures": [
+    "pyproject.toml",
+    "tests/__init__.py",
+    "tests/conftest.py"
+  ]
+}

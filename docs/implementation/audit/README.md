@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1194 distinct tests across the reviews and work register, including 406 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1196 distinct tests across the reviews and work register, including 406 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -2946,6 +2946,11 @@ Uses the existing receipts. No new application observations, field qualification
 
 Related work includes EVA-011, DSC-089.
 
+- [`review`](../../../docs/implementation/audit/routing/price_consumer.py#L72)
+- [`compare`](../../../docs/implementation/audit/routing/price_consumer.py#L33)
+- [`test_full_clock_alone_erases_one_gain_without_changing_an_overall_hold`](../../../tests/test_audit_price_consumer.py#L19)
+- [`test_rehashed_price_cannot_hide_double_charging_or_changing_the_interval`](../../../tests/test_audit_price_consumer.py#L44)
+
 ### R-21
 
 **Verify the host accounting interface in an isolated install**
@@ -2955,3 +2960,15 @@ Reproduce the public wheel and source distribution and exercise the new interfac
 Focused local installation checks leave integrated coverage, CI, distribution to a registry and deployment open.
 
 Related work includes DEP-004, REV-4, DSC-089.
+
+- [`price-selection.json`](../../../docs/implementation/audit/price-selection.json)
+- [`test_automatic_clock_prices_planning_and_first_execution_without_approval_wait`](../../../tests/test_tuning_accounting.py#L50)
+- [`test_extra_per_request_cost_recomputes_repayment_and_blocks_the_batch`](../../../tests/test_tuning_accounting.py#L116)
+- [`test_pricing_a_hold_cannot_erase_reasons_or_change_the_frozen_comparisons`](../../../tests/test_tuning_accounting.py#L138)
+- [`test_precise_ledger_and_clock_disallow_a_positive_rounded_tie`](../../../tests/test_tuning_accounting.py#L154)
+- [`test_archived_comparison_rejects_incomplete_clocks_or_invalid_prices`](../../../tests/test_tuning_accounting.py#L177)
+- [`test_reopened_result_needs_a_saved_clock_and_exact_replay_before_repricing`](../../../tests/test_tuning_accounting.py#L185)
+- [`test_short_horizon_reverses_the_verification_projection_without_another_call`](../../../tests/test_impact_scenarios.py#L24)
+- [`test_original_vetoes_survive_improving_prices`](../../../tests/test_impact_scenarios.py#L123)
+- [`test_exact_group_bound_and_extra_per_use_cost_preserve_strict_ties`](../../../tests/test_impact_scenarios.py#L175)
+- [`test_exact_prior_bill_survives_round_trip_and_low_decimal_precision`](../../../tests/test_impact_scenarios.py#L212)
