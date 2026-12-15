@@ -32,11 +32,16 @@
       "depends_on": [
         "O-01"
       ],
-      "status": "planned",
+      "status": "checked",
       "acceptance": "Accept bounded, versioned activity, experiments, costs, findings and a distinct terminal disposition. Keep provenance and separate observed, qualified, approved and active choices.",
       "verify": "Exercise typed validation, native receipts and invalid observations.",
       "limit": "Host callbacks must supply truthful aggregates.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/contracts.py",
+        "tests/test_observe_contracts.py::test_an_observation_copies_aggregate_evidence_and_checks_the_next_boundary",
+        "tests/test_observe_contracts.py::test_reject_incomplete_unbounded_and_private_observations",
+        "tests/test_observe_contracts.py::test_catalog_reads_cannot_execute_or_approve_a_proposal"
+      ]
     },
     {
       "id": "O-03",
@@ -45,7 +50,7 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Store ordered observations per run in SQLite. Enforce exact submission replay, independent workspace identity, integrity checks and read-only snapshots.",
       "verify": "Race submissions, interrupt a worker, reopen a journal and change one event.",
       "limit": "A local disk and its operator are trusted.",
@@ -58,7 +63,7 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Package an objective, baselines, alternatives, protected answers and a separate qualification panel. Report an unchanged active default.",
       "verify": "Run the installed comparison twice and reconcile its observations with native results.",
       "limit": "Demonstration inputs do not measure production performance.",
@@ -164,7 +169,7 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Expose a documented adapter for existing libRSI work and discover compatible local state within the selected scope. Allow external agents to report real progress.",
       "verify": "Observe an independent producer, restart and verify zero additional evaluation calls.",
       "limit": "No whole-disk scan or arbitrary code discovery.",
@@ -177,11 +182,14 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Preview an existing target or project using public intake. Resolve units and constraints and ask focused questions about missing evidence.",
       "verify": "Try the cost and accuracy goal, ambiguity, an unsupported path and changed constraints.",
       "limit": "A prompt alone cannot grant permission or supply an evaluator.",
-      "evidence": []
+      "evidence": [
+        "tests/test_observe_goals_intake.py::test_percentage_constraints_preserve_registered_floor_and_direction",
+        "src/librsi/intake/grounding.py"
+      ]
     },
     {
       "id": "O-14",
@@ -218,7 +226,7 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Persist feedback, reuse earlier experience on new inputs and show an authorized recovery path after changed conditions.",
       "verify": "Repeat with separate state and verify the selected procedure before and after restart.",
       "limit": "Changes inside a sandbox carry no external authority.",
@@ -231,7 +239,7 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Learn a scoped condition on real measurements and preserve a counterexample, adverse results and independent reassessment.",
       "verify": "Compare recorded local decisions under both contexts.",
       "limit": "Generated cohorts cannot qualify external transfer.",
@@ -244,11 +252,15 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "planned",
+      "status": "checked",
       "acceptance": "Show a worthwhile choice and a hold against cheaper alternatives, verification and research charges. Separate estimates from observed performance.",
       "verify": "Reconcile a short and long horizon and a refused spend.",
       "limit": "The chosen valuation and horizon are assumptions.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/_economics_demo.py",
+        "tests/test_observe_learning.py::test_pricing_and_fresh_direct_comparison",
+        "tests/test_observe_learning.py::test_cancel_before_fresh_verification"
+      ]
     },
     {
       "id": "O-19",
@@ -257,7 +269,7 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Exercise actual selector research, retain the direct competitor, overhead, refusal and any failed qualification.",
       "verify": "Recheck decisions and costs. Compare interpretation with E2E-009.",
       "limit": "No general recursive gain is assumed.",
@@ -270,7 +282,7 @@
       "depends_on": [
         "O-01"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Use named credential sources, fixed destinations and host extensions. Explicitly check availability, discover models, support manual entries and disable or remove connections.",
       "verify": "Run deterministic provider fixtures and check pinning, status transitions, failures and privacy.",
       "limit": "No hosted inference or live provider qualification without separate authority.",
@@ -324,7 +336,7 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Start separate journals and exchange an authorized measured finding over loopback. Independently check local value and contrasting conditions.",
       "verify": "Verify HTTP communication, recipient costs, disjoint authority, adverse evidence, retirement and cleanup.",
       "limit": "Local examples do not provide field evidence.",
@@ -337,7 +349,7 @@
       "depends_on": [
         "O-01"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Connect only to approved registries. Discover, review, evaluate, share authorized information, inspect changes and disconnect.",
       "verify": "Check denied operations, explicit refresh and independent local authority with the public registry contract.",
       "limit": "Live network access is opt-in.",

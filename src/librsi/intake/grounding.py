@@ -32,6 +32,11 @@ _DIAGNOSE = frozenset(("investigate", "understand", "diagnose", "explain", "why"
 _GUARD = re.compile(
     r"(?:[,.;]? )(without increasing|without raising|without decreasing|without reducing|while preserving|preserve) "
 )
+_FLOOR = re.compile(
+    r"[,.;]? while (?:maintaining|keeping|preserving) at least (\d{1,3}(?:\.\d{1,12})?)"
+    r"\s*(?:%|percent) (.+)$"
+)
+_FASTER = re.compile(r"investigate whether (.+) can be made faster")
 _RESTRICTED = re.compile(
     r"\b(?:without|preserve|keeping|while|unless|except|under|above|below|within|"
     r"never|avoid|not|don't|until|only|budget|spend|deploy|activate|publish|apply|"
@@ -143,6 +148,30 @@ def _protect(guard: str, wording: str, observations: Mapping[str, Any]) -> None:
     )
 
 
+def _protect_floor(match: re.Match[str], observations: Mapping[str, Any]) -> None:
+    """Only accept percentage floors already enforced by the registered contract."""
+    requested = Fraction(match[1]) / 100
+    name = match[2].replace("_", " ")
+    for raw in observations["guardrails"]:
+        rule = record_from_dict(thaw(raw))
+        assert isinstance(rule, Guardrail)
+        metric = rule.metric
+        if (
+            _clean(metric.metric_id).replace("_", " ") == name
+            and metric.unit in {"fraction", "probability"}
+            and metric.direction == "increase"
+            and rule.semantics == "must-satisfy"
+            and rule.operator in {">", ">="}
+            and rule.threshold is not None
+            and 0 < requested <= Fraction(str(rule.threshold)) <= 1
+            and metric.metric_id in observations["guardrail_measurements"]
+        ):
+            return
+    raise IntakeNeedsInformation(
+        "Which registered percentage guardrail enforces at least the requested floor?"
+    )
+
+
 def _effect(choice: IntakeMetric, amount: str) -> tuple[float, float]:
     metric = choice.metric
     if not metric.unit:
@@ -205,7 +234,10 @@ def _plan(request: ReasoningRequest) -> dict[str, Any]:
     document = context["request"]
     inputs = document["context"]
     goal = _clean(document["goal"])
-    if match := _GUARD.search(goal):
+    if floor := _FLOOR.search(goal):
+        _protect_floor(floor, observations)
+        goal = goal[: floor.start()]
+    elif match := _GUARD.search(goal):
         guard = goal[match.end() :]
         if not guard or _RESTRICTED.search(guard):
             raise IntakeNeedsInformation(
@@ -213,6 +245,12 @@ def _plan(request: ReasoningRequest) -> dict[str, Any]:
             )
         _protect(guard, match[1], observations)
         goal = goal[: match.start()]
+    # A specific request for a faster procedure is a comparison, even
+    # when framed as a question. Keep open-ended diagnoses on their own route.
+    faster = _FASTER.fullmatch(goal)
+    if faster:
+        subject = re.sub(r"\bapplication['’]s\b", "application", faster[1])
+        goal = f"reduce {subject} time"
     amount = ""
     if " by " in goal:
         goal, _, amount = goal.rpartition(" by ")
@@ -256,6 +294,8 @@ def _plan(request: ReasoningRequest) -> dict[str, Any]:
     )
     choice = choices_by_id[key]
     metric = choice.metric
+    if faster and _clean(metric.unit or "") not in _TIME:
+        raise IntakeNeedsInformation("Which registered duration measures the requested speed?")
     if not diagnostic and (
         words & _UP
         and metric.direction != "increase"
@@ -326,6 +366,8 @@ class GroundedIntake:
         content: dict[str, Any]
         if request.kind == "intake-routing":
             goal = _clean(request.context["request"]["goal"])
+            if floor := _FLOOR.search(goal):
+                goal = goal[: floor.start()]
             adapters = {
                 row["adapter_id"]: row["description"] for row in request.context["adapters"]
             }

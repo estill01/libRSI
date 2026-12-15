@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-02, O-20, O-25
+**Frontier** O-03, O-04, O-12, O-13, O-16, O-17, O-19, O-20, O-24, O-25
 
 ```mermaid
 flowchart TD
@@ -126,20 +126,20 @@ flowchart TD
 Wave | Work | Owner | Needs | Status
 --- | --- | --- | --- | ---
 1 | [O-01](#o-01) Preserve the previous assessment | Review | – | checked
-2 | [O-02](#o-02) Define a public observation contract | Runtime | O-01 | planned
-2 | [O-20](#o-20) Register optional connections | Models | O-01 | planned
-2 | [O-25](#o-25) Opt in to a compatible registry | Network | O-01 | planned
+2 | [O-02](#o-02) Define a public observation contract | Runtime | O-01 | checked
+2 | [O-20](#o-20) Register optional connections | Models | O-01 | active
+2 | [O-25](#o-25) Opt in to a compatible registry | Network | O-01 | active
 2 | [O-35](#o-35) Obtain independent transfer outcomes | Evidence | O-01 | external
-3 | [O-03](#o-03) Keep a durable local history | Runtime | O-02 | planned
-3 | [O-04](#o-04) Run one real offline comparison | Demos | O-02 | planned
-3 | [O-12](#o-12) Observe an existing workspace | Integration | O-02 | planned
-3 | [O-13](#o-13) Ground a goal before spending | Integration | O-02 | planned
-3 | [O-16](#o-16) Reopen experience after change | Demos | O-02 | planned
-3 | [O-17](#o-17) Test applicability and exceptions | Demos | O-02 | planned
-3 | [O-18](#o-18) Price further research | Demos | O-02 | planned
-3 | [O-19](#o-19) Investigate the search procedure | Demos | O-02 | planned
+3 | [O-03](#o-03) Keep a durable local history | Runtime | O-02 | active
+3 | [O-04](#o-04) Run one real offline comparison | Demos | O-02 | active
+3 | [O-12](#o-12) Observe an existing workspace | Integration | O-02 | active
+3 | [O-13](#o-13) Ground a goal before spending | Integration | O-02 | active
+3 | [O-16](#o-16) Reopen experience after change | Demos | O-02 | active
+3 | [O-17](#o-17) Test applicability and exceptions | Demos | O-02 | active
+3 | [O-18](#o-18) Price further research | Demos | O-02 | checked
+3 | [O-19](#o-19) Investigate the search procedure | Demos | O-02 | active
 3 | [O-21](#o-21) Route authorized reasoning | Models | O-20 | planned
-3 | [O-24](#o-24) Demonstrate two independent instances | Network | O-02 | planned
+3 | [O-24](#o-24) Demonstrate two independent instances | Network | O-02 | active
 4 | [O-05](#o-05) Launch and stop on loopback | Runtime | O-03, O-04 | planned
 4 | [O-08](#o-08) Pause, cancel and recover | Runtime | O-03 | planned
 4 | [O-11](#o-11) Publish scoped human and JSON reports | Runtime | O-03 | planned
@@ -183,6 +183,11 @@ Accept bounded, versioned activity, experiments, costs, findings and a distinct 
 **Verification** · Exercise typed validation, native receipts and invalid observations.
 
 Host callbacks must supply truthful aggregates.
+
+- [`contracts.py`](../../../src/librsi/observatory/contracts.py)
+- [`test_an_observation_copies_aggregate_evidence_and_checks_the_next_boundary`](../../../tests/test_observe_contracts.py)
+- [`test_reject_incomplete_unbounded_and_private_observations`](../../../tests/test_observe_contracts.py)
+- [`test_catalog_reads_cannot_execute_or_approve_a_proposal`](../../../tests/test_observe_contracts.py)
 
 ### O-20
 
@@ -240,6 +245,9 @@ Preview an existing target or project using public intake. Resolve units and con
 
 A prompt alone cannot grant permission or supply an evaluator.
 
+- [`test_percentage_constraints_preserve_registered_floor_and_direction`](../../../tests/test_observe_goals_intake.py)
+- [`grounding.py`](../../../src/librsi/intake/grounding.py)
+
 ### O-16
 
 Persist feedback, reuse earlier experience on new inputs and show an authorized recovery path after changed conditions.
@@ -263,6 +271,10 @@ Show a worthwhile choice and a hold against cheaper alternatives, verification a
 **Verification** · Reconcile a short and long horizon and a refused spend.
 
 The chosen valuation and horizon are assumptions.
+
+- [`_economics_demo.py`](../../../src/librsi/observatory/_economics_demo.py)
+- [`test_pricing_and_fresh_direct_comparison`](../../../tests/test_observe_learning.py)
+- [`test_cancel_before_fresh_verification`](../../../tests/test_observe_learning.py)
 
 ### O-19
 
