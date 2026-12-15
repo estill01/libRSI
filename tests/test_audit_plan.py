@@ -240,6 +240,27 @@ def test_installed_observations_resolve_to_exact_parameter_variants(data: plan.R
         assert run["receipt"] not in json.dumps(data["historical"])
 
 
+def test_grouped_citations_prefer_the_candidate_once_per_function() -> None:
+    items = {"a": {"tests": ["old", "both", "new", "never"]}, "b": {"tests": ["both"]}, "c": {}}
+    archive = {"tests": {k: {"run": "old" if k != "never" else None} for k in items["a"]["tests"]}}
+    installed = {
+        "candidate": "current",
+        "reports": [
+            {"revision": "current", "tests": {"both": 2}},
+            {"revision": "older", "tests": {"both": 2, "new": 1}},
+        ],
+        "tests": {"both": 4, "new": 1},
+    }
+    counts = plan.citation_counts(items, installed, archive)
+    assert counts == {
+        "a": dict(candidate=1, prior_installed_only=1, historical_only=1, absent=1),
+        "b": dict(candidate=1, prior_installed_only=0, historical_only=0, absent=0),
+        "c": dict(candidate=0, prior_installed_only=0, historical_only=0, absent=0),
+    }
+    with pytest.raises(ValueError, match="Citations for a"):
+        plan.citation_counts({"a": {"tests": ["both", "both"]}}, installed, archive)
+
+
 def test_repeated_cases_must_be_from_distinct_checked_builds(data: plan.Row) -> None:
     installed = data["installed"]
     version = installed["candidate"]

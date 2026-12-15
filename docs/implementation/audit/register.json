@@ -7002,15 +7002,24 @@
         "R-29",
         "R-30"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "DSC-090",
         "REV-4"
       ],
       "acceptance": "Report remaining unobserved citations by requirement and differentiate candidate, prior installed and archived-only observations, especially for the 196 module-reference criteria.",
-      "limit": "An observation can be relevant to multiple requirements. Repeated evidence must count once per test and build.",
+      "limit": "A function is counted once per criterion. The exact variants, builds and earlier results remain distinct. For 116 original module-reference criteria, at least one citation has no recorded execution.",
       "refs": [
-        "docs/implementation/audit/module-protocol.md"
+        "docs/implementation/audit/module-protocol.md",
+        "docs/implementation/audit/executions.md",
+        "docs/implementation/audit/module-results.md",
+        "docs/implementation/audit/plan.py::citation_counts",
+        "docs/implementation/audit/execution.py::reconcile",
+        "docs/implementation/audit/graph.in.html",
+        "docs/implementation/audit/verify_graph.py::inspect",
+        "tests/test_audit_plan.py::test_grouped_citations_prefer_the_candidate_once_per_function",
+        "tests/test_audit_execution.py::test_every_criterion_resolves_to_a_report_with_exact_executions",
+        "tests/test_audit_execution.py::test_removing_or_inventing_execution_evidence_fails"
       ],
       "effect": "not applicable"
     }

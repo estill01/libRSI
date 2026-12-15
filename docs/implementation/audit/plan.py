@@ -409,6 +409,29 @@ def installed_cases(data: Row, key: str) -> Row:
     return {"cases": cases, "reports": matches}
 
 
+def citation_counts(items: Index, installed: Row, historical: Row) -> Index:
+    """Place a citation once, preferring the candidate to earlier observations."""
+    candidate = {
+        ref
+        for run in installed["reports"]
+        if run["revision"] == installed["candidate"]
+        for ref in run["tests"]
+    }
+    any_build = set(installed["tests"])
+    archived = {ref for ref, row in historical["tests"].items() if row["run"]}
+    counts = {}
+    for key, row in items.items():
+        refs = set(row.get("tests", ()))
+        counts[key] = dict(
+            candidate=len(refs & candidate),
+            prior_installed_only=len((refs & any_build) - candidate),
+            historical_only=len((refs & archived) - any_build),
+            absent=len(refs - any_build - archived),
+        )
+        check(sum(counts[key].values()) == len(row.get("tests", ())), f"Citations for {key}")
+    return counts
+
+
 def compile_plan(*, complete: bool = False) -> Row:
     items, blocks = history()
     lines = review(items, sorted((HERE / "reviews").glob("*.json")))
@@ -465,6 +488,7 @@ def compile_plan(*, complete: bool = False) -> Row:
     named = {ref for row in items.values() for ref in row.get("tests", ())}
     evidence = {ref for ref in lines if ref.startswith("tests/") and "::test_" in ref}
     sites = checker("assertion_sites").inspect(ROOT, named | evidence)
+    historical, installed = historical_records(items), installed_record()
     return dict(
         title=plan["title"],
         sites=sites,
@@ -473,8 +497,9 @@ def compile_plan(*, complete: bool = False) -> Row:
         waves=schedule,
         remaining={key: remaining(tasks, [key]) for key in tasks},
         items=items,
-        historical=historical_records(items),
-        installed=installed_record(),
+        historical=historical,
+        installed=installed,
+        records=citation_counts(items, installed, historical),
         blocks=blocks,
         lines=lines,
         counts=dict(sorted(counts.items())),
@@ -546,6 +571,29 @@ def markdown(data: Row) -> str:
         "",
         "[Trace a criterion to commands, cases and hashes](executions.md) · "
         "`python -IB docs/implementation/audit/execution.py --id T-08`",
+        "",
+        "## Which checks have run",
+        "",
+        "One named test can support several criteria. Count each cited function once per "
+        "criterion, even if it has multiple cases or ran on several builds. A recorded case "
+        "establishes neither complete branch coverage nor effectiveness. "
+        "See the [module review](module-results.md) for concrete examples.",
+        "",
+        "Criteria | Total | Any on candidate | All on candidate | All across records | At least one unobserved",
+        "--- | ---: | ---: | ---: | ---: | ---:",
+    ]
+    for label, keys in (
+        ("All series", list(items)),
+        ("Original module references", tasks["A-02"]["links"]),
+    ):
+        rows = [data["records"][k] for k in keys]
+        observed_all = sum(bool(sum(r.values())) and not r["absent"] for r in rows)
+        lines.append(
+            f"{label} | {len(rows)} | {sum(bool(r['candidate']) for r in rows)} | "
+            f"{sum(0 < r['candidate'] == sum(r.values()) for r in rows)} | "
+            f"{observed_all} | {sum(bool(r['absent']) for r in rows)}"
+        )
+    lines += [
         "",
         "## Installed checks",
         "",
@@ -684,6 +732,10 @@ def criteria(data: Row) -> str:
         "classes are module (S), named selector (N), benchmark (B), utility (U), discovery receipt "
         "(R), Exchange (X) and transfer (T).",
         "",
+        "Each named check appears in one group, in order of preference. A candidate case "
+        "takes precedence over any earlier wheel, then archived reports, then no recorded "
+        "execution. [Inspect exact cases and missing citations](executions.md).",
+        "",
         "[Historical records](historical-cases.md) count named checks found in archived reports. "
         "A file match requires the test and all listed sources to match that check's latest "
         "historical input hashes. Neither count reports a current test run.",
@@ -716,6 +768,13 @@ def criteria(data: Row) -> str:
                     f"**{name}** — " + ", ".join(link(r, data["lines"]) for r in row[field]),
                     "",
                 ]
+        record = data["records"][key]
+        lines += [
+            f"[Cited functions](graph.html#{key}) · {record['candidate']} on candidate · "
+            f"{record['prior_installed_only']} on earlier wheels only · "
+            f"{record['historical_only']} in archives only · {record['absent']} unobserved",
+            "",
+        ]
         selection = installed_cases(data, key)
         if selection["cases"]:
             for report in selection["reports"]:

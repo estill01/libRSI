@@ -31,6 +31,8 @@ aside:focus{outline:none}.main{align-items:stretch}.box{display:flex;flex-direct
 .installed p,.sites p{margin-bottom:6px;color:var(--ink2);line-height:1.4;overflow-wrap:anywhere}
 .sites .ranges{display:flex;flex-wrap:wrap;gap:6px}
 .ranges a{font:12px var(--mono);padding:5px 7px;background:var(--pale);border-radius:4px}
+.totals{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px 12px;margin:6px 0 8px;font-variant-numeric:tabular-nums}
+.totals dd{margin:0;font-weight:650;text-align:right}.missing summary{color:var(--teal);cursor:pointer}
 </style>
 </head>
 <body>
@@ -46,8 +48,16 @@ aside:focus{outline:none}.main{align-items:stretch}.box{display:flex;flex-direct
 <select id="series" aria-label="Register"></select><select id="status" aria-label="Review or work status"></select>
 <select id="archive" aria-label="Test records" hidden>
 <option value="">Test records · All</option>
-<option value="candidate">Candidate wheel only</option>
+<optgroup label="Candidate wheel">
+<option value="candidate">Any cited check</option>
+<option value="full-current">All cited checks on candidate</option>
+<option value="no-current">None on candidate</option>
+</optgroup>
+<optgroup label="All available records">
 <option value="installed">Installed case recorded</option>
+<option value="all-seen">All cited checks recorded</option>
+<option value="unseen">Missing at least one record</option>
+</optgroup>
 <optgroup label="Historical reports">
 <option value="all">All tests recorded</option>
 <option value="some">Some tests recorded</option>
@@ -91,7 +101,7 @@ for(const revision of wheels){
   if(revision===data.installed.candidate)continue;
   text($('archive'),'option','Earlier wheel · '+revision.slice(0,7)).value=revision;
 }
-$('archive').querySelector('[value="candidate"]').textContent='Candidate wheel only · '+data.installed.candidate.slice(0,7);
+$('archive').querySelector('[value="candidate"]').textContent='Any on candidate · '+data.installed.candidate.slice(0,7);
 const profiles={A:'Audit',H:'Reliability',D:'Discovery',E:'Evaluation',X:'Transfer',R:'Release'};
 const codes={S:'Module',N:'Named case',R:'Discovery receipt',U:'Utility',B:'Benchmark',T:'Transfer',X:'Exchange'};
 const trialCases=new Set(criteria.flatMap(k=>items[k].tests||[]));
@@ -138,6 +148,26 @@ function reference(parent,label,path,line){
   const link=text(parent,'a',label);
   link.href='https://github.com/estill01/libRSI/blob/main/'+path.split('/').map(encodeURIComponent).join('/')+(line?'#L'+line:'');
   link.rel='noopener noreferrer';link.target='_blank';
+}
+function citationSummary(parent,k){
+  const tally=data.records[k], refs=items[k].tests||[];
+  if(!refs.length)return;
+  text(parent,'h3','Execution evidence');
+  const rows=text(parent,'dl','','totals');
+  for(const [key,label] of [['candidate','Candidate · '+data.installed.candidate.slice(0,7)],['prior_installed_only','Earlier wheel, no candidate'],['historical_only','Archived reports only'],['absent','No record']]){
+    text(rows,'dt',label);
+    text(rows,'dd',tally[key]).dataset.group=key;
+  }
+  text(parent,'p','Each cited function counts once. A recorded case can cover just part of a requirement.','note');
+  if(tally.absent){
+    const fold=text(parent,'details','','missing');
+    text(fold,'summary','Show unobserved checks ('+tally.absent+')');
+    const list=text(fold,'ul','','links');
+    for(const ref of refs)if(!historical.tests[ref]&&!data.installed.tests[ref]){
+      const [path,name]=ref.split('::');
+      reference(text(list,'li'),name,path,lines[ref]);
+    }
+  }
 }
 function archivedChecks(parent,k){
   const archive=historical.items[k], n=items[k].tests?.length||0;
@@ -237,7 +267,7 @@ function inspect(k){
   text(d,'h3','Acceptance');text(d,'p',t.acceptance);
   if(t.finding){text(d,'h3','Review');text(d,'p',t.finding)}
   if(t.limit||t.gap){text(d,'h3',work?'Scope':'Remaining limit');text(d,'p',t.limit||t.gap,'caution')}
-  if(!work)archivedChecks(d,k);
+  if(!work){citationSummary(d,k);archivedChecks(d,k)}
   linksTo(d,'Prerequisites',t.needs);
   if(work){
     linksTo(d,'Enables',children(k));linksTo(d,'Related criteria and blocks',t.links);
@@ -272,6 +302,11 @@ function matches(){
     if(scope&&(mode==='work'?k[0]:node.series)!==scope)return false;
     if(mode!=='work'&&archive){
       const {recorded,both_same}=historical.items[k], total=node.tests?.length||0;
+      const tally=data.records[k];
+      if(archive==='full-current'&&(!total||tally.candidate!==total))return false;
+      if(archive==='no-current'&&(!total||tally.candidate))return false;
+      if(archive==='all-seen'&&(!total||tally.absent))return false;
+      if(archive==='unseen'&&!tally.absent)return false;
       const build=archive==='candidate'?data.installed.candidate:archive;
       if(wheels.has(build)&&!data.installed.reports.some(r=>r.revision===build&&node.tests?.some(ref=>r.tests[ref])))return false;
       if(archive==='installed'&&!node.tests?.some(ref=>data.installed.tests[ref]))return false;
@@ -291,7 +326,7 @@ function render(focus=false) {
   const keys=matches();let chosen=keys.includes(selected)?selected:keys[0];
   if(chosen){
     selected=chosen;
-    if(location.hash!=='#'+selected){
+    if(document.readyState!=='loading'&&location.hash!=='#'+selected){
       // A local file or embedded view may not allow History updates.
       try { window.history?.replaceState(null,'','#'+selected) } catch {}
     }
@@ -301,7 +336,7 @@ function render(focus=false) {
     toggle($(id),flag); $(id).hidden=!work;
   }
   $('summary').textContent=keys.length+' of '+(work?ids.length:mode==='modules'?196:criteria.length)+(work?' tasks':' criteria');
-  $('foot').textContent=work?'Read left to right. Tasks in the same wave can proceed together. Drag the background or scroll to explore. Select Remaining to regroup unfinished work by the earliest next step. Ready locally excludes tasks waiting on independent input.':'Covered means a specific assertion was found. Recorded counts refer only to historical reports. A file match requires the test and every listed source to match its recorded inputs. Links open repository sources.';
+  $('foot').textContent=work?'Read left to right. Tasks in the same wave can proceed together. Drag the background or scroll to explore. Select Remaining to regroup unfinished work by the earliest next step. Ready locally excludes tasks waiting on independent input.':'Covered means a specific assertion was found. Candidate counts refer to installed cases on the reviewed wheel. Unobserved means no installed or archived record was found. Links open repository sources.';
   sheet.replaceChildren();sheet.className=list?'rows':'sheet';
   sheet.style.width=sheet.style.height='';
   inspect(chosen);
@@ -358,7 +393,7 @@ function render(focus=false) {
     if(!list)tag(head,state(k));
     card.title=v.title;const title=text(card,'span',v.title,'maintext');
     if(list){
-      const context=work?[profiles[k[0]],...v.needs]:[v.series,v.block,codes[v.evidence],historical.items[k].recorded+'/'+(v.tests?.length||0)+' recorded'];
+      const context=work?[profiles[k[0]],...(v.needs.length>5?[v.needs.length+' prerequisites']:v.needs)]:[v.series,v.block,codes[v.evidence],data.records[k].candidate+'/'+(v.tests?.length||0)+' on candidate',data.records[k].absent+' unobserved'];
       text(title,'span',context.filter(Boolean).join(' · '),'sub');
       tag(head,state(k));
     }

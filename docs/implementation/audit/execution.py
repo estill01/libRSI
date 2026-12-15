@@ -163,11 +163,24 @@ def reconcile(data: Row) -> Row:
             ),
             f"No cited passing execution for {key}",
         )
-        items[key] = dict(
-            historical=refs_old,
-            installed=refs_new,
+        on_candidate = [
+            ref
+            for ref in refs_new
+            if iruns[current[ref]["run"]]["revision"] == data["installed"]["candidate"]
+        ]
+        groups = dict(
+            candidate=on_candidate,
+            prior_installed_only=[r for r in refs_new if r not in on_candidate],
+            historical_only=[r for r in refs_old if r not in current],
             absent=[r for r in refs if r not in old and r not in current],
         )
+        require(
+            {k: len(v) for k, v in groups.items()} == data["records"].get(key)
+            and len(set(refs)) == len(refs),
+            f"Inconsistent citation counts for {key}",
+        )
+        items[key] = dict(historical=refs_old, installed=refs_new, **groups)
+    require(items.keys() == data["records"].keys(), "Unexpected citation counts")
 
     def count(ids: list[str]) -> Row:
         rows = [items[k] for k in ids]
@@ -177,6 +190,10 @@ def reconcile(data: Row) -> Row:
             installed=sum(bool(r["installed"]) for r in rows),
             both=sum(bool(r["installed"] and r["historical"]) for r in rows),
             all_citations_observed=sum(not r["absent"] for r in rows),
+            candidate=sum(bool(r["candidate"]) for r in rows),
+            all_on_candidate=sum(
+                len(items[k]["candidate"]) == len(data["items"][k]["tests"]) for k in ids
+            ),
         )
 
     return dict(
@@ -189,13 +206,6 @@ def reconcile(data: Row) -> Row:
             ),
             historical_reports=len(data["historical"]["runs"]),
             installed_reports=len(iruns),
-            candidate=sum(
-                any(
-                    iruns[current[ref]["run"]]["revision"] == data["installed"]["candidate"]
-                    for ref in row["installed"]
-                )
-                for row in items.values()
-            ),
         ),
         items=items,
         runs=hruns | iruns,

@@ -28,6 +28,7 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
 
     data = json.loads(page.locator("#payload").inner_text())
     tasks = data["tasks"]
+    assert page.evaluate("window.scrollY === 0 && location.hash === ''")
     assert set(ids()) == set(tasks)
     assert page.locator("svg path").count() == sum(len(t["needs"]) for t in tasks.values())
     layout()
@@ -157,13 +158,35 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
             assert {"EVA-011", "T-13", "DSC-011"} <= set(ids()) and "T-14" not in ids()
         layout()
     archive = data["historical"]["items"]
-    for selector in ("none", "all", "some", "same"):
+    current = {
+        ref
+        for run in installed["reports"]
+        if run["revision"] == installed["candidate"]
+        for ref in run["tests"]
+    }
+    prior = set(installed["tests"]) - current
+    old = data["historical"]["tests"].keys() - current - prior
+    for selector in (
+        "none",
+        "all",
+        "some",
+        "same",
+        "all-seen",
+        "full-current",
+        "no-current",
+        "unseen",
+    ):
         page.locator("#archive").select_option(selector)
 
         def includes(key: str, selector: str = selector) -> bool:
-            count = len(data["items"][key]["tests"])
+            refs = set(data["items"][key]["tests"])
+            count = len(refs)
             past = archive[key]["recorded"]
             return {
+                "all-seen": bool(count) and refs <= (current | prior | old),
+                "unseen": bool(refs - current - prior - old),
+                "no-current": bool(count) and not refs & current,
+                "full-current": bool(count) and refs <= current,
                 "all": bool(count) and past == count,
                 "none": past == 0,
                 "some": 0 < past < count,
@@ -171,7 +194,23 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
             }[selector]
 
         assert set(ids()) == {k for k in archive if includes(k)}
+    missing_id = max(ids(), key=lambda k: data["records"][k]["absent"])
+    page.locator(f"#{missing_id}").press("Enter")
+    for field, n in data["records"][missing_id].items():
+        assert detail.locator(f'[data-group="{field}"]').inner_text() == str(n)
+    detail.locator(".missing summary").click()
+    nodes = detail.locator(".missing a")
+    missing = set(data["items"][missing_id]["tests"]) - current - prior - old
+    assert nodes.count() == len(missing) > 0 and nodes.first.is_visible()
+    assert set(nodes.all_text_contents()) == {ref.split("::")[1] for ref in missing}
     layout()
+    page.locator("#modules").click()
+    page.locator("#archive").select_option("unseen")
+    assert len(ids()) == 116
+    page.locator("#archive").select_option("full-current")
+    assert len(ids()) == 14
+    page.locator("#archive").select_option("no-current")
+    assert len(ids()) == 21
     page.locator("#work").click()
     page.locator("#list").click()
     assert len(ids()) == len(tasks)

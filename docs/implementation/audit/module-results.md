@@ -23,9 +23,9 @@ meaningful check can address several requirements.
   **21** only match earlier installed builds. Use the exact variants and
   input hashes in each [trace](executions.md) before relying on a match.
 * **80** have records for every cited function when earlier installed
-  builds and archived reports are included. Just **14** have records for
-  every function on this wheel. The other **116** have at least one
-  citation without an execution in the records reviewed here.
+  builds and archived reports are included. The remaining **116** have
+  at least one citation without an execution in these records. Just
+  **14** have records for every function on this wheel.
 * DEP-004 remains external. Checking packaging assumptions, rejecting
   metadata drift and running selected Linux installs leave CI untested.
 

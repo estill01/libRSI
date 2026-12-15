@@ -20,15 +20,43 @@ def test_every_criterion_resolves_to_a_report_with_exact_executions(
     assert index["items"].keys() == data["items"].keys()
     assert len(index["items"]) == 394
     assert index["summary"]["original_module"]["historical"] == 196
-    assert index["summary"]["installed"] >= 20
+    summary = index["summary"]
+    assert summary["installed"] == 234
+    assert summary["candidate"] == 187
+    assert summary["all_on_candidate"] == 14
+    assert summary["original_module"] == dict(
+        criteria=196,
+        historical=196,
+        installed=196,
+        both=196,
+        all_citations_observed=80,
+        candidate=175,
+        all_on_candidate=14,
+    )
     assert index["summary"]["observed_functions"] < index["summary"]["cited_functions"]
     assert index["summary"]["all_citations_observed"] < 394
     for key in index["items"]:
         trace = execution.trace(data, index, key)
         assert trace["runs"] and trace["work"]
         assert set(trace["tests"]) == set(trace["criterion"]["tests"])
+        fields = ("candidate", "prior_installed_only", "historical_only", "absent")
+        counts = data["records"][key]
+        citations = trace["citations"]
+        assert {field: len(citations[field]) for field in fields} == counts
+        assert sum(counts.values()) == len(trace["tests"])
+        assert {ref for field in fields for ref in citations[field]} == trace["tests"].keys()
         for ref, row in trace["tests"].items():
             assert row["line"] > 0 and row["static_sites"]["ranges"]
+            if "installed" in row:
+                run = trace["runs"][row["installed"]["run"]]
+                group = (
+                    "candidate"
+                    if run["revision"] == data["installed"]["candidate"]
+                    else "prior_installed_only"
+                )
+                assert ref in citations[group]
+            elif "historical" in row:
+                assert ref in citations["historical_only"]
             if ref in trace["citations"]["absent"]:
                 assert not {"historical", "installed"} & row.keys()
                 continue
@@ -73,7 +101,9 @@ def test_earlier_failures_and_current_external_status_survive_the_join(
     )
 
 
-@pytest.mark.parametrize("field", ["parameters", "history", "command", "installed", "missing"])
+@pytest.mark.parametrize(
+    "field", ["parameters", "history", "command", "installed", "missing", "overcredit", "extra"]
+)
 def test_removing_or_inventing_execution_evidence_fails(
     evidence: tuple[plan.Row, plan.Row],
     field: str,
@@ -82,7 +112,14 @@ def test_removing_or_inventing_execution_evidence_fails(
     data, index = evidence
     archive = data["historical"]
     row = next(r for r in archive["tests"].values() if r.get("parameters"))
-    if field == "installed":
+    if field == "overcredit":
+        key = next(k for k, v in index["items"].items() if v["absent"])
+        counts = data["records"][key]
+        monkeypatch.setitem(counts, "absent", counts["absent"] - 1)
+        monkeypatch.setitem(counts, "candidate", counts["candidate"] + 1)
+    elif field == "extra":
+        monkeypatch.setitem(data["records"], "unrelated", {})
+    elif field == "installed":
         monkeypatch.setitem(data["installed"]["reports"][0], "cases", ["invented"])
     elif field == "missing":
         name = next(k for k, v in index["items"].items() if v["absent"])
@@ -93,7 +130,9 @@ def test_removing_or_inventing_execution_evidence_fails(
         monkeypatch.setitem(row, "parameters", [*row["parameters"], "invented"])
     else:
         monkeypatch.setitem(row, "history", {})
-    with pytest.raises(ValueError, match="variant|history|command|installed|No cited"):
+    with pytest.raises(
+        ValueError, match="variant|history|command|installed|No cited|citation counts"
+    ):
         execution.reconcile(data)
 
 

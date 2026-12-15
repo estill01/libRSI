@@ -52,6 +52,13 @@ does not establish the claim. Earlier and current statuses remain separate.
   `previous` field gives the earlier verification or limitation. `work` links
   related engineering and study records with their scope, effects and document
   hashes. An open independent decision can have local test evidence.
+- The four lists in `citations` named `candidate`, `prior_installed_only`,
+  `historical_only` and `absent` partition the test functions. A candidate
+  case wins over an earlier wheel. An earlier wheel wins over archived
+  results. The `installed` and `historical` lists preserve overlapping
+  results. The [interactive graph](graph.html) includes **All cited checks
+  on candidate**, **None on candidate** and **Missing at least one record**
+  filters. Open **Show unobserved checks** to find the source for each gap.
 - `citations.absent` means the function did not occur in these reports.
   Additional experiments or focused tests may exist elsewhere. In `tests`, use
   `line` and `static_sites` to locate the current checks. Inspect the body and
