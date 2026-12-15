@@ -6,11 +6,35 @@ from collections.abc import Mapping
 from typing import Any, Protocol, runtime_checkable
 
 from ..records import Observation, SemanticRecord, TargetRef, TargetSnapshot
-from ..runtime import RuntimeStore
+from ..runtime import RunState, RuntimeStore
+
+
+class _RunReader(Protocol):
+    def resume(self, run_id: str) -> RunState | None: ...
+
+
+class LearningReader(Protocol):
+    """Read-only subset used for historical inspection, without effect authority."""
+
+    @property
+    def runtime(self) -> _RunReader: ...
+
+    @property
+    def target(self) -> TargetRef:
+        """Stable profile identity shared by all strategy snapshots."""
+        ...
+
+    def snapshot(self, configuration: Mapping[str, Any]) -> TargetSnapshot:
+        """Canonicalize a nonempty configuration for this profile without applying it."""
+        ...
+
+    def cached(self, pass_id: str, key: str) -> SemanticRecord | None:
+        """Load and validate a completed record; return None only when absent."""
+        ...
 
 
 @runtime_checkable
-class LearningStore(Protocol):
+class LearningStore(LearningReader, Protocol):
     """Bindings for one profile, independent of its storage backend.
 
     The host serializes all profile use, including effects and recovery. A shared
@@ -27,11 +51,6 @@ class LearningStore(Protocol):
         ...
 
     @property
-    def target(self) -> TargetRef:
-        """Stable profile identity shared by all strategy snapshots."""
-        ...
-
-    @property
     def active(self) -> TargetSnapshot:
         """Current strategy, bound to this profile's stable target identity."""
         ...
@@ -44,10 +63,6 @@ class LearningStore(Protocol):
     @property
     def pass_ids(self) -> tuple[str, ...]:
         """All recorded pass identities, including completed and failed passes."""
-        ...
-
-    def snapshot(self, configuration: Mapping[str, Any]) -> TargetSnapshot:
-        """Canonicalize a nonempty configuration for this profile without applying it."""
         ...
 
     def feedback(self, task_id: str | None = None) -> tuple[Observation, ...]:
@@ -72,10 +87,6 @@ class LearningStore(Protocol):
         Reuse identical inputs; reject conflicting identities, stale baselines,
         or another pending pass.
         """
-        ...
-
-    def cached(self, pass_id: str, key: str) -> SemanticRecord | None:
-        """Load and validate a completed record; return None only when absent."""
         ...
 
     def remember(self, pass_id: str, key: str, record: SemanticRecord) -> None:

@@ -63,6 +63,65 @@ def _timing_independent(content: bytes, record: SemanticRecord) -> str:
     return canonical_json(payload)
 
 
+def _strategy_snapshot(target: TargetRef, configuration: Mapping[str, Any]) -> TargetSnapshot:
+    if not isinstance(configuration, Mapping) or not configuration:
+        raise ValueError("strategy configuration must be a nonempty JSON object")
+    return TargetSnapshot(
+        target=target,
+        revision=digest(configuration),
+        state=configuration,
+    )
+
+
+def _bound_record(ref: ArtifactRef, content: bytes) -> SemanticRecord:
+    """Check canonical identity after the artifact store verifies and expands bytes."""
+    compressed = ref.artifact_id.endswith(".zlib")
+    record = deserialize_record(content.decode("utf-8"))
+    stem = f"records/{record.record_type}/{record.root}"
+    name = f"{stem}.json.zlib" if compressed else f"{stem}.json"
+    if (
+        ref.artifact_id != name
+        and ref.artifact_id != f"{stem}.{hashlib.sha256(content).hexdigest()}.json"
+    ):
+        raise ValueError("profile artifact does not name its canonical record")
+    return record
+
+
+def _validate_bindings(value: dict[str, Any], schema: int, index_scope: str | None) -> None:
+    """Shared profile contract for the durable owner and read-only inspection."""
+    fields = {
+        "schema",
+        "profile_id",
+        "initial",
+        "active",
+        "last_effect",
+        "feedback",
+        "passes",
+        "pending_pass",
+    }
+    if schema == 2:
+        fields.add("task_admissions")
+    if isinstance(value, dict) and "task_index" in value:
+        fields.add("task_index")
+        RecordRef(record_type="observation", root=value["task_index"])
+        if value.get("feedback") or value.get("task_admissions"):
+            raise ValueError("profile cannot mix indexed and embedded task bindings")
+    if (
+        not isinstance(value, dict)
+        or set(value) != fields
+        or (index_scope is not None and value.get("task_index") != index_scope)
+        or type(value["schema"]) is not int
+        or value["schema"] != schema
+        or not isinstance(value["passes"], dict)
+        or not isinstance(value["feedback"], list)
+        or not isinstance(value.get("task_admissions", {}), dict)
+    ):
+        raise ValueError("unsupported learning profile bindings")
+    pending = value["pending_pass"]
+    if pending is not None and (not isinstance(pending, str) or pending not in value["passes"]):
+        raise ValueError("pending learning pass lost its input binding")
+
+
 class LocalLearningStore:
     """Persist one consumer profile; callers serialize all use of its directory.
 
@@ -182,13 +241,7 @@ class LocalLearningStore:
         self._closed = True
 
     def snapshot(self, configuration: Mapping[str, Any]) -> TargetSnapshot:
-        if not isinstance(configuration, Mapping) or not configuration:
-            raise ValueError("strategy configuration must be a nonempty JSON object")
-        return TargetSnapshot(
-            target=self.target,
-            revision=digest(configuration),
-            state=configuration,
-        )
+        return _strategy_snapshot(self.target, configuration)
 
     def _sync_directories(self, directory: Path) -> None:
         """Persist entries through the first already-durable ancestor.
@@ -266,15 +319,7 @@ class LocalLearningStore:
         compressed = ref.artifact_id.endswith(".zlib")
         if compressed:
             content = decompress_bytes(content)
-        record = deserialize_record(content.decode("utf-8"))
-        stem = f"records/{record.record_type}/{record.root}"
-        name = f"{stem}.json.zlib" if compressed else f"{stem}.json"
-        if (
-            ref.artifact_id != name
-            and ref.artifact_id != f"{stem}.{hashlib.sha256(content).hexdigest()}.json"
-        ):
-            raise ValueError("profile artifact does not name its canonical record")
-        return record
+        return _bound_record(ref, content)
 
     def _read_state(self) -> tuple[dict[str, Any], TargetSnapshot]:
         self._require_open()
@@ -286,42 +331,12 @@ class LocalLearningStore:
             self._sync_directories(self._path.parent)
             self._profile_sync_pending = False
         value = json.loads(self._path.read_text(encoding="utf-8"))
-        fields = {
-            "schema",
-            "profile_id",
-            "initial",
-            "active",
-            "last_effect",
-            "feedback",
-            "passes",
-            "pending_pass",
-        }
-        if self._schema == 2:
-            fields.add("task_admissions")
-        if isinstance(value, dict) and "task_index" in value:
-            fields.add("task_index")
-            RecordRef(record_type="observation", root=value["task_index"])
-            if value.get("feedback") or value.get("task_admissions"):
-                raise ValueError("profile cannot mix indexed and embedded task bindings")
-        if (
-            not isinstance(value, dict)
-            or set(value) != fields
-            or (self._index is not None and value.get("task_index") != self._index.scope)
-            or type(value["schema"]) is not int
-            or value["schema"] != self._schema
-            or not isinstance(value["passes"], dict)
-            or not isinstance(value["feedback"], list)
-            or not isinstance(value.get("task_admissions", {}), dict)
-        ):
-            raise ValueError("unsupported learning profile bindings")
+        _validate_bindings(value, self._schema, self._index.scope if self._index else None)
         if value["profile_id"] != self.profile_id:
             raise ValueError("learning directory belongs to another profile")
         active = self._load(value["active"])
         if not isinstance(active, TargetSnapshot) or active.target != self.target:
             raise ValueError("active strategy belongs to another profile")
-        pending = value["pending_pass"]
-        if pending is not None and (not isinstance(pending, str) or pending not in value["passes"]):
-            raise ValueError("pending learning pass lost its input binding")
         return value, active
 
     def _read(self) -> dict[str, Any]:

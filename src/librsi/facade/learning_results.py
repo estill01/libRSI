@@ -9,7 +9,7 @@ from ..investigation import InvestigationResult
 from ..records import Observation, Outcome, TargetSnapshot
 from ..rsi import RSIResult
 from .learning_requests import reasoning_run, reflection_request
-from .learning_store import LearningStore
+from .learning_store import LearningReader
 
 LearningTerminal = Outcome | InvestigationResult | ImprovementResult | RSIResult
 
@@ -56,7 +56,7 @@ def verification_version(inputs: Observation) -> int:
 
 
 def learning_result(
-    store: LearningStore, inputs: Observation, native: LearningTerminal
+    store: LearningReader, inputs: Observation, native: LearningTerminal
 ) -> LearningResult:
     """Bind a native result to its historical inputs, without asserting currentness."""
     if not isinstance(native, (Outcome, InvestigationResult, ImprovementResult, RSIResult)):
