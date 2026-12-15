@@ -1073,6 +1073,7 @@
         "E-20",
         "E-21",
         "E-22",
+        "E-23",
         "H-10",
         "H-11",
         "H-12",
@@ -3340,6 +3341,33 @@
         "tests/test_tuning_routing.py::test_capture_route_enforces_reference_on_active_branch",
         "tests/test_tuning_routing.py::test_persistent_route_replay_binds_measurement_range_without_rebilling",
         "tests/test_tuning_routing.py::test_support_formula_matches_group_enumeration_when_one_group_uses_both_routes"
+      ],
+      "effect": "not applicable"
+    },
+    "E-23": {
+      "title": "Make the direct scheduling comparator reusable on other finite menus",
+      "needs": [
+        "E-22"
+      ],
+      "state": "checked",
+      "links": [
+        "E2E-009",
+        "DSC-084"
+      ],
+      "acceptance": "Rank complete, independent, compatible development groups after their local fallback. Hold the proposal count fixed, bind the history on resume, respect filters and budgets, and reproduce the recorded order and best score on each of the 50 larger tasks.",
+      "limit": "One scalar score on one fixed finite space. The host establishes independence, objective meaning and target identity. Replaying 212 scores adds no new observations or evidence of transfer to another domain.",
+      "refs": [
+        "src/librsi/search/history.py::Development",
+        "src/librsi/search/history.py::shortlist",
+        "docs/search-history.md",
+        "docs/implementation/audit/scheduling/history.py",
+        "tests/test_search_history.py::test_fallback_changes_order_and_parallel_target_can_lose_under_shift",
+        "tests/test_search_history.py::test_identity_rejects_duplicate_groups_and_retimed_copies",
+        "tests/test_search_history.py::test_exclusions_and_filters_skip_without_expanding_the_shortlist",
+        "tests/test_search_history.py::test_budget_cancellation_and_scalar_target_checks",
+        "tests/test_search_history.py::test_history_name_pins_resume_and_aliases_fail_before_work",
+        "tests/test_audit_history.py::test_history_reconstructs_the_original_order_and_measured_outcomes",
+        "tests/test_audit_history.py::test_history_does_not_use_a_held_out_task_or_reorder_a_recorded_outcome"
       ],
       "effect": "not applicable"
     }

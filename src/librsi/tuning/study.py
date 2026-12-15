@@ -22,6 +22,7 @@ from ..identity import FrozenMap, digest
 from ..objectives import _bound, _number, _reported
 from ..resources import BudgetExceeded, Cancelled, Ledger
 from ..search import Proposal, Real, SearchContext, Space, Strategy
+from ..search.history import _check_names
 from ._binding import Binding, Fn, bind_function, signature, validate_calls
 from ._cases import Case, Roster, bind
 from .project import Project
@@ -299,6 +300,9 @@ def prepare(
         raise ValueError("persistent studies require a profile, version and private case key")
     if case_key is not None and (type(case_key) is not bytes or len(case_key) < 32):
         raise ValueError("supply at least 32 private bytes for case identities")
+    if strategies:
+        strategies = dict(strategies)
+        _check_names(strategies)
     if strategies and (version is None or budget is None):
         raise ValueError("register a strategy version and its explicit resource allowance")
     for strategy in (strategies or {}).values():

@@ -84,6 +84,9 @@ The same interface accepts JAZ, DSPy, GEPA and symbolic proposers.
 Pass a mapping from versioned names to bindings in `strategies` and choose
 one with `strategy`, or offer them to the adaptive portfolio. The scoring
 function and the optional feasibility predicate must remain host-controlled.
+For a small fixed menu with complete scalar development results, try a
+[shortlist from past searches](search-history.md). The host still measures
+all proposed configurations on the new task.
 
 A proposer can add dimensions with `Proposal(config, dimensions, provenance)`
 when the host explicitly sets `allow_discovery=True`. The new dimension types

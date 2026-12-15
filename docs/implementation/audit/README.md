@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1051 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1058 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. 3 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. 4 candidate inputs have changed. 3 criteria cite at least one such function.
 
 The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-checks-267148e.json) selections on `267148e` contain 59 passing cases on that earlier build. Across both wheels 35 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -172,8 +172,9 @@ Wave | Task | Needs | State | Effect
 18 | [E-21](#e-21) Freeze a test of a learned two-probe search on larger schedules | E-06, E-20 | reviewed | not applicable
 18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
-20 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
-21 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
+21 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+22 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -459,7 +460,7 @@ Only registered, trusted pure callables. Cancellation fences later dispatch. Res
 Related work includes B4, B17, B19, B22.
 
 - [`tuning.md`](../../../docs/tuning.md)
-- [`prepare`](../../../src/librsi/tuning/study.py#L265)
+- [`prepare`](../../../src/librsi/tuning/study.py#L266)
 - [`test_plan_discovers_literal_choices_then_tests_only_a_frozen_winner_on_unseen_groups`](../../../tests/test_tuning_study.py#L16)
 - [`test_held_out_failure_retains_priced_incumbent_and_cannot_trigger_reranking`](../../../tests/test_tuning_study.py#L51)
 - [`test_defaults_time_exact_answers_on_copies_and_never_accept_a_fast_boolean`](../../../tests/test_tuning_study.py#L73)
@@ -1252,7 +1253,7 @@ Use a fresh study and independent cases for changed callable conventions. Host d
 Related work includes B36, B46.
 
 - [`validate_calls`](../../../src/librsi/tuning/_binding.py#L192)
-- [`Recommendation.net_lower`](../../../src/librsi/tuning/study.py#L154)
+- [`Recommendation.net_lower`](../../../src/librsi/tuning/study.py#L155)
 - [`test_pricing_preserves_exact_decimal_break_even_and_refuses_overflow`](../../../tests/test_tuning_study.py#L259)
 - [`test_case_representation_and_shared_containers_cannot_replay_old_scores`](../../../tests/test_tuning_study.py#L299)
 - [`test_registration_refuses_lossy_baselines_and_invalid_proposers_before_any_calls`](../../../tests/test_tuning_study.py#L332)
@@ -1518,7 +1519,7 @@ A running callback must return or cooperate before search can settle.
 
 Related work includes SRC-008, ECO-010.
 
-- [`SearchSession._completed`](../../../src/librsi/search/engine.py#L312)
+- [`SearchSession._completed`](../../../src/librsi/search/engine.py#L314)
 - [`search.md`](../../../docs/search.md)
 - [`test_final_score_from_a_stopped_strategy_is_neither_applied_nor_saved`](../../../tests/test_search_branch_completion.py#L20)
 - [`test_manual_tell_after_parent_cancellation_does_not_update_portfolio`](../../../tests/test_search_branch_completion.py#L67)
@@ -2319,7 +2320,7 @@ One explicit argument and a finite settings menu. A threshold interpolates betwe
 Related work includes EVA-011, EVA-012, DSC-089.
 
 - [`bind_route`](../../../src/librsi/tuning/routing.py#L195)
-- [`Trial.choice_for`](../../../src/librsi/tuning/study.py#L241)
+- [`Trial.choice_for`](../../../src/librsi/tuning/study.py#L242)
 - [`tuning-route.md`](../../../docs/tuning-route.md)
 - [`test_cutoffs_only_from_development_and_charge_every_call_including_holds`](../../../tests/test_tuning_routing.py#L39)
 - [`test_changed_traffic_vetoes_qualified_route_and_default_is_preserved`](../../../tests/test_tuning_routing.py#L96)
@@ -2328,3 +2329,25 @@ Related work includes EVA-011, EVA-012, DSC-089.
 - [`test_capture_route_enforces_reference_on_active_branch`](../../../tests/test_tuning_routing.py#L167)
 - [`test_persistent_route_replay_binds_measurement_range_without_rebilling`](../../../tests/test_tuning_routing.py#L188)
 - [`test_support_formula_matches_group_enumeration_when_one_group_uses_both_routes`](../../../tests/test_tuning_routing.py#L219)
+
+### E-23
+
+**Make the direct scheduling comparator reusable on other finite menus**
+
+Rank complete, independent, compatible development groups after their local fallback. Hold the proposal count fixed, bind the history on resume, respect filters and budgets, and reproduce the recorded order and best score on each of the 50 larger tasks.
+
+One scalar score on one fixed finite space. The host establishes independence, objective meaning and target identity. Replaying 212 scores adds no new observations or evidence of transfer to another domain.
+
+Related work includes E2E-009, DSC-084.
+
+- [`Development`](../../../src/librsi/search/history.py#L46)
+- [`shortlist`](../../../src/librsi/search/history.py#L181)
+- [`search-history.md`](../../../docs/search-history.md)
+- [`history.py`](../../../docs/implementation/audit/scheduling/history.py)
+- [`test_fallback_changes_order_and_parallel_target_can_lose_under_shift`](../../../tests/test_search_history.py#L61)
+- [`test_identity_rejects_duplicate_groups_and_retimed_copies`](../../../tests/test_search_history.py#L128)
+- [`test_exclusions_and_filters_skip_without_expanding_the_shortlist`](../../../tests/test_search_history.py#L249)
+- [`test_budget_cancellation_and_scalar_target_checks`](../../../tests/test_search_history.py#L263)
+- [`test_history_name_pins_resume_and_aliases_fail_before_work`](../../../tests/test_search_history.py#L288)
+- [`test_history_reconstructs_the_original_order_and_measured_outcomes`](../../../tests/test_audit_history.py#L8)
+- [`test_history_does_not_use_a_held_out_task_or_reorder_a_recorded_outcome`](../../../tests/test_audit_history.py#L17)

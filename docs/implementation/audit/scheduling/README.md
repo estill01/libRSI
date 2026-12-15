@@ -123,3 +123,21 @@ python -IB "$study/estimate.py" source.json.gz target.json.gz report.json
 The fixed report check applies to the original records. A fresh run
 has different clocks. Keep new evidence separate and inspect any change
 to the input set, decisions, trial choices or arithmetic.
+
+## Reuse this policy elsewhere
+
+Try [search history](../../../search-history.md) on complete development
+tables with one scalar objective and a measured fallback. The [history
+replay](history.py) takes eight completed tables, ranks all 14 rules
+and reconstructs the proposal and resulting score for every one of the
+50 terminal tasks. To reproduce from an installation containing that API,
+run `python -IB docs/implementation/audit/scheduling/history.py`.
+
+The 212 evaluations here are lookups of 112 development and 100 held-out
+scores. Before supplying a target score, the replay requires the strategy
+to propose the same rule at that position. It checks the seed, fresh
+provenance, trial score and retained best including the baseline. The
+original implementation directly traversed a two-rule grid. The new
+implementation proposes the same two points in the 14-rule space.
+This is a behavioral check with the same data. It supplies no new
+schedules, independent evidence, running time comparison or authorization.

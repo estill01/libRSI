@@ -16,6 +16,7 @@ from uuid import uuid4
 
 from ..identity import FrozenMap, canonical_json, digest
 from ..resources import Ledger
+from .history import _check_names, _Shortlist
 from .portfolio import Portfolio, reward
 from .records import Proposal, SearchContext, SearchResult, Strategy, Trial, scores
 from .space import Dimension, Space, _decode_dimensions
@@ -130,6 +131,7 @@ class SearchSession:
         self._stop = "paused"
         self._path = Path(checkpoint) if checkpoint is not None else None
         custom = dict(strategies or {})
+        _check_names(custom)
         self._portfolio = Portfolio(self.space, strategy, custom, selector, family)
         self._identity = digest(
             {
@@ -401,7 +403,7 @@ class SearchSession:
                     retry,
                 )
                 point: Mapping[str, Any] | Proposal | None
-                if isinstance(method, Grid | OrderedProbe):
+                if isinstance(method, Grid | OrderedProbe | _Shortlist):
                     # Stream past arbitrary infeasible or equivalent proposals without
                     # materializing a Cartesian product or imposing a hidden retry cutoff.
                     point = method.first_eligible(context, self._eligible)
