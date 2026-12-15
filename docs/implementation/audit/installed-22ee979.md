@@ -2,6 +2,8 @@
 
 [Build](build.md) · [Focused cases](observations.md) · [Offline checker](installed_candidate.py)
 
+For the exact checker and scripts used here, use the full checkout at `d3fb39a`.
+[Follow-up results](storage-results.md) use a different build and keep these observations intact.
 These records use the same [wheel and source archive](evidence/build-22ee979.json).
 To recheck the retained measurements without installing dependencies into another
 environment, use `python -IB docs/implementation/audit/installed_candidate.py` with

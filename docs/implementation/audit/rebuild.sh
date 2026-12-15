@@ -5,7 +5,7 @@ set -eu
 umask 022
 root=$(git rev-parse --show-toplevel)
 cd "$root"
-pin=22ee97920a222a16f22cd59336da5c565dc84d2d
+pin=267148e610e7f9244bcbe1c519ed44dd69e2e427
 tree=${1:?pass an unused absolute directory}
 case "$tree" in /*) ;; *) echo "use an absolute output path" >&2; exit 1 ;; esac
 mkdir -m 700 "$tree"
@@ -17,7 +17,7 @@ echo "$SOURCE_DATE_EPOCH" > "$tree/epoch"
 echo "$pin" > "$tree/head"
 date -u +%FT%TZ > "$tree/started"
 git archive --format=tar "$pin" > "$tree/source.tar"
-echo "594606b529221d6b5244087ab62f6c52ff5ee6720a7fb76217c60c720adc6200  $tree/source.tar" | sha256sum --check
+echo "dcd349a26759023abb94557b774d9b036335776fad32b67f5285a232ba0458b8  $tree/source.tar" | sha256sum --check
 mkdir "$tree/src"
 tar -xf "$tree/source.tar" -C "$tree/src"
 for pass in first second; do

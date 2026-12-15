@@ -1,0 +1,327 @@
+{
+  "billed_seconds": 28.443503532,
+  "counts": {
+    "arm_panels": 122,
+    "arms": 49,
+    "attempts": 9987,
+    "contrasts": 104,
+    "held_out": 7664,
+    "held_out_failures": 0,
+    "primary": 18
+  },
+  "domains": {
+    "llm": {
+      "billed_nanoseconds": {
+        "adaptive": 235320495,
+        "alternative": 211410216,
+        "discovery": 311960063,
+        "expert": 134118739,
+        "grid": 351953831,
+        "incumbent": 169859175
+      },
+      "comparator": "expert",
+      "declined": true,
+      "primary": {
+        "qualification/all": {
+          "lower": -0.0838990641384513,
+          "mean": -0.025,
+          "outcome": "practical equivalence",
+          "supported_crossover": null,
+          "upper": 0.0338990641384513
+        },
+        "replication/all": {
+          "lower": -0.16538819391535725,
+          "mean": -0.05833333333333333,
+          "outcome": "practical equivalence",
+          "supported_crossover": null,
+          "upper": 0.0487215272486906
+        }
+      },
+      "retained": {
+        "adaptive": "base",
+        "alternative": "rerank",
+        "discovery": "base",
+        "expert": "syntax",
+        "grid": "base",
+        "incumbent": "base"
+      },
+      "target": "discovery"
+    },
+    "math": {
+      "billed_nanoseconds": {
+        "adaptive": 379494672,
+        "alternative": 10711540,
+        "discovery": 507711015,
+        "expert": 11331845,
+        "grid": 367876612,
+        "incumbent": 134557748
+      },
+      "comparator": "expert",
+      "declined": false,
+      "primary": {
+        "qualification/all": {
+          "lower": -0.019641898450963882,
+          "mean": -0.006513741251254976,
+          "outcome": "practical equivalence",
+          "supported_crossover": null,
+          "upper": 0.006614415948453931
+        },
+        "replication/all": {
+          "lower": -0.0059548984838085905,
+          "mean": -0.0030940002582854815,
+          "outcome": "practical equivalence",
+          "supported_crossover": null,
+          "upper": -0.00023310203276237246
+        }
+      },
+      "retained": {
+        "adaptive": "dispatch",
+        "alternative": "reuse",
+        "discovery": "dispatch",
+        "expert": "vector",
+        "grid": "reuse",
+        "incumbent": "base"
+      },
+      "target": "discovery"
+    },
+    "ml": {
+      "billed_nanoseconds": {
+        "adaptive": 466765714,
+        "alternative": 897148085,
+        "discovery": 475223502,
+        "expert": 177270278,
+        "grid": 398681005,
+        "incumbent": 78186019
+      },
+      "comparator": "expert",
+      "declined": true,
+      "primary": {
+        "qualification/all": {
+          "lower": -0.1063329277312823,
+          "mean": 0.004902472613209333,
+          "outcome": "insufficient evidence",
+          "supported_crossover": null,
+          "upper": 0.11613787295770098
+        },
+        "replication/all": {
+          "lower": -0.1822144538981774,
+          "mean": -0.06043016855946561,
+          "outcome": "insufficient evidence",
+          "supported_crossover": null,
+          "upper": 0.06135411677924616
+        }
+      },
+      "retained": {
+        "adaptive": "base",
+        "alternative": "deep",
+        "discovery": "base",
+        "expert": "loose",
+        "grid": "base",
+        "incumbent": "base"
+      },
+      "target": "discovery"
+    },
+    "operations": {
+      "billed_nanoseconds": {
+        "adaptive": 544420818,
+        "alternative": 226486192,
+        "discovery": 627728480,
+        "expert": 898508863,
+        "grid": 500352481,
+        "incumbent": 218950499
+      },
+      "comparator": "expert",
+      "declined": true,
+      "primary": {
+        "qualification/all": {
+          "lower": 0.21008848417787637,
+          "mean": 0.2571228781732017,
+          "outcome": "benefit",
+          "supported_crossover": 1,
+          "upper": 0.30415727216852695
+        },
+        "replication/all": {
+          "lower": 0.22225210306812876,
+          "mean": 0.2701608446069163,
+          "outcome": "benefit",
+          "supported_crossover": 1,
+          "upper": 0.31806958614570385
+        }
+      },
+      "retained": {
+        "adaptive": "base",
+        "alternative": "work",
+        "discovery": "base",
+        "expert": "beam",
+        "grid": "base",
+        "incumbent": "base"
+      },
+      "target": "discovery"
+    },
+    "retrieval": {
+      "billed_nanoseconds": {
+        "adaptive": 365499297,
+        "alternative": 158296658,
+        "discovery": 633408029,
+        "expert": 134172255,
+        "grid": 371946848,
+        "incumbent": 117469470,
+        "shuffled_diagnosis": 616315988,
+        "without_ceiling": 701618542,
+        "without_diagnosis": 557395987,
+        "without_diagnosis_invention": 606292048,
+        "without_information": 495082838,
+        "without_invention": 699754794,
+        "without_routing": 703948967
+      },
+      "comparator": "expert",
+      "declined": true,
+      "primary": {
+        "qualification/all": {
+          "lower": -0.005984555051341857,
+          "mean": 0.05542506820426459,
+          "outcome": "practical equivalence",
+          "supported_crossover": null,
+          "upper": 0.11683469145987105
+        },
+        "replication/all": {
+          "lower": -0.024464896226979792,
+          "mean": 0.027388269938867987,
+          "outcome": "practical equivalence",
+          "supported_crossover": null,
+          "upper": 0.07924143610471576
+        }
+      },
+      "retained": {
+        "adaptive": "base",
+        "alternative": "character",
+        "discovery": "base",
+        "expert": "short",
+        "grid": "base",
+        "incumbent": "base",
+        "shuffled_diagnosis": "base",
+        "without_ceiling": "base",
+        "without_diagnosis": "base",
+        "without_diagnosis_invention": "base",
+        "without_information": "base",
+        "without_invention": "base",
+        "without_routing": "base"
+      },
+      "target": "discovery"
+    },
+    "self": {
+      "billed_nanoseconds": {
+        "adaptive": 1895872647,
+        "frozen": 1952281249,
+        "learner": 1980085270,
+        "prior": 2140763802,
+        "transfer": 2544793693,
+        "without_transfer": 2055651283
+      },
+      "comparator": "adaptive",
+      "declined": true,
+      "primary": {
+        "qualification/novel": {
+          "lower": 0.0,
+          "mean": 0.0,
+          "outcome": "insufficient evidence",
+          "supported_crossover": null,
+          "upper": 0.0
+        },
+        "qualification/reversal": {
+          "lower": 0.0,
+          "mean": 0.0,
+          "outcome": "insufficient evidence",
+          "supported_crossover": null,
+          "upper": 0.0
+        },
+        "qualification/stable": {
+          "lower": 0.0,
+          "mean": 0.0,
+          "outcome": "insufficient evidence",
+          "supported_crossover": null,
+          "upper": 0.0
+        },
+        "replication/novel": {
+          "lower": 0.0,
+          "mean": 0.0,
+          "outcome": "insufficient evidence",
+          "supported_crossover": null,
+          "upper": 0.0
+        },
+        "replication/reversal": {
+          "lower": 0.0,
+          "mean": 0.0,
+          "outcome": "insufficient evidence",
+          "supported_crossover": null,
+          "upper": 0.0
+        },
+        "replication/stable": {
+          "lower": 0.0,
+          "mean": 0.0,
+          "outcome": "insufficient evidence",
+          "supported_crossover": null,
+          "upper": 0.0
+        }
+      },
+      "retained": {
+        "adaptive": "adaptive",
+        "frozen": "frozen",
+        "learner": "base",
+        "prior": "prior",
+        "transfer": "transfer",
+        "without_transfer": "base"
+      },
+      "target": "learner"
+    },
+    "software": {
+      "billed_nanoseconds": {
+        "adaptive": 372414583,
+        "alternative": 21711821,
+        "discovery": 513422372,
+        "expert": 40944916,
+        "grid": 369725620,
+        "incumbent": 58606668
+      },
+      "comparator": "expert",
+      "declined": false,
+      "primary": {
+        "qualification/all": {
+          "lower": 0.211788721173979,
+          "mean": 0.22038328556644124,
+          "outcome": "benefit",
+          "supported_crossover": 1,
+          "upper": 0.22897784995890347
+        },
+        "replication/all": {
+          "lower": 0.21267357711405216,
+          "mean": 0.21730876378473168,
+          "outcome": "benefit",
+          "supported_crossover": 1,
+          "upper": 0.2219439504554112
+        }
+      },
+      "retained": {
+        "adaptive": "cache",
+        "alternative": "cache",
+        "discovery": "cache",
+        "expert": "base",
+        "grid": "small",
+        "incumbent": "base"
+      },
+      "target": "discovery"
+    }
+  },
+  "limit": "Repeated public panels. No independent population sample, unobserved execution attestation or field effect.",
+  "outcomes": {
+    "benefit": 4,
+    "insufficient evidence": 8,
+    "practical equivalence": 6
+  },
+  "protocol": "3f2ca9992514aa9f3b76b42bef794beabb09b90fdf83ea3a0d1052d4ecd582a6",
+  "receipt_sha256": "08b67f6e71f85fe1c309e6334e8abdeda3e28403c925c09ff3f6bdda7429cd48",
+  "regressions": [],
+  "release": "bc59db8c8e505a0266b95a474d6f470a6cfadf3ed7fb946cb5dabcb70358293c",
+  "revision": "267148e610e7f9244bcbe1c519ed44dd69e2e427",
+  "scope": "public-regression"
+}

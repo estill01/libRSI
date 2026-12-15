@@ -2461,7 +2461,7 @@
         "REV-4"
       ],
       "acceptance": "Record exact selected tests, observations, archive digests and implementation revision. Detect missing or substituted evidence and unsupported status upgrades. Keep previous and current executions separate.",
-      "limit": "Only explicit matches in the isolated build observation count. Rejected setup and fixture attempts are separate. The full regression suite was not run.",
+      "limit": "39 exact cases from 25 selected functions on 267148e. Keep the first 32-case build and both rejected attempts separate. No full regression or coverage claim.",
       "refs": [
         "docs/implementation/audit/observe.py::archive_check",
         "docs/implementation/audit/observe.py::verify_phases",
@@ -2472,7 +2472,8 @@
         "docs/implementation/audit/evidence/focused-22ee979.json",
         "docs/implementation/audit/plan.py::installed_record",
         "tests/test_audit_observe.py::test_same_count_with_an_unreviewed_parameter_is_rejected_before_execution",
-        "tests/test_audit_plan.py::test_installed_observations_resolve_to_exact_parameter_variants"
+        "tests/test_audit_plan.py::test_installed_observations_resolve_to_exact_parameter_variants",
+        "docs/implementation/audit/evidence/focused-267148e.json"
       ],
       "effect": "not applicable"
     },
@@ -2534,14 +2535,15 @@
         "DSC-089"
       ],
       "acceptance": "Bind a clean public Git tree to repeatable source and wheel digests before running independent experiments, registrations and smoke tests. Verify public package boundaries.",
-      "limit": "At 22ee979 the 902 shipped source files agree with Git. Two raw tarballs differ in metadata. All four wheels and both separately normalized tarballs matched, including on replay. Changes to any shipped inputs need a new build.",
+      "limit": "Two independent exports, both direct wheels, both rebuilt wheels and both normalized archives agreed at 22ee979 and again at 267148e. Only unnormalized tar metadata differed within each pair.",
       "refs": [
         "docs/implementation/audit/build.md",
         "docs/implementation/audit/evidence/build-22ee979.json",
         "docs/implementation/audit/candidate.py::assemble",
         "docs/implementation/audit/rebuild.sh",
         "tests/test_audit_candidate.py::test_record_binds_sources_generated_members_and_both_wheels",
-        "tests/test_audit_candidate.py::test_one_replaced_member_cannot_pass_as_an_independent_rebuild"
+        "tests/test_audit_candidate.py::test_one_replaced_member_cannot_pass_as_an_independent_rebuild",
+        "docs/implementation/audit/evidence/build-267148e.json"
       ],
       "effect": "not applicable"
     },
@@ -2761,13 +2763,14 @@
         "E2E-009"
       ],
       "acceptance": "Rebuild the UCI streams and independently check the two probes, proposed change, fallback and downstream digit in each generation. Keep original and recomputed labels separate.",
-      "limit": "Reconstruction agrees across 7,152 generations. These derived predictions do not independently establish which code ran or whether learning transfers.",
+      "limit": "Both builds agree for 7,152 reconstructed generations each. The same 2,384 streams were reused. Derived predictions are distinct from independent observations.",
       "refs": [
         "docs/implementation/audit/replay_study.py::labels",
         "docs/implementation/audit/replay_study.py::outcomes",
         "docs/implementation/audit/evidence/digits-22ee979.json.gz",
         "tests/test_audit_replay_study.py::test_scalar_replay_requires_real_gate_and_retained_answer",
-        "tests/test_audit_replay_study.py::test_all_reconstructed_generation_records_have_observation_keys"
+        "tests/test_audit_replay_study.py::test_all_reconstructed_generation_records_have_observation_keys",
+        "docs/implementation/audit/evidence/digits-267148e.json.gz"
       ],
       "effect": "not applicable"
     },
@@ -2778,22 +2781,27 @@
         "R-01",
         "H-29"
       ],
-      "state": "checked",
+      "state": "measured",
       "links": [
         "REV-3",
         "EXT-032"
       ],
       "acceptance": "Retain both validated account reads, refreshed receipts and unchanged bills. Eliminate the unused deep copy. Exercise stopped, running, mismatched and altered records.",
-      "limit": "One fewer detached history for a stopped retry. The checked reads and fresh receipts remain. Garbage collection and the underlying storage still influence timing.",
+      "limit": "One fewer detached history for a stopped retry. Median CPU on 32 later retries fell from 29.96 to 23.92 ms on one machine across four fresh processes per build. First calls are sensitive to garbage collection.",
       "refs": [
         "src/librsi/sessions/controller.py::Sessions.start",
         "src/librsi/sessions/store.py::SessionStore._load_running",
         "tests/test_session_retry.py::test_stopped_retry_detaches_one_report_and_keeps_the_original_bill",
         "tests/test_session_retry.py::test_second_handle_can_cancel_between_validation_and_the_fresh_report",
         "tests/test_session_retry.py::test_retry_recovers_an_interruption_before_the_first_dispatch",
-        "tests/test_session_retry.py::test_stopped_retry_still_checks_the_checkpoint_and_receipt_keys"
+        "tests/test_session_retry.py::test_stopped_retry_still_checks_the_checkpoint_and_receipt_keys",
+        "docs/implementation/audit/storage-results.md",
+        "docs/implementation/audit/profile_modes.py::summarize",
+        "docs/implementation/audit/evidence/profile-modes-267148e.json",
+        "tests/test_audit_profile_modes.py::test_reviewed_modes_keep_same_work_and_dispatch_counts",
+        "tests/test_audit_profile_modes.py::test_weak_sync_missing_observations_or_changed_work_invalidate_a_comparison"
       ],
-      "effect": "not applicable"
+      "effect": "benefit"
     },
     "H-48": {
       "title": "Support write-ahead logging on local investigation journals",
@@ -2803,12 +2811,12 @@
         "H-39",
         "H-40"
       ],
-      "state": "checked",
+      "state": "measured",
       "links": [
         "REV-3"
       ],
       "acceptance": "Keep durable issuance and outcome commits, serialize configuration changes, verify readers and recover from abrupt exits either side of a result commit.",
-      "limit": "Only for quiescent configuration on a single local host. FULL synchronization is checked. Backups need the complete closed profile. Process exit tests do not simulate power failure.",
+      "limit": "On local storage, four balanced pairs retained all 1,288 commits. Median startup fell from 2.20 to 1.14 s. Use idle profiles and full backups. Process exit tests cannot establish power-loss safety.",
       "refs": [
         "docs/journal.md",
         "src/librsi/autonomous/client.py::RSI.configure_journal",
@@ -2818,9 +2826,14 @@
         "tests/test_journal_wal.py::test_wal_snapshot_stays_consistent_during_an_independent_commit",
         "tests/test_journal_wal.py::test_process_exit_preserves_issued_and_committed_work_under_wal",
         "tests/test_journal_wal.py::test_offline_profile_copy_recovers_outstanding_wal_receipt",
-        "tests/test_journal_wal.py::test_sqlite_refusing_requested_mode_or_sync_fails_before_work"
+        "tests/test_journal_wal.py::test_sqlite_refusing_requested_mode_or_sync_fails_before_work",
+        "docs/implementation/audit/storage-results.md",
+        "docs/implementation/audit/profile_modes.py::summarize",
+        "docs/implementation/audit/evidence/profile-modes-267148e.json",
+        "tests/test_audit_profile_modes.py::test_reviewed_modes_keep_same_work_and_dispatch_counts",
+        "tests/test_audit_profile_modes.py::test_weak_sync_missing_observations_or_changed_work_invalidate_a_comparison"
       ],
-      "effect": "not applicable"
+      "effect": "benefit"
     },
     "R-14": {
       "title": "Qualify follow-up storage and replay changes",
@@ -2830,16 +2843,33 @@
         "R-12",
         "E-17"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "REV-4",
         "DSC-089",
         "DSC-090"
       ],
       "acceptance": "Recheck impacted packaging, installed calls, studies and timing comparisons on the final public revision. Keep the initial 22ee979 results.",
-      "limit": "No broad regression, service deployment or field trial is included.",
+      "limit": "267148e matched both rebuilds, passed 39 installed cases, five alternate dependency resolutions and reproduced all 18 primary workload classifications. The default full journal spends more elapsed time than f8d87c0. Discovery replay alone also regressed.",
       "refs": [
-        "tests/test_audit_observe.py::test_only_pinned_first_build_can_use_the_previous_selection"
+        "tests/test_audit_observe.py::test_only_pinned_first_build_can_use_the_previous_selection",
+        "docs/implementation/audit/storage-results.md",
+        "docs/implementation/audit/profile_modes.py::summarize",
+        "docs/implementation/audit/evidence/profile-modes-267148e.json",
+        "tests/test_audit_profile_modes.py::test_reviewed_modes_keep_same_work_and_dispatch_counts",
+        "tests/test_audit_profile_modes.py::test_weak_sync_missing_observations_or_changed_work_invalidate_a_comparison",
+        "docs/implementation/audit/evidence/build-267148e.json",
+        "docs/implementation/audit/evidence/examples-267148e.json",
+        "docs/implementation/audit/evidence/focused-267148e.json",
+        "docs/implementation/audit/evidence/domains-267148e.json",
+        "docs/implementation/audit/evidence/exchange-runtime-267148e.json",
+        "docs/implementation/audit/evidence/exchange-times-267148e.json",
+        "docs/implementation/audit/evidence/ranges-267148e.json",
+        "docs/implementation/audit/evidence/discovery-runtime-267148e.json",
+        "docs/implementation/audit/evidence/domains-267148e.zip",
+        "docs/implementation/audit/evidence/digits-267148e.json.gz",
+        "tests/test_audit_installed_candidate.py::test_installed_qualification_preserves_refusals_bills_and_artifacts",
+        "tests/test_audit_installed_candidate.py::test_installed_timing_and_decision_cannot_be_substituted"
       ],
       "effect": "not applicable"
     }

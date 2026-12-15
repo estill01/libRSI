@@ -84,9 +84,9 @@ The measurements exclude environment setup, archive staging and the independent 
 
 The rehearsal reconciled 9,987 receipts across 49 arms, including 7,664 held-out observations. Total billed arm time was 28.626 seconds. Four primary comparisons showed practical benefit, six practical equivalence and eight insufficient evidence. The registered regression rule flagged none. In all six stream strata the learner was declined, the retained quality matched adaptive search and no finite crossover was supported. These numbers describe this rehearsal only. A later candidate needs its own receipt.
 
-## Results on the integrated candidate
+## First integrated build, 22ee979
 
-The [source archive](build.md) at `22ee97920a222a16f22cd59336da5c565dc84d2d`
+The [first source archive](evidence/build-22ee979.json) at `22ee97920a222a16f22cd59336da5c565dc84d2d`
 was measured after the rehearsal. The rehearsal record has SHA-256
 `9892cd8c131571d122c956e3518748c5efc78416f8ea317d8fda3852cb009e04`.
 The [candidate archive](evidence/domains-22ee979.zip) contains all 30 files from the new run,
@@ -95,7 +95,9 @@ and empty error streams. The prior wheel is an arm in the recursive workload.
 The six application protocols have domain-specific comparators. The same public questions
 were used throughout. Repeating them can expose a regression. It adds no new population sample.
 
-Run just the independent reconciliation using the locked Linux study environment.
+For the exact first-build checker, use the complete checkout at
+`d3fb39a`. In the latest checkout the same command verifies the follow-up below.
+Use the locked Linux study environment.
 
 ~~~sh
 "$work/env/bin/python" -IB docs/implementation/audit/replay_study.py
@@ -156,3 +158,27 @@ store the predicted and expected digit in that order. These calculations support
 recorded answers. They cannot establish how an unobserved process executed, reproduce
 timings or certify every external input. No additional trial was counted as an independent
 replication.
+
+## Follow-up after the session and journal changes
+
+The [267148e build](build.md) used the same assignments, seed, prior wheel and budgets.
+The [complete run](evidence/domains-267148e.zip) has `run.json` SHA-256
+`08b67f6e71f85fe1c309e6334e8abdeda3e28403c925c09ff3f6bdda7429cd48`. The [new scorecard](evidence/domains-267148e.json)
+again reconciles 9,987 records, including 7,664 held-out measurements, 104 comparisons and
+no missing arms or held-out technical failures. The [new label reconstruction](evidence/digits-267148e.json.gz)
+agrees in all 2,384 streams with the first reconstruction after removing the differing timing-dependent
+receipt digests. No additional units of independent evidence are claimed.
+
+Only the time-based primary differences changed. The numerical kernel differences were
+−.0065 [−.0196, .0066] and −.0031 [−.0060, −.0002]. For software they were
+.2204 [.2118, .2290] and .2173 [.2127, .2219]. Against direct adaptive search
+the software differences were only .00092 and −.00043, changing sign across panels.
+All 18 primary classifications match the first build. All seven targets cost more than
+direct search. The recursive arm again declined, billing 1.980 s versus 1.896 s for direct.
+The difference between the two runs illustrates why single-machine timing differences
+should not determine an adoption decision on another host.
+
+The follow-up billed 28.444 s across arms and took 37.43 s elapsed, 35.48 child CPU seconds
+and about 434 MiB sampled peak RSS for the measurement step. Native freeze and checking took
+4.57 and 4.48 s respectively. Run `python -IB docs/implementation/audit/replay_study.py`
+for the checksum, effect and prediction checks without executing the workloads.

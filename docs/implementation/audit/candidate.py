@@ -24,16 +24,16 @@ type Row = dict[str, Any]
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-REVISION = "22ee97920a222a16f22cd59336da5c565dc84d2d"
-SOURCE = "594606b529221d6b5244087ab62f6c52ff5ee6720a7fb76217c60c720adc6200"
+REVISION = "267148e610e7f9244bcbe1c519ed44dd69e2e427"
+SOURCE = "dcd349a26759023abb94557b774d9b036335776fad32b67f5285a232ba0458b8"
 WHEEL = "librsi-0.3.0-py3-none-any.whl"
 SDIST = "librsi-0.3.0.tar.gz"
 DIGESTS = {
-    WHEEL: "c7b1290fcb90817d876c6ce9d2f0f1c9f7ca42450fdab7156c6c280a0d731fbc",
-    SDIST: "2811202da1f11e976b54216e8a3b1ae19b9bf0a43a9d7f13598a384872758328",
+    WHEEL: "6b29aebde438052bf0491a630ffb2346b729459987664f127316e24234da188e",
+    SDIST: "4bbd6dafbfea408a22bfec29c39551c889dd585eae29379aa78d190b7abab0b2",
 }
-RECEIPT = HERE / "evidence/build-22ee979.json"
-PIN = "4a4bb22d99158d07dc676155c56878affb0ceae52071f5f983c43883e49e3b14"
+RECEIPT = HERE / "evidence/build-267148e.json"
+PIN = "c547cf4d5ad185cd5ff96f6c3d71e919277699ec126acea91431386c618042dd"
 GENERATED = {
     "PKG-INFO",
     "setup.cfg",

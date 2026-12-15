@@ -33,7 +33,7 @@ def test_registered_arms_and_original_labels_reconcile() -> None:
     assert receipt["generations"] == 7152
     assert (
         receipt["labels_sha256"]
-        == "4d6f632f495d5a98fc904e110173514c47bbdfa506bca156b30be00c324b409b"
+        == "2da7f6687d40353a5f428dd4f34aadcaca35bd1f9f597d39b2c0adca52de00a0"
     )
 
 

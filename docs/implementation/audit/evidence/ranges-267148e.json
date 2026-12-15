@@ -1,0 +1,186 @@
+{
+  "checker_sha256": "7708730678b312e749e77d6bd86363575a9b9b9dd398d8ca78ee063258626fb8",
+  "helper_sha256": "c2e554e224e0a4f8550c991e775abb844de5c411e52e213bd50c251b75d709a0",
+  "installation": "hash-checked wheels only",
+  "pins_sha256": {
+    "alternate": "a9da5275fe13ed8d2627712395083541c54bae89d2f19edd12d668240cec22be",
+    "common": "6c9388392c2b5e45dfa534627a7e52b26e5e7edf225f46687cb206f14f3b36aa",
+    "middle": "e1cd0692171f7ba51acad67ce4b22acbc8b43584dfc304cb507877fd0eadf85a",
+    "minimum": "c3a8b92d84a1eef2aa23e2d4acabe5a7c83766df0b7e454cfee1c0a5db582559"
+  },
+  "results": [
+    {
+      "backend_versions": {
+        "dspy": "3.5.0",
+        "gepa": "0.1.4",
+        "jaz-lang": "0.2.1",
+        "networkx": "3.6",
+        "numpy": "2.5.0",
+        "optuna": "5.1.0",
+        "scikit-learn": "1.10.0",
+        "scipy": "1.18.0",
+        "sympy": "1.14.0",
+        "z3-solver": "5.5.0.0"
+      },
+      "checked_packages": 100,
+      "dependency_check": "passed",
+      "direct_at_minimum": 10,
+      "exchange": "private, 3 web assets, embedded",
+      "platform": "linux-x86_64",
+      "python": "3.12.14",
+      "quadratic_trials": [
+        5,
+        10,
+        0,
+        3
+      ],
+      "recommendation": "qualified",
+      "resolution": "minimum",
+      "topological_order": [
+        1,
+        2,
+        3
+      ],
+      "verified_members": 365
+    },
+    {
+      "backend_versions": {
+        "dspy": "3.5.0",
+        "gepa": "0.1.4",
+        "jaz-lang": "0.2.1",
+        "networkx": "3.6",
+        "numpy": "2.5.0",
+        "optuna": "5.1.0",
+        "scikit-learn": "1.10.0",
+        "scipy": "1.18.0",
+        "sympy": "1.14.0",
+        "z3-solver": "5.5.0.0"
+      },
+      "checked_packages": 100,
+      "dependency_check": "passed",
+      "direct_at_minimum": 10,
+      "exchange": "private, 3 web assets, embedded",
+      "platform": "linux-x86_64",
+      "python": "3.13.5",
+      "quadratic_trials": [
+        5,
+        10,
+        0,
+        3
+      ],
+      "recommendation": "qualified",
+      "resolution": "minimum",
+      "topological_order": [
+        1,
+        2,
+        3
+      ],
+      "verified_members": 365
+    },
+    {
+      "backend_versions": {
+        "dspy": "3.5.0",
+        "gepa": "0.1.4",
+        "jaz-lang": "0.2.1",
+        "networkx": "3.6",
+        "numpy": "2.5.0",
+        "optuna": "5.1.0",
+        "scikit-learn": "1.10.0",
+        "scipy": "1.18.0",
+        "sympy": "1.14.0",
+        "z3-solver": "5.5.0.0"
+      },
+      "checked_packages": 100,
+      "dependency_check": "passed",
+      "direct_at_minimum": 10,
+      "exchange": "private, 3 web assets, embedded",
+      "platform": "linux-x86_64",
+      "python": "3.14.10",
+      "quadratic_trials": [
+        5,
+        10,
+        0,
+        3
+      ],
+      "recommendation": "qualified",
+      "resolution": "minimum",
+      "topological_order": [
+        1,
+        2,
+        3
+      ],
+      "verified_members": 365
+    },
+    {
+      "backend_versions": {
+        "dspy": "3.5.0",
+        "gepa": "0.1.4",
+        "jaz-lang": "0.2.1",
+        "networkx": "3.6.1",
+        "numpy": "2.5.2",
+        "optuna": "5.1.0",
+        "scikit-learn": "1.10.0",
+        "scipy": "1.18.1",
+        "sympy": "1.14.0",
+        "z3-solver": "5.5.0.0"
+      },
+      "checked_packages": 100,
+      "dependency_check": "passed",
+      "direct_at_minimum": 7,
+      "exchange": "private, 3 web assets, embedded",
+      "platform": "linux-x86_64",
+      "python": "3.12.14",
+      "quadratic_trials": [
+        5,
+        10,
+        0,
+        3
+      ],
+      "recommendation": "qualified",
+      "resolution": "middle",
+      "topological_order": [
+        1,
+        2,
+        3
+      ],
+      "verified_members": 365
+    },
+    {
+      "backend_versions": {
+        "dspy": "3.5.0",
+        "gepa": "0.1.4",
+        "jaz-lang": "0.2.1",
+        "networkx": "3.7",
+        "numpy": "2.5.5",
+        "optuna": "5.1.0",
+        "scikit-learn": "1.10.0",
+        "scipy": "1.18.1",
+        "sympy": "1.14.0",
+        "z3-solver": "5.5.0.0"
+      },
+      "checked_packages": 100,
+      "dependency_check": "passed",
+      "direct_at_minimum": 7,
+      "exchange": "private, 3 web assets, embedded",
+      "platform": "linux-x86_64",
+      "python": "3.12.14",
+      "quadratic_trials": [
+        5,
+        10,
+        0,
+        3
+      ],
+      "recommendation": "qualified",
+      "resolution": "alternate",
+      "topological_order": [
+        1,
+        2,
+        3
+      ],
+      "verified_members": 365
+    }
+  ],
+  "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)",
+  "wheel": "librsi-0.3.0-py3-none-any.whl",
+  "wheel_sha256": "6b29aebde438052bf0491a630ffb2346b729459987664f127316e24234da188e"
+}

@@ -234,11 +234,11 @@ def installed_record() -> Row:
     """Only the pinned isolated observer supplies per-case installed results."""
     build = checker("candidate")
     candidate = build.reviewed()
-    path = HERE / "evidence/focused-22ee979.json"
+    path = HERE / "evidence/focused-267148e.json"
     observation: Row = checker("observe").read_report(
         ROOT,
         path,
-        pin="b87b72ac810bf4adfca173ff27224235fda4d622a106e6e896dd1fc760b1a33d",
+        pin="3bbddcf617c783d5e6e4390fe40f0047f3a64220be3ea9f98088d0db509b55a3",
         revision=candidate["revision"],
         wheel=candidate["artifacts"][build.WHEEL],
     )

@@ -19,13 +19,13 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 985 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 987 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
 ## Installed checks
 
-The [isolated observation](evidence/focused-22ee979.json) on `22ee979` contains 32 passing cases from 20 selected functions on CPython 3.12.14. 7 recorded inputs have changed. The record applies to the named build only. 14 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
+The [isolated observation](evidence/focused-267148e.json) on `267148e` contains 39 passing cases from 25 selected functions on CPython 3.12.14. All recorded inputs match this checkout. 14 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
 [Build and hashes](build.md) · [Selection and rejected attempts](observations.md)
 
@@ -39,13 +39,12 @@ Of 834 distinct named checks, 468 appear in those reports. For 214 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-14
+**Locally actionable** · R-02
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-14, X-03, X-04
-2. R-02, X-05
-3. R-03
+1. R-02, X-03, X-04
+2. R-03, X-05
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -149,9 +148,9 @@ Wave | Task | Needs | State | Effect
 13 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | checked | not applicable
 13 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | checked | not applicable
 14 | [E-17](#e-17) Reconstruct the recursive workload's missing prediction labels | E-12 | checked | not applicable
-14 | [H-47](#h-47) Reduce retry work on completed sessions | R-06, R-01, H-29 | checked | not applicable
-14 | [H-48](#h-48) Support write-ahead logging on local investigation journals | R-06, R-01, H-39, H-40 | checked | not applicable
-15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | active | not applicable
+14 | [H-47](#h-47) Reduce retry work on completed sessions | R-06, R-01, H-29 | measured | benefit
+14 | [H-48](#h-48) Support write-ahead logging on local investigation journals | R-06, R-01, H-39, H-40 | measured | benefit
+15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | checked | not applicable
 16 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, X-01, X-02 | planned | not applicable
 17 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -1668,7 +1667,7 @@ Related work includes DSC-090, EXT-032.
 
 Record exact selected tests, observations, archive digests and implementation revision. Detect missing or substituted evidence and unsupported status upgrades. Keep previous and current executions separate.
 
-Only explicit matches in the isolated build observation count. Rejected setup and fixture attempts are separate. The full regression suite was not run.
+39 exact cases from 25 selected functions on 267148e. Keep the first 32-case build and both rejected attempts separate. No full regression or coverage claim.
 
 Related work includes DSC-090, EXT-032, REV-4.
 
@@ -1682,6 +1681,7 @@ Related work includes DSC-090, EXT-032, REV-4.
 - [`installed_record`](../../../docs/implementation/audit/plan.py#L233)
 - [`test_same_count_with_an_unreviewed_parameter_is_rejected_before_execution`](../../../tests/test_audit_observe.py#L131)
 - [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L167)
+- [`focused-267148e.json`](../../../docs/implementation/audit/evidence/focused-267148e.json)
 
 ### D-12
 
@@ -1715,7 +1715,7 @@ Related work includes B36, B46.
 
 Bind a clean public Git tree to repeatable source and wheel digests before running independent experiments, registrations and smoke tests. Verify public package boundaries.
 
-At 22ee979 the 902 shipped source files agree with Git. Two raw tarballs differ in metadata. All four wheels and both separately normalized tarballs matched, including on replay. Changes to any shipped inputs need a new build.
+Two independent exports, both direct wheels, both rebuilt wheels and both normalized archives agreed at 22ee979 and again at 267148e. Only unnormalized tar metadata differed within each pair.
 
 Related work includes REV-4, DSC-089.
 
@@ -1725,6 +1725,7 @@ Related work includes REV-4, DSC-089.
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
 - [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L31)
+- [`build-267148e.json`](../../../docs/implementation/audit/evidence/build-267148e.json)
 
 ### H-43
 
@@ -1894,7 +1895,7 @@ Related work includes E2E-009.
 
 Rebuild the UCI streams and independently check the two probes, proposed change, fallback and downstream digit in each generation. Keep original and recomputed labels separate.
 
-Reconstruction agrees across 7,152 generations. These derived predictions do not independently establish which code ran or whether learning transfers.
+Both builds agree for 7,152 reconstructed generations each. The same 2,384 streams were reused. Derived predictions are distinct from independent observations.
 
 Related work includes DSC-082, DSC-084, E2E-009.
 
@@ -1903,6 +1904,7 @@ Related work includes DSC-082, DSC-084, E2E-009.
 - [`digits-22ee979.json.gz`](../../../docs/implementation/audit/evidence/digits-22ee979.json.gz)
 - [`test_scalar_replay_requires_real_gate_and_retained_answer`](../../../tests/test_audit_replay_study.py#L59)
 - [`test_all_reconstructed_generation_records_have_observation_keys`](../../../tests/test_audit_replay_study.py#L86)
+- [`digits-267148e.json.gz`](../../../docs/implementation/audit/evidence/digits-267148e.json.gz)
 
 ### H-47
 
@@ -1910,7 +1912,7 @@ Related work includes DSC-082, DSC-084, E2E-009.
 
 Retain both validated account reads, refreshed receipts and unchanged bills. Eliminate the unused deep copy. Exercise stopped, running, mismatched and altered records.
 
-One fewer detached history for a stopped retry. The checked reads and fresh receipts remain. Garbage collection and the underlying storage still influence timing.
+One fewer detached history for a stopped retry. Median CPU on 32 later retries fell from 29.96 to 23.92 ms on one machine across four fresh processes per build. First calls are sensitive to garbage collection.
 
 Related work includes REV-3, EXT-032.
 
@@ -1920,6 +1922,11 @@ Related work includes REV-3, EXT-032.
 - [`test_second_handle_can_cancel_between_validation_and_the_fresh_report`](../../../tests/test_session_retry.py#L104)
 - [`test_retry_recovers_an_interruption_before_the_first_dispatch`](../../../tests/test_session_retry.py#L65)
 - [`test_stopped_retry_still_checks_the_checkpoint_and_receipt_keys`](../../../tests/test_session_retry.py#L88)
+- [`storage-results.md`](../../../docs/implementation/audit/storage-results.md)
+- [`summarize`](../../../docs/implementation/audit/profile_modes.py#L139)
+- [`profile-modes-267148e.json`](../../../docs/implementation/audit/evidence/profile-modes-267148e.json)
+- [`test_reviewed_modes_keep_same_work_and_dispatch_counts`](../../../tests/test_audit_profile_modes.py#L21)
+- [`test_weak_sync_missing_observations_or_changed_work_invalidate_a_comparison`](../../../tests/test_audit_profile_modes.py#L32)
 
 ### H-48
 
@@ -1927,7 +1934,7 @@ Related work includes REV-3, EXT-032.
 
 Keep durable issuance and outcome commits, serialize configuration changes, verify readers and recover from abrupt exits either side of a result commit.
 
-Only for quiescent configuration on a single local host. FULL synchronization is checked. Backups need the complete closed profile. Process exit tests do not simulate power failure.
+On local storage, four balanced pairs retained all 1,288 commits. Median startup fell from 2.20 to 1.14 s. Use idle profiles and full backups. Process exit tests cannot establish power-loss safety.
 
 Related work includes REV-3.
 
@@ -1940,6 +1947,11 @@ Related work includes REV-3.
 - [`test_process_exit_preserves_issued_and_committed_work_under_wal`](../../../tests/test_journal_wal.py#L181)
 - [`test_offline_profile_copy_recovers_outstanding_wal_receipt`](../../../tests/test_journal_wal.py#L118)
 - [`test_sqlite_refusing_requested_mode_or_sync_fails_before_work`](../../../tests/test_journal_wal.py#L152)
+- [`storage-results.md`](../../../docs/implementation/audit/storage-results.md)
+- [`summarize`](../../../docs/implementation/audit/profile_modes.py#L139)
+- [`profile-modes-267148e.json`](../../../docs/implementation/audit/evidence/profile-modes-267148e.json)
+- [`test_reviewed_modes_keep_same_work_and_dispatch_counts`](../../../tests/test_audit_profile_modes.py#L21)
+- [`test_weak_sync_missing_observations_or_changed_work_invalidate_a_comparison`](../../../tests/test_audit_profile_modes.py#L32)
 
 ### R-14
 
@@ -1947,8 +1959,25 @@ Related work includes REV-3.
 
 Recheck impacted packaging, installed calls, studies and timing comparisons on the final public revision. Keep the initial 22ee979 results.
 
-No broad regression, service deployment or field trial is included.
+267148e matched both rebuilds, passed 39 installed cases, five alternate dependency resolutions and reproduced all 18 primary workload classifications. The default full journal spends more elapsed time than f8d87c0. Discovery replay alone also regressed.
 
 Related work includes REV-4, DSC-089, DSC-090.
 
 - [`test_only_pinned_first_build_can_use_the_previous_selection`](../../../tests/test_audit_observe.py#L141)
+- [`storage-results.md`](../../../docs/implementation/audit/storage-results.md)
+- [`summarize`](../../../docs/implementation/audit/profile_modes.py#L139)
+- [`profile-modes-267148e.json`](../../../docs/implementation/audit/evidence/profile-modes-267148e.json)
+- [`test_reviewed_modes_keep_same_work_and_dispatch_counts`](../../../tests/test_audit_profile_modes.py#L21)
+- [`test_weak_sync_missing_observations_or_changed_work_invalidate_a_comparison`](../../../tests/test_audit_profile_modes.py#L32)
+- [`build-267148e.json`](../../../docs/implementation/audit/evidence/build-267148e.json)
+- [`examples-267148e.json`](../../../docs/implementation/audit/evidence/examples-267148e.json)
+- [`focused-267148e.json`](../../../docs/implementation/audit/evidence/focused-267148e.json)
+- [`domains-267148e.json`](../../../docs/implementation/audit/evidence/domains-267148e.json)
+- [`exchange-runtime-267148e.json`](../../../docs/implementation/audit/evidence/exchange-runtime-267148e.json)
+- [`exchange-times-267148e.json`](../../../docs/implementation/audit/evidence/exchange-times-267148e.json)
+- [`ranges-267148e.json`](../../../docs/implementation/audit/evidence/ranges-267148e.json)
+- [`discovery-runtime-267148e.json`](../../../docs/implementation/audit/evidence/discovery-runtime-267148e.json)
+- [`domains-267148e.zip`](../../../docs/implementation/audit/evidence/domains-267148e.zip)
+- [`digits-267148e.json.gz`](../../../docs/implementation/audit/evidence/digits-267148e.json.gz)
+- [`test_installed_qualification_preserves_refusals_bills_and_artifacts`](../../../tests/test_audit_installed_candidate.py#L17)
+- [`test_installed_timing_and_decision_cannot_be_substituted`](../../../tests/test_audit_installed_candidate.py#L35)

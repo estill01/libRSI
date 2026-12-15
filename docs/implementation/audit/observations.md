@@ -1,9 +1,9 @@
 # Reading the installed checks
 
-The [accepted record](evidence/focused-22ee979.json) is one focused selection on
+The [follow-up record](evidence/focused-267148e.json) is one focused selection on
 [the candidate pair](build.md). CPython 3.12.14 on Linux x86-64 ran the wheel
-outside the checkout with pytest 9.2.0 and Node.js 24.22.3. The 20 named functions
-expanded to **32 exact cases**. All had passing setup, call and teardown phases and
+outside the checkout with pytest 9.2.0 and Node.js 24.22.3. The 25 named functions
+expanded to **39 exact cases**. All had passing setup, call and teardown phases and
 no expected failures. No CI job or complete suite is implied.
 
 In the [graph](graph.html#T-08), open **Installed** next to a named check. The
@@ -21,11 +21,12 @@ Revision | Outcome | Reason
 [3c15577](evidence/rejected-3c15577.json.gz) | Exit 3, 32 collected, none run | The expected parameter count omitted one storage variant. The replacement selector verifies exact parameter names as well as counts.
 [96cf014](evidence/rejected-96cf014.json.gz) | Exit 1, 31 passed, one failed | The JavaScript operation test reads a wire example from the public guide. The isolated copy omitted the guide.
 [22ee979](evidence/focused-22ee979.json) | Exit 0, 32 passed | The guide and the other test inputs were copied from the reviewed export and included in the input hashes.
+[267148e](evidence/focused-267148e.json) | Exit 0, 39 passed | A new build adds five functions for session retry, cancellation, write-ahead logging, crash recovery and offline restoration. The earlier 32 cases were remeasured.
 
 The rejected files contain the unmodified JSON compressed with gzip. No cases
 are carried over. Each attempt used a separately built wheel. The final
-record checks 409 input hashes, records all 124 installed distributions and
-checks the origins of 279 imported package modules. The test runner hashes
+record checks 411 input hashes, records all 124 installed distributions and
+checks the origins of 287 imported package modules. The test runner hashes
 the Git archive and the wheel before testing. It admits only the pinned result
 for the graph. This supports repeatability within the stated trust boundary.
 It cannot attest to an unobserved host, OS state or a future checkout.

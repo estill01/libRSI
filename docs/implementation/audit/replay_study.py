@@ -26,14 +26,14 @@ from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 EVIDENCE = HERE / "evidence"
-ARCHIVE = EVIDENCE / "domains-22ee979.zip"
-SCORECARD = EVIDENCE / "domains-22ee979.json"
-PREDICTIONS = EVIDENCE / "digits-22ee979.json.gz"
-ZIP_PIN = "03a29a267d9cea836dbeabbebea7a153ea217bb0aabacd5d102ef1c4fdea2c95"
-RUN_PIN = "09a3340d5cb2274c2dcd9e340ea812a70942165969455a5479abf58570a6374f"
-RESULT_PIN = "b040648b6200195b49222f0bcdcbc3f76d148da4c227f72b362519ed59019531"
+ARCHIVE = EVIDENCE / "domains-267148e.zip"
+SCORECARD = EVIDENCE / "domains-267148e.json"
+PREDICTIONS = EVIDENCE / "digits-267148e.json.gz"
+ZIP_PIN = "128cfbc8241f1d74b3388c4a6e31c38b6cc7644e760417e695fc98db03cd8d7a"
+RUN_PIN = "08b67f6e71f85fe1c309e6334e8abdeda3e28403c925c09ff3f6bdda7429cd48"
+RESULT_PIN = "3289d09802639ba34a81591fee17cc63288a156d6d2275b3fe1d9f58b0c4abd1"
 CSV_PIN = "09f66e6debdee2cd2b5ae59e0d6abbb73fc2b0e0185d2e1957e9ebb51e23aa22"
-LABEL_PIN = "ee6d86c4a32068a5eb5eb1c7cc15e932f381b167923ea7a596a23b283f385a9d"
+LABEL_PIN = "231ded491c52cd1af5b41d99f97ca78ee66de8a7253721962cdb85722aecf438"
 
 type Row = dict[str, Any]
 type Image = tuple[float, ...]

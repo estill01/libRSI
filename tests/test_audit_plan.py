@@ -167,7 +167,7 @@ def test_check_locations_cover_each_cited_test_including_delegated_cases(data: p
 def test_installed_observations_resolve_to_exact_parameter_variants(data: plan.Row) -> None:
     record = data["installed"]
     assert not record["changes"]
-    assert len(record["cases"]) == 32 and len(record["tests"]) == 20
+    assert len(record["cases"]) == 39 and len(record["tests"]) == 25
     refs = {r for task in data["tasks"].values() for r in task["refs"]}
     assert set(record["tests"]) <= refs
     installed = plan.installed_cases(data, "T-08")

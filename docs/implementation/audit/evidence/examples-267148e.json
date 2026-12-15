@@ -1,0 +1,1580 @@
+{
+  "matrix": {
+    "3.12.14": {
+      "base": {
+        "members": 365,
+        "packages": {
+          "Jinja2": "3.1.6",
+          "Mako": "1.4.3",
+          "MarkupSafe": "3.0.4",
+          "PyJWT": "2.15.1",
+          "PyYAML": "6.0.4",
+          "SQLAlchemy": "2.1.10",
+          "aiohappyeyeballs": "2.7.1",
+          "aiohttp": "3.14.5",
+          "aiosignal": "1.4.0",
+          "alembic": "1.20.1",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "attrs": "26.1.0",
+          "beartype": "0.23.1",
+          "boto3": "1.44.23",
+          "botocore": "1.44.23",
+          "cachetools": "8.0.5",
+          "certifi": "2026.11.20",
+          "cffi": "2.1.1",
+          "charset-normalizer": "3.5.3",
+          "click": "8.5.1",
+          "cloudpickle": "3.1.3",
+          "colorlog": "6.12.0",
+          "cryptography": "51.0.1",
+          "diskcache": "5.6.3",
+          "dspy": "3.5.0",
+          "fastuuid": "0.14.0",
+          "filelock": "4.5.2",
+          "frozenlist": "1.8.0",
+          "fsspec": "2026.9.0",
+          "gepa": "0.1.4",
+          "h11": "0.16.0",
+          "h2": "4.4.1",
+          "hf-xet": "1.8.2",
+          "hpack": "4.2.0",
+          "httpcore": "1.0.9",
+          "httpcore2": "2.18.1",
+          "httpx": "0.29.0",
+          "httpx2": "2.18.1",
+          "huggingface_hub": "2.7.0",
+          "hyperframe": "6.1.0",
+          "idna": "3.22",
+          "importlib_metadata": "8.9.0",
+          "jaz-lang": "0.2.1",
+          "jiter": "0.19.0",
+          "jmespath": "1.1.0",
+          "joblib": "1.6.0",
+          "json_repair": "0.64.10",
+          "jsonschema": "4.26.0",
+          "jsonschema-specifications": "2025.9.1",
+          "libRSI": "0.3.0",
+          "litellm": "1.113.3",
+          "mcp": "2.3.0",
+          "mcp-types": "2.3.0",
+          "mpmath": "1.3.0",
+          "multidict": "7.2.1",
+          "narwhals": "2.31.0",
+          "networkx": "3.7",
+          "numpy": "2.5.5",
+          "openai": "3.68.0",
+          "opentelemetry-api": "1.46.1",
+          "optuna": "5.1.0",
+          "orjson": "3.13.0",
+          "packaging": "26.4",
+          "pathspec": "1.1.1",
+          "prompt_toolkit": "3.0.53",
+          "propcache": "0.5.4",
+          "pycparser": "3.12",
+          "pydantic": "2.14.4",
+          "pydantic-settings": "2.16.4",
+          "pydantic_core": "2.50.5",
+          "python-dateutil": "2.9.0.post0",
+          "python-dotenv": "1.2.4",
+          "python-multipart": "0.0.34",
+          "referencing": "0.37.0",
+          "regex": "2026.12.10",
+          "requests": "2.34.2",
+          "rpds-py": "2026.9.1",
+          "s3transfer": "0.19.3",
+          "scikit-learn": "1.10.0",
+          "scipy": "1.18.1",
+          "six": "1.17.0",
+          "sniffio": "1.3.1",
+          "sse-starlette": "3.7.2",
+          "starlette": "1.10.0",
+          "sympy": "1.14.0",
+          "tenacity": "9.2.1",
+          "threadpoolctl": "3.8.0",
+          "tiktoken": "0.14.0",
+          "tokenizers": "0.23.3",
+          "tqdm": "4.70.1",
+          "truststore": "0.10.5",
+          "typing-inspection": "0.4.5",
+          "typing_extensions": "4.16.0",
+          "urllib3": "2.8.0",
+          "uvicorn": "0.56.0",
+          "wcwidth": "0.9.6",
+          "yarl": "1.25.1",
+          "z3-solver": "5.5.0.0",
+          "zipp": "4.1.2"
+        },
+        "python": "3.12.14",
+        "sqlite": "3.53.1",
+        "wheel": "6b29aebde438052bf0491a630ffb2346b729459987664f127316e24234da188e"
+      },
+      "check": {
+        "backend_versions": {
+          "dspy": "3.5.0",
+          "gepa": "0.1.4",
+          "jaz-lang": "0.2.1",
+          "networkx": "3.7",
+          "numpy": "2.5.5",
+          "optuna": "5.1.0",
+          "scikit-learn": "1.10.0",
+          "scipy": "1.18.1",
+          "sympy": "1.14.0",
+          "z3-solver": "5.5.0.0"
+        },
+        "exchange": "private, 3 web assets, embedded",
+        "import_seconds": 0.3112957230005122,
+        "recommendation": "qualified",
+        "verified_members": 365
+      },
+      "digits": {
+        "active": {
+          "method": "current"
+        },
+        "calls": 132.0,
+        "candidates": [
+          "lookup:vectorized"
+        ],
+        "captured": 12,
+        "decision": "qualified",
+        "maximum_calls": 132,
+        "net_positive": true,
+        "profiled": "lookup:nearest",
+        "regression_cases": 2,
+        "suggested": {
+          "method": "lookup:vectorized"
+        },
+        "verification": {
+          "alpha": 0.05,
+          "baseline": 218194.25,
+          "candidate": 112778.5,
+          "deltas": [
+            107519.0,
+            95671.0,
+            108521.0,
+            105466.0,
+            98986.0,
+            111344.0,
+            105806.0,
+            110013.0
+          ],
+          "losses": 0,
+          "lower": 100871.67770537153,
+          "mean": 105415.75,
+          "method": "student",
+          "n": 8,
+          "ratios": {
+            "lower": [
+              1260895971317144204393,
+              12500000000000000
+            ],
+            "upper": [
+              1374497778682855795607,
+              12500000000000000
+            ]
+          },
+          "threshold": 1e-09,
+          "ties": 0,
+          "upper": 109959.82229462847,
+          "wins": 8
+        }
+      },
+      "stockroom": {
+        "active": {
+          "method": "scan"
+        },
+        "calls": 120.0,
+        "checks": [],
+        "component": "run:availability",
+        "decision": "qualified",
+        "maximum_calls": 120,
+        "net_positive": true,
+        "replay_examples": 12,
+        "suggested": {
+          "method": "index"
+        },
+        "verification": {
+          "alpha": 0.05,
+          "baseline": 572773.875,
+          "candidate": 30748.0,
+          "deltas": [
+            539686.0,
+            541838.0,
+            564832.0,
+            549820.0,
+            538143.0,
+            526665.0,
+            529249.0,
+            545974.0
+          ],
+          "losses": 0,
+          "lower": 531952.6655966981,
+          "mean": 542025.875,
+          "method": "student",
+          "n": 8,
+          "ratios": {
+            "lower": [
+              212781066238679225732233,
+              400000000000000000
+            ],
+            "upper": [
+              220839633761320774267767,
+              400000000000000000
+            ]
+          },
+          "threshold": 1e-09,
+          "ties": 0,
+          "upper": 552099.0844033019,
+          "wins": 8
+        },
+        "verified_groups": 8
+      }
+    },
+    "3.13.5": {
+      "base": {
+        "members": 365,
+        "packages": {
+          "Jinja2": "3.1.6",
+          "Mako": "1.4.3",
+          "MarkupSafe": "3.0.4",
+          "PyJWT": "2.15.1",
+          "PyYAML": "6.0.4",
+          "SQLAlchemy": "2.1.10",
+          "aiohappyeyeballs": "2.7.1",
+          "aiohttp": "3.14.5",
+          "aiosignal": "1.4.0",
+          "alembic": "1.20.1",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "attrs": "26.1.0",
+          "beartype": "0.23.1",
+          "boto3": "1.44.23",
+          "botocore": "1.44.23",
+          "cachetools": "8.0.5",
+          "certifi": "2026.11.20",
+          "cffi": "2.1.1",
+          "charset-normalizer": "3.5.3",
+          "click": "8.5.1",
+          "cloudpickle": "3.1.3",
+          "colorlog": "6.12.0",
+          "cryptography": "51.0.1",
+          "diskcache": "5.6.3",
+          "dspy": "3.5.0",
+          "fastuuid": "0.14.0",
+          "filelock": "4.5.2",
+          "frozenlist": "1.8.0",
+          "fsspec": "2026.9.0",
+          "gepa": "0.1.4",
+          "h11": "0.16.0",
+          "h2": "4.4.1",
+          "hf-xet": "1.8.2",
+          "hpack": "4.2.0",
+          "httpcore": "1.0.9",
+          "httpcore2": "2.18.1",
+          "httpx": "0.29.0",
+          "httpx2": "2.18.1",
+          "huggingface_hub": "2.7.0",
+          "hyperframe": "6.1.0",
+          "idna": "3.22",
+          "importlib_metadata": "8.9.0",
+          "jaz-lang": "0.2.1",
+          "jiter": "0.19.0",
+          "jmespath": "1.1.0",
+          "joblib": "1.6.0",
+          "json_repair": "0.64.10",
+          "jsonschema": "4.26.0",
+          "jsonschema-specifications": "2025.9.1",
+          "libRSI": "0.3.0",
+          "litellm": "1.113.3",
+          "mcp": "2.3.0",
+          "mcp-types": "2.3.0",
+          "mpmath": "1.3.0",
+          "multidict": "7.2.1",
+          "narwhals": "2.31.0",
+          "networkx": "3.7",
+          "numpy": "2.5.5",
+          "openai": "3.68.0",
+          "opentelemetry-api": "1.46.1",
+          "optuna": "5.1.0",
+          "orjson": "3.13.0",
+          "packaging": "26.4",
+          "pathspec": "1.1.1",
+          "prompt_toolkit": "3.0.53",
+          "propcache": "0.5.4",
+          "pycparser": "3.12",
+          "pydantic": "2.14.4",
+          "pydantic-settings": "2.16.4",
+          "pydantic_core": "2.50.5",
+          "python-dateutil": "2.9.0.post0",
+          "python-dotenv": "1.2.4",
+          "python-multipart": "0.0.34",
+          "referencing": "0.37.0",
+          "regex": "2026.12.10",
+          "requests": "2.34.2",
+          "rpds-py": "2026.9.1",
+          "s3transfer": "0.19.3",
+          "scikit-learn": "1.10.0",
+          "scipy": "1.18.1",
+          "six": "1.17.0",
+          "sniffio": "1.3.1",
+          "sse-starlette": "3.7.2",
+          "starlette": "1.10.0",
+          "sympy": "1.14.0",
+          "tenacity": "9.2.1",
+          "threadpoolctl": "3.8.0",
+          "tiktoken": "0.14.0",
+          "tokenizers": "0.23.3",
+          "tqdm": "4.70.1",
+          "truststore": "0.10.5",
+          "typing-inspection": "0.4.5",
+          "typing_extensions": "4.16.0",
+          "urllib3": "2.8.0",
+          "uvicorn": "0.56.0",
+          "wcwidth": "0.9.6",
+          "yarl": "1.25.1",
+          "z3-solver": "5.5.0.0",
+          "zipp": "4.1.2"
+        },
+        "python": "3.13.5",
+        "sqlite": "3.46.1",
+        "wheel": "6b29aebde438052bf0491a630ffb2346b729459987664f127316e24234da188e"
+      },
+      "check": {
+        "backend_versions": {
+          "dspy": "3.5.0",
+          "gepa": "0.1.4",
+          "jaz-lang": "0.2.1",
+          "networkx": "3.7",
+          "numpy": "2.5.5",
+          "optuna": "5.1.0",
+          "scikit-learn": "1.10.0",
+          "scipy": "1.18.1",
+          "sympy": "1.14.0",
+          "z3-solver": "5.5.0.0"
+        },
+        "exchange": "private, 3 web assets, embedded",
+        "import_seconds": 0.298110537998582,
+        "recommendation": "qualified",
+        "verified_members": 365
+      },
+      "digits": {
+        "active": {
+          "method": "current"
+        },
+        "calls": 132.0,
+        "candidates": [
+          "lookup:vectorized"
+        ],
+        "captured": 12,
+        "decision": "qualified",
+        "maximum_calls": 132,
+        "net_positive": true,
+        "profiled": "lookup:nearest",
+        "regression_cases": 2,
+        "suggested": {
+          "method": "lookup:vectorized"
+        },
+        "verification": {
+          "alpha": 0.05,
+          "baseline": 207212.75,
+          "candidate": 107778.75,
+          "deltas": [
+            109762.0,
+            122580.0,
+            91235.0,
+            81090.0,
+            93007.0,
+            82561.0,
+            110443.0,
+            104794.0
+          ],
+          "losses": 0,
+          "lower": 87106.23244881569,
+          "mean": 99434.0,
+          "method": "student",
+          "n": 8,
+          "ratios": {
+            "lower": [
+              108882790561019610863,
+              1250000000000000
+            ],
+            "upper": [
+              139702209438980389137,
+              1250000000000000
+            ]
+          },
+          "threshold": 1e-09,
+          "ties": 0,
+          "upper": 111761.76755118431,
+          "wins": 8
+        }
+      },
+      "stockroom": {
+        "active": {
+          "method": "scan"
+        },
+        "calls": 120.0,
+        "checks": [],
+        "component": "run:availability",
+        "decision": "qualified",
+        "maximum_calls": 120,
+        "net_positive": true,
+        "replay_examples": 12,
+        "suggested": {
+          "method": "index"
+        },
+        "verification": {
+          "alpha": 0.05,
+          "baseline": 619858.375,
+          "candidate": 33869.875,
+          "deltas": [
+            601126.0,
+            588948.0,
+            583540.0,
+            598422.0,
+            588336.0,
+            575698.0,
+            577441.0,
+            574397.0
+          ],
+          "losses": 0,
+          "lower": 577525.5103934549,
+          "mean": 585988.5,
+          "method": "student",
+          "n": 8,
+          "ratios": {
+            "lower": [
+              231010204157381963777,
+              400000000000000
+            ],
+            "upper": [
+              237780595842618036223,
+              400000000000000
+            ]
+          },
+          "threshold": 1e-09,
+          "ties": 0,
+          "upper": 594451.4896065451,
+          "wins": 8
+        },
+        "verified_groups": 8
+      }
+    },
+    "3.14.10": {
+      "base": {
+        "members": 365,
+        "packages": {
+          "Jinja2": "3.1.6",
+          "Mako": "1.4.3",
+          "MarkupSafe": "3.0.4",
+          "PyJWT": "2.15.1",
+          "PyYAML": "6.0.4",
+          "SQLAlchemy": "2.1.10",
+          "aiohappyeyeballs": "2.7.1",
+          "aiohttp": "3.14.5",
+          "aiosignal": "1.4.0",
+          "alembic": "1.20.1",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "attrs": "26.1.0",
+          "beartype": "0.23.1",
+          "boto3": "1.44.23",
+          "botocore": "1.44.23",
+          "cachetools": "8.0.5",
+          "certifi": "2026.11.20",
+          "cffi": "2.1.1",
+          "charset-normalizer": "3.5.3",
+          "click": "8.5.1",
+          "cloudpickle": "3.1.3",
+          "colorlog": "6.12.0",
+          "cryptography": "51.0.1",
+          "diskcache": "5.6.3",
+          "dspy": "3.5.0",
+          "fastuuid": "0.14.0",
+          "filelock": "4.5.2",
+          "frozenlist": "1.8.0",
+          "fsspec": "2026.9.0",
+          "gepa": "0.1.4",
+          "h11": "0.16.0",
+          "h2": "4.4.1",
+          "hf-xet": "1.8.2",
+          "hpack": "4.2.0",
+          "httpcore": "1.0.9",
+          "httpcore2": "2.18.1",
+          "httpx": "0.29.0",
+          "httpx2": "2.18.1",
+          "huggingface_hub": "2.7.0",
+          "hyperframe": "6.1.0",
+          "idna": "3.22",
+          "importlib_metadata": "8.9.0",
+          "jaz-lang": "0.2.1",
+          "jiter": "0.19.0",
+          "jmespath": "1.1.0",
+          "joblib": "1.6.0",
+          "json_repair": "0.64.10",
+          "jsonschema": "4.26.0",
+          "jsonschema-specifications": "2025.9.1",
+          "libRSI": "0.3.0",
+          "litellm": "1.113.3",
+          "mcp": "2.3.0",
+          "mcp-types": "2.3.0",
+          "mpmath": "1.3.0",
+          "multidict": "7.2.1",
+          "narwhals": "2.31.0",
+          "networkx": "3.7",
+          "numpy": "2.5.5",
+          "openai": "3.68.0",
+          "opentelemetry-api": "1.46.1",
+          "optuna": "5.1.0",
+          "orjson": "3.13.0",
+          "packaging": "26.4",
+          "pathspec": "1.1.1",
+          "prompt_toolkit": "3.0.53",
+          "propcache": "0.5.4",
+          "pycparser": "3.12",
+          "pydantic": "2.14.4",
+          "pydantic-settings": "2.16.4",
+          "pydantic_core": "2.50.5",
+          "python-dateutil": "2.9.0.post0",
+          "python-dotenv": "1.2.4",
+          "python-multipart": "0.0.34",
+          "referencing": "0.37.0",
+          "regex": "2026.12.10",
+          "requests": "2.34.2",
+          "rpds-py": "2026.9.1",
+          "s3transfer": "0.19.3",
+          "scikit-learn": "1.10.0",
+          "scipy": "1.18.1",
+          "six": "1.17.0",
+          "sniffio": "1.3.1",
+          "sse-starlette": "3.7.2",
+          "starlette": "1.10.0",
+          "sympy": "1.14.0",
+          "tenacity": "9.2.1",
+          "threadpoolctl": "3.8.0",
+          "tiktoken": "0.14.0",
+          "tokenizers": "0.23.3",
+          "tqdm": "4.70.1",
+          "truststore": "0.10.5",
+          "typing-inspection": "0.4.5",
+          "typing_extensions": "4.16.0",
+          "urllib3": "2.8.0",
+          "uvicorn": "0.56.0",
+          "wcwidth": "0.9.6",
+          "yarl": "1.25.1",
+          "z3-solver": "5.5.0.0",
+          "zipp": "4.1.2"
+        },
+        "python": "3.14.10",
+        "sqlite": "3.53.1",
+        "wheel": "6b29aebde438052bf0491a630ffb2346b729459987664f127316e24234da188e"
+      },
+      "check": {
+        "backend_versions": {
+          "dspy": "3.5.0",
+          "gepa": "0.1.4",
+          "jaz-lang": "0.2.1",
+          "networkx": "3.7",
+          "numpy": "2.5.5",
+          "optuna": "5.1.0",
+          "scikit-learn": "1.10.0",
+          "scipy": "1.18.1",
+          "sympy": "1.14.0",
+          "z3-solver": "5.5.0.0"
+        },
+        "exchange": "private, 3 web assets, embedded",
+        "import_seconds": 0.34285694700156455,
+        "recommendation": "qualified",
+        "verified_members": 365
+      },
+      "digits": {
+        "active": {
+          "method": "current"
+        },
+        "calls": 132.0,
+        "candidates": [
+          "lookup:vectorized"
+        ],
+        "captured": 12,
+        "decision": "qualified",
+        "maximum_calls": 132,
+        "net_positive": true,
+        "profiled": "lookup:nearest",
+        "regression_cases": 2,
+        "suggested": {
+          "method": "lookup:vectorized"
+        },
+        "verification": {
+          "alpha": 0.05,
+          "baseline": 223545.625,
+          "candidate": 104858.25,
+          "deltas": [
+            122260.0,
+            102872.0,
+            98706.0,
+            112726.0,
+            127037.0,
+            139095.0,
+            130111.0,
+            116692.0
+          ],
+          "losses": 0,
+          "lower": 107214.19822008716,
+          "mean": 118687.375,
+          "method": "student",
+          "n": 8,
+          "ratios": {
+            "lower": [
+              2144283964401743200111,
+              20000000000000000
+            ],
+            "upper": [
+              2603211035598256799889,
+              20000000000000000
+            ]
+          },
+          "threshold": 1e-09,
+          "ties": 0,
+          "upper": 130160.55177991284,
+          "wins": 8
+        }
+      },
+      "stockroom": {
+        "active": {
+          "method": "scan"
+        },
+        "calls": 120.0,
+        "checks": [],
+        "component": "run:availability",
+        "decision": "qualified",
+        "maximum_calls": 120,
+        "net_positive": true,
+        "replay_examples": 12,
+        "suggested": {
+          "method": "index"
+        },
+        "verification": {
+          "alpha": 0.05,
+          "baseline": 526831.625,
+          "candidate": 29986.625,
+          "deltas": [
+            493248.0,
+            492717.0,
+            484073.0,
+            544031.0,
+            476383.0,
+            565945.0,
+            452306.0,
+            466057.0
+          ],
+          "losses": 0,
+          "lower": 464397.1269343724,
+          "mean": 496845.0,
+          "method": "student",
+          "n": 8,
+          "ratios": {
+            "lower": [
+              18575885077374897111,
+              40000000000000
+            ],
+            "upper": [
+              21171714922625102889,
+              40000000000000
+            ]
+          },
+          "threshold": 1e-09,
+          "ties": 0,
+          "upper": 529292.8730656275,
+          "wins": 8
+        },
+        "verified_groups": 8
+      }
+    }
+  },
+  "reuse": {
+    "historical_evaluations_per_profile": 48,
+    "long_horizon": {
+      "active": {
+        "wait": 63
+      },
+      "all_evaluations": 64,
+      "audit": "qualified",
+      "decision": "qualified",
+      "first_method": "grid",
+      "recommended": {
+        "wait": 0
+      },
+      "selector_evaluations": 54,
+      "study_root": "ac16d8bd334aef0fc5d2fa112b5a8ec7c01ca63a50c5a7613f5143a69a43dbc9"
+    },
+    "setting": "Simulated dispatch with known deadlines and hypothetical unit costs",
+    "short_horizon": {
+      "all_evaluations": 23,
+      "decision": "not-worthwhile",
+      "selector_evaluations": 0
+    }
+  },
+  "reused": {
+    "historical_evaluations_per_profile": 48,
+    "long_horizon": {
+      "active": {
+        "wait": 63
+      },
+      "all_evaluations": 64,
+      "audit": "qualified",
+      "decision": "qualified",
+      "first_method": "grid",
+      "recommended": {
+        "wait": 0
+      },
+      "selector_evaluations": 54,
+      "study_root": "ac16d8bd334aef0fc5d2fa112b5a8ec7c01ca63a50c5a7613f5143a69a43dbc9"
+    },
+    "setting": "Simulated dispatch with known deadlines and hypothetical unit costs",
+    "short_horizon": {
+      "all_evaluations": 23,
+      "decision": "not-worthwhile",
+      "selector_evaluations": 0
+    }
+  },
+  "revision": "267148e610e7f9244bcbe1c519ed44dd69e2e427",
+  "sessions": {
+    "accuracy": {
+      "active_version": "fb94066487b8040668bba50356b4095666bf0f61195cc8946c7e1eaf6dcb781d",
+      "after_decision": {
+        "active_version": "fb94066487b8040668bba50356b4095666bf0f61195cc8946c7e1eaf6dcb781d",
+        "audit": {
+          "accuracy": {
+            "baseline": 0.8,
+            "candidate": 0.9,
+            "feasible": true,
+            "gain": 0.1,
+            "lower": 0.1,
+            "method": "finite-census",
+            "n": 50,
+            "relative": 0.125,
+            "role": "objective",
+            "threshold": 0.88,
+            "unit": "fraction",
+            "upper": 0.1
+          }
+        },
+        "audit_seals": [
+          "de21e8a17416bb060476a3ca62e0e2bd1f5655b6b74ae0f1fd8788b17160197b",
+          "083a55968dba601fa3c83493e307feff0cc530a350270ff553cf9b44ade2e7f5"
+        ],
+        "audit_supported": true,
+        "baseline_version": "fb94066487b8040668bba50356b4095666bf0f61195cc8946c7e1eaf6dcb781d",
+        "caps": {
+          "dollars": 100
+        },
+        "checkpoint": "71f9b88074a6da931652e5a0124623c4e62eb552c06a5ffa3e6d9eebb7c9c349",
+        "diff": {
+          "dictionary_depth": {
+            "after": 2,
+            "before": 0
+          }
+        },
+        "first_hit_cost": 10,
+        "first_hit_round": 1,
+        "goal_root": "9658921392d25cce4e9b1f2bc867b0bfe8634cdbdc3f96adfa9b2465ca40f09f",
+        "independent_cohorts": 20,
+        "outcome_root": "b5dbd1e3c685068d2269b6beb87431d38d5cbd3ca7a16f1b3c477358554acd6c",
+        "plan_root": "da4d5ce358c776b9cbaf49cadfa87067a3b805d06d429b5b5bd94c3da03bf878",
+        "policy_root": "4a139dbb83c7ccd2a92da60fdfca62b1eadb4a533677a7013d92a658ad33b289",
+        "reason": "budget_exhausted",
+        "receipts_reconciled": 29,
+        "recommended": {
+          "dictionary_depth": 2
+        },
+        "recommended_version": "9a6f26c376ed584f3ddc2672a66d3748fcf5401f907d6de99cdc8ad678f77842",
+        "remaining": {
+          "dollars": 4
+        },
+        "round_count": 9,
+        "session_id": "accuracy",
+        "spent": {
+          "dollars": 96
+        },
+        "status": "completed",
+        "target_met": true
+      },
+      "audit": {
+        "accuracy": {
+          "baseline": 0.8,
+          "candidate": 0.9,
+          "feasible": true,
+          "gain": 0.1,
+          "lower": 0.1,
+          "method": "finite-census",
+          "n": 50,
+          "relative": 0.125,
+          "role": "objective",
+          "threshold": 0.88,
+          "unit": "fraction",
+          "upper": 0.1
+        }
+      },
+      "audit_seals": [
+        "de21e8a17416bb060476a3ca62e0e2bd1f5655b6b74ae0f1fd8788b17160197b"
+      ],
+      "audit_supported": true,
+      "authorized_increment": 13,
+      "baseline_version": "fb94066487b8040668bba50356b4095666bf0f61195cc8946c7e1eaf6dcb781d",
+      "caps": {
+        "dollars": 100
+      },
+      "checkpoint": "9a9ffda6a782bca3b47a2a85054ace8454e1987de5e10e6d9e8c692de8cdde73",
+      "diff": {
+        "dictionary_depth": {
+          "after": 2,
+          "before": 0
+        }
+      },
+      "first_hit_cost": 10,
+      "first_hit_round": 1,
+      "forecast": {
+        "calibration": 3,
+        "ceiling_message": "No reliable ceiling estimate",
+        "increment": 10,
+        "lower": 0.0,
+        "upper": 0.0013618540711090375
+      },
+      "goal_root": "9658921392d25cce4e9b1f2bc867b0bfe8634cdbdc3f96adfa9b2465ca40f09f",
+      "independent_cohorts": 17,
+      "options": [
+        {
+          "authorized": true,
+          "funded": true,
+          "mandatory_cost": 0,
+          "price": 0,
+          "total_to_authorize": 0.0
+        },
+        {
+          "authorized": false,
+          "funded": true,
+          "mandatory_cost": 3.0,
+          "price": 10,
+          "total_to_authorize": 13.0
+        },
+        {
+          "authorized": false,
+          "funded": false,
+          "mandatory_cost": 3.0,
+          "price": 25,
+          "total_to_authorize": 28.0
+        }
+      ],
+      "outcome_root": "eda026d5efe5591448ff43fb3da19ddb761fd2576dd1434846480123ab93edfb",
+      "plan_root": "da4d5ce358c776b9cbaf49cadfa87067a3b805d06d429b5b5bd94c3da03bf878",
+      "plateau": {
+        "checks": [
+          {
+            "round": 8,
+            "start": 7,
+            "upper": 0.0013618540711090375
+          },
+          {
+            "round": 7,
+            "start": 6,
+            "upper": 0.0021551890520067176
+          }
+        ],
+        "minimum": 0.003,
+        "required": 2,
+        "status": "low"
+      },
+      "policy_root": "4a139dbb83c7ccd2a92da60fdfca62b1eadb4a533677a7013d92a658ad33b289",
+      "reason": "diminishing_returns",
+      "receipts_reconciled": 25,
+      "recommended": {
+        "dictionary_depth": 2
+      },
+      "recommended_version": "9a6f26c376ed584f3ddc2672a66d3748fcf5401f907d6de99cdc8ad678f77842",
+      "remaining": {
+        "dollars": 17
+      },
+      "round_count": 8,
+      "session_id": "accuracy",
+      "spent": {
+        "dollars": 83
+      },
+      "status": "paused",
+      "target_met": true
+    },
+    "combined": {
+      "active_version": "0b76767547a0ff5e8ad3d21954049d7a0eb1df0ba10c06ca152ceb04ee9ed85d",
+      "after_decision": {
+        "active_version": "0b76767547a0ff5e8ad3d21954049d7a0eb1df0ba10c06ca152ceb04ee9ed85d",
+        "audit": {
+          "accuracy": {
+            "baseline": 0.8,
+            "candidate": 0.9,
+            "feasible": true,
+            "gain": 0.1,
+            "lower": 0.1,
+            "method": "finite-census",
+            "n": 50,
+            "relative": 0.125,
+            "role": "objective",
+            "threshold": 0.88,
+            "unit": "fraction",
+            "upper": 0.1
+          },
+          "latency": {
+            "baseline": 204.0,
+            "candidate": 169.0,
+            "feasible": true,
+            "gain": 35.0,
+            "lower": 35.0,
+            "method": "finite-census",
+            "n": 50,
+            "relative": 0.1715686274509804,
+            "role": "constraint",
+            "threshold": 204.0,
+            "unit": "ms",
+            "upper": 35.0
+          },
+          "satisfaction": {
+            "baseline": 0.72,
+            "candidate": 0.82,
+            "feasible": true,
+            "gain": 0.1,
+            "lower": 0.1,
+            "method": "finite-census",
+            "n": 50,
+            "relative": 0.1388888888888889,
+            "role": "objective",
+            "threshold": 0.72,
+            "unit": "fraction",
+            "upper": 0.1
+          }
+        },
+        "audit_seals": [
+          "8c7d2e1dcfe8e7d8190e7cb9e6a42ca210b8d04eb467e81d74173bea586b26e5"
+        ],
+        "audit_supported": true,
+        "baseline_version": "0b76767547a0ff5e8ad3d21954049d7a0eb1df0ba10c06ca152ceb04ee9ed85d",
+        "caps": {
+          "dollars": 100
+        },
+        "checkpoint": "0e1a9b503852e037b51420254fe8ab26dd57089981975da4ea7b02616c58bf82",
+        "diff": {
+          "dictionary_depth": {
+            "after": 2,
+            "before": 0
+          }
+        },
+        "first_hit_cost": 10,
+        "first_hit_round": 1,
+        "goal_root": "b1289a56d871f7163522b2830bb8119756411fc9526784fa9bc91dc7bb691367",
+        "independent_cohorts": 17,
+        "outcome_root": "08c3c7994b56f6e724e7f46d9614bbed59bcab48d24e5de93d96ad9f4496d307",
+        "plan_root": "351c8526b5b76d34cd43f95731a85d2874c439397dd348b5ac3fd970fff87d19",
+        "policy_root": "3a235fec21c2f14c15eaeecc777074fe7cbd9f2edb4c821bf6f58ce0d49477fc",
+        "reason": "cancelled",
+        "receipts_reconciled": 25,
+        "recommended": {
+          "dictionary_depth": 2
+        },
+        "recommended_version": "a2ff49dc76bee5df5866182e0297fa63f7235547e4d476df0bc3b30886145ce8",
+        "remaining": {
+          "dollars": 17
+        },
+        "round_count": 8,
+        "session_id": "combined",
+        "spent": {
+          "dollars": 83
+        },
+        "status": "cancelled",
+        "target_met": true
+      },
+      "audit": {
+        "accuracy": {
+          "baseline": 0.8,
+          "candidate": 0.9,
+          "feasible": true,
+          "gain": 0.1,
+          "lower": 0.1,
+          "method": "finite-census",
+          "n": 50,
+          "relative": 0.125,
+          "role": "objective",
+          "threshold": 0.88,
+          "unit": "fraction",
+          "upper": 0.1
+        },
+        "latency": {
+          "baseline": 204.0,
+          "candidate": 169.0,
+          "feasible": true,
+          "gain": 35.0,
+          "lower": 35.0,
+          "method": "finite-census",
+          "n": 50,
+          "relative": 0.1715686274509804,
+          "role": "constraint",
+          "threshold": 204.0,
+          "unit": "ms",
+          "upper": 35.0
+        },
+        "satisfaction": {
+          "baseline": 0.72,
+          "candidate": 0.82,
+          "feasible": true,
+          "gain": 0.1,
+          "lower": 0.1,
+          "method": "finite-census",
+          "n": 50,
+          "relative": 0.1388888888888889,
+          "role": "objective",
+          "threshold": 0.72,
+          "unit": "fraction",
+          "upper": 0.1
+        }
+      },
+      "audit_seals": [
+        "8c7d2e1dcfe8e7d8190e7cb9e6a42ca210b8d04eb467e81d74173bea586b26e5"
+      ],
+      "audit_supported": true,
+      "authorized_increment": 0,
+      "baseline_version": "0b76767547a0ff5e8ad3d21954049d7a0eb1df0ba10c06ca152ceb04ee9ed85d",
+      "caps": {
+        "dollars": 100
+      },
+      "checkpoint": "ce2ea84a15ef9934c6444091b66ef4dc106dad427a223fb1ba346b89b1b04d72",
+      "diff": {
+        "dictionary_depth": {
+          "after": 2,
+          "before": 0
+        }
+      },
+      "first_hit_cost": 10,
+      "first_hit_round": 1,
+      "forecast": {
+        "calibration": 3,
+        "ceiling_message": "No reliable ceiling estimate",
+        "increment": 10,
+        "lower": 0.0,
+        "upper": 0.0013618540711090375
+      },
+      "goal_root": "b1289a56d871f7163522b2830bb8119756411fc9526784fa9bc91dc7bb691367",
+      "independent_cohorts": 17,
+      "options": [
+        {
+          "authorized": true,
+          "funded": true,
+          "mandatory_cost": 0,
+          "price": 0,
+          "total_to_authorize": 0.0
+        },
+        {
+          "authorized": false,
+          "funded": true,
+          "mandatory_cost": 3.0,
+          "price": 10,
+          "total_to_authorize": 13.0
+        },
+        {
+          "authorized": false,
+          "funded": false,
+          "mandatory_cost": 3.0,
+          "price": 25,
+          "total_to_authorize": 28.0
+        }
+      ],
+      "outcome_root": "107450fd82613294e490a25c2c9283a1d824793aba21aa44b1c796cfdb371375",
+      "plan_root": "351c8526b5b76d34cd43f95731a85d2874c439397dd348b5ac3fd970fff87d19",
+      "plateau": {
+        "checks": [
+          {
+            "round": 8,
+            "start": 7,
+            "upper": 0.0013618540711090375
+          },
+          {
+            "round": 7,
+            "start": 6,
+            "upper": 0.0021551890520067176
+          }
+        ],
+        "minimum": 0.003,
+        "required": 2,
+        "status": "low"
+      },
+      "policy_root": "3a235fec21c2f14c15eaeecc777074fe7cbd9f2edb4c821bf6f58ce0d49477fc",
+      "reason": "diminishing_returns",
+      "receipts_reconciled": 25,
+      "recommended": {
+        "dictionary_depth": 2
+      },
+      "recommended_version": "a2ff49dc76bee5df5866182e0297fa63f7235547e4d476df0bc3b30886145ce8",
+      "remaining": {
+        "dollars": 17
+      },
+      "round_count": 8,
+      "session_id": "combined",
+      "spent": {
+        "dollars": 83
+      },
+      "status": "paused",
+      "target_met": true
+    },
+    "missing_survey": {
+      "questions": [
+        "Which registered measurement defines customer satisfaction?"
+      ],
+      "status": "needs-information"
+    },
+    "overfit": {
+      "active_version": "363fececffd521443726c57defa060b67b1912d973df29f466882941451b99d2",
+      "audit_supported": false,
+      "baseline_version": "363fececffd521443726c57defa060b67b1912d973df29f466882941451b99d2",
+      "caps": {
+        "compute_units": 24576
+      },
+      "checkpoint": "341a209d0dff1e2d969bbea4eb597a162aa135ec289668d1c87aa6e012a901a1",
+      "counterexample_at_five": {
+        "candidate": 362916,
+        "original": 36
+      },
+      "diff": {},
+      "first_hit_cost": null,
+      "first_hit_round": null,
+      "goal_root": "e7a92b305b8d2e72dbf0217d4757aff179a1b0a92e13613bddfe0f5b302c01ee",
+      "outcome_root": "93c16de6c652aadb0c6f05b9721ad72ac38ef035ca6494f1cb8eba3c7e1cb67d",
+      "plan_root": "4f1a3b4cadfec68680a77a1905fc62f03ae1bbf25eb48900c4bd24862cc85069",
+      "policy_root": "205d1126decbba4e50cdcd86a899d6e4def54f6835594c61a1b004c38cce85be",
+      "proof": {
+        "assumptions": [],
+        "binary64": {},
+        "certificate": "e7b52dfbf69d0487f386bff7fe1ea9565d9a4641f0ebfccc2aa34e5edc9df1df",
+        "checked": 9,
+        "counterexample": {
+          "x": "(- (/ 5.0 2.0))"
+        },
+        "dependencies": {
+          "arithmetic": "real-rational-v1",
+          "sympy": "1.14.0",
+          "timeout_ms": 2000,
+          "z3-solver": "5.5.0.0"
+        },
+        "domain": "all exact reals",
+        "expression": "(x + 1)**2 + (x - (-4)) * (x - (-3)) * (x - (-2)) * (x - (-1)) * (x - (0)) * (x - (1)) * (x - (2)) * (x - (3)) * (x - (4))",
+        "matched": 9,
+        "operations": [
+          4,
+          24
+        ],
+        "original": "x*x + 2*x + 1",
+        "permitted": [
+          "+",
+          "-",
+          "*",
+          "bounded integer powers"
+        ],
+        "procedure": null,
+        "solver": "Z3",
+        "status": "counterexample"
+      },
+      "reason": "search_exhausted",
+      "receipts_reconciled": 1,
+      "recommended": null,
+      "recommended_version": null,
+      "remaining": {
+        "compute_units": 24223
+      },
+      "round_count": 1,
+      "session_id": "overfit",
+      "spent": {
+        "compute_units": 353
+      },
+      "status": "completed",
+      "target_met": false
+    },
+    "quadratic": {
+      "active_version": "8512f9dc99ce54aa41c4907f7a93dadd6e613f3f4837219b3bcd74d4e7ad59c8",
+      "audit": {
+        "equivalent": {
+          "baseline": 1.0,
+          "candidate": 1.0,
+          "feasible": true,
+          "gain": 0.0,
+          "lower": 0.0,
+          "method": "finite-census",
+          "n": 64,
+          "relative": 0.0,
+          "role": "constraint",
+          "threshold": 1.0,
+          "unit": "fraction",
+          "upper": 0.0
+        },
+        "operations": {
+          "baseline": 4.0,
+          "candidate": 2.0,
+          "feasible": true,
+          "gain": 2.0,
+          "lower": 2.0,
+          "method": "finite-census",
+          "n": 64,
+          "relative": 0.5,
+          "role": "objective",
+          "threshold": 4.0,
+          "unit": "operations",
+          "upper": 2.0
+        }
+      },
+      "audit_seals": [
+        "11939a2ea1450b101e0a66b4370ef9afc086e5271db2a03b7576327aea5d29a2"
+      ],
+      "audit_supported": true,
+      "baseline_version": "8512f9dc99ce54aa41c4907f7a93dadd6e613f3f4837219b3bcd74d4e7ad59c8",
+      "caps": {
+        "compute_units": 24576
+      },
+      "checkpoint": "ac2c8f540086a336700630825575e09c7c7f6515aa9822552e374026af546cb1",
+      "diff": {
+        "method": {
+          "after": "quadratic-fit",
+          "before": "original"
+        }
+      },
+      "first_hit_cost": 0,
+      "first_hit_round": 1,
+      "goal_root": "e7a92b305b8d2e72dbf0217d4757aff179a1b0a92e13613bddfe0f5b302c01ee",
+      "independent_cohorts": 3,
+      "outcome_root": "85984b43dbb8f1aeb49a6251845bfb2b27fa303d517115a7c55367c6b7f1341c",
+      "plan_root": "80b1b5814473402e7bdc011841766ba9eeb68634cd2b8a370613ce1242c5ca9a",
+      "policy_root": "205d1126decbba4e50cdcd86a899d6e4def54f6835594c61a1b004c38cce85be",
+      "proof": {
+        "assumptions": [],
+        "binary64": {
+          "near_cancellation_matches": false,
+          "nonfinite_both_rejected": true,
+          "overflow_both_rejected": true
+        },
+        "certificate": "87f8ce5052c6c54beb0b454f013e920b18b3c78d242f6aa2de47b21d73c74414",
+        "checked": 64,
+        "counterexample": {},
+        "dependencies": {
+          "arithmetic": "real-rational-v1",
+          "sympy": "1.14.0",
+          "timeout_ms": 2000,
+          "z3-solver": "5.5.0.0"
+        },
+        "domain": "all exact reals",
+        "expression": "(x + 1)**2",
+        "matched": 64,
+        "operations": [
+          4,
+          2
+        ],
+        "original": "x*x + 2*x + 1",
+        "permitted": [
+          "+",
+          "-",
+          "*",
+          "bounded integer powers"
+        ],
+        "procedure": "01b0a72f78db0d017e0ca36785af5951c6f6ea46607bf8c76b3cb7c56ad18ee2",
+        "solver": "Z3",
+        "status": "verified"
+      },
+      "reason": "search_exhausted",
+      "receipts_reconciled": 4,
+      "recommended": {
+        "method": "quadratic-fit"
+      },
+      "recommended_version": "1fee07ed7e2c25337ee72d55c507c95a622de01c8f4e7b91e13229ce476e96d7",
+      "remaining": {
+        "compute_units": 22934
+      },
+      "round_count": 1,
+      "session_id": "quadratic",
+      "spent": {
+        "compute_units": 1642
+      },
+      "status": "completed",
+      "target_met": true
+    },
+    "scope": "Offline finite customer simulations and exact polynomial arithmetic",
+    "slow_tail": {
+      "active_version": "a7e7c063e4b207f7fe11793daa17a7ff61ec14e38c085dc00a8135a35817cb3f",
+      "audit_supported": false,
+      "baseline_version": "a7e7c063e4b207f7fe11793daa17a7ff61ec14e38c085dc00a8135a35817cb3f",
+      "caps": {
+        "dollars": 100
+      },
+      "checkpoint": "aac491340b96f85a0f03865f211a6b212aff022b7f1273499dd2cb4118156cf1",
+      "diff": {},
+      "first_hit_cost": null,
+      "first_hit_round": null,
+      "goal_root": "aebc1714dc9f8ffa03926e6e68d09bcaf73745e401d37893792c27a812234022",
+      "outcome_root": "8eeba4720ebf1f0e756157b4ba5dd5aea2cefd1e536b8af7fcc89531bb3b2b8f",
+      "plan_root": "d9209d04f53446712d3014b392c550c8d0583cf5eb338a7f40359269aa551007",
+      "policy_root": "205d1126decbba4e50cdcd86a899d6e4def54f6835594c61a1b004c38cce85be",
+      "reason": "search_exhausted",
+      "receipts_reconciled": 1,
+      "recommended": null,
+      "recommended_version": null,
+      "rejected_p95_ms": 289.0,
+      "remaining": {
+        "dollars": 96
+      },
+      "round_count": 1,
+      "session_id": "slow_tail",
+      "spent": {
+        "dollars": 4
+      },
+      "status": "completed",
+      "target_met": false
+    },
+    "support": {
+      "active_version": "8aafd0ec4f0ad2ca3081cdcce027d8ebce2a13d1b1691f4ab79985603c302671",
+      "audit": {
+        "latency": {
+          "baseline": 204.0,
+          "candidate": 169.0,
+          "feasible": true,
+          "gain": 35.0,
+          "lower": 35.0,
+          "method": "finite-census",
+          "n": 20,
+          "relative": 0.1715686274509804,
+          "role": "constraint",
+          "threshold": 204.0,
+          "unit": "ms",
+          "upper": 35.0
+        },
+        "satisfaction": {
+          "baseline": 0.35,
+          "candidate": 0.8,
+          "feasible": true,
+          "gain": 0.45,
+          "lower": 0.45,
+          "method": "finite-census",
+          "n": 20,
+          "relative": 1.2857142857142858,
+          "role": "objective",
+          "threshold": 0.35,
+          "unit": "fraction",
+          "upper": 0.45
+        }
+      },
+      "audit_seals": [
+        "aad97f9908e0d59ca760d6ebc6ea561a5bdb023c03b9e3d18eb621101de6fadf"
+      ],
+      "audit_supported": true,
+      "baseline_version": "8aafd0ec4f0ad2ca3081cdcce027d8ebce2a13d1b1691f4ab79985603c302671",
+      "caps": {
+        "dollars": 100
+      },
+      "checkpoint": "819c51cc0ab68f51a987df8cbaa3d005f99c015b33feb35f95f10a03775eb9c8",
+      "diff": {
+        "dictionary_depth": {
+          "after": 1,
+          "before": 0
+        }
+      },
+      "first_hit_cost": 10,
+      "first_hit_round": 1,
+      "goal_root": "aebc1714dc9f8ffa03926e6e68d09bcaf73745e401d37893792c27a812234022",
+      "independent_cohorts": 3,
+      "outcome_root": "69da3c6fcdc58131a9cbb94b58217051b6e9f308408b7d7bd90028ece817bd26",
+      "plan_root": "3c8e2e1267bb9152398b1b958a1157bbb9e1b8a0a5023c459ab28e7f4f3372da",
+      "policy_root": "205d1126decbba4e50cdcd86a899d6e4def54f6835594c61a1b004c38cce85be",
+      "reason": "search_exhausted",
+      "receipts_reconciled": 4,
+      "recommended": {
+        "dictionary_depth": 1
+      },
+      "recommended_version": "cf0d7deb6bcb892b10d65669d06a3e4919bd2ecc64f4f4f0ad284fd3dc986503",
+      "remaining": {
+        "dollars": 87
+      },
+      "round_count": 1,
+      "session_id": "support",
+      "spent": {
+        "dollars": 13
+      },
+      "status": "completed",
+      "target_met": true
+    }
+  },
+  "stopping": [
+    {
+      "active": {
+        "capacity": 1
+      },
+      "attempts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "audit_supported": false,
+      "probes": [],
+      "reason": "diminishing_returns",
+      "recommended": {
+        "capacity": 3
+      },
+      "rule": "original",
+      "spent": {
+        "dollars": 74
+      },
+      "status": "paused",
+      "workload": "delayed"
+    },
+    {
+      "active": {
+        "capacity": 1
+      },
+      "attempts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        16,
+        10,
+        13
+      ],
+      "audit_supported": true,
+      "probes": [
+        16,
+        13
+      ],
+      "reason": "budget_exhausted",
+      "recommended": {
+        "capacity": 16
+      },
+      "rule": "reserve",
+      "spent": {
+        "dollars": 98
+      },
+      "status": "completed",
+      "workload": "delayed"
+    },
+    {
+      "active": {
+        "capacity": 1
+      },
+      "attempts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "audit_supported": false,
+      "probes": [],
+      "reason": "diminishing_returns",
+      "recommended": {
+        "capacity": 3
+      },
+      "rule": "original",
+      "spent": {
+        "dollars": 74
+      },
+      "status": "paused",
+      "workload": "exhausted"
+    },
+    {
+      "active": {
+        "capacity": 1
+      },
+      "attempts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        16,
+        12
+      ],
+      "audit_supported": false,
+      "probes": [
+        16,
+        12
+      ],
+      "reason": "exploration_exhausted",
+      "recommended": {
+        "capacity": 3
+      },
+      "rule": "reserve",
+      "spent": {
+        "dollars": 90
+      },
+      "status": "paused",
+      "workload": "exhausted"
+    }
+  ],
+  "suites": {
+    "provider": {
+      "passed": {
+        "test_ambiguous_goals_and_invalid_declarations_fail_at_registration": 0.004,
+        "test_bound_authority_and_rates_are_not_client_options": 0.057,
+        "test_consumer_programs_run_and_replay_on_every_transport[cli]": 2.964,
+        "test_consumer_programs_run_and_replay_on_every_transport[http]": 0.563,
+        "test_consumer_programs_run_and_replay_on_every_transport[mcp]": 0.459,
+        "test_exact_planning_refuses_insufficient_rates_before_provider_or_storage": 0.006,
+        "test_transferred_policy_is_retested_and_loses_on_fresh_contamination": 0.317,
+        "test_worker_may_only_select_a_fixed_policy_index": 0.059
+      },
+      "raw_sha256": "100a2f61c61dd5d00df69c4d5f839af2039356541c7d2a9682624eb8baefaac1",
+      "started": "2026-12-15T06:51:21.658703+00:00"
+    },
+    "transport": {
+      "passed": {
+        "test_installed_offline_example_crosses_cli_http_and_mcp": 2.118
+      },
+      "raw_sha256": "834c843b67c1a15ad997a7d35132f4e82d502ea8768f7137a5a669dec8200f60",
+      "started": "2026-12-15T06:51:09.160207+00:00"
+    }
+  },
+  "test_inputs": {
+    "tests/test_audit_provider.py": "9d53bfeaefff96bd1d0d913167900bd726079ec14772a15de59b113d220855eb",
+    "tests/test_audit_runtime.py": "2b45bde5b0b8d0dbbe72787ddd5756f9cc7e8e65b85f7b7c4ca862df32b5ab93"
+  },
+  "transfer": {
+    "advice": [
+      "code",
+      "default"
+    ],
+    "monitor": "withdraw",
+    "python": "3.12.14",
+    "runtime_sources": 358,
+    "screens": [
+      "Request routing clear 20000 ms forecast",
+      "Page transcription violated -3200 ms forecast",
+      "Changed definition inapplicable ('verified',)"
+    ],
+    "sha256": "6b29aebde438052bf0491a630ffb2346b729459987664f127316e24234da188e",
+    "trial": "eligible",
+    "validation": [
+      "32 queries 64 panels 93.9375 mean net probes (36, 128)",
+      "1 query 64 panels -61.09375 mean net probes (-119, -4)",
+      "Per panel vs always local 46.96875",
+      "Per panel vs blanket transfer 30.546875",
+      "Checked condition queries upper",
+      "32 queries clear",
+      "1 query violated",
+      "16 queries inapplicable"
+    ],
+    "wheel": "librsi-0.3.0-py3-none-any.whl"
+  },
+  "wheel": "6b29aebde438052bf0491a630ffb2346b729459987664f127316e24234da188e"
+}

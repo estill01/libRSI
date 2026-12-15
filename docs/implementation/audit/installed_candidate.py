@@ -23,11 +23,11 @@ SEPARATE = ("discovery-runtime", "ranges", "exchange-runtime", "exchange-times")
 REPORTS = (*SEPARATE, "examples")
 type Row = dict[str, Any]
 PINS: dict[str, str] = {
-    "discovery-runtime": "4f1036422131ae0a1cd78c55ce1b17bbecd66c8a74b2814be799f51814cd6f40",
-    "examples": "d9e9dcff3e79b2f15ae0f6efbe430a20ebddcb276190c22ce412f1112f6f24fb",
-    "exchange-runtime": "fc030be3236e5a1f67503421298ae0e4b3f995d9b280652615667b3875105ada",
-    "exchange-times": "d347551763e65d6b195a35af430a053f72defef11564b9be17c2aab570a0f642",
-    "ranges": "dc1b71970eb8bec087c1ee33ea4117275f49ff590725439a5eb92cabbedad394",
+    "discovery-runtime": "5375be6bc0669559a2bafc621139421eb9c1611e18eaf66d12aa87f42684c1b2",
+    "examples": "745d98f7375a5efe614d6eb853713afbb3bed8736112da932d42f45768994f03",
+    "exchange-runtime": "0f0348fd7d08084e34fa9092325a4256ba870e3bb611cc7207c55c3ad3b2631e",
+    "exchange-times": "226511d61bce2ffb676e438f976eca625263351af94c936f19e4157ff4b7717e",
+    "ranges": "a35290c434392de78a6610a5afdc4d6a05c9e0a3f21ee04e9ef7120743a60210",
 }
 TRANSPORT = {
     "transport": ["test_installed_offline_example_crosses_cli_http_and_mcp"],
