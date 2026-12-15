@@ -1075,6 +1075,7 @@
         "H-41",
         "H-42",
         "H-43",
+        "H-44",
         "R-01",
         "R-04",
         "R-05",
@@ -2347,15 +2348,28 @@
         "H-31",
         "H-01"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "EX-5",
         "T-08",
         "T-09"
       ],
       "acceptance": "Cancel or revoke while a final source refresh is returning. Reject stale retention, approval or trial state and prevent cached replay from restoring a missing grant.",
-      "limit": "Cannot force already running host code to stop. Retained historical evidence confers no new permission.",
-      "refs": [],
+      "limit": "Final reads and grant transactions check local authority. A remote change can still occur between renewals, and running host code remains cooperative.",
+      "refs": [
+        "src/librsi/exchange/recipient/workflow.py::Agent._finish",
+        "src/librsi/exchange/bridge.py::Recipient.approve",
+        "src/librsi/exchange/bridge.py::Recipient.review",
+        "tests/test_exchange_live_revocation.py::test_cancellation_during_final_refresh_cannot_authorize_advice",
+        "tests/test_exchange_live_revocation.py::test_monitor_cannot_outlive_earlier_advice_approval_at_refresh",
+        "tests/test_exchange_live_revocation.py::test_monitor_replay_checks_withdrawal_after_refresh",
+        "tests/test_exchange_live_revocation.py::test_review_sees_local_revocation_committed_during_registry_lookup",
+        "tests/test_exchange_live_revocation.py::test_replay_does_not_recreate_missing_trial_authority",
+        "tests/test_exchange_live_revocation.py::test_local_veto_arriving_during_registry_refresh_blocks_authority",
+        "tests/test_exchange_live_revocation.py::test_pending_monitor_blocks_an_in_flight_advice_renewal",
+        "tests/test_exchange_live_revocation.py::test_withdrawal_on_final_observation_retains_costs_and_vetoes_transfer",
+        "docs/exchange-recipient.md"
+      ],
       "effect": "not applicable"
     },
     "R-11": {
@@ -2417,6 +2431,7 @@
         "H-39",
         "H-42",
         "H-43",
+        "H-44",
         "D-10",
         "D-12",
         "R-10",
@@ -2444,6 +2459,21 @@
       ],
       "acceptance": "Prevent two SQLite-backed reviewers of the same procedure and context from paying simultaneously for overlapping local cases. Release on failure without holding the state store during callbacks.",
       "limit": "External work and stores without native leases remain the host's responsibility.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-44": {
+      "title": "Stop catalog replication when authority ends",
+      "needs": [
+        "H-01"
+      ],
+      "state": "active",
+      "links": [
+        "DSC-056",
+        "DSC-057"
+      ],
+      "acceptance": "Withdraw a source or refuse measurement during a running comparison. Prevent further callbacks, preserve reservations and withhold eligibility.",
+      "limit": "Local screening only observes committed withdrawals. A host owns any already running operation.",
       "refs": [],
       "effect": "not applicable"
     }

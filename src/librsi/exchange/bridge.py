@@ -370,6 +370,13 @@ class Recipient(Journal):
                 if _trial_id(Decision.from_dict(screen["decision"])) == trial_id:
                     raise PermissionError("use Agent for a screened recipient study")
 
+    def _require_approval(
+        self, db: sqlite3.Connection | None, trial_id: str, profile: Profile, now: int
+    ) -> None:
+        """Recheck local authority in the transaction that would grant advice."""
+        self._require_owner(db, trial_id)
+        self._still_open(db, trial_id)
+
     @contextmanager
     def _dispatch_guard(
         self, trial_id: str, check_time: Callable[[], None]
@@ -563,14 +570,20 @@ class Recipient(Journal):
         self._binding(host)
         with self._db() as db:
             row, local = self._study(db, trial_id, host, profile)
-            revoked = trial_id in self._rows(db, "exchange_revocations")
         release = _current(source, row["root"])
+        contrary = _contrary(host, profile, row["method"])
+        # The registry call runs outside the journal lock. A revocation committed
+        # during that call must still veto the returned recommendation.
+        with self._db() as db:
+            if self._study(db, trial_id, host, profile) != (row, local):
+                raise PermissionError("the trial changed during review")
+            revoked = trial_id in self._rows(db, "exchange_revocations")
         now = self._now()
         result = assess(_local(release, local), profile, local=local, now=int(now))
         reasons = list(result.reasons)
         if revoked:
             reasons.append("revoked")
-        if _contrary(host, profile, row["method"]):
+        if contrary:
             reasons.append("local_conflict")
         if not _active(host, now, release.package.expires_at):
             reasons.append("registration_inactive")
@@ -594,14 +607,10 @@ class Recipient(Journal):
             row, local = self._study(db, trial_id, host, profile)
         _validate(host, profile, row["method"], self.profile)
         release = _current(source, row["root"])
-        now = int(self._now())
-        result = assess(_local(release, local), profile, local=local, now=now)
-        if result.decision != "eligible":
-            raise PermissionError("approval refused for " + ", ".join(result.reasons))
-        if not _active(host, self._now(), release.package.expires_at):
-            raise PermissionError("the registration expired")
-        if not now < timestamp(expires_at) <= release.package.expires_at:
-            raise ValueError("approval exceeds the current release lifetime")
+        # A response can arrive after a local veto. Consult issuers outside the
+        # write transaction, then verify journal state before granting anything.
+        if _contrary(host, profile, row["method"]):
+            raise PermissionError("local evidence contradicts this method")
         approval = dict(
             trial=trial_id,
             request=row["request"],
@@ -610,9 +619,17 @@ class Recipient(Journal):
             expires_at=expires_at,
         )
         with self._db(write=True) as db:
-            self._require_owner(db, trial_id)
-            if trial_id in self._rows(db, "exchange_revocations"):
-                raise PermissionError("this trial was declined or revoked")
+            if self._study(db, trial_id, host, profile) != (row, local):
+                raise PermissionError("the trial changed during approval")
+            now = int(self._now())
+            self._require_approval(db, trial_id, profile, now)
+            result = assess(_local(release, local), profile, local=local, now=now)
+            if result.decision != "eligible":
+                raise PermissionError("approval refused for " + ", ".join(result.reasons))
+            if not _active(host, now, release.package.expires_at):
+                raise PermissionError("the registration expired")
+            if not now < timestamp(expires_at) <= release.package.expires_at:
+                raise ValueError("approval exceeds the current release lifetime")
             latest = self._latest(db, trial_id)
             if latest == approval:
                 return digest(approval)
@@ -689,12 +706,15 @@ class Recipient(Journal):
             if current < start or not _active(host, current, until):
                 return False
             try:
+                if _contrary(host, profile, row["method"]):
+                    return False
                 with self._db() as db:
                     self._require_owner(db, trial_id)
-                    return (
-                        trial_id not in self._rows(db, "exchange_revocations")
-                        and self._latest(db, trial_id) == approval
-                    )
+                    self._still_open(db, trial_id)
+                    if self._latest(db, trial_id) != approval:
+                        return False
+                current = self._now()
+                return current >= start and _active(host, current, until)
             except (PermissionError, ValueError, sqlite3.Error):
                 return False
 

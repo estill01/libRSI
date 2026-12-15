@@ -25,17 +25,17 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 805 distinct named checks, 468 appear in those reports. For 219 of 394 criteria, every named check has a record. For 77 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 813 distinct named checks, 468 appear in those reports. For 219 of 394 criteria, every named check has a record. For 77 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-12, H-39, H-42, H-43, R-10
+**Locally actionable** · D-12, H-39, H-43, H-44, R-10
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-12, H-39, H-42, H-43, R-10, X-03, X-04
+1. D-12, H-39, H-43, H-44, R-10, X-03, X-04
 2. R-13, X-05
 3. E-12, R-01, R-12
 4. R-02
@@ -89,6 +89,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-31](#h-31) Keep screened advice bound to its owner | H-01 | checked | not applicable
 3 | [H-37](#h-37) Prevent trivial aliases from counting as replication | A-02 | checked | not applicable
 3 | [H-38](#h-38) Decline a search observation after branch cancellation | H-02 | checked | not applicable
+3 | [H-44](#h-44) Stop catalog replication when authority ends | H-01 | active | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
 3 | [R-09](#r-09) Recover the adaptive implementation and package history | A-03 | checked | not applicable
@@ -105,7 +106,7 @@ Wave | Task | Needs | State | Effect
 4 | [H-32](#h-32) Bind repeated inputs, substitutes and exact baseline prices | D-03 | checked | not applicable
 4 | [H-33](#h-33) Avoid repeated serialization of unchanged evidence | H-10, H-29 | measured | benefit
 4 | [H-36](#h-36) Carry calibrated custom fits into native evaluation | H-30 | checked | not applicable
-4 | [H-42](#h-42) Recheck authority through the final Exchange refresh | H-31, H-01 | active | not applicable
+4 | [H-42](#h-42) Recheck authority through the final Exchange refresh | H-31, H-01 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [R-10](#r-10) Make current source releases repeatable | R-09 | active | not applicable
@@ -130,11 +131,11 @@ Wave | Task | Needs | State | Effect
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
 7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | active | not applicable
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | active | not applicable
-9 | [R-13](#r-13) Freeze the candidate and compare independent builds | H-39, H-42, H-43, D-10, D-12, R-10, R-11, E-13 | planned | not applicable
+9 | [R-13](#r-13) Freeze the candidate and compare independent builds | H-39, H-42, H-43, H-44, D-10, D-12, R-10, R-11, E-13 | planned | not applicable
 10 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
 10 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
 10 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | planned | not applicable
-11 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, D-12, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
+11 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, D-12, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
 12 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -240,9 +241,9 @@ The host must interrupt an action already in flight.
 
 Related work includes EX-5, T-08, T-09.
 
-- [`test_committed_revocation_stops_remaining_callbacks_across_handles`](../../../tests/test_exchange_live_revocation.py#L39)
-- [`test_stop_in_second_arm_never_calls_reducer_or_commits_incomplete_data`](../../../tests/test_exchange_live_revocation.py#L109)
-- [`test_corrupt_revocation_log_during_trial_fails_closed`](../../../tests/test_exchange_live_revocation.py#L131)
+- [`test_committed_revocation_stops_remaining_callbacks_across_handles`](../../../tests/test_exchange_live_revocation.py#L42)
+- [`test_stop_in_second_arm_never_calls_reducer_or_commits_incomplete_data`](../../../tests/test_exchange_live_revocation.py#L112)
+- [`test_corrupt_revocation_log_during_trial_fails_closed`](../../../tests/test_exchange_live_revocation.py#L134)
 
 ### H-02
 
@@ -1177,7 +1178,7 @@ Previously granted remote advice can remain live until its next refresh. Local r
 Related work includes EX-5, T-08, T-09.
 
 - [`Recipient._require_owner`](../../../src/librsi/exchange/bridge.py#L359)
-- [`_StudyRecipient._require_owner`](../../../src/librsi/exchange/recipient/workflow.py#L158)
+- [`_StudyRecipient._require_owner`](../../../src/librsi/exchange/recipient/workflow.py#L166)
 - [`test_raw_trial_cannot_claim_a_screened_id_before_its_grant_or_upgrade_its_result`](../../../tests/test_audit_recipient_guard.py#L21)
 - [`test_direct_rebinding_cannot_restore_a_suspended_agent_route`](../../../tests/test_audit_recipient_guard.py#L49)
 - [`test_missing_original_grant_blocks_both_lease_paths`](../../../tests/test_audit_recipient_guard.py#L89)
@@ -1566,9 +1567,22 @@ Related work includes REV-4, ADP-020.
 
 Cancel or revoke while a final source refresh is returning. Reject stale retention, approval or trial state and prevent cached replay from restoring a missing grant.
 
-Cannot force already running host code to stop. Retained historical evidence confers no new permission.
+Final reads and grant transactions check local authority. A remote change can still occur between renewals, and running host code remains cooperative.
 
 Related work includes EX-5, T-08, T-09.
+
+- [`Agent._finish`](../../../src/librsi/exchange/recipient/workflow.py#L495)
+- [`Recipient.approve`](../../../src/librsi/exchange/bridge.py#L594)
+- [`Recipient.review`](../../../src/librsi/exchange/bridge.py#L568)
+- [`test_cancellation_during_final_refresh_cannot_authorize_advice`](../../../tests/test_exchange_live_revocation.py#L180)
+- [`test_monitor_cannot_outlive_earlier_advice_approval_at_refresh`](../../../tests/test_exchange_live_revocation.py#L225)
+- [`test_monitor_replay_checks_withdrawal_after_refresh`](../../../tests/test_exchange_live_revocation.py#L249)
+- [`test_review_sees_local_revocation_committed_during_registry_lookup`](../../../tests/test_exchange_live_revocation.py#L266)
+- [`test_replay_does_not_recreate_missing_trial_authority`](../../../tests/test_exchange_live_revocation.py#L277)
+- [`test_local_veto_arriving_during_registry_refresh_blocks_authority`](../../../tests/test_exchange_live_revocation.py#L295)
+- [`test_pending_monitor_blocks_an_in_flight_advice_renewal`](../../../tests/test_exchange_live_revocation.py#L325)
+- [`test_withdrawal_on_final_observation_retains_costs_and_vetoes_transfer`](../../../tests/test_exchange_live_revocation.py#L355)
+- [`exchange-recipient.md`](../../../docs/exchange-recipient.md)
 
 ### R-11
 
@@ -1624,3 +1638,13 @@ Prevent two SQLite-backed reviewers of the same procedure and context from payin
 External work and stores without native leases remain the host's responsibility.
 
 Related work includes KNW-014.
+
+### H-44
+
+**Stop catalog replication when authority ends**
+
+Withdraw a source or refuse measurement during a running comparison. Prevent further callbacks, preserve reservations and withhold eligibility.
+
+Local screening only observes committed withdrawals. A host owns any already running operation.
+
+Related work includes DSC-056, DSC-057.

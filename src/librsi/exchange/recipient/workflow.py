@@ -153,7 +153,15 @@ class _StudyRecipient(Recipient):
         if owner.path is None:
             raise PermissionError("recipient studies require a durable profile journal")
         super().__init__(owner.path, profile=owner.profile, clock=owner.clock)
+        self._owner = owner
         self._admitted = study
+
+    def _require_approval(
+        self, db: sqlite3.Connection | None, trial_id: str, profile: Profile, now: int
+    ) -> None:
+        super()._require_approval(db, trial_id, profile, now)
+        # Monitoring may have started while the registry was refreshing.
+        self._owner._eligible(db, self._admitted, profile, now)
 
     def _require_owner(self, db: sqlite3.Connection | None, trial_id: str) -> None:
         row = self._rows(db, "exchange_trial_grants").get(trial_id)
@@ -458,10 +466,16 @@ class Agent(Journal):
         _fresh_panel(host, profile, study.release, panel)
         with self._db(write=True) as db:
             self._v1._still_open(db, key)
+            now = int(self._now())
+            if now < study.decision.screened_at or not _active(host, now, study.until):
+                raise PermissionError("expired trial grant")
+            # Readback cannot supply missing authority or revive an interrupted study.
+            if key in self._rows(db, "exchange_impacts"):
+                completed, _ = self._eligible(db, study, profile, now)
+                return completed
+            if key in self._rows(db, "exchange_trials"):
+                raise ValueError("incomplete local reduction; inspect the study audit")
             self._append(db, "exchange_trial_grants", key, grant.to_dict())
-            previous = self._rows(db, "exchange_impacts").get(key)
-            if previous:
-                return Impact.from_dict(previous)
         assert grant.basis is not None
         sample = _StudyRecipient(self, study).trial(
             study.pinned,
@@ -476,7 +490,7 @@ class Agent(Journal):
             on_pair=pairs.add,
             valid_until=study.until,
         )
-        return self._finish(study, host, profile, key, sample, pairs, None)
+        return self._finish(study, host, profile, key, sample, pairs, ledger)
 
     def _finish(
         self,
@@ -486,24 +500,37 @@ class Agent(Journal):
         key: str,
         sample: Evidence,
         pairs: Pairs,
-        trial: Impact | None,
+        ledger: Ledger,
+        *,
+        monitoring: tuple[Impact, Row] | None = None,
     ) -> Impact:
         if pairs.groups != sample.groups:
             # A v1 replay never re-exposes observations, even on interrupted reduction.
             raise ValueError("incomplete local reduction; inspect the study audit")
+        ledger.check()
         reasons = []
         try:
             study.pinned.get(study.release.root)
             self._methods(host, profile, study.decision)
         except PermissionError:
             reasons.append("binding_changed")
-        now = int(self._now())
-        if now < sample.measured_at or not _active(host, now, study.until):
-            reasons.append("inactive")
+        # A refresh can block. Recheck local authority at completion, including
+        # the original advice approval whose lifetime limited every monitor arm.
         with self._db(write=True) as db:
+            _StudyRecipient(self, study)._require_owner(db, study.trial_id)
+            until = study.until
+            trial = None
+            if monitoring is not None:
+                trial, approval = monitoring
+                until = min(until, approval["expires_at"])
+                if self._v1._latest(db, study.trial_id) != approval:
+                    reasons.append("binding_changed")
             revoked = study.trial_id in self._rows(db, "exchange_revocations")
             if revoked:
                 reasons.append("revoked")
+            now = int(self._now())
+            if now < sample.measured_at or not _active(host, now, until):
+                reasons.append("inactive")
             impact = summarize(
                 profile,
                 study.decision,
@@ -514,6 +541,7 @@ class Agent(Journal):
                 trial=trial,
                 reasons=reasons,
             )
+            ledger.check()
             self._append(db, "exchange_impacts", key, impact.to_dict())
             if impact.reasons and not revoked:
                 self._append(
@@ -648,21 +676,16 @@ class Agent(Journal):
         order = secrets.token_hex(16)
         assert grant.basis is not None
         with self._db(write=True) as db:
+            self._v1._still_open(db, study.trial_id)
             old = self._rows(db, "exchange_monitors").get(key)
-            if old:
-                prior = self._rows(db, "exchange_impacts").get(key)
-                if not prior or old["request"] != request:
-                    raise ValueError("incomplete or conflicting monitoring window")
-                return Impact.from_dict(prior)
+            prior = self._rows(db, "exchange_impacts").get(key) if old else None
+            if old and (not prior or old["request"] != request):
+                raise ValueError("incomplete or conflicting monitoring window")
             now = int(self._now())
             trial, count = self._eligible(db, study, profile, now)
             approval = self._v1._latest(db, study.trial_id)
             if not approval or approval["release"] != study.decision.chosen.release:
                 raise PermissionError("monitoring requires approved advice")
-            if count >= policy.max_monitors:
-                raise ValueError("monitor limit exhausted")
-            if self._overlaps(db, ids) or self._overlaps_session(db, ids):
-                raise ValueError("monitor groups overlap previous research")
 
             def check_time() -> None:
                 current = self._now()
@@ -672,6 +695,12 @@ class Agent(Journal):
                     raise PermissionError("the local authorization has expired")
 
             check_time()
+            if prior is not None:
+                return Impact.from_dict(prior)
+            if count >= policy.max_monitors:
+                raise ValueError("monitor limit exhausted")
+            if self._overlaps(db, ids) or self._overlaps_session(db, ids):
+                raise ValueError("monitor groups overlap previous research")
             ledger.check()
             n = 2 * len(panel.cases)
             if not ledger.charge(
@@ -710,7 +739,9 @@ class Agent(Journal):
                 grant.basis,
                 pairs.add,
             )
-        return self._finish(study, host, profile, key, sample, pairs, trial)
+        return self._finish(
+            study, host, profile, key, sample, pairs, ledger, monitoring=(trial, approval)
+        )
 
     def revoke(self, study_id: str, *, reason: str) -> None:
         """Stop a screened study, future measurements and live advice leases.
