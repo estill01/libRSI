@@ -1,0 +1,390 @@
+"""Text explanations of already-disclosed decisions. Never read a second history."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from .contracts import Document
+
+
+def _value(value: Any) -> str:
+    if type(value) is bool:
+        return "yes" if value else "no"
+    if type(value) is float:
+        return f"{value:.12g}"
+    return str(value) if type(value) in (int, str) else "unknown"
+
+
+def _row(lines: list[str], title: str, data: Document | None, fields: str) -> None:
+    """Distinguish an unavailable measurement from a recorded zero."""
+    if data:
+        values = [
+            f"{key.replace('_', ' ')} {_value(data[key])}" for key in fields.split() if key in data
+        ]
+        if values:
+            lines.append(title + "  " + " · ".join(values))
+
+
+def _roots(lines: list[str], data: Document, fields: str) -> None:
+    for key in fields.split():
+        if data.get(key):
+            lines.append(f"{key.replace('_', ' ').capitalize()}  {_value(data[key])}")
+
+
+def _meters(data: Document | None) -> str:
+    if not data:
+        return "unknown"
+    return " · ".join(f"{k} {_value(v)}" for k, v in data.items())
+
+
+def _learning(lines: list[str], data: Document) -> None:
+    _row(lines, "Pass", data, "sequence reason pending historical_only")
+    _row(lines, "Evidence", data, "hypotheses training_measurements training_failures")
+    _row(
+        lines,
+        "Reasoning",
+        data,
+        "reflected reasoning_calls model_receipts provider_attempts unknown_charges",
+    )
+    _row(
+        lines, "Review", data, "independent_review activation_requested verification repeated_cases"
+    )
+    _row(lines, "Strategy at this checkpoint", data, "rolled_back active_changed")
+    _roots(lines, data, "input_root result_root baseline_root after_root")
+    lines.append(
+        "Child journals and provider debits describe parts of this pass. Do not add them again."
+    )
+
+
+def _learn_stage(lines: list[str], row: Document) -> None:
+    stage = row.get("stage")
+    if stage == "inputs":
+        _row(
+            lines,
+            "Comparison design",
+            row,
+            "objectives guardrails training shadow verification verification_mode activation_requested",
+        )
+        _row(lines, "Context", row, "follow_up_depth history_count feedback_count")
+        _roots(lines, row, "predecessor predecessor_input input_root baseline_root")
+    elif stage in {"reflection", "hypothesis-generation"}:
+        _row(lines, "Action", row, "action_status failure_class model_evidence uses_reflection")
+        _roots(lines, row, "request_root result_root")
+        for i, root in enumerate(row.get("candidate_roots", []), start=1):
+            lines.append(f"Candidate {i} root  {root}")
+    elif stage == "investigation":
+        for item in row.get("hypotheses", []):
+            _row(lines, "Hypothesis", item, "ordinal status")
+    elif stage == "selection":
+        _roots(lines, row, "screen_root")
+        for root in row.get("selected", []):
+            lines.append(f"Selected root  {root}")
+    elif stage in {"training", "historical", "forward-shadow", "verification"}:
+        _row(lines, "Criterion", row, "stage role metric_index direction method units")
+        _row(
+            lines,
+            "Estimate",
+            row,
+            "baseline candidate effect_lower effect_upper threshold decision",
+        )
+        _row(lines, "Paired outcomes", row, "wins ties losses")
+        _roots(lines, row, "candidate_root metric_root")
+    elif stage == "training-scores":
+        _roots(lines, row, "strategy_root metric_root")
+    elif stage == "governance":
+        _roots(lines, row, "review_root approval_root")
+    elif stage == "application":
+        _roots(lines, row, "application_root applied_root")
+    elif stage == "effect":
+        _row(lines, "Effect", row, "verification")
+        _roots(lines, row, "rollback_root")
+    if child := row.get("child"):
+        _row(lines, "Related action", child, "journal status actions pending")
+        _roots(lines, child, "run_root state_root")
+
+
+def _session(lines: list[str], data: Document) -> None:
+    _row(
+        lines, "Controller", data, "workflow phase reason rounds diagnostic_rounds qualified_rounds"
+    )
+    if selected := data.get("selected"):
+        _row(lines, "Last selection", selected, "round kind origin level diagnostic pending advice")
+        _row(lines, "Expected at selection", selected, "basis expected_gain quoted_dollars")
+        _row(lines, "Options", data, "eligible_count")
+        for option in data.get("alternatives") or ():
+            _row(lines, "Alternative", option, "kind expected_gain quoted_dollars")
+        _row(
+            lines,
+            "Development",
+            data.get("development"),
+            "baseline candidate gain direction feasible",
+        )
+    history = data.get("history", [])
+    if history:
+        lines.append(f"Saved comparisons  {len(history)} of {_value(data.get('rounds'))} rounds")
+        for item in history:
+            _row(
+                lines,
+                f"Round {item['round']}",
+                item,
+                "kind development_gain confirmation verification qualified learning_withheld",
+            )
+    _row(lines, "Milestone", data, "recommendation_round target_met first_hit_round")
+    if data.get("audit_for_recommendation"):
+        _row(lines, "Closing audit of the recommendation", data, "audit_supported")
+    elif "audit_for_recommendation" in data:
+        lines.append("No closing audit linked to a recommendation.")
+    _row(
+        lines,
+        "Host record",
+        data,
+        "application publication saved_active monitoring_checks latest_monitor_met",
+    )
+    if scope := data.get("scope"):
+        _row(lines, "Scope change", scope, "level status")
+        lines.append("Scope quote  " + _meters(scope.get("quoted")))
+        if "closing_reserve" in scope:
+            lines.append("Closing reserve  " + _meters(scope["closing_reserve"]))
+    _row(
+        lines,
+        "Forecast at checkpoint",
+        data.get("forecast"),
+        "status reason gain lower upper probability",
+    )
+    for item in data.get("estimates", []):
+        _row(lines, "Next option estimate", item, "funded cost expected_gain benefit net")
+    if "first_hit_usage" in data:
+        lines.append("At first target hit  " + _meters(data["first_hit_usage"]))
+    if invoice := data.get("invoice"):
+        _row(lines, "Invoice", invoice, "complete pending failed")
+        lines.append(
+            "First-hit and stage charges are included in recorded spending. Quotes are estimates."
+        )
+        for key, amounts in invoice.get("by_stage", {}).items():
+            lines.append(f"Included in spending · {key}  {_meters(amounts)}")
+
+
+def _selector(lines: list[str], data: Document) -> None:
+    _row(lines, "Selector", data, "requested source history_records depth stop_reason")
+    _row(
+        lines, "Local choice", data, "minimum_gain development_gain qualified selected_changed gain"
+    )
+    if data.get("requested"):
+        lines.append("Selector charges within the investigation  " + _meters(data.get("usage")))
+        if data.get("effort_cost") is not None:
+            _row(lines, "At host rates", data, "effort_cost")
+        _row(
+            lines,
+            "Forecast",
+            data.get("forecast"),
+            "source required_evaluations effort_cost expected_net",
+        )
+        _row(lines, "Projected recovery", data.get("repayment"), "gain_lower benefit effort net")
+        if data.get("controls") is None:
+            lines.append("Direct alternatives  unknown")
+        for control in data.get("controls") or ():
+            if control.get("development_gain") is None:
+                _row(lines, "Comparison unavailable", control, "name development_gain")
+        if data.get("controls_truncated"):
+            lines.append(f"Showing eight of {data['control_count']} declared controls.")
+        lines.append("Nested bills overlap. Only the outer result can establish a gain here.")
+    _roots(lines, data, "history_source_root study_root initial_root selected_root")
+    if data.get("selected_changed"):
+        _roots(lines, data, "initial_policy_root selected_policy_root")
+
+
+def _investigation_stage(lines: list[str], row: Document) -> None:
+    stage = row.get("stage")
+    if stage == "selector-preflight":
+        _row(
+            lines,
+            "Before spending",
+            row,
+            "funded_searches forecast_searches credited_searches first_possible candidate_limit quote_evaluations",
+        )
+        for blocker in row.get("blockers", []):
+            lines.append(f"Held by  {blocker}")
+        for arm in row.get("alternatives", []):
+            _row(lines, "Estimated alternative", arm, "name funded_net")
+        if row.get("truncated"):
+            lines.append("The preflight list is abbreviated.")
+        _roots(lines, row, "root")
+    elif stage == "selector-level":
+        _row(
+            lines,
+            "Search within the selector",
+            row,
+            "training candidates nested_stop child_selected held_out gain lower upper",
+        )
+    elif stage == "selector-control":
+        _row(
+            lines,
+            "Compared with finalist",
+            row,
+            "name development_gain qualification_lower confirmation_lower",
+        )
+        _roots(lines, row, "root")
+    elif stage == "selector":
+        _selector(lines, row)
+    elif stage in {"selector-development", "selector-qualification", "selector-confirmation"}:
+        _row(lines, "Selector effect", row.get("effect"), "mean lower upper")
+        _row(lines, "Gate", row, "accepted")
+        _roots(lines, row, "seal")
+    else:
+        _row(lines, "Search", row, "strategy reward automatic_if_qualified component")
+        _row(lines, "Comparison", row, "groups wins losses ties mean_gain minimum_effect accepted")
+        _roots(lines, row, "baseline_root candidate_root")
+
+
+def _candidates(lines: list[str], rows: list[Document]) -> None:
+    for item in rows:
+        _row(
+            lines,
+            f"Operation {item['ordinal']}",
+            item,
+            "decision permitted signal calls search future_uses next_cost ranking_net reference_net",
+        )
+
+
+def _comparison(lines: list[str], row: Document) -> None:
+    _row(lines, "Observed", row, "baseline candidate mean lower upper threshold accepted")
+    _row(lines, "Paired outcomes", row, "wins ties losses violations")
+
+
+def _comparisons(lines: list[str], rows: list[Document]) -> None:
+    for item in rows:
+        label = "baseline" if item["control"] == 0 else f"control {item['control']}"
+        lines.append(f"Panel {item['panel']} against {label}")
+        _comparison(lines, item)
+        _row(
+            lines,
+            "Projected net",
+            item,
+            "uses net net_lower net_upper clears_net first_passing_use",
+        )
+        if item.get("reasons"):
+            lines.append("Held by  " + ", ".join(item["reasons"]))
+
+
+def _opportunity(lines: list[str], data: Document, paged: bool) -> None:
+    _row(
+        lines,
+        "Application trial",
+        data,
+        "mode selected state application_calls deployment_authorized",
+    )
+    _roots(lines, data, "decision_root")
+    if data.get("root"):
+        lines.append(f"Summary root  {data['root']}")
+    if result := data.get("result"):
+        _row(
+            lines,
+            "Recommendation",
+            result,
+            "recommended primary direction constraints realized_impact",
+        )
+        _roots(lines, result, "result_root")
+        if qualification := result.get("qualification"):
+            lines.append("Qualification against the baseline")
+            _comparison(lines, qualification)
+        if impact := result.get("impact"):
+            _row(
+                lines,
+                "Impact at host rates",
+                impact,
+                "accepted setup_cost compute_unit_cost cost_per_second total_cost minimum_net",
+            )
+            if paged:
+                lines.append("See the comparison pages in the evidence below.")
+            else:
+                _comparisons(lines, impact["comparisons"])
+
+
+def _opportunity_stage(lines: list[str], row: Document) -> None:
+    if data := row.get("decision"):
+        _row(
+            lines,
+            "Opportunity selection",
+            data,
+            "mode target selected unit cost_source available paired_windows revision_guard",
+        )
+        _roots(lines, data, "decision_root")
+        if pilot := data.get("pilot_usage"):
+            lines.append("Earlier pilot usage outside this trial  " + _meters(pilot))
+        if "page_counts" in row:
+            lines.append(f"Registered operations  {row['page_counts']['candidates']}")
+        else:
+            _candidates(lines, data["candidates"])
+    if page := row.get("opportunity_page"):
+        if page["field"] == "candidates":
+            _candidates(lines, page["rows"])
+        elif page["field"] == "comparisons":
+            _comparisons(lines, page["rows"])
+    if progress := row.get("progress"):
+        _row(lines, "Progress", progress, "phase application_calls native_usage_known usage_scope")
+        _roots(lines, progress, "result_root")
+
+
+def decision(run: Document) -> list[str]:
+    """Render the saved decision or last checkpoint, never a future or inferred one."""
+    last = run["events"][-1]
+    end = run.get("outcome")
+    evidence = (end or last).get("evidence") or {}
+    data = evidence.get("decision")
+    if not isinstance(data, dict):
+        return []
+    lines: list[str] = []
+    key = run["plan"]["key"]
+    workflow = data.get("workflow")
+    if (
+        key == "application-opportunity"
+        and workflow == "opportunity"
+        and end
+        and end["source"] == "librsi.tuning.TrialDecision"
+    ):
+        _opportunity(lines, data, "page_counts" in evidence)
+    elif run["mode"] == "native":
+        if key == "native-learning" and workflow == "learning":
+            _learning(lines, data)
+        elif key == "native-session" and workflow in {"session", "discovery"}:
+            _session(lines, data)
+            if evidence.get("open_actions"):
+                lines.append("Still reserved  " + _meters(evidence.get("reserved")))
+                lines.append("The final charge for dispatched work remains unknown.")
+        elif key == "native-investigation" and workflow == "investigation":
+            _row(
+                lines,
+                "Target",
+                data,
+                "component experiments measurements search_stop qualification adopted",
+            )
+            _roots(lines, data, "baseline_root candidate_root after_root native_root")
+            if "recursion" in data and not any(
+                e["evidence"].get("stage") == "selector" for e in run["events"]
+            ):
+                _selector(lines, data["recursion"])
+    return lines
+
+
+def event(run: Document, item: Document) -> list[str]:
+    """Use explicit workflow fields. Free-form metadata stays outside the text view."""
+    row = item.get("evidence") or {}
+    lines: list[str] = []
+    key = run["plan"]["key"]
+    native = run["mode"] == "native"
+    if native and key == "native-learning":
+        _learn_stage(lines, row)
+    elif native and key == "native-investigation":
+        _investigation_stage(lines, row)
+    elif native and key == "native-session" and "maximum" in row:
+        lines.append(f"Maximum  {_meters(row['maximum'])} · Actual  {_meters(row.get('actual'))}")
+        if row.get("overrun"):
+            lines.append("Reported usage exceeded the authorized maximum.")
+    elif key == "application-opportunity" and item.get("source") == "librsi.tuning.TrialDecision":
+        _opportunity_stage(lines, row)
+    if sample := item.get("sample"):
+        _row(lines, "Measurement", sample, "label metric value unit direction")
+    if native:
+        for label, title in item.get("captions", {}).items():
+            lines.append(f"{label.replace('_', ' ').capitalize()}  {title}")
+    return lines

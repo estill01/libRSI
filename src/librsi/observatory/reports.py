@@ -6,6 +6,7 @@ import hashlib
 import json
 from importlib.resources import files
 
+from . import _report_evidence
 from .contracts import Document, digest
 from .journal import SCHEMA, CorruptHistory
 
@@ -63,6 +64,17 @@ def _model_receipt(evidence: Document) -> list[str]:
         f"Model role  {evidence['role']} · selection  {evidence['selection']} · {evidence['status']}",
         f"Eligible choices  {evidence['eligibility']['eligible']}",
     ]
+    if evidence.get("identity_format") == "sha256":
+        lines.append(
+            "Identifiers are SHA-256 digests. Compare them with the owner's route records."
+        )
+    for label, key in (
+        ("Request root", "request_root"),
+        ("Routing policy", "policy"),
+        ("Receipt root", "receipt_root"),
+    ):
+        if isinstance(evidence.get(key), str):
+            lines.append(f"{label}  {evidence[key]}")
     for index, attempt in enumerate(evidence["attempts"], start=1):
         requested = attempt["requested"]
         reported = attempt["reported"] or {}
@@ -77,12 +89,18 @@ def _model_receipt(evidence: Document) -> list[str]:
         )
         if attempt.get("output_tokens") is not None:
             lines.append(f"Reported output tokens  {attempt['output_tokens']}")
+        if requested.get("provider_revision") or reported.get("provider_revision"):
+            lines.append(
+                f"Provider revision  requested {requested.get('provider_revision') or 'unknown'}"
+                f" · reported {reported.get('provider_revision') or 'unknown'}"
+            )
         if "unknown" in (attempt["token_source"], attempt["cost_source"]):
             lines.append("A retained allowance may differ from the final invoice.")
     return lines
 
 
 def report(run: Document) -> str:
+    """Format the same checked snapshot used by the web inspector and JSON export."""
     meta = run["plan"]
     scope = {
         "example": "Recorded example",
@@ -103,26 +121,30 @@ def report(run: Document) -> str:
         " · ".join(meta["constraints"]),
     ]
     end = run.get("outcome")
+    last = run["events"][-1]
     if end:
         lines.extend(["", "Decision", end["decision"], end["title"], end["summary"]])
         for k, text in (
             ("baseline", "Baseline"),
-            ("observed", "Best observed"),
-            ("verified", "Independent check"),
+            ("observed", "Observed"),
+            ("verified", "Verification"),
             ("approved", "Approved"),
-            ("active", "In use"),
+            ("active", "Recorded state"),
         ):
             lines.append(f"{text}  {end[k] or 'Not recorded'}")
-        lines.extend(["", "Limits", end["limitation"], "", "Next step", end["next_step"]])
     else:
         lines.extend(
-            [
-                "",
-                "No terminal decision in this snapshot.",
-                run["events"][-1]["title"],
-                run["events"][-1].get("detail", ""),
-            ]
+            ["", "No terminal decision in this snapshot.", last["title"], last.get("detail", "")]
         )
+    if explanation := _report_evidence.decision(run):
+        lines.extend(["", "Basis for this decision" if end else "Current checkpoint", *explanation])
+    if end:
+        lines.extend(["", "Limits", end["limitation"], "", "Next step", end["next_step"]])
+        receipt = (end.get("evidence") or {}).get("model_receipt")
+        if isinstance(receipt, dict) and not any(
+            e["kind"] == "routing" and e.get("evidence") == receipt for e in run["events"]
+        ):
+            lines.extend(_model_receipt(receipt))
     if run.get("unconfirmed_model_use"):
         lines.extend(
             [
@@ -130,31 +152,41 @@ def report(run: Document) -> str:
                 "Model use unconfirmed. Totals below cover only previous work. Reconcile any outstanding charge with the host.",
             ]
         )
-    if warning := run["events"][-1].get("cleanup"):
+    if warning := last.get("cleanup"):
         lines.extend(["", warning])
     lines.extend(["", "Usage and ceilings"])
+    if not run["usage"]:
+        lines.append("No resource totals recorded. Missing amounts are unknown.")
     for key in dict.fromkeys([*meta["limits"], *run["usage"]]):
         units = run["usage"].get(key)
         cap = meta["limits"].get(key)
+        if key == "candidate_limit" and units is None:
+            lines.append(f"Candidate ceiling  {cap}")
+            continue
         used = "unknown" if units is None else str(units)
         lines.append(f"{key}  {used}" + (f" of {cap}" if cap is not None else ""))
     if run["state"] != "completed":
         lines.append("Usage may be incomplete. Check outstanding operations before retrying.")
+    source = meta["method"]
+    lines.extend(["", "Evidence in order", "Use the same JSON snapshot for full precision."])
     for event in run["events"]:
-        if event["kind"] in {
-            "finding",
-            "decision",
-            "experiment",
-            "network",
-            "routing",
-            "checkpoint",
-        }:
-            lines.extend(["", f"{event['seq']}. {event['title']}", event["detail"]])
-            if event["kind"] == "routing":
-                lines.extend(_model_receipt(event.get("evidence") or {}))
-            for field in ("limitation", "next_step", "source"):
-                if event.get(field):
-                    lines.append(event[field])
+        if event["kind"] in {"status", "result"}:
+            continue
+        if event is last and end and event.get("outcome") == end:
+            # A native completion mirrors the last checkpoint. Its text
+            # and decision are already present above.
+            lines.extend(_report_evidence.event(run, event))
+            continue
+        lines.extend(["", f"{event['seq']}. {event['title']}", event["detail"]])
+        if event["kind"] == "routing":
+            lines.extend(_model_receipt(event.get("evidence") or {}))
+        lines.extend(_report_evidence.event(run, event))
+        if event.get("source") and event["source"] != source:
+            source = event["source"]
+            lines.append(f"Source  {source}")
+        for field in ("limitation", "next_step"):
+            if event.get(field) and event[field] != run.get(field):
+                lines.append(event[field])
     if not end and run.get("limitation"):
         lines.extend(["", run["limitation"], run["next_step"]])
     lines.extend(
