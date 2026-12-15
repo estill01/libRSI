@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 368 | 192
-partial | 17 | 3
+covered | 371 | 192
+partial | 14 | 3
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -73,6 +73,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-29](#h-29) Keep large session history off the billing write path | H-08 | measured | mixed
 3 | [H-30](#h-30) Review and exercise replaceable computational operations | A-02 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
+3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
 4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | planned | not applicable
@@ -88,7 +89,7 @@ Wave | Task | Needs | State | Effect
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, E-07, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, E-07, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, R-01, R-04, R-05, R-06, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -964,3 +965,18 @@ Related work includes DEP-006, DEP-008.
 - [`test_search_swaps_library_program_and_host_strategies_under_one_scoring_contract`](../../../tests/test_audit_computation.py#L247)
 - [`test_host_polynomial_fit_matches_sklearn_and_preserves_rank_error_and_budget`](../../../tests/test_audit_computation.py#L149)
 - [`test_custom_rewrite_must_pass_grammar_and_separate_domain_proof`](../../../tests/test_audit_computation.py#L208)
+
+### R-06
+
+**Repeat installed Exchange comparisons, interaction and recovery**
+
+Match outputs before comparing CPU and elapsed time. Run the shipped interface and exercise a live local backup and restore across the interpreter matrix.
+
+Interim ecc6adf only. Three median CPU regressions. One Chromium build and local test data. No deployed system manager or external service.
+
+Related work includes REV-3, EX-6, EX-7.
+
+- [`exchange-times-ecc6adf.json`](../../../docs/implementation/audit/evidence/exchange-times-ecc6adf.json)
+- [`exchange-runtime-ecc6adf.json`](../../../docs/implementation/audit/evidence/exchange-runtime-ecc6adf.json)
+- [`verify`](../../../docs/implementation/audit/verify_exchange_runtime.py#L401)
+- [`check`](../../../docs/implementation/audit/compare_exchange.py#L348)

@@ -1016,6 +1016,7 @@
         "R-01",
         "R-04",
         "R-05",
+        "R-06",
         "X-01",
         "X-02"
       ],
@@ -1590,6 +1591,27 @@
         "tests/test_audit_computation.py::test_custom_rewrite_must_pass_grammar_and_separate_domain_proof"
       ],
       "effect": "not applicable"
+    },
+    "R-06": {
+      "title": "Repeat installed Exchange comparisons, interaction and recovery",
+      "needs": [
+        "A-04"
+      ],
+      "state": "measured",
+      "links": [
+        "REV-3",
+        "EX-6",
+        "EX-7"
+      ],
+      "acceptance": "Match outputs before comparing CPU and elapsed time. Run the shipped interface and exercise a live local backup and restore across the interpreter matrix.",
+      "limit": "Interim ecc6adf only. Three median CPU regressions. One Chromium build and local test data. No deployed system manager or external service.",
+      "refs": [
+        "docs/implementation/audit/evidence/exchange-times-ecc6adf.json",
+        "docs/implementation/audit/evidence/exchange-runtime-ecc6adf.json",
+        "docs/implementation/audit/verify_exchange_runtime.py::verify",
+        "docs/implementation/audit/compare_exchange.py::check"
+      ],
+      "effect": "mixed"
     }
   }
 }

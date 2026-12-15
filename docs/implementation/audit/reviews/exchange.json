@@ -49,7 +49,9 @@
       "src/librsi/sessions/_session_db.py::_encoded",
       "src/librsi/discovery/knowledge.py::Catalog._snapshot",
       "src/librsi/discovery/library.py::DiscoveryLibrary.history",
-      "src/librsi/sqlite_knowledge.py::SQLiteKnowledgeStore._observations"
+      "src/librsi/sqlite_knowledge.py::SQLiteKnowledgeStore._observations",
+      "docs/implementation/audit/compare_exchange.py::check",
+      "docs/implementation/audit/evidence/exchange-times-ecc6adf.json"
     ],
     "tests": [
       "tests/test_audit_exchange.py::test_earlier_exchange_corrections_and_timings_keep_distinct_builds",
@@ -60,9 +62,9 @@
       "tests/test_discovery_library_reads.py::test_native_reader_respects_rollback_closed_store_and_prior_encodings",
       "tests/test_discovery_library_reads.py::test_external_import_and_invalidation_follow_typed_evidence"
     ],
-    "verdict": "partial",
-    "finding": "The archived comparison used Discovery and the first 0.3.0 Exchange build f20b6b96f78c. Its probe retains first and repeated CPU and wall samples across 24 operations. The reader matches order, disclosure commitments and invoices. The final correction repeats only two improvement timings. Legacy checkpoint tests preserve 13 charged callbacks across restart and verify immediate removal of invalidated observations.",
-    "gap": "The current source has no paired installed timing run against that baseline. Historical costs and timings cannot establish a present speedup."
+    "verdict": "covered",
+    "finding": "The archived comparison used Discovery and the first 0.3.0 Exchange build f20b6b96f78c. Its probe retains first and repeated CPU and wall samples across 24 operations. The reader matches order, disclosure commitments and invoices. The final correction repeats only two improvement timings. Legacy checkpoint tests preserve 13 charged callbacks across restart and verify immediate removal of invalidated observations. An installed 24-operation comparison rebuilt the exact Discovery wheel and paired it with ecc6adf. Median CPU fell for 21 operations, including all five primary paths. Three regressed. Six warm samples per wheel on one shared host cannot predict other deployments.",
+    "gap": ""
   },
   "EX-1": {
     "source": [
@@ -184,7 +186,9 @@
       "src/librsi/exchange/static/app.js",
       "src/librsi/exchange/static/app.css",
       "src/librsi/exchange/api.py::create_app",
-      "tests/exchange_browser.py::verify"
+      "tests/exchange_browser.py::verify",
+      "docs/implementation/audit/verify_exchange_runtime.py::browser",
+      "docs/implementation/audit/evidence/exchange-runtime-ecc6adf.json"
     ],
     "tests": [
       "tests/test_exchange_operator.py::test_server_assets_and_sample_are_explicit",
@@ -192,9 +196,9 @@
       "tests/test_exchange_http.py::test_public_read_and_explicit_assessment_track_all_replications",
       "tests/test_audit_exchange.py::test_restored_server_and_public_exercise_used_the_earlier_exchange_kit"
     ],
-    "verdict": "partial",
-    "finding": "The Chromium receipt belongs to the earlier 0.3.0 server bundle. Its browser script checks mobile navigation, search, family filters, version downloads against the API, fit changes after repricing, visible contrary studies and contributor and curator actions. Pytest checks the three served assets, sample counterexamples and package inclusion.",
-    "gap": "The current checkout has no fresh installed browser run for the mobile, contributor and curator interactions. Asset and response checks leave rendering and interaction unverified."
+    "verdict": "covered",
+    "finding": "The Chromium receipt belongs to the earlier 0.3.0 server bundle. Its browser script checks mobile navigation, search, family filters, version downloads against the API, fit changes after repricing, visible contrary studies and contributor and curator actions. Pytest checks the three served assets, sample counterexamples and package inclusion. A clean install of ecc6adf passed actual Chromium 156 checks at three viewports, including a 390-pixel phone layout, contributor and reviewer paths, contrary evidence, downloads and repricing. No page errors occurred.",
+    "gap": ""
   },
   "EX-7": {
     "source": [
@@ -206,7 +210,11 @@
       "docs/implementation/exchange/guide_check.py::check",
       "docs/implementation/exchange/host.py::dependencies",
       "docs/implementation/exchange/host.py::package",
-      "docs/implementation/exchange/host_check.py::Kit.run"
+      "docs/implementation/exchange/host_check.py::Kit.run",
+      "docs/implementation/audit/verify_exchange_runtime.py::prepare",
+      "docs/implementation/audit/verify_exchange_runtime.py::guides",
+      "docs/implementation/audit/verify_exchange_runtime.py::verify",
+      "docs/implementation/audit/evidence/exchange-runtime-ecc6adf.json"
     ],
     "tests": [
       "tests/test_exchange_operator.py::test_operator_initialization_rotation_and_snapshot",
@@ -215,9 +223,9 @@
       "tests/test_exchange_release.py::test_published_guides_link_only_to_shipped_files",
       "tests/test_audit_exchange.py::test_restored_server_and_public_exercise_used_the_earlier_exchange_kit"
     ],
-    "verdict": "partial",
-    "finding": "Operator tests create a private registry, issue and revoke a key, check redaction, verify the log and restore a snapshot. The archived 0.3.0 server f6d7013c4b5e records restored service on Python 3.12, 3.13 and 3.14 with 14 packages. The packaging script explicitly checks the original candidate wheel and source hashes.",
-    "gap": "The earlier bundle cannot certify this source. Guide execution, unit syntax, a fresh isolated build and running restores on the three interpreters remain unverified for this revision."
+    "verdict": "covered",
+    "finding": "Operator tests create a private registry, issue and revoke a key, check redaction, verify the log and restore a snapshot. The archived 0.3.0 server f6d7013c4b5e records restored service on Python 3.12, 3.13 and 3.14 with 14 packages. The packaging script explicitly checks the original candidate wheel and source hashes. The ecc6adf wheel supplied a temporary service bundle with 14 pinned dependencies. Both guide examples ran. Three Python versions restored a live backup and verified access controls and assets. The service unit passed user-mode syntax checks. This did not deploy a daemon or measure production load.",
+    "gap": ""
   },
   "EX-8": {
     "source": [

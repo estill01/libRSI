@@ -4546,15 +4546,13 @@ The earlier 0.3.0 integration receipts cover the host and session paths. The reg
 
 ### REV-3
 
-**partial** · Earlier register verified · Evidence class X
+**covered** · Earlier register verified · Evidence class X
 
 Retain first and repeated CPU and wall samples, operation counts, disclosure roots and invoices. Check earlier storage formats and invalidate promptly.
 
-The archived comparison used Discovery and the first 0.3.0 Exchange build f20b6b96f78c. Its probe retains first and repeated CPU and wall samples across 24 operations. The reader matches order, disclosure commitments and invoices. The final correction repeats only two improvement timings. Legacy checkpoint tests preserve 13 charged callbacks across restart and verify immediate removal of invalidated observations.
+The archived comparison used Discovery and the first 0.3.0 Exchange build f20b6b96f78c. Its probe retains first and repeated CPU and wall samples across 24 operations. The reader matches order, disclosure commitments and invoices. The final correction repeats only two improvement timings. Legacy checkpoint tests preserve 13 charged callbacks across restart and verify immediate removal of invalidated observations. An installed 24-operation comparison rebuilt the exact Discovery wheel and paired it with ecc6adf. Median CPU fell for 21 operations, including all five primary paths. Three regressed. Six warm samples per wheel on one shared host cannot predict other deployments.
 
-**Limit** — The current source has no paired installed timing run against that baseline. Historical costs and timings cannot establish a present speedup.
-
-**Implementation** — [`Probe.time`](../../../tests/exchange_baseline.py#L50), [`Probe.catalog`](../../../tests/exchange_baseline.py#L59), [`times`](../../../docs/implementation/exchange/reconcile.py#L227), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L151), [`_encoded`](../../../src/librsi/sessions/_session_db.py#L44), [`Catalog._snapshot`](../../../src/librsi/discovery/knowledge.py#L232), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L61), [`SQLiteKnowledgeStore._observations`](../../../src/librsi/sqlite_knowledge.py#L300)
+**Implementation** — [`Probe.time`](../../../tests/exchange_baseline.py#L50), [`Probe.catalog`](../../../tests/exchange_baseline.py#L59), [`times`](../../../docs/implementation/exchange/reconcile.py#L227), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L151), [`_encoded`](../../../src/librsi/sessions/_session_db.py#L44), [`Catalog._snapshot`](../../../src/librsi/discovery/knowledge.py#L232), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L61), [`SQLiteKnowledgeStore._observations`](../../../src/librsi/sqlite_knowledge.py#L300), [`check`](../../../docs/implementation/audit/compare_exchange.py#L348), [`exchange-times-ecc6adf.json`](../../../docs/implementation/audit/evidence/exchange-times-ecc6adf.json)
 
 **Assertions** — [`test_earlier_exchange_corrections_and_timings_keep_distinct_builds`](../../../tests/test_audit_exchange.py#L86), [`test_each_checkpoint_encodes_once_and_retains_legacy_body_and_root`](../../../tests/test_exchange_journal.py#L17), [`test_qualification_restart_preserves_attempts_and_invoices`](../../../tests/test_exchange_journal.py#L60), [`test_session_envelope_previous_account_and_receipt_resume`](../../../tests/test_exchange_session_codec.py#L79), [`test_exchange_batch_issuer_scans_recheck_and_restart`](../../../tests/test_exchange_catalog.py#L84), [`test_native_reader_respects_rollback_closed_store_and_prior_encodings`](../../../tests/test_discovery_library_reads.py#L60), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33)
 
@@ -4620,29 +4618,25 @@ The earlier 0.3.0 planner exercise records an approved change in first choice. T
 
 ### EX-6
 
-**partial** · Earlier register verified · Evidence class X
+**covered** · Earlier register verified · Evidence class X
 
 Exercise mobile and desktop browsing and the contributor and curator paths against the installed package. Include visible counterexamples and downloadable release details.
 
-The Chromium receipt belongs to the earlier 0.3.0 server bundle. Its browser script checks mobile navigation, search, family filters, version downloads against the API, fit changes after repricing, visible contrary studies and contributor and curator actions. Pytest checks the three served assets, sample counterexamples and package inclusion.
+The Chromium receipt belongs to the earlier 0.3.0 server bundle. Its browser script checks mobile navigation, search, family filters, version downloads against the API, fit changes after repricing, visible contrary studies and contributor and curator actions. Pytest checks the three served assets, sample counterexamples and package inclusion. A clean install of ecc6adf passed actual Chromium 156 checks at three viewports, including a 390-pixel phone layout, contributor and reviewer paths, contrary evidence, downloads and repricing. No page errors occurred.
 
-**Limit** — The current checkout has no fresh installed browser run for the mobile, contributor and curator interactions. Asset and response checks leave rendering and interaction unverified.
-
-**Implementation** — [`index.html`](../../../src/librsi/exchange/static/index.html), [`app.js`](../../../src/librsi/exchange/static/app.js), [`app.css`](../../../src/librsi/exchange/static/app.css), [`create_app`](../../../src/librsi/exchange/api.py#L126), [`verify`](../../../tests/exchange_browser.py#L79)
+**Implementation** — [`index.html`](../../../src/librsi/exchange/static/index.html), [`app.js`](../../../src/librsi/exchange/static/app.js), [`app.css`](../../../src/librsi/exchange/static/app.css), [`create_app`](../../../src/librsi/exchange/api.py#L126), [`verify`](../../../tests/exchange_browser.py#L79), [`browser`](../../../docs/implementation/audit/verify_exchange_runtime.py#L348), [`exchange-runtime-ecc6adf.json`](../../../docs/implementation/audit/evidence/exchange-runtime-ecc6adf.json)
 
 **Assertions** — [`test_server_assets_and_sample_are_explicit`](../../../tests/test_exchange_operator.py#L73), [`test_only_reviewed_exchange_assets_ship`](../../../tests/test_exchange_release.py#L25), [`test_public_read_and_explicit_assessment_track_all_replications`](../../../tests/test_exchange_http.py#L130), [`test_restored_server_and_public_exercise_used_the_earlier_exchange_kit`](../../../tests/test_audit_exchange.py#L131)
 
 ### EX-7
 
-**partial** · Earlier register verified · Evidence class X
+**covered** · Earlier register verified · Evidence class X
 
 Check documentation snippets, serve a private group and a public sample on loopback, check backup continuity and verify the unit syntax. Boot the bundle and recover a running backup with only the 14 locked web dependencies on Python 3.12, 3.13 and 3.14.
 
-Operator tests create a private registry, issue and revoke a key, check redaction, verify the log and restore a snapshot. The archived 0.3.0 server f6d7013c4b5e records restored service on Python 3.12, 3.13 and 3.14 with 14 packages. The packaging script explicitly checks the original candidate wheel and source hashes.
+Operator tests create a private registry, issue and revoke a key, check redaction, verify the log and restore a snapshot. The archived 0.3.0 server f6d7013c4b5e records restored service on Python 3.12, 3.13 and 3.14 with 14 packages. The packaging script explicitly checks the original candidate wheel and source hashes. The ecc6adf wheel supplied a temporary service bundle with 14 pinned dependencies. Both guide examples ran. Three Python versions restored a live backup and verified access controls and assets. The service unit passed user-mode syntax checks. This did not deploy a daemon or measure production load.
 
-**Limit** — The earlier bundle cannot certify this source. Guide execution, unit syntax, a fresh isolated build and running restores on the three interpreters remain unverified for this revision.
-
-**Implementation** — [`_run`](../../../src/librsi/exchange/__main__.py#L81), [`Database.backup`](../../../src/librsi/exchange/_database.py#L299), [`Database.verify_log`](../../../src/librsi/exchange/_database.py#L316), [`exchange-operations.md`](../../../docs/exchange-operations.md), [`librsi-exchange.service`](../../../deploy/exchange/librsi-exchange.service), [`check`](../../../docs/implementation/exchange/guide_check.py#L68), [`dependencies`](../../../docs/implementation/exchange/host.py#L35), [`package`](../../../docs/implementation/exchange/host.py#L83), [`Kit.run`](../../../docs/implementation/exchange/host_check.py#L90)
+**Implementation** — [`_run`](../../../src/librsi/exchange/__main__.py#L81), [`Database.backup`](../../../src/librsi/exchange/_database.py#L299), [`Database.verify_log`](../../../src/librsi/exchange/_database.py#L316), [`exchange-operations.md`](../../../docs/exchange-operations.md), [`librsi-exchange.service`](../../../deploy/exchange/librsi-exchange.service), [`check`](../../../docs/implementation/exchange/guide_check.py#L68), [`dependencies`](../../../docs/implementation/exchange/host.py#L35), [`package`](../../../docs/implementation/exchange/host.py#L83), [`Kit.run`](../../../docs/implementation/exchange/host_check.py#L90), [`prepare`](../../../docs/implementation/audit/verify_exchange_runtime.py#L74), [`guides`](../../../docs/implementation/audit/verify_exchange_runtime.py#L272), [`verify`](../../../docs/implementation/audit/verify_exchange_runtime.py#L401), [`exchange-runtime-ecc6adf.json`](../../../docs/implementation/audit/evidence/exchange-runtime-ecc6adf.json)
 
 **Assertions** — [`test_operator_initialization_rotation_and_snapshot`](../../../tests/test_exchange_operator.py#L18), [`test_server_assets_and_sample_are_explicit`](../../../tests/test_exchange_operator.py#L73), [`test_private_membership_rechecked_on_rotation_expiry_backup_and_restart`](../../../tests/test_exchange_registry.py#L16), [`test_published_guides_link_only_to_shipped_files`](../../../tests/test_exchange_release.py#L97), [`test_restored_server_and_public_exercise_used_the_earlier_exchange_kit`](../../../tests/test_audit_exchange.py#L131)
 
