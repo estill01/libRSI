@@ -272,7 +272,9 @@
       "src/librsi/autonomous/engine.py::_recover_mix",
       "src/librsi/autonomous/qualification.py::Survey.evaluate_stage",
       "src/librsi/autonomous/ranking.py::Development.score",
-      "src/librsi/autonomous/client.py::RSI.improve"
+      "src/librsi/autonomous/client.py::RSI.improve",
+      "src/librsi/tuning/_cases.py::grouped",
+      "src/librsi/tuning/_cases.py::freeze_calls"
     ],
     "tests": [
       "tests/test_exchange_lifecycle.py::test_secondary_loss_never_earns_recursive_or_transfer_credit",
@@ -291,10 +293,15 @@
       "tests/test_tuning_accounting.py::test_archived_comparison_rejects_incomplete_clocks_or_invalid_prices",
       "tests/test_autonomous_config_identity.py::test_validation_of_noisy_integer_winner_does_not_cover_steady_boolean",
       "tests/test_autonomous_config_identity.py::test_transfer_and_rejection_history_separate_typed_choices",
-      "tests/test_autonomous_config_identity.py::test_frequency_veto_and_recovery_use_paid_typed_measurements"
+      "tests/test_autonomous_config_identity.py::test_frequency_veto_and_recovery_use_paid_typed_measurements",
+      "tests/test_tuning_project_families.py::test_capture_keeps_project_families_out_of_each_split",
+      "tests/test_tuning_project_families.py::test_pilot_and_later_panels_cannot_reuse_related_project_checks",
+      "tests/test_tuning_project_families.py::test_explicit_grouping_applies_to_keywords_defaults_and_caller_labels",
+      "tests/test_tuning_project_families.py::test_default_argument_and_textual_alias_share_a_project_family",
+      "tests/test_tuning_project_families.py::test_matching_labels_dont_make_two_grouping_rules_interchangeable"
     ],
     "verdict": "covered",
-    "finding": "Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes. As a complementary local check, a setting that violates the supplied application contract can be rejected even if it would win on measured work. Later incorrect answers or a failing direct method block a favorable serving comparison. Project checks are paid without increasing the number of independent observations. The verifier checks adverse panels and the original comparison family even after an internal hash has been recomputed. Reject billing the same direct function twice, including when one registration supplies default settings explicitly. Looking up the same setting through an advisory path remains a valid comparison. Inclusive repricing cannot restore held advice or deduct past expenditure. Typed identities now distinguish opposing transfer findings and request mix decisions even for False and zero. Interrupted rankings use the original paid observations and suppress an invalid selector update.",
+    "finding": "Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes. As a complementary local check, a setting that violates the supplied application contract can be rejected even if it would win on measured work. Later incorrect answers or a failing direct method block a favorable serving comparison. Project checks are paid without increasing the number of independent observations. The verifier checks adverse panels and the original comparison family even after an internal hash has been recomputed. Reject billing the same direct function twice, including when one registration supplies default settings explicitly. Looking up the same setting through an advisory path remains a valid comparison. Inclusive repricing cannot restore held advice or deduct past expenditure. Typed identities now distinguish opposing transfer findings and request mix decisions even for False and zero. Interrupted rankings use the original paid observations and suppress an invalid selector update. Direct input preparation and automatic capture now protect all requests in the declared project test families throughout the measurement stages. An explicit label cannot disguise a match. Changing the grouping argument invalidates replay even when the original inputs yield the same labels.",
     "gap": ""
   },
   "EVA-013": {

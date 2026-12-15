@@ -400,6 +400,7 @@ def prepare(
     cases: Sequence[Case],
     *,
     qualification: Sequence[Case] | None = None,
+    group: str | None = None,
     verification: Mapping[str, Sequence[Case]] | Sequence[Case] | None = None,
     impact: ImpactPolicy | None = None,
     alternatives: Mapping[str, Fn] | None = None,
@@ -425,6 +426,8 @@ def prepare(
 
     Cases and outputs stay in memory. A persistent profile needs a stable private
     case key and host revision covering all callables and measurement semantics.
+    Set group to a function argument to keep related requests and project
+    checks together across all stages, including later confirmation.
     """
     if type(trials) is not int or not 1 <= trials <= 4096:
         raise ValueError("supply a positive challenger count of at most 4096")
@@ -490,6 +493,7 @@ def prepare(
         cases,
         qualification,
         verification=additional,
+        group=group,
         signature=signature(function),
         knobs={} if binding.options else binding.initial,
         names=() if binding.options else tuple(binding.domain),
@@ -582,6 +586,7 @@ def prepare(
                 repeats,
                 roster.labeled,
                 *([source_root] if source_root is not None else []),
+                *([{"group_argument": group}] if group is not None else []),
             ]
         ),
         budget=budget,
@@ -639,6 +644,8 @@ def prepare(
         if project is not None:
             project.check()
 
+    if group is not None:
+        preview["group_argument"] = group
     if matrix is not None:
         preview["regression_matrix"] = matrix
     if projection is not None:
@@ -655,6 +662,7 @@ def prepare(
         target,
         criteria_root(goal.root, kwargs["scorer_id"], "group", weighted=bool(frequencies)),
         run_id,
+        group=group,
     )
     return Trial(FrozenMap(preview), execute, current, attempt, resolution, source, native_request)
 

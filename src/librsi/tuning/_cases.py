@@ -7,7 +7,7 @@ import inspect
 import math
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from ..experimental.evidence import _name
@@ -174,6 +174,34 @@ class Roster:
         return deepcopy(self.cases[token["case_id"]])
 
 
+def group_argument(
+    group: str | None, signature: inspect.Signature, knobs: Sequence[str] | frozenset[str]
+) -> None:
+    if group is not None and (
+        type(group) is not str
+        or group not in signature.parameters
+        or group in knobs
+        or signature.parameters[group].kind
+        in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
+    ):
+        raise ValueError("group by a declared input argument outside the tuning space")
+
+
+def grouped(case: Case, group: str, signature: inspect.Signature, knobs: Mapping[str, Any]) -> Case:
+    """Derive one label for all spellings of a request, including implicit defaults."""
+    if type(case) is not Case:
+        raise TypeError("supply a Case record")
+    args, kwargs = case.arguments()
+    if knobs and knobs.keys() & signature.bind_partial(*args, **kwargs).arguments.keys():
+        raise ValueError("case cannot also select a tuning parameter")
+    call = signature.bind(*args, **kwargs, **knobs)
+    call.apply_defaults()
+    label = family(group, call.arguments)
+    if case.group is not None and case.group != label:
+        raise ValueError("case group differs from the declared or captured argument")
+    return replace(case, group=label)
+
+
 def bind(
     cases: Sequence[Case],
     qualification: Sequence[Case] | None,
@@ -184,6 +212,7 @@ def bind(
     regressions: tuple[Case, ...],
     key: bytes,
     verification: Sequence[Case] = (),
+    group: str | None = None,
 ) -> Roster:
     """Validate aliases, freeze arguments and assign whole families to final review."""
     if (
@@ -197,8 +226,13 @@ def bind(
     )
     if not 4 <= count <= 4096:
         raise ValueError("supply 4 to 4096 cases and at least four independent groups")
+    inputs = (*cases, *(qualification or ()), *verification)
+    if group is not None:
+        group_argument(group, signature, names)
+        inputs = tuple(grouped(case, group, signature, knobs) for case in inputs)
+        regressions = tuple(grouped(case, group, signature, knobs) for case in regressions)
     rows, values, labeled = freeze_calls(
-        (*cases, *(qualification or ()), *verification),
+        inputs,
         signature=signature,
         knobs=knobs,
         names=names,
@@ -250,6 +284,7 @@ def freeze_calls(
     values: dict[str, Case] = {}
     rows = []
     seen = set()
+    reserved = {r.group for r in regressions if r.group is not None}
     allowance = [64 * 1024 * 1024]
     for index, row in enumerate((*cases, *regressions)):
         if type(row) is not Case:
@@ -273,6 +308,8 @@ def freeze_calls(
         seen.add(identity)
         if index >= count:
             continue
+        if row.group is not None and row.group in reserved:
+            raise ValueError("a project regression group cannot be reused as fresh evidence")
         group = identity if row.group is None else _commit(key, "group", row.group)
         # Changes to syntax or expected value invalidate cached measurements.
         # The input fence itself remains independent of those values and group labels.

@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1345 distinct tests across the reviews and work register, including 507 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1350 distinct tests across the reviews and work register, including 512 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 9 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 12 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1033 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1038 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-38, H-80, H-81
+**Locally actionable** · E-38, H-81
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-38, H-80, H-81, X-03, X-04
+1. E-38, H-81, X-03, X-04
 2. R-24, X-05
 3. R-02
 4. R-03
@@ -201,7 +201,7 @@ Wave | Task | Needs | State | Effect
 15 | [H-57](#h-57) Reserve follow-up exposures before starting host measurements | H-34, H-40, H-48 | checked | not applicable
 15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | checked | not applicable
 16 | [A-08](#a-08) Resolve an installed case for every transfer criterion | A-05, R-14 | checked | not applicable
-16 | [H-80](#h-80) Isolate project regression families throughout a measured study | D-17, H-57 | active | not applicable
+16 | [H-80](#h-80) Isolate project regression families throughout a measured study | D-17, H-57 | checked | not applicable
 16 | [R-15](#r-15) Separate Discovery replay latency from retry costs | R-14 | measured | mixed
 16 | [R-16](#r-16) Identify the candidate after the independent application review | R-14, H-49, D-14, H-50 | checked | not applicable
 17 | [A-09](#a-09) Resolve each acceptance review to executed cases and accountable inputs | A-06, A-07, A-08 | checked | not applicable
@@ -1407,8 +1407,8 @@ Capture holds approved input and answer snapshots locally. Replaying the same an
 
 Related work includes B36, B46.
 
-- [`capture`](../../../src/librsi/tuning/capturing.py#L471)
-- [`Capture.prepare`](../../../src/librsi/tuning/capturing.py#L393)
+- [`capture`](../../../src/librsi/tuning/capturing.py#L437)
+- [`Capture.prepare`](../../../src/librsi/tuning/capturing.py#L358)
 - [`tuning-capture.md`](../../../docs/tuning-capture.md)
 - [`test_capture_replays_pre_call_inputs_and_original_answers_on_a_frozen_split`](../../../tests/test_tuning_capture.py#L25)
 - [`test_no_hooks_payload_serialization_or_silent_omissions`](../../../tests/test_tuning_capture.py#L108)
@@ -1785,7 +1785,7 @@ Related work includes B36, B46.
 
 - [`scout`](../../../src/librsi/tuning/scouting.py#L134)
 - [`collect`](../../../src/librsi/tuning/_collection.py#L120)
-- [`Capture.collect`](../../../src/librsi/tuning/capturing.py#L382)
+- [`Capture.collect`](../../../src/librsi/tuning/capturing.py#L347)
 - [`run.py`](../../../examples/stockroom/run.py)
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
 - [`test_rank_collect_then_qualify_a_fresh_workflow`](../../../tests/test_tuning_scout.py#L65)
@@ -2157,7 +2157,7 @@ Related work includes EVA-011, EVA-012, DSC-089.
 
 - [`Objective._request_mix`](../../../src/librsi/objectives.py#L242)
 - [`Development.regresses`](../../../src/librsi/autonomous/ranking.py#L46)
-- [`Capture._finish`](../../../src/librsi/tuning/capturing.py#L328)
+- [`Capture._finish`](../../../src/librsi/tuning/capturing.py#L293)
 - [`verify_impact`](../../../src/librsi/autonomous/impact.py#L146)
 - [`test_repeated_traffic_vetoes_an_apparent_win_without_inflating_groups`](../../../tests/test_request_mix.py#L16)
 - [`test_upfront_counts_choose_a_safer_finalist_without_sending_counts_to_the_operation`](../../../tests/test_request_mix.py#L72)
@@ -2474,7 +2474,7 @@ Related work includes B36, DSC-089.
 
 - [`normalize`](../../../src/librsi/tuning/_regressions.py#L20)
 - [`NoEligibleControls`](../../../src/librsi/tuning/scouting.py#L23)
-- [`Capture.prepare`](../../../src/librsi/tuning/capturing.py#L393)
+- [`Capture.prepare`](../../../src/librsi/tuning/capturing.py#L358)
 - [`tuning-project.md`](../../../docs/tuning-project.md)
 - [`test_control_specific_contract_is_paid_per_candidate_and_can_veto`](../../../tests/test_tuning_preflight.py#L55)
 - [`test_incomplete_contradictory_or_unregistered_test_rows_fail_before_collect`](../../../tests/test_tuning_preflight.py#L89)
@@ -2584,7 +2584,7 @@ Strict conflicts discard the window. The host still supplies a representative wo
 
 Related work includes DSC-016, EVA-011, EVA-012.
 
-- [`Capture._same_request`](../../../src/librsi/tuning/capturing.py#L263)
+- [`Capture._same_request`](../../../src/librsi/tuning/capturing.py#L228)
 - [`Resolution.prepare`](../../../src/librsi/tuning/routing.py#L127)
 - [`tuning-capture.md`](../../../docs/tuning-capture.md)
 - [`test_no_projected_gain_for_a_form_that_live_advice_would_decline`](../../../tests/test_tuning_exposure.py#L18)
@@ -2714,7 +2714,7 @@ Host-supplied answers, independence and safety of repeated execution are assumpt
 Related work includes DSC-016, EVA-011, EVA-012.
 
 - [`tuning-followup.md`](../../../docs/tuning-followup.md)
-- [`design`](../../../src/librsi/tuning/_follow_plan.py#L279)
+- [`design`](../../../src/librsi/tuning/_follow_plan.py#L276)
 - [`Trial.prepare_followup`](../../../src/librsi/tuning/study.py#L293)
 - [`distinct_calls`](../../../src/librsi/tuning/_binding.py#L208)
 - [`test_refuse_reused_inputs_families_or_insufficient_authority_before_measurement`](../../../tests/test_tuning_followup.py#L168)
@@ -2869,7 +2869,7 @@ Check the original application's type semantics. Old records without the explici
 
 Related work includes EVA-011, EVA-012, DSC-016.
 
-- [`_paths`](../../../src/librsi/tuning/_follow_plan.py#L217)
+- [`_paths`](../../../src/librsi/tuning/_follow_plan.py#L214)
 - [`_Measurement.advice`](../../../src/librsi/tuning/followup.py#L247)
 - [`_usage`](../../../src/librsi/tuning/_follow_verify.py#L150)
 - [`test_fallback_and_active_setting_keep_distinct_types_on_the_measured_path`](../../../tests/test_tuning_followup.py#L584)
@@ -2884,8 +2884,8 @@ Distinct functions can still implement the same algorithm. The host determines s
 
 Related work includes DSC-016, EVA-012.
 
-- [`_applicable`](../../../src/librsi/tuning/_follow_plan.py#L165)
-- [`_direct_key`](../../../src/librsi/tuning/_follow_plan.py#L202)
+- [`_applicable`](../../../src/librsi/tuning/_follow_plan.py#L162)
+- [`_direct_key`](../../../src/librsi/tuning/_follow_plan.py#L199)
 - [`FollowUp._batch`](../../../src/librsi/tuning/followup.py#L136)
 - [`prepare`](../../../src/librsi/tuning/study.py#L398)
 - [`test_only_validate_substitutes_on_new_calls_they_would_receive`](../../../tests/test_tuning_followup.py#L642)
@@ -3665,9 +3665,20 @@ Related work includes ECO-008, EVA-012, AUD-009.
 
 A fresh input sharing a declared family with a project check must be kept out of estimation, qualification, pilot and later confirmation before invoking the application.
 
-Independence beyond a project host’s declared grouping and observable identities is not guaranteed.
+A declared input argument connects project tests and requests. Arbitrary host labels alone cannot identify every related project case.
 
 Related work includes EVA-012, DSC-016, DSC-089.
+
+- [`grouped`](../../../src/librsi/tuning/_cases.py#L190)
+- [`freeze_calls`](../../../src/librsi/tuning/_cases.py#L273)
+- [`test_capture_keeps_project_families_out_of_each_split`](../../../tests/test_tuning_project_families.py#L63)
+- [`test_pilot_and_later_panels_cannot_reuse_related_project_checks`](../../../tests/test_tuning_project_families.py#L82)
+- [`test_explicit_grouping_applies_to_keywords_defaults_and_caller_labels`](../../../tests/test_tuning_project_families.py#L118)
+- [`test_default_argument_and_textual_alias_share_a_project_family`](../../../tests/test_tuning_project_families.py#L141)
+- [`test_matching_labels_dont_make_two_grouping_rules_interchangeable`](../../../tests/test_tuning_project_families.py#L158)
+- [`tuning.md`](../../../docs/tuning.md)
+- [`tuning-capture.md`](../../../docs/tuning-capture.md)
+- [`tuning-followup.md`](../../../docs/tuning-followup.md)
 
 ### H-81
 

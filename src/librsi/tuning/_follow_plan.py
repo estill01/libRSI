@@ -20,7 +20,8 @@ from ..identity import FrozenMap, digest
 from ..objectives import _reported, _units
 from ..resources import BudgetExceeded
 from ._binding import Binding, Fn, _fingerprint, distinct_calls, signature
-from ._cases import Case, Roster, family, freeze_calls
+from ._cases import Case, Roster, freeze_calls
+from ._cases import grouped as group_case
 
 if TYPE_CHECKING:
     from .study import Measure, Recommendation, Trial
@@ -98,13 +99,9 @@ def _inputs(
                     "the serving check measures individual requests, supply fresh examples"
                 )
             if source.group is not None:
-                args, named = case.arguments()
-                call = sig.bind(*args, **named)
-                call.apply_defaults()
-                label = family(source.group, call.arguments)
-                if case.group is not None and case.group != label:
-                    raise ValueError("follow-up group differs from the captured argument")
-                case = replace(case, group=label)
+                case = group_case(
+                    case, source.group, sig, {} if source.raw.options else source.raw.initial
+                )
             if grouped and case.group is None:
                 raise ValueError("retain the original independent group labels")
             if source.validate is not None:

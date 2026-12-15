@@ -5091,15 +5091,26 @@
         "D-17",
         "H-57"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "EVA-012",
         "DSC-016",
         "DSC-089"
       ],
       "acceptance": "A fresh input sharing a declared family with a project check must be kept out of estimation, qualification, pilot and later confirmation before invoking the application.",
-      "limit": "Independence beyond a project host’s declared grouping and observable identities is not guaranteed.",
-      "refs": [],
+      "limit": "A declared input argument connects project tests and requests. Arbitrary host labels alone cannot identify every related project case.",
+      "refs": [
+        "src/librsi/tuning/_cases.py::grouped",
+        "src/librsi/tuning/_cases.py::freeze_calls",
+        "tests/test_tuning_project_families.py::test_capture_keeps_project_families_out_of_each_split",
+        "tests/test_tuning_project_families.py::test_pilot_and_later_panels_cannot_reuse_related_project_checks",
+        "tests/test_tuning_project_families.py::test_explicit_grouping_applies_to_keywords_defaults_and_caller_labels",
+        "tests/test_tuning_project_families.py::test_default_argument_and_textual_alias_share_a_project_family",
+        "tests/test_tuning_project_families.py::test_matching_labels_dont_make_two_grouping_rules_interchangeable",
+        "docs/tuning.md",
+        "docs/tuning-capture.md",
+        "docs/tuning-followup.md"
+      ],
       "effect": "not applicable"
     },
     "H-81": {

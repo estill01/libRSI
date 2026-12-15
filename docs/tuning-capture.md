@@ -89,6 +89,12 @@ Collect at least four distinct families. Correlated calls, short windows,
 early cutoffs and dropped cases can bias this sample. The split alone
 cannot establish independence or representativeness.
 
+The same rule applies to tests in an inspected project and to every
+later panel. An observation from the same account as an existing test
+cannot be fresh evidence, even if its other arguments differ. If this
+happens, collect a new window on independent accounts. The direct
+[`prepare` interface](tuning.md) accepts the same `group` argument.
+
 For independent confirmation, provide fresh host answers and an
 `ImpactPolicy` **before** replay. This separate example uses the same
 function as above and six new calls. The prices are illustrative.

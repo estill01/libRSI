@@ -92,7 +92,18 @@ application is changed.
   expected=answer)` for several arguments. Simple built-in literals,
   string-keyed dictionaries and bytes are supported, with bounded depth
   and total size. Every call receives a fresh copy.
-* Set `group` on each case to keep related inputs together. Omit
+* Set `group` on each case to keep related inputs together. Or pass
+  `prepare(..., group="account")` to derive labels from that input
+  argument. This includes values supplied by default. Explicit labels
+  must match. An integer and its decimal text count as the same family.
+  Use this option with an inspected project to exclude **all** requests
+  in its test families from the study, including pilots, impact panels
+  and follow-ups. For example, testing a refund from account 17 means
+  an unrelated purchase by account 17 cannot count as fresh evidence.
+  With arbitrary case labels alone the library can only check project
+  tests for matching inputs. The host is responsible for related groups.
+  A change of grouping argument changes the saved measurement contract.
+* Omit
   `qualification` to hold out the last third of unique groups, at least
   two, in first occurrence order. Each side needs two groups at minimum.
   Development and qualification first average within each group, then

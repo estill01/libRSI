@@ -18,7 +18,7 @@ from ..identity import FrozenMap
 from ..resources import Cancelled
 from ..search import Space
 from ._binding import _shape, bind_function, signature
-from ._cases import Case, _canonical, _commit, family
+from ._cases import Case, _canonical, _commit, family, group_argument
 from ._regressions import normalize
 from .activity import Activity, _label
 from .project import Project
@@ -139,14 +139,7 @@ class Capture[**P, R]:
         sig = signature(function)
         # An alternative's "method" label selects a callable, not an argument.
         self._knobs = frozenset() if binding.options else frozenset(binding.domain)
-        if group is not None and (
-            type(group) is not str
-            or group not in sig.parameters
-            or group in self._knobs
-            or sig.parameters[group].kind
-            in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
-        ):
-            raise ValueError("group by a declared input argument outside the tuning space")
+        group_argument(group, sig, self._knobs)
         if project is not None:
             component, examples = project.bind(function)
             normalize(binding, examples)
@@ -231,34 +224,6 @@ class Capture[**P, R]:
             self._clear("changed")
             return False
         return True
-
-    def _verification(self, cases: _Verification | None) -> _Verification | None:
-        """Enforce the same family partition on separately supplied host evidence."""
-        if cases is None or self._group is None:
-            return cases
-        remaining = 4096
-
-        def grouped(rows: Sequence[Case]) -> tuple[Case, ...]:
-            nonlocal remaining
-            if not isinstance(rows, Sequence) or len(rows) > remaining:
-                raise ValueError("provide bounded verification panels")
-            remaining -= len(rows)
-            result = []
-            for case in rows:
-                if type(case) is not Case:
-                    raise TypeError("supply verification Case records")
-                args, kwargs = case.arguments()
-                call = self._signature.bind(*args, **kwargs)
-                call.apply_defaults()
-                group = family(self._group, call.arguments)
-                if case.group is not None and case.group != group:
-                    raise ValueError("verification group differs from the capture argument")
-                result.append(replace(case, group=group))
-            return tuple(result)
-
-        if isinstance(cases, Mapping):
-            return {k: grouped(rows) for k, rows in cases.items()}
-        return grouped(cases)
 
     def _same_request(
         self,
@@ -444,7 +409,8 @@ class Capture[**P, R]:
                 name=self._name,
                 objective=objective,
                 measure=measure,
-                verification=self._verification(verification),
+                verification=verification,
+                group=self._group,
                 impact=impact,
                 route=route,
                 trials=trials,
@@ -465,7 +431,7 @@ class Capture[**P, R]:
                 raise Cancelled("capture cancelled")
             self._state = "prepared"
             plan = FrozenMap({**trial.plan, "capture_omissions": omissions})
-            return replace(trial, plan=plan, _source=replace(trial._source, group=self._group))
+            return replace(trial, plan=plan)
 
 
 def capture[**P, R](

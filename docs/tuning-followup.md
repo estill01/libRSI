@@ -87,8 +87,9 @@ example cover one tenth of a unit per future use.
 * Include at most 4,096 requests. Each panel needs two or more independent
   groups. Keep related examples together. Reuse of any original case,
   project regression or group is refused. If the original trial used
-  explicit groups, keep declaring them on every new case. A capture with
-  `group=` derives the group from the same argument. Use fresh observations
+  explicit groups, keep declaring them on every new case. Both `capture` and `prepare` with
+  `group=` derive the group from the same input argument, including
+  previously identified project test families. Use fresh observations
   instead of frequency weights. The host establishes independence.
 * The default `mode="each"` uses `trial.choice_for` for each request. With
   `mode="batch"` an independent group is a ready batch. The timed lookup
