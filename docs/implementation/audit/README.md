@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 994 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 999 distinct tests across the reviews and work register, including 367 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-checks-267148e.json) selections on `267148e` contain 59 passing cases from 45 selected functions on CPython 3.12.14. All recorded inputs match this checkout. 33 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
+The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-checks-267148e.json) selections on `267148e` contain 59 passing cases from 45 selected functions on CPython 3.12.14. 5 recorded inputs have changed. The record applies to the named build only. 33 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
 [Build and hashes](build.md) · [Selection and rejected attempts](observations.md)
 
@@ -35,7 +35,7 @@ The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-ch
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 836 distinct named checks, 468 appear in those reports. For 213 of 394 criteria, every named check has a record. For 72 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 839 distinct named checks, 468 appear in those reports. For 211 of 394 criteria, every named check has a record. For 72 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
@@ -142,6 +142,7 @@ Wave | Task | Needs | State | Effect
 8 | [E-14](#e-14) Screen the best possible return before spending | E-13, H-35 | checked | not applicable
 9 | [E-15](#e-15) Specify order-aware direct controls for the 512-use result | E-01, E-14 | reviewed | not applicable
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
+9 | [H-49](#h-49) Use the review population and exact values to freeze finalists | D-12, H-19 | checked | not applicable
 10 | [D-13](#d-13) Find substitutes for functions without tuning parameters | H-45, D-12, D-09 | checked | not applicable
 10 | [E-16](#e-16) Test whether the long-horizon result beats simpler policies | E-15 | measured | mixed
 11 | [H-46](#h-46) Challenge contextual proposals against direct policies before use | E-16, H-40 | checked | not applicable
@@ -156,7 +157,7 @@ Wave | Task | Needs | State | Effect
 16 | [A-08](#a-08) Resolve an installed case for every transfer criterion | A-05, R-14 | checked | not applicable
 16 | [R-15](#r-15) Separate Discovery replay latency from retry costs | R-14 | measured | mixed
 17 | [A-09](#a-09) Resolve each acceptance review to executed cases and accountable inputs | A-06, A-07, A-08 | checked | not applicable
-18 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, X-01, X-02 | planned | not applicable
+18 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, X-01, X-02 | planned | not applicable
 19 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -1396,7 +1397,7 @@ Two order-reversed pairs at 300 cases per split averaged 2,488 to 992 ms CPU wit
 
 Related work includes AUD-009, ADP-014.
 
-- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L317)
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L320)
 - [`EvidenceLedger._checkpoint_revision`](../../../src/librsi/experimental/evidence.py#L68)
 - [`journal.py`](../../../benchmarks/journal.py)
 - [`journal.md`](../../../docs/journal.md)
@@ -1416,7 +1417,7 @@ A trusted host must recover missing invoices. An upgrade cannot reconstruct earl
 
 Related work includes ECO-001, ADP-014.
 
-- [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L502)
+- [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L509)
 - [`RSI.reconcile_measurement`](../../../src/librsi/autonomous/client.py#L318)
 - [`test_hard_exit_requires_exact_receipt_and_new_paid_attempt`](../../../tests/test_measurement_issuance.py#L89)
 - [`test_hard_exit_cannot_renew_exhausted_compute`](../../../tests/test_measurement_issuance.py#L136)
@@ -1444,7 +1445,7 @@ Related work includes E2E-009, AUD-011, B48.
 - [`test_large_common_invoice_preserves_integer_receipts_and_small_real_advantages`](../../../tests/test_reuse_decision.py#L137)
 - [`test_v1_reporting_is_limited_to_the_exact_archive`](../../../tests/test_audit_reuse.py#L123)
 - [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92)
-- [`Objective.compare`](../../../src/librsi/objectives.py#L201)
+- [`Objective.compare`](../../../src/librsi/objectives.py#L228)
 - [`ImpactPolicy._project`](../../../src/librsi/autonomous/impact.py#L130)
 - [`Ledger._invoice_snapshot`](../../../src/librsi/resources/ledger.py#L201)
 - [`test_true_group_difference_controls_the_net_decision_at_large_offsets`](../../../tests/test_impact_precision.py#L24)
@@ -1514,7 +1515,7 @@ For 300 cases per split, compact mode reduced committed body bytes from 299.62 t
 
 Related work includes ADP-014, AUD-009.
 
-- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L317)
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L320)
 - [`RSI.open`](../../../src/librsi/autonomous/client.py#L55)
 - [`test_mixed_checkpoint_writers_verify_each_root_and_publish_full_evidence`](../../../tests/test_compact_checkpoints.py#L46)
 - [`test_compact_checkpoint_rejects_inconsistent_evidence_before_more_work`](../../../tests/test_compact_checkpoints.py#L86)
@@ -1579,8 +1580,8 @@ Related work includes ECO-001, ADP-014.
 
 - [`RSI.reconcile_monitoring`](../../../src/librsi/autonomous/client.py#L338)
 - [`MonitoringJournal.reconcile`](../../../src/librsi/autonomous/monitoring_journal.py#L54)
-- [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L358)
-- [`_selector`](../../../src/librsi/autonomous/engine.py#L46)
+- [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L362)
+- [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
 - [`test_hard_exit_blocks_unpaid_retries_across_native_callbacks`](../../../tests/test_callback_issuance.py#L120)
 - [`test_monitoring_receipt_retains_charge_and_permits_funded_retry`](../../../tests/test_callback_issuance.py#L162)
 - [`test_legacy_contextual_receipt_includes_unknown_native_charge`](../../../tests/test_callback_issuance.py#L186)
@@ -1945,7 +1946,7 @@ Related work includes REV-3.
 
 - [`journal.md`](../../../docs/journal.md)
 - [`RSI.configure_journal`](../../../src/librsi/autonomous/client.py#L66)
-- [`_connection`](../../../src/librsi/autonomous/journal.py#L585)
+- [`_connection`](../../../src/librsi/autonomous/journal.py#L592)
 - [`test_mode_is_explicit_persistent_and_limited_to_the_investigation_db`](../../../tests/test_journal_wal.py#L25)
 - [`test_mode_changes_reject_active_owners_and_sqlite_transactions`](../../../tests/test_journal_wal.py#L56)
 - [`test_wal_snapshot_stays_consistent_during_an_independent_commit`](../../../tests/test_journal_wal.py#L80)
@@ -2039,3 +2040,23 @@ Related work includes DSC-090, EXT-032, REV-4.
 - [`test_every_criterion_resolves_to_a_report_with_exact_executions`](../../../tests/test_audit_execution.py#L16)
 - [`test_earlier_failures_and_current_external_status_survive_the_join`](../../../tests/test_audit_execution.py#L50)
 - [`test_removing_or_inventing_execution_evidence_fails`](../../../tests/test_audit_execution.py#L66)
+
+### H-49
+
+**Use the review population and exact values to freeze finalists**
+
+Qualify the same eligible finalist when a group supplies more rows or two distinct integer means round to one search score. Preserve hard vetoes, old journal rules and the charge on each attempted case.
+
+This corrects selection among tried configurations. Search heuristics and proposal credit still receive floats. Group definitions and independence require local judgment.
+
+Related work includes EVA-011, SRC-010, EVA-010.
+
+- [`Development`](../../../src/librsi/autonomous/ranking.py#L19)
+- [`ordinal`](../../../src/librsi/autonomous/ranking.py#L73)
+- [`Objective._rank`](../../../src/librsi/objectives.py#L195)
+- [`test_finalist_weights_independent_groups_even_when_large_group_favors_wrong_arm`](../../../tests/test_development_ranking.py#L34)
+- [`test_large_integer_tie_survives_optimizer_restart_and_preserves_frontier`](../../../tests/test_development_ranking.py#L98)
+- [`test_lost_score_cannot_authorize_fresh_calls_to_reconstruct_a_sealed_trial`](../../../tests/test_development_ranking.py#L128)
+- [`test_earlier_admission_keeps_its_original_row_rule`](../../../tests/test_development_ranking.py#L158)
+- [`test_exact_order_never_converts_hard_violations_to_eligibility`](../../../tests/test_development_ranking.py#L189)
+- [`autonomous.md`](../../../docs/autonomous.md)

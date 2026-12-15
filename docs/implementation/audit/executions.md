@@ -19,11 +19,12 @@ A test can also be relevant to several criteria.
 
 Scope | Criteria | Historical | Installed | Both | All citations observed across these records
 --- | ---: | ---: | ---: | ---: | ---:
-All series | 394 | 374 | 33 | 13 | 213
-Original module references | 196 | 196 | 9 | 9 | 87
+All series | 394 | 374 | 33 | 13 | 211
+Original module references | 196 | 196 | 9 | 9 | 85
 
 A column counts criteria with at least one corresponding citation except where
-marked **all**. The 20 with only installed results are the transfer tasks.
+marked **all**. The 20 with only installed results are the transfer tasks. The installed
+counts refer to the recorded wheel even where current inputs have changed.
 In particular, a test showing that the API refuses an unjustified field claim
 does not establish the claim. Earlier and current statuses remain separate.
 

@@ -192,15 +192,20 @@
       "src/librsi/sessions/metrics.py::Goal",
       "src/librsi/facade/learning_records.py::LearningPolicy",
       "src/librsi/objectives.py::Objective.compare",
-      "src/librsi/autonomous/qualification.py::Survey.secondary_regresses"
+      "src/librsi/autonomous/qualification.py::Survey.secondary_regresses",
+      "src/librsi/autonomous/ranking.py::Development",
+      "src/librsi/autonomous/ranking.py::ordinal",
+      "src/librsi/objectives.py::Objective._rank"
     ],
     "tests": [
       "tests/test_goal_contracts.py::test_combined_goals_share_an_executable_contract",
       "tests/test_learning_objectives.py::test_pareto_preserves_tradeoffs_and_verification_checks_guardrails",
-      "tests/test_calibrated_evaluation.py::test_direct_constraints_validation_and_monitoring"
+      "tests/test_calibrated_evaluation.py::test_direct_constraints_validation_and_monitoring",
+      "tests/test_development_ranking.py::test_finalist_weights_independent_groups_even_when_large_group_favors_wrong_arm",
+      "tests/test_development_ranking.py::test_exact_order_never_converts_hard_violations_to_eligibility"
     ],
     "verdict": "covered",
-    "finding": "Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail.",
+    "finding": "Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail. Callable and operation investigations now apply the same equal-group means before and after freezing a candidate. An absolute constraint still excludes a single bad case.",
     "gap": ""
   },
   "EVA-012": {

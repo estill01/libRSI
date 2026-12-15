@@ -1098,6 +1098,7 @@
         "H-46",
         "H-47",
         "H-48",
+        "H-49",
         "R-01",
         "R-04",
         "R-05",
@@ -2962,6 +2963,33 @@
         "tests/test_audit_execution.py::test_every_criterion_resolves_to_a_report_with_exact_executions",
         "tests/test_audit_execution.py::test_earlier_failures_and_current_external_status_survive_the_join",
         "tests/test_audit_execution.py::test_removing_or_inventing_execution_evidence_fails"
+      ],
+      "effect": "not applicable"
+    },
+    "H-49": {
+      "title": "Use the review population and exact values to freeze finalists",
+      "needs": [
+        "D-12",
+        "H-19"
+      ],
+      "state": "checked",
+      "links": [
+        "EVA-011",
+        "SRC-010",
+        "EVA-010"
+      ],
+      "acceptance": "Qualify the same eligible finalist when a group supplies more rows or two distinct integer means round to one search score. Preserve hard vetoes, old journal rules and the charge on each attempted case.",
+      "limit": "This corrects selection among tried configurations. Search heuristics and proposal credit still receive floats. Group definitions and independence require local judgment.",
+      "refs": [
+        "src/librsi/autonomous/ranking.py::Development",
+        "src/librsi/autonomous/ranking.py::ordinal",
+        "src/librsi/objectives.py::Objective._rank",
+        "tests/test_development_ranking.py::test_finalist_weights_independent_groups_even_when_large_group_favors_wrong_arm",
+        "tests/test_development_ranking.py::test_large_integer_tie_survives_optimizer_restart_and_preserves_frontier",
+        "tests/test_development_ranking.py::test_lost_score_cannot_authorize_fresh_calls_to_reconstruct_a_sealed_trial",
+        "tests/test_development_ranking.py::test_earlier_admission_keeps_its_original_row_rule",
+        "tests/test_development_ranking.py::test_exact_order_never_converts_hard_violations_to_eligibility",
+        "docs/autonomous.md"
       ],
       "effect": "not applicable"
     }

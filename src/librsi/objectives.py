@@ -6,6 +6,7 @@ import math
 import operator
 import re
 import sys
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from decimal import Decimal
@@ -190,6 +191,32 @@ class Objective:
         return tuple(
             name for name, op, limit in self.rules if not _OP[op](_units(row[name]), _units(limit))
         )
+
+    def _rank(
+        self,
+        rows: Sequence[FrozenMap],
+        groups: Sequence[str],
+    ) -> tuple[Fraction, ...]:
+        """Give each independent group one vote, retaining every individual hard veto."""
+        if not rows or (groups and len(groups) != len(rows)):
+            raise ValueError("incomplete development cohort")
+        sizes = Counter(groups)
+        n = len(sizes) or len(rows)
+        values = tuple(
+            self.direction(name)
+            * sum(
+                (
+                    _units(row[name]) / (sizes[groups[i]] if groups else 1)
+                    for i, row in enumerate(rows)
+                ),
+                Fraction(),
+            )
+            / n
+            for name in self.priorities
+        )
+        if not self.constraints:
+            return values
+        return (-Fraction(sum(len(self.violations(row)) for row in rows)), *values)
 
     def scores(self, rows: Sequence[FrozenMap]) -> tuple[float, ...]:
         scores = tuple(_score(rows, k) * self.direction(k) for k in self.priorities)

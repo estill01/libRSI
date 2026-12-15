@@ -264,6 +264,9 @@ class Journal:
                 "head": head["root"],
                 "context": head["state"]["context"] or "default",
                 "request": request.identity,
+                # Pin development scoring before any call. An interrupted earlier
+                # search must finish under its original row-weighted rule.
+                "development_v2": True,
             }
             if request.transfer and request.contextual is None:
                 # Keep earlier writers' frozen source and forecast formats intact.
@@ -396,6 +399,10 @@ class Journal:
                     if (
                         "learning" in old
                         or "result" not in old
+                        or (
+                            identity["group_key"] is not None
+                            and old.get("development_v2") != self.state.get("development_v2")
+                        )
                         or ("secondary_losses_v1" in old) != (self.secondary_losses is not None)
                         or any(
                             digest(old["request"][key]) != digest(identity[key]) for key in fields

@@ -87,6 +87,8 @@ application is changed.
 * Set `group` on each case to keep related inputs together. Omit
   `qualification` to hold out the last third of unique groups, at least
   two, in first occurrence order. Each side needs two groups at minimum.
+  Development and qualification first average within each group, then
+  compare [equally weighted groups](autonomous.md#define-the-evidence-boundary).
   Repeated inputs and cross-split family reuse are rejected. The host
   must still supply truly independent examples. Chronological or grouped
   data often warrants an explicit split and many more groups.

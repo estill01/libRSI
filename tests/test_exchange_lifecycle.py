@@ -412,7 +412,8 @@ def test_secondary_loss_respects_direction_groups_and_fresh_decisions(tmp_path):
         "qualification_cases": [{"phase": "qualification", "group": i} for i in (3, 4)],
     }
     result = RSI.open(tmp_path).improve(**args)
-    assert result.experiments[0]["scores"] == (0, 1, -4.75)
+    # Development and review both average the two group means, 4 and 7.
+    assert result.experiments[0]["scores"] == (0, 1, -5.5)
     assert result.experiments[0]["reward"] == 0
     assert result.best_candidate == {"x": 2} and result.disposition == "rejected"
     assert result.improvements["qualification"]["metrics"]["cost"]["mean"] == -1

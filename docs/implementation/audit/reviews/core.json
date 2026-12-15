@@ -873,15 +873,19 @@
       "src/librsi/search/records.py::pareto",
       "src/librsi/search/records.py::SearchResult.front",
       "src/librsi/search/records.py::SearchResult.best",
-      "src/librsi/search/engine.py::SearchSession._observe"
+      "src/librsi/search/engine.py::SearchSession._observe",
+      "src/librsi/autonomous/ranking.py::Development",
+      "src/librsi/autonomous/ranking.py::ordinal"
     ],
     "tests": [
       "tests/test_search_engine.py::test_budget_pareto_equivalence_and_explicit_abstention",
       "tests/test_search_engine.py::test_rederive_policy_and_forecast_even_after_outer_checksum_changes",
-      "tests/test_search_engine.py::test_ticket_binding_manual_iteration_and_cancellation"
+      "tests/test_search_engine.py::test_ticket_binding_manual_iteration_and_cancellation",
+      "tests/test_development_ranking.py::test_large_integer_tie_survives_optimizer_restart_and_preserves_frontier",
+      "tests/test_development_ranking.py::test_exact_order_never_converts_hard_violations_to_eligibility"
     ],
     "verdict": "covered",
-    "finding": "The frontier retains incomparable configurations and both alternatives with equal nondominated scores. Dominated trials are removed and the lexicographic best is checked separately. Inconsistent score lengths fail both observation and Pareto ranking.",
+    "finding": "The frontier retains incomparable configurations and both alternatives with equal nondominated scores. Dominated trials are removed and the lexicographic best is checked separately. Inconsistent score lengths fail both observation and Pareto ranking. A one-count gain above the exact integer range of search feedback used to disappear. Native investigations now recover the exact frontier of tried alternatives from the recorded development means, including on interrupted searches.",
     "gap": ""
   },
   "SRC-011": {

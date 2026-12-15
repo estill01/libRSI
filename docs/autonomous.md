@@ -121,8 +121,20 @@ earlier time never establishes that it is still active. Read
 
 - Supply at least two independent cases per nonempty cohort. For repeated
   observations from one source, use `group_key="source"` and provide at least
-  two distinct source values per split. Inference averages within groups.
-  More cases are usually needed to resolve small or noisy effects.
+  two distinct source values per split. New investigations average each
+  metric within each group, then give groups equal weight in both development
+  and paired review. With five calls at 20 units from one group and one at
+  200 from a second group, the comparison uses 110 units. A steady 65-unit
+  alternative wins this development comparison. Every individual call must
+  still satisfy the constraints. More groups are usually needed to resolve
+  small or noisy effects.
+- Search algorithms receive floating-point scores. Before opening a fresh
+  panel, the native finalist and frontier use the exact group means of
+  recorded measurements, even for a one-unit gain above `2**53`. If the
+  search vector loses precision, `score_ratios` in the experiment carries
+  each signed coordinate as a numerator and denominator. The exact order only
+  applies to tried alternatives. Earlier admissions finish with the original
+  row-based ranking. Keep workers for a profile on the same version.
 - Discovery sees development observations. Validation can reject the frozen
   finalist before qualification. A supplied verification cohort must be
   disjoint. Omitting it remeasures qualification cases after application.

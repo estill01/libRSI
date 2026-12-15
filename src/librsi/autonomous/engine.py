@@ -20,6 +20,7 @@ from .contracts import Config, Result
 from .impact import verify_impact
 from .journal import Journal
 from .qualification import Survey, govern
+from .ranking import Development, ordinal
 
 
 class _UnsupportedTrial(Exception):
@@ -296,13 +297,14 @@ def _development(
     journal.evidence.expose("development", "optimizer", purpose="development")
     account.charge(evaluations=1, operation_id="baseline")
     initial = survey.cohort(journal.baseline, "development")
-    baseline = request.objective.scores(initial)
+    scoring = Development(survey)
+    baseline = scoring.score(journal.baseline, initial)
     losses = journal.secondary_losses
 
     def evaluate(config: Config) -> tuple[float, ...]:
         rows = survey.cohort(config, "development")
-        raw = request.objective.scores(rows)
-        if losses is not None and survey.secondary_regresses(initial, rows):
+        raw = scoring.score(config, rows)
+        if losses is not None and scoring.regresses(config, initial, rows):
             # Persist the actual scores before search checkpoints the fallback
             # utility. A retry must never confuse a protected loss with a tie.
             losses[digest(config)] = list(raw)
@@ -377,7 +379,7 @@ def _development(
             replace(t, scores=tuple(raw)) if (raw := losses.get(digest(t.config))) else t
             for t in trials
         ]
-    state["trials"] = [t.to_dict() for t in trials]
+    state["trials"] = [scoring.record(t) for t in trials]
     state["stop"] = result.stop_reason
     state["selector"] = _retained(result.selector)
     journal.save()
@@ -445,9 +447,13 @@ def run(
         "scorer": request.scorer,
         "binding": digest([request.group_key, request.calibration, target.dependencies]),
     }
+    if request.group_key is not None and "development_v2" in journal.state:
+        dependencies["development"] = "equal-groups-v2"
     trials = _development(survey, library, lifecycle, strategies, selector, dependencies)
     _check_transfer(journal, library, lifecycle)
-    ranked, best = _finalists(survey, trials)
+    ranked, best = _finalists(
+        survey, ordinal(trials, journal.state["trials"], constrained=bool(goal.constraints))
+    )
     assessed = None
     reason = "no-eligible-proposal"
     verification: dict[str, Any] = {}
@@ -581,7 +587,7 @@ def run(
         reason,
         assessed,
         FrozenMap(comparisons),
-        tuple(FrozenMap(t.to_dict()) for t in trials),
+        tuple(FrozenMap(t) for t in journal.state["trials"]),
         tuple(discoveries),
         tuple(dict.fromkeys(t.strategy for t in trials)),
         FrozenMap(journal.ledger.usage),
