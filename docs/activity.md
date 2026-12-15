@@ -151,6 +151,10 @@ properties as well.
   The host can make a new decision with fresh information and the remaining
   budget. Neither the selected plan nor its result authorizes deployment.
 
+If the relative headroom is uncertain, a [paid pilot](tuning-pilot.md)
+can compare one approved change per trial on separate cases. Include the
+price of sampling every option and compare against a simple direct rule.
+
 ### Run a storage comparison on libRSI itself
 
 From a checkout or source distribution, try this [local example](../examples/tune_runtime.py).
@@ -174,5 +178,8 @@ Each pair must restore identical results through the normal reader.
 `break_even_files` uses all database files created in the example and
 the mean byte reduction in those six pairs. It omits CPU cost, file
 retention, filesystem overhead and actual disk writes. See the
-[comparison protocol](implementation/audit/runtime-protocol.md) for
-the limits of this accounting model.
+[comparison protocol](implementation/audit/runtime-protocol.md) and
+[measured results](implementation/audit/runtime-results.md). On that
+workload the forecast chose short answers, while the lower-volume full
+traces would have saved more file bytes. Actual compression, latency and
+break-even counts depend on the data and SQLite installation.

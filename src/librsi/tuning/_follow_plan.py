@@ -67,7 +67,7 @@ class Design:
 
 
 def _inputs(
-    data: Panels, source: Source
+    data: Panels, source: Source, *, pilot: bool = False
 ) -> tuple[tuple[tuple[str, int], ...], tuple[Case, ...], list[FrozenMap]]:
     """Retain group boundaries and the original input representation."""
     panels = data if isinstance(data, Mapping) else {"all": data}
@@ -85,7 +85,10 @@ def _inputs(
             raise ValueError("follow-up panel changed during registration")
         parts.append((_name(name), len(part)))
         for case in part:
-            if type(case) is not Case or not case.labeled:
+            if pilot:
+                if type(case) is not Case or case.labeled != source.roster.labeled:
+                    raise ValueError("the pilot must retain the original reference requirements")
+            elif type(case) is not Case or not case.labeled:
                 raise ValueError("supply an independent reference answer on every follow-up case")
             if case.frequency not in (None, 1):
                 raise ValueError(
@@ -183,7 +186,12 @@ def _applicable(
             methods.add(setting["method"])
         for method in sorted(methods - {"current"}):
             assigned.setdefault(method, []).append(case)
-    prior = (*source.roster.cases.values(), *source.roster.regressions)
+    pilot = trial._attempt.pilot
+    prior = (
+        *source.roster.cases.values(),
+        *source.roster.regressions,
+        *(pilot.cases.values() if pilot else ()),
+    )
     for name, rows in assigned.items():
         distinct_calls(resolver.substitutes[name], (*prior, *rows), source.key)
 
@@ -290,6 +298,13 @@ def design(
         raise ValueError("use each or batch for advisory lookup")
     policy, paid, origin = _rates(report, impact, extra_cost, host_seconds)
     panels, cases, tokens = _inputs(data, source)
+    # Pilot exposure counts even if execution later failed. Its measurements
+    # can never be independent confirmation for a chosen study.
+    pilot = trial._attempt.pilot
+    if pilot is not None:
+        groups_seen = {token["group"] for token in pilot.development}
+        if any(t["case_id"] in pilot.cases or t["group"] in groups_seen for t in tokens):
+            raise ValueError("follow-up cannot reuse a pilot input or group")
     if policy.panels and panels != policy.panels:
         raise ValueError("follow-up panels differ from the declared policy")
     groups = tuple(digest(t["group"]) for t in tokens)

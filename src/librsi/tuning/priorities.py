@@ -82,9 +82,13 @@ class TrialDecision:
         plan = self.investigation
         if plan is None:
             raise ValueError("no trial cleared the activity and economic checks")
+        body = self.report.to_dict()
+        root = body.pop("root", None)
         selected = self.report["selected"]
         if (
-            selected != plan.lead.component
+            root != digest(body)
+            or selected != plan.lead.component
+            or self.report["trials"][selected]["decision"] != "selected"
             or plan.lead.evidence_root != self.report["evidence_root"]
             or self.report["trials"][selected]["plan"] != digest(plan.trial.plan)
         ):

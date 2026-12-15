@@ -1163,6 +1163,7 @@
         "H-74",
         "H-75",
         "H-76",
+        "H-77",
         "R-01",
         "R-04",
         "R-05",
@@ -4852,15 +4853,35 @@
         "D-22",
         "E-35"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "ECO-008",
         "AUD-009",
         "EVA-012"
       ],
       "acceptance": "Allow a separately authorized, bounded comparison of approved settings on disjoint inputs. Retain losses and vetoes, charge the pilot and choose at most one later trial. Preserve qualification and leave the active settings alone.",
-      "limit": "An exploratory estimate is conditional on the available inputs and cannot stand in for verification.",
-      "refs": [],
+      "limit": "In-memory pilot pricing and replay. Use actual whole-study costs and separate confirmation before any adoption. Host prices are estimates and recorded outcomes may be noisy.",
+      "refs": [
+        "tests/test_tuning_pilot.py::test_prices_all_pilots_then_runs_only_one_fresh_comparison",
+        "tests/test_tuning_pilot.py::test_pilot_replay_rejects_edited_claims_even_with_new_digests",
+        "tests/test_tuning_pilot.py::test_call_and_cost_caps_are_inclusive_and_apply_before_sampling",
+        "tests/test_tuning_pilot.py::test_ceiling_tie_and_historical_failures_leave_the_pilot_unstarted",
+        "tests/test_tuning_pilot.py::test_positive_pilot_can_fail_qualification_without_funding_second_choice",
+        "tests/test_tuning_pilot.py::test_hard_constraints_and_reference_veto_override_large_primary_gain",
+        "tests/test_tuning_pilot.py::test_same_input_or_group_never_counts_as_later_evidence",
+        "tests/test_tuning_pilot.py::test_cancellation_blocks_concurrent_trial_and_preserves_the_first_charge",
+        "tests/test_tuning_pilot.py::test_failed_pilot_cannot_resample_or_silently_change_reports",
+        "tests/test_tuning_pilot.py::test_per_use_price_and_measured_work_keep_exact_large_unit",
+        "tests/test_tuning_pilot_hosts.py::test_pay_for_actual_project_calls_and_keep_tests_out_of_effect",
+        "tests/test_tuning_pilot_hosts.py::test_operation_uses_matched_output_identity_and_exact_quote",
+        "tests/test_tuning_pilot_hosts.py::test_repeated_timing_paid_once_per_dispatch_and_groups_collapse",
+        "tests/test_tuning_pilot_hosts.py::test_dropped_window_or_one_ineligible_member_holds_the_entire_family",
+        "docs/tuning-pilot.md",
+        "src/librsi/tuning/_pilot_plan.py::design",
+        "src/librsi/tuning/pilot.py::PilotStudy.run",
+        "src/librsi/tuning/_pilot_review.py::assess",
+        "src/librsi/tuning/_pilot_review.py::verify_pilot"
+      ],
       "effect": "not applicable"
     },
     "E-36": {
@@ -4902,6 +4923,7 @@
       "title": "Rebuild and verify latest opportunity selection from a clean consumer",
       "needs": [
         "D-23",
+        "H-77",
         "R-22"
       ],
       "state": "planned",
@@ -4912,6 +4934,24 @@
       ],
       "acceptance": "Check both source artifacts, the isolated selection, and the separation between pilot evidence and independent qualification.",
       "limit": "Selected local checks cannot establish deployment or general compatibility.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-77": {
+      "title": "Keep pilot authorization and exposure boundaries after restart",
+      "needs": [
+        "D-23",
+        "H-72"
+      ],
+      "state": "active",
+      "links": [
+        "ECO-008",
+        "AUD-009",
+        "REP-006",
+        "EVA-012"
+      ],
+      "acceptance": "Reserve the complete measured family before application calls and keep results and charges under the corresponding target leases. Reject a changed plan or uncertain attempt and enforce the same group fences after reopening.",
+      "limit": "One trusted local profile at a time. A process cannot force an arbitrary external callback to stop.",
       "refs": [],
       "effect": "not applicable"
     }

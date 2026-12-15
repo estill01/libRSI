@@ -88,9 +88,19 @@ def _same(expected: Any, value: Any) -> bool:
 
 
 def _measure(
-    binding: Binding, roster: Roster, judge: Measure | None, repeats: int, check: Check
+    binding: Binding,
+    roster: Roster,
+    judge: Measure | None,
+    repeats: int,
+    check: Check,
+    *,
+    first_charged: bool = True,
 ) -> Callable[..., dict[str, float]]:
-    stage_starts = (roster.development[0], roster.qualification[0], *roster.verification[:1])
+    stage_starts = tuple(
+        stage[0]
+        for stage in (roster.development, roster.qualification, roster.verification)
+        if stage
+    )
 
     def evaluate(configuration: FrozenMap, token: FrozenMap, *, ledger: Ledger) -> dict[str, float]:
         fn, knobs = binding.select(configuration)
@@ -108,7 +118,10 @@ def _measure(
                 matched &= _same(example.expected, answer)
         for i in range(repeats):
             check()
-            if i:
+            # The native trial reserves a first call before entering this
+            # evaluator. Pilots pay only as each application call starts,
+            # including when an earlier project regression aborts the arm.
+            if i or not first_charged:
                 ledger.charge(compute_units=1)
             case = roster.copy(token)
             args, kwargs = case.arguments()
@@ -216,6 +229,8 @@ class _Attempt:
     started: bool = False
     result: Recommendation | None = None
     followup: FrozenMap | None = None
+    pilot: Roster | None = None
+    sampling: bool = False
 
     def check(self) -> None:
         if self.cancelled.is_set():
@@ -239,6 +254,7 @@ class Trial:
             return (
                 bool(self.plan["ready"])
                 and not self._attempt.started
+                and not self._attempt.sampling
                 and not self._attempt.cancelled.is_set()
             )
 
@@ -253,6 +269,8 @@ class Trial:
         with attempt.gate:
             if attempt.result is not None:
                 return attempt.result
+            if attempt.sampling:
+                raise RuntimeError("comparison cannot start during pilot sampling")
             if attempt.started:
                 raise RuntimeError("comparison already started or interrupted")
             if not self.plan["ready"]:

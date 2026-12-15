@@ -8,6 +8,7 @@ from .activity import Activity, Opportunity
 from .capturing import Capture, capture
 from .followup import FollowUp
 from .operation import prepare_operation
+from .pilot import Pilot, PilotStudy, prepare_pilot, verify_pilot
 from .priorities import TrialDecision, TrialEstimate, prioritize
 from .profiling import FunctionProfile, ProfileReport, profile_workload
 from .project import Project
@@ -29,6 +30,10 @@ __all__ = [
     "Investigation",
     "select",
     "prioritize",
+    "Pilot",
+    "PilotStudy",
+    "prepare_pilot",
+    "verify_pilot",
     "TrialDecision",
     "TrialEstimate",
     "FunctionProfile",
