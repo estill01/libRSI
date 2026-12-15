@@ -128,4 +128,6 @@ def test_cli_reports_are_read_only_and_idempotent(
     assert available[0]["key"] == "archive" and list(tmp_path.iterdir()) == []
     run = invoke("economics", "--request-id", "repeat")
     assert invoke("--report", run["id"]) == run == invoke("economics", "--request-id", "repeat")
+    assert main([*base[:-1], "--report", run["id"]]) == 0
+    assert capsys.readouterr().out == report(run)
     assert main(["observe", "--port", "70000"]) == 2

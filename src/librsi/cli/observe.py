@@ -141,7 +141,10 @@ def _demonstrate(path: Path, args: argparse.Namespace) -> int:
             if not args.json:
                 print(f"{job.title} · {rid}\n{job.method}", file=sys.stderr, flush=True)
             run = station.wait(rid)
-    print(json.dumps(run, allow_nan=False) if args.json else report(run))
+    if args.json:
+        print(json.dumps(run, allow_nan=False))
+    else:
+        print(report(run), end="")
     return 0 if args.report or run["state"] == "completed" else 1
 
 

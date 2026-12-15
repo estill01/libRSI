@@ -285,6 +285,7 @@ A prompt alone cannot grant permission or supply an evaluator.
 - [`test_preview_clarifies_missing_authority_without_scoring`](../../../tests/test_observe_goals.py)
 - [`test_percentage_constraints_preserve_registered_floor_and_direction`](../../../tests/test_observe_goals_intake.py)
 - [`test_static_map_never_executes_unknown_code_or_returns_private_names`](../../../tests/test_observe_goals_project.py)
+- [`test_preview_keeps_a_small_effect_and_a_precise_constraint`](../../../tests/test_observe_goals.py)
 
 ### O-16
 

@@ -47,7 +47,12 @@ const iconBtn = (action,name,label,disabled=false) => `<button type="button" dat
 const go = (route,label,icon="",style="btn") => `<a href="#${esc(route)}" class="${style}">${ico(icon)}${esc(label)}</a>`;
 const cap = key => String(key||"").replace(/[-_]+/g," ").replace(/^./, c=>c.toUpperCase());
 const fmt = (number,precision=2) => Number.isFinite(number)? number.toLocaleString("en-US",{maximumFractionDigits:precision}):"—";
-const money = n => Number.isFinite(n) ? n>0&&n<0.0000001 ? "Under $0.0000001" : "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:n>=1?2:9}) : "Unknown";
+// A ceiling or debit must never round down to a smaller authorization.
+const money = n => {
+  if(!Number.isFinite(n))return "Unknown";
+  const amount=n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:12});
+  return "$"+(Number(amount.replaceAll(",",""))===n?amount:String(n));
+};
 const date = stamp => stamp?new Date(stamp).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Time unavailable";
 const elapsed = (end,begin) => {
   if (!end || !begin) return "—";
@@ -66,7 +71,6 @@ const tone = status => {
 const statusTag = state => tag(cap(state),tone(state),state==="completed"?"check":"dot");
 const modeName = mode => obj({example:"Recorded demo",demo:"Local demo",live:"Application",native:"Observed workspace"},mode,"Recording");
 const demoIcon = key => obj({archive:"box",context:"layers",network:"network",discovery:"target",routing:"cpu",economics:"coin",recursion:"replay",recovery:"shield"},key,"runs");
-const displayObjective = value=>String(value).replace(/\b\d+\.\d{7,}\b/g,m=>fmt(Number(m),5));
 const heading = (title,description,actions="",tags="") => `<section class="heading"><div><div class="title"><h1>${esc(title)}</h1>${tags}</div>${description?`<p>${esc(description)}</p>`:""}</div>${actions?`<div class="actions">${actions}</div>`:""}</section>`;
 const empty = (name,title,detail,actions="") => `<div class="empty">${glyph(name,"large")}<h3>${esc(title)}</h3><p>${esc(detail)}</p>${actions?`<div class="actions">${actions}</div>`:""}</div>`;
 const dl = (rows,extra="") => `<dl class="details ${extra}">${rows.filter(r=>r&&r[1]!==undefined&&r[1]!==null&&r[1]!=="").map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
@@ -456,7 +460,7 @@ function present(){
   const last=r.events.at(-1);
   const note=[["interrupted","failed","cancelled"].includes(r.state)&&(last.detail||"Usage can be incomplete."),last.cleanup]
     .filter(Boolean).map(message=>`<div class="notice">${esc(message)}</div><br>`).join("");
-  const summary=heading(r.plan.title,displayObjective(r.plan.objective),runButtons(r),`<div class="row">${scope}${badge}</div>`);
+  const summary=heading(r.plan.title,r.plan.objective,runButtons(r),`<div class="row">${scope}${badge}</div>`);
   const plan=`<div class="between line"><div class="pair note">${ico("layers")}${esc(r.plan.workload)}</div>
     <div class="row">${btn("plan","Plan & limits","target","link")}${btn("export","Report","save","link")}</div></div>`;
   preserve(summary+(snapshot?playbar():"")+observed+note+stats(r)+networkView.trace(r)+`<div class="dashboard">

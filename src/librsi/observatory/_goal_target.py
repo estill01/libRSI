@@ -91,16 +91,21 @@ class GoalTarget:
         )
 
 
+def _quantity(value: int | float) -> str:
+    """Keep the full value of an approved threshold, even at sub-unit precision."""
+    return str(value).removesuffix(".0")
+
+
 def _rule_text(context: IntakeContext) -> list[str]:
     constraints = [label(item.statement, maximum=512) for item in context.constraints]
     for rule in context.guardrails:
         key = rule.metric.metric_id
         if rule.semantics == "must-satisfy":
             requirement = (
-                f"{rule.operator} {rule.threshold:g}" if rule.threshold is not None else ""
+                f"{rule.operator} {_quantity(rule.threshold)}" if rule.threshold is not None else ""
             )
         else:
-            requirement = f"allows at most {rule.allowed_regression:g} regression from {context.guardrail_measurements[key]:g}"
+            requirement = f"allows at most {_quantity(rule.allowed_regression)} regression from {_quantity(context.guardrail_measurements[key])}"
         constraints.append(f"{key} {requirement} {rule.metric.unit or ''}".strip())
     return constraints + ["Investigation only. The host keeps its active configuration."]
 
@@ -157,15 +162,27 @@ class Prepared:
         scope = (
             "The result covers the supplied cases only."
             if paired.method == "finite"
-            else f"Use {paired.method} intervals with an error budget of {paired.alpha:g}."
+            else f"Use {paired.method} intervals with an error budget of {_quantity(paired.alpha)}."
         )
         metrics = [self.metric, *(g.metric for g in eligible.guardrails)]
         text = [
-            f"{item.metric_id} ({item.unit or 'unitless'}), baseline {eligible.baseline.measurements[item.metric_id]:g}"
+            f"{item.metric_id} ({item.unit or 'unitless'}), baseline {_quantity(eligible.baseline.measurements[item.metric_id])}"
             for item in metrics
         ]
+        change = _quantity(eligible.objectives[0].minimum_effect)
+        name = self.metric.metric_id.replace("_", " ")
+        unit = f" {self.metric.unit}" if self.metric.unit else ""
+        objective = (
+            f"{self.metric.direction.capitalize()} {name} by at least {change}{unit} "
+            "against the current setting on fresh cases. Preserve every listed constraint."
+        )
+        if self.target.id == "classifier":
+            objective = (
+                f"Use at least {change} fewer rule lookup{'s' if change != '1' else ''} per message. "
+                "Check accuracy against the current classifier on fresh messages."
+            )
         return dict(
-            objective=self.workflow.question.prompt,
+            objective=objective,
             constraints=_rule_text(observed),
             alternatives=list(observed.alternatives),
             measurements=text,

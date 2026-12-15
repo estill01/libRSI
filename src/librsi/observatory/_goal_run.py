@@ -246,9 +246,14 @@ def _outcome(progress: _Progress, result: ImprovementResult, evidence: Document)
         )
     passed = result.disposition == "improved" and result.handoff is not None
     n = objective["pairs"]
+    name = plan.metric.metric_id.replace("_", " ")
+    if plan.metric.unit:
+        name += f" ({plan.metric.unit})"
+    if plan.target.id == "classifier":
+        name = "rule lookups per message"
     text = (
-        f"Mean {plan.metric.metric_id} changed from {objective['baseline']:.6g} to {objective['candidate']:.6g} "
-        f"{plan.metric.unit} over {n} held-out pairs."
+        f"Mean {name} changed from {objective['baseline']:.6g} to {objective['candidate']:.6g} "
+        f"over {n} held-out pairs."
         if objective["baseline"] is not None and objective["candidate"] is not None
         else "Independent scores were incomplete."
     )

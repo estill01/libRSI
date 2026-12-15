@@ -86,7 +86,7 @@ librsi observe --watch ./my-profile</pre>
         ${check.choices.length>1?`<details><summary>Approved scope for this task</summary>${list(check.choices.map(modelName))}</details>`:""}
         <small>Only a suggestion can result. No new investigation will start.</small></div>`:"";
       show("Review investigation",`<div class="row">${tag(plan.title,"violet","target")}${tag(plan.mode==="demo"?"Example":"Registered target")}</div>
-        <div class="stack tight"><h3>${esc(plan.goal)}</h3><p>${esc(displayObjective(plan.objective))}</p></div>
+        <div class="stack tight"><h3>${esc(plan.goal)}</h3><p>${esc(plan.objective)}</p></div>
         <div class="stack tight"><h4>What stays protected</h4>${list(plan.constraints)}</div>
         ${dl([["Measurements",plan.measurements.join(" · ")],["Alternatives",plan.alternatives.join(" · ")],["Cases",plan.workload],["Ceiling",amount]])}
         ${sub("How it will decide",plan.strategy)}

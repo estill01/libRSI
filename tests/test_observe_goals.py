@@ -40,6 +40,7 @@ def test_demo_uses_native_screen_and_sealed_pairs(tmp_path):
     result = report.to_dict()
     assert report.source == "ImprovementResult" and result["decision"] == "qualified"
     assert report.usage == DEMO.limits
+    assert "rule lookups per message changed from 8 to 1" in report.summary
     assert report.approved == "Proposal only." and "unchanged" in report.active
     assert report.evidence["candidate"] == "Index rules by tag"
     criteria = report.evidence["criteria"]
@@ -57,6 +58,19 @@ def test_demo_uses_native_screen_and_sealed_pairs(tmp_path):
     assert [e["usage"]["evaluations"] for e in events if e["usage"]] == list(range(1, 19))
     assert [e["sample"]["value"] for e in events if e["sample"]][-2:] == [8, 1]
     assert "restock" not in json.dumps([result, events])
+
+
+def test_preview_keeps_a_small_effect_and_a_precise_constraint(tmp_path):
+    target = register()
+    ctx = target.observe()
+    metric = replace(ctx.metrics[0], minimum_effect=0.000000123456781)
+    guard = replace(ctx.guardrails[0], allowed_regression=0.123456789)
+    edited = replace(ctx, metrics=(metric,), guardrails=(guard,))
+    host = Goals(tmp_path, targets=(replace(target, observe=lambda: edited),))
+    assert not host.preview(_batch())["ready"]  # The suggested goal forbids all regressions.
+    view = host.preview(dict(target="batch", goal="Reduce time."))
+    assert view["ready"] and "1.23456781e-07" in view["objective"]
+    assert "0.123456789" in str(view["constraints"])
 
 
 def test_preview_clarifies_missing_authority_without_scoring(tmp_path):
