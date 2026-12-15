@@ -92,6 +92,14 @@ application is changed.
   Repeated inputs and cross-split family reuse are rejected. The host
   must still supply truly independent examples. Chronological or grouped
   data often warrants an explicit split and many more groups.
+* For a request distribution, use `Case(value, answer, frequency=12)`
+  or `Case.call(args, expected=answer, frequency=12)`. Supply a positive
+  count for each distinct input. Once any count is supplied, missing counts
+  default to one across all panels. Counts add a per-request
+  [check for harm](tuning-capture.md#check-the-request-mix).
+  They remain local when calling an operation. Supply measurements for
+  one request, since the framework applies the frequency. A capture
+  automatically records frequencies.
 * Measured objectives can use `"minimize work"`, `"maximize quality"`
   or a native `Objective` with guardrails. For approximate predictions
   keep answers in the independent scorer. Supplying `Case.expected`

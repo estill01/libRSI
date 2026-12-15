@@ -85,6 +85,8 @@ class ContextualPolicy:
             # New grouped rewards need their own history. Keep the shared
             # exposure fence across both generations of the scoring rule.
             scope = digest([scope, "equal-groups-v2"])
+        if request.frequencies:
+            scope = digest([scope, "request-mix-v1"])
         if len(request.objective.priorities) > 1:
             return digest([scope, "secondary-v1"])
         return scope

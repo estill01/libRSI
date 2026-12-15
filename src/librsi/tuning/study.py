@@ -392,8 +392,10 @@ def prepare(
         binding.revision,
         "local-callable",
     )
+    frequencies = roster.frequencies()
     kwargs: dict[str, Any] = dict(
         target=target,
+        frequencies=frequencies,
         objective=goal,
         evaluator=_scores,
         development_cases=roster.development,
@@ -446,6 +448,7 @@ def prepare(
                 roster.development,
                 roster.qualification,
                 *([roster.verification] if roster.verification else []),
+                *([frequencies] if frequencies else []),
             ]
         ),
         persistence=profile is not None,

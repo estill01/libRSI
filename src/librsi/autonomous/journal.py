@@ -271,7 +271,7 @@ class Journal:
             if request.transfer and request.contextual is None:
                 # Keep earlier writers' frozen source and forecast formats intact.
                 self.state["consolidation_v1"] = {"withheld": 0}
-            if len(request.objective.priorities) > 1:
+            if len(request.objective.priorities) > 1 or request.frequencies:
                 # Pin the development rule before the first observation. Old
                 # journals may already have sealed finalists under the old rule.
                 self.state["secondary_losses_v1"] = {}
@@ -403,6 +403,7 @@ class Journal:
                             identity["group_key"] is not None
                             and old.get("development_v2") != self.state.get("development_v2")
                         )
+                        or ("frequency_root" in old["request"]) != ("frequency_root" in identity)
                         or ("secondary_losses_v1" in old) != (self.secondary_losses is not None)
                         or any(
                             digest(old["request"][key]) != digest(identity[key]) for key in fields

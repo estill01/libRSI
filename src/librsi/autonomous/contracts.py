@@ -9,7 +9,7 @@ from typing import Any
 
 from ..experimental import EvidenceLedger
 from ..identity import FrozenMap, digest, freeze
-from ..objectives import Objective
+from ..objectives import Objective, _frequencies
 from ..recursion import COMPONENTS, RecursionPolicy, _minimum_cost, _support
 from ..representations import Environment, Procedure
 from ..resources import Budget, Ledger
@@ -184,6 +184,7 @@ class Request:
     evidence: EvidenceLedger = field(default_factory=EvidenceLedger, compare=False)
     contextual: ContextualPolicy | None = None
     impact: ImpactPolicy | None = None
+    frequencies: Mapping[str, Sequence[int]] | None = None
 
     @property
     def automatic(self) -> bool:
@@ -241,6 +242,26 @@ class Request:
             if len(cases) < 2 or (groups and len(set(groups)) < 2):
                 raise ValueError(f"{stage} needs at least two independent cases")
             self.evidence.reserve(stage, cases, families=groups or None)
+        if self.frequencies is not None:
+            if self.automatic:
+                raise ValueError("frequency review requires recommendation-only adoption")
+            required = {
+                stage
+                for stage in ("development", "validation", "qualification", "verification")
+                if getattr(self, stage)
+            }
+            if not isinstance(self.frequencies, Mapping) or set(self.frequencies) != required:
+                raise ValueError("supply frequencies for every nonempty split")
+            object.__setattr__(
+                self,
+                "frequencies",
+                FrozenMap(
+                    {
+                        stage: _frequencies(self.frequencies[stage], len(getattr(self, stage)))
+                        for stage in required
+                    }
+                ),
+            )
         if self.impact is not None:
             if not isinstance(self.impact, ImpactPolicy):
                 raise TypeError("supply an ImpactPolicy")
@@ -256,6 +277,7 @@ class Request:
         return dict(
             **({"contextual": self.contextual.to_dict()} if self.contextual else {}),
             **({"impact": self.impact.to_dict()} if self.impact is not None else {}),
+            **({"frequency_root": digest(self.frequencies)} if self.frequencies else {}),
             target=self.target.root,
             strategy_ids=self.strategy_ids,
             calibration=self.calibration,
@@ -353,6 +375,16 @@ class Request:
                 for s in ("development", "validation", "qualification", "verification")
             },
         )
+        if self.frequencies:
+            plan["request_mix"] = {
+                stage: dict(
+                    requests=sum(ns),
+                    distinct=len(ns),
+                    duplicates=sum(ns) - len(ns),
+                    largest=max(ns),
+                )
+                for stage, ns in self.frequencies.items()
+            }
         if self.recursive and self.contextual is None:
             trials = self.recursion_policy.downstream_trials
             price = _minimum_cost(

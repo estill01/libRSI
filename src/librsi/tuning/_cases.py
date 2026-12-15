@@ -39,10 +39,15 @@ class Case:
     value: Any = field(repr=False)
     expected: Any = field(default=_MISSING, repr=False)
     group: str | None = field(default=None, repr=False, kw_only=True)
+    frequency: int | None = field(default=None, repr=False, kw_only=True)
 
     def __post_init__(self) -> None:
         if self.group is not None:
             _name(self.group)
+        if self.frequency is not None and (
+            type(self.frequency) is not int or not 0 < self.frequency < 2**63
+        ):
+            raise ValueError("each frequency must be a positive signed 64-bit integer")
 
     @classmethod
     def call(
@@ -52,6 +57,7 @@ class Case:
         *,
         expected: Any = _MISSING,
         group: str | None = None,
+        frequency: int | None = None,
     ) -> Case:
         if (
             isinstance(args, (str, bytes))
@@ -59,7 +65,9 @@ class Case:
             or (kwargs is not None and not isinstance(kwargs, Mapping))
         ):
             raise TypeError("supply positional arguments and named arguments separately")
-        return cls(_Call(tuple(args), dict(kwargs or {})), expected, group=group)
+        return cls(
+            _Call(tuple(args), dict(kwargs or {})), expected, group=group, frequency=frequency
+        )
 
     @property
     def labeled(self) -> bool:
@@ -152,6 +160,15 @@ class Roster:
     labeled: bool
     groups: int
     regressions: tuple[Case, ...] = field(repr=False)
+
+    def frequencies(self) -> dict[str, tuple[int, ...]] | None:
+        if all(c.frequency is None for c in self.cases.values()):
+            return None
+        return {
+            stage: tuple(self.cases[r["case_id"]].frequency or 1 for r in getattr(self, stage))
+            for stage in ("development", "qualification", "verification")
+            if getattr(self, stage)
+        }
 
     def copy(self, token: Mapping[str, Any]) -> Case:
         return deepcopy(self.cases[token["case_id"]])

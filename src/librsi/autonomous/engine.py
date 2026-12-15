@@ -297,7 +297,7 @@ def _development(
     journal.evidence.expose("development", "optimizer", purpose="development")
     account.charge(evaluations=1, operation_id="baseline")
     initial = survey.cohort(journal.baseline, "development")
-    scoring = Development(survey)
+    scoring = Development(survey, initial)
     baseline = scoring.score(journal.baseline, initial)
     losses = journal.secondary_losses
 
@@ -449,6 +449,8 @@ def run(
     }
     if request.group_key is not None and "development_v2" in journal.state:
         dependencies["development"] = "equal-groups-v2"
+    if request.frequencies:
+        dependencies["frequency"] = "request-mix-v1"
     trials = _development(survey, library, lifecycle, strategies, selector, dependencies)
     _check_transfer(journal, library, lifecycle)
     ranked, best = _finalists(
@@ -460,6 +462,10 @@ def run(
     comparisons: dict[str, Any] = {}
     native = None
     uncertain = []
+    if request.frequencies:
+        uncertain.append("The request mix guard only describes the supplied frequency counts")
+        if any(not r["request_mix"]["accepted"] for r in journal.state["trials"]):
+            uncertain.append("A candidate harmed the observed development request mix")
     if journal.state.get("consolidation_v1", {}).get("withheld"):
         uncertain.append("A transfer proposal lacked consistent consolidated donor evidence")
     if best is not None:

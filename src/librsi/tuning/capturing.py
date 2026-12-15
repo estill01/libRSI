@@ -93,8 +93,8 @@ class _Input:
 
     def answered(self, result: Any) -> Case:
         if len(self.args) == 1 and not self.kwargs:
-            return Case(self.args[0], result, group=self.group)
-        return Case.call(self.args, self.kwargs, expected=result, group=self.group)
+            return Case(self.args[0], result, group=self.group, frequency=1)
+        return Case.call(self.args, self.kwargs, expected=result, group=self.group, frequency=1)
 
 
 _DROPS = ("unsupported", "too_large", "overlap", "failed", "activity_dropped")
@@ -310,6 +310,7 @@ class Capture[**P, R]:
                 if not _same(row.expected, value):
                     self._clear("conflict")
                 else:
+                    self._rows[identity] = replace(row, frequency=(row.frequency or 1) + 1)
                     self._counts["duplicates"] += 1
                 return
             else:
@@ -390,6 +391,11 @@ class Capture[**P, R]:
             cases = tuple(row for row in self._rows.values() if isinstance(row, Case))
             if len({row.group or key for key, row in zip(self._rows, cases, strict=True)}) < 4:
                 raise ValueError("collect at least four distinct input groups")
+            omissions = {
+                k: self._counts[k]
+                for k in (*_DROPS, "after_capacity", "overrides")
+                if self._counts[k]
+            }
             self._clear("preparing")
         try:
             trial = _prepare(
@@ -420,7 +426,8 @@ class Capture[**P, R]:
                 trial.cancel()
                 raise Cancelled("capture cancelled")
             self._state = "prepared"
-            return trial
+            plan = FrozenMap({**trial.plan, "capture_omissions": omissions})
+            return replace(trial, plan=plan)
 
 
 def capture[**P, R](

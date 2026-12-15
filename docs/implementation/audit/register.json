@@ -1047,6 +1047,7 @@
         "D-11",
         "D-12",
         "D-13",
+        "D-14",
         "E-02",
         "E-04",
         "E-05",
@@ -2990,6 +2991,35 @@
         "tests/test_development_ranking.py::test_earlier_admission_keeps_its_original_row_rule",
         "tests/test_development_ranking.py::test_exact_order_never_converts_hard_violations_to_eligibility",
         "docs/autonomous.md"
+      ],
+      "effect": "not applicable"
+    },
+    "D-14": {
+      "title": "Account for repeated requests in local recommendations",
+      "needs": [
+        "H-49",
+        "D-12"
+      ],
+      "state": "checked",
+      "links": [
+        "EVA-011",
+        "EVA-012",
+        "DSC-089"
+      ],
+      "acceptance": "Retain duplicate frequencies without counting them as independent examples. Reject a harmful mix at development, qualification and fresh impact review. Bind counts to a single request and keep them off the operation wire.",
+      "limit": "The per-request veto describes the observed counts only. Confidence limits and net projections use the declared group unit. Counts cannot authorize automatic adoption or establish behavior after a demand shift.",
+      "refs": [
+        "src/librsi/objectives.py::Objective._request_mix",
+        "src/librsi/autonomous/ranking.py::Development.regresses",
+        "src/librsi/tuning/capturing.py::Capture._finish",
+        "src/librsi/autonomous/impact.py::verify_impact",
+        "tests/test_request_mix.py::test_repeated_traffic_vetoes_an_apparent_win_without_inflating_groups",
+        "tests/test_request_mix.py::test_upfront_counts_choose_a_safer_finalist_without_sending_counts_to_the_operation",
+        "tests/test_request_mix.py::test_final_impact_panel_can_refuse_a_profitable_group_projection",
+        "tests/test_request_mix.py::test_frequency_changes_bind_profiles_without_redefining_a_fresh_case",
+        "tests/test_request_mix.py::test_exact_counts_reject_secondary_loss_masked_by_rounded_absolute_means",
+        "tests/test_request_mix.py::test_invalid_split_counts_and_unreviewed_automatic_use_stop_before_dispatch",
+        "docs/tuning-capture.md"
       ],
       "effect": "not applicable"
     }

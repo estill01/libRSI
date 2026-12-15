@@ -260,7 +260,7 @@ Enable any eligible computational representation to become a recursive improveme
 
 A parameterized arithmetic procedure becomes a target versioned by its root. One recursive level evaluates two selector candidates under a 21-evaluation ceiling. A qualified offset remains a recommendation and the active implementation still runs unchanged. A procedure without tuning dimensions is refused.
 
-**Implementation** — [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L99), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L198), [`_selector`](../../../src/librsi/autonomous/engine.py#L47), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187)
+**Implementation** — [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L99), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L200), [`_selector`](../../../src/librsi/autonomous/engine.py#L47), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187)
 
 **Assertions** — [`test_parameterized_procedure_runs_a_bounded_recursive_comparison`](../../../tests/test_audit_core.py#L60), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133)
 
@@ -430,7 +430,7 @@ Implement independent validation of generated procedures before adoption. Offlin
 
 Discovery.validate charges a separate evaluator and binds the verdict to the candidate snapshot and discovery root. Tests cover acceptance, rejection, same-model refusal and non-boolean answers. The calibration example independently qualifies a configuration before adoption. A current independent review is now required for the exact generated procedure at the native write. Copies and stale approvals fail. A delayed success cannot supersede a newer rejection. The current review can serve the approved revision after native verification. A fresh process needs a new review to authorize a new application.
 
-**Implementation** — [`Discovery.validate`](../../../src/librsi/reasoning/jaz/session.py#L142), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L99), [`govern`](../../../src/librsi/autonomous/qualification.py#L211), [`Discovery._reviewed`](../../../src/librsi/reasoning/jaz/session.py#L176), [`_Review.finish`](../../../src/librsi/reasoning/jaz/session.py#L60), [`_Review.application`](../../../src/librsi/reasoning/jaz/session.py#L79), [`ProcedureAdapter._application_guard`](../../../src/librsi/representations/learning.py#L91), [`Procedure.to_dict`](../../../src/librsi/representations/procedure.py#L153), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L406)
+**Implementation** — [`Discovery.validate`](../../../src/librsi/reasoning/jaz/session.py#L142), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L100), [`govern`](../../../src/librsi/autonomous/qualification.py#L213), [`Discovery._reviewed`](../../../src/librsi/reasoning/jaz/session.py#L176), [`_Review.finish`](../../../src/librsi/reasoning/jaz/session.py#L60), [`_Review.application`](../../../src/librsi/reasoning/jaz/session.py#L79), [`ProcedureAdapter._application_guard`](../../../src/librsi/representations/learning.py#L91), [`Procedure.to_dict`](../../../src/librsi/representations/procedure.py#L153), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L406)
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_generated_versions_cannot_bypass_review_by_registration_or_composition`](../../../tests/test_audit_jaz.py#L73), [`test_review_is_live_bound_to_the_final_proposal_and_revoked_by_rejection`](../../../tests/test_audit_jaz.py#L98), [`test_failed_review_or_edited_evidence_withdraws_registration`](../../../tests/test_audit_jaz.py#L140), [`test_historical_jaz_outputs_remain_development_data_and_keep_their_examples`](../../../tests/test_audit_jaz.py#L166), [`test_native_adoption_rechecks_the_exact_review_before_the_store_effect`](../../../tests/test_audit_jaz.py#L271), [`test_late_passing_reviewer_cannot_override_a_newer_rejection`](../../../tests/test_audit_jaz.py#L187), [`test_applying_a_review_excludes_replacement_and_releases_after_interruption`](../../../tests/test_audit_jaz.py#L216)
 
@@ -542,7 +542,7 @@ Separate development feedback from independent qualification evidence. Run real 
 
 The optimizer rejects qualification examples and verification feedback before using them for reflection. The calibration check reopens the saved GEPA trace and restricts the measured readings to the three development inputs. Qualification is recorded separately.
 
-**Implementation** — [`Feedback.__post_init__`](../../../src/librsi/reasoning/dspy/optimization.py#L31), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L207), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L99)
+**Implementation** — [`Feedback.__post_init__`](../../../src/librsi/reasoning/dspy/optimization.py#L31), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L207), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L100)
 
 **Assertions** — [`test_reject_exposed_data_invalid_mutations_and_scores`](../../../tests/test_dspy.py#L208), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15)
 
@@ -742,7 +742,7 @@ Implement multi-objective optimization and Pareto frontier maintenance. Multiple
 
 The frontier retains incomparable configurations and both alternatives with equal nondominated scores. Dominated trials are removed and the lexicographic best is checked separately. Inconsistent score lengths fail both observation and Pareto ranking. A one-count gain above the exact integer range of search feedback used to disappear. Native investigations now recover the exact frontier of tried alternatives from the recorded development means, including on interrupted searches.
 
-**Implementation** — [`pareto`](../../../src/librsi/search/records.py#L60), [`SearchResult.front`](../../../src/librsi/search/records.py#L126), [`SearchResult.best`](../../../src/librsi/search/records.py#L130), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L318), [`Development`](../../../src/librsi/autonomous/ranking.py#L19), [`ordinal`](../../../src/librsi/autonomous/ranking.py#L73)
+**Implementation** — [`pareto`](../../../src/librsi/search/records.py#L60), [`SearchResult.front`](../../../src/librsi/search/records.py#L126), [`SearchResult.best`](../../../src/librsi/search/records.py#L130), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L318), [`Development`](../../../src/librsi/autonomous/ranking.py#L19), [`ordinal`](../../../src/librsi/autonomous/ranking.py#L85)
 
 **Assertions** — [`test_budget_pareto_equivalence_and_explicit_abstention`](../../../tests/test_search_engine.py#L109), [`test_rederive_policy_and_forecast_even_after_outer_checksum_changes`](../../../tests/test_search_engine.py#L499), [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_large_integer_tie_survives_optimizer_restart_and_preserves_frontier`](../../../tests/test_development_ranking.py#L98), [`test_exact_order_never_converts_hard_violations_to_eligibility`](../../../tests/test_development_ranking.py#L189)
 
@@ -944,7 +944,7 @@ Develop transferable algorithm-selection policies. Assess on unseen tasks agains
 
 A reusable revision carries evidence and compatible method priors. Tests price equal three-evaluation downstream arms, reject overlap with source tasks and resume a qualified selector that changes the next method. The held-out comparison charges the learned arm for its development work and tests the reuse decision against its adjusted lower bound.
 
-**Implementation** — [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L275), [`Journal.selector`](../../../src/librsi/autonomous/journal.py#L378), [`select`](../../../src/librsi/autonomous/adaptation.py#L213), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L275), [`Journal.selector`](../../../src/librsi/autonomous/journal.py#L378), [`select`](../../../src/librsi/autonomous/adaptation.py#L215), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_revision_drives_native_search`](../../../tests/test_strategy_memory.py#L47), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -1006,7 +1006,7 @@ Represent objectives independently of available measurements. Discriminate usefu
 
 Intake keeps the requested objective before choosing a measured criterion. Tests preserve the original statement across restart, ask for missing inputs without starting a run and reject use of an evaluator under a changed objective.
 
-**Implementation** — [`IntakeRequest`](../../../src/librsi/intake/records.py#L25), [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L134), [`Objective`](../../../src/librsi/objectives.py#L118), [`EvaluatorPlan`](../../../src/librsi/evaluators.py#L97)
+**Implementation** — [`IntakeRequest`](../../../src/librsi/intake/records.py#L25), [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L134), [`Objective`](../../../src/librsi/objectives.py#L132), [`EvaluatorPlan`](../../../src/librsi/evaluators.py#L97)
 
 **Assertions** — [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106), [`test_missing_information_creates_no_run_and_returns_specific_questions`](../../../tests/test_goal_intake.py#L136), [`test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined`](../../../tests/test_evaluators.py#L114)
 
@@ -1020,7 +1020,7 @@ Infer intermediate objectives and success criteria. Discriminate useful, mislead
 
 Intake selects a registered metric and effect threshold, with tests checking two proposed hypotheses and rejection of invented metrics. Free text outside the recognized direction syntax maps to a host utility. An opt-in study now learns a threshold and tests it against paired direct outcomes in separate groups. A tempting speed proxy failed its held-out screen. One protected miss vetoed an otherwise accurate predictor. Supported rules only prioritize new development work.
 
-**Implementation** — [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L134), [`Objective.interpret`](../../../src/librsi/objectives.py#L169), [`study`](../../../src/librsi/intermediate.py#L403), [`Reading.inputs`](../../../src/librsi/intermediate.py#L134), [`_label`](../../../src/librsi/intermediate.py#L280), [`_infer`](../../../src/librsi/intermediate.py#L381), [`Report.prioritize`](../../../src/librsi/intermediate.py#L242)
+**Implementation** — [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L134), [`Objective.interpret`](../../../src/librsi/objectives.py#L183), [`study`](../../../src/librsi/intermediate.py#L403), [`Reading.inputs`](../../../src/librsi/intermediate.py#L134), [`_label`](../../../src/librsi/intermediate.py#L280), [`_infer`](../../../src/librsi/intermediate.py#L381), [`Report.prioritize`](../../../src/librsi/intermediate.py#L242)
 
 **Assertions** — [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106), [`test_model_cannot_invent_metrics_or_weaken_host_floor`](../../../tests/test_goal_intake.py#L169), [`test_objectives_keep_primary_directions_absolute_constraints_and_valid_values`](../../../tests/test_autonomous.py#L190), [`test_intake_goal_infers_one_threshold_then_only_reorders_fresh_development`](../../../tests/test_audit_intermediate.py#L232), [`test_fast_responses_overfit_then_fail_without_selecting_another_rule_on_holdout`](../../../tests/test_audit_intermediate.py#L282), [`test_one_urgent_miss_vetoes_a_predictor_with_good_aggregate_skill`](../../../tests/test_audit_intermediate.py#L319), [`test_cross_stage_overlap_is_rejected_before_direct_labels_are_read`](../../../tests/test_audit_intermediate.py#L357), [`test_repeated_variants_in_two_groups_cannot_manufacture_predictive_confidence`](../../../tests/test_audit_intermediate.py#L337), [`test_incomplete_goal_evidence_cannot_be_dropped_from_the_screen`](../../../tests/test_audit_intermediate.py#L473)
 
@@ -1146,13 +1146,13 @@ The calibration ledger reserves development, validation and qualification cohort
 
 Support objective decomposition and multi-objective tradeoffs. Discriminate useful, misleading and overfit proxies on separate cases
 
-Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail. Callable and operation investigations now apply the same equal-group means before and after freezing a candidate. An absolute constraint still excludes a single bad case.
+Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail. Callable and operation investigations now apply the same equal-group means before and after freezing a candidate. An absolute constraint still excludes a single bad case. For supplied request counts, a per-request regression can now block a group-level win. Counts do not supply independent evidence.
 
-**Implementation** — [`Goal`](../../../src/librsi/sessions/metrics.py#L199), [`LearningPolicy`](../../../src/librsi/facade/learning_records.py#L109), [`Objective.compare`](../../../src/librsi/objectives.py#L228), [`Survey.secondary_regresses`](../../../src/librsi/autonomous/qualification.py#L69), [`Development`](../../../src/librsi/autonomous/ranking.py#L19), [`ordinal`](../../../src/librsi/autonomous/ranking.py#L73), [`Objective._rank`](../../../src/librsi/objectives.py#L195)
+**Implementation** — [`Goal`](../../../src/librsi/sessions/metrics.py#L199), [`LearningPolicy`](../../../src/librsi/facade/learning_records.py#L109), [`Objective.compare`](../../../src/librsi/objectives.py#L276), [`Survey.secondary_regresses`](../../../src/librsi/autonomous/qualification.py#L70), [`Development`](../../../src/librsi/autonomous/ranking.py#L19), [`ordinal`](../../../src/librsi/autonomous/ranking.py#L85), [`Objective._rank`](../../../src/librsi/objectives.py#L209), [`Objective._request_mix`](../../../src/librsi/objectives.py#L242), [`Development.regresses`](../../../src/librsi/autonomous/ranking.py#L46)
 
-**Assertions** — [`test_combined_goals_share_an_executable_contract`](../../../tests/test_goal_contracts.py#L329), [`test_pareto_preserves_tradeoffs_and_verification_checks_guardrails`](../../../tests/test_learning_objectives.py#L98), [`test_direct_constraints_validation_and_monitoring`](../../../tests/test_calibrated_evaluation.py#L99), [`test_finalist_weights_independent_groups_even_when_large_group_favors_wrong_arm`](../../../tests/test_development_ranking.py#L34), [`test_exact_order_never_converts_hard_violations_to_eligibility`](../../../tests/test_development_ranking.py#L189)
+**Assertions** — [`test_combined_goals_share_an_executable_contract`](../../../tests/test_goal_contracts.py#L329), [`test_pareto_preserves_tradeoffs_and_verification_checks_guardrails`](../../../tests/test_learning_objectives.py#L98), [`test_direct_constraints_validation_and_monitoring`](../../../tests/test_calibrated_evaluation.py#L99), [`test_finalist_weights_independent_groups_even_when_large_group_favors_wrong_arm`](../../../tests/test_development_ranking.py#L34), [`test_exact_order_never_converts_hard_violations_to_eligibility`](../../../tests/test_development_ranking.py#L189), [`test_repeated_traffic_vetoes_an_apparent_win_without_inflating_groups`](../../../tests/test_request_mix.py#L16), [`test_final_impact_panel_can_refuse_a_profitable_group_projection`](../../../tests/test_request_mix.py#L122), [`test_exact_counts_reject_secondary_loss_masked_by_rounded_absolute_means`](../../../tests/test_request_mix.py#L173)
 
-[Historical records](graph.html#EVA-011) · 3 of 5 checks recorded · 0 with matching files
+[Historical records](graph.html#EVA-011) · 3 of 8 checks recorded · 0 with matching files
 
 ### EVA-012
 
@@ -1162,7 +1162,7 @@ Preserve user objectives and protected criteria during recursive optimization. D
 
 Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes.
 
-**Implementation** — [`_selector`](../../../src/librsi/autonomous/engine.py#L47), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L88), [`govern`](../../../src/librsi/autonomous/qualification.py#L211), [`EvaluatorResult.measure`](../../../src/librsi/evaluators.py#L267)
+**Implementation** — [`_selector`](../../../src/librsi/autonomous/engine.py#L47), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L89), [`govern`](../../../src/librsi/autonomous/qualification.py#L213), [`EvaluatorResult.measure`](../../../src/librsi/evaluators.py#L267)
 
 **Assertions** — [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L426), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L153), [`test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined`](../../../tests/test_evaluators.py#L114)
 
@@ -1490,7 +1490,7 @@ Support transfer of learned procedures between problem families. Persist discove
 
 The recipient tries an eligible configuration as a charged proposal with its donor identity attached. Tests switch the task family, keep the recipient baseline active and prevent the donor's held-out cases from entering later training.
 
-**Implementation** — [`_development`](../../../src/librsi/autonomous/engine.py#L252), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L467), [`DiscoveryLibrary.recommend`](../../../src/librsi/discovery/library.py#L274)
+**Implementation** — [`_development`](../../../src/librsi/autonomous/engine.py#L252), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L468), [`DiscoveryLibrary.recommend`](../../../src/librsi/discovery/library.py#L274)
 
 **Assertions** — [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116), [`test_cross_target_transfer_fences_original_cases_in_later_investigations`](../../../tests/test_autonomous.py#L391), [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180)
 
@@ -1532,7 +1532,7 @@ Invalidate or requalify knowledge following material changes. Persist discoverie
 
 Invalidation removes linked evidence from current results while retaining it for inspection. Tests reject reuse of the old run and evidence, accept an independent replication under new pins and stop interrupted transfers before another evaluation when their donor has been withdrawn. Withdrawing one report does not make its measurements fresh. A repeated execution needs independent cases.
 
-**Implementation** — [`DiscoveryLibrary.invalidate`](../../../src/librsi/discovery/library.py#L206), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L143), [`Journal.transfer_source`](../../../src/librsi/autonomous/journal.py#L455), [`run`](../../../src/librsi/autonomous/engine.py#L432), [`DiscoveryLibrary._replication`](../../../src/librsi/discovery/library.py#L316)
+**Implementation** — [`DiscoveryLibrary.invalidate`](../../../src/librsi/discovery/library.py#L206), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L143), [`Journal.transfer_source`](../../../src/librsi/autonomous/journal.py#L456), [`run`](../../../src/librsi/autonomous/engine.py#L432), [`DiscoveryLibrary._replication`](../../../src/librsi/discovery/library.py#L316)
 
 **Assertions** — [`test_transitive_invalidation_and_independent_requalification`](../../../tests/test_discovery.py#L104), [`test_interrupted_transfer_rechecks_invalidation_before_retry`](../../../tests/test_audit_lifecycle.py#L153), [`test_suspension_blocks_transfer_at_source_and_recipient`](../../../tests/test_exchange_lifecycle.py#L154), [`test_replicas_cannot_restate_their_source_or_a_withdrawn_peer`](../../../tests/test_discovery_support.py#L38), [`test_transfer_rejects_known_case_reuse_before_spending_and_can_retry_a_failed_call`](../../../tests/test_discovery_support.py#L119)
 
@@ -1560,7 +1560,7 @@ Support autonomous consolidation and simplification of accumulated knowledge. Pe
 
 Calling consolidate groups duplicate evidence and computes common features without discarding original records. The search path separately limits inherited programs to sixteen, preserving the recorded trials. Automatic transfer now compresses matching donor records to a count and source digest. One earlier loss vetoes two successes until invalidated. A recipient loss, changed source group or altered target history stops transfer. Local search remains available. Recovery retained a measured loss after publication of an independently verified alternative. Consolidation preserves the first outcome and reports the overlapping records separately, including older same-case measurements.
 
-**Implementation** — [`DiscoveryLibrary.consolidate`](../../../src/librsi/discovery/library.py#L221), [`consolidate`](../../../src/librsi/discovery/retrieval.py#L106), [`_retained`](../../../src/librsi/autonomous/engine.py#L389), [`_consolidation`](../../../src/librsi/autonomous/engine.py#L172), [`_development`](../../../src/librsi/autonomous/engine.py#L252), [`_check_transfer`](../../../src/librsi/autonomous/engine.py#L214), [`run`](../../../src/librsi/autonomous/engine.py#L432), [`Journal.discovery_owner`](../../../src/librsi/autonomous/journal.py#L424), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L467), [`_claim_evidence`](../../../src/librsi/discovery/retrieval.py#L81)
+**Implementation** — [`DiscoveryLibrary.consolidate`](../../../src/librsi/discovery/library.py#L221), [`consolidate`](../../../src/librsi/discovery/retrieval.py#L106), [`_retained`](../../../src/librsi/autonomous/engine.py#L389), [`_consolidation`](../../../src/librsi/autonomous/engine.py#L172), [`_development`](../../../src/librsi/autonomous/engine.py#L252), [`_check_transfer`](../../../src/librsi/autonomous/engine.py#L214), [`run`](../../../src/librsi/autonomous/engine.py#L432), [`Journal.discovery_owner`](../../../src/librsi/autonomous/journal.py#L425), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L468), [`_claim_evidence`](../../../src/librsi/discovery/retrieval.py#L81)
 
 **Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_eligible_method_library_is_bounded_without_pruning_recorded_trials`](../../../tests/test_autonomous.py#L461), [`test_automatic_consolidation_keeps_one_proposal_and_preserves_earlier_losses`](../../../tests/test_audit_joint.py#L281), [`test_new_adverse_donor_evidence_blocks_a_frozen_transfer_until_review`](../../../tests/test_audit_joint.py#L319), [`test_pending_transfer_from_an_earlier_writer_keeps_its_original_forecast`](../../../tests/test_audit_joint.py#L521), [`test_donor_success_cannot_hide_the_recipients_own_contrary_result`](../../../tests/test_audit_joint.py#L505), [`test_withdrawing_an_earlier_supporting_record_changes_the_frozen_group`](../../../tests/test_audit_joint.py#L352), [`test_relabeling_a_donor_run_cannot_hide_an_earlier_loss`](../../../tests/test_audit_joint.py#L376), [`test_concurrent_recipient_review_stops_a_pending_transfer`](../../../tests/test_audit_joint.py#L414), [`test_a_preexisting_pass_with_the_same_id_cannot_skip_transfer_revalidation`](../../../tests/test_audit_joint.py#L388), [`test_withdrawal_during_native_verification_prevents_publication`](../../../tests/test_audit_joint.py#L429), [`test_publication_recovery_preserves_a_measured_loss_after_source_withdrawal`](../../../tests/test_audit_joint.py#L454), [`test_consolidation_counts_support_once_including_the_rest_of_an_overlapping_row`](../../../tests/test_discovery_support.py#L95), [`test_old_measurements_with_the_same_case_digest_do_not_buy_extra_evidence`](../../../tests/test_discovery_support.py#L160)
 
@@ -1664,7 +1664,7 @@ Implement continuous effectiveness assessment. Qualify, verify, roll back, monit
 
 Repeated host-scheduled checks accumulate fresh evidence under a rolling lifetime. Tests verify the next expiry after reopening, suspend on the first required review's expiry and recover a prior tick without restoring a now-suspended revision.
 
-**Implementation** — [`RSI.maintain`](../../../src/librsi/autonomous/client.py#L392), [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
+**Implementation** — [`RSI.maintain`](../../../src/librsi/autonomous/client.py#L403), [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
 
 **Assertions** — [`test_drift_retires_without_fallback_and_only_new_confirmations_restore_it`](../../../tests/test_managed_lifecycle.py#L125), [`test_reactivation_keeps_all_required_reviews_until_expiry`](../../../tests/test_audit_lifecycle.py#L38), [`test_acknowledged_decision_is_historical_even_after_a_later_suspension`](../../../tests/test_maintenance_recovery.py#L178)
 
@@ -1734,7 +1734,7 @@ Support automatic activation within explicitly delegated authority. Qualify, ver
 
 Automatic publication requires two competing finalists, native independent review, receipt-bound verification and explicit authority. Tests reject missing authority, a mismatched projection and insufficient competition, then serve the verified state on reopen without duplicating adoption.
 
-**Implementation** — [`run`](../../../src/librsi/autonomous/engine.py#L432), [`govern`](../../../src/librsi/autonomous/qualification.py#L211), [`_native`](../../../src/librsi/lifecycle/controller.py#L42), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L217)
+**Implementation** — [`run`](../../../src/librsi/autonomous/engine.py#L432), [`govern`](../../../src/librsi/autonomous/qualification.py#L213), [`_native`](../../../src/librsi/lifecycle/controller.py#L42), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L217)
 
 **Assertions** — [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30), [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260), [`test_abstention_and_infeasibility`](../../../tests/test_autonomous.py#L209)
 
@@ -1836,7 +1836,7 @@ Extend existing runtime budgets to support hierarchical resource accounting. Nes
 
 The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill. An abrupt process exit inside a native case leaves a paid, unresolved attempt. A matching host receipt can settle missing usage once. A repeated call consumes a fresh unit and cannot renew exhausted compute. Fresh selector and monitoring callbacks now retain precharges and halt after an unresolved hard exit.
 
-**Implementation** — [`Budget.runtime_budget`](../../../src/librsi/resources/ledger.py#L75), [`Ledger._apply`](../../../src/librsi/resources/ledger.py#L266), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L419), [`Ledger.account_result`](../../../src/librsi/resources/ledger.py#L355), [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L325), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L301), [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L509), [`RSI.reconcile_measurement`](../../../src/librsi/autonomous/client.py#L318), [`RSI.reconcile_monitoring`](../../../src/librsi/autonomous/client.py#L338), [`MonitoringJournal.reconcile`](../../../src/librsi/autonomous/monitoring_journal.py#L54), [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L362), [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
+**Implementation** — [`Budget.runtime_budget`](../../../src/librsi/resources/ledger.py#L75), [`Ledger._apply`](../../../src/librsi/resources/ledger.py#L266), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L419), [`Ledger.account_result`](../../../src/librsi/resources/ledger.py#L355), [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L325), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L301), [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L510), [`RSI.reconcile_measurement`](../../../src/librsi/autonomous/client.py#L329), [`RSI.reconcile_monitoring`](../../../src/librsi/autonomous/client.py#L349), [`MonitoringJournal.reconcile`](../../../src/librsi/autonomous/monitoring_journal.py#L54), [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L364), [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
 
 **Assertions** — [`test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items`](../../../tests/test_resources.py#L166), [`test_nested_caps_rollback_and_durable_deduplication`](../../../tests/test_resources.py#L47), [`test_one_shared_budget_across_concurrent_nested_model_invocations`](../../../tests/test_resources.py#L25), [`test_meter_totals_and_caps_are_independent_of_host_decimal_precision`](../../../tests/test_audit_controls.py#L67), [`test_late_action_is_recorded_once_before_stopping`](../../../tests/test_audit_invoices.py#L31), [`test_overrun_blocks_authority_without_losing_other_meters`](../../../tests/test_audit_invoices.py#L55), [`test_concurrent_retries_do_not_reopen_a_late_invoice`](../../../tests/test_audit_invoices.py#L75), [`test_worker_failure_reconciles_overrun_and_freezes_siblings`](../../../tests/test_audit_invoices.py#L94), [`test_replayed_overrun_failure_cannot_reopen_or_retry`](../../../tests/test_audit_invoices.py#L135), [`test_hard_exit_requires_exact_receipt_and_new_paid_attempt`](../../../tests/test_measurement_issuance.py#L89), [`test_hard_exit_cannot_renew_exhausted_compute`](../../../tests/test_measurement_issuance.py#L136), [`test_hard_exit_after_commit_replays_without_renewing_attempt`](../../../tests/test_measurement_issuance.py#L152), [`test_reconciliation_records_actual_overrun_and_revokes_authority`](../../../tests/test_measurement_issuance.py#L161), [`test_hard_exit_blocks_unpaid_retries_across_native_callbacks`](../../../tests/test_callback_issuance.py#L120), [`test_monitoring_receipt_retains_charge_and_permits_funded_retry`](../../../tests/test_callback_issuance.py#L162)
 
@@ -2038,7 +2038,7 @@ Implement recursive improvement requests using the existing self-change workflow
 
 The internal selector target reaches the ordinary self-change workflow through the adaptive learning bridge. Tests require an approval tied to the application and version-two verification, confirm that disabled activation has no effect and observe the reviewed selector on a subsequent task.
 
-**Implementation** — [`govern`](../../../src/librsi/autonomous/qualification.py#L211), [`recurse`](../../../src/librsi/facade/learning_workflows.py#L198), [`RSIWorkflow.start`](../../../src/librsi/rsi/workflow.py#L261), [`SelfChangePolicy.approval`](../../../src/librsi/rsi/policy.py#L79)
+**Implementation** — [`govern`](../../../src/librsi/autonomous/qualification.py#L213), [`recurse`](../../../src/librsi/facade/learning_workflows.py#L198), [`RSIWorkflow.start`](../../../src/librsi/rsi/workflow.py#L261), [`SelfChangePolicy.approval`](../../../src/librsi/rsi/policy.py#L79)
 
 **Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_accepted_self_change_uses_approval_bound_ordinary_application`](../../../tests/test_block17_self_change_governance.py#L131), [`test_activation_disabled_runs_every_gate_without_target_effect`](../../../tests/test_block17_self_change_governance.py#L104)
 
@@ -2066,7 +2066,7 @@ Evaluate improvements according to downstream target outcomes. Bounded downstrea
 
 The selector earns realized best feasible gain less evaluation cost. Tests reconstruct utility from downstream probes on unseen tasks, charge a failed constraint despite a large primary score and give zero improvement credit to a secondary regression.
 
-**Implementation** — [`evaluate_selector`](../../../src/librsi/recursion.py#L158), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L88), [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
+**Implementation** — [`evaluate_selector`](../../../src/librsi/recursion.py#L158), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L89), [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
 
 **Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L153), [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L426)
 
@@ -2094,7 +2094,7 @@ Support independent historical, forward and held-out qualification. Bounded down
 
 The native gates distinguish historical evaluation and forward shadow. Tests reject a reused historical batch, exercise independent qualification and confirmation panels with disjoint training identities and verify a publication with zero repeated verification cases.
 
-**Implementation** — [`SelfChangeGovernanceResult.__post_init__`](../../../src/librsi/rsi/records.py#L552), [`govern`](../../../src/librsi/autonomous/qualification.py#L211), [`optimize_contextual`](../../../src/librsi/contextual.py#L386)
+**Implementation** — [`SelfChangeGovernanceResult.__post_init__`](../../../src/librsi/rsi/records.py#L552), [`govern`](../../../src/librsi/autonomous/qualification.py#L213), [`optimize_contextual`](../../../src/librsi/contextual.py#L386)
 
 **Assertions** — [`test_historical_batch_cannot_be_reused_as_forward_shadow`](../../../tests/test_block17_self_change_governance.py#L396), [`test_contextual_qualification`](../../../tests/test_contextual_recursion.py#L78), [`test_contextual_isolation`](../../../tests/test_contextual_recursion.py#L220), [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260)
 
@@ -2164,7 +2164,7 @@ Maintain independently enforced authorization and evaluation boundaries. Bounded
 
 The independent reviewer reads sealed measurements and governance binds the approved application. Tests reject the candidate author's review, run the gates with activation disabled, reject an unauthorized publication and check that verification cannot be downgraded.
 
-**Implementation** — [`SelfChangeReview.__post_init__`](../../../src/librsi/rsi/records.py#L501), [`SelfChangePolicy.approval`](../../../src/librsi/rsi/policy.py#L79), [`_IndependentReview.review`](../../../src/librsi/autonomous/qualification.py#L168), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L217)
+**Implementation** — [`SelfChangeReview.__post_init__`](../../../src/librsi/rsi/records.py#L501), [`SelfChangePolicy.approval`](../../../src/librsi/rsi/policy.py#L79), [`_IndependentReview.review`](../../../src/librsi/autonomous/qualification.py#L170), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L217)
 
 **Assertions** — [`test_same_actor_review_is_rejected_before_runtime_transition`](../../../tests/test_block17_self_change_governance.py#L356), [`test_activation_disabled_runs_every_gate_without_target_effect`](../../../tests/test_block17_self_change_governance.py#L104), [`test_accepted_self_change_uses_approval_bound_ordinary_application`](../../../tests/test_block17_self_change_governance.py#L131), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30)
 
@@ -2178,7 +2178,7 @@ Measure cumulative improvement across successive generations. Bounded downstream
 
 Cumulative gain reports the accepted outer effect for one study and zero after rejection. Tests exclude nested gains from that number and show a reviewed selector serving a later task. The registered study compares both snapshots against the initial selector and charges both attempts. Neither snapshot qualified. A separate engineered fixture actually adopts two reviewed policies and measures both against the same original on 36 fresh tasks. Recomputing all probes finds eight earlier gains lost in the mixed panel. The second revision retains 0.778 net quality points after all measured work at the illustrative prices. No general transfer claim follows.
 
-**Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L281), [`_selector`](../../../src/librsi/autonomous/engine.py#L47), [`RSI.history`](../../../src/librsi/autonomous/client.py#L369), [`summarize`](../../../benchmarks/recursion/analysis.py#L181), [`run`](../../../examples/selector_generations.py#L104), [`_panel`](../../../examples/selector_generations.py#L77)
+**Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L281), [`_selector`](../../../src/librsi/autonomous/engine.py#L47), [`RSI.history`](../../../src/librsi/autonomous/client.py#L380), [`summarize`](../../../benchmarks/recursion/analysis.py#L181), [`run`](../../../examples/selector_generations.py#L104), [`_panel`](../../../examples/selector_generations.py#L77)
 
 **Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92), [`test_successive_adoptions_recover_independent_native_reviews_and_fallbacks`](../../../tests/test_audit_selector_generations.py#L27), [`test_remeasure_against_fixed_initial_after_all_costs_and_detect_forgetting`](../../../tests/test_audit_selector_generations.py#L83), [`test_synthetic_study_cannot_change_an_existing_profile`](../../../tests/test_audit_selector_generations.py#L145)
 
@@ -2490,7 +2490,7 @@ Support ongoing operation while improvement investigations execute. Test cancell
 
 A remote worker holds an experiment open while the active callable continues serving new inputs. Tests inspect its running state, cancel the investigation, reject the late result and confirm the serving configuration and profile history stayed unchanged.
 
-**Implementation** — [`run_one`](../../../src/librsi/distributed/workers.py#L59), [`ExperimentQueue.inspect`](../../../src/librsi/distributed/queue.py#L425), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L384)
+**Implementation** — [`run_one`](../../../src/librsi/distributed/workers.py#L59), [`ExperimentQueue.inspect`](../../../src/librsi/distributed/queue.py#L425), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L395)
 
 **Assertions** — [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246)
 
@@ -2520,7 +2520,7 @@ Provide a consolidated high-level Python interface. Run installed examples throu
 
 The public RSI profile prepares requests, qualifies recommendations, serves the active configuration and runs maintenance. The offline binding returns matching plans, results, history and monitoring responses through CLI, HTTP and MCP.
 
-**Implementation** — [`RSI.open`](../../../src/librsi/autonomous/client.py#L55), [`RSI.plan`](../../../src/librsi/autonomous/client.py#L155), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L198), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L384), [`RSI.maintain`](../../../src/librsi/autonomous/client.py#L392), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147)
+**Implementation** — [`RSI.open`](../../../src/librsi/autonomous/client.py#L55), [`RSI.plan`](../../../src/librsi/autonomous/client.py#L157), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L200), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L395), [`RSI.maintain`](../../../src/librsi/autonomous/client.py#L403), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147)
 
 **Assertions** — [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
 
@@ -2562,7 +2562,7 @@ Provide automatic objective preparation and strategy selection. Run installed ex
 
 Objective preparation recognizes scalar directions and maps other text to host-supplied utility. Search tests check multiple strategies, synthesis and recovered reward history. Installed host registration converts a direction and metric into a typed objective. Ambiguous declarations fail. Both programs switch from random to a registered strategy and then to local search in all three transports.
 
-**Implementation** — [`Objective.interpret`](../../../src/librsi/objectives.py#L169), [`RSI._request`](../../../src/librsi/autonomous/client.py#L94), [`_selector`](../../../src/librsi/autonomous/engine.py#L47), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md), [`ImprovementBinding.__post_init__`](../../../src/librsi/service/autonomous.py#L62)
+**Implementation** — [`Objective.interpret`](../../../src/librsi/objectives.py#L183), [`RSI._request`](../../../src/librsi/autonomous/client.py#L94), [`_selector`](../../../src/librsi/autonomous/engine.py#L47), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md), [`ImprovementBinding.__post_init__`](../../../src/librsi/service/autonomous.py#L62)
 
 **Assertions** — [`test_objectives_keep_primary_directions_absolute_constraints_and_valid_values`](../../../tests/test_autonomous.py#L190), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78), [`test_ambiguous_goals_and_invalid_declarations_fail_at_registration`](../../../tests/test_audit_provider.py#L176)
 
@@ -2576,7 +2576,7 @@ Provide inspectable experiment, discovery and decision histories. Run installed 
 
 History verifies saved run contents and returns the recorded trials, discoveries and decision. Reopening preserves the exact result, corruption is rejected and the three transport projections return one identical record after replay.
 
-**Implementation** — [`RSI.history`](../../../src/librsi/autonomous/client.py#L369), [`history`](../../../src/librsi/autonomous/journal.py#L201), [`Result.to_dict`](../../../src/librsi/autonomous/contracts.py#L409), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147)
+**Implementation** — [`RSI.history`](../../../src/librsi/autonomous/client.py#L380), [`history`](../../../src/librsi/autonomous/journal.py#L201), [`Result.to_dict`](../../../src/librsi/autonomous/contracts.py#L441), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147)
 
 **Assertions** — [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
 
@@ -2604,7 +2604,7 @@ Support dry-run planning and cost estimates. Run installed examples through the 
 
 Dry-run planning bounds candidate and assessment work before storage opens. The Python test checks sample-based cost and call estimates and rejects negative rates. The shared offline plan has a zero spending cap and leaves history empty. Installed planning predicted 20 calls costing 0.04 units and reconciled this with actual simulated invoices on all three transports. Exact cap checks reject an underfunded minimum before dispatch even at reduced decimal precision.
 
-**Implementation** — [`RSI.plan`](../../../src/librsi/autonomous/client.py#L155), [`Request.plan`](../../../src/librsi/autonomous/contracts.py#L288), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md)
+**Implementation** — [`RSI.plan`](../../../src/librsi/autonomous/client.py#L157), [`Request.plan`](../../../src/librsi/autonomous/contracts.py#L310), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md)
 
 **Assertions** — [`test_bound_planning_and_unknown_strategies_leave_no_profile`](../../../tests/test_autonomous.py#L294), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78), [`test_exact_planning_refuses_insufficient_rates_before_provider_or_storage`](../../../tests/test_audit_provider.py#L223)
 
@@ -2618,7 +2618,7 @@ Support persistent improvement profiles. Run installed examples through the supp
 
 Persistent profiles bind target revisions and request identities to measurements and decisions. Tests reopen an interrupted run and a monitoring tick, repeat only the unfinished sample, retain its charges and read the same completed history across all transports.
 
-**Implementation** — [`RSI.open`](../../../src/librsi/autonomous/client.py#L55), [`Journal.record`](../../../src/librsi/autonomous/journal.py#L525), [`Journal.finish`](../../../src/librsi/autonomous/journal.py#L538), [`history`](../../../src/librsi/autonomous/journal.py#L201), [`MonitoringJournal.finish`](../../../src/librsi/autonomous/monitoring_journal.py#L122)
+**Implementation** — [`RSI.open`](../../../src/librsi/autonomous/client.py#L55), [`Journal.record`](../../../src/librsi/autonomous/journal.py#L526), [`Journal.finish`](../../../src/librsi/autonomous/journal.py#L539), [`history`](../../../src/librsi/autonomous/journal.py#L201), [`MonitoringJournal.finish`](../../../src/librsi/autonomous/monitoring_journal.py#L122)
 
 **Assertions** — [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_interruption_during_qualification_resumes_only_uncertain_work`](../../../tests/test_autonomous.py#L309), [`test_restart_charges_attempts_and_reuses_only_committed_samples`](../../../tests/test_maintenance_recovery.py#L63), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
 
@@ -2978,7 +2978,7 @@ Show decision details, preflight expenses and offline first steps. Reproduce the
 
 The operator report exposes the verification failure reason and rollback. Tests interrupt a timed-out verification, verify recovery, check call counts before truncation and distinguish unknown from estimated costs. The offline example completes with no model calls and leaves adoption disabled by default.
 
-**Implementation** — [`LearningAttempt.report`](../../../src/librsi/facade/learning_history.py#L94), [`AdaptiveLoop.preflight`](../../../src/librsi/facade/learning.py#L109), [`RSI.plan`](../../../src/librsi/autonomous/client.py#L155), [`offline_binding`](../../../src/librsi/cli/autonomous.py#L12)
+**Implementation** — [`LearningAttempt.report`](../../../src/librsi/facade/learning_history.py#L94), [`AdaptiveLoop.preflight`](../../../src/librsi/facade/learning.py#L109), [`RSI.plan`](../../../src/librsi/autonomous/client.py#L157), [`offline_binding`](../../../src/librsi/cli/autonomous.py#L12)
 
 **Assertions** — [`test_verifier_timeout_is_durable_and_restores_authority`](../../../tests/test_learning_reliability.py#L126), [`test_preflight_counts_before_truncation_and_group_protection`](../../../tests/test_learning_reliability.py#L18), [`test_bound_planning_and_unknown_strategies_leave_no_profile`](../../../tests/test_autonomous.py#L294), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
 
@@ -3026,7 +3026,7 @@ Receive an unfamiliar objective. Reproduce the named demonstration with independ
 
 Intake translates a broad support-prompt goal to two hypotheses and a host-approved accuracy threshold. Tests replay without further reasoning, reject an unregistered metric and request missing information before starting a run. Local intake now matches unfamiliar requests to registered metrics and asks about ambiguous directions or protections. An external experiment provider seals one development choice and its scorer before measuring disjoint groups. Support and dispatch cycles reach terminal decisions, respecting guardrails and declining a stale-answer control without deployment.
 
-**Implementation** — [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L134), [`Objective.interpret`](../../../src/librsi/objectives.py#L169), [`RSI._request`](../../../src/librsi/autonomous/client.py#L94), [`GroundedIntake.respond`](../../../src/librsi/intake/grounding.py#L325), [`_plan`](../../../src/librsi/intake/grounding.py#L201), [`IntakeAgent.require_current`](../../../src/librsi/intake/agent.py#L375), [`IntakeComparison.improve_cycle`](../../../src/librsi/intake/comparison.py#L218), [`IntakeComparison._qualify`](../../../src/librsi/intake/comparison.py#L312)
+**Implementation** — [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L134), [`Objective.interpret`](../../../src/librsi/objectives.py#L183), [`RSI._request`](../../../src/librsi/autonomous/client.py#L94), [`GroundedIntake.respond`](../../../src/librsi/intake/grounding.py#L325), [`_plan`](../../../src/librsi/intake/grounding.py#L201), [`IntakeAgent.require_current`](../../../src/librsi/intake/agent.py#L375), [`IntakeComparison.improve_cycle`](../../../src/librsi/intake/comparison.py#L218), [`IntakeComparison._qualify`](../../../src/librsi/intake/comparison.py#L312)
 
 **Assertions** — [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106), [`test_missing_information_creates_no_run_and_returns_specific_questions`](../../../tests/test_goal_intake.py#L136), [`test_model_cannot_invent_metrics_or_weaken_host_floor`](../../../tests/test_goal_intake.py#L169), [`test_unfamiliar_support_goal_reaches_independent_native_outcome`](../../../tests/test_grounded_intake.py#L302), [`test_queue_dispatch_uses_the_same_planner_and_real_paired_guardrail`](../../../tests/test_grounded_intake.py#L367), [`test_unclear_target_or_measurement_stops_before_any_native_run`](../../../tests/test_grounded_intake.py#L174), [`test_independent_cases_budget_and_registered_configurations_checked_before_work`](../../../tests/test_grounded_intake.py#L438), [`test_a_changed_baseline_or_failed_scorer_stops_without_consuming_fresh_cases`](../../../tests/test_grounded_intake.py#L482)
 
@@ -3040,7 +3040,7 @@ Determine how to measure success. Reproduce the named demonstration with indepen
 
 The evaluator study learns an axis against external labels and checks calibration, nuisance sensitivity and a grouped bound on separate examples. Direct measurements reject a proxy-selected winner. The host still specifies the reference outcome and protected constraints.
 
-**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L355), [`CalibratedEvaluator.development`](../../../src/librsi/autonomous/calibration.py#L111), [`Survey.sample`](../../../src/librsi/autonomous/qualification.py#L46)
+**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L355), [`CalibratedEvaluator.development`](../../../src/librsi/autonomous/calibration.py#L111), [`Survey.sample`](../../../src/librsi/autonomous/qualification.py#L47)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
 
@@ -3096,7 +3096,7 @@ Discover and qualify an improvement. Reproduce the named demonstration with inde
 
 The first kitchen discovers a four-meal adjustment. The test checks eight simulated cost units saved per day, accepted qualification and disjoint development, qualification and verification payloads. A separate constraint failure prevents a candidate from advancing.
 
-**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`run`](../../../src/librsi/autonomous/engine.py#L432), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L99), [`govern`](../../../src/librsi/autonomous/qualification.py#L211)
+**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`run`](../../../src/librsi/autonomous/engine.py#L432), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L100), [`govern`](../../../src/librsi/autonomous/qualification.py#L213)
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_held_out_never_reaches_optimization_or_changes_success`](../../../tests/test_autonomous.py#L61)
 
@@ -3110,7 +3110,7 @@ Adopt and maintain the improvement. Reproduce the named demonstration with indep
 
 Native approval changes the serving pointer only after qualification. Tests verify three distinct application roots, retention on healthy monitoring, withdrawal after excess surplus and the smaller replacement. Reopening serves 64 and 61 meals for the same 60 orders.
 
-**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`govern`](../../../src/librsi/autonomous/qualification.py#L211), [`run`](../../../src/librsi/autonomous/engine.py#L432), [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230)
+**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`govern`](../../../src/librsi/autonomous/qualification.py#L213), [`run`](../../../src/librsi/autonomous/engine.py#L432), [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230)
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260)
 
@@ -3124,7 +3124,7 @@ Improve the search process itself. Reproduce the named demonstration with indepe
 
 The controlled two-probe family uses separate development, qualification and verification radii. Tests check a native receipt, a changed selector, reuse on a subsequent task, gain above 0.15 per probe and actual charges of 12 evaluations and 180 compute units. This is a narrow synthetic family.
 
-**Implementation** — [`run`](../../../examples/verified_selector.py#L39), [`RSI.search_selector`](../../../src/librsi/autonomous/client.py#L75), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L198), [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
+**Implementation** — [`run`](../../../examples/verified_selector.py#L39), [`RSI.search_selector`](../../../src/librsi/autonomous/client.py#L75), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L200), [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
 
 **Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47)
 
@@ -3156,7 +3156,7 @@ Transfer accumulated knowledge. Reproduce the named demonstration with independe
 
 The second kitchen starts with the first kitchen’s configuration and discovery root, then qualifies it on disjoint local cases. Tests check the source binding, independent verification and exclusion when recipient cases overlap source evidence. Transfer alone leaves the initial configuration active.
 
-**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L467), [`_development`](../../../src/librsi/autonomous/engine.py#L252), [`run`](../../../src/librsi/autonomous/engine.py#L432)
+**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L468), [`_development`](../../../src/librsi/autonomous/engine.py#L252), [`run`](../../../src/librsi/autonomous/engine.py#L432)
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116), [`test_transfer_excludes_its_source_evidence_even_on_another_target`](../../../tests/test_autonomous.py#L373)
 
@@ -3846,7 +3846,7 @@ Recover the decision after restart, preserve independent final evaluation and ac
 
 The profile reopens a recorded grid decision without a second bill. Independent final qualification recommends wait 0 and keeps wait 63 active. Interrupted panels stay closed and an unresolved $0.25 dispatch reconciles once. A fresh contextual dispatch persists its compute unit before calling the host. Settlement distinguishes older disputed invoices, records actual overruns and never reopens the interrupted comparison.
 
-**Implementation** — [`select`](../../../src/librsi/autonomous/adaptation.py#L213), [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L362), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L359), [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
+**Implementation** — [`select`](../../../src/librsi/autonomous/adaptation.py#L215), [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L364), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L359), [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
 
 **Assertions** — [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24), [`test_interrupted_selector_never_reopens_a_panel`](../../../tests/test_contextual_profile.py#L155), [`test_unresolved_selector_dispatch_is_fenced`](../../../tests/test_contextual_profile.py#L180), [`test_legacy_contextual_receipt_includes_unknown_native_charge`](../../../tests/test_callback_issuance.py#L186), [`test_reconciled_selector_keeps_its_charge_and_abandons_interrupted_panel`](../../../tests/test_callback_issuance.py#L213), [`test_contextual_overrun_revokes_authority_and_preserves_actual_bill`](../../../tests/test_callback_issuance.py#L233)
 
@@ -3860,7 +3860,7 @@ Reject drift and leakage and confirm skip decisions leave budget for direct work
 
 Repeated evidence is fenced and changed features or scoring remove incompatible history. A skipped selector comparison leaves three direct experiments and 40 compute units. The baseline client replays its recommendation under its original budget.
 
-**Implementation** — [`pin`](../../../src/librsi/autonomous/adaptation.py#L137), [`_history`](../../../src/librsi/autonomous/adaptation.py#L164), [`select`](../../../src/librsi/autonomous/adaptation.py#L213)
+**Implementation** — [`pin`](../../../src/librsi/autonomous/adaptation.py#L139), [`_history`](../../../src/librsi/autonomous/adaptation.py#L166), [`select`](../../../src/librsi/autonomous/adaptation.py#L215)
 
 **Assertions** — [`test_contextual_scope_and_drift`](../../../tests/test_contextual_profile.py#L69), [`test_contextual_compute_reserves_are_enforced`](../../../tests/test_contextual_profile.py#L278), [`test_contextual_uses_comparable_prefixes_before_limiting_history`](../../../tests/test_contextual_profile.py#L253), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31)
 
@@ -4878,7 +4878,7 @@ From an installed package, run the documented local-project example without writ
 
 The Python client derives an evaluator from literal tests, checks ten evaluations, reopens the result and asks for missing trusted measurements. A separate legacy improve call retains its prior replay semantics. From an isolated 15e7674 installation the documented example completed, missing measures elicited questions and legacy replay required no new evaluations.
 
-**Implementation** — [`Discovery.project`](../../../src/librsi/discovery/client.py#L44), [`read_project`](../../../src/librsi/discovery/project.py#L300), [`Project.bind`](../../../src/librsi/discovery/project.py#L201), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L198), [`discovery-runtime-15e7674.json`](../../../docs/implementation/audit/evidence/discovery-runtime-15e7674.json), [`check_discovery`](../../../docs/implementation/audit/installed_results.py#L80), [`_probe`](../../../docs/implementation/audit/verify_discovery_runtime.py#L347), [`_legacy`](../../../docs/implementation/audit/verify_discovery_runtime.py#L288)
+**Implementation** — [`Discovery.project`](../../../src/librsi/discovery/client.py#L44), [`read_project`](../../../src/librsi/discovery/project.py#L300), [`Project.bind`](../../../src/librsi/discovery/project.py#L201), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L200), [`discovery-runtime-15e7674.json`](../../../docs/implementation/audit/evidence/discovery-runtime-15e7674.json), [`check_discovery`](../../../docs/implementation/audit/installed_results.py#L80), [`_probe`](../../../docs/implementation/audit/verify_discovery_runtime.py#L347), [`_legacy`](../../../docs/implementation/audit/verify_discovery_runtime.py#L288)
 
 **Assertions** — [`test_dsc_065_api`](../../../tests/test_dsc_interfaces.py#L66), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_guided_and_manual_binding_compare_same_work_and_independent_undo`](../../../tests/test_audit_installed_results.py#L26)
 

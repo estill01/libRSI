@@ -135,6 +135,15 @@ earlier time never establishes that it is still active. Read
   each signed coordinate as a numerator and denominator. The exact order only
   applies to tried alternatives. Earlier admissions finish with the original
   row-based ranking. Keep workers for a profile on the same version.
+- In recommendation mode you can provide `frequencies` to `plan` or
+  `improve`. Supply a count per distinct input for each nonempty split,
+  such as `{"development": [3, 8], "qualification": [5, 1]}`. A new
+  profile target is required when changing whether this rule applies.
+  The [request mix check](tuning-capture.md#check-the-request-mix) can
+  block an apparently useful change. Counts bind the run identity.
+  Changing a count cannot make the same cases fresh. The automatic
+  adoption workflow does not evaluate frequency-weighted verification,
+  so an automatic request with counts is refused before any observations.
 - Discovery sees development observations. Validation can reject the frozen
   finalist before qualification. A supplied verification cohort must be
   disjoint. Omitting it remeasures qualification cases after application.

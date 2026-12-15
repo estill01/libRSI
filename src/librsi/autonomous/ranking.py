@@ -20,6 +20,8 @@ class Development:
     """Keep search feedback numeric and seal precise order before exposing fresh data."""
 
     survey: Survey
+    initial: Sequence[FrozenMap]
+    mix: dict[str, dict[str, Any]] = field(default_factory=dict, init=False)
     groups: tuple[str, ...] = field(init=False)
     exact: dict[str, tuple[Fraction, ...]] = field(default_factory=dict, init=False)
 
@@ -32,7 +34,13 @@ class Development:
         if "development_v2" not in self.survey.journal.state:
             return goal.scores(rows)
         rank = goal._rank(rows, self.groups)
-        self.exact[digest(config)] = rank
+        key = digest(config)
+        self.exact[key] = rank
+        counts = self.survey.request.frequencies
+        if counts and config != self.survey.journal.baseline:
+            self.mix[key] = goal._request_mix(
+                self.initial, rows, counts["development"], development=True
+            )
         return tuple(map(float, rank))
 
     def regresses(
@@ -40,6 +48,8 @@ class Development:
     ) -> bool:
         if not self.exact:
             return self.survey.secondary_regresses(baseline, candidate)
+        if (mix := self.mix.get(digest(config))) and not mix["accepted"]:
+            return True
         goal = self.survey.request.objective
         first = 1 + int(bool(goal.constraints))
         old = self.exact[digest(self.survey.journal.baseline)]
@@ -62,6 +72,8 @@ class Development:
                     raise MeasurementStorageError("missing development score observation")
                 rows.append(row)
             self.score(trial.config, rows)
+        if identity in self.mix:
+            report["request_mix"] = self.mix[identity]
         rank = self.exact[identity]
         if tuple(map(float, rank)) != trial.scores:
             raise MeasurementStorageError("search scores differ from paid development measurements")

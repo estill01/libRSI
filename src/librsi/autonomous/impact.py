@@ -183,7 +183,14 @@ def verify_impact(survey: Survey, candidate: FrozenMap, policy: ImpactPolicy) ->
         paired: Row = {}
         for label, option in fixed.items():
             reference = samples[digest(option)][part]
-            contrast = goal.compare(reference, chosen, comparisons=comparisons, groups=groups[part])
+            frequencies = request.frequencies["verification"][part] if request.frequencies else None
+            contrast = goal.compare(
+                reference,
+                chosen,
+                comparisons=comparisons,
+                groups=groups[part],
+                frequencies=frequencies,
+            )
             projection = policy._project(charge, contrast["metrics"][primary])
             worst = min(
                 goal.direction(primary) * (_units(y[primary]) - _units(x[primary]))
@@ -194,9 +201,15 @@ def verify_impact(survey: Survey, candidate: FrozenMap, policy: ImpactPolicy) ->
             if violated:
                 rejected.append("invalid-control")
             if not contrast["accepted"]:
-                rejected.append(
-                    "insufficient-effect" if not contrast["violations"] else "constraint"
-                )
+                if "request_mix" in contrast and not contrast["request_mix"]["accepted"]:
+                    rejected.append("request-mix")
+                if contrast["violations"]:
+                    rejected.append("constraint")
+                elif any(
+                    _bound(metric, "lower") < _units(metric["threshold"])
+                    for metric in contrast["metrics"].values()
+                ):
+                    rejected.append("insufficient-effect")
             if policy.max_case_loss is not None and -worst > _amount(policy.max_case_loss):
                 rejected.append("case-loss")
             if not projection["clears_net"]:

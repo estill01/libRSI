@@ -113,6 +113,7 @@ class RSI:
         transfer: bool = True,
         strategies: Mapping[str, Strategy] | None = None,
         impact: ImpactPolicy | None = None,
+        frequencies: Mapping[str, Sequence[int]] | None = None,
     ) -> Request:
         if isinstance(target, Procedure):
             target = Target.procedure(target)
@@ -139,6 +140,7 @@ class RSI:
             evaluator.root if isinstance(evaluator, CalibratedEvaluator) else None,
             contextual=contextual,
             impact=impact,
+            frequencies=frequencies,
         )
         if isinstance(evaluator, CalibratedEvaluator):
             evaluator.validate(request)
@@ -218,6 +220,7 @@ class RSI:
         run_id: str | None = None,
         strategies: Mapping[str, Strategy] | None = None,
         impact: ImpactPolicy | None = None,
+        frequencies: Mapping[str, Sequence[int]] | None = None,
         _expected_head: str | None = None,
     ) -> Result:
         from ..lifecycle import Lifecycle, RequalificationRequired
@@ -240,6 +243,7 @@ class RSI:
             recursion_policy=recursion_policy,
             contextual=contextual,
             impact=impact,
+            frequencies=frequencies,
             transfer=transfer,
             strategies=strategies,
         )
@@ -256,7 +260,14 @@ class RSI:
             journal.bind(
                 self.directory,
                 target,
-                digest([request.objective.root, request.scorer, request.group_key]),
+                digest(
+                    [
+                        request.objective.root,
+                        request.scorer,
+                        request.group_key,
+                        *(["request-mix-v1"] if request.frequencies else []),
+                    ]
+                ),
             )
             if _expected_head is not None:
                 changes = lifecycle.history(target.name)

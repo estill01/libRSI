@@ -37,6 +37,7 @@ class Survey:
                 self.request.scorer,
                 self.request.objective.root,
                 self.request.calibration,
+                *([digest(self.request.frequencies)] if self.request.frequencies else []),
             ]
         )
 
@@ -103,6 +104,7 @@ class Survey:
             self.cohort(baseline, stage),
             self.cohort(candidate, stage),
             groups=self.request.groups(getattr(self.request, stage)),
+            frequencies=self.request.frequencies[stage] if self.request.frequencies else None,
         )
 
     def evaluate(self, configuration: Config, case: LearningCase) -> TaskMeasurement:

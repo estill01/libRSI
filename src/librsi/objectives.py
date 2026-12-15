@@ -71,6 +71,20 @@ def _score(rows: Sequence[FrozenMap], name: str) -> float:
         return float(_reported(sum((_units(row[name]) for row in rows), Fraction()) / len(rows)))
 
 
+def _frequencies(counts: Sequence[int], size: int) -> tuple[int, ...]:
+    """Copy finite occurrence counts. They never increase the number of independent units."""
+    if (
+        not isinstance(counts, Sequence)
+        or isinstance(counts, (str, bytes, bytearray))
+        or len(counts) != size
+    ):
+        raise ValueError("supply one positive frequency for each distinct case")
+    snapshot = tuple(counts)
+    if len(snapshot) != size or any(type(n) is not int or not 0 < n < 2**63 for n in snapshot):
+        raise ValueError("each frequency must be a positive signed 64-bit integer")
+    return snapshot
+
+
 def _bound(effect: Mapping[str, Any], name: str) -> Fraction:
     """Older receipts and exactly representable bounds use the numeric field alone."""
     ratio = effect.get("ratios", {}).get(name)
@@ -225,6 +239,40 @@ class Objective:
         # A feasible alternative dominates every infeasible one in selection.
         return (-float(sum(len(self.violations(row)) for row in rows)), *scores)
 
+    def _request_mix(
+        self,
+        baseline: Sequence[FrozenMap],
+        candidate: Sequence[FrozenMap],
+        frequencies: Sequence[int],
+        *,
+        development: bool = False,
+    ) -> dict[str, Any]:
+        """An observed per-request veto, with no additional independent observations."""
+        counts = _frequencies(frequencies, len(candidate))
+        if len(baseline) != len(candidate) or not counts:
+            raise ValueError("incomplete matched cohort")
+        total = sum(counts)
+        metrics = {}
+        accepted = True
+        for i, name in enumerate(self.priorities):
+            old = new = Fraction()
+            for a, b, n in zip(baseline, candidate, counts, strict=True):
+                old += n * _units(a[name])
+                new += n * _units(b[name])
+            gain = self.direction(name) * (new - old) / total
+            threshold = self.minimum_effect if not development and not i else 0
+            passed = gain >= _units(threshold)
+            accepted &= passed
+            metrics[name] = dict(
+                baseline=_reported(old / total),
+                candidate=_reported(new / total),
+                mean=_reported(gain),
+                ratio=[gain.numerator, gain.denominator],
+                threshold=threshold,
+                accepted=passed,
+            )
+        return dict(requests=total, distinct=len(counts), metrics=metrics, accepted=accepted)
+
     def compare(
         self,
         baseline: Sequence[FrozenMap],
@@ -232,6 +280,7 @@ class Objective:
         *,
         comparisons: int = 1,
         groups: Sequence[str] = (),
+        frequencies: Sequence[int] | None = None,
     ) -> dict[str, Any]:
         """Measure matched differences. Collapse correlated cases before inference."""
         if len(baseline) != len(candidate) or (groups and len(groups) != len(candidate)):
@@ -265,4 +314,9 @@ class Objective:
                 "candidate": _reported(after / len(deltas)),
                 "threshold": threshold,
             }
-        return {"accepted": accepted, "violations": violated, "metrics": metrics}
+        report: dict[str, Any] = {"accepted": accepted, "violations": violated, "metrics": metrics}
+        if frequencies is not None:
+            mix = self._request_mix(baseline, candidate, frequencies)
+            report["request_mix"] = mix
+            report["accepted"] = accepted and mix["accepted"]
+        return report

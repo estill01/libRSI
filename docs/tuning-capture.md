@@ -116,6 +116,33 @@ argument also determines verification groups. Keep these inputs out of
 prior calls, tuning, prompts and development. Each new window is local
 and has no history of earlier windows.
 
+## Check the request mix
+
+Each distinct retained input supplies one replay example. The window also
+counts how often that input returned the same answer before the cutoff.
+Check `trial.plan["request_mix"]` for each split's request count, distinct
+inputs, duplicates and largest frequency. `trial.plan["capture_omissions"]`
+lists nonzero exclusions. For example, 32 calls for one key and one each for
+seven other keys supply eight examples, 39 requests and 31 duplicates.
+If the repeated key gets slower, its effect on total work can outweigh the
+other seven improvements.
+
+The usual comparison weights independent groups equally. In addition,
+libRSI multiplies each case's paired difference by its frequency, sums those
+changes and divides by the number of requests. This second calculation can
+veto the candidate. A worse development mean on any objective removes
+credit and eligibility. On fresh data the primary mean must meet the
+minimum effect and the other means may not regress. See `request_mix` in
+each experiment, in the qualification comparison and in each paid
+verification comparison. The original confidence limits still concern
+independent groups. A frequency count supplies no extra degrees of freedom.
+
+These counts describe admitted calls up to the cutoff. They cannot account
+for skipped traffic, changing demand, caches warming over a sequence, or a
+response that depends on a previous call. Use separate fresh workload tests
+for such behavior. The projected net value in an impact review still uses
+the defined **group** as one use.
+
 ## Inspect omissions and ownership
 
 * `summary()` reports counts, state and retained payload bytes. It contains

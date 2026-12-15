@@ -195,17 +195,22 @@
       "src/librsi/autonomous/qualification.py::Survey.secondary_regresses",
       "src/librsi/autonomous/ranking.py::Development",
       "src/librsi/autonomous/ranking.py::ordinal",
-      "src/librsi/objectives.py::Objective._rank"
+      "src/librsi/objectives.py::Objective._rank",
+      "src/librsi/objectives.py::Objective._request_mix",
+      "src/librsi/autonomous/ranking.py::Development.regresses"
     ],
     "tests": [
       "tests/test_goal_contracts.py::test_combined_goals_share_an_executable_contract",
       "tests/test_learning_objectives.py::test_pareto_preserves_tradeoffs_and_verification_checks_guardrails",
       "tests/test_calibrated_evaluation.py::test_direct_constraints_validation_and_monitoring",
       "tests/test_development_ranking.py::test_finalist_weights_independent_groups_even_when_large_group_favors_wrong_arm",
-      "tests/test_development_ranking.py::test_exact_order_never_converts_hard_violations_to_eligibility"
+      "tests/test_development_ranking.py::test_exact_order_never_converts_hard_violations_to_eligibility",
+      "tests/test_request_mix.py::test_repeated_traffic_vetoes_an_apparent_win_without_inflating_groups",
+      "tests/test_request_mix.py::test_final_impact_panel_can_refuse_a_profitable_group_projection",
+      "tests/test_request_mix.py::test_exact_counts_reject_secondary_loss_masked_by_rounded_absolute_means"
     ],
     "verdict": "covered",
-    "finding": "Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail. Callable and operation investigations now apply the same equal-group means before and after freezing a candidate. An absolute constraint still excludes a single bad case.",
+    "finding": "Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail. Callable and operation investigations now apply the same equal-group means before and after freezing a candidate. An absolute constraint still excludes a single bad case. For supplied request counts, a per-request regression can now block a group-level win. Counts do not supply independent evidence.",
     "gap": ""
   },
   "EVA-012": {
