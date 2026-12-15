@@ -111,6 +111,99 @@ def test_registered_read_decision_card_agrees_without_loading_host(tmp_path, mon
     assert "depth" not in json.dumps(record)
 
 
+def test_host_records_local_approval_without_exposing_it_or_renewing_it(tmp_path):
+    from librsi.exchange.bridge import MeasurementProgress
+    from tests.test_exchange_bridge import Study, permission
+
+    study = Study(tmp_path)
+    progress = MeasurementProgress()
+    observed = study.trial(progress=progress)
+    settled = progress.snapshot()
+    assert observed.gain == pytest.approx(0.36)
+    assert settled.returned == settled.prepaid_evaluations == 512
+    assert settled.withdrawn is False
+    with pytest.raises(PermissionError):
+        study.bind()
+    approval = study.approve()
+    bound = study.bind()
+    assert permission(bound)
+    path = tmp_path / "receiving-app"
+    with Sessions(path, bound) as runs:
+        report = runs.start(_PRIVATE, Request())
+        [intent] = runs.replay(_PRIVATE)["decisions"]
+    assert intent["policy"]["approval"] == approval
+    assert intent["policy"]["choice"] == "reuse"
+    record, decision = _read(path)
+    assert decision["advice_counts"] == {"exchange": 1}
+    assert decision["invoice"]["spent"] == report["spent"]
+    assert decision["history"][0]["advice"] == intent["policy"]["source"] == "exchange"
+    assert decision["audit_supported"] and decision["saved_active"] == "baseline"
+    for protected in (approval, study.root, "reuse", "variant"):
+        assert protected not in json.dumps(record)
+    study.journal.revoke("paired", reason=_PRIVATE)
+    assert not permission(bound)
+    with pytest.raises(PermissionError):
+        study.approve()
+    assert _read(path)[1] == decision  # historical evidence only
+    assert progress.snapshot() == settled  # counters at loop exit
+    with Sessions(tmp_path / "revoked", study.bind()) as runs:
+        assert runs.start(_PRIVATE, Request())["rounds"][0]["method"] == "current"
+    _, fallback = _read(tmp_path / "revoked")
+    assert fallback["advice_counts"] == {} and fallback["history"][0]["advice"] is None
+
+
+def test_host_can_distinguish_a_qualified_learned_policy_from_exchange(tmp_path):
+    from tests import test_dsc_learning as learning
+
+    # Fit, qualify, approve, run and inspect the stored development episode.
+    learning.test_zero_dollar_session_consumes_the_pinned_revision(tmp_path)
+    record, decision = _read(tmp_path / "local")
+    assert decision["advice_counts"] == {"learned_policy": 1}
+    [row] = decision["history"]
+    assert row["advice"] == "learned_policy"
+    assert row["development_gain"] == pytest.approx(0.16)
+    assert row["confirmation"] == row["verification"] == "qualified"
+    assert row["qualified"] and row["target_met"] and not row["learning_withheld"]
+    assert "shape" not in json.dumps(record) and "smooth" not in json.dumps(record)
+
+
+def test_history_shows_failed_confirmation_without_releasing_direct_scores(tmp_path):
+    with Sessions(tmp_path, _host((0.8, 0.751983, 0.96))) as runs:
+        runs.start(_PRIVATE, Request())
+    record, decision = _read(tmp_path)
+    rejected, accepted = decision["history"]
+    assert rejected["development_gain"] == pytest.approx(0.12)
+    assert not rejected["qualified"] and rejected["confirmation"] == "rejected"
+    assert rejected["verification"] is None
+    assert accepted["confirmation"] == accepted["verification"] == "qualified"
+    assert decision["recommendation_round"] == accepted["round"] == 2
+    assert "0.751983" not in json.dumps(record)
+
+
+def test_protected_overlap_withholds_the_development_comparison(tmp_path):
+    from tests import test_exchange_lineage as lineage
+
+    lineage.test_protected_exchange_panel_withholds_automatic_retraining(tmp_path)
+    record, protected = _read(tmp_path / "reused")
+    assert protected["history"][0]["learning_withheld"]
+    assert protected["history"][0]["development_gain"] is protected["development"] is None
+    for private in ("source-user", "private body", "record-renamed"):
+        assert private not in json.dumps(record)
+    _, fresh = _read(tmp_path / "fresh")
+    assert not fresh["history"][0]["learning_withheld"]
+    assert fresh["development"]["gain"] == pytest.approx(0.15)
+
+
+def test_history_keeps_earlier_recommendation_and_recent_rounds(tmp_path):
+    host = _host((0.8, 0.99, 0.95, 0.97, 0.94, 0.87, 0.92, 0.88, 0.91, 0.94))
+    with Sessions(tmp_path, host) as runs:
+        runs.start(_PRIVATE, Request())
+    _, decision = _read(tmp_path)
+    assert decision["rounds"] == 9 and decision["recommendation_round"] == 1
+    assert [h["round"] for h in decision["history"]] == [1, 5, 6, 7, 8, 9]
+    assert decision["selected"]["round"] == 9
+
+
 def test_session_decline_prices_next_attempt_separately_from_sunk_costs(tmp_path):
     host = _host(
         (0.80, 0.91, 0.90),

@@ -16,6 +16,7 @@ from librsi.exchange import Registry
 from librsi.exchange.recipient import Agent
 from librsi.observatory._network_demo import DEMO
 from librsi.observatory.contracts import Context
+from librsi.observatory.native import Native
 
 pytest.importorskip("fastapi")
 pytest.importorskip("uvicorn")
@@ -40,11 +41,18 @@ def test_real_http_transfer_matches_private_journals(
     monkeypatch.setattr(HTTPConnection, "request", record)
     outcome = DEMO.run(Context("network-check", tmp_path, events.append, lambda: None)).to_dict()
     assert outcome["decision"] == "withdrawn"
-    assert (
-        outcome["usage"]
-        == DEMO.describe()["limits"]
-        == {"evaluations": 3104, "scenario_usd": 15.52, "model_calls": 0, "cost_usd": 0}
-    )
+    assert DEMO.describe()["limits"] == {
+        "evaluations": 3392,
+        "scenario_usd": 16.96,
+        "model_calls": 0,
+        "cost_usd": 0,
+    }
+    assert outcome["usage"] == {
+        "evaluations": 3308,
+        "scenario_usd": 16.54,
+        "model_calls": 0,
+        "cost_usd": 0,
+    }
     evidence = outcome["evidence"]
     assert evidence["internal_reports"] == 1 and evidence["external_reports"] == 0
     assert evidence["watch_changes"] == ["new", "evidence", "eligibility", "withdrawn"]
@@ -71,6 +79,47 @@ def test_real_http_transfer_matches_private_journals(
     (screen,) = [r for r in events if r["source"] == "Agent.screen"]
     assert screen["evidence"]["rule_verdict"] == "clear"
     assert screen["evidence"]["forecast_net_scenario_usd"] > 0
+    [binding] = [r["evidence"] for r in events if r["source"] == "Knowledge · evaluate · replay"]
+    assert binding == {
+        "changed_definition": "inapplicable",
+        "registered_definition": "clear",
+        "replayed": True,
+    }
+    choices = [r["evidence"] for r in events if r["source"] == "Sessions.replay · Discovery"]
+    assert [c["phase"] for c in choices] == ["control", "advised", "fallback"]
+    assert [c["method"] for c in choices] == ["value", "density", "value"]
+    assert [c["reason"] for c in choices] == ["target_reached", "target_reached", "infeasible"]
+    assert [c["charges"]["evaluations"] for c in choices] == [96, 96, 12]
+    for choice in choices:
+        phase = choice["phase"]
+        reader = Native(tmp_path / "dispatch" / phase)
+        [item] = reader.view()["journals"]
+        # The same projection and accounting are available to an ordinary connected host.
+        decision = reader.read(item["id"])["events"][-1]["evidence"]["decision"]
+        assert decision == choice["decision"]
+        assert decision["invoice"]["spent"] == evidence["local_investigations"][phase]["charges"]
+        assert decision["advice_counts"] == ({"exchange": 1} if phase == "advised" else {})
+        assert decision["selected"]["advice"] == decision["history"][0]["advice"]
+        assert choice["exchange_advice"] == (phase == "advised")
+        assert decision["audit_supported"] == (phase != "fallback")
+        assert decision["saved_active"] == "baseline"
+    for name in ("trial", "monitor"):
+        updates = [
+            e["evidence"]
+            for e in events
+            if e["source"] == "MeasurementProgress" and e["evidence"]["window"] == name
+        ]
+        assert [u["entered"] for u in updates] == [0, 256, 512, 768, 1024]
+        assert all(u["withdrawn"] is None and u["stage"] == "admitted" for u in updates[:-1])
+        settled = evidence["measurement_windows"][name]
+        assert {"window": name, **settled} == updates[-1]
+        assert settled["stage"] == "settled" and settled["withdrawn"] is False
+        assert settled["prepaid_scenario_usd"] == 5.12
+        assert settled["prepaid_evaluations"] == settled["returned"] == 1024
+        assert settled["suppressed"] == settled["failed"] == settled["outstanding"] == 0
+    [drift] = [r["evidence"] for r in events if r["source"] == "Agent.monitor · Agent.audit"]
+    assert drift["renewal_denied"] and drift["revoked"] and not drift["advice_permitted"]
+    assert drift["possible_displacement"] == {"trial": 20, "monitor": 512}
     with Agent(tmp_path / "dispatch" / "study.db", profile="north") as agent:
         audit = agent.audit("packing")
     assert audit["impact"]["observed"] == b
@@ -98,7 +147,15 @@ def test_real_http_transfer_matches_private_journals(
     assert posts[package + "/replications"] == {"disclose": True, "evidence": adverse}
     assert package + "/withdraw" in posts
     assert b["cohort"] not in json.dumps(posts)
-    for private in ("north-trial-", "north-shift-", "origin-0", "Bearer "):
+    for private in (
+        "north-trial-",
+        "north-shift-",
+        "origin-0",
+        "Bearer ",
+        "north-audit-",
+        "control-verification-",
+        "fallback-development-",
+    ):
         assert private not in json.dumps(posts)
         assert private not in json.dumps(events)
 

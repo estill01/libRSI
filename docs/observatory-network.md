@@ -1,7 +1,7 @@
 # Share a finding between two applications
 
 **Try it locally.** In a checkout with the server extra installed, choose
-**Share a discovery between two applications** in Observatory, or run the
+**Share a discovery between two applications** in the Observatory demo catalog, or run the
 same demonstration in a terminal.
 
 ```sh
@@ -22,26 +22,56 @@ history retains the aggregate observations for replay. Reopen a run with
 
 ## What to look for
 
-Each box holds 24 units of weight. The baseline packs the most valuable
-items first. The challenger starts with the greatest value per unit weight.
+Each box holds 24 units of weight. The paired Exchange comparison uses a
+baseline that packs the most valuable items first. The challenger starts
+with the greatest value per unit weight.
 An exact solver scores both rules as fractions of the best possible value.
 
 | Stage | What happens | What the registry receives |
 | --- | --- | --- |
 | A investigates | A screens 16 orders, then checks the challenger on 512 fresh orders. The lower confidence bound must exceed 10 percentage points. | A submits the method, workload contract, aggregate, limitations and a data-only capacity check. A separate curator approves the package and the check. |
-| B discovers | B pins the rule independently, supplies its own facts, sets a five-point minimum gain and budgets for a trial and a follow-up. | A family query and requests for the package and rule. |
-| B verifies | B compares both rules on 512 new orders. A separate local grant permits advice about the next search. There is no deployment. | No private orders, individual scores, budget or trial result. |
-| Conditions change | One valuable item now fills the entire box. A small, dense item can displace it. B rechecks on 512 fresh orders and revokes advice after the loss. | Only the authorized aggregate for the adverse follow-up. |
+| B discovers | B pins the graph and replays two checks. A fact with the same numeric value and a different definition fails. With the matching definition B requires a five-point gain and a positive forecast to fund a trial and follow-up. | A family query and requests for the package and rule. |
+| B verifies | B compares both rules on 512 new orders. A separate grant lets the next Discovery session use advice. There is no deployment. | No private orders, individual scores, budget or trial result. |
+| Conditions change | One valuable item now fills the entire box. A small, dense item can displace it. B rechecks on 512 fresh orders, revokes advice after the loss and refuses renewal. | Only the authorized aggregate for the adverse follow-up. |
 | A withdraws | The report puts recommendations on hold. A revokes a catalog grant and explicitly reconciles it. B confirms withdrawal by checking the prior package. | A withdrawal request. Copies already downloaded cannot be recalled. |
 
 A focused run measured **+24.84 points** at A, **+24.10 points** on B’s
 first test, then **−91.58 points** after the change. The capacity check
-continued to pass. Inspect the trial and follow-up findings to see their
-separate estimates, uncertainty and reasons. The 3,104 evaluations cost
-$15.52 under the illustrative price schedule and incurred zero provider
-charges. Orders are generated, scores are measured, and projected dollar
+continued to pass. The highest-value item filled the box while a denser
+item was lighter on 20 of B’s original orders and all 512 shifted orders.
+That pattern suggests a condition to test on new orders. It does not prove
+causation. Orders are generated, scores are measured, and projected dollar
 benefits depend on assumptions. Both applications belong to one organization.
 The report counts as one internal observation and zero outside replications.
+
+## Follow the advice into an experiment
+
+B has two fixed options and a one-round allowance. Discovery chooses the
+first experiment from local estimates and any permitted advice. Each session
+uses fresh orders and compares its selected method with **input order**. The
+paired trials above estimate the difference between methods. The separate
+sessions demonstrate a change in search order under the lease. They cannot
+isolate its incremental benefit.
+
+| Session | First selection | What happened | Evaluations | Simulated cost |
+| --- | --- | --- | ---: | ---: |
+| Before permission | Highest value | Passed confirmation, verification and closing audit | 96 | $0.48 |
+| Under advice | Value per unit weight | Recorded Exchange as the advice source and passed all three checks | 96 | $0.48 |
+| After withdrawal | Highest value | The shifted baseline already achieved the optimum. Search stopped before scoring the candidate. | 12 | $0.06 |
+
+Historical exports cover the original 3,104 evaluations at $15.52. With
+these three local decisions the same scenario measured **3,308 evaluations
+at $16.54**, under a cap of 3,392 at $16.96. No provider fees were incurred.
+The Exchange trials and local Sessions have separate allowances. The trial's
+conditional return excludes additional downstream experiments.
+
+The [measurement counters](implementation/operations/transfer/measurement.md)
+record 1,024 prepaid and 1,024 returned calls in each recipient window.
+Both loops settled before B reviewed the evidence. The monitor's
+`withdrawn=false` records the state at loop exit. The subsequent
+`Agent.audit` establishes withdrawal and the refusal of a new lease
+confirms its effect. Reopening a [session decision](implementation/operations/sessions.md)
+shows the historical source of advice without granting permission.
 
 For the implementation see the [demonstration](../src/librsi/observatory/_network_demo.py)
 and [packing workload](../src/librsi/observatory/_packing.py). The

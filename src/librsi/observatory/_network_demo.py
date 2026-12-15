@@ -11,16 +11,18 @@ from typing import Any
 
 from ..discovery.knowledge import Catalog
 from ..exchange import Client, Contribution, Observation, Registry, assess, interval
-from ..exchange.bridge import Measure
-from ..exchange.portable import Fact, Knowledge
+from ..exchange.bridge import Measure, MeasurementProgress, MeasurementStatus
+from ..exchange.portable import Fact, Knowledge, evaluate, replay
 from ..exchange.recipient import Agent, Candidate, Grant, Impact, Policy
 from ..exchange.watch import Watch
 from ..resources import Budget, Ledger
-from ..sessions import Case, Cohort
+from ..sessions import Batch, Case, Cohort, Cohorts, Host, Request, Sessions
 from ._packing import COST, GROUPS, SETTINGS, TASK, _loopback, contribute, observe, panel, register
 from .contracts import Context, Demo, Outcome
 
 _PILOT = 16
+_SESSION_CASES = 12
+_SESSION_LIMIT = 2 * _SESSION_CASES * 4
 _A = "A · Packing lab"
 _B = "B · Dispatch"
 _RULE = "Pack the highest value first"
@@ -70,6 +72,54 @@ def _rule(package: str) -> Knowledge:
     )
 
 
+def _session_host(path: Path, ctx: Context) -> Host:
+    """Meter the same host's local investigation independently of transfer trials."""
+    host = register(path, "north")
+
+    def evaluate_orders(config: Mapping[str, Any], cases: Cohort) -> Batch:
+        result = []
+        for case in cases.cases:
+            ctx.checkpoint()
+            result.append({"quality": observe(config, case).value})
+        return Batch(result, actual={"evaluations": len(result), "dollars": COST * len(result)})
+
+    cap = {"evaluations": _SESSION_LIMIT, "dollars": COST * _SESSION_LIMIT}
+    stages = {
+        k: {"evaluations": 2 * _SESSION_CASES, "dollars": 2 * COST * _SESSION_CASES}
+        for k in host.costs
+    }
+    return replace(
+        host, evaluate=evaluate_orders, costs=stages, caps=cap, version="metered-packing-v1"
+    )
+
+
+def _fresh_cases(host: Host, phase: str) -> Host:
+    """Independent, predeclared comparisons. The authorized host keeps its pinned panels."""
+
+    def split(name: str) -> Cohort:
+        return panel(f"{phase}-{name}", count=_SESSION_CASES, skew=phase == "fallback")
+
+    return replace(
+        host,
+        cohorts=Cohorts(
+            split("development"),
+            (split("confirmation"),),
+            (split("verification"),),
+            (split("audit"),),
+        ),
+    )
+
+
+def _displacement_cases(cohort: Cohort) -> int:
+    """Describe a private input pattern without inspecting any scores."""
+    capacity = TASK.features["capacity"]
+    return sum(
+        max(case.payload, key=lambda item: item[1])[0] == capacity
+        and max(case.payload, key=lambda item: item[1] / item[0])[0] < capacity
+        for case in cohort.cases
+    )
+
+
 class _Study:
     """The demonstration observes both applications. Only the registry connects them."""
 
@@ -77,14 +127,105 @@ class _Study:
         self.ctx = ctx
         self.origin = _meter(_PILOT + GROUPS)
         self.north = _meter(2 * GROUPS)
+        self.decisions: dict[str, dict[str, Any]] = {}
+        self.windows: dict[str, dict[str, Any]] = {}
 
     def usage(self) -> dict[str, int | float]:
         a, b = self.origin.usage, self.north.usage
+        bills = [row["charges"] for row in self.decisions.values()]
         return dict(
-            evaluations=a["evaluations"] + b["evaluations"],
-            scenario_usd=round(a["cost_usd"] + b["cost_usd"], 2),
+            evaluations=a["evaluations"] + b["evaluations"] + sum(r["evaluations"] for r in bills),
+            scenario_usd=round(a["cost_usd"] + b["cost_usd"] + sum(r["dollars"] for r in bills), 2),
             cost_usd=0,
             model_calls=0,
+        )
+
+    def progress(self, name: str) -> MeasurementProgress:
+        def report(status: MeasurementStatus) -> None:
+            at_exit = status.stage in ("settled", "stopped")
+            if not at_exit and (
+                status.entered % 256 or status.entered == status.prepaid_evaluations
+            ):
+                return
+            public = status.to_dict()
+            public["prepaid_scenario_usd"] = public.pop("cost_usd")
+            if at_exit:
+                self.windows[name] = public
+            self.ctx.emit(
+                "stage",
+                f"B · {name} measurements · {status.stage}",
+                f"{status.prepaid_evaluations} calls prepaid. {status.returned} returned, "
+                f"{status.failed} failed and {status.suppressed} were suppressed. "
+                "Eligibility and withdrawal are checked separately after measurement.",
+                actor=_B,
+                source="MeasurementProgress",
+                evidence={"window": name, **public},
+                usage=self.usage(),
+            )
+
+        return MeasurementProgress(on_update=report)
+
+    def compare(self, config: Mapping[str, Any], case: Case) -> Observation:
+        self.ctx.checkpoint()
+        return observe(config, case)
+
+    def plan(self, directory: Path, host: Host, phase: str) -> None:
+        from .native import Native
+
+        self.ctx.checkpoint()
+        profile = directory / phase
+        with Sessions(profile, host) as sessions:
+            report = sessions.start("packing", Request())
+            history = sessions.replay("packing")
+        [trial] = history["decisions"]
+        method = trial["chosen"]
+        expected = "density" if phase == "advised" else "value"
+        used = (trial.get("policy") or {}).get("source") == "exchange"
+        if (
+            method != expected
+            or used != (phase == "advised")
+            or report["active"] != report["baseline"]
+        ):
+            raise RuntimeError(
+                "The observed choice or deployment differs from the authorized scope"
+            )
+        reader = Native(profile)
+        [record] = reader.view()["journals"]
+        decision = reader.read(record["id"])["events"][-1]["evidence"]["decision"]
+        charges = decision["invoice"]["spent"]
+        if not decision["invoice"]["complete"] or charges != history["invoice"]["spent"]:
+            raise RuntimeError("Unresolved or inconsistent session charge")
+        self.decisions[phase] = dict(
+            method=method,
+            exchange_advice=used,
+            charges=charges,
+            audit_supported=decision["audit_supported"],
+            reason=decision["reason"],
+        )
+        titles = {
+            "control": "Before permission, B tests the local value rule",
+            "advised": "The approved lesson changes B’s next experiment",
+            "fallback": "After withdrawal, B returns to the local search order",
+        }
+        detail = (
+            "The value-first rule heads the menu again. On these shifted orders the original "
+            "input order already fills the box optimally, so the requested gain is infeasible."
+            if phase == "fallback"
+            else "The host tests value per unit weight first under the local lease."
+            if used
+            else "The unaided planner ranks value first under its registered prior."
+        )
+        self.ctx.emit(
+            "decision",
+            titles[phase],
+            detail + " The local experiment compares against input order. "
+            f"{charges['evaluations']} evaluations cost ${charges['dollars']:.2f} at simulated rates.",
+            actor=_B,
+            source="Sessions.replay · Discovery",
+            disposition=decision["reason"],
+            evidence={"phase": phase, "decision": decision, **self.decisions[phase]},
+            usage=self.usage(),
+            limitation="Each session has fresh orders. The paired trial measures the difference between methods.",
         )
 
     def observe_panel(self, actor: str, phase: str) -> Measure:
@@ -223,21 +364,34 @@ class _Study:
         # B obtains the release through its own network client. The expected
         # graph is derived from B's local contract, never trusted on first use.
         publication = reader.knowledge(root, expected_root=_rule(root).root)
+        fact = Fact(
+            value=TASK.features["capacity"],
+            unit="weight",
+            definition="capacity-v1",
+            revision="v1",
+            status="observed",
+        )
         candidate = Candidate(
             knowledge=publication.knowledge,
             expected_root=_rule(root).root,
             registered=True,
             success_probability=0.8,
-            facts={
-                "capacity": Fact(
-                    value=TASK.features["capacity"],
-                    unit="weight",
-                    definition="capacity-v1",
-                    revision="v1",
-                    status="observed",
-                )
-            },
+            facts={"capacity": fact},
         )
+        release = reader.get(root)
+        knowledge = publication.knowledge
+        mismatch = {"capacity": replace(fact, definition="other-capacity-v1")}
+        refused = evaluate(knowledge, mismatch, release=release)
+        matched = evaluate(knowledge, {"capacity": fact}, release=release)
+        if (
+            refused.verdict != "inapplicable"
+            or matched.verdict != "clear"
+            or not replay(knowledge, mismatch, refused, release=release)
+            or not replay(knowledge, {"capacity": fact}, matched, release=release)
+        ):
+            return self.hold(
+                "The recipient could not reproduce the rule's applicability conditions."
+            )
         ctx.emit(
             "network",
             "B finds the publication over HTTP",
@@ -248,7 +402,22 @@ class _Study:
             evidence={"package": root, "rule": publication.root, "changes": incoming[0].causes},
         )
         path = directory / "study.db"
-        host = register(path, "north")
+        host = _session_host(path, ctx)
+        ctx.emit(
+            "decision",
+            "The same number needs the same definition",
+            "Changing only the meaning of capacity made the published condition inapplicable. "
+            "B replayed both checks privately and kept the matching definition.",
+            actor=_B,
+            source="Knowledge · evaluate · replay",
+            disposition=matched.verdict,
+            evidence={
+                "changed_definition": refused.verdict,
+                "registered_definition": matched.verdict,
+                "replayed": True,
+            },
+        )
+        self.plan(directory, _fresh_cases(host, "control"), "control")
         policy = Policy(
             destination=reader.destination,
             expires_at=int(time.time()) + 3600,
@@ -299,7 +468,8 @@ class _Study:
                 candidate=candidate,
                 panel=fresh,
                 ledger=self.north,
-                measure=self.observe_panel(_B, "B tests both methods on private orders"),
+                measure=self.compare,
+                progress=self.progress("trial"),
             )
             ctx.emit(
                 "finding",
@@ -337,6 +507,7 @@ class _Study:
                 disposition="approved",
                 evidence={"advice_permitted": True, "deployed": False},
             )
+            self.plan(directory, bound, "advised")
             shifted = panel("north-shift", skew=True)
             drift = agent.monitor(
                 *args,
@@ -346,33 +517,51 @@ class _Study:
                 candidate=candidate,
                 panel=shifted,
                 ledger=self.north,
-                measure=self.observe_panel(_B, "B retests when a valuable item fills the box"),
+                measure=self.compare,
+                progress=self.progress("monitor"),
             )
             allowed = advice.permitted()
+            renewal_denied = False
+            if drift.status == "withdraw":
+                try:
+                    agent.bind(
+                        *args, study_id="packing", current=lambda: candidate, grant=grant("advise")
+                    )
+                except PermissionError:
+                    renewal_denied = True
         # Verify the observed consequence in a freshly reopened journal.
         with Agent(path, profile="north") as reopened:
             audit = reopened.audit("packing")
         revoked = bool(audit["revocation"])
         if audit["impact"] != trial.to_dict() or audit["monitors"][0]["impact"] != drift.to_dict():
             raise RuntimeError("Study evidence did not survive reopening")
+        ordinary, changed = _displacement_cases(fresh), _displacement_cases(shifted)
         ctx.emit(
             "finding",
             "A change in order mix tests B’s advice",
-            f"{100 * drift.observed.gain:+.1f} percentage points. The capacity still matches, "
-            "but packing a small dense item first can exclude the most valuable item.",
+            f"{100 * drift.observed.gain:+.1f} percentage points. A dense, lighter item could "
+            f"displace a box-filling highest-value item in {changed} of {GROUPS} orders, "
+            f"up from {ordinary} of {GROUPS}. The capacity still matches.",
             actor=_B,
             source="Agent.monitor · Agent.audit",
-            evidence={**drift.to_dict(), "advice_permitted": allowed, "revoked": revoked},
+            evidence={
+                **drift.to_dict(),
+                "advice_permitted": allowed,
+                "renewal_denied": renewal_denied,
+                "revoked": revoked,
+                "possible_displacement": {"trial": ordinary, "monitor": changed},
+            },
             sample=_point("B drift", drift.observed.gain, "monitor"),
             usage=self.usage(),
             disposition=drift.status,
-            limitation="Capacity alone cannot identify the useful order mix.",
+            limitation="This input pattern suggests a narrower condition. It needs a fresh test.",
             next_step="Report the aggregate if the adverse evidence is confirmed.",
         )
         if drift.status != "withdraw" or drift.observed.gain >= 0:
             return self.hold("The new order mix did not establish the expected counterexample.")
-        if allowed or not revoked:
+        if allowed or not revoked or not renewal_denied:
             raise RuntimeError("Advice remained active after withdrawal")
+        self.plan(directory, _fresh_cases(host, "fallback"), "fallback")
         receipt = reader.replicate(root, drift.observed, disclose=True)
         ctx.emit(
             "network",
@@ -441,8 +630,9 @@ class _Study:
         )
         return Outcome(
             title="A useful packing rule failed after the order mix changed",
-            summary="B initially verified A’s finding. A follow-up reversed the gain, ended "
-            "B’s permission to recommend the rule and led A to withdraw the publication.",
+            summary="B verified A’s finding and used the rule to guide one experiment. "
+            "The follow-up reversed the gain. B denied renewal and restored its local search "
+            "order. A withdrew the publication.",
             decision="withdrawn",
             limitation=_LIMITATION,
             next_step="Test a narrower condition for orders with one dominant item.",
@@ -465,6 +655,8 @@ class _Study:
                 "internal_reports": review.internal_reports,
                 "external_reports": review.external_reports,
                 "shared_state": retired.state,
+                "local_investigations": self.decisions,
+                "measurement_windows": self.windows,
                 "deployed": False,
             },
             source="Exchange · Agent.audit · Watch.pending",
@@ -525,8 +717,8 @@ DEMO = Demo(
     method="Compare packing rules, publish a reviewed aggregate, retest privately and monitor drift.",
     constraints=("Loopback only", "Separate local budgets", "Research advice only"),
     limits={
-        "evaluations": 2 * (_PILOT + 3 * GROUPS),
-        "scenario_usd": 2 * (_PILOT + 3 * GROUPS) * COST,
+        "evaluations": 2 * (_PILOT + 3 * GROUPS) + 3 * _SESSION_LIMIT,
+        "scenario_usd": (2 * (_PILOT + 3 * GROUPS) + 3 * _SESSION_LIMIT) * COST,
         "cost_usd": 0,
         "model_calls": 0,
     },

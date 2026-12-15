@@ -131,7 +131,7 @@
       ],
       "acceptance": "Place demos, their runs and bundled recordings behind explicit navigation. Retain read-only offline access and stable run links.",
       "verify": "Verify default history, links and counts exclude demo jobs even for pages containing only demos. Test direct navigation and return.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -283,9 +283,12 @@
       ],
       "acceptance": "Show recursive depth, source, stop or hold, qualification, adoption, direct alternatives and sunk effort where recorded. Preserve unknowns.",
       "verify": "Use native records for a paid decline and qualified or governed change. Verify no nested double-counting and a missing comparison stays unknown.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Matched 26 evaluations within 55 within 61, a 24-evaluation direct tie veto, 72-evaluation local selection and a 12-evaluation governed change used later. Long-run benefit remains unknown.",
+      "evidence": [
+        "docs/implementation/operations/recursion/observer.md",
+        "tests/test_observe_recursion.py"
+      ]
     },
     {
       "id": "C6",
@@ -304,9 +307,14 @@
       ],
       "acceptance": "Distinguish available evidence, learned conditions, admitted suggestions, measured benefit and subsequent withdrawal. Separate a local connection from synthetic examples.",
       "verify": "Use controlled recipient and monitor histories. Verify refusal, loss, revocation and withdrawal without publishing local facts.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Followed three fresh Exchange sessions from admission through +24.10 and −91.58 percentage points to withdrawal, with a 3,308-evaluation scenario bill. An overlapping protected panel withholds its comparison.",
+      "evidence": [
+        "docs/observatory-network.md",
+        "docs/implementation/operations/sessions.md",
+        "tests/test_observe_network_demo.py",
+        "tests/test_observe_sessions.py"
+      ]
     },
     {
       "id": "C7",
@@ -574,7 +582,7 @@
       ],
       "acceptance": "Relate the recursive and multi-instance examples to the relevant local controls, actual bills and later reversals. Keep negative findings visible.",
       "verify": "Reconcile the displayed selector and recipient example with original journals. Show the cheaper control and the final active state.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },

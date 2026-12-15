@@ -37,6 +37,17 @@ for item in reader.view()["journals"]:
   The latest policy decision has its own forecast and up to six price estimates.
   These may concern continuing after that selection. A zero-spend comparison
   and a forecast with insufficient data are distinct.
+* `history` summarizes up to six completed rounds. It keeps the last six,
+  or an earlier recommendation and the last five. `confirmation` and
+  `verification` show qualification statuses. A null means that gate has no
+  recorded result. `development_gain` is the primary metric change, which
+  can differ from a multi-objective learning reward. A recorded
+  `learning_withheld` flag suppresses that comparison. A missing flag alone
+  cannot establish that a memory write occurred.
+* `advice_counts` covers all completed rounds. The recorded source may be
+  a local catalog, a learned policy revision or an Exchange lease. A lease
+  can guide a method choice. Its presence by itself cannot establish that
+  the choice changed, that it helped or that the lease is still valid.
 * New Discovery intents seal an optional `construction` record in their
   existing v1 digest. The read view exposes `selected.origin` (a supplied
   menu, metered preparation, native search or a proposal hook), the registered
@@ -59,6 +70,41 @@ for item in reader.view()["journals"]:
   fields. Later monitoring can revoke a change while earlier checks still
   support the historical target. Only the host can establish current liveness,
   source availability, permission or the live deployment.
+
+## Connect an ordinary recipient
+
+After [screening a study](../../exchange-recipient.md), pass a fresh
+[measurement handle](transfer/measurement.md) to each authorized trial
+and monitor window. The following wiring uses host-owned `trial_args`
+containing the pinned candidate, grant, fresh panel, measurement function
+and ledger. The host separately supplies `advice_grant`, a live function
+for current facts, and an approved session request.
+
+```python
+from librsi.exchange.bridge import MeasurementProgress
+from librsi.sessions import Sessions
+
+progress = MeasurementProgress(on_update=show_counters)
+impact = agent.trial(
+    source, host, profile, study_id=study_id, progress=progress, **trial_args
+)
+if impact.status == "eligible" and advice_grant is not None:
+    bound = agent.bind(
+        source, host, profile, study_id=study_id, current=current_candidate,
+        grant=advice_grant,
+    )
+    with Sessions(directory, bound) as sessions:
+        report = sessions.start(session_id, request)
+```
+
+Read `directory` with the same `Native` adapter shown above. Inspect
+`agent.audit(study_id)` privately for approvals and later revocation.
+Session history retains earlier advice after withdrawal. Its callback
+counters only attest to what happened during the measurement window.
+Keep the recipient and credentials with the application. Observatory
+needs only the saved session directory to display the decision.
+The [network scenario](../../observatory-network.md#follow-the-advice-into-an-experiment)
+shows this path across three fresh sessions.
 
 ## Evidence and limits
 

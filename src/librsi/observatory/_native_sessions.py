@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 from typing import Any
 
 from ..identity import digest
@@ -202,6 +203,14 @@ def _forecast(value: Document | None) -> Document | None:
     )
 
 
+def _advice(row: Document) -> str | None:
+    policy = (row.get("intent") or {}).get("policy")
+    if not policy:
+        return None
+    source = policy.get("source")
+    return "learned_policy" if _root(source) else _code(source, {"catalog", "exchange"})
+
+
 def _choice(row: Document, pending: bool) -> Document:
     """Show the eligible set as recorded at selection time, never as current consent."""
     intent = row.get("intent")
@@ -243,11 +252,7 @@ def _choice(row: Document, pending: bool) -> Document:
                 {"assumed", "development", "matched_development", "information"},
             ),
         )
-    if policy := intent.get("policy"):
-        source = policy.get("source")
-        selected["advice"] = (
-            "learned_policy" if _root(source) else _code(source, {"catalog", "exchange"})
-        )
+    selected["advice"] = _advice(row)
     others = [name for name in eligible if name != chosen][:_MENU]
     return dict(
         selected=selected,
@@ -258,7 +263,9 @@ def _choice(row: Document, pending: bool) -> Document:
 
 def _comparison(row: Document | None) -> Document | None:
     """Only show primary development aggregates. Never emit protected measurements."""
-    trial = (row or {}).get("search", {})
+    if not row or "learning_withheld" in row:
+        return None
+    trial = row.get("search", {})
     if trial.get("source") != "development" or trial.get("look") is not None or "error" in trial:
         return None
     metric = trial.get("metrics", {}).get(trial.get("primary"), {})
@@ -269,6 +276,44 @@ def _comparison(row: Document | None) -> Document | None:
         direction=_code(metric.get("direction"), {"maximize", "minimize"}),
         feasible=trial.get("feasible") is True,
     )
+
+
+def _gate(result: Document | None) -> str | None:
+    if not result:
+        return None
+    if result.get("inconclusive"):
+        return "inconclusive"
+    if result.get("error"):
+        return "failed"
+    return "qualified" if result.get("qualified") else "rejected"
+
+
+def _history(rows: list[Document], best: Document | None) -> list[Document]:
+    """Keep the recommendation and recent rounds. Never attribute an effect to advice."""
+    recent = rows[-_MENU:]
+    if best is not None and recent and best["index"] < recent[0]["index"]:
+        recent = [best, *recent[1:]]
+    history = []
+    for row in recent:
+        choice = _choice(row, False)["selected"]
+        comparison = _comparison(row)
+        history.append(
+            dict(
+                round=choice["round"],
+                kind=choice["kind"],
+                level=choice["level"],
+                advice=choice["advice"],
+                diagnostic=choice["diagnostic"],
+                development_gain=comparison["gain"] if comparison else None,
+                development_feasible=comparison["feasible"] if comparison else None,
+                confirmation=_gate(row.get("confirmation")),
+                verification=_gate(row.get("verification")),
+                qualified=row["qualified"],
+                target_met=row["target_met"],
+                learning_withheld="learning_withheld" in row,
+            )
+        )
+    return history
 
 
 def _scope(state: Document) -> Document | None:
@@ -388,6 +433,8 @@ def _decision(account: Document, receipts: list[Document]) -> Document:
         workflow=workflow,
         phase=state["phase"],
         rounds=len(rows),
+        history=_history(rows, best),
+        advice_counts=dict(Counter(a for r in rows if (a := _advice(r)))),
         diagnostic_rounds=sum(r.get("diagnostic") is True for r in rows),
         qualified_rounds=sum(r["qualified"] for r in rows),
         recommendation_round=best["index"] + 1 if best else None,
@@ -463,6 +510,10 @@ def finish(
         baseline = f"Development {trial['baseline']:.6g}"
         observed = f"Round {selected['round']} measured {trial['candidate']:.6g}"
         lines.append(f"{baseline} → {trial['candidate']:.6g} on the primary measure.")
+    if decision["advice_counts"]:
+        lines.append(
+            "A selection recorded advice. Its separate contribution to the outcome is unknown."
+        )
     recommended = decision["recommendation_round"]
     verified = "No qualified recommendation recorded"
     if recommended:
