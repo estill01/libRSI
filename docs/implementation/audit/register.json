@@ -4943,7 +4943,7 @@
         "D-23",
         "H-72"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "ECO-008",
         "AUD-009",
@@ -4952,7 +4952,21 @@
       ],
       "acceptance": "Reserve the complete measured family before application calls and keep results and charges under the corresponding target leases. Reject a changed plan or uncertain attempt and enforce the same group fences after reopening.",
       "limit": "One trusted local profile at a time. A process cannot force an arbitrary external callback to stop.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/_pilot_journal.py::_open",
+        "src/librsi/tuning/_pilot_journal.py::pilot_record",
+        "src/librsi/tuning/pilot.py::resume_pilot",
+        "src/librsi/autonomous/journal.py::bind_all",
+        "docs/tuning-pilot.md",
+        "tests/test_tuning_pilot_journal.py::test_atomic_family_recovers_once_without_spending_again",
+        "tests/test_tuning_pilot_journal.py::test_cannot_sample_an_already_exposed_group_even_under_another_run",
+        "tests/test_tuning_pilot_journal.py::test_shared_profile_claim_excludes_competing_studies_until_abort",
+        "tests/test_tuning_pilot_journal.py::test_uncertain_dispatch_survives_process_exit_without_another_callback",
+        "tests/test_tuning_pilot_journal.py::test_edited_journal_or_missing_reservation_refuses_replay",
+        "tests/test_tuning_pilot_journal.py::test_one_local_profile_and_distinct_run_ids_required",
+        "tests/test_tuning_pilot_journal.py::test_resume_selected_trial_without_unrelated_activity_or_pilot_records",
+        "tests/test_tuning_pilot_journal.py::test_failed_later_binding_cannot_claim_an_earlier_name_or_its_evidence"
+      ],
       "effect": "not applicable"
     }
   }

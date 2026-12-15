@@ -1006,7 +1006,11 @@
       "docs/implementation/audit/runtime-results.md",
       "docs/implementation/audit/review_runtime.py::panel",
       "docs/tuning-pilot.md",
-      "src/librsi/tuning/_pilot_review.py::verify_pilot"
+      "src/librsi/tuning/_pilot_review.py::verify_pilot",
+      "src/librsi/tuning/_pilot_journal.py::_open",
+      "src/librsi/tuning/_pilot_journal.py::pilot_record",
+      "src/librsi/tuning/pilot.py::resume_pilot",
+      "src/librsi/autonomous/journal.py::bind_all"
     ],
     "tests": [
       "tests/test_durable_storage.py::test_codec_rejects_unknown_truncated_oversized_or_concatenated_frames",
@@ -1026,10 +1030,15 @@
       "tests/test_audit_storage_panel.py::test_both_prices_and_every_loss_on_fresh_orders",
       "tests/test_audit_storage_panel.py::test_storage_panel_rejects_replacement_and_content_mismatch",
       "tests/test_tuning_pilot.py::test_pilot_replay_rejects_edited_claims_even_with_new_digests",
-      "tests/test_tuning_pilot.py::test_failed_pilot_cannot_resample_or_silently_change_reports"
+      "tests/test_tuning_pilot.py::test_failed_pilot_cannot_resample_or_silently_change_reports",
+      "tests/test_tuning_pilot_journal.py::test_atomic_family_recovers_once_without_spending_again",
+      "tests/test_tuning_pilot_journal.py::test_cannot_sample_an_already_exposed_group_even_under_another_run",
+      "tests/test_tuning_pilot_journal.py::test_shared_profile_claim_excludes_competing_studies_until_abort",
+      "tests/test_tuning_pilot_journal.py::test_uncertain_dispatch_survives_process_exit_without_another_callback",
+      "tests/test_tuning_pilot_journal.py::test_edited_journal_or_missing_reservation_refuses_replay"
     ],
     "verdict": "covered",
-    "finding": "The codec round-trips text and rejects malformed or oversized frames. Mixed-format replay decodes only the run and two events while detecting altered projections. Dispatch reuses only identical frozen inputs within its scope, and indexed preflight loads only two unconsumed feedback records. Meter-only transactions verify checkpoint bytes without decoding or rewriting a large history. Reopen, rollback, lease races and damaged snapshots are covered. Limited knowledge queries now consume a consistent ordered cursor and stop on the requested validated record. Readers, duplicate appends and closure now wait for the transaction on a shared runtime connection. Separate handles recover one committed prefix after a writer exits immediately before commit in both WAL and DELETE modes, and reject a divergent successor. In the frozen storage comparison, 288 pairs across three readers preserved state and payload. Two of 48 distinct short answers grew. Timing and file volume are reported separately. The pilot receipt can be recomputed from its original plan, paired observations, inclusive charges and an independently retained digest.",
+    "finding": "The codec round-trips text and rejects malformed or oversized frames. Mixed-format replay decodes only the run and two events while detecting altered projections. Dispatch reuses only identical frozen inputs within its scope, and indexed preflight loads only two unconsumed feedback records. Meter-only transactions verify checkpoint bytes without decoding or rewriting a large history. Reopen, rollback, lease races and damaged snapshots are covered. Limited knowledge queries now consume a consistent ordered cursor and stop on the requested validated record. Readers, duplicate appends and closure now wait for the transaction on a shared runtime connection. Separate handles recover one committed prefix after a writer exits immediately before commit in both WAL and DELETE modes, and reject a divergent successor. In the frozen storage comparison, 288 pairs across three readers preserved state and payload. Two of 48 distinct short answers grew. Timing and file volume are reported separately. The pilot receipt can be recomputed from its original plan, paired observations, inclusive charges and an independently retained digest. A persistent pilot reserves the whole family and records each dispatch before host code. Process exits in both SQLite modes preserved the completed score and one unresolved call. Reopening issued neither call again.",
     "gap": ""
   },
   "AUD-012": {

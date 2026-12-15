@@ -89,8 +89,6 @@ def _identity(cases: Sequence[Case], source: Source, key: bytes) -> set[str]:
 
 
 def _roster(pilot: Pilot, source: Source) -> Roster:
-    if source.directory is not None:
-        raise ValueError("a pilot requires local in-memory trials without an existing profile")
     _, cases, tokens = _inputs(pilot.cases, source, pilot=True)
     groups = {t["group"] for t in tokens}
     if len(groups) < 2 or len(cases) > 256:
@@ -131,6 +129,7 @@ def _item(pilot: Pilot, unit: str, policy: AllocationPolicy, lead: Lead | None) 
     calls = 2 * (source.repeats * len(roster.cases) + len(roster.regressions))
     record: Row = dict(
         plan=digest(trial.plan),
+        request_id=trial.plan["request_id"],
         baseline=source.target.initial,
         challenger=setting,
         primary=primary,
@@ -172,6 +171,7 @@ def _item(pilot: Pilot, unit: str, policy: AllocationPolicy, lead: Lead | None) 
         record.update(
             observed=lead.observed,
             signal=lead.focus,
+            share=lead.share,
             future_uses=uses,
             ceiling_ratio=ratio(ceiling),
             upper_before_pilots=_display(upper),
@@ -206,6 +206,14 @@ def design(
     if sum(len(p.cases) for p in entries) > 1024:
         raise ValueError("at most 1024 pilot cases in total")
     trials = [p.estimate.trial for p in entries]
+    directories = {t._source.directory for t in trials}
+    if len(directories) != 1:
+        raise ValueError("use one shared local profile for every pilot or keep them all in memory")
+    persistent = next(iter(directories)) is not None
+    if persistent:
+        ids = {t._source.run_id for t in trials}
+        if None in ids or len(ids) != len(trials):
+            raise ValueError("each persistent pilot requires a distinct explicit main run_id")
     if len({id(t._attempt) for t in trials}) != len(trials):
         raise ValueError("supply a separate prepared trial per pilot")
     _, leads, skipped = _candidates(
@@ -269,6 +277,7 @@ def design(
         pilot_ratio=ratio(cost),
         pilot_calls=calls,
         comparisons=len(items),
+        persistence=persistent,
         ready=not reasons,
         reasons=reasons,
         deployment_authorized=False,

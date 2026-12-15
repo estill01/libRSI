@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1315 distinct tests across the reviews and work register, including 494 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1323 distinct tests across the reviews and work register, including 499 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-eabcdef.json) on `eabcdef` contains 38 passing cases from 35 functions on CPython 3.12.14. 4 candidate inputs have changed. 26 criteria cite at least one such function.
+The [candidate selection](evidence/installed-eabcdef.json) on `eabcdef` contains 38 passing cases from 35 functions on CPython 3.12.14. 6 candidate inputs have changed. 26 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,20 +37,19 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1020 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1025 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-37, H-77
+**Locally actionable** · E-37, R-23
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-37, H-77, X-03, X-04
-2. R-23, X-05
-3. R-02
-4. R-03
+1. E-37, R-23, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -186,7 +185,7 @@ Wave | Task | Needs | State | Effect
 13 | [E-37](#e-37) Measure where a priced pilot helps and where its cost dominates | D-23, E-36 | planned | untested
 13 | [H-53](#h-53) Match every charged request to the behavior the host would serve | D-14, D-15, D-18 | checked | not applicable
 13 | [H-54](#h-54) Avoid scanning unchanged project content on every advisory lookup | H-45, D-18 | checked | not applicable
-13 | [H-77](#h-77) Keep pilot authorization and exposure boundaries after restart | D-23, H-72 | active | not applicable
+13 | [H-77](#h-77) Keep pilot authorization and exposure boundaries after restart | D-23, H-72 | checked | not applicable
 13 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | checked | not applicable
 13 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | checked | not applicable
 14 | [E-17](#e-17) Reconstruct the recursive workload's missing prediction labels | E-12 | checked | not applicable
@@ -517,7 +516,7 @@ Only registered, trusted pure callables. Cancellation fences later dispatch. Res
 Related work includes B4, B17, B19, B22.
 
 - [`tuning.md`](../../../docs/tuning.md)
-- [`prepare`](../../../src/librsi/tuning/study.py#L390)
+- [`prepare`](../../../src/librsi/tuning/study.py#L396)
 - [`test_plan_discovers_literal_choices_then_tests_only_a_frozen_winner_on_unseen_groups`](../../../tests/test_tuning_study.py#L16)
 - [`test_held_out_failure_retains_priced_incumbent_and_cannot_trigger_reranking`](../../../tests/test_tuning_study.py#L51)
 - [`test_defaults_time_exact_answers_on_copies_and_never_accept_a_fast_boolean`](../../../tests/test_tuning_study.py#L73)
@@ -1310,7 +1309,7 @@ Use a fresh study and independent cases for changed callable conventions. Host d
 Related work includes B36, B46.
 
 - [`validate_calls`](../../../src/librsi/tuning/_binding.py#L192)
-- [`Recommendation.net_lower`](../../../src/librsi/tuning/study.py#L199)
+- [`Recommendation.net_lower`](../../../src/librsi/tuning/study.py#L205)
 - [`test_pricing_preserves_exact_decimal_break_even_and_refuses_overflow`](../../../tests/test_tuning_study.py#L259)
 - [`test_case_representation_and_shared_containers_cannot_replay_old_scores`](../../../tests/test_tuning_study.py#L299)
 - [`test_registration_refuses_lossy_baselines_and_invalid_proposers_before_any_calls`](../../../tests/test_tuning_study.py#L332)
@@ -1474,7 +1473,7 @@ Two order-reversed pairs at 300 cases per split averaged 2,488 to 992 ms CPU wit
 
 Related work includes AUD-009, ADP-014.
 
-- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L327)
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L356)
 - [`EvidenceLedger._checkpoint_revision`](../../../src/librsi/experimental/evidence.py#L68)
 - [`journal.py`](../../../benchmarks/journal.py)
 - [`journal.md`](../../../docs/journal.md)
@@ -1494,8 +1493,8 @@ A trusted host must recover missing invoices. An upgrade cannot reconstruct earl
 
 Related work includes ECO-001, ADP-014.
 
-- [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L516)
-- [`RSI.reconcile_measurement`](../../../src/librsi/autonomous/client.py#L351)
+- [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L545)
+- [`RSI.reconcile_measurement`](../../../src/librsi/autonomous/client.py#L349)
 - [`test_hard_exit_requires_exact_receipt_and_new_paid_attempt`](../../../tests/test_measurement_issuance.py#L89)
 - [`test_hard_exit_cannot_renew_exhausted_compute`](../../../tests/test_measurement_issuance.py#L136)
 - [`test_hard_exit_after_commit_replays_without_renewing_attempt`](../../../tests/test_measurement_issuance.py#L152)
@@ -1592,7 +1591,7 @@ For 300 cases per split, compact mode reduced committed body bytes from 299.62 t
 
 Related work includes ADP-014, AUD-009.
 
-- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L327)
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L356)
 - [`RSI.open`](../../../src/librsi/autonomous/client.py#L73)
 - [`test_mixed_checkpoint_writers_verify_each_root_and_publish_full_evidence`](../../../tests/test_compact_checkpoints.py#L46)
 - [`test_compact_checkpoint_rejects_inconsistent_evidence_before_more_work`](../../../tests/test_compact_checkpoints.py#L86)
@@ -1655,7 +1654,7 @@ Paid monitor and selector operations are fenced across hard exits. Older unmarke
 
 Related work includes ECO-001, ADP-014.
 
-- [`RSI.reconcile_monitoring`](../../../src/librsi/autonomous/client.py#L371)
+- [`RSI.reconcile_monitoring`](../../../src/librsi/autonomous/client.py#L369)
 - [`MonitoringJournal.reconcile`](../../../src/librsi/autonomous/monitoring_journal.py#L54)
 - [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L381)
 - [`_selector`](../../../src/librsi/autonomous/engine.py#L48)
@@ -2023,7 +2022,7 @@ Related work includes REV-3.
 
 - [`journal.md`](../../../docs/journal.md)
 - [`RSI.configure_journal`](../../../src/librsi/autonomous/client.py#L84)
-- [`_connection`](../../../src/librsi/autonomous/journal.py#L599)
+- [`_connection`](../../../src/librsi/autonomous/journal.py#L628)
 - [`test_mode_is_explicit_persistent_and_limited_to_the_investigation_db`](../../../tests/test_journal_wal.py#L25)
 - [`test_mode_changes_reject_active_owners_and_sqlite_transactions`](../../../tests/test_journal_wal.py#L56)
 - [`test_wal_snapshot_stays_consistent_during_an_independent_commit`](../../../tests/test_journal_wal.py#L80)
@@ -2377,7 +2376,7 @@ One explicit argument and a finite settings menu. A threshold interpolates betwe
 Related work includes EVA-011, EVA-012, DSC-089.
 
 - [`bind_route`](../../../src/librsi/tuning/routing.py#L296)
-- [`Trial.choice_for`](../../../src/librsi/tuning/study.py#L348)
+- [`Trial.choice_for`](../../../src/librsi/tuning/study.py#L354)
 - [`tuning-route.md`](../../../docs/tuning-route.md)
 - [`test_cutoffs_only_from_development_and_charge_every_call_including_holds`](../../../tests/test_tuning_routing.py#L39)
 - [`test_changed_traffic_vetoes_qualified_route_and_default_is_preserved`](../../../tests/test_tuning_routing.py#L96)
@@ -2510,7 +2509,7 @@ A host must keep the snapshot and inputs stable. Advice does not confer executio
 
 Related work includes EVA-012, DSC-089.
 
-- [`Trial.choices_for`](../../../src/librsi/tuning/study.py#L353)
+- [`Trial.choices_for`](../../../src/librsi/tuning/study.py#L359)
 - [`tuning-route.md`](../../../docs/tuning-route.md)
 - [`test_batch_uses_the_same_frozen_advice_with_two_inventory_checks`](../../../tests/test_tuning_batch.py#L48)
 - [`test_no_partial_advice_on_cancellation_or_source_change`](../../../tests/test_tuning_batch.py#L75)
@@ -2659,7 +2658,7 @@ Related work includes EVA-011, DSC-089, B48.
 
 - [`reprice_impact`](../../../src/librsi/autonomous/scenario.py#L276)
 - [`Result.reprice_impact`](../../../src/librsi/autonomous/contracts.py#L529)
-- [`Recommendation.reprice_impact`](../../../src/librsi/tuning/study.py#L181)
+- [`Recommendation.reprice_impact`](../../../src/librsi/tuning/study.py#L187)
 - [`tuning-impact.md`](../../../docs/tuning-impact.md)
 - [`test_short_horizon_reverses_the_verification_projection_without_another_call`](../../../tests/test_impact_scenarios.py#L24)
 - [`test_inclusive_host_time_and_advice_cost_apply_once_to_every_panel`](../../../tests/test_impact_scenarios.py#L92)
@@ -2707,8 +2706,8 @@ Host-supplied answers, independence and safety of repeated execution are assumpt
 Related work includes DSC-016, EVA-011, EVA-012.
 
 - [`tuning-followup.md`](../../../docs/tuning-followup.md)
-- [`design`](../../../src/librsi/tuning/_follow_plan.py#L276)
-- [`Trial.prepare_followup`](../../../src/librsi/tuning/study.py#L285)
+- [`design`](../../../src/librsi/tuning/_follow_plan.py#L279)
+- [`Trial.prepare_followup`](../../../src/librsi/tuning/study.py#L291)
 - [`distinct_calls`](../../../src/librsi/tuning/_binding.py#L208)
 - [`test_refuse_reused_inputs_families_or_insufficient_authority_before_measurement`](../../../tests/test_tuning_followup.py#L168)
 - [`test_prior_hold_cannot_be_overridden_by_a_new_review`](../../../tests/test_tuning_followup.py#L201)
@@ -2862,7 +2861,7 @@ Check the original application's type semantics. Old records without the explici
 
 Related work includes EVA-011, EVA-012, DSC-016.
 
-- [`_paths`](../../../src/librsi/tuning/_follow_plan.py#L214)
+- [`_paths`](../../../src/librsi/tuning/_follow_plan.py#L217)
 - [`_Measurement.advice`](../../../src/librsi/tuning/followup.py#L247)
 - [`_usage`](../../../src/librsi/tuning/_follow_verify.py#L150)
 - [`test_fallback_and_active_setting_keep_distinct_types_on_the_measured_path`](../../../tests/test_tuning_followup.py#L584)
@@ -2877,10 +2876,10 @@ Distinct functions can still implement the same algorithm. The host determines s
 
 Related work includes DSC-016, EVA-012.
 
-- [`_applicable`](../../../src/librsi/tuning/_follow_plan.py#L162)
-- [`_direct_key`](../../../src/librsi/tuning/_follow_plan.py#L199)
+- [`_applicable`](../../../src/librsi/tuning/_follow_plan.py#L165)
+- [`_direct_key`](../../../src/librsi/tuning/_follow_plan.py#L202)
 - [`FollowUp._batch`](../../../src/librsi/tuning/followup.py#L136)
-- [`prepare`](../../../src/librsi/tuning/study.py#L390)
+- [`prepare`](../../../src/librsi/tuning/study.py#L396)
 - [`test_only_validate_substitutes_on_new_calls_they_would_receive`](../../../tests/test_tuning_followup.py#L642)
 - [`test_one_direct_path_cannot_be_billed_twice_as_callback_and_as_setting`](../../../tests/test_tuning_followup.py#L698)
 - [`test_cannot_register_the_incumbent_twice_in_the_original_pricing`](../../../tests/test_tuning_followup.py#L729)
@@ -3290,8 +3289,8 @@ Related work includes DSP-008, EVA-010.
 - [`_gepa_inputs`](../../../src/librsi/autonomous/client.py#L31)
 - [`Request.development_evidence`](../../../src/librsi/autonomous/contracts.py#L221)
 - [`Request.gepa_payloads`](../../../src/librsi/autonomous/contracts.py#L236)
-- [`_fingerprints`](../../../src/librsi/autonomous/journal.py#L648)
-- [`prepare`](../../../src/librsi/tuning/study.py#L390)
+- [`_fingerprints`](../../../src/librsi/autonomous/journal.py#L677)
+- [`prepare`](../../../src/librsi/tuning/study.py#L396)
 - [`test_reflection_overlap_stops_before_dispatch`](../../../tests/test_gepa_evidence.py#L92)
 - [`test_stage_tags_cannot_hide_identical_untagged_inputs`](../../../tests/test_gepa_evidence.py#L109)
 - [`test_tagged_private_examples_cannot_cross_runs_in_either_direction`](../../../tests/test_gepa_evidence.py#L122)
@@ -3493,7 +3492,7 @@ Related work includes ECO-008, AUD-009, EVA-012.
 - [`test_dropped_window_or_one_ineligible_member_holds_the_entire_family`](../../../tests/test_tuning_pilot_hosts.py#L164)
 - [`tuning-pilot.md`](../../../docs/tuning-pilot.md)
 - [`design`](../../../src/librsi/tuning/_pilot_plan.py#L183)
-- [`PilotStudy.run`](../../../src/librsi/tuning/pilot.py#L144)
+- [`PilotStudy.run`](../../../src/librsi/tuning/pilot.py#L185)
 - [`assess`](../../../src/librsi/tuning/_pilot_review.py#L34)
 - [`verify_pilot`](../../../src/librsi/tuning/_pilot_review.py#L94)
 
@@ -3540,3 +3539,17 @@ Reserve the complete measured family before application calls and keep results a
 One trusted local profile at a time. A process cannot force an arbitrary external callback to stop.
 
 Related work includes ECO-008, AUD-009, REP-006, EVA-012.
+
+- [`_open`](../../../src/librsi/tuning/_pilot_journal.py#L219)
+- [`pilot_record`](../../../src/librsi/tuning/_pilot_journal.py#L141)
+- [`resume_pilot`](../../../src/librsi/tuning/pilot.py#L259)
+- [`bind_all`](../../../src/librsi/autonomous/journal.py#L50)
+- [`tuning-pilot.md`](../../../docs/tuning-pilot.md)
+- [`test_atomic_family_recovers_once_without_spending_again`](../../../tests/test_tuning_pilot_journal.py#L76)
+- [`test_cannot_sample_an_already_exposed_group_even_under_another_run`](../../../tests/test_tuning_pilot_journal.py#L107)
+- [`test_shared_profile_claim_excludes_competing_studies_until_abort`](../../../tests/test_tuning_pilot_journal.py#L125)
+- [`test_uncertain_dispatch_survives_process_exit_without_another_callback`](../../../tests/test_tuning_pilot_journal.py#L197)
+- [`test_edited_journal_or_missing_reservation_refuses_replay`](../../../tests/test_tuning_pilot_journal.py#L224)
+- [`test_one_local_profile_and_distinct_run_ids_required`](../../../tests/test_tuning_pilot_journal.py#L239)
+- [`test_resume_selected_trial_without_unrelated_activity_or_pilot_records`](../../../tests/test_tuning_pilot_journal.py#L250)
+- [`test_failed_later_binding_cannot_claim_an_earlier_name_or_its_evidence`](../../../tests/test_tuning_pilot_journal.py#L280)

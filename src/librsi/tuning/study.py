@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Any
 
 from ..autonomous import RSI, Budget, ImpactPolicy, Objective, Result, Target
 from ..autonomous.client import _gepa_inputs
+from ..autonomous.journal import criteria_root
 from ..experimental.evidence import _name
 from ..identity import FrozenMap, digest
 from ..objectives import _bound, _number, _reported
@@ -94,7 +95,7 @@ def _measure(
     repeats: int,
     check: Check,
     *,
-    first_charged: bool = True,
+    charge: Callable[[], None] | None = None,
 ) -> Callable[..., dict[str, float]]:
     stage_starts = tuple(
         stage[0]
@@ -111,7 +112,10 @@ def _measure(
         if roster.regressions and token in stage_starts:
             for example in roster.regressions:
                 check()
-                ledger.charge(compute_units=1)
+                if charge is None:
+                    ledger.charge(compute_units=1)
+                else:
+                    charge()
                 args, kwargs = deepcopy(example.arguments())
                 answer = fn(*args, **kwargs, **deepcopy(knobs))
                 check()
@@ -121,7 +125,9 @@ def _measure(
             # The native trial reserves a first call before entering this
             # evaluator. Pilots pay only as each application call starts,
             # including when an earlier project regression aborts the arm.
-            if i or not first_charged:
+            if charge is not None:
+                charge()
+            elif i:
                 ledger.charge(compute_units=1)
             case = roster.copy(token)
             args, kwargs = case.arguments()
@@ -637,6 +643,9 @@ def prepare(
         measure,
         repeats,
         profile.directory if profile is not None else None,
+        target,
+        criteria_root(goal.root, kwargs["scorer_id"], "group", weighted=bool(frequencies)),
+        run_id,
     )
     return Trial(FrozenMap(preview), execute, current, attempt, resolution, source)
 

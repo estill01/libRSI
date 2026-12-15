@@ -3,12 +3,13 @@
 from ._binding import parameters
 from ._cases import Case
 from ._follow_verify import verify_followup
+from ._pilot_journal import pilot_record
 from .accounting import PricedAdvice, account_followup
 from .activity import Activity, Opportunity
 from .capturing import Capture, capture
 from .followup import FollowUp
 from .operation import prepare_operation
-from .pilot import Pilot, PilotStudy, prepare_pilot, verify_pilot
+from .pilot import Pilot, PilotStudy, prepare_pilot, resume_pilot, verify_pilot
 from .priorities import TrialDecision, TrialEstimate, prioritize
 from .profiling import FunctionProfile, ProfileReport, profile_workload
 from .project import Project
@@ -34,6 +35,8 @@ __all__ = [
     "PilotStudy",
     "prepare_pilot",
     "verify_pilot",
+    "pilot_record",
+    "resume_pilot",
     "TrialDecision",
     "TrialEstimate",
     "FunctionProfile",

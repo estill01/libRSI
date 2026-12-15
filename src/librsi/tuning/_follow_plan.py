@@ -11,7 +11,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Literal
 
-from ..autonomous import Budget, ImpactPolicy, Objective
+from ..autonomous import Budget, ImpactPolicy, Objective, Target
 from ..autonomous.impact import _amount
 from ..autonomous.scenario import original_cost
 from ..experimental import EvidenceLedger
@@ -43,6 +43,9 @@ class Source:
     measure: Measure | None
     repeats: int
     directory: Path | None
+    native: Target
+    criteria: str
+    run_id: str | None
     group: str | None = None
     validate: Callable[[Case], None] | None = None
 

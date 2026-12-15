@@ -282,13 +282,11 @@ class RSI:
             journal.bind(
                 self.directory,
                 target,
-                digest(
-                    [
-                        request.objective.root,
-                        request.scorer,
-                        request.group_key,
-                        *(["request-mix-v1"] if request.frequencies else []),
-                    ]
+                journal.criteria_root(
+                    request.objective.root,
+                    request.scorer,
+                    request.group_key,
+                    weighted=bool(request.frequencies),
                 ),
             )
             if _expected_head is not None:

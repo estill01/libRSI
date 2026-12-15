@@ -37,26 +37,55 @@ def _transferable(events: tuple[FrozenMap, ...], configuration: FrozenMap) -> bo
     return True
 
 
+def criteria_root(objective: str, scorer: str, group_key: str | None, *, weighted: bool) -> str:
+    """Keep assessments under the same objective, scorer, grouping and traffic rules."""
+    return digest([objective, scorer, group_key, *(["request-mix-v1"] if weighted else [])])
+
+
 def bind(directory: Path, target: Target, criteria: str | None = None) -> None:
     """Fence implementation and measurement drift across serving and learning."""
-    directory.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(directory / "bindings.sqlite")) as db, db:
-        db.execute(
-            "CREATE TABLE IF NOT EXISTS bindings(name TEXT PRIMARY KEY, revision TEXT NOT NULL, criteria TEXT)"
-        )
-        db.execute(
-            "INSERT OR IGNORE INTO bindings VALUES (?,?,?)",
-            (target.name, target.binding_root, criteria),
-        )
-        revision, pinned = db.execute(
-            "SELECT revision,criteria FROM bindings WHERE name=?", (target.name,)
-        ).fetchone()
-        if revision != target.binding_root or (pinned and criteria and pinned != criteria):
-            raise ValueError(
-                "target revision or protected criteria changed, register a new versioned target name"
+    bind_all(directory, ((target, criteria),))
+
+
+def bind_all(
+    directory: Path, entries: tuple[tuple[Target, str | None], ...], *, existing: bool = False
+) -> None:
+    """Keep a failed multi-target admission from binding a prefix of the family."""
+    path = directory / "bindings.sqlite"
+    if existing:
+        if not path.is_file():
+            raise ValueError("missing stored target binding")
+        connection = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    else:
+        directory.mkdir(parents=True, exist_ok=True)
+        connection = sqlite3.connect(path)
+    with closing(connection) as db, db:
+        if not existing:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS bindings(name TEXT PRIMARY KEY, revision TEXT NOT NULL, criteria TEXT)"
             )
-        if pinned is None and criteria is not None:
-            db.execute("UPDATE bindings SET criteria=? WHERE name=?", (criteria, target.name))
+        db.execute("BEGIN" if existing else "BEGIN IMMEDIATE")
+        for target, criteria in entries:
+            found = db.execute(
+                "SELECT revision,criteria FROM bindings WHERE name=?", (target.name,)
+            ).fetchone()
+            if found is None:
+                if existing:
+                    raise ValueError("missing stored target binding")
+                db.execute(
+                    "INSERT INTO bindings VALUES (?,?,?)",
+                    (target.name, target.binding_root, criteria),
+                )
+                continue
+            revision, pinned = found
+            if revision != target.binding_root or (pinned and criteria and pinned != criteria):
+                raise ValueError(
+                    "target revision or protected criteria changed, register a new versioned target name"
+                )
+            if pinned is None and criteria is not None:
+                if existing:
+                    raise ValueError("missing protected criteria")
+                db.execute("UPDATE bindings SET criteria=? WHERE name=?", (criteria, target.name))
 
 
 def _checked(raw: str, expected: str) -> dict[str, Any]:

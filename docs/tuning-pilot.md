@@ -73,7 +73,7 @@ shows why measured work alone can give a poor ranking.
 
 ## Check the boundaries
 
-- Register one to 32 in-memory [trials](tuning.md), with one fixed,
+- Register one to 32 local [trials](tuning.md), with one fixed,
   nonbaseline setting for each. Supply two to 256 new cases per option,
   at most 1,024 in total. Use independent groups, explicit answers when
   the trial uses them and the original grouping convention. Provide
@@ -119,8 +119,9 @@ shows why measured work alone can give a poor ranking.
   the original decision root independently. `verify_pilot(plan, report,
   expected_root=root)` recomputes completed or held decisions without
   calling your application. It cannot authenticate the original readings.
-  The in-memory API cannot detect a host that constructs an unrelated
-  trial from previously seen data.
+  In-memory calls cannot detect a host that constructs an unrelated
+  trial from previously seen data. For recovery across processes use
+  [one saved profile](#resume-a-pilot-after-a-restart).
 
 The screened net estimates whether to investigate. Actual repayment
 requires later independent evidence and the actual cost of **both**
@@ -128,3 +129,61 @@ pilot and trial. Account for pilot work once, for example as a setup
 cost in matching units, or as `extra_cost` in a later follow-up that
 has not charged it yet. A failed main trial leaves the fallback in place
 and does not start another trial.
+
+## Resume a pilot after a restart
+
+For persistent sampling pass `profile=RSI.open(directory)`, an explicit
+`version`, a stable private `case_key` of at least 32 bytes and a distinct
+`run_id` to **each** main `prepare` call. Import `RSI` from
+`librsi.autonomous`. All trials in one pilot must share the same local
+profile directory. Keep the target name, definition, case identity key,
+version, objective, ordered inputs, budget and measurement contract
+stable. Store the decision root separately when the pilot completes.
+
+The following fragment assumes the host has a function `restore_trial`
+which reconstructs one prepared main comparison. It does not need to
+collect the original activity window or reconstruct other components.
+
+~~~python
+from librsi.tuning import pilot_record, resume_pilot
+
+record = pilot_record(profile, run_id)
+if record and record["state"] == "completed":
+    chosen = record["report"]["selected"]
+    if chosen is not None:
+        trial = restore_trial(chosen)
+        proposal = resume_pilot(trial, expected_root=saved_decision_root)
+        # Only an independent authorization should call proposal.run().
+~~~
+
+You may look up the same record with **any** participating main run ID.
+`resume_pilot` requires the selected one. It supplies the observed
+counters and ordering, omitting any earlier project-map suggestions.
+Reconstructing the entire original pilot and calling `run` also replays
+a completed decision. That path checks the original plan, including
+the exact measured window. A fresh window usually has a different hash.
+
+The journal takes all target leases in stable order, checks existing
+bindings and refuses already-exposed inputs or families. It reserves all
+pilot observations before the first application call. The pilot's input
+fingerprints are protected from later ordinary studies on each target.
+The database contains settings, keyed case identities, metrics, quotes
+and receipt metadata. Keep the whole profile private. No cross-profile
+reuse detector or automatic field authorization is implied.
+
+Inspect `issued`, `confirmed` and `unresolved`. Each dispatch is recorded
+before host code can run. One completed metric can account for several
+repeats and project checks. An exit after recording intent but before
+the result commits can leave **unresolved** units even if the application
+never saw a call. Do not infer from those units that the host completed
+or billed the work. A `pending` record may also belong to a live owner.
+Pending and aborted pilots cannot dispatch again. Preserve the profile,
+reconcile uncertain work with the host and obtain fresh authorization and
+new independent cases before investigating again. A preflight hold that
+never authorized a measurement has no durable claim.
+
+These local leases and write-ahead records prevent blind automatic
+retry. They cannot establish exactly-once effects in an arbitrary host.
+Application callbacks run outside SQLite write transactions. An external
+ledger needs its own recovery plan. Replaying a saved result does not
+deduct earlier charges from a new ledger.

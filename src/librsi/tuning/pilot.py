@@ -7,17 +7,19 @@ from collections.abc import Iterator, Sequence
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 
+from ..autonomous import RSI, journal
 from ..identity import FrozenMap, digest
 from ..resources import AllocationPolicy, Budget, BudgetExceeded, Cancelled, Ledger
+from ._pilot_journal import Slot, claim, pilot_record
 from ._pilot_plan import Item, Pilot, Row, design
 from ._pilot_review import assess, verify_pilot
-from .activity import Activity, _Application
+from .activity import Activity, Opportunity, _Application
 from .priorities import _DEFAULT_POLICY, TrialDecision
 from .profiling import ProfileReport
 from .selection import Investigation
-from .study import _measure
+from .study import Trial, _measure
 
-__all__ = ["Pilot", "PilotStudy", "prepare_pilot", "verify_pilot"]
+__all__ = ["Pilot", "PilotStudy", "prepare_pilot", "resume_pilot", "verify_pilot"]
 
 
 @dataclass(slots=True)
@@ -38,12 +40,11 @@ def _claim(items: tuple[Item, ...]) -> Iterator[None]:
         for attempt in sorted((i.trial._attempt for i in items), key=id):
             stack.enter_context(attempt.gate)
             attempt.check()
-            if attempt.started or attempt.pilot is not None:
+            if attempt.started or attempt.sampling or attempt.pilot is not None:
                 raise RuntimeError("trial already started or sampled")
         for item in items:
             attempt = item.trial._attempt
             attempt.sampling = True
-            attempt.pilot = item.roster
     try:
         yield
     finally:
@@ -54,7 +55,7 @@ def _claim(items: tuple[Item, ...]) -> Iterator[None]:
 
 @dataclass(frozen=True, slots=True, repr=False)
 class PilotStudy:
-    """A one-shot pilot for in-memory trials. Review plan before authorizing run."""
+    """A one-shot pilot for local trials. Review plan before authorizing run."""
 
     plan: FrozenMap
     _items: tuple[Item, ...]
@@ -84,7 +85,7 @@ class PilotStudy:
             item.trial._check()
         self._check()
 
-    def _sample(self, item: Item, ledger: Ledger, observed: Row) -> None:
+    def _sample(self, item: Item, ledger: Ledger, observed: Row, slot: Slot | None) -> None:
         source = item.trial._source
         roster = item.roster
 
@@ -93,8 +94,14 @@ class PilotStudy:
             item.trial._check()
             ledger.check()
 
+        def charge() -> None:
+            ledger.charge(compute_units=1)
+            if slot is not None:
+                slot.issue()
+                check()
+
         score = _measure(
-            source.target, roster, source.measure, source.repeats, check, first_charged=False
+            source.target, roster, source.measure, source.repeats, check, charge=charge
         )
         groups: dict[str, int] = {}
         row: Row = dict(groups=[], baseline=[], challenger=[])
@@ -107,29 +114,65 @@ class PilotStudy:
                 if index == 0:
                     ledger.charge(evaluations=1)
                 result = score(setting, token, ledger=ledger)
-                row[label].append(source.goal.measure(result))
+                measurements = source.goal.measure(result)
+                if slot is not None:
+                    slot.receive(row["groups"][-1], measurements)
+                row[label].append(measurements)
                 check()
+
+    def _abort(self, observed: Row, usage: Row) -> FrozenMap:
+        body = dict(
+            schema="librsi.pilot-decision/v1",
+            plan_root=self.plan["root"],
+            state="aborted",
+            observations=observed,
+            resource_usage=usage,
+            selected=None,
+            deployment_authorized=False,
+        )
+        return FrozenMap({**body, "root": digest(body)})
 
     def _dispatch(self, ledger: Ledger, observed: Row) -> TrialDecision:
         if not self.plan["ready"]:
             report, _ = assess(self.plan, {}, dict(evaluations=0, compute_units=0))
             return TrialDecision(None, report)
         self._fresh()
-        ledger.check()
-        calls = ledger.remaining_compute_units
-        if (
-            ledger.remaining_evaluations < 2 * len(self._items)
-            or calls is None
-            or calls < self.plan["pilot_calls"]
-        ):
-            raise BudgetExceeded("insufficient allowance for the entire pilot")
-        with _claim(self._items):
-            for item in self._items:
-                self._fresh()
-                self._sample(item, ledger, observed)
-            self._fresh()
+
+        def admit() -> None:
             ledger.check()
-            report, order = assess(self.plan, observed, ledger.usage)
+            calls = ledger.remaining_compute_units
+            if (
+                ledger.remaining_evaluations < 2 * len(self._items)
+                or calls is None
+                or calls < self.plan["pilot_calls"]
+            ):
+                raise BudgetExceeded("insufficient allowance for the entire pilot")
+
+        with _claim(self._items), claim(self.plan, self._items, admit) as slot:
+            for item in self._items:
+                with item.trial._attempt.gate:
+                    item.trial._attempt.pilot = item.roster
+            if isinstance(slot, FrozenMap):
+                report, order = assess(self.plan, slot["observations"], slot["resource_usage"])
+            else:
+                try:
+                    for item in self._items:
+                        self._fresh()
+                        self._sample(item, ledger, observed, slot)
+                    self._fresh()
+                    ledger.check()
+                    report, order = assess(self.plan, observed, ledger.usage)
+                    self._check()
+                    ledger.check()
+                except BaseException:
+                    if slot is not None:
+                        failed = self._abort(observed, ledger.usage)
+                        with self._state.gate:
+                            self._state.aborted = failed
+                        slot.finish(failed)
+                    raise
+                if slot is not None:
+                    slot.finish(report)
             investigation = None
             if order:
                 items = {i.trial.plan["component"]: i for i in self._items}
@@ -137,8 +180,6 @@ class PilotStudy:
                 assert winner.lead is not None
                 alternatives = tuple(lead for n in order[1:] if (lead := items[n].lead) is not None)
                 investigation = Investigation(winner.lead, alternatives, winner.trial)
-            self._check()
-            ledger.check()
             return TrialDecision(investigation, report)
 
     def run(self, *, ledger: Ledger | None = None) -> TrialDecision:
@@ -172,17 +213,9 @@ class PilotStudy:
         try:
             decision = self._dispatch(account, observed)
         except BaseException:
-            body = dict(
-                schema="librsi.pilot-decision/v1",
-                plan_root=self.plan["root"],
-                state="aborted",
-                observations=observed,
-                resource_usage=account.usage,
-                selected=None,
-                deployment_authorized=False,
-            )
             with state.gate:
-                state.aborted = FrozenMap({**body, "root": digest(body)})
+                if state.aborted is None:
+                    state.aborted = self._abort(observed, account.usage)
             raise
         with state.gate:
             state.decision = decision
@@ -221,3 +254,43 @@ def prepare_pilot(
         minimum_time_coverage=minimum_time_coverage,
     )
     return PilotStudy(plan, items, _State(plan, items))
+
+
+def resume_pilot(trial: Trial, *, expected_root: str) -> TrialDecision:
+    """Bind only the selected main trial to a completed, independently pinned decision.
+
+    No budget, activity reconstruction, pilot inputs or new observations are
+    required. This returns a proposal, with separate authority needed to run it.
+    """
+    source = trial._source
+    if not source.directory or not source.run_id:
+        raise ValueError("reopen the selected main trial in its original profile")
+    trial._check()
+    record = pilot_record(RSI.open(source.directory), source.run_id)
+    if not record or record["state"] != "completed":
+        raise ValueError("no completed pilot for this run")
+    plan, report = record["plan"], record["report"]
+    if report["root"] != expected_root:
+        raise ValueError("different pilot receipt")
+    name = trial.plan["component"]
+    if report["selected"] != name or plan["trials"][name]["plan"] != digest(trial.plan):
+        raise ValueError("supply the selected trial with the original plan")
+    journal.bind_all(source.directory, ((source.native, source.criteria),), existing=True)
+
+    def lead(label: str) -> Opportunity:
+        row = plan["trials"][label]
+        return Opportunity(
+            component=label,
+            focus=row["signal"],
+            share=row["share"],
+            observed=row["observed"],
+            evidence_root=plan["evidence_root"],
+            application_root=plan["application_root"],
+            leads=(),
+            dropped=0,
+        )
+
+    _, order = assess(plan, report["observations"], report["resource_usage"])
+    return TrialDecision(
+        Investigation(lead(name), tuple(lead(k) for k in order[1:]), trial), report
+    )
