@@ -1026,6 +1026,7 @@
         "A-04",
         "A-05",
         "A-06",
+        "A-07",
         "D-06",
         "D-07",
         "D-08",
@@ -2465,6 +2466,7 @@
     "R-13": {
       "title": "Freeze the candidate and compare independent builds",
       "needs": [
+        "A-07",
         "H-39",
         "H-42",
         "H-43",
@@ -2523,6 +2525,26 @@
         "tests/test_dsc_transfer_authority.py::test_permission_refusal_is_terminal_but_an_ordinary_failure_is_local",
         "tests/test_dsc_transfer_authority.py::test_issuer_permission_loss_during_first_arm_stops_imported_transfer",
         "docs/discovery.md"
+      ],
+      "effect": "not applicable"
+    },
+    "A-07": {
+      "title": "Inspect assertion locations behind each reference",
+      "needs": [
+        "A-06"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-090"
+      ],
+      "acceptance": "Resolve every named check in individual reviews and work evidence to source lines. Reject absent, empty and ambiguous test bodies. Label delegation and distinguish source inspection from observation.",
+      "limit": "A static match cannot show that a branch ran or that the check measures a useful outcome.",
+      "refs": [
+        "docs/implementation/audit/assertion_sites.py::inspect",
+        "docs/implementation/audit/verify_graph.py",
+        "tests/test_audit_plan.py::test_check_locations_cover_each_cited_test_including_delegated_cases",
+        "tests/test_audit_assertion_sites.py::test_rechecks_current_bytes_and_rejects_bare_or_disappeared_tests",
+        "tests/test_audit_assertion_sites.py::test_only_verified_scenario_helpers_supply_wrapper_ranges"
       ],
       "effect": "not applicable"
     }

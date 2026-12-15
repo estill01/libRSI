@@ -17,7 +17,9 @@ inconclusive | 3 | 0
 external | 6 | 1
 unreviewed | 0 | 0
 
-Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority. Follow the linked test body to inspect the assertion. An assertion reference alone does not mean it was rerun.
+Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
+
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 931 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -94,6 +96,7 @@ Wave | Task | Needs | State | Effect
 3 | [R-09](#r-09) Recover the adaptive implementation and package history | A-03 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
+4 | [A-07](#a-07) Inspect assertion locations behind each reference | A-06 | checked | not applicable
 4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | checked | not applicable
 4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | checked | not applicable
 4 | [E-04](#e-04) Measure the value of recursion | E-03 | measured | adverse
@@ -130,11 +133,11 @@ Wave | Task | Needs | State | Effect
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
 7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | measured | mixed
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
-9 | [R-13](#r-13) Freeze the candidate and compare independent builds | H-39, H-42, H-43, H-44, D-10, D-12, R-10, R-11, E-13 | planned | not applicable
+9 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, H-39, H-42, H-43, H-44, D-10, D-12, R-10, R-11, E-13 | planned | not applicable
 10 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
 10 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
 10 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | planned | not applicable
-11 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, D-12, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
+11 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
 12 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -147,6 +150,7 @@ python -IB plan.py --ready
 python -IB plan.py --awaiting
 python -IB plan.py --remaining R-02 X-05
 python -IB plan.py --id E2E-009
+python -IB plan.py --checks E2E-009
 python -IB plan.py --impact H-01
 python -IB historical_cases.py --details
 ```
@@ -1696,3 +1700,19 @@ Related work includes DSC-056, DSC-057.
 - [`test_permission_refusal_is_terminal_but_an_ordinary_failure_is_local`](../../../tests/test_dsc_transfer_authority.py#L70)
 - [`test_issuer_permission_loss_during_first_arm_stops_imported_transfer`](../../../tests/test_dsc_transfer_authority.py#L111)
 - [`discovery.md`](../../../docs/discovery.md)
+
+### A-07
+
+**Inspect assertion locations behind each reference**
+
+Resolve every named check in individual reviews and work evidence to source lines. Reject absent, empty and ambiguous test bodies. Label delegation and distinguish source inspection from observation.
+
+A static match cannot show that a branch ran or that the check measures a useful outcome.
+
+Related work includes DSC-090.
+
+- [`inspect`](../../../docs/implementation/audit/assertion_sites.py#L238)
+- [`verify_graph.py`](../../../docs/implementation/audit/verify_graph.py)
+- [`test_check_locations_cover_each_cited_test_including_delegated_cases`](../../../tests/test_audit_plan.py#L144)
+- [`test_rechecks_current_bytes_and_rejects_bare_or_disappeared_tests`](../../../tests/test_audit_assertion_sites.py#L49)
+- [`test_only_verified_scenario_helpers_supply_wrapper_ranges`](../../../tests/test_audit_assertion_sites.py#L89)

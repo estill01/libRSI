@@ -73,6 +73,14 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
     detail = page.locator("#detail")
     assert "Historical test records" in detail.inner_text()
     assert detail.locator(".links a").count()
+    checks = detail.locator(".sites").first
+    checks.locator("summary").click()
+    expected = data["sites"][data["items"]["E2E-009"]["tests"][0]]
+    assert checks.locator(".ranges a").first.is_visible()
+    assert [
+        a.split("#")[-1]
+        for a in checks.locator(".ranges a").evaluate_all("links => links.map(link => link.href)")
+    ] == [f"L{s}" if s == e else f"L{s}-L{e}" for s, e in expected["ranges"]]
     assert all(
         href.startswith("https://github.com/estill01/libRSI/blob/")
         for href in detail.locator(".links a").evaluate_all("links => links.map(link=>link.href)")

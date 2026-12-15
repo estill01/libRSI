@@ -216,14 +216,18 @@ def frontier(tasks: Index) -> dict[str, list[str]]:
     }
 
 
-def historical_records(items: Index) -> Row:
-    """Load the sibling checker by path for isolated CLI and standalone importlib callers."""
-    spec = spec_from_file_location("historical_cases", HERE / "historical_cases.py")
+def checker(name: str) -> Any:
+    """Load a sibling by path for isolated CLI and standalone importlib callers."""
+    spec = spec_from_file_location(name, HERE / f"{name}.py")
     if spec is None or spec.loader is None:
-        raise ImportError("Missing historical case checker")
+        raise ImportError(f"Missing audit checker {name}")
     module = module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.inspect(items)
+    return module
+
+
+def historical_records(items: Index) -> Row:
+    return checker("historical_cases").inspect(items)
 
 
 def compile_plan(*, complete: bool = False) -> Row:
@@ -279,8 +283,12 @@ def compile_plan(*, complete: bool = False) -> Row:
             check(item["effect"] not in {"untested", "not applicable"}, f"Missing result {key}")
         for ref in item["refs"]:
             lines[ref] = resolve(ref, test=ref in checks)
+    named = {ref for row in items.values() for ref in row.get("tests", ())}
+    evidence = {ref for ref in lines if ref.startswith("tests/") and "::test_" in ref}
+    sites = checker("assertion_sites").inspect(ROOT, named | evidence)
     return dict(
         title=plan["title"],
+        sites=sites,
         objective=plan["objective"],
         tasks=tasks,
         waves=schedule,
@@ -301,6 +309,10 @@ def markdown(data: Row) -> str:
     observed = archived["counts"]
     all_refs = archived["all_references"]
     weak = Counter(x.get("verdict", "unreviewed") for x in items.values() if x["evidence"] == "S")
+    indirect = sum(bool(x["caveats"]) for x in data["sites"].values())
+    module_cases = {
+        ref for x in items.values() if x["evidence"] == "S" for ref in x.get("tests", ())
+    }
     lines = [
         "# " + data["title"],
         "",
@@ -325,8 +337,14 @@ def markdown(data: Row) -> str:
         "Covered means the reviewer found concrete checks for the stated behavior. Partial means "
         "at least one clause, path or comparable setting needs more evidence. A gap lacks a direct "
         "implementation or check. An inconclusive result does not establish the proposed effect. "
-        "An external decision requires independent evidence or authority. Follow the linked test "
-        "body to inspect the assertion. An assertion reference alone does not mean it was rerun.",
+        "An external decision requires independent evidence or authority.",
+        "",
+        f"Open **Check locations** under a named test in the graph to inspect its assertions. The "
+        f"[static index](assertion_sites.py) covers {len(data['sites'])} distinct tests across the "
+        f"reviews and work register, including {len(module_cases)} cited by the original 196. "
+        f"It follows {indirect} explicitly checked helper calls. A location alone establishes "
+        "neither execution of that branch nor adequacy of the assertion. Use the review and "
+        "scope alongside the code.",
         "",
         "The current work graph distinguishes review, implementation, focused behavioral checks, "
         "measurement and release decisions. A measured loss or a null result is a finished "
@@ -380,6 +398,7 @@ def markdown(data: Row) -> str:
         "python -IB plan.py --awaiting",
         "python -IB plan.py --remaining R-02 X-05",
         "python -IB plan.py --id E2E-009",
+        "python -IB plan.py --checks E2E-009",
         "python -IB plan.py --impact H-01",
         "python -IB historical_cases.py --details",
         "```",
@@ -534,6 +553,9 @@ def main() -> None:
     group = cli.add_mutually_exclusive_group()
     group.add_argument("--check", action="store_true")
     group.add_argument("--id")
+    group.add_argument(
+        "--checks", metavar="ID", help="Static assertion ranges for a review or task"
+    )
     group.add_argument("--remaining", nargs="+")
     group.add_argument("--impact")
     group.add_argument("--ready", action="store_true", help="Unblocked local work")
@@ -541,7 +563,14 @@ def main() -> None:
     args = cli.parse_args()
     data = compile_plan(complete=args.complete)
     tasks = data["tasks"]
-    if args.id:
+    if args.checks:
+        row = tasks.get(args.checks) or data["items"].get(args.checks)
+        if row is None:
+            cli.error("Choose an ID in the work register or criterion reviews")
+        refs = row.get("tests", row.get("refs", []))
+        found = {ref: data["sites"][ref] for ref in refs if ref in data["sites"]}
+        print(json.dumps(found, indent=2, ensure_ascii=False))
+    elif args.id:
         item = tasks.get(args.id) or data["items"].get(args.id) or data["blocks"].get(args.id)
         if item is None:
             cli.error("Unknown task or requirement")

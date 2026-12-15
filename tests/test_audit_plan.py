@@ -139,3 +139,24 @@ def test_frontier_separates_actionable_work_from_independent_decisions(data: pla
     assert all(data["tasks"][k]["state"] != "external" for k in data["ready"])
     html = plan.render(data)["graph.html"]
     assert 'id="openWork"' in html and 'id="frontier">Ready locally' in html
+
+
+def test_check_locations_cover_each_cited_test_including_delegated_cases(data: plan.Row) -> None:
+    cited = {ref for row in data["items"].values() for ref in row["tests"]}
+    work = {
+        ref
+        for task in data["tasks"].values()
+        for ref in task["refs"]
+        if ref.startswith("tests/") and "::test_" in ref
+    }
+    assert cited | work == data["sites"].keys()
+    for ref, site in data["sites"].items():
+        assert site["ranges"] and sum(site["counts"].values()) > 0
+        if site["caveats"]:
+            assert ref.startswith("tests/test_dsc_scenarios.py::")
+            assert site["path"] in {"tests/dsc_project.py", "tests/dsc_math.py"}
+        else:
+            assert ref.startswith(site["path"] + "::")
+            assert site["ranges"][0][0] > data["lines"][ref]
+    graph = plan.render(data)["graph.html"]
+    assert "Check locations" in graph and "Static code locations only." in graph

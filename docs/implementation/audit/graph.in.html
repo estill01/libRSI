@@ -26,6 +26,11 @@ aside:focus{outline:none}.main{align-items:stretch}.box{display:flex;flex-direct
 @media(min-width:781px){.box .viewport{height:0}aside{height:clamp(465px,calc(100vh - 318px),830px)}}
 @media(max-width:780px){.back{display:block;font-size:13px;margin-bottom:14px}.top{padding:9px}.filters{gap:6px}.side{width:100%;gap:6px}.side .pair{margin-left:auto}.top button{font-size:12px;padding:7px}.stat{min-width:0;flex:1}.numbers{width:100%;gap:5px}.lead{gap:14px}.stat:first-child{border:0;padding-left:0}.stat b{font-size:22px}.lead p{font-size:13px}.row{display:grid;grid-template-columns:1fr auto;align-items:start}.row .maintext{grid-column:1/-1;grid-row:2}.row .tag{grid-row:1;grid-column:2}.tabs{flex-wrap:nowrap}.tabs button{font-weight:600;padding:8px 7px}.foot{padding-bottom:20px}}
 @media(max-width:405px){.top .side{display:grid;grid-template-columns:auto auto auto}.top .pair{grid-column:1/-1;margin:0}.top .pair button{width:50%}.stat{padding-left:7px}}
+.links .sites{margin:5px 0 12px;border:0;padding:0;font-size:12px}
+.sites summary{font-weight:550;color:var(--teal);cursor:pointer}
+.sites p{margin-bottom:6px;color:var(--ink2);line-height:1.4;overflow-wrap:anywhere}
+.sites .ranges{display:flex;flex-wrap:wrap;gap:6px}
+.ranges a{font:12px var(--mono);padding:5px 7px;background:var(--pale);border-radius:4px}
 </style>
 </head>
 <body>
@@ -158,6 +163,20 @@ function archivedResult(parent,ref){
     reference(parent,'Earlier '+run.date+' UTC · '+name+' · '+outcomes(counts),run.junit);
   }
 }
+function locationLinks(parent,ref){
+  const site=data.sites[ref];
+  if(!site)return;
+  const box=text(parent,'details','','sites'), counts=Object.entries(site.counts).filter(([,n])=>n);
+  text(box,'summary','Check locations · '+counts.map(([kind,n])=>n+' '+kind).join(', '));
+  text(box,'p','Static code locations only. A recorded run may skip a branch.');
+  for(const note of site.caveats)text(box,'p',note);
+  if(site.path!==ref.split('::')[0])text(box,'p',site.path);
+  const group=text(box,'div','','ranges');
+  for(const [start,end] of site.ranges){
+    const name=start===end?'L'+start:'L'+start+'–'+end;
+    reference(group,name,site.path,start===end?start:start+'-L'+end);
+  }
+}
 function citations(parent,heading,refs,showHistory=false){
   if(!refs||!refs.length)return;
   text(parent,'h3',heading);
@@ -168,6 +187,7 @@ function citations(parent,heading,refs,showHistory=false){
     reference(li,parts.length?parts.join('.') : path.split('/').pop(),path,lines[ref]);
     text(li,'span',path,'subtext');
     if(showHistory)archivedResult(li,ref);
+    locationLinks(li,ref);
   }
 }
 function inspect(k){
