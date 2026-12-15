@@ -2,20 +2,25 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import sqlite3
 from contextlib import closing
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from librsi import LocalLearningStore
-from librsi.identity import FrozenMap, digest
+from librsi.autonomous import RSI, Result, Target
+from librsi.discovery import DiscoveryLibrary
+from librsi.identity import FrozenMap, canonical_json, digest
 from librsi.lifecycle import Lifecycle, RequalificationRequired
 from librsi.longitudinal import EffectivenessPolicy, Observation
 from librsi.resources import Budget, BudgetExceeded, Ledger
 from tests.test_adaptive_loop import case, loop
+from tests.test_autonomous import parameters
 
 PASSES = {"left": "improve-left", "right": "improve-right"}
 BASELINE = {"offsets": [1]}
@@ -251,3 +256,286 @@ def test_joint_commit_rolls_back_both_histories_on_second_append_failure(
     with Lifecycle(path) as live:
         assert bill.usage["evaluations"] == 8
         assert before == {name: live.history(name) for name in PASSES}
+
+
+def _run(path: Path, name: str, start: int, *, loss: bool = False, **changes: Any) -> Result:
+    inputs = parameters()
+    if loss:
+        # Development always prefers delta 2. Only the held-out panel loses.
+        def evaluate(config: FrozenMap, sample: int) -> dict[str, int]:
+            delta = config["delta"]
+            value = delta if sample >= start + 2 else abs(delta - 2)
+            return {"loss": value, "memory": 1}
+
+        inputs["evaluator"] = evaluate
+    inputs.update(
+        target=replace(inputs["target"], name=name),
+        run_id=f"{name}-{start}",
+        development_cases=(start, start + 1),
+        qualification_cases=(start + 2, start + 3),
+        transfer=name != "donor",
+    )
+    return RSI.open(path).improve(**{**inputs, **changes})
+
+
+def test_automatic_consolidation_keeps_one_proposal_and_preserves_earlier_losses(
+    tmp_path: Path,
+) -> None:
+    failed = _run(tmp_path, "donor", 10, loss=True)
+    first = _run(tmp_path, "donor", 20)
+    latest = _run(tmp_path, "donor", 30)
+    assert (
+        failed.disposition == "rejected" and first.disposition == latest.disposition == "qualified"
+    )
+    assert failed.best_candidate == first.best_candidate == latest.best_candidate == {"delta": 2}
+    destination = replace(parameters()["target"], name="new", family="new-family")
+    with DiscoveryLibrary(tmp_path / "knowledge.sqlite", context="profile") as library:
+        recent = library.get(latest.discoveries[0])
+        (eligible,) = library.recommend(
+            kind="configuration", family="new-family", dependencies=recent.dependencies
+        )
+        assert eligible == recent
+        rejected = _run(tmp_path, "new", 40, target=destination)
+        assert "transfer" not in rejected.search_strategies
+        assert any("consolidated" in message for message in rejected.remaining_uncertainties)
+        assert rejected.active == destination.initial
+        adverse = library.get(failed.discoveries[0])
+        library.invalidate(adverse, reason="test instrument was misconfigured")
+        assert adverse in library.history(include_invalid=True)
+        assert adverse not in library.history()
+    resumed = _run(tmp_path, "recipient", 50)
+    transfers = [trial for trial in resumed.experiments if trial["strategy"] == "transfer"]
+    (proposal,) = transfers
+    assert proposal["config"] == latest.best_candidate and resumed.active == {"delta": 0}
+    assert proposal["forecast"]["source"] == latest.discoveries[0]
+    assert proposal["forecast"]["consolidation"] == {
+        "records": 2,
+        "commitment": digest((first.discoveries[0], latest.discoveries[0])),
+    }
+    assert _run(tmp_path, "recipient", 50) == resumed
+
+
+@pytest.mark.parametrize("trigger", [(0, 20), (2, 21), (2, 23)])
+def test_new_adverse_donor_evidence_blocks_a_frozen_transfer_until_review(
+    tmp_path: Path, trigger: tuple[int, int]
+) -> None:
+    donor = _run(tmp_path, "donor", 10)
+    calls: list[int] = []
+    disputed: list[Result] = []
+
+    def evaluate(config: FrozenMap, sample: int) -> dict[str, int]:
+        if (config["delta"], sample) == trigger:
+            disputed.append(_run(tmp_path, "donor", 30, loss=True))
+        calls.append(config["delta"])
+        return parameters()["evaluator"](config, sample)
+
+    with pytest.raises(RequalificationRequired, match="transfer"):
+        _run(tmp_path, "recipient", 20, evaluator=evaluate)
+    target = replace(parameters()["target"], name="recipient")
+    assert len(disputed) == 1 and not RSI.open(tmp_path).history(target)
+    if trigger == (0, 20):
+        assert calls == [0, 0]
+    elif trigger == (2, 21):
+        assert calls == [0, 0, 2, 2]
+    with DiscoveryLibrary(tmp_path / "knowledge.sqlite", context="profile") as library:
+        assert all(row.run_id != "recipient-20" for row in library.history())
+    with pytest.raises(RequalificationRequired, match="transfer"):
+        _run(tmp_path, "recipient", 20, evaluator=lambda *_: pytest.fail("reused the donor"))
+    with DiscoveryLibrary(tmp_path / "knowledge.sqlite", context="profile") as library:
+        bad = library.get(disputed[0].discoveries[0])
+        library.invalidate(bad, reason="discard invalid measurement")
+    resumed = _run(tmp_path, "recipient", 20, evaluator=evaluate)
+    assert resumed.experiments[0]["forecast"]["source"] == donor.discoveries[0]
+    assert len(calls) == resumed.resource_usage["compute_units"]
+
+
+def test_withdrawing_an_earlier_supporting_record_changes_the_frozen_group(
+    tmp_path: Path,
+) -> None:
+    earlier = _run(tmp_path, "donor", 10)
+    latest = _run(tmp_path, "donor", 20)
+    with DiscoveryLibrary(tmp_path / "knowledge.sqlite", context="profile") as library:
+
+        def evaluate(config: FrozenMap, sample: int) -> dict[str, int]:
+            if sample == 30:
+                library.invalidate(library.get(earlier.discoveries[0]), reason="bad case")
+            return parameters()["evaluator"](config, sample)
+
+        with pytest.raises(RequalificationRequired, match="transfer"):
+            _run(tmp_path, "recipient", 30, evaluator=evaluate)
+        assert library.get(latest.discoveries[0]).promising
+    with pytest.raises(RequalificationRequired, match="transfer"):
+        _run(tmp_path, "recipient", 30, evaluator=lambda *_: pytest.fail("stale forecast"))
+    fresh = _run(tmp_path, "recipient", 40)
+    assert fresh.experiments[0]["forecast"]["consolidation"] == {
+        "records": 1,
+        "commitment": digest((latest.discoveries[0],)),
+    }
+
+
+def test_relabeling_a_donor_run_cannot_hide_an_earlier_loss(tmp_path: Path) -> None:
+    failed = _run(tmp_path, "donor", 10, loss=True)
+    _run(tmp_path, "donor", 20)
+    other = replace(parameters()["target"], name="other")
+    RSI.open(tmp_path).active(other)
+    with closing(sqlite3.connect(tmp_path / "investigations.sqlite")) as db, db:
+        db.execute("UPDATE runs SET name='other' WHERE id=?", (failed.run_id,))
+    with pytest.raises(ValueError, match="lifecycle"):
+        _run(tmp_path, "recipient", 30, evaluator=lambda *_: pytest.fail("wrong owner"))
+
+
+@pytest.mark.slow
+def test_a_preexisting_pass_with_the_same_id_cannot_skip_transfer_revalidation(
+    adopted_pair: Path, tmp_path: Path
+) -> None:
+    # A direct adoption need not have a corresponding autonomous run.
+    path = shutil.copyfile(adopted_pair, tmp_path / "lifecycle.sqlite")
+    with Lifecycle(path) as live:
+        before = live.active("left")
+    donor = Target("donor", BASELINE, {"offsets": [[1], [2], before["offsets"]]})
+    recipient = replace(donor, name="left")
+
+    def evaluate(config: FrozenMap, sample: int) -> dict[str, int]:
+        return {"loss": int(config["offsets"] != (2,)), "memory": 1}
+
+    prior = _run(tmp_path, "donor", 10, evaluator=evaluate, target=donor)
+    with DiscoveryLibrary(tmp_path / "knowledge.sqlite", context="profile") as library:
+
+        def withdraw(config: FrozenMap, sample: int) -> dict[str, int]:
+            if config == before and sample == 20:
+                library.invalidate(library.get(prior.discoveries[0]), reason="bad reading")
+            return evaluate(config, sample)
+
+        with pytest.raises(RequalificationRequired, match="invalidated"):
+            _run(tmp_path, "left", 20, target=recipient, run_id=PASSES["left"], evaluator=withdraw)
+    assert RSI.open(tmp_path).active(recipient) == before
+
+
+def test_concurrent_recipient_review_stops_a_pending_transfer(tmp_path: Path) -> None:
+    _run(tmp_path, "donor", 10)
+    with Lifecycle(tmp_path / "lifecycle.sqlite") as live:
+
+        def review(config: FrozenMap, sample: int) -> dict[str, int]:
+            if sample == 20:
+                live.monitor("recipient", policy=POLICY, now=1, context="revised")
+            return parameters()["evaluator"](config, sample)
+
+        with pytest.raises(RequalificationRequired, match="target changed"):
+            _run(tmp_path, "recipient", 20, evaluator=review)
+        assert live.active("recipient") == {"delta": 0}
+
+
+@pytest.mark.slow
+def test_withdrawal_during_native_verification_prevents_publication(tmp_path: Path) -> None:
+    donor = _run(tmp_path, "donor", 10)
+    target = replace(parameters()["target"], name="recipient")
+    with DiscoveryLibrary(tmp_path / "knowledge.sqlite", context="profile") as library:
+        prior = library.get(donor.discoveries[0])
+
+        def evaluate(config: FrozenMap, sample: int) -> dict[str, int]:
+            if sample == 25 and config["delta"] == 2:
+                library.invalidate(prior, reason="invalidated during verification")
+            return parameters()["evaluator"](config, sample)
+
+        options: dict[str, Any] = dict(
+            adoption="automatic_if_qualified", verification_cases=(24, 25)
+        )
+        with pytest.raises(RequalificationRequired, match="invalidated"):
+            _run(tmp_path, "recipient", 20, evaluator=evaluate, **options)
+        assert prior not in library.history()
+        with pytest.raises(RequalificationRequired, match="invalidated"):
+            _run(tmp_path, "recipient", 20, evaluator=lambda *_: pytest.fail("repeat"), **options)
+    assert not RSI.open(tmp_path).history(target)
+    with Lifecycle(tmp_path / "lifecycle.sqlite") as live:
+        assert live.active("recipient") == target.initial and len(live.history("recipient")) == 1
+
+
+@pytest.mark.slow
+def test_publication_recovery_preserves_a_measured_loss_after_source_withdrawal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    donor = _run(tmp_path, "donor", 10)
+    adopt = Lifecycle.adopt
+
+    def interrupt(live: Lifecycle, *args: Any, **kwargs: Any) -> None:
+        assert adopt(live, *args, **kwargs) == {"delta": 1}
+        raise TimeoutError("lost publication receipt")
+
+    def evaluate(config: FrozenMap, sample: int) -> dict[str, int]:
+        return {"loss": [2, 0, 3, 1][config["delta"]], "memory": 1}
+
+    options: dict[str, Any] = dict(adoption="automatic_if_qualified", verification_cases=(24, 25))
+    with monkeypatch.context() as changes:
+        changes.setattr(Lifecycle, "adopt", interrupt)
+        with pytest.raises(TimeoutError, match="publication"):
+            _run(tmp_path, "recipient", 20, evaluator=evaluate, **options)
+    with Lifecycle(tmp_path / "lifecycle.sqlite") as live:
+        committed = live.history("recipient")
+        assert committed[-1]["state"]["active"] == {"delta": 1}
+    # A different native result cannot claim this pass's recovery exception.
+    with closing(sqlite3.connect(tmp_path / "investigations.sqlite")) as db, db:
+        (raw, root) = db.execute("SELECT body,root FROM runs WHERE id='recipient-20'").fetchone()
+        state = json.loads(raw)
+        assert state["consolidation_v1"]["native_root"] == committed[-1]["native_root"]
+        state["consolidation_v1"]["native_root"] = digest("different result")
+        db.execute(
+            "UPDATE runs SET body=?,root=? WHERE id='recipient-20'",
+            (canonical_json(state), digest(state)),
+        )
+    with pytest.raises(RequalificationRequired, match="target changed"):
+        _run(tmp_path, "recipient", 20, evaluator=lambda *_: pytest.fail("repeat"), **options)
+    with closing(sqlite3.connect(tmp_path / "investigations.sqlite")) as db, db:
+        db.execute("UPDATE runs SET body=?,root=? WHERE id='recipient-20'", (raw, root))
+    with DiscoveryLibrary(tmp_path / "knowledge.sqlite", context="profile") as library:
+        prior = library.get(donor.discoveries[0])
+        library.invalidate(prior, reason="withdrawn after publication")
+        replay = _run(
+            tmp_path, "recipient", 20, evaluator=lambda *_: pytest.fail("repeat"), **options
+        )
+        assert replay.native_root == committed[-1]["native_root"]
+        assert replay.active == {"delta": 1} and replay.adopted
+        loss = library.get(replay.discoveries[-1])
+        assert loss.parent == prior.record.ref and loss.gain is not None and loss.gain < 0
+        assert prior not in library.history()
+    with Lifecycle(tmp_path / "lifecycle.sqlite") as live:
+        assert committed == live.history("recipient")
+
+
+@pytest.mark.parametrize("affected", [True, False])
+def test_donor_success_cannot_hide_the_recipients_own_contrary_result(
+    tmp_path: Path, affected: bool
+) -> None:
+    older = _run(tmp_path, "recipient" if affected else "other", 10, loss=True, transfer=False)
+    donor = _run(tmp_path, "donor", 20)
+    assert older.disposition == "rejected" and older.best_candidate == donor.best_candidate
+    result = _run(tmp_path, "recipient", 30)
+    if affected:
+        assert "transfer" not in result.search_strategies
+        assert any("consolidated" in reason for reason in result.remaining_uncertainties)
+    else:
+        forecast = result.experiments[0]["forecast"]
+        assert forecast["source"] == donor.discoveries[0]
+        assert forecast["consolidation"]["records"] == 1
+
+
+def test_pending_transfer_from_an_earlier_writer_keeps_its_original_forecast(
+    tmp_path: Path,
+) -> None:
+    source = _run(tmp_path, "donor", 10)
+
+    def stop(*args: Any) -> None:
+        raise TimeoutError
+
+    with pytest.raises(TimeoutError):
+        _run(tmp_path, "recipient", 20, evaluator=stop)
+    with closing(sqlite3.connect(tmp_path / "investigations.sqlite")) as db, db:
+        (raw,) = db.execute("SELECT body FROM runs WHERE id='recipient-20'").fetchone()
+        state = json.loads(raw)
+        state.pop("consolidation_v1")
+        state["source"].pop("consolidation")
+        db.execute(
+            "UPDATE runs SET body=?,root=? WHERE id='recipient-20'",
+            (canonical_json(state), digest(state)),
+        )
+    resumed = _run(tmp_path, "recipient", 20)
+    assert resumed.experiments[0]["forecast"] == {"source": source.discoveries[0]}

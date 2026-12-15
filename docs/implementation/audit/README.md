@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 361 | 188
-partial | 24 | 7
+covered | 362 | 189
+partial | 23 | 6
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -75,13 +75,14 @@ Wave | Task | Needs | State | Effect
 4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | planned | not applicable
 4 | [E-04](#e-04) Measure the value of recursion | E-03 | active | untested
 4 | [H-18](#h-18) Keep field evidence and authorization distinct | X-01 | checked | not applicable
+4 | [H-24](#h-24) Consolidate transfer evidence without hiding earlier losses | H-11 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05 | planned | untested
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -646,11 +647,11 @@ Related work includes LIF-011.
 - [`Lifecycle.interaction_result`](../../../src/librsi/lifecycle/controller.py#L415)
 - [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500)
 - [`_interaction_report`](../../../src/librsi/lifecycle/components.py#L126)
-- [`test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes`](../../../tests/test_audit_joint.py#L79)
-- [`test_joint_study_refuses_unverified_stale_or_incomplete_inputs`](../../../tests/test_audit_joint.py#L141)
-- [`test_negative_contrast_or_unsafe_control_cannot_authorize_joint_rollback`](../../../tests/test_audit_joint.py#L189)
-- [`test_joint_comparison_rejects_a_transitive_dependency_before_spending`](../../../tests/test_audit_joint.py#L209)
-- [`test_joint_commit_rolls_back_both_histories_on_second_append_failure`](../../../tests/test_audit_joint.py#L237)
+- [`test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes`](../../../tests/test_audit_joint.py#L84)
+- [`test_joint_study_refuses_unverified_stale_or_incomplete_inputs`](../../../tests/test_audit_joint.py#L146)
+- [`test_negative_contrast_or_unsafe_control_cannot_authorize_joint_rollback`](../../../tests/test_audit_joint.py#L194)
+- [`test_joint_comparison_rejects_a_transitive_dependency_before_spending`](../../../tests/test_audit_joint.py#L214)
+- [`test_joint_commit_rolls_back_both_histories_on_second_append_failure`](../../../tests/test_audit_joint.py#L242)
 
 ### H-17
 
@@ -814,3 +815,19 @@ Related work includes DSC-051, DSC-066.
 - [`test_foreign_profile_and_unauthorized_path_on_all_transports`](../../../tests/test_audit_discovery_boundaries.py#L88)
 - [`test_incomplete_registration_keeps_private_inventory_local`](../../../tests/test_audit_discovery_boundaries.py#L36)
 - [`test_incomplete_registration_refuses_foreign_paths_and_read_only_run`](../../../tests/test_audit_discovery_boundaries.py#L62)
+
+### H-24
+
+**Consolidate transfer evidence without hiding earlier losses**
+
+Reject stale transfers after history changes on either side. Restore the exact publication decision and adverse result after interruption.
+
+The two stores are separate. Withdrawal prevents later use at checked boundaries but cannot atomically cancel work in flight.
+
+Related work includes KNW-010.
+
+- [`test_automatic_consolidation_keeps_one_proposal_and_preserves_earlier_losses`](../../../tests/test_audit_joint.py#L281)
+- [`test_donor_success_cannot_hide_the_recipients_own_contrary_result`](../../../tests/test_audit_joint.py#L505)
+- [`test_a_preexisting_pass_with_the_same_id_cannot_skip_transfer_revalidation`](../../../tests/test_audit_joint.py#L388)
+- [`test_withdrawal_during_native_verification_prevents_publication`](../../../tests/test_audit_joint.py#L429)
+- [`test_publication_recovery_preserves_a_measured_loss_after_source_withdrawal`](../../../tests/test_audit_joint.py#L454)

@@ -108,6 +108,9 @@ class Journal:
                 "context": head["state"]["context"] or "default",
                 "request": request.identity,
             }
+            if request.transfer and request.contextual is None:
+                # Keep earlier writers' frozen source and forecast formats intact.
+                self.state["consolidation_v1"] = {"withheld": 0}
             if len(request.objective.priorities) > 1:
                 # Pin the development rule before the first observation. Old
                 # journals may already have sealed finalists under the old rule.
@@ -200,8 +203,10 @@ class Journal:
             self.save()
         return FrozenMap(self.state["starting_selector"])
 
-    def transfer_source(self, entry: Discovery, lifecycle: Lifecycle) -> str | None:
-        """Resolve a still-eligible source without reserving any evidence."""
+    def discovery_owner(
+        self, entry: Discovery, lifecycle: Lifecycle, histories: dict[str, tuple[FrozenMap, ...]]
+    ) -> str | None:
+        """Resolve only discoveries cited by their completed, unscoped investigation."""
         row = self.db.execute(
             "SELECT name,body,root FROM runs WHERE id=?", (entry.run_id,)
         ).fetchone()
@@ -213,9 +218,29 @@ class Journal:
             # A scoped experiment must not become a back door into an
             # unrelated profile through ordinary configuration transfer.
             return None
-        if entry.root not in previous.get("result", {}).get("discoveries", ()):
+        result = previous.get("result", {})
+        if previous["run_id"] != entry.run_id or (result and result.get("run_id") != entry.run_id):
+            raise ValueError("discovery run identity mismatch")
+        if entry.root not in result.get("discoveries", ()):
             return None
-        if not _transferable(lifecycle.history(name), entry.procedure):
+        # The SQL index name is outside the journal digest. The admission
+        # head commits to the target name, including for earlier writers.
+        if name not in histories:
+            try:
+                histories[name] = lifecycle.history(name)
+            except KeyError as exc:
+                raise ValueError("discovery owner has no lifecycle history") from exc
+        if not any(row["root"] == previous["head"] for row in histories[name]):
+            raise ValueError("discovery owner disagrees with its frozen lifecycle head")
+        return name
+
+    def transfer_source(self, entry: Discovery, lifecycle: Lifecycle) -> str | None:
+        """Resolve a still-eligible source without reserving any evidence."""
+        histories: dict[str, tuple[FrozenMap, ...]] = {}
+        name = self.discovery_owner(entry, lifecycle, histories)
+        if name is None:
+            return None
+        if not _transferable(histories[name], entry.procedure):
             return None
         if name != self.name and not _transferable(lifecycle.history(self.name), entry.procedure):
             return None

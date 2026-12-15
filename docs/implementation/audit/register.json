@@ -993,6 +993,7 @@
         "H-21",
         "H-22",
         "H-23",
+        "H-24",
         "R-01",
         "R-04",
         "R-05",
@@ -1400,6 +1401,26 @@
         "tests/test_audit_discovery_boundaries.py::test_foreign_profile_and_unauthorized_path_on_all_transports",
         "tests/test_audit_discovery_boundaries.py::test_incomplete_registration_keeps_private_inventory_local",
         "tests/test_audit_discovery_boundaries.py::test_incomplete_registration_refuses_foreign_paths_and_read_only_run"
+      ],
+      "effect": "not applicable"
+    },
+    "H-24": {
+      "title": "Consolidate transfer evidence without hiding earlier losses",
+      "needs": [
+        "H-11"
+      ],
+      "state": "checked",
+      "links": [
+        "KNW-010"
+      ],
+      "acceptance": "Reject stale transfers after history changes on either side. Restore the exact publication decision and adverse result after interruption.",
+      "limit": "The two stores are separate. Withdrawal prevents later use at checked boundaries but cannot atomically cancel work in flight.",
+      "refs": [
+        "tests/test_audit_joint.py::test_automatic_consolidation_keeps_one_proposal_and_preserves_earlier_losses",
+        "tests/test_audit_joint.py::test_donor_success_cannot_hide_the_recipients_own_contrary_result",
+        "tests/test_audit_joint.py::test_a_preexisting_pass_with_the_same_id_cannot_skip_transfer_revalidation",
+        "tests/test_audit_joint.py::test_withdrawal_during_native_verification_prevents_publication",
+        "tests/test_audit_joint.py::test_publication_recovery_preserves_a_measured_loss_after_source_withdrawal"
       ],
       "effect": "not applicable"
     }

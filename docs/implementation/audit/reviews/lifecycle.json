@@ -381,15 +381,31 @@
     "source": [
       "src/librsi/discovery/library.py::DiscoveryLibrary.consolidate",
       "src/librsi/discovery/retrieval.py::consolidate",
-      "src/librsi/autonomous/engine.py::_retained"
+      "src/librsi/autonomous/engine.py::_retained",
+      "src/librsi/autonomous/engine.py::_consolidation",
+      "src/librsi/autonomous/engine.py::_development",
+      "src/librsi/autonomous/engine.py::_check_transfer",
+      "src/librsi/autonomous/engine.py::run",
+      "src/librsi/autonomous/journal.py::Journal.discovery_owner",
+      "src/librsi/autonomous/journal.py::Journal.inherit"
     ],
     "tests": [
       "tests/test_discovery.py::test_generalize_across_independent_runs_keep_contrary_observations",
-      "tests/test_autonomous.py::test_eligible_method_library_is_bounded_without_pruning_recorded_trials"
+      "tests/test_autonomous.py::test_eligible_method_library_is_bounded_without_pruning_recorded_trials",
+      "tests/test_audit_joint.py::test_automatic_consolidation_keeps_one_proposal_and_preserves_earlier_losses",
+      "tests/test_audit_joint.py::test_new_adverse_donor_evidence_blocks_a_frozen_transfer_until_review",
+      "tests/test_audit_joint.py::test_pending_transfer_from_an_earlier_writer_keeps_its_original_forecast",
+      "tests/test_audit_joint.py::test_donor_success_cannot_hide_the_recipients_own_contrary_result",
+      "tests/test_audit_joint.py::test_withdrawing_an_earlier_supporting_record_changes_the_frozen_group",
+      "tests/test_audit_joint.py::test_relabeling_a_donor_run_cannot_hide_an_earlier_loss",
+      "tests/test_audit_joint.py::test_concurrent_recipient_review_stops_a_pending_transfer",
+      "tests/test_audit_joint.py::test_a_preexisting_pass_with_the_same_id_cannot_skip_transfer_revalidation",
+      "tests/test_audit_joint.py::test_withdrawal_during_native_verification_prevents_publication",
+      "tests/test_audit_joint.py::test_publication_recovery_preserves_a_measured_loss_after_source_withdrawal"
     ],
-    "verdict": "partial",
-    "finding": "Calling consolidate groups duplicate evidence and computes common features without discarding original records. The search path separately limits inherited programs to sixteen, preserving the recorded trials.",
-    "gap": "The checked paths do not show an investigation automatically using the consolidated discovery summaries to simplify the reusable knowledge base."
+    "verdict": "covered",
+    "finding": "Calling consolidate groups duplicate evidence and computes common features without discarding original records. The search path separately limits inherited programs to sixteen, preserving the recorded trials. Automatic transfer now compresses matching donor records to a count and source digest. One earlier loss vetoes two successes until invalidated. A recipient loss, changed source group or altered target history stops transfer. Local search remains available. Recovery retained a measured loss after publication of an independently verified alternative.",
+    "gap": ""
   },
   "KNW-011": {
     "source": [

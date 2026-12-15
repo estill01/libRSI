@@ -6,7 +6,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
-from ..discovery import DiscoveryLibrary
+from ..discovery import Discovery, DiscoveryLibrary
+from ..discovery.retrieval import consolidate
 from ..identity import FrozenMap, digest
 from ..lifecycle import Lifecycle, RequalificationRequired
 from ..recursion import SelectorProblem, _TargetSearch, optimize_selector
@@ -16,6 +17,7 @@ from ..search import Grid, Proposal, SearchContext, Strategy, Trial, characteriz
 from . import adaptation
 from .calibration import CalibratedEvaluator
 from .contracts import Config, Result
+from .journal import Journal
 from .qualification import Survey, govern
 
 
@@ -153,6 +155,86 @@ def _trial(row: Mapping[str, Any]) -> Trial:
     )
 
 
+def _consolidation(
+    journal: Journal, entry: Discovery, history: Sequence[Discovery], lifecycle: Lifecycle
+) -> dict[str, Any] | None:
+    """One representative per procedure. Additional records can only withhold it."""
+    histories: dict[str, tuple[FrozenMap, ...]] = {}
+    owner = journal.discovery_owner(entry, lifecycle, histories)
+    if owner is None:
+        return None
+    # inherit() fences this donor's entire history. Never borrow support from
+    # an independent target whose cases have not been reserved for this run.
+    matched = []
+    procedure, requirements = entry.procedure_id, digest(entry.requirements)
+    for row in history:
+        if (
+            row.context != entry.context
+            or row.dependencies != entry.dependencies
+            or row.procedure_id != procedure
+            or digest(row.requirements) != requirements
+        ):
+            continue
+        target = (
+            owner if row.root == entry.root else journal.discovery_owner(row, lifecycle, histories)
+        )
+        if target == owner and row.family == entry.family:
+            matched.append(row)
+        elif target == journal.name and not row.promising:
+            # An unrelated donor's more recent success in the same family
+            # cannot supersede a contrary measurement by this recipient.
+            return None
+    if not matched:
+        return None
+    (summary,) = consolidate(matched)
+    if (
+        entry.root not in summary.sources
+        or summary.failures
+        or summary.unresolved
+        or summary.overlapping
+    ):
+        return None
+    return {"records": len(summary.sources), "commitment": digest(summary.sources)}
+
+
+def _check_transfer(journal: Journal, library: DiscoveryLibrary, lifecycle: Lifecycle) -> bool:
+    """Recheck frozen evidence. Return true only for an already committed publication."""
+    source = journal.state.get("source")
+    if not source:
+        return False
+    current = lifecycle.history(journal.name)[-1]
+    if (
+        current["kind"] == "adopted"
+        and current["previous"] == journal.state["head"]
+        and current["pass_id"] == journal.run_id
+        and journal.state["request"]["adoption"] == "automatic_if_qualified"
+        and (
+            "consolidation_v1" not in journal.state
+            or current["native_root"] == journal.state["consolidation_v1"].get("native_root")
+        )
+    ):
+        # Finish a publication committed before interruption. A preexisting
+        # direct adoption can have the same pass ID as this new investigation.
+        return True
+    if current["root"] != journal.state["head"]:
+        raise RequalificationRequired("the transfer target changed during investigation")
+    history = library.history()
+    entry = next((row for row in history if row.root == source["root"]), None)
+    if entry is None:
+        raise RequalificationRequired("the transfer source was invalidated")
+    if (
+        entry.run_id != source["run_id"]
+        or digest(entry.procedure) != digest(source["config"])
+        or journal.transfer_source(entry, lifecycle) is None
+        or (
+            "consolidation_v1" in journal.state
+            and _consolidation(journal, entry, history, lifecycle) != source["consolidation"]
+        )
+    ):
+        raise RequalificationRequired("the transfer source is no longer eligible")
+    return False
+
+
 def _development(
     survey: Survey,
     library: DiscoveryLibrary,
@@ -179,12 +261,22 @@ def _development(
                 features=characterize(target.domain),
                 dependencies=dependencies,
             ):
-                if entry.procedure != journal.baseline and journal.inherit(entry, lifecycle):
+                if entry.procedure == journal.baseline:
+                    continue
+                summary = None
+                if "consolidation_v1" in state:
+                    summary = _consolidation(journal, entry, library.history(), lifecycle)
+                    if summary is None:
+                        state["consolidation_v1"]["withheld"] += 1
+                        continue
+                if journal.inherit(entry, lifecycle):
                     proposal = {
                         "root": entry.root,
                         "config": entry.procedure,
                         "run_id": entry.run_id,
                     }
+                    if summary is not None:
+                        proposal["consolidation"] = summary
                     break
         state["source"] = proposal
         journal.save()
@@ -231,11 +323,16 @@ def _development(
     methods = account.child("search", Budget(evaluations=allowance))
     trials = []
     if transfer is not None:
+        _check_transfer(journal, library, lifecycle)
         config = transfer
         methods.charge(evaluations=1, operation_id="transfer")
         scores = evaluate(config)
+        _check_transfer(journal, library, lifecycle)
         axis = int(bool(request.objective.constraints))
         gain = scores[axis] - baseline[axis]
+        forecast = {"source": source["root"]}
+        if "consolidation" in source:
+            forecast["consolidation"] = source["consolidation"]
         trials.append(
             Trial(
                 config,
@@ -243,7 +340,7 @@ def _development(
                 "transfer",
                 request.seed,
                 gain,
-                FrozenMap({"source": source["root"]}),
+                FrozenMap(forecast),
             )
         )
     result = search(
@@ -328,21 +425,7 @@ def run(
     journal = survey.journal
     goal = request.objective
     target = request.target
-    source = journal.state.get("source")
-    # A frozen proposal does not preserve a donor's eligibility across a
-    # restart. A publication already committed before interruption still
-    # needs to finish recording its original decision.
-    if source and lifecycle.history(target.name)[-1].get("pass_id") != journal.run_id:
-        try:
-            entry = library.get(source["root"])
-        except KeyError as exc:
-            raise RequalificationRequired("the transfer source was invalidated") from exc
-        if (
-            entry.run_id != source["run_id"]
-            or digest(entry.procedure) != digest(source["config"])
-            or journal.transfer_source(entry, lifecycle) is None
-        ):
-            raise RequalificationRequired("the transfer source is no longer eligible")
+    _check_transfer(journal, library, lifecycle)
     dependencies = {
         "domain": target.domain.root,
         "objective": goal.root,
@@ -350,6 +433,7 @@ def run(
         "binding": digest([request.group_key, request.calibration, target.dependencies]),
     }
     trials = _development(survey, library, lifecycle, strategies, selector, dependencies)
+    _check_transfer(journal, library, lifecycle)
     ranked, best = _finalists(survey, trials)
     assessed = None
     reason = "no-eligible-proposal"
@@ -357,6 +441,8 @@ def run(
     comparisons: dict[str, Any] = {}
     native = None
     uncertain = []
+    if journal.state.get("consolidation_v1", {}).get("withheld"):
+        uncertain.append("A transfer proposal lacked consistent consolidated donor evidence")
     if best is not None:
         if not ranked:
             uncertain.append("A secondary metric regressed during calibrated development")
@@ -391,6 +477,16 @@ def run(
                 if request.validation and assessed != best:
                     reason = "unvalidated-alternate"
                 else:
+                    guard = journal.state.get("consolidation_v1")
+                    if guard is not None and journal.state.get("source"):
+                        # Pin the independently verified decision before publication.
+                        if (
+                            guard.setdefault("native_root", native.native.root)
+                            != native.native.root
+                        ):
+                            raise RequalificationRequired("the verified transfer decision changed")
+                        journal.save()
+                    _check_transfer(journal, library, lifecycle)
                     lifecycle.adopt(
                         target.name,
                         expected=journal.baseline,
@@ -414,6 +510,7 @@ def run(
         uncertain.append("No independent qualification was established")
     if reason != "verified":
         uncertain.append("No new active revision")
+    published = _check_transfer(journal, library, lifecycle)
     discoveries = []
     if assessed is not None:
         entry = library.record(
@@ -437,8 +534,14 @@ def run(
         if transferred.config != assessed:
             # A losing transfer is still new evidence. Do not keep proposing
             # a harmful configuration simply because a different method won.
+            # After commit an archived source may provide lineage for the
+            # original measurement, even if it is no longer eligible for reuse.
+            history = library.history(include_invalid=published)
+            parent = next((row for row in history if row.root == source["root"]), None)
+            if parent is None:
+                raise RequalificationRequired("missing original transfer record")
             transfer = library.replicate(
-                library.get(source["root"]),
+                parent,
                 family=target.family,
                 run_id=journal.run_id,
                 features=characterize(target.domain),

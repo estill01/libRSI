@@ -90,6 +90,42 @@ references. An exact retry of a recorded replication is idempotent.
   replication records its parent as lineage and can establish new evidence.
   Inspect the original history with `history(include_invalid=True)`.
 
+## Consolidation during autonomous transfer
+
+When [autonomous search](autonomous.md) considers a configuration for
+transfer, it checks the visible records from completed investigations of
+that donor target. Each investigation must cite its discovery and pin a
+revision in the target's lifecycle history. The records must agree on
+procedure, family, requirements and dependency versions. One configuration
+gets at most one transfer trial. An earlier failure, unresolved result or
+overlapping evidence in the group withholds the proposal, even when the
+latest gain is positive. The recipient's own contrary measurements also
+block reuse. Outcomes on unrelated targets stay outside the group.
+
+For example, suppose the same donor rejected a configuration once and then
+qualified it twice. Search withholds that transfer and records a reason in
+`result.remaining_uncertainties`. If the earlier measurement is independently
+shown to be invalid, its owner can record an invalidation with a reason. The
+next search can then consider the two remaining observations as a single
+proposal. The transfer trial's `forecast["consolidation"]` contains the record
+count and a digest of the ordered source roots. Its reward comes only from
+the recipient's measured outcome.
+
+This check preserves the original records, configuration, ranking and
+independent qualification requirements. Ordinary search may still discover
+the same configuration locally. A changed source group stops a pending
+transfer at the next evidence check, including on restart. Invalidation
+and publication use separate databases. A measurement already in progress
+can still consume budget. Completed results and earlier journals retain
+their original forecasts.
+
+When automatic adoption is authorized, a new investigation records the
+verified native result's digest before publication. Recovery checks that
+the publication followed the original target revision and matches both
+the pass ID and that digest. If a different configuration won, a withdrawn
+transfer source can still identify the parent of the recipient's original
+measurement. Recording that lineage leaves the withdrawal in force.
+
 ## Share a procedure deliberately
 
 Export only from the owning context and only to named recipients in

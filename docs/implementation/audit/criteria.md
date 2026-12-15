@@ -228,7 +228,7 @@ Enable any eligible computational representation to become a recursive improveme
 
 A parameterized arithmetic procedure becomes a target versioned by its root. One recursive level evaluates two selector candidates under a 21-evaluation ceiling. A qualified offset remains a recommendation and the active implementation still runs unchanged. A procedure without tuning dimensions is refused.
 
-**Implementation** — [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L98), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187)
+**Implementation** — [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L98), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175), [`_selector`](../../../src/librsi/autonomous/engine.py#L45), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187)
 
 **Assertions** — [`test_parameterized_procedure_runs_a_bounded_recursive_comparison`](../../../tests/test_audit_core.py#L60), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133)
 
@@ -690,7 +690,7 @@ Maintain historical performance distributions for every strategy. Assess on unse
 
 The portfolio keeps up to 128 rewards per method and context. Tests compare each method’s samples to actual trial rewards, preserve paid failures across reload and recover compatible development history without changing active settings. Held-out arms include a frozen learned history.
 
-**Implementation** — [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`StrategyMemory.observe`](../../../src/librsi/strategy_memory.py#L240), [`_bounded`](../../../src/librsi/strategy_memory.py#L178), [`Journal.selector`](../../../src/librsi/autonomous/journal.py#L161), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`StrategyMemory.observe`](../../../src/librsi/strategy_memory.py#L240), [`_bounded`](../../../src/librsi/strategy_memory.py#L178), [`Journal.selector`](../../../src/librsi/autonomous/journal.py#L164), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_large_histories_keep_early_failures_and_bound_native_priors`](../../../tests/test_strategy_memory.py#L283), [`test_replay_and_import_preserve_failures`](../../../tests/test_strategy_memory.py#L115), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -802,7 +802,7 @@ Enable search strategies themselves to become improvement targets. Assess on uns
 
 Search settings become candidate revisions evaluated against the original selector on unseen tasks with equal probe counts. Tests examine both acceptance and rejection, charge development and evaluation, and verify that a separately approved revision governs a later search after restart.
 
-**Implementation** — [`selector_space`](../../../src/librsi/search/portfolio.py#L18), [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`run`](../../../examples/verified_selector.py#L39), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`selector_space`](../../../src/librsi/search/portfolio.py#L18), [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`_selector`](../../../src/librsi/autonomous/engine.py#L45), [`run`](../../../examples/verified_selector.py#L39), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -814,7 +814,7 @@ Develop transferable algorithm-selection policies. Assess on unseen tasks agains
 
 A reusable revision carries evidence and compatible method priors. Tests price equal three-evaluation downstream arms, reject overlap with source tasks and resume a qualified selector that changes the next method. The held-out comparison charges the learned arm for its development work and tests the reuse decision against its adjusted lower bound.
 
-**Implementation** — [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L275), [`Journal.selector`](../../../src/librsi/autonomous/journal.py#L161), [`select`](../../../src/librsi/autonomous/adaptation.py#L206), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L275), [`Journal.selector`](../../../src/librsi/autonomous/journal.py#L164), [`select`](../../../src/librsi/autonomous/adaptation.py#L206), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_revision_drives_native_search`](../../../tests/test_strategy_memory.py#L47), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -1000,7 +1000,7 @@ Preserve user objectives and protected criteria during recursive optimization. D
 
 Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes.
 
-**Implementation** — [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L87), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`EvaluatorResult.measure`](../../../src/librsi/evaluators.py#L246)
+**Implementation** — [`_selector`](../../../src/librsi/autonomous/engine.py#L45), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L87), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`EvaluatorResult.measure`](../../../src/librsi/evaluators.py#L246)
 
 **Assertions** — [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L425), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L153), [`test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined`](../../../tests/test_evaluators.py#L114)
 
@@ -1232,7 +1232,7 @@ Extend existing knowledge records to cover strategies, algorithms, procedures an
 
 Discovery stores the procedure, kind, run, features, gain and typed source references in a native observation. Tests retrieve strategy history after reopening SQLite, propagate invalidation to an algorithm record and trace a transferred configuration back to its donor.
 
-**Implementation** — [`Discovery.__post_init__`](../../../src/librsi/discovery/records.py#L67), [`DiscoveryLibrary.record`](../../../src/librsi/discovery/library.py#L129), [`run`](../../../src/librsi/autonomous/engine.py#L320)
+**Implementation** — [`Discovery.__post_init__`](../../../src/librsi/discovery/records.py#L67), [`DiscoveryLibrary.record`](../../../src/librsi/discovery/library.py#L129), [`run`](../../../src/librsi/autonomous/engine.py#L417)
 
 **Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_transitive_invalidation_and_independent_requalification`](../../../tests/test_discovery.py#L104), [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116)
 
@@ -1280,7 +1280,7 @@ Support transfer of learned procedures between problem families. Persist discove
 
 The recipient tries an eligible configuration as a charged proposal with its donor identity attached. Tests switch the task family, keep the recipient baseline active and prevent the donor's held-out cases from entering later training.
 
-**Implementation** — [`_development`](../../../src/librsi/autonomous/engine.py#L156), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L224), [`DiscoveryLibrary.recommend`](../../../src/librsi/discovery/library.py#L235)
+**Implementation** — [`_development`](../../../src/librsi/autonomous/engine.py#L238), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L249), [`DiscoveryLibrary.recommend`](../../../src/librsi/discovery/library.py#L235)
 
 **Assertions** — [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116), [`test_cross_target_transfer_fences_original_cases_in_later_investigations`](../../../tests/test_autonomous.py#L391), [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180)
 
@@ -1292,7 +1292,7 @@ Detect negative transfer and inappropriate reuse. Persist discoveries, scope sha
 
 Matched transfer charges both arms and stores the measured difference. Tests recover a gain of 1.5 and a later loss of 3, suppress the losing procedure locally and keep a protected regression from earning transfer credit.
 
-**Implementation** — [`DiscoveryLibrary.test_transfer`](../../../src/librsi/discovery/library.py#L330), [`DiscoveryLibrary.recommend`](../../../src/librsi/discovery/library.py#L235), [`run`](../../../src/librsi/autonomous/engine.py#L320)
+**Implementation** — [`DiscoveryLibrary.test_transfer`](../../../src/librsi/discovery/library.py#L330), [`DiscoveryLibrary.recommend`](../../../src/librsi/discovery/library.py#L235), [`run`](../../../src/librsi/autonomous/engine.py#L417)
 
 **Assertions** — [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180), [`test_negative_transfer_is_not_recommended_again_in_the_recipient_family`](../../../tests/test_autonomous.py#L354), [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L425)
 
@@ -1316,7 +1316,7 @@ Invalidate or requalify knowledge following material changes. Persist discoverie
 
 Invalidation removes linked evidence from current results while retaining it for inspection. Tests reject reuse of the old run and evidence, accept an independent replication under new pins and stop interrupted transfers before another evaluation when their donor has been withdrawn.
 
-**Implementation** — [`DiscoveryLibrary.invalidate`](../../../src/librsi/discovery/library.py#L169), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L61), [`Journal.transfer_source`](../../../src/librsi/autonomous/journal.py#L203), [`run`](../../../src/librsi/autonomous/engine.py#L320)
+**Implementation** — [`DiscoveryLibrary.invalidate`](../../../src/librsi/discovery/library.py#L169), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L61), [`Journal.transfer_source`](../../../src/librsi/autonomous/journal.py#L237), [`run`](../../../src/librsi/autonomous/engine.py#L417)
 
 **Assertions** — [`test_transitive_invalidation_and_independent_requalification`](../../../tests/test_discovery.py#L104), [`test_interrupted_transfer_rechecks_invalidation_before_retry`](../../../tests/test_audit_lifecycle.py#L153), [`test_suspension_blocks_transfer_at_source_and_recipient`](../../../tests/test_exchange_lifecycle.py#L154)
 
@@ -1334,17 +1334,15 @@ Consolidation counts repeated failure labels per versioned procedure and separat
 
 ### KNW-010
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Support autonomous consolidation and simplification of accumulated knowledge. Persist discoveries, scope sharing and measure negative transfer
 
-Calling consolidate groups duplicate evidence and computes common features without discarding original records. The search path separately limits inherited programs to sixteen, preserving the recorded trials.
+Calling consolidate groups duplicate evidence and computes common features without discarding original records. The search path separately limits inherited programs to sixteen, preserving the recorded trials. Automatic transfer now compresses matching donor records to a count and source digest. One earlier loss vetoes two successes until invalidated. A recipient loss, changed source group or altered target history stops transfer. Local search remains available. Recovery retained a measured loss after publication of an independently verified alternative.
 
-**Limit** — The checked paths do not show an investigation automatically using the consolidated discovery summaries to simplify the reusable knowledge base.
+**Implementation** — [`DiscoveryLibrary.consolidate`](../../../src/librsi/discovery/library.py#L184), [`consolidate`](../../../src/librsi/discovery/retrieval.py#L81), [`_retained`](../../../src/librsi/autonomous/engine.py#L374), [`_consolidation`](../../../src/librsi/autonomous/engine.py#L158), [`_development`](../../../src/librsi/autonomous/engine.py#L238), [`_check_transfer`](../../../src/librsi/autonomous/engine.py#L200), [`run`](../../../src/librsi/autonomous/engine.py#L417), [`Journal.discovery_owner`](../../../src/librsi/autonomous/journal.py#L206), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L249)
 
-**Implementation** — [`DiscoveryLibrary.consolidate`](../../../src/librsi/discovery/library.py#L184), [`consolidate`](../../../src/librsi/discovery/retrieval.py#L81), [`_retained`](../../../src/librsi/autonomous/engine.py#L277)
-
-**Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_eligible_method_library_is_bounded_without_pruning_recorded_trials`](../../../tests/test_autonomous.py#L461)
+**Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_eligible_method_library_is_bounded_without_pruning_recorded_trials`](../../../tests/test_autonomous.py#L461), [`test_automatic_consolidation_keeps_one_proposal_and_preserves_earlier_losses`](../../../tests/test_audit_joint.py#L281), [`test_new_adverse_donor_evidence_blocks_a_frozen_transfer_until_review`](../../../tests/test_audit_joint.py#L319), [`test_pending_transfer_from_an_earlier_writer_keeps_its_original_forecast`](../../../tests/test_audit_joint.py#L521), [`test_donor_success_cannot_hide_the_recipients_own_contrary_result`](../../../tests/test_audit_joint.py#L505), [`test_withdrawing_an_earlier_supporting_record_changes_the_frozen_group`](../../../tests/test_audit_joint.py#L352), [`test_relabeling_a_donor_run_cannot_hide_an_earlier_loss`](../../../tests/test_audit_joint.py#L376), [`test_concurrent_recipient_review_stops_a_pending_transfer`](../../../tests/test_audit_joint.py#L414), [`test_a_preexisting_pass_with_the_same_id_cannot_skip_transfer_revalidation`](../../../tests/test_audit_joint.py#L388), [`test_withdrawal_during_native_verification_prevents_publication`](../../../tests/test_audit_joint.py#L429), [`test_publication_recovery_preserves_a_measured_loss_after_source_withdrawal`](../../../tests/test_audit_joint.py#L454)
 
 ### KNW-011
 
@@ -1452,7 +1450,7 @@ Develop replacement candidates for deteriorating capabilities. Qualify, verify, 
 
 On drift the maintenance path funds a new improvement from the remaining budget. Tests identify the deteriorating configuration among rejected alternatives, require fresh qualification and verification inputs, and check that the replacement survives restart without a second charge.
 
-**Implementation** — [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230), [`MaintenancePolicy._replacement`](../../../src/librsi/autonomous/maintenance.py#L92), [`run`](../../../src/librsi/autonomous/engine.py#L320)
+**Implementation** — [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230), [`MaintenancePolicy._replacement`](../../../src/librsi/autonomous/maintenance.py#L92), [`run`](../../../src/librsi/autonomous/engine.py#L417)
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_monitoring_and_replacement_splits_are_independent_even_after_restart`](../../../tests/test_maintenance_recovery.py#L199), [`test_nested_replacement_replays_once_with_frozen_budget`](../../../tests/test_maintenance_recovery.py#L242)
 
@@ -1488,7 +1486,7 @@ Support automatic activation within explicitly delegated authority. Qualify, ver
 
 Automatic publication requires two competing finalists, native independent review, receipt-bound verification and explicit authority. Tests reject missing authority, a mismatched projection and insufficient competition, then serve the verified state on reopen without duplicating adoption.
 
-**Implementation** — [`run`](../../../src/librsi/autonomous/engine.py#L320), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`_native`](../../../src/librsi/lifecycle/controller.py#L42), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L217)
+**Implementation** — [`run`](../../../src/librsi/autonomous/engine.py#L417), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`_native`](../../../src/librsi/lifecycle/controller.py#L42), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L217)
 
 **Assertions** — [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30), [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260), [`test_abstention_and_infeasibility`](../../../tests/test_autonomous.py#L209)
 
@@ -1526,7 +1524,7 @@ The controller measures a joint deletion in one tracked configuration. Tests sho
 
 **Implementation** — [`Lifecycle.investigate`](../../../src/librsi/lifecycle/controller.py#L654), [`_analyze`](../../../src/librsi/components.py#L126), [`Lifecycle.investigate_adoptions`](../../../src/librsi/lifecycle/controller.py#L420), [`Lifecycle.interaction_result`](../../../src/librsi/lifecycle/controller.py#L415), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500), [`_interaction_report`](../../../src/librsi/lifecycle/components.py#L126)
 
-**Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions`](../../../tests/test_components.py#L36), [`test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes`](../../../tests/test_audit_joint.py#L79), [`test_joint_study_refuses_unverified_stale_or_incomplete_inputs`](../../../tests/test_audit_joint.py#L141), [`test_negative_contrast_or_unsafe_control_cannot_authorize_joint_rollback`](../../../tests/test_audit_joint.py#L189), [`test_joint_comparison_rejects_a_transitive_dependency_before_spending`](../../../tests/test_audit_joint.py#L209), [`test_joint_commit_rolls_back_both_histories_on_second_append_failure`](../../../tests/test_audit_joint.py#L237)
+**Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions`](../../../tests/test_components.py#L36), [`test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes`](../../../tests/test_audit_joint.py#L84), [`test_joint_study_refuses_unverified_stale_or_incomplete_inputs`](../../../tests/test_audit_joint.py#L146), [`test_negative_contrast_or_unsafe_control_cannot_authorize_joint_rollback`](../../../tests/test_audit_joint.py#L194), [`test_joint_comparison_rejects_a_transitive_dependency_before_spending`](../../../tests/test_audit_joint.py#L214), [`test_joint_commit_rolls_back_both_histories_on_second_append_failure`](../../../tests/test_audit_joint.py#L242)
 
 ### LIF-012
 
@@ -1682,7 +1680,7 @@ Support checkpointing and continuation of valuable incomplete investigations. Ne
 
 Search recovery replays observations and restores pending tickets under the original invoices. Tests complete a partially observed parallel batch without new charges, reject work on stopped branches and resume a qualified selector decision from its saved digest with an exact evaluation count.
 
-**Implementation** — [`Ledger.checkpoint`](../../../src/librsi/resources/ledger.py#L388), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L414), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L158), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L295), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L148)
+**Implementation** — [`Ledger.checkpoint`](../../../src/librsi/resources/ledger.py#L388), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L414), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L158), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L295), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L151)
 
 **Assertions** — [`test_interrupt_pending_provider_restores_exact_ticket_and_last_charge`](../../../tests/test_search_engine.py#L421), [`test_resume_partly_completed_parallel_batch`](../../../tests/test_search_engine.py#L455), [`test_interrupted_search_never_reissues_work_from_a_stopped_branch`](../../../tests/test_audit_controls.py#L117), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24)
 
@@ -1722,7 +1720,7 @@ The component factory checks a fixed inventory and rejects authorization as a ta
 
 **Limit** — Only the search selector has a demonstrated built-in serving path here. The remaining inventory entries require callers to bind the actual implementations and downstream workloads.
 
-**Implementation** — [`RSI.component`](../../../src/librsi/autonomous/client.py#L59), [`RSI.search_selector`](../../../src/librsi/autonomous/client.py#L54), [`_selector`](../../../src/librsi/autonomous/engine.py#L43)
+**Implementation** — [`RSI.component`](../../../src/librsi/autonomous/client.py#L59), [`RSI.search_selector`](../../../src/librsi/autonomous/client.py#L54), [`_selector`](../../../src/librsi/autonomous/engine.py#L45)
 
 **Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133)
 
@@ -1758,7 +1756,7 @@ Support nested improvement experiments under shared budgets. Bounded downstream 
 
 Each nested selector runs against a child ledger after reserving the parent's full comparison. Tests show one level at a cap of 75 and two at 76, account for all 52 evaluations actually spent and reject an underfunded lifted trial before dispatch.
 
-**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`evaluate_selector`](../../../src/librsi/recursion.py#L135), [`_selector`](../../../src/librsi/autonomous/engine.py#L43)
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`evaluate_selector`](../../../src/librsi/recursion.py#L135), [`_selector`](../../../src/librsi/autonomous/engine.py#L45)
 
 **Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_recursive_arms_and_stopping_policy_are_charged_under_one_cap`](../../../tests/test_autonomous.py#L221), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L153)
 
@@ -1770,7 +1768,7 @@ Evaluate improvements according to downstream target outcomes. Bounded downstrea
 
 The selector earns realized best feasible gain less evaluation cost. Tests reconstruct utility from downstream probes on unseen tasks, charge a failed constraint despite a large primary score and give zero improvement credit to a secondary regression.
 
-**Implementation** — [`evaluate_selector`](../../../src/librsi/recursion.py#L135), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L87), [`_selector`](../../../src/librsi/autonomous/engine.py#L43)
+**Implementation** — [`evaluate_selector`](../../../src/librsi/recursion.py#L135), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L87), [`_selector`](../../../src/librsi/autonomous/engine.py#L45)
 
 **Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L153), [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L425)
 
@@ -1842,7 +1840,7 @@ Enable autonomous development of new internal algorithms. Bounded downstream com
 
 The internal portfolio develops bounded search expressions from observed results and can reuse a generated strategy. Tests execute a synthesized rule on a prior trial, compete a newly generated hybrid against fixed search on fresh tasks and keep development history separate from persistent selector authority.
 
-**Implementation** — [`_invent`](../../../src/librsi/search/portfolio.py#L133), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`DiscoveredStrategy.propose`](../../../src/librsi/reasoning/jaz/program.py#L59), [`_retained`](../../../src/librsi/autonomous/engine.py#L277)
+**Implementation** — [`_invent`](../../../src/librsi/search/portfolio.py#L133), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`DiscoveredStrategy.propose`](../../../src/librsi/reasoning/jaz/program.py#L59), [`_retained`](../../../src/librsi/autonomous/engine.py#L374)
 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179), [`test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks`](../../../tests/test_audit_lifecycle.py#L185), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408)
 
@@ -1868,7 +1866,7 @@ Cumulative gain reports the accepted outer effect for one study and zero after r
 
 **Limit** — No assertion measures net downstream change over successive adopted selector generations against the same initial reference while accounting for each generation's cost.
 
-**Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L238), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`RSI.history`](../../../src/librsi/autonomous/client.py#L301)
+**Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L238), [`_selector`](../../../src/librsi/autonomous/engine.py#L45), [`RSI.history`](../../../src/librsi/autonomous/client.py#L301)
 
 **Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427)
 
@@ -2202,7 +2200,7 @@ Provide automatic objective preparation and strategy selection. Run installed ex
 
 Objective preparation recognizes scalar directions and maps other text to host-supplied utility. Search tests check multiple strategies, synthesis and recovered reward history. Installed host registration converts a direction and metric into a typed objective. Ambiguous declarations fail. Both programs switch from random to a registered strategy and then to local search in all three transports.
 
-**Implementation** — [`Objective.interpret`](../../../src/librsi/objectives.py#L86), [`RSI._request`](../../../src/librsi/autonomous/client.py#L73), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md), [`ImprovementBinding.__post_init__`](../../../src/librsi/service/autonomous.py#L62)
+**Implementation** — [`Objective.interpret`](../../../src/librsi/objectives.py#L86), [`RSI._request`](../../../src/librsi/autonomous/client.py#L73), [`_selector`](../../../src/librsi/autonomous/engine.py#L45), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md), [`ImprovementBinding.__post_init__`](../../../src/librsi/service/autonomous.py#L62)
 
 **Assertions** — [`test_objectives_keep_primary_directions_absolute_constraints_and_valid_values`](../../../tests/test_autonomous.py#L190), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78), [`test_ambiguous_goals_and_invalid_declarations_fail_at_registration`](../../../tests/test_audit_provider.py#L176)
 
@@ -2250,7 +2248,7 @@ Support persistent improvement profiles. Run installed examples through the supp
 
 Persistent profiles bind target revisions and request identities to measurements and decisions. Tests reopen an interrupted run and a monitoring tick, repeat only the unfinished sample, retain its charges and read the same completed history across all transports.
 
-**Implementation** — [`RSI.open`](../../../src/librsi/autonomous/client.py#L50), [`Journal.record`](../../../src/librsi/autonomous/journal.py#L266), [`Journal.finish`](../../../src/librsi/autonomous/journal.py#L279), [`history`](../../../src/librsi/autonomous/journal.py#L68), [`MonitoringJournal.finish`](../../../src/librsi/autonomous/monitoring_journal.py#L96)
+**Implementation** — [`RSI.open`](../../../src/librsi/autonomous/client.py#L50), [`Journal.record`](../../../src/librsi/autonomous/journal.py#L291), [`Journal.finish`](../../../src/librsi/autonomous/journal.py#L304), [`history`](../../../src/librsi/autonomous/journal.py#L68), [`MonitoringJournal.finish`](../../../src/librsi/autonomous/monitoring_journal.py#L96)
 
 **Assertions** — [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_interruption_during_qualification_resumes_only_uncertain_work`](../../../tests/test_autonomous.py#L309), [`test_restart_charges_attempts_and_reuses_only_committed_samples`](../../../tests/test_maintenance_recovery.py#L63), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
 
@@ -2634,7 +2632,7 @@ Investigate the problem. Reproduce the named demonstration with independent data
 
 The calibration example investigates one outlier with deterministic JAZ, DSPy and GEPA callbacks. Tests check corrections of 10, 6 and 4, confine the reflection trace to three development readings and verify the adopted correction on an unseen input. A separate investigation exercises supporting and contradictory evidence.
 
-**Implementation** — [`run`](../../../examples/discovery_lab.py#L74), [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L259), [`GEPAProposer.propose`](../../../src/librsi/reasoning/dspy/optimization.py#L314), [`_development`](../../../src/librsi/autonomous/engine.py#L156)
+**Implementation** — [`run`](../../../examples/discovery_lab.py#L74), [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L259), [`GEPAProposer.propose`](../../../src/librsi/reasoning/dspy/optimization.py#L314), [`_development`](../../../src/librsi/autonomous/engine.py#L238)
 
 **Assertions** — [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_intake_investigation_runs_through_existing_experiment_protocol`](../../../tests/test_goal_intake.py#L376)
 
@@ -2658,7 +2656,7 @@ Conduct adaptive experimentation. Reproduce the named demonstration with indepen
 
 Adaptive trials update method rewards and can stop on stagnation. Tests reconstruct held-out task scores and paired contrasts from trial traces, check transferred priors, and verify that rejection on validation prevents any qualification calls.
 
-**Implementation** — [`run_problem`](../../../examples/search_portfolio.py#L26), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`_development`](../../../src/librsi/autonomous/engine.py#L156)
+**Implementation** — [`run_problem`](../../../examples/search_portfolio.py#L26), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`_development`](../../../src/librsi/autonomous/engine.py#L238)
 
 **Assertions** — [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_held_out_never_reaches_optimization_or_changes_success`](../../../tests/test_autonomous.py#L61)
 
@@ -2670,7 +2668,7 @@ Discover and qualify an improvement. Reproduce the named demonstration with inde
 
 The first kitchen discovers a four-meal adjustment. The test checks eight simulated cost units saved per day, accepted qualification and disjoint development, qualification and verification payloads. A separate constraint failure prevents a candidate from advancing.
 
-**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`run`](../../../src/librsi/autonomous/engine.py#L320), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L98), [`govern`](../../../src/librsi/autonomous/qualification.py#L210)
+**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`run`](../../../src/librsi/autonomous/engine.py#L417), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L98), [`govern`](../../../src/librsi/autonomous/qualification.py#L210)
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_held_out_never_reaches_optimization_or_changes_success`](../../../tests/test_autonomous.py#L61)
 
@@ -2682,7 +2680,7 @@ Adopt and maintain the improvement. Reproduce the named demonstration with indep
 
 Native approval changes the serving pointer only after qualification. Tests verify three distinct application roots, retention on healthy monitoring, withdrawal after excess surplus and the smaller replacement. Reopening serves 64 and 61 meals for the same 60 orders.
 
-**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`run`](../../../src/librsi/autonomous/engine.py#L320), [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230)
+**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`run`](../../../src/librsi/autonomous/engine.py#L417), [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230)
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260)
 
@@ -2694,7 +2692,7 @@ Improve the search process itself. Reproduce the named demonstration with indepe
 
 The controlled two-probe family uses separate development, qualification and verification radii. Tests check a native receipt, a changed selector, reuse on a subsequent task, gain above 0.15 per probe and actual charges of 12 evaluations and 180 compute units. This is a narrow synthetic family.
 
-**Implementation** — [`run`](../../../examples/verified_selector.py#L39), [`RSI.search_selector`](../../../src/librsi/autonomous/client.py#L54), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175), [`_selector`](../../../src/librsi/autonomous/engine.py#L43)
+**Implementation** — [`run`](../../../examples/verified_selector.py#L39), [`RSI.search_selector`](../../../src/librsi/autonomous/client.py#L54), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175), [`_selector`](../../../src/librsi/autonomous/engine.py#L45)
 
 **Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47)
 
@@ -2720,7 +2718,7 @@ Transfer accumulated knowledge. Reproduce the named demonstration with independe
 
 The second kitchen starts with the first kitchen’s configuration and discovery root, then qualifies it on disjoint local cases. Tests check the source binding, independent verification and exclusion when recipient cases overlap source evidence. Transfer alone leaves the initial configuration active.
 
-**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L224), [`_development`](../../../src/librsi/autonomous/engine.py#L156), [`run`](../../../src/librsi/autonomous/engine.py#L320)
+**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L249), [`_development`](../../../src/librsi/autonomous/engine.py#L238), [`run`](../../../src/librsi/autonomous/engine.py#L417)
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116), [`test_transfer_excludes_its_source_evidence_even_on_another_target`](../../../tests/test_autonomous.py#L373)
 
@@ -3314,7 +3312,7 @@ Recover the decision after restart, preserve independent final evaluation and ac
 
 The profile reopens a recorded grid decision without a second bill. Independent final qualification recommends wait 0 and keeps wait 63 active. Interrupted panels stay closed and an unresolved $0.25 dispatch reconciles once.
 
-**Implementation** — [`select`](../../../src/librsi/autonomous/adaptation.py#L206), [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L347), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L148), [`_selector`](../../../src/librsi/autonomous/engine.py#L43)
+**Implementation** — [`select`](../../../src/librsi/autonomous/adaptation.py#L206), [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L347), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L151), [`_selector`](../../../src/librsi/autonomous/engine.py#L45)
 
 **Assertions** — [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24), [`test_interrupted_selector_never_reopens_a_panel`](../../../tests/test_contextual_profile.py#L155), [`test_unresolved_selector_dispatch_is_fenced`](../../../tests/test_contextual_profile.py#L180)
 
@@ -4554,7 +4552,7 @@ The host respects local losses and independent claims, profiles survive restart 
 
 The earlier 0.3.0 integration receipts cover the host and session paths. The regression assertions give no recursive or transfer reward after a secondary loss, refuse a failed fallback after interruption and block reused trial groups in both directions. Scope approvals price setup and replacement separately, spend 13 dollars including audit and recheck funding after another session claims the evidence.
 
-**Implementation** — [`_development`](../../../src/librsi/autonomous/engine.py#L156), [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500), [`Journal._reserve_session`](../../../src/librsi/discovery/_journal.py#L236), [`static_paths`](../../../src/librsi/discovery/economics.py#L147), [`decide`](../../../src/librsi/discovery/decisions.py#L115), [`plan`](../../../src/librsi/sessions/planning.py#L687)
+**Implementation** — [`_development`](../../../src/librsi/autonomous/engine.py#L238), [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500), [`Journal._reserve_session`](../../../src/librsi/discovery/_journal.py#L236), [`static_paths`](../../../src/librsi/discovery/economics.py#L147), [`decide`](../../../src/librsi/discovery/decisions.py#L115), [`plan`](../../../src/librsi/sessions/planning.py#L687)
 
 **Assertions** — [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L425), [`test_failing_fallback_is_withdrawn_before_serving_and_on_reopen`](../../../tests/test_exchange_lifecycle.py#L62), [`test_exchange_and_session_panel_claims_are_reciprocal`](../../../tests/test_exchange_eligibility.py#L70), [`test_shared_prerequisite_paid_once_and_repriced_after_each_step`](../../../tests/test_discovery_paths.py#L367), [`test_each_leg_needs_independent_scope_consent`](../../../tests/test_discovery_paths.py#L327), [`test_one_preparation_and_one_audit_before_spending`](../../../tests/test_discovery_paths.py#L300), [`test_manual_pause_prices_match_approval_after_reopen`](../../../tests/test_exchange_sessions.py#L127), [`test_concurrent_review_does_not_buy_unusable_evidence`](../../../tests/test_exchange_scope.py#L29)
 
@@ -4568,7 +4566,7 @@ The archived comparison used Discovery and the first 0.3.0 Exchange build f20b6b
 
 **Limit** — The current source has no paired installed timing run against that baseline. Historical costs and timings cannot establish a present speedup.
 
-**Implementation** — [`Probe.time`](../../../tests/exchange_baseline.py#L50), [`Probe.catalog`](../../../tests/exchange_baseline.py#L59), [`times`](../../../docs/implementation/exchange/reconcile.py#L227), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L148), [`_encoded`](../../../src/librsi/sessions/_session_db.py#L36), [`Catalog._snapshot`](../../../src/librsi/discovery/knowledge.py#L232), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L61), [`SQLiteKnowledgeStore._observations`](../../../src/librsi/sqlite_knowledge.py#L273)
+**Implementation** — [`Probe.time`](../../../tests/exchange_baseline.py#L50), [`Probe.catalog`](../../../tests/exchange_baseline.py#L59), [`times`](../../../docs/implementation/exchange/reconcile.py#L227), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L151), [`_encoded`](../../../src/librsi/sessions/_session_db.py#L36), [`Catalog._snapshot`](../../../src/librsi/discovery/knowledge.py#L232), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L61), [`SQLiteKnowledgeStore._observations`](../../../src/librsi/sqlite_knowledge.py#L273)
 
 **Assertions** — [`test_earlier_exchange_corrections_and_timings_keep_distinct_builds`](../../../tests/test_audit_exchange.py#L86), [`test_each_checkpoint_encodes_once_and_retains_legacy_body_and_root`](../../../tests/test_exchange_journal.py#L17), [`test_qualification_restart_preserves_attempts_and_invoices`](../../../tests/test_exchange_journal.py#L60), [`test_session_envelope_previous_account_and_receipt_resume`](../../../tests/test_exchange_session_codec.py#L79), [`test_exchange_batch_issuer_scans_recheck_and_restart`](../../../tests/test_exchange_catalog.py#L84), [`test_native_reader_respects_rollback_closed_store_and_prior_encodings`](../../../tests/test_discovery_library_reads.py#L60), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33)
 
