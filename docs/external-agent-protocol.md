@@ -60,6 +60,15 @@ root of the authoritative runtime state, never a CLI-owned shadow state. A
 constraints, evidence references, admitted capability posture, and a result
 schema whose ID and action root are bound to that one action.
 
+When assembling a semantic record, use `serialize_record` and send the
+result as a JSON object. The record reader rejects duplicate member names
+in serialized text and unknown envelope fields, including in nested records,
+references and maps. Use the integer `1` for a version-one envelope and
+string keys in all mappings. The Python reader accepts old records that
+omitted empty metadata. Transport submissions still require the complete
+canonical record. User metadata and values named `$schema` inside a
+canonical map remain ordinary data.
+
 Python callers can inspect the maintained schemas directly:
 
 ```python

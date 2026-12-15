@@ -14,6 +14,9 @@ from .identity import FrozenMap, canonical_json, digest, freeze, thaw
 _RECORD_SCHEMA = "librsi.record/v1"
 _REF_SCHEMA = "librsi.ref/v1"
 _MAP_SCHEMA = "librsi.map/v1"
+_RECORD_KEYS = frozenset({"$schema", "record_type", "schema_version", "root", "metadata", "data"})
+_REF_KEYS = frozenset({"$schema", "record_type", "root"})
+_MAP_KEYS = frozenset({"$schema", "items"})
 _RECORD_TYPES: dict[str, type[Any]] = {}
 _HEX = frozenset(string.hexdigits.lower())
 _METRIC_DIRECTIONS = frozenset({"increase", "decrease", "target"})
@@ -291,6 +294,15 @@ def _record_document(record: SemanticRecord, convert: Callable[[Any], Any]) -> d
     }
 
 
+def _decode_fields(items: Mapping[str, Any], cache: _DecodeCache) -> dict[str, Any]:
+    decoded = {}
+    for key, value in items.items():
+        if not isinstance(key, str):
+            raise TypeError("canonical mappings require string keys")
+        decoded[key] = _decode_value(value, cache)
+    return decoded
+
+
 def _decode_value(value: Any, cache: _DecodeCache) -> Any:
     if isinstance(value, list):
         return tuple(_decode_value(item, cache) for item in value)
@@ -301,17 +313,21 @@ def _decode_value(value: Any, cache: _DecodeCache) -> Any:
     if schema == _RECORD_SCHEMA:
         return _record_from_dict(value, cache)
     if schema == _REF_SCHEMA:
+        if not _REF_KEYS.issuperset(value):
+            raise ValueError("unexpected serialized reference field")
         record_type = value.get("record_type")
         root = value.get("root")
         if not isinstance(record_type, str) or not isinstance(root, str):
             raise ValueError("serialized record reference is incomplete")
         return RecordRef(record_type, root)
     if schema == _MAP_SCHEMA:
+        if not _MAP_KEYS.issuperset(value):
+            raise ValueError("unexpected serialized mapping field")
         items = value.get("items")
         if not isinstance(items, Mapping):
             raise ValueError("serialized immutable mapping is incomplete")
-        return {str(key): _decode_value(item, cache) for key, item in items.items()}
-    return {str(key): _decode_value(item, cache) for key, item in value.items()}
+        return _decode_fields(items, cache)
+    return _decode_fields(value, cache)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1285,6 +1301,13 @@ def record_from_dict(payload: Mapping[str, Any]) -> SemanticRecord:
     return _DecodeCache().decode(payload)
 
 
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("duplicate member in serialized record")
+    return obj
+
+
 class _DecodeCache:
     """Reuse exact subdocuments within a public decode or one store operation."""
 
@@ -1304,7 +1327,7 @@ class _DecodeCache:
     def deserialize(self, serialized: str) -> SemanticRecord:
         if not isinstance(serialized, str):
             raise TypeError("serialized semantic record must be text")
-        payload = json.loads(serialized)
+        payload = json.loads(serialized, object_pairs_hook=_unique_object)
         if not isinstance(payload, Mapping):
             raise ValueError("serialized semantic record must contain a JSON object")
         return self.decode(payload)
@@ -1336,7 +1359,11 @@ class _DecodeCache:
             return cached_scalar
         # Fixed-size child hashes and separate container tags prevent ambiguous
         # concatenation. JSON distinguishes booleans, integers, floats, and -0.0.
-        scalar = json.dumps(value, allow_nan=False, ensure_ascii=True).encode("ascii")
+        # Keep an astral character distinct from two explicit surrogate code
+        # units in a Python mapping. ASCII JSON escaping aliases those values.
+        scalar = json.dumps(value, allow_nan=False, ensure_ascii=False).encode(
+            "utf-8", "surrogatepass"
+        )
         result = hashlib.sha256(b"scalar" + scalar).digest()
         if len(self.scalars) < 512 and len(scalar) <= 256:
             self.scalars[key] = result
@@ -1358,7 +1385,9 @@ def _record_from_dict(payload: Mapping[str, Any], cache: _DecodeCache) -> Semant
     if not isinstance(record_type, str) or record_type not in _RECORD_TYPES:
         raise ValueError("unknown semantic record type")
     record_cls = _RECORD_TYPES[record_type]
-    if schema_version != record_cls.SCHEMA_VERSION:
+    if not _RECORD_KEYS.issuperset(payload):
+        raise ValueError("unexpected field in canonical record")
+    if type(schema_version) is not int or schema_version != record_cls.SCHEMA_VERSION:
         raise ValueError("unsupported semantic record version")
     if not isinstance(expected_root, str) or not isinstance(data, Mapping):
         raise ValueError("serialized semantic record is incomplete")

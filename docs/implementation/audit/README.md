@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1605 distinct tests across the reviews and work register, including 614 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1612 distinct tests across the reviews and work register, including 620 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The candidate wheel at `2eea04e` has 51 passing cases from 49 distinct functions across [38 cases on CPython 3.12.14](evidence/installed-2eea04e.json) and [13 cases on CPython 3.12.14](evidence/lifecycle-2eea04e.json). 5 candidate inputs have changed. 66 criteria cite at least one such function.
+The candidate wheel at `2eea04e` has 51 passing cases from 49 distinct functions across [38 cases on CPython 3.12.14](evidence/installed-2eea04e.json) and [13 cases on CPython 3.12.14](evidence/lifecycle-2eea04e.json). 6 candidate inputs have changed. 66 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json), [20 passing cases on `61d6206`](evidence/installed-61d6206.json). Across all wheels 113 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1249 distinct named checks, 469 appear in those reports. For 189 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1255 distinct named checks, 469 appear in those reports. For 189 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · H-102
+**Locally actionable** · H-102, H-104
 
 **Awaiting independent input** · X-03, X-04
 
-1. H-102, X-03, X-04
+1. H-102, H-104, X-03, X-04
 2. R-27, X-05
 3. R-02
 4. R-03
@@ -281,9 +281,11 @@ Wave | Task | Needs | State | Effect
 37 | [R-26](#r-26) Recheck goal intake through maintenance on the installed consumer | A-02, A-03, R-24 | checked | not applicable
 38 | [H-101](#h-101) Reduce repeated evidence reconstruction inside a synchronous decision | R-26, H-73 | checked | not applicable
 38 | [H-102](#h-102) Reduce repeated traversal of shared canonical records | R-26, H-73 | planned | not applicable
-39 | [R-27](#r-27) Measure native adoption costs and check upgraded readers | H-101, H-102 | planned | not applicable
-40 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, R-26, R-27, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
-41 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+38 | [H-103](#h-103) Reject ambiguous records and distinguish exact metadata during decode | R-26 | checked | not applicable
+39 | [H-104](#h-104) Require unambiguous public workflow inputs | H-103 | planned | not applicable
+40 | [R-27](#r-27) Measure native adoption costs and check upgraded readers | H-101, H-102, H-103, H-104 | planned | not applicable
+41 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, R-26, R-27, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+42 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -4797,3 +4799,35 @@ Use matched local runs, compare decisions, charges and public artifacts, and exe
 Local cost measurements do not qualify production deployment.
 
 Related work includes AUD-009, E2E-007, E2E-011.
+
+### H-103
+
+**Reject ambiguous records and distinguish exact metadata during decode**
+
+Refuse duplicate object members, extra envelope fields, non-text mapping keys and boolean or decimal version aliases, even inside a nested record. Preserve distinct Unicode values and historical defaults.
+
+A dictionary received after another parser overwrote a duplicate cannot recover the earlier value.
+
+Related work includes AUD-009, DST-006, API-006.
+
+- [`records.py`](../../../src/librsi/records.py)
+- [`test_record_boundaries.py`](../../../tests/test_record_boundaries.py)
+- [`external-agent-protocol.md`](../../../docs/external-agent-protocol.md)
+- [`test_actual_legacy_pending_and_completed_passes_keep_exact_request_shape`](../../../tests/test_learning_legacy.py#L22)
+- [`test_legacy_risk_fields_preserve_exact_actions_and_semantic_roots`](../../../tests/test_historical_actions.py#L14)
+- [`test_duplicate_record_members_fail_before_a_later_equal_value_can_win`](../../../tests/test_record_boundaries.py#L27)
+- [`test_nested_version_is_an_integer_and_later_copies_are_rechecked`](../../../tests/test_record_boundaries.py#L38)
+- [`test_unknown_envelope_members_cannot_disappear_when_reading_a_record`](../../../tests/test_record_boundaries.py#L50)
+- [`test_non_string_mapping_keys_cannot_collapse_on_a_valid_root`](../../../tests/test_record_boundaries.py#L66)
+- [`test_record_cache_keeps_python_metadata_distinct_even_when_ascii_escapes_match`](../../../tests/test_record_boundaries.py#L75)
+- [`test_old_absent_metadata_and_data_schema_markers_remain_readable`](../../../tests/test_record_boundaries.py#L87)
+
+### H-104
+
+**Require unambiguous public workflow inputs**
+
+Check exact record values before transport dispatch. Require typed managed bounds and preserve duplicate-member diagnostics without echoing inputs.
+
+A host that first parses a wire message must reject duplicate names before supplying the resulting mapping.
+
+Related work includes API-006, AUD-004, DST-008, RSI-012.

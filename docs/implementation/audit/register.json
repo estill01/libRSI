@@ -6576,7 +6576,9 @@
       "title": "Measure native adoption costs and check upgraded readers",
       "needs": [
         "H-101",
-        "H-102"
+        "H-102",
+        "H-103",
+        "H-104"
       ],
       "state": "planned",
       "links": [
@@ -6586,6 +6588,51 @@
       ],
       "acceptance": "Use matched local runs, compare decisions, charges and public artifacts, and exercise a recovered application with prior evidence against an installed reader.",
       "limit": "Local cost measurements do not qualify production deployment.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-103": {
+      "title": "Reject ambiguous records and distinguish exact metadata during decode",
+      "needs": [
+        "R-26"
+      ],
+      "state": "checked",
+      "links": [
+        "AUD-009",
+        "DST-006",
+        "API-006"
+      ],
+      "acceptance": "Refuse duplicate object members, extra envelope fields, non-text mapping keys and boolean or decimal version aliases, even inside a nested record. Preserve distinct Unicode values and historical defaults.",
+      "limit": "A dictionary received after another parser overwrote a duplicate cannot recover the earlier value.",
+      "refs": [
+        "src/librsi/records.py",
+        "tests/test_record_boundaries.py",
+        "docs/external-agent-protocol.md",
+        "tests/test_learning_legacy.py::test_actual_legacy_pending_and_completed_passes_keep_exact_request_shape",
+        "tests/test_historical_actions.py::test_legacy_risk_fields_preserve_exact_actions_and_semantic_roots",
+        "tests/test_record_boundaries.py::test_duplicate_record_members_fail_before_a_later_equal_value_can_win",
+        "tests/test_record_boundaries.py::test_nested_version_is_an_integer_and_later_copies_are_rechecked",
+        "tests/test_record_boundaries.py::test_unknown_envelope_members_cannot_disappear_when_reading_a_record",
+        "tests/test_record_boundaries.py::test_non_string_mapping_keys_cannot_collapse_on_a_valid_root",
+        "tests/test_record_boundaries.py::test_record_cache_keeps_python_metadata_distinct_even_when_ascii_escapes_match",
+        "tests/test_record_boundaries.py::test_old_absent_metadata_and_data_schema_markers_remain_readable"
+      ],
+      "effect": "not applicable"
+    },
+    "H-104": {
+      "title": "Require unambiguous public workflow inputs",
+      "needs": [
+        "H-103"
+      ],
+      "state": "planned",
+      "links": [
+        "API-006",
+        "AUD-004",
+        "DST-008",
+        "RSI-012"
+      ],
+      "acceptance": "Check exact record values before transport dispatch. Require typed managed bounds and preserve duplicate-member diagnostics without echoing inputs.",
+      "limit": "A host that first parses a wire message must reject duplicate names before supplying the resulting mapping.",
       "refs": [],
       "effect": "not applicable"
     }
