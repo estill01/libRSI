@@ -9,7 +9,16 @@ from dataclasses import MISSING, dataclass, field, fields
 from typing import Any, ClassVar, TypeVar
 
 from ._operation import decoding_scope
-from .identity import FrozenMap, _read_json, canonical_json, digest, freeze, thaw
+from .identity import (
+    FrozenMap,
+    _dump_prepared,
+    _json_value,
+    _read_json,
+    canonical_json,
+    digest,
+    freeze,
+    thaw,
+)
 
 _RECORD_SCHEMA = "librsi.record/v1"
 _REF_SCHEMA = "librsi.ref/v1"
@@ -229,10 +238,12 @@ def _identity_value(value: Any) -> Any:
 
 
 def _serialize_map(value: FrozenMap, convert: Callable[[Any], Any]) -> dict[str, Any]:
-    return {
-        "$schema": _MAP_SCHEMA,
-        "items": {key: convert(item) for key, item in value.items()},
-    }
+    items = {}
+    for key, item in value.items():
+        if not isinstance(key, str):
+            raise TypeError("canonical mappings require string keys")
+        items[key] = convert(item)
+    return {"$schema": _MAP_SCHEMA, "items": items}
 
 
 def _serialize_value(value: Any) -> Any:
@@ -1436,11 +1447,20 @@ class _RecordEncoder:
 
     def __init__(self) -> None:
         self.documents: dict[int, tuple[Any, Any]] = {}
+        # Overrides may supply arbitrary mappings. Keep using full validation
+        # for the operation if any of its cached documents came from one.
+        self._custom = False
 
     def serialize(self, record: SemanticRecord) -> str:
         if not isinstance(record, SemanticRecord):
             raise TypeError("serialize_record requires a SemanticRecord")
-        return canonical_json(self.value(record))
+        document = self.value(record)
+        if not self._custom:
+            try:
+                return _dump_prepared(document)
+            except RecursionError:
+                pass
+        return canonical_json(document)
 
     def value(self, value: Any) -> Any:
         if isinstance(value, (SemanticRecord, FrozenMap, tuple)):
@@ -1450,9 +1470,24 @@ class _RecordEncoder:
             document: Any
             if isinstance(value, SemanticRecord):
                 if type(value).to_dict is not SemanticRecord.to_dict:
+                    self._custom = True
                     document = value.to_dict()
                 else:
+                    # Field names come from the dataclass and each data value
+                    # returns through this builder. Metadata is a plain subtree.
                     document = _record_document(value, self.value)
+                    if not (
+                        isinstance(document["root"], str)
+                        and isinstance(document["record_type"], str)
+                        and type(document["schema_version"]) is int
+                    ):
+                        self._custom = True
+                    metadata = document["metadata"]
+                    if not self._custom and (type(metadata) is not dict or metadata):
+                        try:
+                            document["metadata"] = _json_value(metadata, set(), {})
+                        except RecursionError:
+                            self._custom = True
             elif isinstance(value, FrozenMap):
                 document = _serialize_map(value, self.value)
             else:
@@ -1460,7 +1495,16 @@ class _RecordEncoder:
             self.documents[id(value)] = (value, document)
             return document
         if isinstance(value, RecordRef):
-            return value.to_dict()
+            document = value.to_dict()
+            if not (
+                type(document) is dict
+                and document.keys() == _REF_KEYS
+                and all(isinstance(item, str) for item in document.values())
+            ):
+                self._custom = True
+            return document
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError("canonical values require finite floats")
         if value is None or isinstance(value, (bool, int, float, str)):
             return value
         raise TypeError(f"unsupported record value type: {type(value).__name__}")

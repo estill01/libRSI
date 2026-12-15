@@ -6563,7 +6563,7 @@
         "R-26",
         "H-73"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "AUD-009",
         "REP-006",
@@ -6571,7 +6571,15 @@
       ],
       "acceptance": "Preserve identity, metadata, exact bytes and malformed-input failures. Bound transient reuse to one operation. Compare repeated canonical work on a runtime trace.",
       "limit": "All semantic records still require validation and exact replay.",
-      "refs": [],
+      "refs": [
+        "src/librsi/records.py",
+        "src/librsi/identity.py",
+        "tests/test_record_writing.py",
+        "tests/test_record_writing.py::test_projection_bytes_match_an_independent_json_encoder_without_revalidating_each_subtree",
+        "tests/test_record_writing.py::test_overridden_record_and_reference_writers_receive_normal_validation",
+        "tests/test_record_writing.py::test_composed_records_do_not_hide_non_text_keys_in_maps_or_metadata",
+        "tests/test_record_writing.py::test_nonfinite_and_deep_custom_outputs_use_checked_encoding"
+      ],
       "effect": "not applicable"
     },
     "R-27": {
@@ -6580,7 +6588,8 @@
         "H-101",
         "H-102",
         "H-103",
-        "H-104"
+        "H-104",
+        "H-105"
       ],
       "state": "planned",
       "links": [
@@ -6659,6 +6668,21 @@
         "tests/test_public_inputs.py::test_mcp_rechecks_a_typed_count_before_looking_up_a_run",
         "tests/test_public_inputs.py::test_numbers_must_be_finite_before_a_request_reaches_the_host"
       ],
+      "effect": "not applicable"
+    },
+    "H-105": {
+      "title": "Limit transient work when reading repeated record data",
+      "needs": [
+        "H-102",
+        "H-103"
+      ],
+      "state": "planned",
+      "links": [
+        "AUD-009"
+      ],
+      "acceptance": "Reuse exact parsed documents without recursively hashing each scalar. Preserve typed metadata, revalidate changed content even under a repeated root and keep arbitrary user mappings on the checked path.",
+      "limit": "The optimization may use only parser-owned values and keys for the duration of one read. Bound work on deep hierarchies.",
+      "refs": [],
       "effect": "not applicable"
     }
   }

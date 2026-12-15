@@ -102,14 +102,18 @@ def _read_json(text: str | bytes | bytearray) -> Any:
     )
 
 
+def _dump_prepared(value: Any) -> str:
+    """Write a checked JSON tree. All map keys must have been validated by its builder."""
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+    )
+
+
 def canonical_json(value: Any) -> str:
     """Encode canonical JSON with a native fast path and a stack-safe fallback."""
 
     try:
-        prepared = _json_value(value, set(), {})
-        return json.dumps(
-            prepared, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
-        )
+        return _dump_prepared(_json_value(value, set(), {}))
     except RecursionError:
         return _canonical_json_iterative(value)
 
