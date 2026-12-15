@@ -115,6 +115,13 @@ among registered trials by self time and check measurement coverage.
   modified global, dependency or external service. Use a freshly loaded
   application and version those dependencies explicitly. The receipts
   describe the completed experiment even after the code changes.
+* Each check still enumerates the project, enforces exclusions and size
+  limits, reads eligible files and compares the complete digest map. For
+  an object created by `Project.inspect`, a file that matches its approved
+  path, SHA-256 and content rules can reuse the earlier successful content
+  check. No file bytes or modification times are cached. A new or
+  previously excluded path must pass the ordinary checks. Reconstructing
+  a `Project` from a supplied map cannot confer this reuse.
 * For decorated functions, callable objects and implementations outside the
   inventory, use [direct registration](tuning.md). Callbacks must be trusted,
   synchronous and safe to run again. Wrap impure operations in a controlled

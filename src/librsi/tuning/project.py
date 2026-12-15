@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from types import CodeType
 
-from ..discovery.onboarding import _inventory
+from ..discovery.onboarding import _content_rules, _inventory, _Screened
 from ..discovery.understand import ApplicationMap, literal_examples, understand
 from ._binding import Fn
 from ._cases import Case
@@ -64,6 +64,7 @@ class Project:
     directory: Path = field(repr=False)
     application: ApplicationMap = field(repr=False)
     exclude: tuple[str, ...] = field(repr=False)
+    _screened: _Screened | None = field(default=None, init=False, repr=False, compare=False)
 
     @classmethod
     def inspect(cls, directory: str | Path, *, exclude: Sequence[str] = ()) -> Project:
@@ -71,12 +72,19 @@ class Project:
             raise TypeError("supply a sequence of exclusion patterns")
         path = Path(directory).absolute()
         patterns = tuple(exclude)
-        return cls(path, understand(path, exclude=patterns), patterns)
+        rules = _content_rules()
+        project = cls(path, understand(path, exclude=patterns), patterns)
+        # A supplied or replaced ApplicationMap alone cannot attest that the
+        # content checks ran. Only an actual inspection can seed this snapshot.
+        if rules == _content_rules():
+            screened = _Screened(project.application.inspection.files, rules)
+            object.__setattr__(project, "_screened", screened)
+        return project
 
     def _current(self) -> _Inventory:
         if any(p.is_symlink() for p in self.directory.parents):
             raise ValueError("project path changed since inspection")
-        entries = _inventory(self.directory, self.exclude)
+        entries = _inventory(self.directory, self.exclude, screened=self._screened)
         if {
             k: hashlib.sha256(v).hexdigest() for k, v in entries.items()
         } != self.application.inspection.files:

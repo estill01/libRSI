@@ -52,6 +52,26 @@ _LOCKS = {
 _MAX_FILE = 512 * 1024
 
 
+def _content_rules() -> tuple[re.Pattern[bytes], re.Pattern[bytes]]:
+    return _SECRET, _DATA_SECRET
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class _Screened:
+    """Only previously accepted bytes at the same path can reuse a content check."""
+
+    files: FrozenMap
+    rules: tuple[re.Pattern[bytes], re.Pattern[bytes]]
+
+    def accepts(self, path: str, data: bytes) -> bool:
+        expected = self.files.get(path)
+        return (
+            expected is not None
+            and self.rules == _content_rules()
+            and hashlib.sha256(data).hexdigest() == expected
+        )
+
+
 @dataclass(frozen=True)
 class Inspection:
     files: FrozenMap
@@ -90,7 +110,7 @@ class DiscoveryTarget:
             raise ValueError("inspection must be bound to the host project dependency")
 
 
-def _read(fd: int, name: str) -> bytes | None:
+def _read(fd: int, name: str, path: str, screened: _Screened | None) -> bytes | None:
     # Resolve only a basename relative to a directory descriptor. O_NONBLOCK
     # prevents a replacement FIFO from stalling the read before fstat.
     if not stat.S_ISREG(os.stat(name, dir_fd=fd, follow_symlinks=False).st_mode):
@@ -101,16 +121,18 @@ def _read(fd: int, name: str) -> bytes | None:
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > _MAX_FILE:
             return None
         data = stream.read(_MAX_FILE + 1)
-    if (
-        len(data) > _MAX_FILE
-        or _SECRET.search(data)
-        or (not name.endswith(".py") and _DATA_SECRET.search(data))
-    ):
+    if len(data) > _MAX_FILE:
+        return None
+    if screened is not None and screened.accepts(path, data):
+        return data
+    if _SECRET.search(data) or (not name.endswith(".py") and _DATA_SECRET.search(data)):
         return None
     return data
 
 
-def _inventory(path: str | Path, exclude: Sequence[str] = ()) -> dict[str, bytes]:
+def _inventory(
+    path: str | Path, exclude: Sequence[str] = (), *, screened: _Screened | None = None
+) -> dict[str, bytes]:
     """Read only bounded allowlisted paths. Never traverse links or load Python packages."""
     path = Path(path)
     if path.is_symlink() or not path.is_dir():
@@ -142,12 +164,13 @@ def _inventory(path: str | Path, exclude: Sequence[str] = ()) -> dict[str, bytes
                 or re.search(r"[-_.]v\d+([._]\d+)*\.(?:csv|json|txt)$", name)
             ):
                 continue
-            data = _read(fd, name)
+            key = (relative / name).as_posix()
+            data = _read(fd, name, key, screened)
             if data is not None:
                 budget -= len(data)
                 if budget < 0:
                     raise ValueError("project exceeds the 16 MiB inspection budget")
-                entries[(relative / name).as_posix()] = data
+                entries[key] = data
     return entries
 
 

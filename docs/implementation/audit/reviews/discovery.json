@@ -145,15 +145,20 @@
       "src/librsi/discovery/onboarding.py::inspect_project",
       "src/librsi/discovery/onboarding.py::_inventory",
       "src/librsi/discovery/onboarding.py::_read",
-      "src/librsi/discovery/understand/_services.py::instance_calls"
+      "src/librsi/discovery/understand/_services.py::instance_calls",
+      "src/librsi/discovery/onboarding.py::_Screened.accepts",
+      "src/librsi/tuning/project.py::Project._current"
     ],
     "tests": [
       "tests/test_dsc_onboarding.py::test_dsc_011_inspect",
       "tests/test_service_map.py::test_local_service_connects_entry_test_and_benchmark_to_real_work",
-      "tests/test_service_map.py::test_ambiguous_receivers_and_nonlocal_control_flow_stay_unresolved"
+      "tests/test_service_map.py::test_ambiguous_receivers_and_nonlocal_control_flow_stay_unresolved",
+      "tests/test_tuning_screen.py::test_constructed_or_replaced_projects_cannot_claim_a_previous_screen",
+      "tests/test_tuning_screen.py::test_changed_content_policy_invalidates_unchanged_bytes",
+      "tests/test_tuning_screen.py::test_screen_reuse_never_bypasses_descriptor_or_size_checks"
     ],
     "verdict": "covered",
-    "finding": "Two passes over a fresh project give identical drafts. The import sentinel stays absent, excluded and secret-bearing files and links are omitted, and unresolved projects ask for an entry point and trusted tests. The installed static adapter follows simple service instances from a command, test and benchmark, leaving ambiguous receivers and unsupported control flow unresolved.",
+    "finding": "Two passes over a fresh project give identical drafts. The import sentinel stays absent, excluded and secret-bearing files and links are omitted, and unresolved projects ask for an entry point and trusted tests. The installed static adapter follows simple service instances from a command, test and benchmark, leaving ambiguous receivers and unsupported control flow unresolved. A live inspection may reuse a successful content check after an exact path and byte match under the same rules. Replaced projects, changed policies and link or size violations cannot use the shortcut.",
     "gap": ""
   },
   "DSC-012": {

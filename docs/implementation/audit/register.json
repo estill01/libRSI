@@ -1122,6 +1122,7 @@
         "H-51",
         "H-52",
         "H-53",
+        "H-54",
         "R-01",
         "R-04",
         "R-05",
@@ -3619,6 +3620,32 @@
         "tests/test_tuning_exposure.py::test_matching_bindings_can_still_count_equivalent_spellings",
         "tests/test_tuning_exposure.py::test_scout_keeps_a_tie_breaker_from_qualifying_on_reordered_requests",
         "tests/test_tuning_exposure.py::test_conflicting_replay_discards_pending_rows_without_stopping_the_host"
+      ],
+      "effect": "not applicable"
+    },
+    "H-54": {
+      "title": "Avoid scanning unchanged project content on every advisory lookup",
+      "needs": [
+        "H-45",
+        "D-18"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-011",
+        "DSC-089"
+      ],
+      "acceptance": "Preserve reads, bounds, links, policy and complete hash comparisons. Reuse only an earlier positive check on the same path and contents within one inspection. Recheck cancellation, simultaneous projects and same-size edits.",
+      "limit": "Assumes a trusted host and a stable project between checks. No cross-process cache or proof of behavior for dependencies outside the inventory.",
+      "refs": [
+        "src/librsi/discovery/onboarding.py::_Screened.accepts",
+        "src/librsi/tuning/project.py::Project._current",
+        "docs/tuning-project.md",
+        "tests/test_tuning_screen.py::test_choice_screen_reuse_keeps_fresh_reads_and_cancellation",
+        "tests/test_tuning_screen.py::test_constructed_or_replaced_projects_cannot_claim_a_previous_screen",
+        "tests/test_tuning_screen.py::test_additions_and_previously_filtered_files_are_screened_by_exact_path",
+        "tests/test_tuning_screen.py::test_changed_content_policy_invalidates_unchanged_bytes",
+        "tests/test_tuning_screen.py::test_screen_reuse_never_bypasses_descriptor_or_size_checks",
+        "tests/test_tuning_screen.py::test_concurrent_project_checks_share_no_mutable_file_state"
       ],
       "effect": "not applicable"
     }

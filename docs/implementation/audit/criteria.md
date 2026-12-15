@@ -4116,15 +4116,15 @@ A fresh Python process verifies the file manifest and reconstructs the failed co
 
 A fresh small Python project yields a deterministic draft. An import sentinel never runs. Excluded paths, secrets and symlink escapes stay out of the inventory. Unknown entry points produce specific questions.
 
-Two passes over a fresh project give identical drafts. The import sentinel stays absent, excluded and secret-bearing files and links are omitted, and unresolved projects ask for an entry point and trusted tests. The installed static adapter follows simple service instances from a command, test and benchmark, leaving ambiguous receivers and unsupported control flow unresolved.
+Two passes over a fresh project give identical drafts. The import sentinel stays absent, excluded and secret-bearing files and links are omitted, and unresolved projects ask for an entry point and trusted tests. The installed static adapter follows simple service instances from a command, test and benchmark, leaving ambiguous receivers and unsupported control flow unresolved. A live inspection may reuse a successful content check after an exact path and byte match under the same rules. Replaced projects, changed policies and link or size violations cannot use the shortcut.
 
-**Implementation** — [`inspect_project`](../../../src/librsi/discovery/onboarding.py#L221), [`_inventory`](../../../src/librsi/discovery/onboarding.py#L113), [`_read`](../../../src/librsi/discovery/onboarding.py#L93), [`instance_calls`](../../../src/librsi/discovery/understand/_services.py#L105)
+**Implementation** — [`inspect_project`](../../../src/librsi/discovery/onboarding.py#L244), [`_inventory`](../../../src/librsi/discovery/onboarding.py#L133), [`_read`](../../../src/librsi/discovery/onboarding.py#L113), [`instance_calls`](../../../src/librsi/discovery/understand/_services.py#L105), [`_Screened.accepts`](../../../src/librsi/discovery/onboarding.py#L66), [`Project._current`](../../../src/librsi/tuning/project.py#L84)
 
-**Assertions** — [`test_dsc_011_inspect`](../../../tests/test_dsc_onboarding.py#L26), [`test_local_service_connects_entry_test_and_benchmark_to_real_work`](../../../tests/test_service_map.py#L18), [`test_ambiguous_receivers_and_nonlocal_control_flow_stay_unresolved`](../../../tests/test_service_map.py#L115)
+**Assertions** — [`test_dsc_011_inspect`](../../../tests/test_dsc_onboarding.py#L26), [`test_local_service_connects_entry_test_and_benchmark_to_real_work`](../../../tests/test_service_map.py#L18), [`test_ambiguous_receivers_and_nonlocal_control_flow_stay_unresolved`](../../../tests/test_service_map.py#L115), [`test_constructed_or_replaced_projects_cannot_claim_a_previous_screen`](../../../tests/test_tuning_screen.py#L64), [`test_changed_content_policy_invalidates_unchanged_bytes`](../../../tests/test_tuning_screen.py#L128), [`test_screen_reuse_never_bypasses_descriptor_or_size_checks`](../../../tests/test_tuning_screen.py#L141)
 
-[Installed cases](evidence/installed-deea5f9.json) · deea5f9 · 2 passed · 2 of 3 cited functions
+[Installed cases](evidence/installed-deea5f9.json) · deea5f9 · 2 passed · 2 of 6 cited functions
 
-[Historical records](graph.html#DSC-011) · 1 of 3 checks recorded · 0 with matching files
+[Historical records](graph.html#DSC-011) · 1 of 6 checks recorded · 0 with matching files
 
 ### DSC-012
 
@@ -4148,7 +4148,7 @@ Parse a 10% relative gain, preserved functionality, unchanged operating cost and
 
 An evaluator that fails on invocation guards free preview. The plan captures a relative 10% target, case-level behavior, cost and latency limits and continued review. Ambiguity, missing measurements and incompatible overrides prevent admission.
 
-**Implementation** — [`blueprint`](../../../src/librsi/discovery/onboarding.py#L226), [`plan`](../../../src/librsi/sessions/planning.py#L687)
+**Implementation** — [`blueprint`](../../../src/librsi/discovery/onboarding.py#L249), [`plan`](../../../src/librsi/sessions/planning.py#L687)
 
 **Assertions** — [`test_dsc_013_blueprint`](../../../tests/test_dsc_onboarding.py#L212)
 
