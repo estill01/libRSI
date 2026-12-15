@@ -3966,7 +3966,8 @@
         "tests/test_tuning_follow_verify.py::test_named_route_replays_both_served_branches_and_adverse_direct_comparison",
         "tests/test_tuning_follow_verify.py::test_followup_verifier_requires_completed_and_retained",
         "tests/test_tuning_follow_verify.py::test_rejects_changed_report_even_with_recomputed_hashes",
-        "tests/test_tuning_follow_verify.py::test_rejects_resealed_followup_that_conflicts_with_source_or_panel_design"
+        "tests/test_tuning_follow_verify.py::test_rejects_resealed_followup_that_conflicts_with_source_or_panel_design",
+        "tests/test_tuning_follow_verify.py::test_equal_rounded_large_means_preserve_exact_matched_gain"
       ],
       "effect": "not applicable"
     }

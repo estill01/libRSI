@@ -105,6 +105,33 @@ def _independent(x):
     return -x
 
 
+def test_equal_rounded_large_means_preserve_exact_matched_gain():
+    attempts = []
+
+    def query(x, *, blocks: Literal[16, 1] = 16):
+        attempts.append(blocks)
+        return x
+
+    trial = prepare(
+        query,
+        _cases(0),
+        qualification=_cases(8),
+        objective="minimize work",
+        measure=lambda value, case: {"work": 2**60 + attempts[-1] + value % 2},
+    )
+    source = trial.run().result
+    metric = source.improvements["qualification"]["metrics"]["work"]
+    assert metric["baseline"] == metric["candidate"] and metric["lower"] == 15
+    check = trial.prepare_followup(
+        _cases(24),
+        retain_measurements=True,
+        impact=ImpactPolicy(uses=100, value_per_unit=1, compute_unit_cost=1),
+    )
+    report = check.run()
+    assert report["accepted"]
+    verify_followup(source, check.plan, report)
+
+
 def test_reprice_unpriced_source_and_replay_hold_including_fractional_debits():
     calls: list[int] = []
     trial = _trial(calls, priced=False, shift=True)
@@ -128,6 +155,11 @@ def test_reprice_unpriced_source_and_replay_hold_including_fractional_debits():
     assert {r["reason"] for r in report["reasons"]} >= {"constraint"}
     assert report["panels"]["all"]["direct"]["control_violations"] == ("matches_reference",)
     verify_followup(source, study.plan, report)
+    plan, receipt = study.plan.to_dict(), report.to_dict()
+    plan["prior_ratio"][0] += 1
+    _rebind(plan, receipt)
+    with pytest.raises(ValueError, match="prior invoice"):
+        verify_followup(source, plan, receipt)
     for field, forged in (("accepted", True), ("cost_ratios", {}), ("reasons", [])):
         changed = dict(report.to_dict(), **{field: forged})
         _seal(changed)

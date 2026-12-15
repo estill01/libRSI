@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1165 distinct tests across the reviews and work register, including 391 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1166 distinct tests across the reviews and work register, including 392 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,7 +37,7 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 898 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 899 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
@@ -2783,8 +2783,9 @@ Related work includes EVA-011, EVA-012, DSC-016.
 - [`verify_followup`](../../../src/librsi/tuning/_follow_verify.py#L344)
 - [`tuning-followup.md`](../../../docs/tuning-followup.md)
 - [`test_verify_paid_followup_json_offline_with_separate_root`](../../../tests/test_tuning_follow_verify.py#L82)
-- [`test_reprice_unpriced_source_and_replay_hold_including_fractional_debits`](../../../tests/test_tuning_follow_verify.py#L108)
-- [`test_named_route_replays_both_served_branches_and_adverse_direct_comparison`](../../../tests/test_tuning_follow_verify.py#L138)
-- [`test_followup_verifier_requires_completed_and_retained`](../../../tests/test_tuning_follow_verify.py#L183)
-- [`test_rejects_changed_report_even_with_recomputed_hashes`](../../../tests/test_tuning_follow_verify.py#L214)
-- [`test_rejects_resealed_followup_that_conflicts_with_source_or_panel_design`](../../../tests/test_tuning_follow_verify.py#L249)
+- [`test_reprice_unpriced_source_and_replay_hold_including_fractional_debits`](../../../tests/test_tuning_follow_verify.py#L135)
+- [`test_named_route_replays_both_served_branches_and_adverse_direct_comparison`](../../../tests/test_tuning_follow_verify.py#L170)
+- [`test_followup_verifier_requires_completed_and_retained`](../../../tests/test_tuning_follow_verify.py#L215)
+- [`test_rejects_changed_report_even_with_recomputed_hashes`](../../../tests/test_tuning_follow_verify.py#L246)
+- [`test_rejects_resealed_followup_that_conflicts_with_source_or_panel_design`](../../../tests/test_tuning_follow_verify.py#L281)
+- [`test_equal_rounded_large_means_preserve_exact_matched_gain`](../../../tests/test_tuning_follow_verify.py#L108)
