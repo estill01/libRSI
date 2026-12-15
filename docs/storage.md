@@ -43,6 +43,40 @@ separately identified envelope for the retry. Conflicting semantic data or
 other metadata is rejected. Keep external side effects idempotent. No local
 transaction can guarantee exactly-once remote execution.
 
+## Atomic runtime updates
+
+Pass one bounded workflow update to `persist_transitions(store, update.transitions)`.
+With `SQLiteRuntimeStore`, a single transaction covers the entire update, even
+when it spans several runs. Previous commitments survive a failed update.
+Each new event must replay under the current rules. The store compares the
+complete bytes of the touched histories with the expected trajectories before
+commit. A duplicate at a prior position is safe only when its bytes match.
+The return value is the current state of the last run in the update, or
+`None` for an empty update.
+
+An application that requires atomicity can check for it before issuing work.
+
+~~~python
+from librsi import AtomicRuntimeStore, RuntimeStore, Transition
+
+def save_update(store: RuntimeStore, items: tuple[Transition, ...]):
+    if not isinstance(store, AtomicRuntimeStore) or not store.supports_atomic_updates:
+        raise RuntimeError("This operation needs an atomic runtime store")
+    return store.append_batch(items)
+~~~
+
+The base `RuntimeStore` contract still works. On stores without the optional
+extension, `persist_transitions` calls `append` in order and an error can leave
+a committed prefix. A SQLite subclass overriding `append` must explicitly opt
+into batches and apply its own checks to them. Use `append` directly for a
+separate commit after every event.
+
+Keep each update small. One SQLite writer holds the transaction for replay,
+insertions and the final comparison. It reads each touched prefix once and
+reads the resulting history once. Full state projections still grow with the
+run. Commit before the next host call and use an idempotent host receipt for
+recovery. A database rollback cannot undo a host operation.
+
 ## Optional compression
 
 `compress=True` applies to new records in the learning stores and

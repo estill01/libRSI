@@ -6698,13 +6698,29 @@
       "needs": [
         "H-105"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "AUD-009"
       ],
       "acceptance": "Check each new event by strict deterministic replay, re-read stored projections before commit, preserve accepted duplicates and stop at conflicting or damaged rows. Cover reopening, multi-run updates, cancellation, concurrent handles and replaceable backends. Bound prefix reads per update.",
       "limit": "A batch may commit only already produced transitions. Never hold a database lock across callbacks or infer that a host effect completed.",
-      "refs": [],
+      "refs": [
+        "src/librsi/__init__.py",
+        "src/librsi/runtime/__init__.py",
+        "src/librsi/runtime/store.py",
+        "src/librsi/runtime/sqlite.py",
+        "tests/test_runtime_batch.py",
+        "tests/test_runtime_batch.py::test_one_update_replays_each_event_once_and_requires_a_fresh_read_afterwards",
+        "tests/test_runtime_batch.py::test_interleaved_update_rolls_back_all_runs_on_a_late_conflict",
+        "tests/test_runtime_batch.py::test_storage_error_before_the_last_projection_leaves_only_the_prior_update",
+        "tests/test_runtime_batch.py::test_recheck_detects_earlier_run_damage_from_later_writes",
+        "tests/test_runtime_batch.py::test_rejects_drift_outside_the_semantic_root_and_a_missing_prefix",
+        "tests/test_runtime_batch.py::test_competing_handles_settle_one_result_and_converge_on_exact_retries",
+        "tests/test_runtime_batch.py::test_interrupt_while_closing_a_run_leaves_the_original_reservation_live",
+        "tests/test_runtime_batch.py::test_automatic_batching_does_not_bypass_an_append_override",
+        "tests/test_runtime_batch.py::test_cancellation_closes_the_batch_without_spending_pending_capacity",
+        "tests/test_runtime_batch.py::test_batch_cannot_import_a_legacy_rounding_exception_as_a_new_event"
+      ],
       "effect": "not applicable"
     }
   }

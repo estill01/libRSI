@@ -18,7 +18,7 @@ from .records import (
 )
 from .sqlite import SQLiteRuntimeStore
 from .sqlite_schema import RUNTIME_SCHEMA_VERSION
-from .store import RuntimeStore, persist_transitions
+from .store import AtomicRuntimeStore, RuntimeStore, persist_transitions
 
 __all__ = [
     "ACTION_RESULT_DISPOSITIONS",
@@ -29,6 +29,7 @@ __all__ = [
     "TERMINAL_RUN_STATUSES",
     "Action",
     "ActionResult",
+    "AtomicRuntimeStore",
     "Event",
     "Run",
     "RunBudget",

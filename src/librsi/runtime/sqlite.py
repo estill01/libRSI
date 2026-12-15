@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from threading import RLock
@@ -19,6 +20,7 @@ from .sqlite_schema import (
     migrate_runtime_schema,
     validate_runtime_schema,
 )
+from .store import _transitions
 
 _RecordT = TypeVar("_RecordT", bound=SemanticRecord)
 
@@ -59,9 +61,6 @@ class _RecordCodec:
         self._record_cache = _DecodeCache()
         self._record_encoder = _RecordEncoder()
         self._encoded: dict[int, tuple[SemanticRecord, str]] = {}
-        self._replay_run: str | None = None
-        self._replay_events: tuple[str, ...] = ()
-        self._replay_trace: tuple[Transition, ...] = ()
 
     def decode(
         self,
@@ -87,29 +86,6 @@ class _RecordCodec:
             cached = (record, self._record_encoder.serialize(record))
             self._encoded[id(record)] = cached
         return cached[1]
-
-    def replay(self, run: Run, events: tuple[Event, ...]) -> tuple[Transition, ...]:
-        run_bytes = self.serialize(run)
-        event_bytes = tuple(self.serialize(event) for event in events)
-        prefix_size = len(self._replay_events)
-        if (
-            self._replay_run == run_bytes
-            and len(event_bytes) >= prefix_size
-            and event_bytes[:prefix_size] == self._replay_events
-        ):
-            trace = list(self._replay_trace)
-            state = None if not trace else trace[-1].next_state
-            for event in events[prefix_size:]:
-                transition = RuntimeEngine._replay_event(run, state, event)
-                trace.append(transition)
-                state = transition.next_state
-            replayed = tuple(trace)
-        else:
-            replayed = RuntimeEngine.replay_trace(run, events)
-        self._replay_run = run_bytes
-        self._replay_events = event_bytes
-        self._replay_trace = replayed
-        return replayed
 
 
 class SQLiteRuntimeStore:
@@ -260,7 +236,10 @@ class SQLiteRuntimeStore:
         return tuple(checked)
 
     def _history_locked(
-        self, run_id: str, codec: _RecordCodec | None = None
+        self,
+        run_id: str,
+        codec: _RecordCodec | None = None,
+        expected: tuple[Transition, ...] | None = None,
     ) -> _RuntimeHistory | None:
         codec = _RecordCodec() if codec is None else codec
         run = self._run_locked(run_id, codec)
@@ -269,17 +248,23 @@ class SQLiteRuntimeStore:
         events = self._events_locked(run, codec)
         if not events:
             raise ValueError("stored runtime history is incomplete")
-        first_read = not codec._replay_trace
-        transitions = codec.replay(run, events)
+        if expected is None:
+            transitions = RuntimeEngine.replay_trace(run, events)
+        else:
+            # Each new event has already passed strict replay. Compare the
+            # actual stored chain with exactly that trace before committing.
+            if len(events) != len(expected) or codec.serialize(run) != codec.serialize(
+                expected[-1].next_state.run
+            ):
+                raise ValueError("stored runtime run or history length changed during append")
+            transitions = expected
         # Equality of SemanticRecord excludes metadata. Check the event bytes too.
         if any(
             codec.serialize(event) != codec.serialize(transition.event)
             for event, transition in zip(events, transitions, strict=True)
         ):
             raise ValueError("stored runtime transition chain is not exact")
-        transitions = self._check_projections(run, transitions, codec, original=first_read)
-        # A subsequent append cites the exact verified durable predecessor.
-        codec._replay_trace = transitions
+        transitions = self._check_projections(run, transitions, codec, original=expected is None)
         states = tuple(transition.next_state for transition in transitions)
 
         current = self._connection.execute(
@@ -299,151 +284,47 @@ class SQLiteRuntimeStore:
 
         return _RuntimeHistory(run, events, states, transitions)
 
-    def append(self, transition: Transition) -> RunState:
-        with self._lock:
-            return self._append_locked(transition)
+    @property
+    def supports_atomic_updates(self) -> bool:
+        # Do not route around a subclass or instance that gates single writes.
+        return getattr(self.append, "__func__", None) is SQLiteRuntimeStore.append
 
-    def _append_locked(self, transition: Transition) -> RunState:
-        self._ensure_open()
+    def append(self, transition: Transition) -> RunState:
         if not isinstance(transition, Transition):
             raise TypeError("runtime append requires a Transition")
-        run = transition.next_state.run
-        run_id = run.run_id
-        codec = _RecordCodec()
-        transition_bytes = codec.serialize(transition)
-        event_bytes = codec.serialize(transition.event)
-        state_bytes = codec.serialize(transition.next_state)
-        run_bytes = codec.serialize(run)
+        with self._lock:
+            return self._commit_locked((transition,))
 
+    def append_batch(self, transitions: Sequence[Transition]) -> RunState | None:
+        """Commit an ordered update across one or more runs in one transaction."""
+        if not self.supports_atomic_updates:
+            raise TypeError("an append override must explicitly support atomic updates")
+        batch = _transitions(transitions)
+        with self._lock:
+            self._ensure_open()
+            return self._commit_locked(batch) if batch else None
+
+    def _commit_locked(self, batch: tuple[Transition, ...]) -> RunState:
+        self._ensure_open()
+        codec = _RecordCodec()
+        traces: dict[str, list[Transition]] = {}
         self._connection.execute("BEGIN IMMEDIATE")
         try:
             validate_runtime_schema(self._connection)
-            history = self._history_locked(run_id, codec)
-            conflicts = self._connection.execute(
-                """
-                SELECT transition_root, run_id, sequence, serialized
-                FROM runtime_transitions
-                WHERE transition_root = ? OR (run_id = ? AND sequence = ?)
-                """,
-                (transition.root, run_id, transition.event.sequence),
-            ).fetchall()
-            if conflicts:
-                if (
-                    len(conflicts) == 1
-                    and conflicts[0]["transition_root"] == transition.root
-                    and conflicts[0]["run_id"] == run_id
-                    and conflicts[0]["sequence"] == transition.event.sequence
-                    and decode_text(conflicts[0]["serialized"]) == transition_bytes
-                    and history is not None
-                ):
-                    self._connection.commit()
-                    return history.state
-                raise ValueError("duplicate runtime transition has divergent bytes or position")
+            for run_id in dict.fromkeys(item.next_state.run.run_id for item in batch):
+                history = self._history_locked(run_id, codec)
+                traces[run_id] = [] if history is None else list(history.transitions)
+            for transition in batch:
+                self._append_locked(transition, traces[transition.next_state.run.run_id], codec)
 
-            candidate_events: tuple[Event, ...]
-            if history is None:
-                if transition.event.sequence != 0 or transition.prior_state is not None:
-                    raise RSITransitionError("new runtime history must begin at transition zero")
-                self._connection.execute(
-                    "INSERT INTO runtime_runs(run_id, run_root, serialized) VALUES (?, ?, ?)",
-                    (run_id, run.root, self._encode(run_bytes)),
-                )
-                candidate_events = (transition.event,)
-            else:
-                if codec.serialize(history.run) != run_bytes:
-                    raise ValueError("runtime transition run diverges from stored run bytes")
-                if transition.event.sequence != history.state.sequence + 1:
-                    raise RSITransitionError("runtime transition sequence is not append-only")
-                if transition.prior_state != history.state.ref:
-                    raise RSITransitionError("runtime transition does not cite current state")
-                if transition.event.previous_event != history.events[-1].ref:
-                    raise RSITransitionError("runtime event does not cite current event")
-                candidate_events = (*history.events, transition.event)
-
-            expected = codec.replay(run, candidate_events)[-1]
-            if codec.serialize(expected) != transition_bytes:
-                raise RSITransitionError(
-                    "runtime transition is not the deterministic result of its event history"
-                )
-
-            self._connection.execute(
-                """
-                INSERT INTO runtime_events(run_id, sequence, event_root, serialized)
-                VALUES (?, ?, ?, ?)
-                """,
-                (
-                    run_id,
-                    transition.event.sequence,
-                    transition.event.root,
-                    self._encode(event_bytes),
-                ),
-            )
-            self._connection.execute(
-                """
-                INSERT INTO runtime_states(state_root, run_id, sequence, serialized)
-                VALUES (?, ?, ?, ?)
-                """,
-                (
-                    transition.next_state.root,
-                    run_id,
-                    transition.event.sequence,
-                    self._encode(state_bytes),
-                ),
-            )
-            self._connection.execute(
-                """
-                INSERT INTO runtime_transitions(
-                    transition_root, run_id, sequence, event_root,
-                    prior_state_root, next_state_root, serialized
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    transition.root,
-                    run_id,
-                    transition.event.sequence,
-                    transition.event.root,
-                    None if transition.prior_state is None else transition.prior_state.root,
-                    transition.next_state.root,
-                    self._encode(transition_bytes),
-                ),
-            )
-            if history is None:
-                self._connection.execute(
-                    """
-                    INSERT INTO runtime_current(run_id, state_root, sequence, transition_root)
-                    VALUES (?, ?, ?, ?)
-                    """,
-                    (
-                        run_id,
-                        transition.next_state.root,
-                        transition.event.sequence,
-                        transition.root,
-                    ),
-                )
-            else:
-                updated = self._connection.execute(
-                    """
-                    UPDATE runtime_current
-                    SET state_root = ?, sequence = ?, transition_root = ?
-                    WHERE run_id = ? AND state_root = ? AND sequence = ?
-                    """,
-                    (
-                        transition.next_state.root,
-                        transition.event.sequence,
-                        transition.root,
-                        run_id,
-                        history.state.root,
-                        history.state.sequence,
-                    ),
-                )
-                if updated.rowcount != 1:
-                    raise ValueError("runtime current state changed during append")
-
-            stored = self._history_locked(run_id, codec)
-            if stored is None:  # pragma: no cover - transaction insertion invariant
-                raise RuntimeError("runtime history disappeared during append")
+            # A later write (including a trigger) can affect an earlier run.
+            # Recheck every touched run after the final insert and before commit.
+            for run_id, trace in traces.items():
+                if self._history_locked(run_id, codec, tuple(trace)) is None:
+                    raise ValueError("runtime history disappeared during append")
+            result = traces[batch[-1].next_state.run.run_id][-1].next_state
             self._connection.commit()
-            return stored.state
+            return result
         except BaseException as error:
             self._connection.rollback()
             if not isinstance(error, Exception) or isinstance(
@@ -451,6 +332,122 @@ class SQLiteRuntimeStore:
             ):
                 raise
             raise ValueError("SQLite runtime transition append failed") from error
+
+    def _append_locked(
+        self, transition: Transition, trace: list[Transition], codec: _RecordCodec
+    ) -> None:
+        run = transition.next_state.run
+        run_id = run.run_id
+        transition_bytes = codec.serialize(transition)
+        sequence = transition.event.sequence
+        if 0 <= sequence < len(trace):
+            if codec.serialize(trace[sequence]) == transition_bytes:
+                return
+            raise ValueError("duplicate runtime transition has divergent bytes or position")
+
+        prior = trace[-1].next_state if trace else None
+        run_bytes = codec.serialize(run)
+        if prior is None:
+            if sequence != 0 or transition.prior_state is not None:
+                raise RSITransitionError("new runtime history must begin at transition zero")
+        else:
+            if codec.serialize(prior.run) != run_bytes:
+                raise ValueError("runtime transition run diverges from stored run bytes")
+            if sequence != prior.sequence + 1:
+                raise RSITransitionError("runtime transition sequence is not append-only")
+            if transition.prior_state != prior.ref:
+                raise RSITransitionError("runtime transition does not cite current state")
+            if transition.event.previous_event != prior.last_event:
+                raise RSITransitionError("runtime event does not cite current event")
+
+        # The historical rounding exception in replay_trace must never apply
+        # to a newly appended event, even when supplied alongside the prefix.
+        expected = RuntimeEngine._replay_event(run, prior, transition.event)
+        if codec.serialize(expected) != transition_bytes:
+            raise RSITransitionError(
+                "runtime transition is not the deterministic result of its event history"
+            )
+        event_bytes = codec.serialize(transition.event)
+        state_bytes = codec.serialize(transition.next_state)
+        if prior is None:
+            self._connection.execute(
+                "INSERT INTO runtime_runs(run_id, run_root, serialized) VALUES (?, ?, ?)",
+                (run_id, run.root, self._encode(run_bytes)),
+            )
+        self._connection.execute(
+            """
+            INSERT INTO runtime_events(run_id, sequence, event_root, serialized)
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                run_id,
+                transition.event.sequence,
+                transition.event.root,
+                self._encode(event_bytes),
+            ),
+        )
+        self._connection.execute(
+            """
+            INSERT INTO runtime_states(state_root, run_id, sequence, serialized)
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                transition.next_state.root,
+                run_id,
+                transition.event.sequence,
+                self._encode(state_bytes),
+            ),
+        )
+        self._connection.execute(
+            """
+            INSERT INTO runtime_transitions(
+                transition_root, run_id, sequence, event_root,
+                prior_state_root, next_state_root, serialized
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                transition.root,
+                run_id,
+                transition.event.sequence,
+                transition.event.root,
+                None if transition.prior_state is None else transition.prior_state.root,
+                transition.next_state.root,
+                self._encode(transition_bytes),
+            ),
+        )
+        if prior is None:
+            self._connection.execute(
+                """
+                INSERT INTO runtime_current(run_id, state_root, sequence, transition_root)
+                VALUES (?, ?, ?, ?)
+                """,
+                (
+                    run_id,
+                    transition.next_state.root,
+                    transition.event.sequence,
+                    transition.root,
+                ),
+            )
+        else:
+            updated = self._connection.execute(
+                """
+                UPDATE runtime_current
+                SET state_root = ?, sequence = ?, transition_root = ?
+                WHERE run_id = ? AND state_root = ? AND sequence = ?
+                """,
+                (
+                    transition.next_state.root,
+                    transition.event.sequence,
+                    transition.root,
+                    run_id,
+                    prior.root,
+                    prior.sequence,
+                ),
+            )
+            if updated.rowcount != 1:
+                raise ValueError("runtime current state changed during append")
+
+        trace.append(expected)
 
     def _read_history(self, run_id: str) -> _RuntimeHistory | None:
         with self._lock:

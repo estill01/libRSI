@@ -25,19 +25,46 @@ class RuntimeStore(Protocol):
     def close(self) -> None: ...
 
 
+@runtime_checkable
+class AtomicRuntimeStore(RuntimeStore, Protocol):
+    """Optional extension for stores that can commit a whole update or none of it."""
+
+    @property
+    def supports_atomic_updates(self) -> bool: ...
+
+    def append_batch(self, transitions: Sequence[Transition]) -> RunState | None:
+        """Append in order. Return the last run's current state, or None for an empty update."""
+        ...
+
+
+def _transitions(transitions: Sequence[Transition]) -> tuple[Transition, ...]:
+    if isinstance(transitions, (str, bytes, bytearray)) or not isinstance(transitions, Sequence):
+        raise TypeError("runtime transitions must be a sequence")
+    batch = tuple(transitions)
+    if any(not isinstance(item, Transition) for item in batch):
+        raise TypeError("runtime transitions must contain Transition values")
+    return batch
+
+
 def persist_transitions(
     store: RuntimeStore,
     transitions: Sequence[Transition],
 ) -> RunState | None:
-    """Append a bounded trace through only the replaceable store contract."""
+    """Persist one bounded workflow update, atomically when supported.
 
+    The base RuntimeStore contract still allows a committed prefix on failure.
+    Callers that require atomicity can check the extension and call append_batch.
+    """
     if not isinstance(store, RuntimeStore):
         raise TypeError("runtime persistence requires a RuntimeStore")
-    if isinstance(transitions, (str, bytes, bytearray)) or not isinstance(transitions, Sequence):
-        raise TypeError("runtime transitions must be a sequence")
+    batch = _transitions(transitions)
+    if (
+        len(batch) > 1
+        and isinstance(store, AtomicRuntimeStore)
+        and store.supports_atomic_updates is True
+    ):
+        return store.append_batch(batch)
     state: RunState | None = None
-    for transition in transitions:
-        if not isinstance(transition, Transition):
-            raise TypeError("runtime transitions must contain Transition values")
+    for transition in batch:
         state = store.append(transition)
     return state
