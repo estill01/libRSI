@@ -97,25 +97,32 @@ class Target:
 
     @classmethod
     def procedure(cls, procedure: Procedure, *, environment: Environment | None = None) -> Target:
-        if not procedure.parameters:
-            raise ValueError("declare tunable procedure parameters")
+        """Run the exact original at the initial point and revise only changed parameters."""
+        if not procedure.parameters or "tune" not in procedure.transformations:
+            raise ValueError("declare tunable procedure parameters and allow tuning")
+        domain = Space.from_dict(procedure.parameters)
+        initial = {k: procedure.config[k] for k in procedure.parameters if k in procedure.config}
+        baseline = digest(domain.validate(initial))
+
+        # Earlier adapters made a child even at the initial point. Host bindings
+        # can observe the changed root. Normalizing a real parameter can also
+        # change an expression's output type. Keep unaffected profiles replayable.
+        version = procedure.root
+        if (
+            procedure.implementation not in ("expression", "pipeline")
+            or digest(initial) != baseline
+        ):
+            version = digest(["librsi.procedure-target.v2", version])
 
         def run(config: Config, case: Mapping[str, Any], *, ledger: Ledger) -> FrozenMap:
-            executable = procedure.revise(**config)
+            executable = procedure if digest(config) == baseline else procedure.revise(**config)
             return executable.run(
                 {key: case[key] for key in executable.inputs},
                 ledger=ledger,
                 environment=environment,
             )
 
-        return cls(
-            procedure.name,
-            {k: procedure.config[k] for k in procedure.parameters if k in procedure.config},
-            Space.from_dict(procedure.parameters),
-            run,
-            procedure.root,
-            procedure.kind,
-        )
+        return cls(procedure.name, initial, domain, run, version, procedure.kind)
 
     @classmethod
     def function(

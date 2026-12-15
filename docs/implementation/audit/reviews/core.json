@@ -257,16 +257,18 @@
       "src/librsi/representations/procedure.py::Procedure.__post_init__",
       "src/librsi/representations/procedure.py::Procedure.revise",
       "src/librsi/representations/procedure.py::Procedure.substitute",
-      "src/librsi/search/space.py::Space.validate"
+      "src/librsi/search/space.py::Space.validate",
+      "src/librsi/autonomous/contracts.py::Target.procedure"
     ],
     "tests": [
       "tests/test_procedures.py::test_typed_snapshots_changes_and_compatible_substitution",
       "tests/test_procedures.py::test_bad_procedures_rejected",
       "tests/test_procedures.py::test_switching_parameters_discards_only_previously_active_dimensions",
-      "tests/test_audit_core.py::test_revision_resolves_active_children_with_normalized_real_parent"
+      "tests/test_audit_core.py::test_revision_resolves_active_children_with_normalized_real_parent",
+      "tests/test_procedure_baseline.py::test_substitution_only_procedure_is_executable_but_not_a_tuning_target"
     ],
     "verdict": "covered",
-    "finding": "Declared dimensions constrain tuning and the transformation list admits only tuning or substitution. Tests reject an unknown edit, undeclared expression replacement and an out-of-range offset. Updating a real parent from 1.0 to 1 preserves its active child, while a genuine switch removes it.",
+    "finding": "Declared dimensions constrain tuning and the transformation list admits only tuning or substitution. Tests reject an unknown edit, undeclared expression replacement and an out-of-range offset. Updating a real parent from 1.0 to 1 preserves its active child, while a genuine switch removes it. A procedure permitting substitution alone is rejected as a tuning target before spending.",
     "gap": ""
   },
   "REP-006": {
@@ -274,15 +276,18 @@
       "src/librsi/representations/procedure.py::Procedure.root",
       "src/librsi/representations/procedure.py::Procedure.to_dict",
       "src/librsi/representations/procedure.py::Procedure.revise",
-      "src/librsi/representations/procedure.py::Procedure.snapshot"
+      "src/librsi/representations/procedure.py::Procedure.snapshot",
+      "src/librsi/autonomous/contracts.py::Target.procedure"
     ],
     "tests": [
       "tests/test_procedures.py::test_typed_snapshots_changes_and_compatible_substitution",
       "tests/test_audit_core.py::test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after",
-      "tests/test_audit_core.py::test_revision_resolves_active_children_with_normalized_real_parent"
+      "tests/test_audit_core.py::test_revision_resolves_active_children_with_normalized_real_parent",
+      "tests/test_procedure_baseline.py::test_host_receives_original_revision_for_serving_and_comparison",
+      "tests/test_procedure_baseline.py::test_expression_report_replays_but_changed_host_adapter_requires_new_profile"
     ],
     "verdict": "covered",
-    "finding": "Each revision hashes the complete procedure document. The tests check that a revision points to the preceding root, that changing a child marks only that component stale and that reconstructing a nested workflow preserves its root.",
+    "finding": "Each revision hashes the complete procedure document. The tests check that a revision points to the preceding root, that changing a child marks only that component stale and that reconstructing a nested workflow preserves its root. The host receives the exact original root for the incumbent. Affected adapters now have a distinct version so earlier measurements cannot authorize this change. A stable expression still replays.",
     "gap": ""
   },
   "REP-007": {
@@ -337,10 +342,12 @@
     ],
     "tests": [
       "tests/test_audit_core.py::test_parameterized_procedure_runs_a_bounded_recursive_comparison",
-      "tests/test_autonomous.py::test_function_and_expression_are_measured_via_the_same_interface"
+      "tests/test_autonomous.py::test_function_and_expression_are_measured_via_the_same_interface",
+      "tests/test_procedure_baseline.py::test_host_receives_original_revision_for_serving_and_comparison",
+      "tests/test_procedure_baseline.py::test_normalized_initial_point_preserves_original_types_and_distinct_choices"
     ],
     "verdict": "covered",
-    "finding": "A parameterized arithmetic procedure becomes a target versioned by its root. One recursive level evaluates two selector candidates under a 21-evaluation ceiling. A qualified offset remains a recommendation and the active implementation still runs unchanged. A procedure without tuning dimensions is refused.",
+    "finding": "A parameterized arithmetic procedure becomes a target versioned by its root. One recursive level evaluates two selector candidates under a 21-evaluation ceiling. A qualified offset remains a recommendation and the active implementation still runs unchanged. A procedure without tuning dimensions is refused. The serving and trial paths preserve the original binding at the normalized initial point. A distinct typed choice still receives a revised procedure.",
     "gap": ""
   },
   "JAZ-001": {

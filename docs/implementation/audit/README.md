@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1208 distinct tests across the reviews and work register, including 419 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1212 distinct tests across the reviews and work register, including 423 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 3 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 4 candidate inputs have changed. 3 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 937 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 941 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-21, E-33, H-65, H-66, H-67
+**Locally actionable** · D-21, E-33, H-65, H-67
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-21, E-33, H-65, H-66, H-67, X-03, X-04
+1. D-21, E-33, H-65, H-67, X-03, X-04
 2. R-22, X-05
 3. R-02
 4. R-03
@@ -101,7 +101,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-37](#h-37) Prevent trivial aliases from counting as replication | A-02 | checked | not applicable
 3 | [H-38](#h-38) Decline a search observation after branch cancellation | H-02 | checked | not applicable
 3 | [H-44](#h-44) Stop catalog replication when authority ends | H-01 | checked | not applicable
-3 | [H-66](#h-66) Bind the incumbent to the actual procedure the host serves | A-02 | active | untested
+3 | [H-66](#h-66) Bind the incumbent to the actual procedure the host serves | A-02 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
 3 | [R-09](#r-09) Recover the adaptive implementation and package history | A-03 | checked | not applicable
@@ -2641,7 +2641,7 @@ These are conditional estimates at the original measured effects.
 Related work includes EVA-011, DSC-089, B48.
 
 - [`reprice_impact`](../../../src/librsi/autonomous/scenario.py#L276)
-- [`Result.reprice_impact`](../../../src/librsi/autonomous/contracts.py#L441)
+- [`Result.reprice_impact`](../../../src/librsi/autonomous/contracts.py#L448)
 - [`Recommendation.reprice_impact`](../../../src/librsi/tuning/study.py#L167)
 - [`tuning-impact.md`](../../../docs/tuning-impact.md)
 - [`test_short_horizon_reverses_the_verification_projection_without_another_call`](../../../tests/test_impact_scenarios.py#L24)
@@ -3071,6 +3071,13 @@ Preserve the original implementation root for every unmodified call and a distin
 A host must resolve the registered procedure and independently attest any implementation outside the stored definition.
 
 Related work includes REP-005, REP-006, REP-010.
+
+- [`computational-procedures.md`](../../../docs/computational-procedures.md)
+- [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L99)
+- [`test_host_receives_original_revision_for_serving_and_comparison`](../../../tests/test_procedure_baseline.py#L47)
+- [`test_expression_report_replays_but_changed_host_adapter_requires_new_profile`](../../../tests/test_procedure_baseline.py#L73)
+- [`test_normalized_initial_point_preserves_original_types_and_distinct_choices`](../../../tests/test_procedure_baseline.py#L103)
+- [`test_substitution_only_procedure_is_executable_but_not_a_tuning_target`](../../../tests/test_procedure_baseline.py#L124)
 
 ### H-67
 

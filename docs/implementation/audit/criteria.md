@@ -188,13 +188,13 @@ Nested pipelines carry a registered adjustment into an arithmetic check. The tes
 
 Represent parameter spaces and permissible structural transformations. Validate contracts, execute and substitute compatible procedures
 
-Declared dimensions constrain tuning and the transformation list admits only tuning or substitution. Tests reject an unknown edit, undeclared expression replacement and an out-of-range offset. Updating a real parent from 1.0 to 1 preserves its active child, while a genuine switch removes it.
+Declared dimensions constrain tuning and the transformation list admits only tuning or substitution. Tests reject an unknown edit, undeclared expression replacement and an out-of-range offset. Updating a real parent from 1.0 to 1 preserves its active child, while a genuine switch removes it. A procedure permitting substitution alone is rejected as a tuning target before spending.
 
-**Implementation** — [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L82), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187), [`Procedure.substitute`](../../../src/librsi/representations/procedure.py#L207), [`Space.validate`](../../../src/librsi/search/space.py#L227)
+**Implementation** — [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L82), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187), [`Procedure.substitute`](../../../src/librsi/representations/procedure.py#L207), [`Space.validate`](../../../src/librsi/search/space.py#L227), [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L99)
 
-**Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104), [`test_switching_parameters_discards_only_previously_active_dimensions`](../../../tests/test_procedures.py#L199), [`test_revision_resolves_active_children_with_normalized_real_parent`](../../../tests/test_audit_core.py#L89)
+**Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104), [`test_switching_parameters_discards_only_previously_active_dimensions`](../../../tests/test_procedures.py#L199), [`test_revision_resolves_active_children_with_normalized_real_parent`](../../../tests/test_audit_core.py#L89), [`test_substitution_only_procedure_is_executable_but_not_a_tuning_target`](../../../tests/test_procedure_baseline.py#L124)
 
-[Historical records](graph.html#REP-005) · 3 of 4 checks recorded · 0 with matching files
+[Historical records](graph.html#REP-005) · 3 of 5 checks recorded · 0 with matching files
 
 ### REP-006
 
@@ -202,13 +202,13 @@ Declared dimensions constrain tuning and the transformation list admits only tun
 
 Support versioned implementations with stable identities. Validate contracts, execute and substitute compatible procedures
 
-Each revision hashes the complete procedure document. The tests check that a revision points to the preceding root, that changing a child marks only that component stale and that reconstructing a nested workflow preserves its root.
+Each revision hashes the complete procedure document. The tests check that a revision points to the preceding root, that changing a child marks only that component stale and that reconstructing a nested workflow preserves its root. The host receives the exact original root for the incumbent. Affected adapters now have a distinct version so earlier measurements cannot authorize this change. A stable expression still replays.
 
-**Implementation** — [`Procedure.root`](../../../src/librsi/representations/procedure.py#L168), [`Procedure.to_dict`](../../../src/librsi/representations/procedure.py#L153), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187), [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L172)
+**Implementation** — [`Procedure.root`](../../../src/librsi/representations/procedure.py#L168), [`Procedure.to_dict`](../../../src/librsi/representations/procedure.py#L153), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187), [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L172), [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L99)
 
-**Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108), [`test_revision_resolves_active_children_with_normalized_real_parent`](../../../tests/test_audit_core.py#L89)
+**Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108), [`test_revision_resolves_active_children_with_normalized_real_parent`](../../../tests/test_audit_core.py#L89), [`test_host_receives_original_revision_for_serving_and_comparison`](../../../tests/test_procedure_baseline.py#L47), [`test_expression_report_replays_but_changed_host_adapter_requires_new_profile`](../../../tests/test_procedure_baseline.py#L73)
 
-[Historical records](graph.html#REP-006) · 1 of 3 checks recorded · 0 with matching files
+[Historical records](graph.html#REP-006) · 1 of 5 checks recorded · 0 with matching files
 
 ### REP-007
 
@@ -258,13 +258,13 @@ The host supplies bindings, grants and exact dependency versions separately from
 
 Enable any eligible computational representation to become a recursive improvement target. Validate contracts, execute and substitute compatible procedures
 
-A parameterized arithmetic procedure becomes a target versioned by its root. One recursive level evaluates two selector candidates under a 21-evaluation ceiling. A qualified offset remains a recommendation and the active implementation still runs unchanged. A procedure without tuning dimensions is refused.
+A parameterized arithmetic procedure becomes a target versioned by its root. One recursive level evaluates two selector candidates under a 21-evaluation ceiling. A qualified offset remains a recommendation and the active implementation still runs unchanged. A procedure without tuning dimensions is refused. The serving and trial paths preserve the original binding at the normalized initial point. A distinct typed choice still receives a revised procedure.
 
 **Implementation** — [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L99), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L200), [`_selector`](../../../src/librsi/autonomous/engine.py#L47), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187)
 
-**Assertions** — [`test_parameterized_procedure_runs_a_bounded_recursive_comparison`](../../../tests/test_audit_core.py#L60), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133)
+**Assertions** — [`test_parameterized_procedure_runs_a_bounded_recursive_comparison`](../../../tests/test_audit_core.py#L60), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_host_receives_original_revision_for_serving_and_comparison`](../../../tests/test_procedure_baseline.py#L47), [`test_normalized_initial_point_preserves_original_types_and_distinct_choices`](../../../tests/test_procedure_baseline.py#L103)
 
-[Historical records](graph.html#REP-010) · 1 of 2 checks recorded · 0 with matching files
+[Historical records](graph.html#REP-010) · 1 of 4 checks recorded · 0 with matching files
 
 ## B2 · JAZ, DSPy and GEPA
 
@@ -2556,7 +2556,7 @@ Support ordinary callable and configuration adapters. Run installed examples thr
 
 A target can return a validated configuration, invoke a callable or execute a versioned procedure. The tests qualify the same offset with a function and an expression, keep the initial setting active and exercise an operator-bound callable through all three transports.
 
-**Implementation** — [`Target.function`](../../../src/librsi/autonomous/contracts.py#L121), [`Target.execute`](../../../src/librsi/autonomous/contracts.py#L156), [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L99), [`offline_binding`](../../../src/librsi/cli/autonomous.py#L12)
+**Implementation** — [`Target.function`](../../../src/librsi/autonomous/contracts.py#L128), [`Target.execute`](../../../src/librsi/autonomous/contracts.py#L163), [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L99), [`offline_binding`](../../../src/librsi/cli/autonomous.py#L12)
 
 **Assertions** — [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246)
 
@@ -2598,7 +2598,7 @@ Provide inspectable experiment, discovery and decision histories. Run installed 
 
 History verifies saved run contents and returns the recorded trials, discoveries and decision. Reopening preserves the exact result, corruption is rejected and the three transport projections return one identical record after replay.
 
-**Implementation** — [`RSI.history`](../../../src/librsi/autonomous/client.py#L380), [`history`](../../../src/librsi/autonomous/journal.py#L201), [`Result.to_dict`](../../../src/librsi/autonomous/contracts.py#L466), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147)
+**Implementation** — [`RSI.history`](../../../src/librsi/autonomous/client.py#L380), [`history`](../../../src/librsi/autonomous/journal.py#L201), [`Result.to_dict`](../../../src/librsi/autonomous/contracts.py#L473), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147)
 
 **Assertions** — [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
 
@@ -2626,7 +2626,7 @@ Support dry-run planning and cost estimates. Run installed examples through the 
 
 Dry-run planning bounds candidate and assessment work before storage opens. The Python test checks sample-based cost and call estimates and rejects negative rates. The shared offline plan has a zero spending cap and leaves history empty. Installed planning predicted 20 calls costing 0.04 units and reconciled this with actual simulated invoices on all three transports. Exact cap checks reject an underfunded minimum before dispatch even at reduced decimal precision.
 
-**Implementation** — [`RSI.plan`](../../../src/librsi/autonomous/client.py#L157), [`Request.plan`](../../../src/librsi/autonomous/contracts.py#L310), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md)
+**Implementation** — [`RSI.plan`](../../../src/librsi/autonomous/client.py#L157), [`Request.plan`](../../../src/librsi/autonomous/contracts.py#L317), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md)
 
 **Assertions** — [`test_bound_planning_and_unknown_strategies_leave_no_profile`](../../../tests/test_autonomous.py#L294), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78), [`test_exact_planning_refuses_insufficient_rates_before_provider_or_storage`](../../../tests/test_audit_provider.py#L223)
 

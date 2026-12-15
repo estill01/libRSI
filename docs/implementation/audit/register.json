@@ -4343,7 +4343,7 @@
       "needs": [
         "A-02"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "REP-005",
         "REP-006",
@@ -4351,8 +4351,15 @@
       ],
       "acceptance": "Preserve the original implementation root for every unmodified call and a distinct version for a changed procedure. Reject ineligible changes before measurement.",
       "limit": "A host must resolve the registered procedure and independently attest any implementation outside the stored definition.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "docs/computational-procedures.md",
+        "src/librsi/autonomous/contracts.py::Target.procedure",
+        "tests/test_procedure_baseline.py::test_host_receives_original_revision_for_serving_and_comparison",
+        "tests/test_procedure_baseline.py::test_expression_report_replays_but_changed_host_adapter_requires_new_profile",
+        "tests/test_procedure_baseline.py::test_normalized_initial_point_preserves_original_types_and_distinct_choices",
+        "tests/test_procedure_baseline.py::test_substitution_only_procedure_is_executable_but_not_a_tuning_target"
+      ],
+      "effect": "not applicable"
     },
     "H-67": {
       "title": "Carry adverse fallback evidence into an authorized rollback",

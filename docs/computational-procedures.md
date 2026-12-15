@@ -72,10 +72,25 @@ outer contracts and forbid expanded capabilities. Restrict
 Preconditions see configuration and inputs. Postconditions also see outputs,
 which supersede inputs of the same name. Invariants run at both boundaries.
 
-Use a parameterized procedure as the target of `RSI.improve`. For external
-bindings pass `Target.procedure(procedure, environment=host)`. Alternatively,
-`ProcedureAdapter` accepts a host allowlist of compatible programs in an
-`AdaptiveLoop`. Store a full `procedure.to_dict()` as its configuration.
+To tune a procedure with `RSI.improve`, declare parameters and include
+`"tune"` in `transformations`. For external bindings pass
+`Target.procedure(procedure, environment=host)`. The starting configuration
+runs the original procedure during both serving and comparison. For example,
+a host registry can look up the calibration baseline by `procedure.root` and
+the candidate above by `procedure.revise(offset=4).root`. If the search
+space normalizes the starting value, such as converting an integer to a real,
+the corresponding starting point still runs the original typed configuration.
+
+Earlier adapters created a child revision even for the starting point.
+Targets with a host binding at the top level or a starting value changed by
+normalization now have a new adapter version. Use a fresh profile or a new
+versioned target name and collect new evidence for those targets. Existing
+expression and pipeline targets whose starting values already match the
+search space retain their version and can replay saved runs.
+
+For explicit substitution, `ProcedureAdapter` accepts a host allowlist of
+compatible programs in an `AdaptiveLoop`. Store a full `procedure.to_dict()`
+as its configuration.
 Register callable bindings again on restart. The adapter's `versions`
 tuple is the operator's own allowlist. A JAZ-generated revision, including
 one nested inside a pipeline, cannot enter through that tuple. See below
