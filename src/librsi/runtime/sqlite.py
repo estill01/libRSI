@@ -11,7 +11,8 @@ from typing import TypeVar
 
 from .._storage import decode_text, encode_text
 from ..errors import RSITransitionError
-from ..records import SemanticRecord, _DecodeCache, _RecordEncoder
+from ..identity import canonical_json
+from ..records import SemanticRecord, _DecodeCache, _record_document, _RecordEncoder
 from .engine import RuntimeEngine
 from .records import Event, Run, RunState, Transition
 from .sqlite_schema import (
@@ -61,6 +62,8 @@ class _RecordCodec:
         self._record_cache = _DecodeCache()
         self._record_encoder = _RecordEncoder()
         self._encoded: dict[int, tuple[SemanticRecord, str]] = {}
+        self._keys: dict[str, str] = {}
+        self._last_state: tuple[RunState, str] | None = None
 
     def decode(
         self,
@@ -80,7 +83,43 @@ class _RecordCodec:
             raise ValueError("stored runtime type/root does not match canonical bytes")
         return record
 
+    def _join_fields(self, fields: dict[str, str]) -> str:
+        """Join internally encoded JSON values in canonical object order."""
+        pairs = []
+        for key in sorted(fields):
+            if key not in self._keys:
+                self._keys[key] = canonical_json(key) + ":"
+            pairs.append(self._keys[key] + fields[key])
+        return "{" + ",".join(pairs) + "}"
+
+    def _field(self, value: object) -> str:
+        # Action and result tuples grow by one element at a time. Reuse the
+        # exact canonical documents of their immutable members across rows.
+        if isinstance(value, SemanticRecord):
+            return self.serialize(value)
+        if isinstance(value, tuple) and all(isinstance(item, SemanticRecord) for item in value):
+            return "[" + ",".join(self.serialize(item) for item in value) + "]"
+        return canonical_json(self._record_encoder.value(value))
+
+    def _projection(self, record: RunState | Transition) -> str:
+        # A transition embeds the state just checked. Hold one state and no
+        # transition strings instead of the uncompressed cumulative history.
+        # The shared document builder still decides fields, defaults and
+        # metadata. No raw fragments from the database enter this encoder.
+        if self._last_state is not None and self._last_state[0] is record:
+            return self._last_state[1]
+        document = _record_document(record, self._field)
+        data = self._join_fields(document.pop("data"))
+        fields = {key: canonical_json(value) for key, value in document.items()}
+        fields["data"] = data
+        text = self._join_fields(fields)
+        if isinstance(record, RunState):
+            self._last_state = (record, text)
+        return text
+
     def serialize(self, record: SemanticRecord) -> str:
+        if type(record) is RunState or type(record) is Transition:
+            return self._projection(record)
         cached = self._encoded.get(id(record))
         if cached is None:
             cached = (record, self._record_encoder.serialize(record))
@@ -119,7 +158,7 @@ class _RuntimeReader:
             FROM runtime_events WHERE run_id = ? ORDER BY sequence
             """,
             (run.run_id,),
-        ).fetchall()
+        )
         events: list[Event] = []
         for expected_sequence, row in enumerate(rows):
             event = codec.decode(row["serialized"], Event, expected_root=row["event_root"])

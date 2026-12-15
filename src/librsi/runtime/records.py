@@ -481,9 +481,13 @@ class RunState(SemanticRecord):
         pending = tuple(self.pending_actions)
         results = tuple(self.results)
         failures = tuple(self.failures)
-        if any(not isinstance(item, Action) or item.run != self.run.ref for item in actions):
+        # Cumulative histories revisit these collections for every event. Build
+        # each validated, type-bound reference set once for this state only.
+        run_ref = self.run.ref
+        if any(not isinstance(item, Action) or item.run != run_ref for item in actions):
             raise ValueError("runtime actions must belong to the exact run")
-        if len({item.ref for item in actions}) != len(actions):
+        action_refs = {item.ref for item in actions}
+        if len(action_refs) != len(actions):
             raise ValueError("runtime actions must be unique")
         action_attempts: dict[str, list[int]] = {}
         for action in actions:
@@ -493,28 +497,27 @@ class RunState(SemanticRecord):
             for attempts in action_attempts.values()
         ):
             raise ValueError("runtime action attempts must be contiguous from one")
-        if any(not isinstance(item, Action) or item.run != self.run.ref for item in pending):
+        if any(not isinstance(item, Action) or item.run != run_ref for item in pending):
             raise ValueError("pending actions must belong to the exact run")
-        if len({item.ref for item in pending}) != len(pending):
+        pending_refs = {item.ref for item in pending}
+        if len(pending_refs) != len(pending):
             raise ValueError("pending actions must be unique")
-        action_refs = {item.ref for item in actions}
-        if any(item.ref not in action_refs for item in pending):
+        if not pending_refs.issubset(action_refs):
             raise ValueError("pending actions must be issued runtime actions")
         if any(
-            not isinstance(item, ActionResult) or item.action.run != self.run.ref
-            for item in results
+            not isinstance(item, ActionResult) or item.action.run != run_ref for item in results
         ):
             raise ValueError("runtime results must belong to the exact run")
         if len({item.ref for item in results}) != len(results):
             raise ValueError("runtime results must be unique")
-        if len({item.action.ref for item in results}) != len(results):
+        settled_refs = {item.action.ref for item in results}
+        if len(settled_refs) != len(results):
             raise ValueError("runtime results must correlate once to each exact action")
-        if any(item.action.ref not in action_refs for item in results):
+        if not settled_refs.issubset(action_refs):
             raise ValueError("runtime results must correlate to issued runtime actions")
-        if {item.ref for item in pending} & {item.action.ref for item in results}:
+        if not pending_refs.isdisjoint(settled_refs):
             raise ValueError("an action cannot be both pending and completed")
-        accounted = {item.ref for item in pending} | {item.action.ref for item in results}
-        if status not in TERMINAL_RUN_STATUSES and accounted != action_refs:
+        if status not in TERMINAL_RUN_STATUSES and pending_refs | settled_refs != action_refs:
             raise ValueError("nonterminal runtime state must account for every issued action")
         if any(not isinstance(item, RuntimeFailure) for item in failures):
             raise TypeError("runtime failures must contain RuntimeFailure values")

@@ -415,9 +415,12 @@
       ],
       "acceptance": "Measure representative short and long histories, status, reopen, memory and bytes. Keep generated fixtures reproducible and bounded.",
       "verify": "Record lengths, method, versions, repeated samples and limits. Compare growth and identify a measured bottleneck.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "measured",
+      "effect": "Six alternating pairs on 9- and 129-event workloads plus compressed storage. All paired SQLite bytes matched.",
+      "evidence": [
+        "docs/implementation/operations/performance/measure.py",
+        "docs/implementation/operations/performance/runtime-pair.json"
+      ]
     },
     {
       "id": "E2",
@@ -432,9 +435,13 @@
       ],
       "acceptance": "Reduce repeated work with bounded incremental reads or validated summaries. Preserve existing integrity checks and recovery behavior.",
       "verify": "Run a paired before and after study including cold reopen. Check changed, corrupt and concurrent records with a fixed budget.",
-      "state": "planned",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "measured",
+      "effect": "Plain 129-event median status CPU fell 345.84→123.09 ms, traced peak 15.07→2.85 MB. Small appends showed little change. Replay remains linear in stored bytes.",
+      "evidence": [
+        "docs/implementation/operations/performance/README.md",
+        "docs/implementation/operations/performance/runtime-pair.json",
+        "tests/test_runtime_projection_stream.py::test_same_root_prefix_change_aborts_close_and_is_detected_on_reopen"
+      ]
     },
     {
       "id": "E3",
@@ -450,7 +457,7 @@
       ],
       "acceptance": "Report admission, withdrawal, outstanding calls, suppression and settlement separately. Preserve prepaid cost and censored losses.",
       "verify": "Exercise a blocked live measurement across two handles and a field collection with revoked consent. Assert no next dispatch and no fictitious termination.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -470,7 +477,7 @@
       ],
       "acceptance": "Fail closed on a changed prefix, failed restoration, stale permissions or an ambiguous effect while preserving confirmed spend.",
       "verify": "Exercise injected interruption, competing handles, exact retry, rollback and recovery again from a reopened workspace.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -714,7 +721,7 @@
       ],
       "acceptance": "Recheck local field capacity, withdrawal rules, expression scope and the independent review packet. Keep observation separate from consent.",
       "verify": "Verify infeasible effects are withheld and replay refuses changed mappings. Identify the precise inputs missing for a new design.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },

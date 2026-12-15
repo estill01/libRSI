@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import string
+import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import MISSING, dataclass, field, fields
 from typing import Any, ClassVar, TypeVar
@@ -27,7 +27,7 @@ _RECORD_KEYS = frozenset({"$schema", "record_type", "schema_version", "root", "m
 _REF_KEYS = frozenset({"$schema", "record_type", "root"})
 _MAP_KEYS = frozenset({"$schema", "items"})
 _RECORD_TYPES: dict[str, type[Any]] = {}
-_HEX = frozenset(string.hexdigits.lower())
+_HEX = re.compile("[0-9a-f]{64}")
 _METRIC_DIRECTIONS = frozenset({"increase", "decrease", "target"})
 _METRIC_ROLES = frozenset({"objective", "guardrail", "diagnostic"})
 _DECISION_RULE_KINDS = frozenset({"threshold", "baseline_delta"})
@@ -50,7 +50,7 @@ def _validate_root(value: str) -> str:
     if not isinstance(value, str):
         raise TypeError("record root must be a string")
     normalized = value.lower()
-    if len(normalized) != 64 or any(character not in _HEX for character in normalized):
+    if _HEX.fullmatch(normalized) is None:
         raise ValueError("record roots must be SHA-256 hex digests")
     return normalized
 

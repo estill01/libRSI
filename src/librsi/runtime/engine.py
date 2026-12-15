@@ -234,15 +234,16 @@ class RuntimeEngine:
             raise TypeError("runtime submission requires an ActionResult")
         if result.action.run != state.run.ref:
             raise RSITransitionError("action result belongs to a different run")
+        result_ref, action_ref = result.ref, result.action.ref
         for existing in state.results:
-            if existing.ref == result.ref:
+            if existing.ref == result_ref:
                 return RuntimeUpdate(state=state, transition=None, duplicate=True)
-            if existing.action.ref == result.action.ref:
+            if existing.action.ref == action_ref:
                 raise RSITransitionError("a divergent result already completed this action")
         cls._require_live(state)
 
         action = next(
-            (item for item in state.pending_actions if item.ref == result.action.ref),
+            (item for item in state.pending_actions if item.ref == action_ref),
             None,
         )
         if action is None:
@@ -258,7 +259,7 @@ class RuntimeEngine:
             summary=state._bill[1],
         )
         cls._assert_resource_budget(state.run, paid)
-        pending = tuple(item for item in state.pending_actions if item.ref != action.ref)
+        pending = tuple(item for item in state.pending_actions if item.ref != action_ref)
         results = (*state.results, result)
         failures = state.failures
 
