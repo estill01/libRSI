@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 363 | 190
-partial | 22 | 5
+covered | 364 | 191
+partial | 21 | 4
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -69,6 +69,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-22](#h-22) Prevent repeated evaluator entry and replay lost settlement replies | H-05 | checked | not applicable
 3 | [H-23](#h-23) Keep incomplete project previews private and verify interrupted work | H-02 | checked | not applicable
 3 | [H-25](#h-25) Check exported identities with the Lean kernel | A-02 | checked | not applicable
+3 | [H-26](#h-26) Ground broad goals in available measurements and compare an admitted alternative | A-02 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -83,7 +84,7 @@ Wave | Task | Needs | State | Effect
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05 | planned | untested
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -847,3 +848,19 @@ Related work includes SYM-010.
 - [`test_lean_rejects_a_changed_coefficient_in_the_proof_itself`](../../../tests/test_audit_symbolic_lean.py#L126)
 - [`test_lean_export_rejects_forged_proofs_and_a_counterexample_with_a_witness`](../../../tests/test_audit_symbolic_lean.py#L41)
 - [`test_lean_core_refuses_to_drop_conditions_or_round_coefficients`](../../../tests/test_audit_symbolic_lean.py#L56)
+
+### H-26
+
+**Ground broad goals in available measurements and compare an admitted alternative**
+
+Reach a native decision on distinct application workflows. Keep holdouts out of intake, retain floors and decline unclear requests before measurement.
+
+The local interpreter uses registered English vocabulary and host-supplied independent cases. Synthetic workflows demonstrate behavior only.
+
+Related work includes E2E-001.
+
+- [`test_unfamiliar_support_goal_reaches_independent_native_outcome`](../../../tests/test_grounded_intake.py#L302)
+- [`test_queue_dispatch_uses_the_same_planner_and_real_paired_guardrail`](../../../tests/test_grounded_intake.py#L367)
+- [`test_unclear_target_or_measurement_stops_before_any_native_run`](../../../tests/test_grounded_intake.py#L174)
+- [`test_independent_cases_budget_and_registered_configurations_checked_before_work`](../../../tests/test_grounded_intake.py#L438)
+- [`test_a_changed_baseline_or_failed_scorer_stops_without_consuming_fresh_cases`](../../../tests/test_grounded_intake.py#L482)

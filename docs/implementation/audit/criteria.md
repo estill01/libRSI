@@ -868,7 +868,7 @@ Represent objectives independently of available measurements. Discriminate usefu
 
 Intake keeps the requested objective before choosing a measured criterion. Tests preserve the original statement across restart, ask for missing inputs without starting a run and reject use of an evaluator under a changed objective.
 
-**Implementation** — [`IntakeRequest`](../../../src/librsi/intake/records.py#L25), [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L131), [`Objective`](../../../src/librsi/objectives.py#L35), [`EvaluatorPlan`](../../../src/librsi/evaluators.py#L96)
+**Implementation** — [`IntakeRequest`](../../../src/librsi/intake/records.py#L25), [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L134), [`Objective`](../../../src/librsi/objectives.py#L35), [`EvaluatorPlan`](../../../src/librsi/evaluators.py#L96)
 
 **Assertions** — [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106), [`test_missing_information_creates_no_run_and_returns_specific_questions`](../../../tests/test_goal_intake.py#L136), [`test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined`](../../../tests/test_evaluators.py#L114)
 
@@ -880,7 +880,7 @@ Infer intermediate objectives and success criteria. Discriminate useful, mislead
 
 Intake selects a registered metric and effect threshold, with tests checking two proposed hypotheses and rejection of invented metrics. Free text outside the recognized direction syntax maps to a host utility. An opt-in study now learns a threshold and tests it against paired direct outcomes in separate groups. A tempting speed proxy failed its held-out screen. One protected miss vetoed an otherwise accurate predictor. Supported rules only prioritize new development work.
 
-**Implementation** — [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L131), [`Objective.interpret`](../../../src/librsi/objectives.py#L86), [`study`](../../../src/librsi/intermediate.py#L403), [`Reading.inputs`](../../../src/librsi/intermediate.py#L134), [`_label`](../../../src/librsi/intermediate.py#L280), [`_infer`](../../../src/librsi/intermediate.py#L381), [`Report.prioritize`](../../../src/librsi/intermediate.py#L242)
+**Implementation** — [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L134), [`Objective.interpret`](../../../src/librsi/objectives.py#L86), [`study`](../../../src/librsi/intermediate.py#L403), [`Reading.inputs`](../../../src/librsi/intermediate.py#L134), [`_label`](../../../src/librsi/intermediate.py#L280), [`_infer`](../../../src/librsi/intermediate.py#L381), [`Report.prioritize`](../../../src/librsi/intermediate.py#L242)
 
 **Assertions** — [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106), [`test_model_cannot_invent_metrics_or_weaken_host_floor`](../../../tests/test_goal_intake.py#L169), [`test_objectives_keep_primary_directions_absolute_constraints_and_valid_values`](../../../tests/test_autonomous.py#L190), [`test_intake_goal_infers_one_threshold_then_only_reorders_fresh_development`](../../../tests/test_audit_intermediate.py#L232), [`test_fast_responses_overfit_then_fail_without_selecting_another_rule_on_holdout`](../../../tests/test_audit_intermediate.py#L282), [`test_one_urgent_miss_vetoes_a_predictor_with_good_aggregate_skill`](../../../tests/test_audit_intermediate.py#L319), [`test_cross_stage_overlap_is_rejected_before_direct_labels_are_read`](../../../tests/test_audit_intermediate.py#L357), [`test_repeated_variants_in_two_groups_cannot_manufacture_predictive_confidence`](../../../tests/test_audit_intermediate.py#L337), [`test_incomplete_goal_evidence_cannot_be_dropped_from_the_screen`](../../../tests/test_audit_intermediate.py#L473)
 
@@ -2474,7 +2474,7 @@ Recheck quality floors and guardrails at intake admission. Reproduce the origina
 
 Admission recollects the selected metric, baseline, minimum effect, constraints, guardrails and measurements. Tests change each protected input and confirm no admission before or after reopening. Unrelated facts and unselected metrics may change.
 
-**Implementation** — [`_contract_inputs`](../../../src/librsi/intake/agent.py#L38), [`IntakeAgent.require_current`](../../../src/librsi/intake/agent.py#L372), [`LibRSIService.intake`](../../../src/librsi/service/facade.py#L227)
+**Implementation** — [`_contract_inputs`](../../../src/librsi/intake/agent.py#L38), [`IntakeAgent.require_current`](../../../src/librsi/intake/agent.py#L375), [`LibRSIService.intake`](../../../src/librsi/service/facade.py#L227)
 
 **Assertions** — [`test_intake_rechecks_protected_criteria_even_after_restart`](../../../tests/test_goal_intake.py#L283), [`test_rechecking_intake_ignores_volatile_facts_and_unselected_metric_changes`](../../../tests/test_goal_intake.py#L329)
 
@@ -2598,17 +2598,15 @@ Leaving the SDK resource setting unspecified reproduces the deprecation warning.
 
 ### E2E-001
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Receive an unfamiliar objective. Reproduce the named demonstration with independent data and report its limits.
 
-Intake translates a broad support-prompt goal to two hypotheses and a host-approved accuracy threshold. Tests replay without further reasoning, reject an unregistered metric and request missing information before starting a run.
+Intake translates a broad support-prompt goal to two hypotheses and a host-approved accuracy threshold. Tests replay without further reasoning, reject an unregistered metric and request missing information before starting a run. Local intake now matches unfamiliar requests to registered metrics and asks about ambiguous directions or protections. An external experiment provider seals one development choice and its scorer before measuring disjoint groups. Support and dispatch cycles reach terminal decisions, respecting guardrails and declining a stale-answer control without deployment.
 
-**Limit** — The routing and goal responses are scripted against a known catalog. The broad prompt test stops with a pending request and never qualifies the unfamiliar goal on independent data.
+**Implementation** — [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L134), [`Objective.interpret`](../../../src/librsi/objectives.py#L86), [`RSI._request`](../../../src/librsi/autonomous/client.py#L73), [`GroundedIntake.respond`](../../../src/librsi/intake/grounding.py#L325), [`_plan`](../../../src/librsi/intake/grounding.py#L201), [`IntakeAgent.require_current`](../../../src/librsi/intake/agent.py#L375), [`IntakeComparison.improve_cycle`](../../../src/librsi/intake/comparison.py#L218), [`IntakeComparison._qualify`](../../../src/librsi/intake/comparison.py#L312)
 
-**Implementation** — [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L131), [`Objective.interpret`](../../../src/librsi/objectives.py#L86), [`RSI._request`](../../../src/librsi/autonomous/client.py#L73)
-
-**Assertions** — [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106), [`test_missing_information_creates_no_run_and_returns_specific_questions`](../../../tests/test_goal_intake.py#L136), [`test_model_cannot_invent_metrics_or_weaken_host_floor`](../../../tests/test_goal_intake.py#L169)
+**Assertions** — [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106), [`test_missing_information_creates_no_run_and_returns_specific_questions`](../../../tests/test_goal_intake.py#L136), [`test_model_cannot_invent_metrics_or_weaken_host_floor`](../../../tests/test_goal_intake.py#L169), [`test_unfamiliar_support_goal_reaches_independent_native_outcome`](../../../tests/test_grounded_intake.py#L302), [`test_queue_dispatch_uses_the_same_planner_and_real_paired_guardrail`](../../../tests/test_grounded_intake.py#L367), [`test_unclear_target_or_measurement_stops_before_any_native_run`](../../../tests/test_grounded_intake.py#L174), [`test_independent_cases_budget_and_registered_configurations_checked_before_work`](../../../tests/test_grounded_intake.py#L438), [`test_a_changed_baseline_or_failed_scorer_stops_without_consuming_fresh_cases`](../../../tests/test_grounded_intake.py#L482)
 
 ### E2E-002
 

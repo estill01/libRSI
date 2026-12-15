@@ -736,16 +736,26 @@
     "source": [
       "src/librsi/intake/agent.py::IntakeAgent.prepare",
       "src/librsi/objectives.py::Objective.interpret",
-      "src/librsi/autonomous/client.py::RSI._request"
+      "src/librsi/autonomous/client.py::RSI._request",
+      "src/librsi/intake/grounding.py::GroundedIntake.respond",
+      "src/librsi/intake/grounding.py::_plan",
+      "src/librsi/intake/agent.py::IntakeAgent.require_current",
+      "src/librsi/intake/comparison.py::IntakeComparison.improve_cycle",
+      "src/librsi/intake/comparison.py::IntakeComparison._qualify"
     ],
     "tests": [
       "tests/test_goal_intake.py::test_broad_goal_becomes_measured_native_request_and_survives_restart",
       "tests/test_goal_intake.py::test_missing_information_creates_no_run_and_returns_specific_questions",
-      "tests/test_goal_intake.py::test_model_cannot_invent_metrics_or_weaken_host_floor"
+      "tests/test_goal_intake.py::test_model_cannot_invent_metrics_or_weaken_host_floor",
+      "tests/test_grounded_intake.py::test_unfamiliar_support_goal_reaches_independent_native_outcome",
+      "tests/test_grounded_intake.py::test_queue_dispatch_uses_the_same_planner_and_real_paired_guardrail",
+      "tests/test_grounded_intake.py::test_unclear_target_or_measurement_stops_before_any_native_run",
+      "tests/test_grounded_intake.py::test_independent_cases_budget_and_registered_configurations_checked_before_work",
+      "tests/test_grounded_intake.py::test_a_changed_baseline_or_failed_scorer_stops_without_consuming_fresh_cases"
     ],
-    "verdict": "partial",
-    "finding": "Intake translates a broad support-prompt goal to two hypotheses and a host-approved accuracy threshold. Tests replay without further reasoning, reject an unregistered metric and request missing information before starting a run.",
-    "gap": "The routing and goal responses are scripted against a known catalog. The broad prompt test stops with a pending request and never qualifies the unfamiliar goal on independent data."
+    "verdict": "covered",
+    "finding": "Intake translates a broad support-prompt goal to two hypotheses and a host-approved accuracy threshold. Tests replay without further reasoning, reject an unregistered metric and request missing information before starting a run. Local intake now matches unfamiliar requests to registered metrics and asks about ambiguous directions or protections. An external experiment provider seals one development choice and its scorer before measuring disjoint groups. Support and dispatch cycles reach terminal decisions, respecting guardrails and declining a stale-answer control without deployment.",
+    "gap": ""
   },
   "E2E-002": {
     "source": [

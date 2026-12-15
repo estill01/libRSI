@@ -42,7 +42,9 @@ def _contract_inputs(observation: Observation, metric_id: str) -> str:
     for item in values["metrics"]:
         metric = record_from_dict(thaw(item["metric"]))
         if isinstance(metric, Metric) and metric.metric_id == metric_id:
-            selected.append((metric.root, item["baseline"], item["minimum_effect"]))
+            selected.append(
+                (metric.root, item["baseline"], item["minimum_effect"], item["description"])
+            )
     if len(selected) != 1:
         raise ValueError("intake metric changed while planning, submit a new request id")
     return digest(
@@ -51,6 +53,7 @@ def _contract_inputs(observation: Observation, metric_id: str) -> str:
             "constraints": sorted(item["root"] for item in values["constraints"]),
             "guardrails": sorted(item["root"] for item in values["guardrails"]),
             "measurements": values["guardrail_measurements"],
+            "alternatives": values.get("alternatives", {}),
         }
     )
 

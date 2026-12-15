@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..comparison import RiskPolicy
-from ..identity import FrozenMap, thaw
+from ..identity import FrozenMap, digest, thaw
 from ..improvement import ImprovementBudget
 from ..intent import Guardrail
 from ..protocol import CapabilityBinding
@@ -101,6 +101,7 @@ class IntakeContext:
     guardrails: tuple[Guardrail, ...] = ()
     guardrail_measurements: Mapping[str, float] = field(default_factory=FrozenMap)
     evidence: tuple[Evidence, ...] = ()
+    alternatives: Mapping[str, Mapping[str, Any]] = field(default_factory=FrozenMap)
 
     def __post_init__(self) -> None:
         if type(self.snapshot) is not TargetSnapshot:
@@ -113,6 +114,19 @@ class IntakeContext:
         object.__setattr__(self, "metrics", metrics)
         object.__setattr__(self, "facts", FrozenMap(self.facts))
         object.__setattr__(self, "guardrail_measurements", FrozenMap(self.guardrail_measurements))
+        if not isinstance(self.alternatives, Mapping):
+            raise TypeError("intake alternatives must map labels to configurations")
+        options = FrozenMap(self.alternatives)
+        seen = {digest(self.snapshot.state)}
+        for name, candidate in options.items():
+            if (
+                text(name, "alternative label") != name
+                or not isinstance(candidate, FrozenMap)
+                or digest(candidate) in seen
+            ):
+                raise ValueError("supply distinct named alternative configurations")
+            seen.add(digest(candidate))
+        object.__setattr__(self, "alternatives", options)
         for name, kind in (
             ("constraints", Constraint),
             ("guardrails", Guardrail),
@@ -135,6 +149,7 @@ class IntakeContext:
                 "guardrails": [item.to_dict() for item in self.guardrails],
                 "guardrail_measurements": thaw(self.guardrail_measurements),
                 "evidence": [item.to_dict() for item in self.evidence],
+                **({"alternatives": self.alternatives} if self.alternatives else {}),
             },
         )
 

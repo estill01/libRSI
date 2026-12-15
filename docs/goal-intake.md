@@ -5,6 +5,11 @@ observations, proposes measurable criteria and competing hypotheses, and starts 
 normal libRSI improvement or investigation run. When information is missing, it
 returns specific questions without starting a run.
 
+For a local example that reaches a measured decision, see
+[Ground a goal and test one alternative](grounded-intake.md).
+It uses the same service with host-described alternatives and disjoint
+evaluation cases, without calling a model.
+
 ```json
 {
   "request_id": "support-prompt-17",
@@ -117,8 +122,9 @@ retain separate durable run IDs and can be advanced through the existing API.
 
 ### Admission currentness
 
-Admission rechecks the target and selected metric definition, baseline,
-minimum effect floor, constraints, guardrails and guardrail measurements.
+Admission rechecks the target, selected metric definition and description,
+baseline, minimum effect floor, constraints, guardrails, guardrail
+measurements and any named alternatives.
 This also applies when a prepared request resumes after a restart. A material
 change requires a new request identifier and a new plan. Unselected metrics
 and volatile context facts may change without invalidating the contract.
