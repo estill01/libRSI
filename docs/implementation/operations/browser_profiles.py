@@ -174,6 +174,39 @@ def accounts(path: Path) -> None:
     )
 
 
+def decisions(path: Path) -> None:
+    from examples.discovery_learning import run
+    from librsi.sessions import Request, Sessions
+    from tests import test_dsc_information as info
+    from tests import test_observe_diagnosis as diag
+    from tests import test_observe_research_policy as learned
+
+    run(path)
+    learned.test_fallback_has_an_explanation_but_no_advice_or_private_data(
+        path / "abstain", dict(features={"shape": "unseen"}), "abstained", "insufficient_overlap"
+    )
+    with Sessions(path / "dispute", info._adapter(info._inquiry(), []), clock=lambda: 1) as owner:
+        report = owner.start("consult", Request())
+        owner.answer(
+            "consult",
+            report["discovery"]["questions"][0]["id"],
+            source="catalog",
+            version="v1",
+            respondent="owner",
+            reference=None,
+            actual={"dollars": 2},
+            disposition="disputed",
+        )
+    diag.test_development_repairs_do_not_claim_a_single_solution_or_override_the_audit(
+        path / "later"
+    )
+    diag.test_negative_control_prevents_recommendation_and_is_excluded_from_coverage(
+        path / "confound"
+    )
+    diag._run(path / "paired", diag._probes(parallel=True, census=False))
+    diag.test_nonadditive_quantiles_get_no_synthetic_contrasts(path / "quantile")
+
+
 if __name__ == "__main__":
     name, directory = sys.argv[1:]
     path = Path(directory)
@@ -182,6 +215,7 @@ if __name__ == "__main__":
         "reasoning": reasoning,
         "controllers": controllers,
         "branches": branches,
+        "decisions": decisions,
         "accounts": accounts,
         "later": later,
         "trials": trials,

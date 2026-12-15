@@ -1284,6 +1284,83 @@ def run(keys, records):
     )
 
 
+def decisions(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    location = profiles(home, "decisions")
+    before = snapshot(location)
+    for name, terms, report_marker in [
+        (
+            "learner",
+            [
+                "The policy changed the default",
+                "Unassisted default",
+                "Past attempts",
+                "Evidence groups",
+            ],
+            "support 3",
+        ),
+        (
+            "fallback",
+            ["pinned revision was unavailable", "Unassisted default"],
+            "revision_unavailable",
+        ),
+        (
+            "abstain",
+            ["Too little matching history", "default was retained"],
+            "insufficient_overlap",
+        ),
+        (
+            "dispute",
+            ["Disputed", "remains open", "Development only", "Dollars 3"],
+            "Actual  unknown",
+        ),
+        (
+            "later",
+            ["8 of 8 initial failures", "Operational", "Dollars 2", "Complete panel"],
+            "distinct fixes 8",
+        ),
+        (
+            "confound",
+            ["control produced an unexpected effect", "2 of 8 initial failures"],
+            "status confounded",
+        ),
+        ("paired", ["Paired intervals", "0.109077"], "uncertainty paired"),
+        ("quantile", ["comparison of distributions"], "requires_distributional_contrast"),
+    ]:
+        with serve(binary, home, "--read-only", "--watch", str(location / name)) as url:
+            rows = page.request.get(url + "api/native").json()["journals"]
+            key = next(x["id"] for x in rows if x["kind"] == "session")
+            resize(page, 360 if name in ("later", "dispute", "fallback") else 1360)
+            visit(page, url, "run/" + key)
+            view = page.locator("#traceDetail")
+            for term in terms:
+                expect(view).to_contain_text(term)
+            data, text = exports(page)
+            assert report_marker in text and "private-" not in text
+            if name == "later":
+                assert "recommended round 1" in text and "audit supported no" in text
+                d = data["outcome"]["evidence"]["decision"]
+                assert d["recommendation_round"] == 3 and d["inquiry"]["round"] == 3
+                expect(page.locator(".traceHero")).to_contain_text("closing audit did not support")
+            if name == "dispute":
+                assert "status disputed" in text and "pending yes" in text
+                expect(page.locator(".traceHero")).to_contain_text("unsettled")
+            shot(page, folder, "discovery-" + name)
+            if name in ("learner", "later", "dispute"):
+                through = str(data["seq"] - 1)
+                visit(page, url, "run/" + key + "?at=" + through)
+                expect(view).not_to_contain_text(terms[0])
+                _, early = exports(page, "Export through step " + through)
+                assert (
+                    report_marker not in early
+                    or name == "dispute"
+                    and "Latest information request" not in early
+                )
+    assert snapshot(location) == before
+    print(
+        "Verified default changes, unavailable and abstained policies, disputed information, probe contrasts, reversal and saved prefixes"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -1299,6 +1376,7 @@ def main() -> None:
             "reasoning",
             "accounts",
             "controllers",
+            "decisions",
             "intelligence",
             "branches",
             "trials",
@@ -1322,6 +1400,7 @@ def main() -> None:
                 reasoning,
                 accounts,
                 controllers,
+                decisions,
                 intelligence,
                 branches,
                 trials,

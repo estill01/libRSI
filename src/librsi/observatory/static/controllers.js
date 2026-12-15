@@ -21,7 +21,7 @@ const controllerView = (() => {
         search: "Development",
         audit: "Closing audit",
         adoption: "Adoption check",
-        acquisition: "Information acquired",
+        acquisition: "Information request",
         preparation: "Candidate preparation",
       },
       k,
@@ -252,6 +252,143 @@ const controllerView = (() => {
     ${list.length ? "" : "<small>No action receipts in this view.</small>"}`,
     );
   }
+  function research(d, e) {
+    const p = d.research_policy;
+    if (!p) return "";
+    const { card, open, state, rows, line, num, count } = trace;
+    const support = p.estimate;
+    const finding =
+      p.status === "unavailable"
+        ? "The pinned revision was unavailable. The default was retained. The record does not establish why the revision was unavailable."
+        : p.status === "abstained"
+          ? (p.reason === "insufficient_overlap"
+              ? "Too little matching history."
+              : "No positive evidence for a switch.") + " The default was retained."
+          : p.changed == null
+            ? "The policy advised this selection. The earlier record has no saved fallback."
+            : p.changed
+              ? "The policy changed the default choice within the funded menu."
+              : "The policy agreed with the default choice.";
+    const history = support
+      ? `<div class="traceSplitMetrics">${trace.fact("Evidence groups", num(support.support), count(support.families, "family", "families"))}${trace.fact("Past attempts", num(support.attempts), num(support.missing) + " missing · " + num(support.failures) + " failed")}${trace.fact("Policy score", num(support.score), cap(p.reason))}</div>
+    <details><summary>How much support was available?</summary>${dl(
+      [
+        ["Historical estimate", support.estimate],
+        ["Uncertainty", support.uncertainty],
+        ["Past development cost", support.historical_cost],
+      ],
+      "compact",
+    )}
+    <small>Related observations are grouped. Missing feedback and failures can overlap. Historical cost is separate from this session.</small></details>`
+      : "";
+    return card(
+      "Did learning change the choice?",
+      "findings",
+      `<p>${esc(finding)}</p>` +
+        rows([
+          line(
+            "Unassisted default",
+            state(p.fallback_kind, "Not recorded"),
+            `<b>${money(p.fallback_quoted_dollars)}</b>`,
+          ),
+          line(
+            "Selected · " + state(p.stage, "stage unknown"),
+            state(d.selected?.kind),
+            `<b>${money(d.selected?.quoted_dollars)}</b>`,
+          ),
+        ]) +
+        history +
+        "<small>Both amounts are quotes. Check the session invoice for actual charges. The benefit of using this policy needs a separate comparison.</small>",
+      open(e, "Policy"),
+    );
+  }
+  function inquiry(d, e) {
+    const q = d.inquiry;
+    if (!q) return "";
+    const { card, open, state, meters, count, num } = trace;
+    const note = q.pending
+      ? "The request remains open. Its reservation is still at risk."
+      : q.status === "accepted"
+        ? "The host accepted the reply. The linked trial and any later adoption are separate decisions."
+        : q.status === "reconciled"
+          ? "The host settled the account without a result."
+          : "A closed request can incur a charge even when its reply cannot be used.";
+    return card(
+      "Information request",
+      "guide",
+      trace.line(
+        "Round " + num(q.round) + " · " + cap(q.kind),
+        "Latest of " + count(q.count, "linked request"),
+        statusTag(q.status),
+      ) +
+        `<p>${esc(note)}</p>` +
+        dl(
+          [
+            ["Original grant", cap(q.scope)],
+            ["Revocable", state(q.revocable)],
+            ["Window elapsed at checkpoint", state(q.window_elapsed)],
+            ["Disputes", q.disputes],
+            ["Trial status", state(q.trial)],
+            ["Reserved maximum", meters(q.maximum)],
+            ["Recorded cost", meters(q.actual, "Unknown")],
+          ],
+          "compact",
+        ) +
+        "<small>The session account includes this request. The original grant and the saved clock cannot confirm current rights.</small>",
+      open(e, "Record"),
+    );
+  }
+  function probes(d, e) {
+    const test = d.diagnosis;
+    if (!test) return "";
+    const { card, open, num, signed, count, rows, line, bar } = trace;
+    if (test.status === "requires_distributional_contrast")
+      return card(
+        "Diagnostic comparison",
+        "chart",
+        "<p>The host needs a comparison of distributions for this percentile. No per-case gain was inferred.</p>",
+        open(e),
+      );
+    if (!Array.isArray(test.probes)) return "";
+    const note =
+      test.status === "confounded"
+        ? "A control produced an unexpected effect. The comparison cannot distinguish the proposed explanations."
+        : test.recommended_round == null
+          ? "The probes identified no preferred next test. This leaves other possible approaches unresolved."
+          : "The evidence points to the approach from round " +
+            num(test.recommended_round) +
+            " for further testing. This diagnostic suggestion cannot qualify a replacement.";
+    const labels =
+      test.failures == null
+        ? "<small>Case-level failure counts are unavailable for this objective.</small>"
+        : `<p>${num(test.distinct_fixes)} of ${num(test.failures)} initial failures were corrected by at least one eligible probe. ${num(test.unknown_loss)} remain uncovered. No single approach necessarily achieved all these repairs.</p>
+       ${bar("Distinct repairs", test.distinct_fixes, test.failures, "win")}`;
+    return card(
+      "What the probes found",
+      "chart",
+      `<p>${esc(note)}</p>${labels}
+      <small>${count(test.cases, "development case")} · ${count(test.groups, "group")} · ${test.uncertainty === "census" ? "Complete panel" : "Paired intervals"}</small>` +
+        rows(
+          test.probes.map((x) => {
+            const role = x.diagnostic ? "Diagnostic only" : "Development";
+            const title = "Round " + num(x.round) + " · " + cap(x.kind);
+            const details = [
+              role,
+              x.feasible ? "Feasible" : "Infeasible",
+              x.fixed == null ? "" : num(x.fixed) + " fixed · " + num(x.broken) + " broken",
+              money(x.cost_dollars) + " comparison charge",
+            ].filter(Boolean);
+            return line(
+              title,
+              details.join(" · "),
+              `<div class="stack tight"><b>Gain ${signed(x.gain)}</b><small>[${signed(x.lower)}, ${signed(x.upper)}]</small></div>`,
+            );
+          }),
+        ) +
+        `<small>Showing ${num(test.probes.length)} of ${num(test.probe_count)} probes. Development charges cover both arms. The account includes them once.</small>`,
+      open(e, "Contrasts"),
+    );
+  }
   function read(r) {
     const { card, num, fact, state, count, meters, open } = trace;
     const e = r.events.at(-1),
@@ -340,10 +477,10 @@ const controllerView = (() => {
     return {
       facts,
       caution,
-      main: selection(d, e) + rounds + next(d),
-      side: check + learning + receipt,
+      main: selection(d, e) + research(d, e) + probes(d, e) + rounds + next(d),
+      side: inquiry(d, e) + check + learning + receipt,
       showFacts: false,
-      measure: `<div class="traceSplit"><div class="stack loose">${compare}${rounds}</div>${check}</div>`,
+      measure: `<div class="traceSplit"><div class="stack loose">${compare}${probes(d, e)}${rounds}</div><div class="stack loose">${check}${inquiry(d, e)}</div></div>`,
       cost: receipt + actions,
     };
   }

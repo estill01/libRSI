@@ -396,11 +396,12 @@
       ],
       "acceptance": "Bind a pinned Discovery policy to its eligible unassisted choice, advice or abstention, supporting history and costs. Keep unknown historical decisions, changed choices, qualification and measured benefit distinct.",
       "verify": "Read real learned, unavailable and abstained decisions in a fresh read-only client. Exercise replay, earlier journals, altered evidence, hidden fields and limits. Compare the original and final choices.",
-      "state": "active",
-      "effect": "A learned choice replaced search with transfer in the existing 1,829-credit fixture. The pinned policy later became unavailable. The unassisted path remained eligible. Fourteen focused checks passed. Browser review pending.",
+      "state": "checked",
+      "effect": "In the existing 1,829-credit Discovery exercise a 24-unit quote for search yielded to an eligible transfer. Three earlier groups supported the advice. The changed selection, unavailable revision, independent abstention, prior charge and earlier prefixes agreed across reader, browser and report. No isolated effectiveness claim.",
       "evidence": [
         "docs/implementation/operations/policy.md",
-        "tests/test_observe_research_policy.py"
+        "tests/test_observe_research_policy.py",
+        "docs/implementation/operations/browser.py"
       ]
     },
     {
@@ -419,9 +420,14 @@
       ],
       "acceptance": "Distinguish a host asking for evidence from receiving a usable answer. Expose supported diagnostic contrasts without revealing hidden panels or inferring a cause, future permission or operating ceiling.",
       "verify": "Reconcile accepted, blocked, disputed, expired and incomplete acquisitions and probe counts against the source. Test withholding, invalid associations, earlier steps, reported costs and the visible decision.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Checked an open dispute, a settled acquisition at two units, a confounded control, paired intervals and nonadditive percentiles. Two probes repaired eight different development failures. Only the later third round qualified and its audit was adverse. Information rights still need host checks.",
+      "evidence": [
+        "docs/implementation/operations/inquiry.md",
+        "tests/test_observe_inquiry.py",
+        "tests/test_observe_diagnosis.py",
+        "docs/implementation/operations/browser.py"
+      ]
     },
     {
       "id": "D1",

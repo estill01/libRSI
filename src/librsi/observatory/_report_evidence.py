@@ -228,6 +228,53 @@ def _session(lines: list[str], data: Document) -> None:
             data.get("development"),
             "baseline candidate gain direction feasible",
         )
+    if policy := data.get("research_policy"):
+        _row(
+            lines,
+            "Learned policy",
+            policy,
+            "status reason stage changed fallback_kind fallback_quoted_dollars",
+        )
+        _row(
+            lines,
+            "Earlier evidence",
+            policy.get("estimate"),
+            "support families attempts failures missing estimate uncertainty score historical_cost",
+        )
+        lines.append(
+            "Past development costs are separate. A changed choice alone cannot establish benefit."
+        )
+    if question := data.get("inquiry"):
+        _row(
+            lines,
+            "Latest information request",
+            question,
+            "round count kind scope status trial pending disputes revocable window_elapsed",
+        )
+        lines.append(
+            "Request ceiling  "
+            + _meters(question["maximum"])
+            + " · Actual  "
+            + _meters(question["actual"])
+        )
+        lines.append(
+            "The session account covers this request. Check current authority with the owner."
+        )
+    if diag := data.get("diagnosis"):
+        _row(
+            lines,
+            "Diagnostic panel",
+            diag,
+            "status cases groups uncertainty failures distinct_fixes unknown_loss probe_count recommended_round",
+        )
+        for entry in diag.get("probes", []):
+            _row(
+                lines,
+                "Development probe",
+                entry,
+                "round kind diagnostic gain lower upper fixed broken feasible cost_dollars",
+            )
+        lines.append("The suggested next probe is separate from any qualified recommendation.")
     history = data.get("history", [])
     if history:
         lines.append(f"Saved comparisons  {len(history)} of {_value(data.get('rounds'))} rounds")
