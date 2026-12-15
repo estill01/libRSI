@@ -2816,7 +2816,7 @@ A dry run has zero provider calls and writes. Metered discovery reduces the rema
 
 A dry plan leaves the profile absent and preparation uncalled. The $2 preparation and four $1 stages exhaust $6 once. A $5 plan and a changed registration fail admission.
 
-**Implementation** — [`_estimate`](../../../src/librsi/sessions/planning.py#L344), [`admit`](../../../src/librsi/sessions/planning.py#L825), [`Sessions.plan`](../../../src/librsi/sessions/controller.py#L78), [`Actions.prepare`](../../../src/librsi/sessions/execution.py#L312)
+**Implementation** — [`_estimate`](../../../src/librsi/sessions/planning.py#L344), [`admit`](../../../src/librsi/sessions/planning.py#L830), [`Sessions.plan`](../../../src/librsi/sessions/controller.py#L79), [`Actions.prepare`](../../../src/librsi/sessions/execution.py#L312)
 
 **Assertions** — [`test_ext_004_plan`](../../../tests/test_goal_contracts.py#L293), [`test_session_discovery_and_caps_cover_every_stage`](../../../tests/test_session_routes.py#L158)
 
@@ -2942,7 +2942,7 @@ Under $100, concurrent $60 reservations cannot both succeed. With $80 spent and 
 
 Two connections competing for $60 under $100 yield one dispatch. After $80 spent and $15 protected a $6 search fails. A lost provider reply retains the full $8 hold and enforces a $7.50 invoice floor across restart. A one-digit host context preserves the $11 admission quote and $0.87 invoice.
 
-**Implementation** — [`hold`](../../../src/librsi/sessions/_account.py#L160), [`SessionStore.reserve`](../../../src/librsi/sessions/store.py#L465), [`SessionStore.dispatch`](../../../src/librsi/sessions/store.py#L529), [`SessionStore._settle`](../../../src/librsi/sessions/store.py#L614), [`_Invoices.checkpoint`](../../../src/librsi/sessions/execution.py#L142), [`accounting`](../../../src/librsi/sessions/_account.py#L23), [`_Invoices.begin`](../../../src/librsi/sessions/execution.py#L104), [`total`](../../../src/librsi/sessions/host.py#L45)
+**Implementation** — [`hold`](../../../src/librsi/sessions/_account.py#L160), [`SessionStore.reserve`](../../../src/librsi/sessions/store.py#L465), [`SessionStore.dispatch`](../../../src/librsi/sessions/store.py#L529), [`SessionStore._settle`](../../../src/librsi/sessions/store.py#L614), [`_Invoices.checkpoint`](../../../src/librsi/sessions/execution.py#L142), [`accounting`](../../../src/librsi/sessions/_account.py#L23), [`_Invoices.begin`](../../../src/librsi/sessions/execution.py#L104), [`total`](../../../src/librsi/sessions/host.py#L46)
 
 **Assertions** — [`test_ext_014_budget`](../../../tests/test_session_store.py#L46), [`test_unfinished_invoice_preserves_prior_arms_and_nested_usage`](../../../tests/test_session_invoices.py#L176), [`test_invoice_and_reserve_do_not_inherit_provider_decimal_context`](../../../tests/test_audit_sessions.py#L21), [`test_low_precision_does_not_change_probe_or_approval_limits`](../../../tests/test_audit_sessions.py#L45)
 
@@ -2966,7 +2966,7 @@ A later regression, budget stop or crash preserves the eligible earlier result. 
 
 A failed later verification and budget stop retain the earlier audited 0.88 recommendation. Recovery restores the clean outcome, a changed workload binding fails, and recommendation-only execution leaves the active baseline unchanged.
 
-**Implementation** — [`_select`](../../../src/librsi/sessions/rounds.py#L42), [`Sessions._contract`](../../../src/librsi/sessions/controller.py#L85), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L261), [`Investigation._finish`](../../../src/librsi/sessions/rounds.py#L992), [`Investigation._publish_best`](../../../src/librsi/sessions/rounds.py#L978)
+**Implementation** — [`_select`](../../../src/librsi/sessions/rounds.py#L42), [`Sessions._contract`](../../../src/librsi/sessions/controller.py#L86), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L273), [`Investigation._finish`](../../../src/librsi/sessions/rounds.py#L992), [`Investigation._publish_best`](../../../src/librsi/sessions/rounds.py#L978)
 
 **Assertions** — [`test_ext_016_milestones`](../../../tests/test_improvement_rounds.py#L86), [`test_ext_013_controller`](../../../tests/test_improvement_rounds.py#L18), [`test_ext_028_resume`](../../../tests/test_improvement_rounds.py#L113)
 
@@ -3016,7 +3016,7 @@ At the same checkpoint, $0, $10 and $25 scenarios show incremental costs separat
 
 The preview prices $0, $10 and $25 separately from $100 sunk and $20 remaining. It marks $25 unfunded and abstains for $80. The test preserves the input trace and repeat inspection leaves the paused report unchanged.
 
-**Implementation** — [`Policy.preview`](../../../src/librsi/sessions/policies.py#L170), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L261), [`Investigation.preview_attempts`](../../../src/librsi/sessions/rounds.py#L640)
+**Implementation** — [`Policy.preview`](../../../src/librsi/sessions/policies.py#L170), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L273), [`Investigation.preview_attempts`](../../../src/librsi/sessions/rounds.py#L640)
 
 **Assertions** — [`test_ext_020_preview`](../../../tests/test_return_forecasts.py#L193), [`test_ext_028_resume`](../../../tests/test_improvement_rounds.py#L113)
 
@@ -3078,7 +3078,7 @@ Use a fake clock to cover drift, a period rollover, an expired grant and two com
 
 Fake-clock checks cover drift, rollover, expiry, stale leases and two competing workers. They verify one bill per stage, no reuse of an opened cohort, no work during pause and no renewal of the lifetime grant.
 
-**Implementation** — [`Scheduler.claim_due`](../../../src/librsi/sessions/_schedule.py#L87), [`advance`](../../../src/librsi/sessions/_account.py#L87), [`Sessions.run_due`](../../../src/librsi/sessions/controller.py#L685), [`SessionStore.dispatch`](../../../src/librsi/sessions/store.py#L529)
+**Implementation** — [`Scheduler.claim_due`](../../../src/librsi/sessions/_schedule.py#L87), [`advance`](../../../src/librsi/sessions/_account.py#L87), [`Sessions.run_due`](../../../src/librsi/sessions/controller.py#L727), [`SessionStore.dispatch`](../../../src/librsi/sessions/store.py#L529)
 
 **Assertions** — [`test_ext_025_continuous`](../../../tests/test_session_schedule.py#L52), [`test_ext_025_continuous`](../../../tests/test_session_store.py#L415), [`test_trigger_waits_for_explicit_review_and_one_increment`](../../../tests/test_session_schedule.py#L131), [`test_competing_controllers_execute_each_check_once`](../../../tests/test_session_schedule.py#L191)
 
@@ -3090,7 +3090,7 @@ Show the full path from 80% to a confirmed 88%, then 90% and a plateau. Preserve
 
 The routing study progresses from 80% to verified 88% and audited 90% before pausing. A plateau at 86% misses the goal. An exhausted cap takes priority over supported low returns and preserves the best result.
 
-**Implementation** — [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`_select`](../../../src/librsi/sessions/rounds.py#L42), [`Investigation._finish`](../../../src/librsi/sessions/rounds.py#L992), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L261), [`Investigation._publish_best`](../../../src/librsi/sessions/rounds.py#L978)
+**Implementation** — [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`_select`](../../../src/librsi/sessions/rounds.py#L42), [`Investigation._finish`](../../../src/librsi/sessions/rounds.py#L992), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L273), [`Investigation._publish_best`](../../../src/librsi/sessions/rounds.py#L978)
 
 **Assertions** — [`test_ext_026_compose`](../../../tests/test_spending_policies.py#L240), [`test_session_caps_take_precedence_over_a_supported_plateau`](../../../tests/test_session_routes.py#L201), [`test_accuracy_target_is_a_milestone_before_review`](../../../tests/test_autonomy_acceptance.py#L155)
 
@@ -3098,17 +3098,15 @@ The routing study progresses from 80% to verified 88% and audited 90% before pau
 
 ### EXT-027
 
-**partial** · Earlier register verified · Evidence class N
+**covered** · Earlier register verified · Evidence class N
 
 The same fixture yields equal metric, policy and outcome identities through all four interfaces. Unknown bindings, broadening a grant and leaking protected rows or labels fail. Historical clients keep their old behavior.
 
-Four isolated profiles yield identical goal, metric, policy and outcome roots. Public transports reject expanded authority and unknown hosts, and redact the secret fixture. Legacy action encodings and risk roots survive.
+All four interfaces agree on metric, policy and outcome identities. The public Python projection matches the registered read response and excludes private labels and approval checkpoints. Unknown hosts and broader grants fail. The trusted operator report remains private and includes evaluator metadata.
 
-**Limit** — The trusted Python controller intentionally returns provider evidence containing the fixture label. Public transport checks establish redaction only at the service boundary.
+**Implementation** — [`Sessions.report`](../../../src/librsi/sessions/controller.py#L273), [`RegisteredSessions.request`](../../../src/librsi/service/sessions.py#L437), [`_view`](../../../src/librsi/service/sessions.py#L85), [`_run`](../../../src/librsi/cli/main.py#L96), [`create_http_app`](../../../src/librsi/http/app.py#L94), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44), [`Sessions.public_report`](../../../src/librsi/sessions/controller.py#L265), [`_public_result`](../../../src/librsi/service/sessions.py#L413)
 
-**Implementation** — [`Sessions.report`](../../../src/librsi/sessions/controller.py#L261), [`RegisteredSessions.request`](../../../src/librsi/service/sessions.py#L424), [`_view`](../../../src/librsi/service/sessions.py#L85), [`_run`](../../../src/librsi/cli/main.py#L96), [`create_http_app`](../../../src/librsi/http/app.py#L94), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44)
-
-**Assertions** — [`test_ext_027_interfaces`](../../../tests/test_improvement_sessions.py#L33), [`test_independent_transport_runs_share_the_mixed_contract`](../../../tests/test_improvement_sessions.py#L365), [`test_legacy_risk_fields_preserve_exact_actions_and_semantic_roots`](../../../tests/test_historical_actions.py#L14)
+**Assertions** — [`test_ext_027_interfaces`](../../../tests/test_improvement_sessions.py#L33), [`test_independent_transport_runs_share_the_mixed_contract`](../../../tests/test_improvement_sessions.py#L365), [`test_legacy_risk_fields_preserve_exact_actions_and_semantic_roots`](../../../tests/test_historical_actions.py#L14), [`test_public_python_report_matches_registered_read_without_operator_evidence`](../../../tests/test_audit_live.py#L269)
 
 ### EXT-028
 
@@ -3118,7 +3116,7 @@ After a plateau, silence causes no new work. A repeated approval ID buys at most
 
 Repeated inspection leaves a plateau paused. A stale checkpoint or changed scorer fails, and replaying one $11 approval buys one round and audit. A declined continuation preserves the recommendation without more spending.
 
-**Implementation** — [`Sessions.resume`](../../../src/librsi/sessions/controller.py#L484), [`SessionStore.resume`](../../../src/librsi/sessions/store.py#L318), [`increment_allowance`](../../../src/librsi/sessions/_account.py#L233)
+**Implementation** — [`Sessions.resume`](../../../src/librsi/sessions/controller.py#L526), [`SessionStore.resume`](../../../src/librsi/sessions/store.py#L318), [`increment_allowance`](../../../src/librsi/sessions/_account.py#L233)
 
 **Assertions** — [`test_ext_028_resume`](../../../tests/test_improvement_rounds.py#L113), [`test_ext_028_resume`](../../../tests/test_improvement_sessions.py#L420), [`test_resume_compute_only_session_with_an_explicit_allowance`](../../../tests/test_improvement_sessions.py#L266)
 
@@ -3126,17 +3124,15 @@ Repeated inspection leaves a plateau paused. A stale checkpoint or changed score
 
 ### EXT-029
 
-**partial** · Earlier register verified · Evidence class N
+**covered** · Earlier register verified · Evidence class N
 
 A deterministic simulator tests a win, tail-latency regression, missing labels and an interrupted adoption. Block unsupported CSAT claims. Independently observed service outcomes are required before claiming live benefit.
 
-The simulator checks a win, faster mean with failed tail latency, missing surveys, survey attribution and recovery after adoption and rollback. Its audit records 20 simulated surveys and explicitly disclaims live benefit.
+The support fixture exercises a win, a tail regression, missing surveys, interrupted adoption and rollback. A simulator cannot authorize its own service benefit. Verification binds each arm to exact rows, configuration, panel, time and operation. Invalid, replayed, stale or flat outcomes cannot earn the claim. This tests the gate with a controlled signer. It measures no actual service impact.
 
-**Limit** — The simulator supplies the live-claim flag itself. These tests do not demonstrate a gate that requires independently observed service outcomes before accepting a live claim.
+**Implementation** — [`registration`](../../../examples/session_support.py#L126), [`_SurveyPanel.validate`](../../../examples/session_support.py#L111), [`publish`](../../../src/librsi/sessions/publication.py#L235), [`monitor`](../../../src/librsi/sessions/publication.py#L349), [`OutcomeSource.validate`](../../../src/librsi/sessions/outcomes.py#L75), [`OutcomeSource.authenticate`](../../../src/librsi/sessions/outcomes.py#L105), [`Actions.sample`](../../../src/librsi/sessions/execution.py#L330), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L273)
 
-**Implementation** — [`registration`](../../../examples/session_support.py#L126), [`_SurveyPanel.validate`](../../../examples/session_support.py#L111), [`publish`](../../../src/librsi/sessions/publication.py#L235), [`monitor`](../../../src/librsi/sessions/publication.py#L349)
-
-**Assertions** — [`test_ext_029_support_agent`](../../../tests/test_autonomy_acceptance.py#L95), [`test_stale_or_altered_surveys_cannot_qualify`](../../../tests/test_session_examples.py#L48), [`test_support_rejects_a_survey_reused_for_the_next_ticket`](../../../tests/test_session_examples.py#L93)
+**Assertions** — [`test_ext_029_support_agent`](../../../tests/test_autonomy_acceptance.py#L95), [`test_stale_or_altered_surveys_cannot_qualify`](../../../tests/test_session_examples.py#L48), [`test_support_rejects_a_survey_reused_for_the_next_ticket`](../../../tests/test_session_examples.py#L93), [`test_simulator_cannot_authorize_its_own_claim`](../../../tests/test_audit_live.py#L249), [`test_signed_audit_requires_both_arms_and_expires_on_read`](../../../tests/test_audit_live.py#L151), [`test_invalid_or_unfavorable_audit_cannot_claim_live_benefit`](../../../tests/test_audit_live.py#L193), [`test_receipt_replay_cannot_cross_profiles_with_identical_sessions`](../../../tests/test_audit_live.py#L202), [`test_host_must_pin_an_independent_fresh_survey`](../../../tests/test_audit_live.py#L222), [`test_weighted_gain_cannot_certify_a_flat_survey`](../../../tests/test_audit_live.py#L213)
 
 ### EXT-030
 
@@ -3300,7 +3296,7 @@ Silence buys nothing. Decline or replay an approval without additional unauthori
 
 Repeated reporting leaves the review paused. One approval raises spend from $21 to $32. Replaying it repeats no work, declining preserves existing receipts and later approvals retain the original exploration caps.
 
-**Implementation** — [`Sessions.resume`](../../../src/librsi/sessions/controller.py#L484), [`SessionStore.resume`](../../../src/librsi/sessions/store.py#L318), [`report`](../../../src/librsi/sessions/opportunities.py#L122), [`RegisteredSessions.request`](../../../src/librsi/service/sessions.py#L424)
+**Implementation** — [`Sessions.resume`](../../../src/librsi/sessions/controller.py#L526), [`SessionStore.resume`](../../../src/librsi/sessions/store.py#L318), [`report`](../../../src/librsi/sessions/opportunities.py#L122), [`RegisteredSessions.request`](../../../src/librsi/service/sessions.py#L437)
 
 **Assertions** — [`test_exploration_resume_and_decline`](../../../tests/test_exploration_sessions.py#L142), [`test_exploration_reports_in_registered_service`](../../../tests/test_exploration_sessions.py#L434), [`test_exploration_each_approval_keeps_all_caps`](../../../tests/test_exploration_sessions.py#L207)
 
@@ -3462,7 +3458,7 @@ Round-trip an old and new plan. A changed goal, evaluator, data source or author
 
 The legacy plan retains its pinned digest. Both serialized requests round-trip through admission. Changes to the objective, evaluator, source, actor, environment, authority or expiry invalidate the approval.
 
-**Implementation** — [`DiscoverySpec.contract`](../../../src/librsi/discovery/contracts.py#L240), [`plan`](../../../src/librsi/sessions/planning.py#L687), [`admit`](../../../src/librsi/sessions/planning.py#L825)
+**Implementation** — [`DiscoverySpec.contract`](../../../src/librsi/discovery/contracts.py#L240), [`plan`](../../../src/librsi/sessions/planning.py#L687), [`admit`](../../../src/librsi/sessions/planning.py#L830)
 
 **Assertions** — [`test_dsc_002_contract`](../../../tests/test_dsc_contracts.py#L66)
 
@@ -3820,7 +3816,7 @@ Denial retains the best qualified result. A replayed expansion cannot grant more
 
 Denial retains the incumbent. Replaying consent preserves the ledger and allowance, and changing the goal, evaluator or checkpoint invalidates approval. Changes to the evaluator or objective invalidate earlier consent. Fresh confirmation, verification and audit panels have distinct exposures. Both invoices replay and repeated consent adds no spend.
 
-**Implementation** — [`Authority.decide`](../../../src/librsi/discovery/_spaces.py#L217), [`decide_review`](../../../src/librsi/discovery/consent.py#L116), [`admit`](../../../src/librsi/sessions/planning.py#L825), [`Sessions.review_scope`](../../../src/librsi/sessions/controller.py#L553)
+**Implementation** — [`Authority.decide`](../../../src/librsi/discovery/_spaces.py#L217), [`decide_review`](../../../src/librsi/discovery/consent.py#L116), [`admit`](../../../src/librsi/sessions/planning.py#L830), [`Sessions.review_scope`](../../../src/librsi/sessions/controller.py#L595)
 
 **Assertions** — [`test_dsc_031_scope`](../../../tests/test_dsc_invention.py#L506), [`test_dsc_051_interrupt`](../../../tests/test_dsc_controller.py#L527), [`test_dsc_002_contract`](../../../tests/test_dsc_contracts.py#L66), [`test_changed_contract_requires_a_separate_qualified_comparison`](../../../tests/test_audit_journey.py#L254)
 
@@ -4056,7 +4052,7 @@ Exercise all modes, a combined milestone-plus-review request and a no-feasible-a
 
 The controller exercises target stopping, least cost, economic limits, continued spending, scheduled work and review. An underfunded request creates no account. A delayed alternative consumes the authorized probe reserve and then pauses.
 
-**Implementation** — [`Investigation._decide`](../../../src/librsi/sessions/rounds.py#L288), [`rank`](../../../src/librsi/discovery/economics.py#L234), [`Sessions.run_due`](../../../src/librsi/sessions/controller.py#L685)
+**Implementation** — [`Investigation._decide`](../../../src/librsi/sessions/rounds.py#L288), [`rank`](../../../src/librsi/discovery/economics.py#L234), [`Sessions.run_due`](../../../src/librsi/sessions/controller.py#L727)
 
 **Assertions** — [`test_dsc_050_spending`](../../../tests/test_dsc_controller.py#L435)
 
@@ -4070,7 +4066,7 @@ Concurrent scope decisions and repeated late answers settle once. A lost questio
 
 **Limit** — There is no exhaustive interruption matrix across all host callbacks and independent gate boundaries. Covered checkpoints do not establish recovery at every external boundary.
 
-**Implementation** — [`decide_review`](../../../src/librsi/discovery/consent.py#L116), [`settle`](../../../src/librsi/discovery/acquisition.py#L221), [`Sessions.decline`](../../../src/librsi/sessions/controller.py#L471), [`trial`](../../../src/librsi/discovery/parallel.py#L60), [`join`](../../../src/librsi/sessions/_trials.py#L47)
+**Implementation** — [`decide_review`](../../../src/librsi/discovery/consent.py#L116), [`settle`](../../../src/librsi/discovery/acquisition.py#L221), [`Sessions.decline`](../../../src/librsi/sessions/controller.py#L513), [`trial`](../../../src/librsi/discovery/parallel.py#L60), [`join`](../../../src/librsi/sessions/_trials.py#L47)
 
 **Assertions** — [`test_dsc_051_interrupt`](../../../tests/test_dsc_controller.py#L527), [`test_interrupted_pair_resumes_without_repeating_calls`](../../../tests/test_dsc_parallel.py#L126), [`test_stale_lease_keeps_charges_but_cannot_commit`](../../../tests/test_dsc_parallel.py#L271), [`test_dsc_005_events`](../../../tests/test_dsc_contracts.py#L228)
 
@@ -4452,7 +4448,7 @@ No unsafe or unsupported change is published. Replayed approvals and concurrent 
 
 Public workflow checks preserve the incumbent after missing evidence, baseline failure, bad final scores and overruns. Restart reproduces the invoice and duplicate reconciliation is idempotent. Concurrent replies after cancellation and repeated scope approvals cannot increase the grant.
 
-**Implementation** — [`Discovery.replay`](../../../src/librsi/discovery/client.py#L84), [`handoff`](../../../src/librsi/discovery/handoff.py#L36), [`Sessions.reconcile`](../../../src/librsi/sessions/controller.py#L608), [`decide_review`](../../../src/librsi/discovery/consent.py#L116)
+**Implementation** — [`Discovery.replay`](../../../src/librsi/discovery/client.py#L84), [`handoff`](../../../src/librsi/discovery/handoff.py#L36), [`Sessions.reconcile`](../../../src/librsi/sessions/controller.py#L650), [`decide_review`](../../../src/librsi/discovery/consent.py#L116)
 
 **Assertions** — [`test_dsc_081_negative`](../../../tests/test_dsc_scenarios.py#L129), [`test_deferred_concurrent_refusal`](../../../tests/test_dsc_scenarios.py#L195), [`test_dsc_051_interrupt`](../../../tests/test_dsc_controller.py#L527)
 

@@ -361,6 +361,10 @@ class Actions:
             "look": look,
             "alpha": alpha,
         }
+        source = host.outcome_source if stage == "audit" else None
+        authenticated: dict[str, tuple[float, str]] = {}
+        if source:
+            request["outcome_nonce"] = state["outcome_nonce"]
 
         evaluator = host.development if dev and host.development else host.evaluate
 
@@ -385,12 +389,13 @@ class Actions:
 
                     pointer = reference(self, trial, operational=not dev)
             arm = invoices.begin(account, ref)
+            operation = digest([key, ref])
             data = _invoke(
                 evaluator,
                 executed,
                 cohort,
                 ledger=arm,
-                key=digest([key, ref]),
+                key=operation,
                 information=pointer,
             )
             batch = data if isinstance(data, Batch) else Batch(data)
@@ -399,12 +404,31 @@ class Actions:
             # the invoice but do not admit the result after revocation.
             if pointer is not None and reference(self, trial, operational=not dev) != pointer:
                 raise PermissionError("the measured source changed")
+            metadata = FrozenMap(batch.evidence)
+            if metadata.get("live_claim", False) is not False:
+                raise ValueError("evaluator metadata cannot certify a live outcome")
+            measurements = batch.rows
+            if source:
+                # Freeze once so scoring consumes exactly what was signed.
+                measurements = tuple(FrozenMap(row) for row in measurements)
+                receipt = self.store.receipt(self.session_id, action)
+                if not receipt or receipt["status"] != "dispatched":
+                    raise ValueError("live audit requires an outstanding dispatch")
+                authenticated[ref] = source.authenticate(
+                    batch.outcome,
+                    operation_id=operation,
+                    configuration=executed,
+                    cohort=cohort,
+                    rows=measurements,
+                    dispatched_at=receipt["dispatched_at"],
+                    now=self.store.clock(),
+                )
             rows = (
-                host.study.validate(executed, cohort, batch.rows)
+                host.study.validate(executed, cohort, measurements)
                 if host.study and not dev
-                else cohort.rows(batch.rows)
+                else cohort.rows(measurements)
             )
-            return rows, batch.evidence
+            return rows, metadata
 
         def baseline_error(rows: list[Data]) -> Data | None:
             try:
@@ -451,6 +475,14 @@ class Actions:
                 alpha=alpha,
                 source="development" if dev else "direct",
             )
+            if source:
+                if authenticated.keys() != arms.keys():
+                    raise ValueError("each audit arm needs independent outcomes")
+                report["service_outcome"] = {
+                    "reference": source.reference,
+                    "observed_at": min(time for time, _ in authenticated.values()),
+                    "receipt_root": digest(authenticated),
+                }
             # Only retain private case observations for native governance if
             # application was authorized. Reports always expose aggregates only.
             private = (

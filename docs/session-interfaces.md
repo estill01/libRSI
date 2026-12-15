@@ -89,6 +89,54 @@ A plan records input origins, revisions, assumptions and permissions under `sour
 
 The `resolution` view explains partial delegation. It identifies typed, text or delegated goal input, the identities of supplementary typed rules, the supplied cap names and the policy's origin. These details are derived from the recorded inputs and excluded from the plan digest. Supplying a dollar limit leaves the host's other caps intact. A registered study and scorer must support the resolved measurements before the plan is ready.
 
+### Verify an independent service audit
+
+For ordinary sessions `live_claim` defaults to false. A true value supports an improvement on the audited live survey panel. It says nothing about deployment or other populations. The local operator must register the observer, its key identity and a maximum age before admitting the request. A client cannot add these fields to a request.
+
+Start with a non-census host whose primary survey metric names the independent service as its reference. Keep historical tickets in development. Use fresh independent panels for the randomized study. The final panel cannot contain historical outcomes with a preset `outcome_time`. Synthetic and simulated panels are ineligible. This example assumes the owner authorized a matched design and chose the effect, deviation and response floor before collecting data.
+
+```python
+from dataclasses import replace
+from librsi.sessions import OutcomeSource
+from librsi.sessions.studies import bind_study
+
+def register_service_audit(base, verify_signature, key_id):
+    study_host = bind_study(
+        base, outcome="satisfaction", effect=0.10, sd=0.25,
+        permissions=("randomized",), protocol="matched-survey-v1",
+        minimum_response=0.90,
+    )
+    source = OutcomeSource(
+        reference=base.goal.primary.reference, key_id=key_id,
+        max_age=3600, verify=verify_signature,
+    )
+    return replace(study_host, outcome_source=source)
+```
+
+The operator supplies a local `verify_signature(message, signature)` function that returns the boolean `True` only for a valid signature under the pinned key. Use a new key ID when rotating the key or changing verification logic. Keep signing authority with the independent observer, separate from the evaluator. Protect the profile database, the verifier and the host clock. The session process trusts these components.
+
+Define the evaluator with an explicit `operation_id` keyword. Forward that ID, the executed configuration and the registered cohort to the authorized service. The observer must check the assignment and collect its own responses under the registered protocol. On each audit arm it signs the bytes from `outcome_message` over those observations, including the [study fields](session-inputs.md). It must never sign arbitrary rows submitted by the evaluator.
+
+```python
+from librsi.sessions import Batch, OutcomeReceipt, outcome_message
+
+def sign_panel(sign, operation_id, configuration, cohort, rows, observed_at):
+    message = outcome_message(
+        operation_id=operation_id, configuration=configuration,
+        cohort=cohort, rows=rows, observed_at=observed_at,
+    )
+    return sign(message)
+
+def forward_audit(rows, observed_at, signature):
+    return Batch(rows, outcome=OutcomeReceipt(observed_at, signature))
+```
+
+The first function runs at the observer. The second returns the observer's exact rows and detached signature from the evaluator. Include any itemized invoice through `Batch.actual` as usual. Timestamps use the same seconds and precision as the session clock. The observation must fall between dispatch and verification. The operation binds the session, plan, configuration and a fresh challenge, so a receipt from another profile cannot qualify even if the session IDs match.
+
+Each audit arm must authenticate. The complete study must pass the response, target and protection checks. Both lower confidence bounds for the primary survey gain must be positive against the baseline and incumbent. Missing, stale or invalid receipts fail the audit and retain the charges. After verification the session keeps an aggregate receipt digest and the oldest observation time. Reopening a report checks freshness without collecting another survey. The claim lapses at the maximum age, on grant expiry or when the serving revision or monitoring evidence invalidates the result.
+
+A signature authenticates the observer's statement. The operator is responsible for real customer participation, honest allocation, representative traffic, bias checks and permission to collect outcomes. Keep an independent archive of the signed statements if external verification is needed.
+
 Preview prices alternatives to the registered initial configuration. The serving version can change which alternatives are eligible at execution. Scheduled work needs a route that satisfies both the lifetime grant and every period limit. Preparation can run before a renewal, while the search, independent checks and final obligations need to fit together. A `seconds` limit in either grant requires a positive time quote for each executed stage and search route, including any configured preparation, application or monitoring work. The schedule's `period_seconds` sets the renewal interval and is separate from the time charged to a task.
 
 ### Text and typed criteria
@@ -163,6 +211,8 @@ All session transports are opt-in. Existing service operations remain available.
 On a review pause, copy the current checkpoint from a write-authorized report. A numeric `amount` of zero declines further work. A positive number authorizes dollars, including independent checks. The routing example needs $13 to cover the round and fresh audit. To authorize a compute-only or mixed grant, supply an object naming every capped resource and its approved increment, for example `{"evaluations":4,"model_calls":0}`. Include at least one positive value. Authorization always stays within the original lifetime caps. A stale checkpoint cannot authorize work. Reusing an approval ID cannot authorize another increment. A scheduled host still needs its operator's worker to execute due work. Scheduling, receipt reconciliation and manual monitoring are host operations.
 
 Responses use the existing service envelope. Read the JSON decision under `data` and the plain-language rendering under `data.summary`. Compare `goal_root`, `policy_root` and the report's `outcome_root` across transports. A report includes the active and recommended configurations separately. The public view excludes raw observations, preparation notes and arbitrary evaluator evidence. Register only public metric definitions, scope descriptions and configuration values. Keep references to secrets and all held-out labels in private host storage.
+
+For a shareable Python report use `sessions.public_report(session_id)`. It applies the registered service's read-only disclosure rules and excludes the approval checkpoint. Trusted local calls such as `sessions.start(...)` and `sessions.report(...)` include private operator metadata. Keep those results inside the host. Discovery registrations have their own public projection through the discovery service.
 
 Compare `baseline_version`, `recommended_version` and `active_version` to determine whether a recommendation reached service. Each version binds the registered target revision and its configuration. A report can retain a verified recommendation after the user declines additional work. The checkpoint is a separate reference to the current spending decision. Reviewing a report consumes no additional evidence and cannot publish a candidate.
 

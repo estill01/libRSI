@@ -1072,6 +1072,31 @@
         "tests/test_audit_journey.py::test_low_reuse_returns_shared_capacity_to_direct_work"
       ],
       "effect": "not applicable"
+    },
+    "H-14": {
+      "title": "Authenticate measured service outcomes",
+      "needs": [
+        "A-03",
+        "H-08"
+      ],
+      "state": "checked",
+      "links": [
+        "EXT-027",
+        "EXT-029"
+      ],
+      "acceptance": "Require a fresh, separately signed service survey for each audit arm, keep claims tied to the current recommendation and exclude private evidence from public reports.",
+      "limit": "The operator pins keys, sampling and independence. A synthetic signature test verifies the gate only.",
+      "refs": [
+        "docs/session-interfaces.md",
+        "src/librsi/sessions/outcomes.py::OutcomeSource.authenticate",
+        "tests/test_audit_live.py::test_simulator_cannot_authorize_its_own_claim",
+        "tests/test_audit_live.py::test_signed_audit_requires_both_arms_and_expires_on_read",
+        "tests/test_audit_live.py::test_invalid_or_unfavorable_audit_cannot_claim_live_benefit",
+        "tests/test_audit_live.py::test_receipt_replay_cannot_cross_profiles_with_identical_sessions",
+        "tests/test_audit_live.py::test_host_must_pin_an_independent_fresh_survey",
+        "tests/test_audit_live.py::test_weighted_gain_cannot_certify_a_flat_survey"
+      ],
+      "effect": "not applicable"
     }
   }
 }

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import secrets
 import time
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
@@ -141,6 +142,9 @@ class Sessions:
             "frontier": [],
             "reason": None,
         }
+        if host.outcome_source:
+            # Identical IDs and plans in two profiles must not share receipts.
+            state["outcome_nonce"] = secrets.token_hex(16)
         split_roles = None
         if host.discovery is not None:
             from ..discovery.lineage import partitions, projection_root
@@ -258,7 +262,16 @@ class Sessions:
             result["reason"] = "pending_receipt"
         return result
 
+    def public_report(self, session_id: str, *, prices: Sequence[float] = (0, 10, 25)) -> Data:
+        """Return the same redacted, read-only report as a registered session client."""
+        from ..service.sessions import _public_result
+
+        if self.host.discovery is not None:
+            raise ValueError("use the registered discovery service for a public discovery report")
+        return _public_result(self.report(session_id, prices=prices), "read")
+
     def report(self, session_id: str, *, prices: Sequence[float] = (0, 10, 25)) -> Data:
+        """Inspect an operator report, including private preparation and evaluator metadata."""
         token, receipts = self.store.snapshot(session_id)
         contract = self._contract(token)
         state = token["state"]
@@ -347,9 +360,14 @@ class Sessions:
             result["evidence_warning"] = state["evidence_warning"]
         audits = state["audits"]
         active = state["active"]
+        current_head = False
         if (self.directory / "lifecycle.sqlite").exists():
             with Lifecycle(self.directory / "lifecycle.sqlite", compress=True) as registry:
                 active = registry.active(self.host.target_id).to_dict()
+                if self.host.outcome_source:
+                    current_head = (
+                        registry.history(self.host.target_id)[-1]["root"] == state["head"]
+                    )
         result.update(
             baseline=state["baseline"],
             active=active,
@@ -445,6 +463,29 @@ class Sessions:
                     and result["recommendation_current"]
                     and digest(active) == state["application"]["artifact_root"]
                 )
+        source = self.host.outcome_source
+        if self.host.discovery is None:
+            # An evaluator's private evidence is never authority for this claim.
+            audit = result["audit"] or {}
+            proof = audit.get("service_outcome")
+            survey = audit.get("metrics", {}).get(contract.goal.primary.key, {})
+            result["live_claim"] = bool(
+                source
+                and proof
+                and proof["reference"] == source.reference
+                and current_head
+                and token["status"] in ("completed", "paused")
+                and state["phase"] == "stopped"
+                and not token["open"]
+                and not token["expired"]
+                and result["recommendation_current"]
+                and result["target_met"]
+                and result["audit_supported"]
+                # A weighted win on a different metric cannot certify the survey.
+                and (survey.get("lower") or 0) > 0
+                and (survey.get("increment_lower") or 0) > 0
+                and 0 <= token["now"] - proof["observed_at"] < source.max_age
+            )
         result["outcome_root"] = digest(
             [
                 contract.root,
@@ -456,6 +497,7 @@ class Sessions:
                 result["best"],
                 result["spent"],
                 result["audit"],
+                *([result["live_claim"]] if source else []),
             ]
         )
         return result

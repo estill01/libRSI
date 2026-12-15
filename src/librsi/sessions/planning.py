@@ -772,7 +772,7 @@ def plan(host: Host, request: Request) -> Plan:
 
         questions.extend(study_questions(host, goal))
     host_root = host.root
-    sources = {}
+    sources: dict[str, dict[str, Any]] = {}
 
     def record(name: str, supplied: bool, source: str | None, permission: str) -> None:
         sources[name] = {
@@ -794,6 +794,11 @@ def plan(host: Host, request: Request) -> Plan:
         if selected is not None and selected != actual:
             questions.append(f"Which registered {key} binding should be used?")
         record(key, selected is not None, actual, request.mode if key == "target" else "evaluate")
+    if host.outcome_source:
+        record("live_outcomes", False, host.outcome_source.reference, "verify")
+        sources["live_outcomes"].update(
+            key_id=host.outcome_source.key_id, max_age=host.outcome_source.max_age
+        )
     record(
         "budget",
         request.caps is not None or request.policy is not None or dollars is not None,

@@ -6,6 +6,7 @@ from .exploration import Exploration
 from .host import Batch, Host, Route, Schedule
 from .inputs import Case, Cohort, Cohorts, Extension, Scope
 from .metrics import Criterion, Goal, Metric
+from .outcomes import OutcomeReceipt, OutcomeSource, outcome_message
 from .planning import Plan, Request
 from .policies import Policy
 
@@ -20,6 +21,8 @@ __all__ = [
     "Goal",
     "Host",
     "Metric",
+    "OutcomeReceipt",
+    "OutcomeSource",
     "Plan",
     "Policy",
     "Request",
@@ -28,4 +31,5 @@ __all__ = [
     "Scope",
     "Sessions",
     "UncertainCharge",
+    "outcome_message",
 ]

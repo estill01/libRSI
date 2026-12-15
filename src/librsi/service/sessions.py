@@ -378,6 +378,12 @@ def _summary(document: Mapping[str, Any]) -> str:
             if document.get("audit_supported")
             else "The independent audit did not establish the target."
         )
+        if "live_claim" in document:
+            lines.append(
+                "Independent outcomes support improvement on the audited live service panel."
+                if document["live_claim"]
+                else "This report makes no claim of live service improvement."
+            )
     if document.get("recommendation_current") is False:
         lines.append("Monitoring no longer supports this recommendation.")
     if document.get("rounds"):
@@ -402,6 +408,13 @@ def _summary(document: Mapping[str, Any]) -> str:
     lines.extend(_returns(document))
     lines.extend(document.get("questions", ()))
     return "\n".join(lines)
+
+
+def _public_result(result: Mapping[str, Any], role: str) -> dict[str, Any]:
+    """Use one disclosure policy for public Python reports and registered transports."""
+    data = _view(result, role)
+    data["summary"] = _summary(data)
+    return data
 
 
 class RegisteredSessions:
@@ -488,8 +501,7 @@ class RegisteredSessions:
                         result = controller.report(sid)
                     else:
                         result = controller.status(sid)
-            data = _view(result, role)
-            data["summary"] = _summary(data)
+            data = _public_result(result, role)
         except _RequiresApplication:
             raise PermissionError("continuation needs application authority") from None
         except Exception as error:

@@ -14,6 +14,7 @@ from ..identity import FrozenMap, digest
 from ._account import accounting
 from .inputs import Cohort, Cohorts, Scope
 from .metrics import Goal, Metric
+from .outcomes import OutcomeReceipt, OutcomeSource
 from .policies import Policy
 
 if TYPE_CHECKING:
@@ -61,15 +62,16 @@ def period_need(setup: Cost, attempt: Cost, final: Cost) -> dict[str, float]:
 
 @dataclass(frozen=True)
 class Batch:
-    """Evaluator output with optional public evidence and arm-level invoices.
+    """Evaluator output with optional operator metadata and arm-level invoices.
 
-    Raw observations never appear in a report. Evidence may contain public
-    certificate identifiers and aggregate checks only.
+    Keep individual observations in rows. Only the trusted local report
+    includes evidence. A live claim requires separate signed audit receipts.
     """
 
     rows: Rows
     evidence: Config = field(default_factory=FrozenMap)
     actual: Cost | None = None
+    outcome: OutcomeReceipt | None = field(default=None, kw_only=True)
 
 
 class StudyPlan(Protocol):
@@ -194,8 +196,13 @@ class Host:
     expires_at: float | None = None
     operating_cost_metric: str | None = None
     discovery: DiscoverySpec | None = None
+    outcome_source: OutcomeSource | None = None
 
     def __post_init__(self) -> None:
+        if self.outcome_source is not None:
+            if type(self.outcome_source) is not OutcomeSource:
+                raise TypeError("register an independent outcome source")
+            self.outcome_source.validate(self)
         if self.discovery is not None:
             from ..discovery.contracts import DiscoverySpec
 
@@ -364,6 +371,11 @@ class Host:
                 self.schedule.to_dict() if self.schedule else None,
                 self.expires_at,
                 *([self.discovery.to_dict()] if self.discovery is not None else []),
+                *(
+                    [{"outcome_source": self.outcome_source.to_dict()}]
+                    if self.outcome_source
+                    else []
+                ),
                 *(
                     [{"operating_cost_metric": self.operating_cost_metric}]
                     if self.operating_cost_metric is not None

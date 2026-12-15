@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 320 | 171
-partial | 47 | 23
+covered | 322 | 171
+partial | 45 | 23
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 4 | 2
@@ -58,6 +58,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-11](#h-11) Reject reused cohorts and conflicting reports | A-04 | checked | not applicable
 3 | [H-12](#h-12) Limit exported inputs to approved content | A-03 | checked | not applicable
 3 | [H-13](#h-13) Test transitions and direct reinvestment | A-03 | checked | not applicable
+3 | [H-14](#h-14) Authenticate measured service outcomes | A-03, H-08 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -568,3 +569,22 @@ Related work includes DSC-026, DSC-031, DSC-062.
 - [`test_plateau_through_controller_keeps_goal_and_prior_results`](../../../tests/test_audit_journey.py#L162)
 - [`test_changed_contract_requires_a_separate_qualified_comparison`](../../../tests/test_audit_journey.py#L254)
 - [`test_low_reuse_returns_shared_capacity_to_direct_work`](../../../tests/test_audit_journey.py#L327)
+
+### H-14
+
+**Authenticate measured service outcomes**
+
+Require a fresh, separately signed service survey for each audit arm, keep claims tied to the current recommendation and exclude private evidence from public reports.
+
+The operator pins keys, sampling and independence. A synthetic signature test verifies the gate only.
+
+Related work includes EXT-027, EXT-029.
+
+- [`session-interfaces.md`](../../../docs/session-interfaces.md)
+- [`OutcomeSource.authenticate`](../../../src/librsi/sessions/outcomes.py#L105)
+- [`test_simulator_cannot_authorize_its_own_claim`](../../../tests/test_audit_live.py#L249)
+- [`test_signed_audit_requires_both_arms_and_expires_on_read`](../../../tests/test_audit_live.py#L151)
+- [`test_invalid_or_unfavorable_audit_cannot_claim_live_benefit`](../../../tests/test_audit_live.py#L193)
+- [`test_receipt_replay_cannot_cross_profiles_with_identical_sessions`](../../../tests/test_audit_live.py#L202)
+- [`test_host_must_pin_an_independent_fresh_survey`](../../../tests/test_audit_live.py#L222)
+- [`test_weighted_gain_cannot_certify_a_flat_survey`](../../../tests/test_audit_live.py#L213)

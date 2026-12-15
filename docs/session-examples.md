@@ -80,7 +80,11 @@ on live customers. A real service needs independently observed outcomes under
 the candidate, defensible handling of unanswered surveys, representative load
 and an appropriate [sampling and uncertainty model](session-metrics.md).
 Historical answers alone cannot tell how customers would respond to a changed
-system.
+system. The simulator can pass its own audit, but the session report's
+`live_claim` stays false. A host can [bind an independent survey
+source](session-interfaces.md#verify-an-independent-service-audit) to test a
+live outcome. Supplying `live_claim=True` in evaluator metadata fails the
+measurement and retains its bill.
 
 To see what happens when the change is slower or satisfaction cannot be
 observed, run these controls.
