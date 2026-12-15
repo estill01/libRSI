@@ -467,9 +467,9 @@ def _measure_method(
         gain = max(0.0, value - base)
         return {"gain": gain, "cost": float(cost), "utility": gain}
 
-    # The native selector-on-selector protocol measures an ordinary binary
-    # score change. Preserve that signal for its nested searches. Direct
-    # comparisons settle the two supplied endpoints before differencing.
+    # Preserve the original binary signal for unpriced, zero-threshold
+    # selector studies. A charge or explicit margin requires subtracting
+    # the supplied endpoints before rounding, including in lifted searches.
     if native_signal and max(abs(base), abs(value), abs(value - base)) < 2**53:
         gross = _units(max(0.0, value - base))
     else:
@@ -554,14 +554,18 @@ def optimize_selector(
     Both arms receive the same downstream task seeds and evaluation limits.
     Each workload identity, including the children of lifted problems, must
     occur once. Only the host can identify distinct names for the same data.
+    If any task is priced or a positive minimum gain is required, the whole
+    study compares settled utilities, including at nested levels.
     """
     seen: set[str] = set()
+    settle = policy.minimum_gain > 0
     for problem in (*development, *held_out):
         node: SelectorProblem | None = problem
         while node is not None:
             if node.name in seen:
                 raise ValueError("recursive tasks must have unique, disjoint identities")
             seen.add(node.name)
+            settle = settle or node.cost_weight > 0
             node = node.child
     if len(held_out) < 2 or not development:
         raise ValueError("recursive study needs development and two unseen tasks")
@@ -599,7 +603,7 @@ def optimize_selector(
             owner = account.child(digest(selector))
             return [
                 _measure_method(
-                    selector, p, owner.child(p.name), "", "adaptive", native_signal=True
+                    selector, p, owner.child(p.name), "", "adaptive", native_signal=not settle
                 )
                 for p in cases
             ]
@@ -608,7 +612,8 @@ def optimize_selector(
         ratios = {}
 
         def score(selector: Configuration) -> tuple[float, ...]:
-            value = _mean([_delta(r) for r in measure({**current, **selector}, train)])
+            rows = measure({**current, **selector}, train)
+            value = _mean([_delta(r, settle=settle) for r in rows])
             key = digest(_knobs(selector))
             means[key] = value
             shown = _display(value)
@@ -658,7 +663,9 @@ def optimize_selector(
         proposed = FrozenMap({**current, **best.config})
         previous = measure(current, test)
         revised = measure(proposed, test)
-        effect = _effect([_delta(b, a) for a, b in zip(previous, revised, strict=True)])
+        effect = _effect(
+            [_delta(b, a, settle=settle) for a, b in zip(previous, revised, strict=True)]
+        )
         accepted = _clears(effect, policy.minimum_gain)
         level = FrozenMap(
             {

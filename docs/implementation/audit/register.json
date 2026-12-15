@@ -6194,14 +6194,33 @@
       "needs": [
         "H-91"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "E2E-009",
         "ECO-007"
       ],
       "acceptance": "Exercise both selector gates, count actual callbacks, retain additive price accuracy on lifted tasks and confirm the disposition of archival no-price runs.",
       "limit": "The priced and minimum-gain paths must be able to represent promoted child scores without losing precision. Exact arithmetic cannot establish new effectiveness.",
-      "refs": [],
+      "refs": [
+        "src/librsi/recursion.py",
+        "tests/test_selector_thresholds.py",
+        "tests/test_recursive_optimization.py",
+        "docs/selector-thresholds.md",
+        "docs/contextual-recursion.md",
+        "tests/test_selector_thresholds.py::test_opposing_paid_results_cancel_before_any_held_out_calls",
+        "tests/test_selector_thresholds.py::test_nonzero_reference_is_settled_before_a_strict_margin",
+        "tests/test_selector_thresholds.py::test_exactly_reportable_utilities_still_need_settled_differences",
+        "tests/test_selector_thresholds.py::test_lifted_gain_is_settled_and_all_calls_are_charged_once",
+        "tests/test_selector_thresholds.py::test_price_in_child_alone_cannot_bypass_lossless_lifting",
+        "tests/test_selector_thresholds.py::test_original_free_zero_threshold_studies_keep_native_binary_signals",
+        "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks",
+        "tests/test_recursive_optimization.py::test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain",
+        "tests/test_recursive_optimization.py::test_stops_without_spending_protected_allowance_or_exposing_unseen_work",
+        "tests/test_recursive_optimization.py::test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged",
+        "tests/test_recursive_optimization.py::test_invalid_downstream_problem",
+        "tests/test_recursive_optimization.py::test_freeze_baseline_and_reject_incomplete_or_overlapping_splits",
+        "tests/test_recursive_optimization.py::test_invalid_recursive_policy"
+      ],
       "effect": "not applicable"
     }
   }

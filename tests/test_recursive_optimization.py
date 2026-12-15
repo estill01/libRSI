@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from fractions import Fraction
 from statistics import fmean
 
 import pytest
@@ -15,6 +16,13 @@ from librsi.search import Real, Space, selector_defaults
 
 def ledger(limit):
     return Ledger(Budget(evaluations=limit))
+
+
+def _amount(row, field):
+    ratio = row.get("ratios", {}).get(field)
+    value = Fraction(*ratio) if ratio else Fraction(str(row[field]))
+    assert row[field] == float(value)
+    return value
 
 
 def landscape(index, radius=0.25, visits=None):
@@ -79,14 +87,26 @@ def test_real_selector_competition_separates_development_from_unseen_tasks(
         for j, arm in enumerate(("baseline", "revision")):
             start = 6 + j * 6 + 2 * i
             best = max(independent.evaluate({"x": x})[0] for _, x in calls[start : start + 2])
-            expected = best - task.baseline[0] - task.trials * task.cost_weight
+            gross = Fraction(str(best)) - Fraction(str(task.baseline[0]))
+            expected = gross - task.trials * Fraction(str(task.cost_weight))
             report = level[arm][i]
             assert report["cost"] == task.trials
-            assert report["utility"] == pytest.approx(expected)
+            assert _amount(report, "gain") == gross
+            assert _amount(report, "utility") == expected
             values.append(expected)
         delta.append(values[1] - values[0])
-    effect = paired_effect(delta)
-    assert level["effect"] == effect.to_dict()
+    # The center and symmetry must survive reporting exactly. The independent
+    # Student calculation operates on the unscaled floating-point deltas.
+    measured = level["effect"]
+    center = sum(delta, Fraction()) / len(delta)
+    assert _amount(measured, "mean") == center
+    assert _amount(measured, "lower") + _amount(measured, "upper") == 2 * center
+    effect = paired_effect(list(map(float, delta)))
+    for field, value in effect.to_dict().items():
+        if field in ("mean", "lower", "upper"):
+            assert measured[field] == pytest.approx(value, rel=1e-14, abs=1e-14)
+        else:
+            assert measured[field] == value
     assert effect.wins == expected_wins
     assert accepted == (effect.lower > 0)
     if accepted:

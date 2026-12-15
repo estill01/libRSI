@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1539 distinct tests across the reviews and work register, including 600 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1547 distinct tests across the reviews and work register, including 600 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1203 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1209 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-41, H-96
+**Locally actionable** · E-41
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-41, H-96, X-03, X-04
+1. E-41, X-03, X-04
 2. R-24, X-05
 3. R-02
 4. R-03
@@ -250,7 +250,7 @@ Wave | Task | Needs | State | Effect
 28 | [E-40](#e-40) Check whether additional search can recover its cost on lossless release delivery | H-91, E-37 | measured | adverse
 28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
 28 | [H-84](#h-84) Compare observable Python answers and defaults consistently | H-60, D-14 | checked | not applicable
-28 | [H-96](#h-96) Keep exact ties out of paid and thresholded optimizer decisions | H-91 | planned | not applicable
+28 | [H-96](#h-96) Keep exact ties out of paid and thresholded optimizer decisions | H-91 | checked | not applicable
 29 | [D-26](#d-26) Collect and price several approved operations in one fresh workflow | D-12, D-21, D-22, H-84, H-85, D-28 | checked | not applicable
 29 | [D-27](#d-27) Handle local integer-indexed records with stable evidence identities | H-84 | checked | not applicable
 29 | [H-90](#h-90) Avoid durable disk traffic for a disposable comparison | H-83, H-84 | checked | not applicable
@@ -4489,3 +4489,22 @@ Exercise both selector gates, count actual callbacks, retain additive price accu
 The priced and minimum-gain paths must be able to represent promoted child scores without losing precision. Exact arithmetic cannot establish new effectiveness.
 
 Related work includes E2E-009, ECO-007.
+
+- [`recursion.py`](../../../src/librsi/recursion.py)
+- [`test_selector_thresholds.py`](../../../tests/test_selector_thresholds.py)
+- [`test_recursive_optimization.py`](../../../tests/test_recursive_optimization.py)
+- [`selector-thresholds.md`](../../../docs/selector-thresholds.md)
+- [`contextual-recursion.md`](../../../docs/contextual-recursion.md)
+- [`test_opposing_paid_results_cancel_before_any_held_out_calls`](../../../tests/test_selector_thresholds.py#L41)
+- [`test_nonzero_reference_is_settled_before_a_strict_margin`](../../../tests/test_selector_thresholds.py#L60)
+- [`test_exactly_reportable_utilities_still_need_settled_differences`](../../../tests/test_selector_thresholds.py#L84)
+- [`test_lifted_gain_is_settled_and_all_calls_are_charged_once`](../../../tests/test_selector_thresholds.py#L112)
+- [`test_price_in_child_alone_cannot_bypass_lossless_lifting`](../../../tests/test_selector_thresholds.py#L128)
+- [`test_original_free_zero_threshold_studies_keep_native_binary_signals`](../../../tests/test_selector_thresholds.py#L140)
+- [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L61)
+- [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L123)
+- [`test_stops_without_spending_protected_allowance_or_exposing_unseen_work`](../../../tests/test_recursive_optimization.py#L149)
+- [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L173)
+- [`test_invalid_downstream_problem`](../../../tests/test_recursive_optimization.py#L216)
+- [`test_freeze_baseline_and_reject_incomplete_or_overlapping_splits`](../../../tests/test_recursive_optimization.py#L221)
+- [`test_invalid_recursive_policy`](../../../tests/test_recursive_optimization.py#L254)

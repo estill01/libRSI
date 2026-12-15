@@ -2,6 +2,8 @@
 
 Use `optimize_contextual` when a change to the search process might pay for itself over many future investigations. It compares actual downstream searches on independent problems. Its output is an investigation-local recommendation. Publishing a serving change requires the host's separate authorization and verification path.
 
+For `optimize_selector` studies, see [how to price probes and handle exact ties](selector-thresholds.md) before deciding whether to open held-out tasks.
+
 ## A complete finite example
 
 A reward lies at a corner of a discrete space. Eight previous searches recorded their successes and misses. The next study screens a revision on two fresh tasks and tests one frozen finalist on two more panels of three tasks each. This is a controlled illustration of the mechanics on a deterministic example. It makes no claim about the prevalence of such tasks in production.
