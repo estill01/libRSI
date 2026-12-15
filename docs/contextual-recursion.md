@@ -81,7 +81,8 @@ assert guarded.development["direct_means"]["grid"] == 0
 
 In a persistent profile use `ContextualPolicy(economics=..., direct_controls=("grid",))`.
 The same methods are available to `librsi.recursion.evaluate_direct`.
-The policy accepts `grid`, `random`, `local`, `evolution` and `ordered`.
+The built-in controls are `grid`, `random`, `local`, `evolution` and `ordered`.
+You can also [test a fixed list of probes](#test-a-fixed-list-of-probes).
 Use `ordered` on a single `Choice` axis with meaningful order. It tests
 the first and last eligible positions, then works inward from the better
 end, preferring the first on a tie. To use it outside the comparison,
@@ -91,7 +92,7 @@ point. Direct comparisons operate on target search problems. A lifted
 problem that already optimizes a selector is ineligible.
 
 The default empty control list preserves the original study protocol.
-When you opt in to the second protocol, the following rules apply.
+With direct controls the following rules apply.
 
 1. `RSI.plan()` reports the added control allowance and minimum and maximum
    comparison quotes under `recursion`. Readiness at that level describes
@@ -99,7 +100,7 @@ When you opt in to the second protocol, the following rules apply.
    an economic forecast are still needed. Ordinary search can continue if
    a comparison cannot start.
 2. Add one arm per named method in every stage. The incumbent, controls
-   and candidate share a target, exclusions, seed and per-task allowance.
+   and candidate share a target, exclusions, seed and per-task ceiling.
    Each comparison arm pays for the probes it actually makes. Doing
    nothing supplies an additional zero-utility reference at no cost.
    Test the development winner against every alternative. A tie or loss
@@ -124,11 +125,83 @@ gates compare the chosen methods at the same **per-task** cap. They cannot
 establish a gain over reinvesting the entire setup budget in direct search.
 For that question use a [matched lifetime pilot](reuse.md).
 
+## Test a fixed list of probes
+
+If an expert can name two good settings, include that exact alternative.
+The following example continues the catalog illustration above. The
+direct arm tries the first two entries on each task. It returns the
+third call even if both earlier attempts failed to improve the score.
+
+```python
+from librsi.recursion import FixedProbes
+
+prefix = FixedProbes(
+    name="first-two",
+    source="catalog-order/v1",
+    space=space,
+    configurations=[{"x": 0}, {"x": 1}],
+)
+other = [problem(f"prefix-{i}", i + 200) for i in range(8)]
+comparison = optimize_contextual(
+    other[:2], other[2:5], other[5:],
+    proposals=proposals, ledger=Ledger(Budget(evaluations=64)),
+    evidence=evidence, direct_controls=(prefix,),
+    economics=ReuseEconomics(200, 2, 1, 1),
+)
+assert comparison.forecast["required_evaluations"] == 64
+assert comparison.development["direct"]["first-two"] == prefix.root
+assert comparison.development["direct_means"]["first-two"] == 0
+assert comparison.stop_reason == "direct-control"
+assert comparison.cost == 16 and comparison.qualification is None
+```
+
+The incumbent and finalist each get up to three probes. The direct
+arm gets two. A complete comparison would cost eight calls on each
+of eight tasks. In this toy example the direct arm ties the finalist
+on development, so the investigation only pays for two tasks. A probe
+that raises an error ends the comparison and keeps its charge.
+
+* Freeze the order, exact `Space` and source before seeing any panel.
+  Use a unique name and a nonempty list of distinct valid points that
+  fits every task's trial cap. Each point runs once, in order, even after
+  a success. The usual feasibility checks, incumbent fallback and
+  `cost_weight` apply. You can mix fixed lists and built-in names. Each
+  list is one additional contrast in both protected comparisons.
+* For a [history shortlist](search-history.md), use its `configs` as
+  `configurations`, its `root` as `source` and the development group
+  identifiers as `training_ids`. Keep all training tasks separate from
+  the three comparison panels. Standalone studies check those identifiers
+  against all current task names and earlier protected reservations in
+  the supplied evidence ledger. Price any history you still need to acquire.
+* In a profile, pass the same tuple to `ContextualPolicy.direct_controls`.
+  Include the list's name in any [preflight bounds](adaptive-search.md#check-funded-reuse-before-comparing-selectors).
+  Planning does not read the active incumbent. If a listed point is
+  excluded at execution, `fixed-probe-excluded` holds the selector study
+  and ordinary search can proceed. Standalone `optimize_contextual` and
+  `evaluate_direct` reject a conflicting exclusion before measuring.
+* A profile also checks declared training IDs against current case IDs,
+  groups and payloads. When rebuilding history it looks for earlier
+  protected matches on this target or in the shared contextual scope.
+  A match must trace to development in a completed, pinned record with
+  `recursive=False`. An earlier recursive run could contain selector
+  holdouts. Such a match, a protected panel or a match outside the pinned
+  history causes `fixed-probe-source-unverified` and zero selector calls.
+  The host must verify independent data, permissions and workload fit.
+  Unseen sources, other scopes, hidden aliases and future reuse of external
+  data require separate custody. A source label cannot establish any of these.
+* Keep the list with its source. `plan["fixed_probes"]` records the
+  space digest, ordered point digests, name, source and declared training
+  IDs. Those identifiers are visible in the record. The list itself
+  stays with the host. Each stage binds the control root into its seal.
+  Changing the list or source requires fresh evidence and a new run ID.
+  Studies with fixed lists use schema 3 and profile policies use schema 4.
+  Omitting fixed lists preserves the previous formats.
+
 ## Deciding whether to spend
 
 Supply versioned proposals from `StrategyMemory.propose`. The semantic `family`, `version` and public `features` must match the task context. Pass the same `native_family` at proposal, comparison and downstream execution. Native `search` and `evaluate_selector` call this field `family`. It defaults to the empty string. A mismatch can otherwise place learned rewards under an inactive history key.
 
-The historical estimate uses comparable task-level utility contrasts including failures. A minimum of three independent contrasts supports the default forecast. The screen uses a lower Student bound with a correction for the number of distinct candidate selectors. These are planning assumptions about the comparability of tasks and variability of the estimated mean. They are separate from the two fresh comparisons. The recorded success probability is diagnostic. Multiplying it by the unconditional historical gain again would penalize failures twice.
+The [historical estimate](strategy-memory.md#understand-the-proposal-and-forecast) compares the first methods selected using task-level utility contrasts including failures. If only later decisions differ, this estimate provides no support. A minimum of three independent contrasts supports the default forecast. The screen uses a lower Student bound with a correction for the number of distinct candidate selectors. These are planning assumptions about the comparability of tasks and variability of the estimated mean. They are separate from the two fresh comparisons. The recorded success probability is diagnostic. Multiplying it by the unconditional historical gain again would penalize failures twice.
 
 When a host explicitly supplies `prior_gain`, that assumption replaces the historical bound for the spending decision. It must describe **unconditional net utility per future downstream search**, including unsuccessful attempts. The forecast records `source="explicit-prior"` and retains any historical estimate alongside it. A prior can never qualify a revision. Without a credible estimate or the conversion from utility to value, leave the prior absent and accept the refusal.
 

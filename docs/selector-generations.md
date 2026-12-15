@@ -89,3 +89,30 @@ With a weak incumbent the second revision switched back to the boundary.
 That recovered the original performance on wide peaks, but erased the first
 revision's advantage on narrow peaks. The loss there outweighed the recovery.
 Doubling the illustrative prices erased both net gains.
+
+## Could two fixed probes do as well?
+
+**Yes, on this designed family.** This is a post hoc calculation from
+the scoring rule and [recorded probe choices](https://github.com/estill01/libRSI/blob/main/tests/test_audit_selector_generations.py).
+It adds no measurements and changes neither adoption.
+
+The score at position `x` with radius `r` is
+`10 − ((abs(x − 0.5) − r) / r)²`. Each selector first probes 0.5,
+worth nine, then probes 0.25, 0.75 or 1. By symmetry 0.25 and 0.75
+are worth the same. Consider a [fixed direct rule](contextual-recursion.md#test-a-fixed-list-of-probes)
+that always probes **0.25 and 1** without seeing the radius.
+
+* On the narrow range from 0.22 to 0.28 the first probe earns at least
+  `10 − (0.03 / 0.22)²`, above 9.98.
+* On the wide range from 0.47 to 0.50 the second earns at least
+  `10 − (0.03 / 0.47)²`, above 9.995.
+
+The pair therefore beats the midpoint and both supplied incumbents
+and covers every second choice in the example. With two mandatory
+order-independent probes and the same fallback, it always matches or
+beats the selectors' best score. The example's positive net figures
+compare with the **original selector**. If the direct rule is already
+available at the same probe price, no quality advantage remains to repay
+selector training. Charge any cost of discovering or installing the
+rule in a real comparison. A different reward family, noisy measurements
+or a different stopping rule would require fresh analysis.

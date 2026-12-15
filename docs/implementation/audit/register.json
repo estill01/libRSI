@@ -1164,6 +1164,7 @@
         "H-75",
         "H-76",
         "H-77",
+        "H-82",
         "R-01",
         "R-04",
         "R-05",
@@ -5135,14 +5136,37 @@
       "needs": [
         "E-33"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "E2E-009",
-        "DSC-084"
+        "DSC-084",
+        "AUD-011"
       ],
       "acceptance": "Bind known direct choices, costs and order into the selector study. Check both gates, excluded configurations, interrupted work and the price of stronger direct controls.",
-      "limit": "A mathematical bound on a known fixture can disprove a general advantage there. New data is required for effectiveness elsewhere.",
-      "refs": [],
+      "limit": "The fixed two-point rule weakly dominates the recorded synthetic proposals on their designed support at equal probe cost. No new qualification or general gain follows.",
+      "refs": [
+        "tests/test_fixed_probes.py::test_direct_order_is_immutable_exact_and_bound_to_the_source",
+        "tests/test_fixed_probes.py::test_unsafe_declarations_are_rejected_before_running",
+        "tests/test_fixed_probes.py::test_capped_order_pays_only_its_points_and_preserves_constraints_and_counts",
+        "tests/test_fixed_probes.py::test_every_panel_must_fit_and_exclude_training_before_the_first_probe",
+        "tests/test_fixed_probes.py::test_quotes_seals_repayment_and_reserve_include_the_exact_shorter_control",
+        "tests/test_fixed_probes.py::test_a_lower_gross_score_wins_by_returning_two_probes",
+        "tests/test_fixed_probes.py::test_paid_direct_tie_blocks_each_held_out_gate",
+        "tests/test_fixed_probes.py::test_failed_or_cancelled_fixed_probes_remain_charged",
+        "tests/test_fixed_probes.py::test_profile_preflight_prices_one_probe_and_holds_a_changed_or_excluded_list",
+        "tests/test_fixed_probes.py::test_profile_distinguishes_pinned_development_from_protected_and_ambiguous_sources",
+        "src/librsi/recursion.py::FixedProbes",
+        "src/librsi/recursion.py::evaluate_direct",
+        "src/librsi/contextual.py::_Comparison.measure",
+        "src/librsi/contextual.py::optimize_contextual",
+        "src/librsi/autonomous/adaptation.py::_probe_claims",
+        "src/librsi/autonomous/adaptation.py::select",
+        "src/librsi/autonomous/contracts.py::Request.plan",
+        "docs/contextual-recursion.md",
+        "docs/selector-generations.md",
+        "docs/reuse.md",
+        "docs/contextual-study.md"
+      ],
       "effect": "not applicable"
     },
     "R-24": {
@@ -5164,6 +5188,23 @@
       ],
       "acceptance": "Rebuild the affected consumer and run selected regressions in isolation. Confirm that earlier reports remain readable without turning them into new authority.",
       "limit": "This is a focused release check on named local environments.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-82": {
+      "title": "Price all measured pilot work in later evaluations",
+      "needs": [
+        "H-81",
+        "D-20"
+      ],
+      "state": "planned",
+      "links": [
+        "ECO-008",
+        "EVA-011",
+        "AUD-009"
+      ],
+      "acceptance": "Account for every sampled component once at the actual follow-up prices, including restart and a hold after all costs. Do not substitute a forecast for measured usage.",
+      "limit": "An external cash or clock price still needs host evidence.",
       "refs": [],
       "effect": "not applicable"
     }

@@ -10,11 +10,22 @@ from statistics import fmean
 from typing import Any
 
 from .experimental import paired_effect
+from .experimental.evidence import _name
 from .identity import FrozenMap, digest
 from .objectives import _bound, _paired, _reported, _units
 from .resources import Budget, Ledger
-from .search import Choice, OrderedProbe, Space, Strategy, search, selector_defaults, selector_space
+from .search import (
+    Choice,
+    OrderedProbe,
+    SearchContext,
+    Space,
+    Strategy,
+    search,
+    selector_defaults,
+    selector_space,
+)
 from .search.history import _value
+from .search.strategies import BUILTINS
 
 # These are tuning surfaces, never the authorization, qualification, or
 # accounting code. A host binds a real implementation and downstream workload.
@@ -187,27 +198,159 @@ def _knobs(selector: Configuration) -> Configuration:
     return {key: selector[key] for key in selector_space()}
 
 
-def _controls(names: Sequence[str]) -> tuple[str, ...]:
-    if (
-        not isinstance(names, Sequence)
-        or isinstance(names, str | bytes)
-        or any(
-            type(k) is not str or k not in {"grid", "random", "local", "evolution", "ordered"}
-            for k in names
+@dataclass(frozen=True, slots=True, init=False)
+class FixedProbes:
+    """A direct comparison arm that must run every declared point in order.
+
+    Bind a versioned source and the exact space before observing any panel.
+    Supply training task IDs for data-derived choices. The public record
+    commits to the normalized points by digest and omits their raw values.
+    """
+
+    name: str
+    source: str
+    space_root: str
+    configurations: tuple[FrozenMap, ...] = field(repr=False, compare=False)
+    training_ids: tuple[str, ...]
+    _references: frozenset[str] = field(repr=False, compare=False)
+    _order: tuple[str, ...]
+
+    def __init__(
+        self,
+        *,
+        name: str,
+        source: str,
+        space: Space,
+        configurations: Sequence[Configuration],
+        training_ids: Sequence[str] = (),
+    ) -> None:
+        if (
+            type(name) is not str
+            or _name(name) in BUILTINS
+            or name in {"adaptive", "ordered", "incumbent", "unchanged"}
+            or name in {"recursive", "original", "reinvest"}
+            or name.startswith("hybrid-")
+        ):
+            raise ValueError("supply a distinct, unreserved direct control name")
+        if not isinstance(space, Space) or not isinstance(configurations, Sequence):
+            raise ValueError("supply a space and a sequence of configurations")
+        points = []
+        for item in configurations:
+            if not isinstance(item, Mapping):
+                raise ValueError("supply a sequence of configuration mappings")
+            points.append(space.validate(item))
+        order = tuple(map(digest, points))
+        if not order or len(set(order)) != len(order):
+            raise ValueError("fixed probes require distinct nonempty configurations")
+        if not isinstance(training_ids, Sequence) or isinstance(training_ids, str | bytes):
+            raise ValueError("supply a sequence of training identities")
+        ids = tuple(sorted(map(_name, training_ids)))
+        if len(ids) != len(set(ids)):
+            raise ValueError("duplicate fixed probe training identity")
+        object.__setattr__(self, "name", name)
+        object.__setattr__(self, "source", _name(source))
+        object.__setattr__(self, "space_root", space.root)
+        object.__setattr__(self, "configurations", tuple(points))
+        object.__setattr__(self, "training_ids", ids)
+        object.__setattr__(self, "_references", frozenset(ids).union(map(digest, ids)))
+        object.__setattr__(self, "_order", order)
+
+    def to_dict(self) -> dict[str, Any]:
+        return dict(
+            schema="librsi.fixed-probes/v1",
+            name=self.name,
+            source=self.source,
+            space=self.space_root,
+            order=list(self._order),
+            training_ids=list(self.training_ids),
         )
-        or len(names) != len(set(names))
+
+    @property
+    def root(self) -> str:
+        return digest(self.to_dict())
+
+
+@dataclass(frozen=True, slots=True)
+class _FixedOrder:
+    points: tuple[FrozenMap, ...]
+
+    def propose(self, context: SearchContext) -> FrozenMap:
+        # This arm is serial and capped at exactly len(points) trials.
+        return self.points[len(context.trials)]
+
+
+type _Control = str | FixedProbes
+
+
+def _control_name(method: _Control) -> str:
+    return method.name if isinstance(method, FixedProbes) else method
+
+
+def _probe_limit(method: _Control, trials: int) -> int:
+    return len(method.configurations) if isinstance(method, FixedProbes) else trials
+
+
+def _control_plan(controls: Sequence[_Control]) -> dict[str, Any]:
+    if not controls:
+        return {}
+    fixed = {m.name: m.to_dict() for m in controls if isinstance(m, FixedProbes)}
+    return {
+        "direct_controls": list(map(_control_name, controls)),
+        **({"fixed_probes": fixed} if fixed else {}),
+    }
+
+
+def _controls(names: Sequence[_Control]) -> tuple[_Control, ...]:
+    if not isinstance(names, Sequence) or isinstance(names, str | bytes):
+        raise ValueError("supply a sequence of direct controls")
+    controls = tuple(names)
+    native = {"grid", "random", "local", "evolution", "ordered"}
+    if any(
+        type(m) is not FixedProbes and (type(m) is not str or m not in native) for m in controls
     ):
-        raise ValueError(
-            "supply unique direct controls from grid, random, local, evolution and ordered"
-        )
-    return tuple(names)
+        raise ValueError("supply native direct controls or FixedProbes")
+    orders = [m._order for m in controls if isinstance(m, FixedProbes)]
+    if len(set(map(_control_name, controls))) != len(controls) or len(set(orders)) != len(orders):
+        raise ValueError("supply unique direct controls")
+    return controls
 
 
-def _support(space: Space, controls: Sequence[str]) -> None:
+def _excluded_probes(
+    space: Space, controls: Sequence[_Control], exclude: Sequence[Configuration]
+) -> tuple[str, ...]:
+    if not any(isinstance(m, FixedProbes) for m in controls):
+        return ()
+    excluded = set()
+    for item in exclude:
+        try:
+            excluded.add(digest(space.validate(item)))
+        except ValueError:
+            # SearchSession also accepts an incumbent outside the replacement space.
+            excluded.add(digest(item))
+    return tuple(
+        m.name for m in controls if isinstance(m, FixedProbes) and not excluded.isdisjoint(m._order)
+    )
+
+
+def _support(
+    space: Space,
+    controls: Sequence[_Control],
+    *,
+    trials: int,
+    exclude: Sequence[Configuration] = (),
+) -> None:
     if "ordered" in controls and (
         len(space) != 1 or not isinstance(next(iter(space.values())), Choice)
     ):
         raise ValueError("ordered probing requires a single Choice")
+    for method in controls:
+        if isinstance(method, FixedProbes):
+            if method.space_root != space.root:
+                raise ValueError("fixed probes require the exact registered space")
+            if len(method.configurations) > trials:
+                raise ValueError("fixed probes exceed the downstream trial cap")
+    if exclude and _excluded_probes(space, controls, exclude):
+        raise ValueError("fixed probes conflict with a target exclusion")
 
 
 def evaluate_selector(
@@ -222,19 +365,28 @@ def evaluate_selector(
 
 
 def evaluate_direct(
-    method: str, problem: SelectorProblem, *, ledger: Ledger, family: str = ""
+    method: str | FixedProbes, problem: SelectorProblem, *, ledger: Ledger, family: str = ""
 ) -> dict[str, Any]:
     """Run one fixed search with the same target, exclusion and gain accounting."""
-    _support(problem.space, _controls((method,)))
     if problem.child is not None:
         raise ValueError("direct controls need point-level search problems")
+    if isinstance(method, FixedProbes) and method._references.intersection(
+        (problem.name, digest(problem.name))
+    ):
+        raise ValueError("fixed probe training overlaps the downstream task")
+    _support(
+        problem.space,
+        _controls((method,)),
+        trials=problem.trials,
+        exclude=problem._target.exclude if problem._target else (),
+    )
     return _measure_method({}, problem, ledger, family, method)
 
 
 def _measure_method(
-    selector: Configuration, problem: SelectorProblem, ledger: Ledger, family: str, method: str
+    selector: Configuration, problem: SelectorProblem, ledger: Ledger, family: str, method: _Control
 ) -> dict[str, Any]:
-    if ledger.remaining_evaluations < problem.maximum:
+    if ledger.remaining_evaluations < _probe_limit(method, problem.maximum):
         from .resources import BudgetExceeded
 
         raise BudgetExceeded("insufficient allowance for an equal-budget selector trial")
@@ -264,21 +416,27 @@ def _measure_method(
             raise ValueError("rescale the downstream score before lifting an inexact gain")
         return (score["gain"],)
 
-    strategies = dict(target.strategies) if target else None
-    if method != "adaptive":
-        strategies = {"ordered": OrderedProbe()} if method == "ordered" else None
+    strategies: dict[str, Strategy] | None
+    if isinstance(method, FixedProbes):
+        strategy = "fixed-" + method.root
+        strategies = {strategy: _FixedOrder(method.configurations)}
+    else:
+        strategy = method
+        strategies = dict(target.strategies) if target else None
+        if method != "adaptive":
+            strategies = {"ordered": OrderedProbe()} if method == "ordered" else None
     experiment = search(
         problem.space,
         evaluate,
         ledger=account,
         seed=problem.seed,
         family=family,
-        strategy=method,
+        strategy=strategy,
         strategies=strategies,
         exclude=target.exclude if target else (),
         selector=selector if method == "adaptive" else None,
         baseline=problem.baseline,
-        max_trials=problem.trials,
+        max_trials=_probe_limit(method, problem.trials),
     )
     index = problem.gain_index
     best = experiment.best
@@ -286,6 +444,11 @@ def _measure_method(
     base = problem.baseline[index]
     value = best.scores[index] if best and all(x >= 0 for x in best.scores[:index]) else base
     cost = int(ledger.usage["evaluations"] - before)
+    if isinstance(method, FixedProbes) and (
+        cost != len(method.configurations)
+        or tuple(digest(t.config) for t in experiment.trials) != method._order
+    ):
+        raise ValueError("incomplete or changed fixed probe comparison")
     charge = cost * problem.cost_weight
     if max(abs(base), abs(value), abs(value - base), charge) < 2**53:
         gain = max(0.0, value - base)

@@ -18,9 +18,12 @@ from .identity import FrozenMap, digest
 from .objectives import _bound, _units
 from .recursion import (
     Configuration,
+    FixedProbes,
     SelectorProblem,
     _Amount,
     _clears,
+    _control_name,
+    _control_plan,
     _controls,
     _delta,
     _display,
@@ -28,6 +31,7 @@ from .recursion import (
     _exact,
     _lower,
     _mean,
+    _probe_limit,
     _put,
     _support,
     evaluate_direct,
@@ -220,7 +224,7 @@ def _forecast(
     protected: int,
     alpha: float,
     minimum_gain: float,
-    controls: int = 0,
+    direct_cost: int = 0,
 ) -> tuple[dict[str, Any], tuple[SelectorRevision, ...]]:
     """Require every funded candidate to cover the whole proposed comparison."""
     estimates: list[dict[str, Any]] = []
@@ -267,7 +271,7 @@ def _forecast(
         estimates.append(estimate)
 
     def quote(count: int) -> int:
-        return (count + 1 + controls) * development + (2 + controls) * protected
+        return (count + 1) * development + 2 * protected + direct_cost
 
     # Rank entirely from the frozen historical forecasts. A weak additional
     # arm must not make a smaller, worthwhile comparison unaffordable.
@@ -323,8 +327,13 @@ class _Comparison:
         registry: EvidenceLedger,
         plan: FrozenMap,
         initial: FrozenMap,
+        controls: Sequence[str | FixedProbes],
     ):
         self.account, self.registry, self.plan, self.initial = account, registry, plan, initial
+        self.controls = {
+            m.root if isinstance(m, FixedProbes) else digest(["direct-search/v1", m]): m
+            for m in controls
+        }
         self.reports: dict[str, dict[str, Any]] = {}
         self.means: dict[str, _Amount] = {}
         self.direct_means: dict[str, _Amount] = {}
@@ -338,10 +347,7 @@ class _Comparison:
     ) -> bool:
         train = stage == "development"
         reservation = f"{stage}:{digest(self.plan)}"
-        direct = {
-            digest(["direct-search/v1", method]): method
-            for method in self.plan.get("direct_controls", ())
-        }
+        direct = {root: _control_name(m) for root, m in self.controls.items()}
         seal = self.registry.seal(
             reservation,
             candidates=[digest(self.initial), *(r.root for r in revisions), *direct],
@@ -369,11 +375,13 @@ class _Comparison:
             samples: list[dict[str, Any]] = []
             rows[root] = samples
             for problem in tasks:
-                arm = owner.child(root).child(problem.name, Budget(evaluations=problem.maximum))
+                method = self.controls.get(root)
+                maximum = _probe_limit(method, problem.maximum) if method else problem.maximum
+                arm = owner.child(root).child(problem.name, Budget(evaluations=maximum))
                 try:
-                    if root in direct:
+                    if method is not None:
                         result = evaluate_direct(
-                            direct[root], problem, ledger=arm, family=self.plan["native_family"]
+                            method, problem, ledger=arm, family=self.plan["native_family"]
                         )
                     else:
                         result = evaluate_selector(
@@ -399,7 +407,7 @@ class _Comparison:
                     {
                         "task": problem.name,
                         "seed": problem.seed,
-                        "maximum": problem.maximum,
+                        "maximum": maximum,
                         **result,
                     }
                 )
@@ -455,7 +463,7 @@ def optimize_contextual(
     features: Mapping[str, Any] | None = None,
     native_family: str = "",
     evidence: EvidenceLedger | None = None,
-    direct_controls: Sequence[str] = (),
+    direct_controls: Sequence[str | FixedProbes] = (),
 ) -> ContextualStudy:
     """Choose one finalist using development and require two downstream wins.
 
@@ -463,6 +471,7 @@ def optimize_contextual(
     Training, development, qualification and confirmation task identities must
     be disjoint, including the leaves of lifted problems. Retain the evidence
     ledger to prevent previously reserved workloads entering a later study.
+    FixedProbes execute exactly their declared order and pay for each attempt.
     """
     from .strategy_memory import SelectorRevision
 
@@ -485,12 +494,19 @@ def optimize_contextual(
     }
     workloads = {k: _tasks(v) for k, v in groups.items()}
     controls = _controls(direct_controls)
+    direct_cost = 0
     if controls:
         for problems in groups.values():
             for problem in problems:
                 if problem.child is not None:
                     raise ValueError("direct controls need point-level search problems")
-                _support(problem.space, controls)
+                _support(
+                    problem.space,
+                    controls,
+                    trials=problem.trials,
+                    exclude=problem._target.exclude if problem._target else (),
+                )
+                direct_cost += sum(_probe_limit(m, problem.trials) for m in controls)
     ids = [task for keys, _ in workloads.values() for task in keys]
     if len(ids) != len(set(ids)):
         raise ValueError("downstream tasks must have unique disjoint identities across all splits")
@@ -498,26 +514,38 @@ def optimize_contextual(
     if not all(isinstance(r, SelectorRevision) for r in candidates):
         raise ValueError("supply versioned selector revisions")
     training = {key for r in candidates for key in r.training_ids}
-    if training.intersection(ids):
+    probe_sources: set[str] = set()
+    for method in controls:
+        if isinstance(method, FixedProbes):
+            training.update(method.training_ids)
+            probe_sources.update(method._references)
+    task_keys = set(map(digest, ids))
+    if (
+        training.intersection(ids)
+        or probe_sources.intersection(ids)
+        or probe_sources.intersection(task_keys)
+    ):
         raise ValueError("training identities overlap downstream tasks")
     protected_ids = set(workloads["qualification"][0]) | set(workloads["confirmation"][0])
     if any(protected_ids.intersection(r.context.ids) for r in candidates):
         raise ValueError("proposal generation cannot use independent qualification or confirmation")
     registry = EvidenceLedger() if evidence is None else evidence
     prior = registry.to_dict()["splits"]
-    task_keys = set(map(digest, ids))
     training_keys = {digest(key): key for key in training}
     for split in prior.values():
         recorded = {*split["ids"], *split["families"], *split["payloads"]}
         reused = recorded.intersection(training_keys)
-        if recorded.intersection(task_keys) or (split["protected"] and reused):
+        if recorded.intersection(task_keys) or (
+            split["protected"] and (reused or recorded.intersection(probe_sources))
+        ):
             raise ValueError("tasks overlap previously reserved independent evidence")
         for key in reused:
             del training_keys[key]
+    registered = _control_plan(controls)
     plan = FrozenMap(
         {
-            "schema": 2 if controls else 1,
-            **({"direct_controls": controls} if controls else {}),
+            "schema": 3 if "fixed_probes" in registered else (2 if controls else 1),
+            **registered,
             "initial": incumbent,
             "family": family,
             "version": version,
@@ -591,7 +619,7 @@ def optimize_contextual(
         ),
         alpha=alpha,
         minimum_gain=minimum_gain,
-        controls=len(controls),
+        direct_cost=direct_cost,
     )
     if not eligible:
         return finish("insufficient-support" if forecast["benefit"] is None else "not-worthwhile")
@@ -617,7 +645,7 @@ def optimize_contextual(
                 registry.reserve(
                     f"{name}:{digest(plan)}", keys, families=keys, protected=name != "development"
                 )
-            comparison = _Comparison(account, registry, plan, incumbent)
+            comparison = _Comparison(account, registry, plan, incumbent, controls)
             if not comparison.measure("development", groups["development"], eligible):
                 return finish("evaluation-failed")
             means = comparison.means

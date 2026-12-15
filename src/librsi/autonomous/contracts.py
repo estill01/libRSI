@@ -12,7 +12,14 @@ from ..experimental import EvidenceLedger
 from ..experimental.evidence import _case_identity
 from ..identity import FrozenMap, digest, freeze
 from ..objectives import Objective, _frequencies
-from ..recursion import COMPONENTS, RecursionPolicy, _minimum_cost, _support
+from ..recursion import (
+    COMPONENTS,
+    FixedProbes,
+    RecursionPolicy,
+    _minimum_cost,
+    _probe_limit,
+    _support,
+)
 from ..representations import Environment, Procedure
 from ..resources import Budget, Ledger
 from ..search import Space
@@ -267,12 +274,20 @@ class Request:
             self.recursion_policy, RecursionPolicy
         ):
             raise TypeError("specify a budget and recursion policy")
+        probe_sources: set[str] = set()
         if self.contextual is not None:
             if self.calibration is not None:
                 raise ValueError("contextual comparisons need a direct development evaluator")
             if not isinstance(self.contextual, ContextualPolicy):
                 raise TypeError("supply a contextual policy")
-            _support(self.target.domain, self.contextual.direct_controls)
+            _support(
+                self.target.domain,
+                self.contextual.direct_controls,
+                trials=self.recursion_policy.downstream_trials,
+            )
+            for control in self.contextual.direct_controls:
+                if isinstance(control, FixedProbes):
+                    probe_sources.update(control._references)
             if (
                 not self.transfer
                 or (self.recursive and self.search != "adaptive")
@@ -299,6 +314,11 @@ class Request:
             groups = self.groups(cases)
             if len(cases) < 2 or (groups and len(set(groups)) < 2):
                 raise ValueError(f"{stage} needs at least two independent cases")
+            if probe_sources and (
+                not probe_sources.isdisjoint(groups)
+                or any(probe_sources.intersection((digest(c), *_case_identity(c))) for c in cases)
+            ):
+                raise ValueError(f"fixed probe training overlaps {stage} cases")
             if self.gepa and stage == "development":
                 cases = tuple(self.development_evidence)
                 groups = self.groups(cases)
@@ -483,7 +503,9 @@ class Request:
             width = max(independent, minimum)
             training = width - 2 * self.contextual.panel_size
             trials = self.recursion_policy.downstream_trials
-            comparison = len(self.contextual.direct_controls) * width * trials
+            comparison = width * sum(
+                _probe_limit(m, trials) for m in self.contextual.direct_controls
+            )
             one = comparison + 2 * width * trials
             plan["recursion"] = {
                 "independent_groups": independent,

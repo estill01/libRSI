@@ -10,7 +10,15 @@ from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from ..identity import FrozenMap, canonical_json, digest
-from ..recursion import SelectorProblem, _controls, _TargetSearch
+from ..recursion import (
+    FixedProbes,
+    SelectorProblem,
+    _control_name,
+    _control_plan,
+    _controls,
+    _excluded_probes,
+    _TargetSearch,
+)
 from ..resources import Budget, BudgetExceeded, Ledger
 from ..search import Space
 from .preflight import SelectorPreflight
@@ -39,7 +47,7 @@ class ContextualPolicy:
     history_limit: int = 32
     panel_size: int = 2
     alpha: float = 0.05
-    direct_controls: Sequence[str] = ()
+    direct_controls: Sequence[str | FixedProbes] = ()
     preflight: SelectorPreflight | None = None
 
     def __post_init__(self) -> None:
@@ -71,14 +79,17 @@ class ContextualPolicy:
         if self.preflight is not None:
             if not isinstance(self.preflight, SelectorPreflight):
                 raise TypeError("supply a selector preflight")
-            if not set(self.direct_controls) <= self.preflight.alternatives.keys():
+            names = set(map(_control_name, self.direct_controls))
+            if not names <= self.preflight.alternatives.keys():
                 raise ValueError("supply bounds for every direct control in the comparison")
 
     def to_dict(self) -> dict[str, Any]:
+        registered = _control_plan(self.direct_controls)
+        schema = 3 if self.preflight else (2 if self.direct_controls else 1)
         return {
-            "schema": 3 if self.preflight else (2 if self.direct_controls else 1),
+            "schema": 4 if "fixed_probes" in registered else schema,
             **({"preflight": self.preflight.to_dict()} if self.preflight else {}),
-            **({"direct_controls": list(self.direct_controls)} if self.direct_controls else {}),
+            **registered,
             "pool": self.pool,
             "features": dict(self.features),
             "history_limit": self.history_limit,
@@ -173,13 +184,44 @@ def pin(db: sqlite3.Connection, request: Request, scope: str) -> list[tuple[str,
     return records
 
 
-def _history(journal: Journal, request: Request) -> StrategyMemory:
+def _probe_claims(
+    journal: Journal, request: Request, fence: str
+) -> dict[tuple[str, str, str], set[str]]:
+    """Check indexed labels and fingerprints on the target and in the shared pool."""
+    settings = request.contextual
+    assert settings is not None
+    claims: dict[tuple[str, str, str], set[str]] = {}
+    for method in settings.direct_controls:
+        if not isinstance(method, FixedProbes):
+            continue
+        for label in method.training_ids:
+            journal.ledger.check()
+            # Families use a digest of the grouping key's digest. A host
+            # may also already have supplied a case or payload fingerprint.
+            key = digest(label)
+            for row in journal.db.execute(
+                """SELECT name, kind, key FROM splits WHERE name IN (?,?)
+                AND kind IN ('ids','payloads','families') AND key IN (?,?,?) AND protected=1""",
+                (request.target.name, fence, label, key, digest(key)),
+            ):
+                claims.setdefault(row, set()).add(method.name)
+    return claims
+
+
+def _history(journal: Journal, request: Request) -> tuple[StrategyMemory, tuple[str, ...]]:
     """Rebuild the frozen development sample without following final results."""
     from ..strategy_memory import StrategyMemory
     from .journal import _checked
 
     sources = journal.state["learning"]
     memory = StrategyMemory()
+    settings = request.contextual
+    assert settings is not None
+    fence = ""
+    claims: dict[tuple[str, str, str], set[str]] = {}
+    if any(isinstance(m, FixedProbes) and m.training_ids for m in settings.direct_controls):
+        fence = "librsi.contextual." + settings._exposure_scope(request)
+        claims = _probe_claims(journal, request, fence)
     for key, root in sources["records"]:
         row = journal.db.execute("SELECT body,root FROM runs WHERE id=?", (key,)).fetchone()
         if row is None or row[1] != root:
@@ -188,6 +230,16 @@ def _history(journal: Journal, request: Request) -> StrategyMemory:
         info = old["learning"]
         if info["scope"] != sources["scope"] or old["run_id"] != key:
             raise ValueError("unexpected strategy source or revision")
+        if claims and "result" in old and old["request"]["recursive"] is False:
+            # A contextual run protects even its development cases. Only
+            # trust a match in a pinned record without selector holdouts.
+            split = old["evidence"]["splits"]["development"]
+            same_target = old["request"]["target"] == request.target.root
+            for kind in ("ids", "payloads", "families"):
+                for value in split[kind]:
+                    claims.pop((fence, kind, value), None)
+                    if same_target:
+                        claims.pop((request.target.name, kind, value), None)
         trials = old["trials"]
         problem = SelectorProblem(
             digest(["history", key, old["identity"]]),
@@ -219,7 +271,8 @@ def _history(journal: Journal, request: Request) -> StrategyMemory:
             version=info["scope"],
             features=old["request"]["contextual"]["features"],
         )
-    return memory
+    blocked = tuple(sorted({name for names in claims.values() for name in names}))
+    return memory, blocked
 
 
 def select(
@@ -268,6 +321,12 @@ def select(
         return result
     if not limit:
         return dict(result, stop_reason="preflight-hold")
+    if target is not None:
+        # A storage-free plan cannot see a changed active configuration.
+        # Never drop that probe or substitute a weaker comparator.
+        blocked = _excluded_probes(request.target.domain, settings.direct_controls, target.exclude)
+        if blocked:
+            return dict(result, stop_reason="fixed-probe-excluded", blocked_controls=blocked)
     if len(examples) < 2 * size + 2:
         return dict(result, stop_reason="insufficient-independent-tasks")
     if not state["records"]:
@@ -337,7 +396,10 @@ def select(
         version=state["scope"],
         features=settings.features,
     )
-    proposals = _history(journal, request).propose(
+    memory, blocked = _history(journal, request)
+    if blocked:
+        return dict(result, stop_reason="fixed-probe-source-unverified", blocked_controls=blocked)
+    proposals = memory.propose(
         tasks[0],
         initial=initial,
         limit=limit,

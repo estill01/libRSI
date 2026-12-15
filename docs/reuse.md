@@ -25,6 +25,17 @@ substantially. Include a cheap policy that uses the same information as
 the proposed optimizer whenever feasible. Use [direct controls](contextual-recursion.md#require-a-stronger-direct-comparison)
 to require those comparisons before accepting a selector in a local run.
 
+For a short expert list or a [ranking from development data](search-history.md),
+include [fixed probes](contextual-recursion.md#test-a-fixed-list-of-probes).
+Check whether the proposed selector can even improve on those actions.
+In the [two-generation example](selector-generations.md#could-two-fixed-probes-do-as-well)
+one fixed pair covers both useful second probes. On the
+[scheduling workload](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/scheduling/README.md)
+the rejected proposal gained 1.367 points per use over reinvestment at
+50 uses but lost 0.842 to the two highest individual historical scores.
+The original screening decision retained ordinary search. Include each
+arm's own acquisition bill if its history is unavailable.
+
 ## Decide from a matched pilot
 
 Freeze the scope, stream roster, controls, independent job sets, prices,
@@ -228,5 +239,11 @@ In the [checkpoint study](https://github.com/estill01/libRSI/blob/main/docs/impl
 even a perfect choice before future interruptions could save at most
 26.51 logical bytes per ordinary log over a free fixed interval of 32.
 At least 12,400 uses were needed just to leave room for a gain on the
-specified comparison. Under frequent interruptions, the bound left a
-gain possible after 246 uses. Neither count estimates an actual return.
+specified comparison. Under frequent interruptions the first possible
+gain against the four original alternatives came at 247 uses. A
+[post hoc sensitivity check](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/restore-rule.md)
+found that a free fixed interval of 15 still rules out a gain at 2,048
+frequent-fault uses. A rule based on the previous recovery count rules
+out a gain across up to 30 switches at that volume if monitoring is free.
+The host must already have the rule and timely observations for these
+assumptions to hold. Neither calculation measures an actual return.

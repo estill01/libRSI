@@ -8,6 +8,15 @@ with an adjusted interval of **[+0.43, +1.38]**. Only 59 of 128 independent
 training runs won. When the ordering reversed after qualification, the same
 procedure lost **−0.81 [−1.08, −0.54]** per use.
 
+**The comparator matters.** A [later analysis](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/direct-results.md)
+used the same observations to price simpler rules. Trying just the first
+two options beat the contextual procedure in all 128 stable streams at
+the shared cap. After the reversal, trying both ends and following the
+stronger one beat it in all 128 streams. These comparisons came after the
+original result and add no independent trials. The positive finding above
+is relative to default adaptive search. Include [direct controls](contextual-recursion.md#require-a-stronger-direct-comparison)
+before spending on a new comparison.
+
 The 512-use comparison was an exploratory follow-up prompted by the primary
 study. In the original study, through 128 uses, **neither checked procedure
 demonstrated a positive net advantage over adaptive search**. The conservative
