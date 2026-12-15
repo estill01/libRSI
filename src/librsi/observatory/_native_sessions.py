@@ -486,8 +486,11 @@ def _decision(account: Document, receipts: list[Document]) -> Document:
     )
     if "discovery_schema" in state:
         from ..discovery.reporting import public
+        from ._native_inquiry import inquiry
 
         report = public(retained, "read")
+        if question := inquiry(account, receipts):
+            choices["inquiry"] = question
         workflow = "discovery"
     else:
         from ..service.sessions import _view
@@ -587,6 +590,18 @@ def finish(
         baseline = f"Development {trial['baseline']:.6g}"
         observed = f"Round {selected['round']} measured {trial['candidate']:.6g}"
         lines.append(f"{baseline} → {trial['candidate']:.6g} on the primary measure.")
+    if question := decision.get("inquiry"):
+        grant = "operational" if question["scope"] == "operational" else "development only"
+        lines.append(
+            f"Round {question['round']} information request was {question['status']}. "
+            f"Original scope was {grant}."
+        )
+        if question["pending"]:
+            lines.append("The invoice remains open.")
+        elif question["window_elapsed"]:
+            lines.append("The request or retention window had elapsed at the saved clock.")
+        if question["status"] == "accepted":
+            lines.append("The saved reply cannot establish current permission to use the source.")
     if decision["advice_counts"]:
         lines.append(
             "A selection recorded advice. Its separate contribution to the outcome is unknown."
