@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1390 distinct tests across the reviews and work register, including 535 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1393 distinct tests across the reviews and work register, including 538 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 22 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 26 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,18 +37,18 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1066 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1069 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-27, H-85, H-86, H-87, X-09, X-10
+**Locally actionable** · D-26, D-27, H-86, H-87, X-09, X-10
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-27, H-85, H-86, H-87, X-03, X-04, X-09, X-10
-2. D-26, X-05, X-11
+1. D-26, D-27, H-86, H-87, X-03, X-04, X-09, X-10
+2. X-05, X-11
 3. R-24
 4. R-02
 5. R-03
@@ -196,7 +196,7 @@ Wave | Task | Needs | State | Effect
 13 | [H-54](#h-54) Avoid scanning unchanged project content on every advisory lookup | H-45, D-18 | checked | not applicable
 13 | [H-77](#h-77) Keep pilot authorization and exposure boundaries after restart | D-23, H-72 | checked | not applicable
 13 | [H-79](#h-79) Price the requests the chosen trial can actually serve | D-23 | checked | not applicable
-13 | [H-85](#h-85) Use outer requests when projecting repeated work | D-22, D-23, H-70 | planned | not applicable
+13 | [H-85](#h-85) Use outer requests when projecting repeated work | D-22, D-23, H-70 | checked | not applicable
 13 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | checked | not applicable
 13 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | checked | not applicable
 14 | [E-17](#e-17) Reconstruct the recursive workload's missing prediction labels | E-12 | checked | not applicable
@@ -520,7 +520,7 @@ Labels and aggregates may be sensitive. Shares are leads within the observed win
 Related work includes DSC-012, DSC-013, B37.
 
 - [`activity.md`](../../../docs/activity.md)
-- [`Activity.rank`](../../../src/librsi/tuning/activity.py#L213)
+- [`Activity.rank`](../../../src/librsi/tuning/activity.py#L253)
 - [`test_observed_bottlenecks_support_automatic_and_targeted_discovery`](../../../tests/test_tuning_activity.py#L12)
 - [`test_decorators_count_awaited_time_and_propagate_the_original_private_failure`](../../../tests/test_tuning_activity.py#L38)
 - [`test_rotation_concurrency_and_tail_rank_are_bounded`](../../../tests/test_tuning_activity.py#L69)
@@ -1458,7 +1458,7 @@ By default at least half of all observed self time must map to the inspected app
 
 Related work includes B36, B46.
 
-- [`ProfileReport.rank`](../../../src/librsi/tuning/profiling.py#L160)
+- [`ProfileReport.rank`](../../../src/librsi/tuning/profiling.py#L165)
 - [`select`](../../../src/librsi/tuning/selection.py#L26)
 - [`tuning-profile.md`](../../../docs/tuning-profile.md)
 - [`test_choose_measured_profile_under_budget_before_running`](../../../tests/test_tuning_profile.py#L405)
@@ -3287,8 +3287,8 @@ Aggregate counters are observations of this window. Their relative size does not
 
 Related work includes B36, B46.
 
-- [`Activity.rank`](../../../src/librsi/tuning/activity.py#L213)
-- [`ProfileReport._covers`](../../../src/librsi/tuning/profiling.py#L154)
+- [`Activity.rank`](../../../src/librsi/tuning/activity.py#L253)
+- [`ProfileReport._covers`](../../../src/librsi/tuning/profiling.py#L159)
 - [`scout`](../../../src/librsi/tuning/scouting.py#L134)
 - [`select`](../../../src/librsi/tuning/selection.py#L26)
 - [`test_automatic_and_direct_selection_distinguish_equal_display_shares`](../../../tests/test_opportunity_order.py#L40)
@@ -3437,9 +3437,9 @@ A measurement window supports prioritization. It cannot establish transfer or ne
 
 Related work includes B36, B46, ECO-007, ECO-008.
 
-- [`prioritize`](../../../src/librsi/tuning/priorities.py#L99)
+- [`prioritize`](../../../src/librsi/tuning/priorities.py#L100)
 - [`TrialEstimate._ceiling`](../../../src/librsi/tuning/priorities.py#L63)
-- [`TrialDecision.run`](../../../src/librsi/tuning/priorities.py#L80)
+- [`TrialDecision.run`](../../../src/librsi/tuning/priorities.py#L81)
 - [`_candidates`](../../../src/librsi/tuning/selection.py#L59)
 - [`AllocationPolicy._estimate`](../../../src/librsi/resources/allocation.py#L159)
 - [`test_busiest_trial_loses_to_a_better_net_and_only_the_winner_runs`](../../../tests/test_tuning_priorities.py#L41)
@@ -3831,6 +3831,19 @@ Distinguish recursive frames from independent uses in screening, cost estimates,
 Caller-supplied usage and cost assumptions still determine estimates.
 
 Related work includes B36, B46, ECO-007, ECO-008.
+
+- [`activity.py`](../../../src/librsi/tuning/activity.py)
+- [`priorities.py`](../../../src/librsi/tuning/priorities.py)
+- [`scouting.py`](../../../src/librsi/tuning/scouting.py)
+- [`profiling.py`](../../../src/librsi/tuning/profiling.py)
+- [`_pilot_plan.py`](../../../src/librsi/tuning/_pilot_plan.py)
+- [`test_tuning_recursive_traffic.py`](../../../tests/test_tuning_recursive_traffic.py)
+- [`activity.md`](../../../docs/activity.md)
+- [`tuning-profile.md`](../../../docs/tuning-profile.md)
+- [`tuning-scout.md`](../../../docs/tuning-scout.md)
+- [`test_billing_profile_counts_one_use_for_each_collectible_request`](../../../tests/test_tuning_recursive_traffic.py#L51)
+- [`test_recursive_measured_ceiling_and_pilot_history_use_the_same_call_unit`](../../../tests/test_tuning_recursive_traffic.py#L78)
+- [`test_aggregate_recursion_keeps_raw_totals_and_breaks_ties_by_outer_volume`](../../../tests/test_tuning_recursive_traffic.py#L121)
 
 ### H-86
 

@@ -65,8 +65,9 @@ class TrialEstimate:
         if not self._measured(unit):
             assert limit is not None
             return _price(limit)
-        # Even an ideal change can eliminate at most the measured work.
-        average = Fraction(lead.observed[unit], lead.observed["calls"])
+        # The measured work includes the entire recursion tree. Each replay
+        # starts at its root, so the per-use ceiling must use that same unit.
+        average = Fraction(lead.observed[unit], lead.outer_calls)
         return average if limit is None else min(_price(limit), average)
 
 
@@ -163,7 +164,7 @@ def prioritize(
         study = Opportunity(
             target=name,
             strategy=row["plan"],
-            recent_uses=(lead.observed["calls"],),
+            recent_uses=(lead.outer_calls,),
             returns=option.returns,
             next_cost=option.next_cost,
             remaining_gain_per_use=ceiling,

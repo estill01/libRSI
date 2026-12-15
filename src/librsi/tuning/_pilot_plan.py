@@ -310,14 +310,14 @@ def _item(
     )
     ceiling = upper = Fraction()
     if lead is not None:
-        uses = lead.observed["calls"] * policy.periods
+        uses = lead.outer_calls * policy.periods
         ceiling = estimate._ceiling(lead, unit)
         upper = ceiling * uses * discount - _price(estimate.next_cost)
         if estimate.returns:
             study = Opportunity(
                 lead.component,
                 record["plan"],
-                (lead.observed["calls"],),
+                (lead.outer_calls,),
                 estimate.returns,
                 estimate.next_cost,
                 _display(ceiling),

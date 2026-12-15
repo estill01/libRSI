@@ -246,7 +246,7 @@ def scout(
         row = observations.get(name)
         if not covered:
             skipped[name] = "insufficient-coverage"
-        elif row is None or row.calls < minimum_calls:
+        elif row is None or row.outer_calls < minimum_calls:
             skipped[name] = "insufficient-calls"
         elif not row.self_ns:
             skipped[name] = "no-measured-time"

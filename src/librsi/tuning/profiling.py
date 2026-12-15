@@ -121,6 +121,11 @@ class FunctionProfile:
     self_ns: int
     total_ns: int
 
+    @property
+    def outer_calls(self) -> int:
+        """Count each recursion tree once, as in automatic collection."""
+        return self.calls - self.recursive_calls
+
 
 @dataclass(frozen=True, slots=True)
 class ProfileReport:
@@ -208,6 +213,7 @@ class ProfileReport:
             if not activity.record_total(
                 row.component,
                 calls=row.calls,
+                recursive_calls=row.recursive_calls,
                 elapsed_ns=row.self_ns,
                 failures=row.exceptional_exits,
             ):

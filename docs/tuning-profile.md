@@ -107,13 +107,22 @@ adoption. `plan.run()` leaves the application unchanged.
   component, including those below the ranking threshold. `calls` includes
   `recursive_calls`. `exceptional_exits` counts stack unwinds even when a
   caller later handles the exception.
+* `row.outer_calls` and `lead.outer_calls` count one invocation per
+  recursion tree. Ranking, scouting, economic selection and pilot plans
+  use this count. For example, three fee calculations that each recurse
+  50 times produce 153 entries and three potential replays. A per-use
+  price applies three times. The measured ceiling divides the total
+  self time by three. Separate calls can still share an account or
+  another dependency. Group those cases before judging a change.
 * `self_ns` is elapsed time in the function excluding other observed
   Python frames. It can include native computation, I/O, scheduling delay
   and waits. `total_ns` also includes child frames. For recursive calls
   only the outermost active invocation contributes inclusive time. Adding
   inclusive times across different functions double counts nested work.
 * `report.hotspots` uses `Activity.record_total` and `Activity.rank` on
-  measured self time. The default `minimum_calls=3` filters the list.
+  measured self time. The default `minimum_calls=3` requires three
+  outer invocations. `lead.observed["calls"]` retains every entry.
+  `lead.observed["recursive_calls"]` appears when any entries were recursive.
   A lead's `share` uses all matched self time, including filtered functions.
   Its `leads` tuple links static suggestions from the same application map.
   A share describes this window and makes no prediction about savings.

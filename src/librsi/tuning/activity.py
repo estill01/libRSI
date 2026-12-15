@@ -36,6 +36,7 @@ def _label(name: str) -> str:
 @dataclass
 class _Counters:
     calls: int = 0
+    recursive_calls: int = 0
     failed: int = 0
     elapsed_ns: int = 0
     work: int = 0
@@ -50,15 +51,21 @@ class _Counters:
                 if rank <= 0:
                     floor = (1 << (bits - 1)) if bits else 0
                     break
-        return FrozenMap(
-            dict(
-                calls=self.calls,
-                failed=self.failed,
-                elapsed_ns=self.elapsed_ns,
-                work=self.work,
-                p95_floor_ns=floor,
-            )
+        summary = dict(
+            calls=self.calls,
+            failed=self.failed,
+            elapsed_ns=self.elapsed_ns,
+            work=self.work,
+            p95_floor_ns=floor,
         )
+        # Preserve existing receipt identities for ordinary operations.
+        if self.recursive_calls:
+            summary["recursive_calls"] = self.recursive_calls
+        return FrozenMap(summary)
+
+
+def _outer_calls(counts: FrozenMap) -> int:
+    return counts["calls"] - counts.get("recursive_calls", 0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,6 +80,11 @@ class Opportunity:
     application_root: str | None
     leads: tuple[FrozenMap, ...]
     dropped: int
+
+    @property
+    def outer_calls(self) -> int:
+        """Invocations eligible for separate replay and per-use forecasts."""
+        return _outer_calls(self.observed)
 
 
 class Activity:
@@ -102,21 +114,48 @@ class Activity:
         return self._add(component, 1, elapsed_ns, work, int(failed), sample=True)
 
     def record_total(
-        self, component: str, *, calls: int, elapsed_ns: int, work: int = 0, failures: int = 0
+        self,
+        component: str,
+        *,
+        calls: int,
+        elapsed_ns: int,
+        work: int = 0,
+        failures: int = 0,
+        recursive_calls: int = 0,
     ) -> bool:
-        """Add aggregate counters. Tail measurements require individual calls."""
-        return self._add(component, calls, elapsed_ns, work, failures, sample=False)
+        """Add aggregate counters, including any recursive entries in calls.
+
+        Count elapsed time and work only once across overlapping invocations.
+        Tail measurements require individual calls.
+        """
+        return self._add(
+            component,
+            calls,
+            elapsed_ns,
+            work,
+            failures,
+            sample=False,
+            recursive_calls=recursive_calls,
+        )
 
     def _add(
-        self, component: str, calls: int, elapsed_ns: int, work: int, failures: int, *, sample: bool
+        self,
+        component: str,
+        calls: int,
+        elapsed_ns: int,
+        work: int,
+        failures: int,
+        *,
+        sample: bool,
+        recursive_calls: int = 0,
     ) -> bool:
         _label(component)
         if (
             any(
                 type(v) is not int or not 0 <= v <= _MAX
-                for v in (calls, elapsed_ns, work, failures)
+                for v in (calls, elapsed_ns, work, failures, recursive_calls)
             )
-            or not calls
+            or recursive_calls >= calls
             or failures > calls
         ):
             raise ValueError("record valid nonnegative counts and time")
@@ -135,6 +174,7 @@ class Activity:
                 self._dropped = min(_MAX, self._dropped + calls)
                 return False
             row.calls += calls
+            row.recursive_calls += recursive_calls
             row.elapsed_ns += elapsed_ns
             row.work += work
             row.failed += failures
@@ -256,7 +296,7 @@ class Activity:
         )
         ranked = []
         for name, row in rows.items():
-            if (allowed is not None and name not in allowed) or row["calls"] < minimum_calls:
+            if (allowed is not None and name not in allowed) or _outer_calls(row) < minimum_calls:
                 continue
             values = []
             for signal in signals:
@@ -280,5 +320,5 @@ class Activity:
                     snapshot["dropped"],
                 )
                 ranked.append((numerator, opportunity))
-        ranked.sort(key=lambda x: (-x[0], -x[1].observed["calls"], x[1].component))
+        ranked.sort(key=lambda x: (-x[0], -x[1].outer_calls, x[1].component))
         return tuple(opportunity for _, opportunity in ranked)

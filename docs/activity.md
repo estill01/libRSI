@@ -32,6 +32,15 @@ measures the awaited operation. For generators, observe consumption
 explicitly. Counted time is inclusive, so nested timings can double count.
 Make the work unit comparable, for example bytes, requests or tokens.
 
+For recursive operations, measure each outer call once. If another
+instrument reports all frame entries, pass the nested count as
+`recursive_calls` in `record_total` and include those entries in `calls`.
+The elapsed time and work totals must count each unit once. Report
+complete recursion trees so each aggregate has at least one outer call.
+The meter uses `lead.outer_calls` for the minimum sample count, tie
+breaking and economic forecasts. Individual timers have no information
+about recursion depth.
+
 By default a lead needs three calls. Automatic ranking takes the largest
 share of total observed elapsed time, work or failures for each operation,
 requiring at least two failures for that signal. A rare but expensive
@@ -131,7 +140,7 @@ properties as well.
   validate the quote, change trial limits or confer any permission to run.
   An agent must have separate authority for `run()`.
 * For a primary objective of minimizing `elapsed_ns` (the default) or
-  `work` in the same units, the measured total divided by its call count
+  `work` in the same units, the measured total divided by its outer call count
   caps the possible improvement per call. A [profile](tuning-profile.md)
   uses self time, while live activity timers are inclusive. Set
   `remaining_gain_per_use` to tighten the cap. For different units or an

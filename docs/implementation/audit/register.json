@@ -5308,7 +5308,7 @@
         "D-23",
         "H-70"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "B36",
         "B46",
@@ -5317,7 +5317,20 @@
       ],
       "acceptance": "Distinguish recursive frames from independent uses in screening, cost estimates, ranking and pilot proposals. Retain raw call counts.",
       "limit": "Caller-supplied usage and cost assumptions still determine estimates.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/activity.py",
+        "src/librsi/tuning/priorities.py",
+        "src/librsi/tuning/scouting.py",
+        "src/librsi/tuning/profiling.py",
+        "src/librsi/tuning/_pilot_plan.py",
+        "tests/test_tuning_recursive_traffic.py",
+        "docs/activity.md",
+        "docs/tuning-profile.md",
+        "docs/tuning-scout.md",
+        "tests/test_tuning_recursive_traffic.py::test_billing_profile_counts_one_use_for_each_collectible_request",
+        "tests/test_tuning_recursive_traffic.py::test_recursive_measured_ceiling_and_pilot_history_use_the_same_call_unit",
+        "tests/test_tuning_recursive_traffic.py::test_aggregate_recursion_keeps_raw_totals_and_breaks_ties_by_outer_volume"
+      ],
       "effect": "not applicable"
     },
     "H-86": {

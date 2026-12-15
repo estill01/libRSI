@@ -90,7 +90,7 @@ else:
    instrumentation. The workload retains its normal effects.
 2. **Choose.** `ranking.opportunities` contains the eligible options in
    priority order. The denominator includes all mapped functions, including
-   unregistered work. Each target needs at least three calls by default
+   unregistered work. Each target needs at least three outer calls by default
    and the map must cover at least half of observed self time. Use
    `minimum_calls` and `minimum_time_coverage` to set explicit thresholds.
    Inspect `ranking.controls` before replay. The allowed operations must
