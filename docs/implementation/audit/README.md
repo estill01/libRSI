@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 364 | 191
-partial | 21 | 4
+covered | 366 | 191
+partial | 19 | 4
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -25,7 +25,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. D-02, E-04, X-03, X-04
+1. D-02, X-03, X-04
 2. D-03, X-05
 3. D-04, D-05
 4. E-05, R-01
@@ -75,16 +75,17 @@ Wave | Task | Needs | State | Effect
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
 4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | planned | not applicable
 4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | planned | not applicable
-4 | [E-04](#e-04) Measure the value of recursion | E-03 | active | untested
+4 | [E-04](#e-04) Measure the value of recursion | E-03 | measured | adverse
 4 | [H-18](#h-18) Keep field evidence and authorization distinct | X-01 | checked | not applicable
 4 | [H-24](#h-24) Consolidate transfer evidence without hiding earlier losses | H-11 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05 | planned | untested
+5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -424,13 +425,18 @@ Related work includes E2E-009, B11.
 
 Run the actual selector and direct optimizer on matched workloads. Report uncertainty, failures, setup, verification and fallback costs.
 
-A result may support a narrow setting while leaving the general question open.
+No revision passed. Setup made recursion worse than direct search at both horizons. The value of a qualified revision on unseen applications remains unknown.
 
 Related work includes E2E-009, RSI-013, RSI-014, AUD-011.
 
 - [`execute`](../../../benchmarks/recursion/run.py#L178)
 - [`test_protocol_has_no_repeated_sample_seeds_across_partitions`](../../../tests/test_audit_reuse.py#L13)
 - [`test_reuse_payments_match_and_memory_flows_from_development_only`](../../../tests/test_audit_reuse.py#L34)
+- [`recursion-results.md`](../../../docs/implementation/audit/recursion-results.md)
+- [`reuse-2cf60f0.json`](../../../docs/implementation/audit/evidence/reuse-2cf60f0.json)
+- [`replay`](../../../benchmarks/recursion/analysis.py#L221)
+- [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92)
+- [`test_reuse_archive_reconciles_all_effects_and_rejects_altered_claims`](../../../tests/test_audit_recheck_reuse.py#L21)
 
 ### E-05
 
@@ -864,3 +870,18 @@ Related work includes E2E-001.
 - [`test_unclear_target_or_measurement_stops_before_any_native_run`](../../../tests/test_grounded_intake.py#L174)
 - [`test_independent_cases_budget_and_registered_configurations_checked_before_work`](../../../tests/test_grounded_intake.py#L438)
 - [`test_a_changed_baseline_or_failed_scorer_stops_without_consuming_fresh_cases`](../../../tests/test_grounded_intake.py#L482)
+
+### H-27
+
+**Decide whether recursive pilots justify more work**
+
+Use matched independent streams, predeclared assignments and adjusted bounds. Stop on insufficient gain, incomplete evidence, changed scope, additional cost or protected failures.
+
+A decision is conditional on the measured horizon and host data. It grants no execution or publication authority.
+
+Related work includes E2E-009, AUD-011.
+
+- [`reuse.md`](../../../docs/reuse.md)
+- [`test_positive_pilot_plans_only_at_observed_horizon_without_running_host`](../../../tests/test_reuse_decision.py#L30)
+- [`test_critical_failures_overhead_and_uncertainty_override_positive_means`](../../../tests/test_reuse_decision.py#L69)
+- [`test_declined_jobs_missing_controls_and_mismatched_invoices_cannot_be_hidden`](../../../tests/test_reuse_decision.py#L77)

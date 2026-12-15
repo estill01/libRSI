@@ -87,3 +87,47 @@ def test_stalled_search_reinvests_exact_remainder_without_repeated_configuration
     assert len(seen) == 41
     assert row["count"] == 45
     assert not row["switch"]
+
+
+def test_measured_recursion_pays_for_attempts_and_reports_all_32_controls():
+    import json
+    from pathlib import Path
+
+    from benchmarks.recursion.analysis import analyze
+
+    folder = Path(__file__).resolve().parents[1] / "docs" / "implementation" / "audit" / "evidence"
+    report = analyze(folder / "reuse-2cf60f0.jsonl.gz")
+    assert report == json.loads((folder / "reuse-2cf60f0.json").read_bytes())
+    assert report["streams"] == 36 and report["jobs"] == 11520 and report["comparisons"] == 32
+    assert [g["accepted"] for g in report["generations"]] == [0, 0]
+    assert [g["setup"] for g in report["generations"]] == [2892, 3012]
+    assert not report["robust"]
+    for setting in report["settings"]:
+        g = setting["generation"]
+        spent = 2892 if g == 1 else 5904
+        arms = setting["arms"]
+        assert arms["recursive"]["evaluations"] - arms["original"]["evaluations"] == spent
+        assert (
+            arms["recursive"]["evaluations"]
+            == arms["reinvest"]["evaluations"]
+            == arms["memory"]["evaluations"]
+        )
+        assert arms["recursive"]["rollbacks"] == arms["original"]["rollbacks"] > 0
+        difference = setting["effects"]["original"]
+        assert difference["zero"] == 0
+        assert difference["mean"] == pytest.approx(-spent * 0.0005 / (36 * setting["horizon"]))
+        assert difference["upper"] < 0 and not setting["eligible"]
+        assert setting["effects"]["reinvest"]["lower"] < 0
+
+
+def test_recursive_panels_ignore_only_clocks_and_compare_json_representation():
+    from benchmarks.recursion.analysis import _without_clocks
+
+    def row(clock, outcome):
+        return dict(
+            snapshots=[dict(cpu_ns=clock, wall_ns=clock, level=dict(cost=dict(seconds=clock)))],
+            panels=[dict(jobs=[dict(cpu_ns=clock, wall_ns=clock, verification=outcome)])],
+        )
+
+    assert _without_clocks(row(1, (0, 1))) == _without_clocks(row(9, [0, 1]))
+    assert _without_clocks(row(1, (0, 1))) != _without_clocks(row(1, [0, True]))

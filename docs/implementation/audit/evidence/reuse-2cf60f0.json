@@ -1,0 +1,1076 @@
+{
+  "changes": [
+    {
+      "additional_net": -0.010458333333333335,
+      "horizon": 4,
+      "regime": "ordinary"
+    },
+    {
+      "additional_net": -0.010458333333333333,
+      "horizon": 4,
+      "regime": "shifted"
+    },
+    {
+      "additional_net": -0.002614583333333333,
+      "horizon": 16,
+      "regime": "ordinary"
+    },
+    {
+      "additional_net": -0.002614583333333333,
+      "horizon": 16,
+      "regime": "shifted"
+    }
+  ],
+  "comparisons": 32,
+  "cpu_price": 0.002,
+  "generations": [
+    {
+      "accepted": 0,
+      "cpu_s": 2.126426286,
+      "generation": 1,
+      "qualification": 660,
+      "setup": 2892,
+      "stops": {
+        "insufficient-downstream-gain": 11,
+        "no-development-gain": 25
+      },
+      "wall_s": 2.139288889
+    },
+    {
+      "accepted": 0,
+      "cpu_s": 1.576418747,
+      "generation": 2,
+      "qualification": 780,
+      "setup": 3012,
+      "stops": {
+        "insufficient-downstream-gain": 13,
+        "no-development-gain": 23
+      },
+      "wall_s": 1.592726154
+    }
+  ],
+  "jobs": 11520,
+  "price": 0.0005,
+  "raw_sha256": "7fe88abe01431e2b83c87fe47ab5c6aba9f7a94c120bb03a4eb7240b90128882",
+  "restarts": 1470,
+  "robust": [],
+  "settings": [
+    {
+      "arms": {
+        "memory": {
+          "cpu_s": 2.691884097,
+          "evaluations": 4908,
+          "losses": 6,
+          "net": 0.002840935293055463,
+          "rollbacks": 8,
+          "switches": 76,
+          "wall_s": 2.701816863,
+          "zero": 0.019882601959722128
+        },
+        "original": {
+          "cpu_s": 0.826841131,
+          "evaluations": 2016,
+          "losses": 4,
+          "net": 0.015298007993758566,
+          "rollbacks": 6,
+          "switches": 72,
+          "wall_s": 0.828602875,
+          "zero": 0.022298007993758567
+        },
+        "recursive": {
+          "cpu_s": 2.945306847,
+          "evaluations": 4908,
+          "losses": 4,
+          "net": 0.005256341327091898,
+          "rollbacks": 6,
+          "switches": 72,
+          "wall_s": 2.959201311,
+          "zero": 0.022298007993758567
+        },
+        "reinvest": {
+          "cpu_s": 2.633801556,
+          "evaluations": 4908,
+          "losses": 4,
+          "net": 0.004045381203945971,
+          "rollbacks": 8,
+          "switches": 73,
+          "wall_s": 2.649203725,
+          "zero": 0.02108704787061264
+        }
+      },
+      "effects": {
+        "memory": {
+          "alpha": 0.0015625,
+          "cpu": 0.002411886273619769,
+          "domain_means": {
+            "calibration": -0.000525204608630215,
+            "dispatch": 0.009548611111111115,
+            "ranking": -0.0017771884003715936
+          },
+          "double": 0.0024154060340364357,
+          "losses": 21,
+          "lower": -0.008741358401836432,
+          "mean": 0.0024154060340364357,
+          "method": "student",
+          "n": 36,
+          "ties": 7,
+          "upper": 0.013572170469909302,
+          "wins": 8,
+          "zero": 0.0024154060340364357
+        },
+        "original": {
+          "alpha": 0.0015625,
+          "cpu": -0.010071089801611111,
+          "domain_means": {
+            "calibration": -0.009625,
+            "dispatch": -0.009625,
+            "ranking": -0.010875000000000001
+          },
+          "double": -0.020083333333333335,
+          "losses": 36,
+          "lower": -0.012044835823055664,
+          "mean": -0.010041666666666666,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": -0.008038497510277668,
+          "wins": 0,
+          "zero": 0.0
+        },
+        "reinvest": {
+          "alpha": 0.0015625,
+          "cpu": 0.0012066336607709277,
+          "domain_means": {
+            "calibration": -0.0037323996196487468,
+            "dispatch": 0.008680555555555558,
+            "ranking": -0.001315275566469029
+          },
+          "double": 0.0012109601231459273,
+          "losses": 21,
+          "lower": -0.005741428660093839,
+          "mean": 0.0012109601231459273,
+          "method": "student",
+          "n": 36,
+          "ties": 9,
+          "upper": 0.008163348906385693,
+          "wins": 6,
+          "zero": 0.0012109601231459276
+        },
+        "unchanged": {
+          "alpha": 0.0015625,
+          "cpu": 0.005215434287550232,
+          "domain_means": {
+            "calibration": 0.012762129280953797,
+            "dispatch": 0.008201388888888892,
+            "ranking": -0.0051944941885669945
+          },
+          "double": -0.011785325339574769,
+          "losses": 20,
+          "lower": -0.008191916806503479,
+          "mean": 0.005256341327091898,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": 0.018704599460687275,
+          "wins": 16,
+          "zero": 0.022298007993758567
+        }
+      },
+      "eligible": false,
+      "generation": 1,
+      "horizon": 4,
+      "regime": "ordinary",
+      "rollbacks": 6
+    },
+    {
+      "arms": {
+        "memory": {
+          "cpu_s": 5.829206457,
+          "evaluations": 10956,
+          "losses": 30,
+          "net": 0.006575622181627288,
+          "rollbacks": 45,
+          "switches": 279,
+          "wall_s": 5.870592843,
+          "zero": 0.016086038848293953
+        },
+        "original": {
+          "cpu_s": 3.550168828,
+          "evaluations": 8064,
+          "losses": 28,
+          "net": 0.008667955140461996,
+          "rollbacks": 48,
+          "switches": 272,
+          "wall_s": 3.56038973,
+          "zero": 0.015667955140461997
+        },
+        "recursive": {
+          "cpu_s": 5.435542685,
+          "evaluations": 10956,
+          "losses": 28,
+          "net": 0.006157538473795327,
+          "rollbacks": 48,
+          "switches": 272,
+          "wall_s": 5.454415135,
+          "zero": 0.015667955140461997
+        },
+        "reinvest": {
+          "cpu_s": 4.989416277,
+          "evaluations": 10956,
+          "losses": 33,
+          "net": 0.008170035206981806,
+          "rollbacks": 50,
+          "switches": 283,
+          "wall_s": 5.000711434,
+          "zero": 0.017680451873648476
+        }
+      },
+      "effects": {
+        "memory": {
+          "alpha": 0.0015625,
+          "cpu": -0.0004167168197347378,
+          "domain_means": {
+            "calibration": -0.001905342113381046,
+            "dispatch": 0.001649305555555556,
+            "ranking": -0.0009982145656703897
+          },
+          "double": -0.00041808370783195996,
+          "losses": 19,
+          "lower": -0.005254606751549538,
+          "mean": -0.00041808370783195996,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": 0.004418439335885618,
+          "wins": 17,
+          "zero": -0.00041808370783195996
+        },
+        "original": {
+          "alpha": 0.0015625,
+          "cpu": -0.0025169631036701403,
+          "domain_means": {
+            "calibration": -0.0024062500000000017,
+            "dispatch": -0.0024062500000000013,
+            "ranking": -0.002718750000000001
+          },
+          "double": -0.0050208333333333355,
+          "losses": 36,
+          "lower": -0.0030112089557639177,
+          "mean": -0.002510416666666668,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": -0.0020096243775694187,
+          "wins": 0,
+          "zero": 0.0
+        },
+        "reinvest": {
+          "alpha": 0.0015625,
+          "cpu": -0.0020140457832142572,
+          "domain_means": {
+            "calibration": -0.0029087378822169967,
+            "dispatch": -0.002430555555555554,
+            "ranking": -0.0006981967617868887
+          },
+          "double": -0.0020124967331864797,
+          "losses": 24,
+          "lower": -0.006629847604802027,
+          "mean": -0.0020124967331864797,
+          "method": "student",
+          "n": 36,
+          "ties": 2,
+          "upper": 0.0026048541384290675,
+          "wins": 10,
+          "zero": -0.0020124967331864797
+        },
+        "unchanged": {
+          "alpha": 0.0015625,
+          "cpu": 0.006138665061694633,
+          "domain_means": {
+            "calibration": 0.013761279699182694,
+            "dispatch": 0.003961805555555556,
+            "ranking": 0.0007495301666477316
+          },
+          "double": -0.0033528781928713405,
+          "losses": 9,
+          "lower": 0.0014194207623547802,
+          "mean": 0.006157538473795327,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": 0.010895656185235875,
+          "wins": 27,
+          "zero": 0.015667955140461997
+        }
+      },
+      "eligible": false,
+      "generation": 1,
+      "horizon": 16,
+      "regime": "ordinary",
+      "rollbacks": 48
+    },
+    {
+      "arms": {
+        "memory": {
+          "cpu_s": 2.95349057,
+          "evaluations": 4908,
+          "losses": 2,
+          "net": 0.030556557198929205,
+          "rollbacks": 4,
+          "switches": 95,
+          "wall_s": 2.967138908,
+          "zero": 0.04759822386559587
+        },
+        "original": {
+          "cpu_s": 0.83872059,
+          "evaluations": 2016,
+          "losses": 4,
+          "net": 0.035937641474375163,
+          "rollbacks": 3,
+          "switches": 90,
+          "wall_s": 0.838581018,
+          "zero": 0.04293764147437516
+        },
+        "recursive": {
+          "cpu_s": 3.029565999,
+          "evaluations": 4908,
+          "losses": 4,
+          "net": 0.025895974807708496,
+          "rollbacks": 3,
+          "switches": 90,
+          "wall_s": 3.042745108,
+          "zero": 0.04293764147437516
+        },
+        "reinvest": {
+          "cpu_s": 2.636914063,
+          "evaluations": 4908,
+          "losses": 2,
+          "net": 0.030401292748962867,
+          "rollbacks": 4,
+          "switches": 94,
+          "wall_s": 2.655191809,
+          "zero": 0.04744295941562953
+        }
+      },
+      "effects": {
+        "memory": {
+          "alpha": 0.0015625,
+          "cpu": -0.004661638994401262,
+          "domain_means": {
+            "calibration": -0.008691858725467287,
+            "dispatch": -0.0050347222222222225,
+            "ranking": -0.00025516622597260806
+          },
+          "double": -0.004660582391220706,
+          "losses": 18,
+          "lower": -0.009713034883049016,
+          "mean": -0.004660582391220707,
+          "method": "student",
+          "n": 36,
+          "ties": 10,
+          "upper": 0.00039187010060760287,
+          "wins": 8,
+          "zero": -0.004660582391220706
+        },
+        "original": {
+          "alpha": 0.0015625,
+          "cpu": -0.010072095075124998,
+          "domain_means": {
+            "calibration": -0.009624999999999996,
+            "dispatch": -0.009625,
+            "ranking": -0.010874999999999996
+          },
+          "double": -0.02008333333333333,
+          "losses": 36,
+          "lower": -0.01204483582305566,
+          "mean": -0.010041666666666664,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": -0.008038497510277668,
+          "wins": 0,
+          "zero": 0.0
+        },
+        "reinvest": {
+          "alpha": 0.0015625,
+          "cpu": -0.004510771440365482,
+          "domain_means": {
+            "calibration": -0.009829473038865865,
+            "dispatch": -0.0050347222222222225,
+            "ranking": 0.0013482414373249749
+          },
+          "double": -0.004505317941254371,
+          "losses": 19,
+          "lower": -0.009718697807398726,
+          "mean": -0.004505317941254371,
+          "method": "student",
+          "n": 36,
+          "ties": 10,
+          "upper": 0.0007080619248899843,
+          "wins": 7,
+          "zero": -0.004505317941254371
+        },
+        "unchanged": {
+          "alpha": 0.0015625,
+          "cpu": 0.025853897502166833,
+          "domain_means": {
+            "calibration": 0.043811078065451925,
+            "dispatch": -0.015583333333333336,
+            "ranking": 0.049460179691006904
+          },
+          "double": 0.00885430814104183,
+          "losses": 13,
+          "lower": 0.0049291351974902475,
+          "mean": 0.025895974807708496,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": 0.046862814417926744,
+          "wins": 23,
+          "zero": 0.04293764147437516
+        }
+      },
+      "eligible": false,
+      "generation": 1,
+      "horizon": 4,
+      "regime": "shifted",
+      "rollbacks": 3
+    },
+    {
+      "arms": {
+        "memory": {
+          "cpu_s": 5.529068373,
+          "evaluations": 10956,
+          "losses": 14,
+          "net": 0.03434919278843909,
+          "rollbacks": 7,
+          "switches": 353,
+          "wall_s": 5.533741015,
+          "zero": 0.043859609455105766
+        },
+        "original": {
+          "cpu_s": 3.425665316,
+          "evaluations": 8064,
+          "losses": 17,
+          "net": 0.03591463361080637,
+          "rollbacks": 4,
+          "switches": 348,
+          "wall_s": 3.450604324,
+          "zero": 0.04291463361080637
+        },
+        "recursive": {
+          "cpu_s": 5.686034053,
+          "evaluations": 10956,
+          "losses": 17,
+          "net": 0.03340421694413971,
+          "rollbacks": 4,
+          "switches": 348,
+          "wall_s": 5.702465979,
+          "zero": 0.04291463361080637
+        },
+        "reinvest": {
+          "cpu_s": 5.128355937,
+          "evaluations": 10956,
+          "losses": 14,
+          "net": 0.03502692495150358,
+          "rollbacks": 6,
+          "switches": 358,
+          "wall_s": 5.137059305,
+          "zero": 0.044537341618170245
+        }
+      },
+      "effects": {
+        "memory": {
+          "alpha": 0.0015625,
+          "cpu": -0.0009455208640216097,
+          "domain_means": {
+            "calibration": -0.002431818767160463,
+            "dispatch": -4.3402777777777915e-05,
+            "ranking": -0.00035970598795992116
+          },
+          "double": -0.0009449758442993868,
+          "losses": 16,
+          "lower": -0.002572263228254189,
+          "mean": -0.0009449758442993873,
+          "method": "student",
+          "n": 36,
+          "ties": 11,
+          "upper": 0.0006823115396554143,
+          "wins": 9,
+          "zero": -0.0009449758442993873
+        },
+        "original": {
+          "alpha": 0.0015625,
+          "cpu": -0.002518265169225694,
+          "domain_means": {
+            "calibration": -0.00240625,
+            "dispatch": -0.002406250000000001,
+            "ranking": -0.002718749999999999
+          },
+          "double": -0.005020833333333336,
+          "losses": 36,
+          "lower": -0.0030112089557639164,
+          "mean": -0.0025104166666666664,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": -0.0020096243775694165,
+          "wins": 0,
+          "zero": 0.0
+        },
+        "reinvest": {
+          "alpha": 0.0015625,
+          "cpu": -0.001624644389711092,
+          "domain_means": {
+            "calibration": -0.004417362525607947,
+            "dispatch": -4.3402777777777915e-05,
+            "ranking": -0.0004073587187058819
+          },
+          "double": -0.0016227080073638685,
+          "losses": 19,
+          "lower": -0.003494137240050925,
+          "mean": -0.001622708007363869,
+          "method": "student",
+          "n": 36,
+          "ties": 12,
+          "upper": 0.00024872122532318733,
+          "wins": 5,
+          "zero": -0.001622708007363869
+        },
+        "unchanged": {
+          "alpha": 0.0015625,
+          "cpu": 0.033384473770344564,
+          "domain_means": {
+            "calibration": 0.04995680937125815,
+            "dispatch": -0.009189236111111112,
+            "ranking": 0.0594450775722721
+          },
+          "double": 0.02389380027747304,
+          "losses": 12,
+          "lower": 0.014798977536572108,
+          "mean": 0.03340421694413971,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": 0.05200945635170731,
+          "wins": 24,
+          "zero": 0.04291463361080637
+        }
+      },
+      "eligible": false,
+      "generation": 1,
+      "horizon": 16,
+      "regime": "shifted",
+      "rollbacks": 4
+    },
+    {
+      "arms": {
+        "memory": {
+          "cpu_s": 4.643541041,
+          "evaluations": 7920,
+          "losses": 6,
+          "net": -0.006446630201818758,
+          "rollbacks": 8,
+          "switches": 75,
+          "wall_s": 4.658292866,
+          "zero": 0.021053369798181242
+        },
+        "original": {
+          "cpu_s": 0.897120466,
+          "evaluations": 2016,
+          "losses": 4,
+          "net": 0.015298007993758566,
+          "rollbacks": 6,
+          "switches": 72,
+          "wall_s": 0.899899887,
+          "zero": 0.022298007993758567
+        },
+        "recursive": {
+          "cpu_s": 4.576654183,
+          "evaluations": 7920,
+          "losses": 4,
+          "net": -0.005201992006241434,
+          "rollbacks": 6,
+          "switches": 72,
+          "wall_s": 4.609423615,
+          "zero": 0.022298007993758567
+        },
+        "reinvest": {
+          "cpu_s": 4.382533973,
+          "evaluations": 7920,
+          "losses": 4,
+          "net": -0.00729711551557093,
+          "rollbacks": 8,
+          "switches": 73,
+          "wall_s": 4.404327781,
+          "zero": 0.02020288448442907
+        }
+      },
+      "effects": {
+        "memory": {
+          "alpha": 0.0015625,
+          "cpu": 0.001245567179716213,
+          "domain_means": {
+            "calibration": -0.0044871041968415305,
+            "dispatch": 0.009027777777777784,
+            "ranking": -0.0008067589942042814
+          },
+          "double": 0.001244638195577324,
+          "losses": 19,
+          "lower": -0.008140069380068744,
+          "mean": 0.001244638195577324,
+          "method": "student",
+          "n": 36,
+          "ties": 7,
+          "upper": 0.010629345771223393,
+          "wins": 10,
+          "zero": 0.001244638195577324
+        },
+        "original": {
+          "alpha": 0.0015625,
+          "cpu": -0.020551104634958333,
+          "domain_means": {
+            "calibration": -0.018625,
+            "dispatch": -0.0205,
+            "ranking": -0.022375000000000003
+          },
+          "double": -0.041,
+          "losses": 36,
+          "lower": -0.023574955113689906,
+          "mean": -0.0205,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": -0.017425044886310095,
+          "wins": 0,
+          "zero": 0.0
+        },
+        "reinvest": {
+          "alpha": 0.0015625,
+          "cpu": 0.002092427395301719,
+          "domain_means": {
+            "calibration": -0.004554874207101311,
+            "dispatch": 0.011284722222222229,
+            "ranking": -0.0004444774871324257
+          },
+          "double": 0.002095123509329497,
+          "losses": 20,
+          "lower": -0.005464323414977344,
+          "mean": 0.002095123509329497,
+          "method": "student",
+          "n": 36,
+          "ties": 8,
+          "upper": 0.009654570433636338,
+          "wins": 8,
+          "zero": 0.002095123509329497
+        },
+        "unchanged": {
+          "alpha": 0.0015625,
+          "cpu": -0.005265556647671989,
+          "domain_means": {
+            "calibration": 0.0037621292809537983,
+            "dispatch": -0.002673611111111107,
+            "ranking": -0.016694494188566993
+          },
+          "double": -0.03270199200624144,
+          "losses": 27,
+          "lower": -0.019381035865520424,
+          "mean": -0.005201992006241434,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": 0.008977051853037557,
+          "wins": 9,
+          "zero": 0.022298007993758567
+        }
+      },
+      "eligible": false,
+      "generation": 2,
+      "horizon": 4,
+      "regime": "ordinary",
+      "rollbacks": 6
+    },
+    {
+      "arms": {
+        "memory": {
+          "cpu_s": 8.087683143,
+          "evaluations": 13968,
+          "losses": 31,
+          "net": 0.005124985614489755,
+          "rollbacks": 48,
+          "switches": 280,
+          "wall_s": 8.126122128,
+          "zero": 0.017249985614489757
+        },
+        "original": {
+          "cpu_s": 3.343582559,
+          "evaluations": 8064,
+          "losses": 28,
+          "net": 0.008667955140461996,
+          "rollbacks": 48,
+          "switches": 272,
+          "wall_s": 3.344760915,
+          "zero": 0.015667955140461997
+        },
+        "recursive": {
+          "cpu_s": 7.216905572,
+          "evaluations": 13968,
+          "losses": 28,
+          "net": 0.0035429551404619936,
+          "rollbacks": 48,
+          "switches": 272,
+          "wall_s": 7.250475098,
+          "zero": 0.015667955140461997
+        },
+        "reinvest": {
+          "cpu_s": 7.207915935,
+          "evaluations": 13968,
+          "losses": 31,
+          "net": 0.005702896522231264,
+          "rollbacks": 50,
+          "switches": 280,
+          "wall_s": 7.213922962,
+          "zero": 0.017827896522231265
+        }
+      },
+      "effects": {
+        "memory": {
+          "alpha": 0.0015625,
+          "cpu": -0.0015790069407951232,
+          "domain_means": {
+            "calibration": -0.003172102724757056,
+            "dispatch": 0.0001302083333333359,
+            "ranking": -0.0017041970306595662
+          },
+          "double": -0.0015820304740277622,
+          "losses": 24,
+          "lower": -0.00730076436220525,
+          "mean": -0.001582030474027762,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": 0.004136703414149725,
+          "wins": 12,
+          "zero": -0.0015820304740277622
+        },
+        "original": {
+          "alpha": 0.0015625,
+          "cpu": -0.005138449038239585,
+          "domain_means": {
+            "calibration": -0.0046562500000000015,
+            "dispatch": -0.005125000000000001,
+            "ranking": -0.0055937500000000015
+          },
+          "double": -0.010250000000000002,
+          "losses": 36,
+          "lower": -0.0058937387784224774,
+          "mean": -0.005125000000000001,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": -0.004356261221577525,
+          "wins": 0,
+          "zero": 0.0
+        },
+        "reinvest": {
+          "alpha": 0.0015625,
+          "cpu": -0.0021599725957866314,
+          "domain_means": {
+            "calibration": -0.003985700540641688,
+            "dispatch": -0.0011284722222222206,
+            "ranking": -0.001365651382443903
+          },
+          "double": -0.0021599413817692706,
+          "losses": 28,
+          "lower": -0.0056478748684920905,
+          "mean": -0.00215994138176927,
+          "method": "student",
+          "n": 36,
+          "ties": 1,
+          "upper": 0.0013279921049535503,
+          "wins": 7,
+          "zero": -0.0021599413817692706
+        },
+        "unchanged": {
+          "alpha": 0.0015625,
+          "cpu": 0.003517896440559216,
+          "domain_means": {
+            "calibration": 0.011511279699182695,
+            "dispatch": 0.0012430555555555556,
+            "ranking": -0.0021254698333522683
+          },
+          "double": -0.008582044859538007,
+          "losses": 13,
+          "lower": -0.0012929499260458375,
+          "mean": 0.0035429551404619936,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": 0.008378860206969825,
+          "wins": 23,
+          "zero": 0.015667955140461997
+        }
+      },
+      "eligible": false,
+      "generation": 2,
+      "horizon": 16,
+      "regime": "ordinary",
+      "rollbacks": 48
+    },
+    {
+      "arms": {
+        "memory": {
+          "cpu_s": 4.857974118,
+          "evaluations": 7920,
+          "losses": 4,
+          "net": 0.017525858438167227,
+          "rollbacks": 3,
+          "switches": 93,
+          "wall_s": 4.874474836,
+          "zero": 0.04502585843816723
+        },
+        "original": {
+          "cpu_s": 0.826345178,
+          "evaluations": 2016,
+          "losses": 4,
+          "net": 0.035937641474375163,
+          "rollbacks": 3,
+          "switches": 90,
+          "wall_s": 0.826925486,
+          "zero": 0.04293764147437516
+        },
+        "recursive": {
+          "cpu_s": 4.557123183,
+          "evaluations": 7920,
+          "losses": 4,
+          "net": 0.015437641474375164,
+          "rollbacks": 3,
+          "switches": 90,
+          "wall_s": 4.586256453,
+          "zero": 0.04293764147437516
+        },
+        "reinvest": {
+          "cpu_s": 4.315702668,
+          "evaluations": 7920,
+          "losses": 2,
+          "net": 0.018370217133272526,
+          "rollbacks": 2,
+          "switches": 91,
+          "wall_s": 4.31912987,
+          "zero": 0.04587021713327252
+        }
+      },
+      "effects": {
+        "memory": {
+          "alpha": 0.0015625,
+          "cpu": -0.002084038478583728,
+          "domain_means": {
+            "calibration": -0.009073527753922353,
+            "dispatch": 0.0010416666666666654,
+            "ranking": 0.0017672101958795053
+          },
+          "double": -0.002088216963792061,
+          "losses": 18,
+          "lower": -0.0057241855584085725,
+          "mean": -0.002088216963792061,
+          "method": "student",
+          "n": 36,
+          "ties": 10,
+          "upper": 0.0015477516308244513,
+          "wins": 8,
+          "zero": -0.002088216963792061
+        },
+        "original": {
+          "alpha": 0.0015625,
+          "cpu": -0.02055181636118055,
+          "domain_means": {
+            "calibration": -0.018624999999999996,
+            "dispatch": -0.0205,
+            "ranking": -0.022374999999999996
+          },
+          "double": -0.041,
+          "losses": 36,
+          "lower": -0.023574955113689903,
+          "mean": -0.020499999999999997,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": -0.017425044886310092,
+          "wins": 0,
+          "zero": 0.0
+        },
+        "reinvest": {
+          "alpha": 0.0015625,
+          "cpu": -0.002935928721605695,
+          "domain_means": {
+            "calibration": -0.009577192374448018,
+            "dispatch": -0.0010416666666666675,
+            "ranking": 0.0018211320644226016
+          },
+          "double": -0.002932575658897361,
+          "losses": 17,
+          "lower": -0.007200354839606354,
+          "mean": -0.0029325756588973614,
+          "method": "student",
+          "n": 36,
+          "ties": 9,
+          "upper": 0.0013352035218116309,
+          "wins": 10,
+          "zero": -0.002932575658897361
+        },
+        "unchanged": {
+          "alpha": 0.0015625,
+          "cpu": 0.015374348096833499,
+          "domain_means": {
+            "calibration": 0.034811078065451924,
+            "dispatch": -0.026458333333333334,
+            "ranking": 0.0379601796910069
+          },
+          "double": -0.012062358525624836,
+          "losses": 14,
+          "lower": -0.005653075001083764,
+          "mean": 0.015437641474375164,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": 0.03652835794983409,
+          "wins": 22,
+          "zero": 0.04293764147437516
+        }
+      },
+      "eligible": false,
+      "generation": 2,
+      "horizon": 4,
+      "regime": "shifted",
+      "rollbacks": 3
+    },
+    {
+      "arms": {
+        "memory": {
+          "cpu_s": 7.677599567,
+          "evaluations": 13968,
+          "losses": 16,
+          "net": 0.03312565373777612,
+          "rollbacks": 5,
+          "switches": 358,
+          "wall_s": 7.691388108,
+          "zero": 0.04525065373777612
+        },
+        "original": {
+          "cpu_s": 3.327138083,
+          "evaluations": 8064,
+          "losses": 17,
+          "net": 0.03591463361080637,
+          "rollbacks": 4,
+          "switches": 348,
+          "wall_s": 3.330509186,
+          "zero": 0.04291463361080637
+        },
+        "recursive": {
+          "cpu_s": 7.113469393,
+          "evaluations": 13968,
+          "losses": 17,
+          "net": 0.030789633610806375,
+          "rollbacks": 4,
+          "switches": 348,
+          "wall_s": 7.146334373,
+          "zero": 0.04291463361080637
+        },
+        "reinvest": {
+          "cpu_s": 7.033287104,
+          "evaluations": 13968,
+          "losses": 14,
+          "net": 0.033229042534088454,
+          "rollbacks": 5,
+          "switches": 362,
+          "wall_s": 7.06410698,
+          "zero": 0.04535404253408845
+        }
+      },
+      "effects": {
+        "memory": {
+          "alpha": 0.0015625,
+          "cpu": -0.002334061341643362,
+          "domain_means": {
+            "calibration": -0.006102389054800254,
+            "dispatch": -0.0009114583333333332,
+            "ranking": 5.787007224334131e-06
+          },
+          "double": -0.00233602012696975,
+          "losses": 19,
+          "lower": -0.004557661920690023,
+          "mean": -0.002336020126969751,
+          "method": "student",
+          "n": 36,
+          "ties": 9,
+          "upper": -0.00011437833324947928,
+          "wins": 8,
+          "zero": -0.00233602012696975
+        },
+        "original": {
+          "alpha": 0.0015625,
+          "cpu": -0.0051381469837152765,
+          "domain_means": {
+            "calibration": -0.00465625,
+            "dispatch": -0.005125000000000001,
+            "ranking": -0.005593749999999997
+          },
+          "double": -0.010250000000000002,
+          "losses": 36,
+          "lower": -0.005893738778422476,
+          "mean": -0.005124999999999999,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": -0.004356261221577523,
+          "wins": 0,
+          "zero": 0.0
+        },
+        "reinvest": {
+          "alpha": 0.0015625,
+          "cpu": -0.0024396873340077766,
+          "domain_means": {
+            "calibration": -0.006798972596902913,
+            "dispatch": -0.0007812500000000004,
+            "ranking": 0.00026199582705666485
+          },
+          "double": -0.002439408923282082,
+          "losses": 19,
+          "lower": -0.004943918575854171,
+          "mean": -0.002439408923282083,
+          "method": "student",
+          "n": 36,
+          "ties": 10,
+          "upper": 6.510072929000535e-05,
+          "wins": 7,
+          "zero": -0.002439408923282082
+        },
+        "unchanged": {
+          "alpha": 0.0015625,
+          "cpu": 0.0307649340643029,
+          "domain_means": {
+            "calibration": 0.047706809371258145,
+            "dispatch": -0.011907986111111114,
+            "ranking": 0.05657007757227209
+          },
+          "double": 0.018664633610806374,
+          "losses": 12,
+          "lower": 0.012198389134758913,
+          "mean": 0.030789633610806375,
+          "method": "student",
+          "n": 36,
+          "ties": 0,
+          "upper": 0.04938087808685383,
+          "wins": 24,
+          "zero": 0.04291463361080637
+        }
+      },
+      "eligible": false,
+      "generation": 2,
+      "horizon": 16,
+      "regime": "shifted",
+      "rollbacks": 4
+    }
+  ],
+  "streams": 36
+}

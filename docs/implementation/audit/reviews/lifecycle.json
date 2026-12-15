@@ -892,15 +892,17 @@
     "source": [
       "src/librsi/recursion.py::RecursiveStudy.cumulative_gain",
       "src/librsi/autonomous/engine.py::_selector",
-      "src/librsi/autonomous/client.py::RSI.history"
+      "src/librsi/autonomous/client.py::RSI.history",
+      "benchmarks/recursion/analysis.py::summarize"
     ],
     "tests": [
       "tests/test_recursive_optimization.py::test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain",
       "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks",
-      "tests/test_autonomous.py::test_verified_internal_selector_is_reused_by_new_search"
+      "tests/test_autonomous.py::test_verified_internal_selector_is_reused_by_new_search",
+      "tests/test_audit_reuse.py::test_measured_recursion_pays_for_attempts_and_reports_all_32_controls"
     ],
     "verdict": "partial",
-    "finding": "Cumulative gain reports the accepted outer effect for one study and zero after rejection. Tests exclude nested gains from that number and show a reviewed selector serving a later task.",
+    "finding": "Cumulative gain reports the accepted outer effect for one study and zero after rejection. Tests exclude nested gains from that number and show a reviewed selector serving a later task. The registered study compares both snapshots against the initial selector and charges both attempts. Neither snapshot qualified.",
     "gap": "No assertion measures net downstream change over successive adopted selector generations against the same initial reference while accounting for each generation's cost."
   },
   "RSI-014": {
@@ -908,16 +910,24 @@
       "src/librsi/recursion.py::optimize_selector",
       "src/librsi/recursion.py::evaluate_selector",
       "benchmarks/study.py::_calibrate",
-      "benchmarks/qualification.py::run"
+      "benchmarks/qualification.py::run",
+      "benchmarks/recursion/run.py::execute",
+      "benchmarks/recursion/analysis.py::replay",
+      "docs/implementation/audit/recheck_reuse.py::recheck",
+      "src/librsi/reuse.py::assess_reuse"
     ],
     "tests": [
       "tests/test_qualification_benchmark.py::test_every_workload_has_matched_inputs_and_separate_admission_and_final_splits",
       "tests/test_qualification_benchmark.py::test_reuse_and_masked_control_pay_identical_discovery_costs",
       "tests/test_qualification_benchmark.py::test_full_arm_set_can_be_regenerated_and_is_hash_checked",
-      "tests/test_search_examples.py::test_two_level_selector_study_replays_and_obeys_independent_decision"
+      "tests/test_search_examples.py::test_two_level_selector_study_replays_and_obeys_independent_decision",
+      "tests/test_audit_reuse.py::test_measured_recursion_pays_for_attempts_and_reports_all_32_controls",
+      "tests/test_audit_reuse.py::test_reuse_payments_match_and_memory_flows_from_development_only",
+      "tests/test_audit_reuse.py::test_stalled_search_reinvests_exact_remainder_without_repeated_configurations",
+      "tests/test_audit_recheck_reuse.py::test_reuse_archive_reconciles_all_effects_and_rejects_altered_claims"
     ],
-    "verdict": "partial",
-    "finding": "The benchmark invokes selector optimization under a bounded allowance. Tests check separate evidence stages per workload family, compare charged discovery on a transfer task and regenerate all arms for a numerical task. A separate selector study checks that a recommendation leaves serving authority unchanged.",
-    "gap": "The fresh all-arm regeneration assertion covers one numerical family. No cited fresh run asserts independent recursive qualification and fallback across several domain implementations in the same test."
+    "verdict": "covered",
+    "finding": "The benchmark invokes selector optimization under a bounded allowance. Tests check separate evidence stages per workload family, compare charged discovery on a transfer task and regenerate all arms for a numerical task. A separate selector study checks that a recommendation leaves serving authority unchanged. Full deterministic regeneration matched all 11,520 downstream job decisions and scores across three new implementations. The registered comparison charges both rejected rounds and uses separate source, qualification and monitoring samples.",
+    "gap": ""
   }
 }

@@ -828,7 +828,7 @@
       "needs": [
         "E-03"
       ],
-      "state": "active",
+      "state": "measured",
       "links": [
         "E2E-009",
         "RSI-013",
@@ -836,13 +836,18 @@
         "AUD-011"
       ],
       "acceptance": "Run the actual selector and direct optimizer on matched workloads. Report uncertainty, failures, setup, verification and fallback costs.",
-      "limit": "A result may support a narrow setting while leaving the general question open.",
+      "limit": "No revision passed. Setup made recursion worse than direct search at both horizons. The value of a qualified revision on unseen applications remains unknown.",
       "refs": [
         "benchmarks/recursion/run.py::execute",
         "tests/test_audit_reuse.py::test_protocol_has_no_repeated_sample_seeds_across_partitions",
-        "tests/test_audit_reuse.py::test_reuse_payments_match_and_memory_flows_from_development_only"
+        "tests/test_audit_reuse.py::test_reuse_payments_match_and_memory_flows_from_development_only",
+        "docs/implementation/audit/recursion-results.md",
+        "docs/implementation/audit/evidence/reuse-2cf60f0.json",
+        "benchmarks/recursion/analysis.py::replay",
+        "tests/test_audit_reuse.py::test_measured_recursion_pays_for_attempts_and_reports_all_32_controls",
+        "tests/test_audit_recheck_reuse.py::test_reuse_archive_reconciles_all_effects_and_rejects_altered_claims"
       ],
-      "effect": "untested"
+      "effect": "adverse"
     },
     "E-05": {
       "title": "Evaluate applications",
@@ -996,6 +1001,7 @@
         "H-24",
         "H-25",
         "H-26",
+        "H-27",
         "R-01",
         "R-04",
         "R-05",
@@ -1462,6 +1468,26 @@
         "tests/test_grounded_intake.py::test_unclear_target_or_measurement_stops_before_any_native_run",
         "tests/test_grounded_intake.py::test_independent_cases_budget_and_registered_configurations_checked_before_work",
         "tests/test_grounded_intake.py::test_a_changed_baseline_or_failed_scorer_stops_without_consuming_fresh_cases"
+      ],
+      "effect": "not applicable"
+    },
+    "H-27": {
+      "title": "Decide whether recursive pilots justify more work",
+      "needs": [
+        "E-04"
+      ],
+      "state": "checked",
+      "links": [
+        "E2E-009",
+        "AUD-011"
+      ],
+      "acceptance": "Use matched independent streams, predeclared assignments and adjusted bounds. Stop on insufficient gain, incomplete evidence, changed scope, additional cost or protected failures.",
+      "limit": "A decision is conditional on the measured horizon and host data. It grants no execution or publication authority.",
+      "refs": [
+        "docs/reuse.md",
+        "tests/test_reuse_decision.py::test_positive_pilot_plans_only_at_observed_horizon_without_running_host",
+        "tests/test_reuse_decision.py::test_critical_failures_overhead_and_uncertainty_override_positive_means",
+        "tests/test_reuse_decision.py::test_declined_jobs_missing_controls_and_mismatched_invoices_cannot_be_hidden"
       ],
       "effect": "not applicable"
     }

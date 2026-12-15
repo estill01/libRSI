@@ -1862,27 +1862,25 @@ The independent reviewer reads sealed measurements and governance binds the appr
 
 Measure cumulative improvement across successive generations. Bounded downstream competition on unseen cases, prior fallback, no self-approval
 
-Cumulative gain reports the accepted outer effect for one study and zero after rejection. Tests exclude nested gains from that number and show a reviewed selector serving a later task.
+Cumulative gain reports the accepted outer effect for one study and zero after rejection. Tests exclude nested gains from that number and show a reviewed selector serving a later task. The registered study compares both snapshots against the initial selector and charges both attempts. Neither snapshot qualified.
 
 **Limit** — No assertion measures net downstream change over successive adopted selector generations against the same initial reference while accounting for each generation's cost.
 
-**Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L238), [`_selector`](../../../src/librsi/autonomous/engine.py#L45), [`RSI.history`](../../../src/librsi/autonomous/client.py#L301)
+**Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L238), [`_selector`](../../../src/librsi/autonomous/engine.py#L45), [`RSI.history`](../../../src/librsi/autonomous/client.py#L301), [`summarize`](../../../benchmarks/recursion/analysis.py#L153)
 
-**Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427)
+**Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92)
 
 ### RSI-014
 
-**partial** · Earlier register verified · Evidence class B
+**covered** · Earlier register verified · Evidence class B
 
 Establish cross-domain recursive improvement benchmarks. Bounded downstream competition on unseen cases, prior fallback, no self-approval
 
-The benchmark invokes selector optimization under a bounded allowance. Tests check separate evidence stages per workload family, compare charged discovery on a transfer task and regenerate all arms for a numerical task. A separate selector study checks that a recommendation leaves serving authority unchanged.
+The benchmark invokes selector optimization under a bounded allowance. Tests check separate evidence stages per workload family, compare charged discovery on a transfer task and regenerate all arms for a numerical task. A separate selector study checks that a recommendation leaves serving authority unchanged. Full deterministic regeneration matched all 11,520 downstream job decisions and scores across three new implementations. The registered comparison charges both rejected rounds and uses separate source, qualification and monitoring samples.
 
-**Limit** — The fresh all-arm regeneration assertion covers one numerical family. No cited fresh run asserts independent recursive qualification and fallback across several domain implementations in the same test.
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`evaluate_selector`](../../../src/librsi/recursion.py#L135), [`_calibrate`](../../../benchmarks/study.py#L78), [`run`](../../../benchmarks/qualification.py#L67), [`execute`](../../../benchmarks/recursion/run.py#L178), [`replay`](../../../benchmarks/recursion/analysis.py#L221), [`recheck`](../../../docs/implementation/audit/recheck_reuse.py#L374), [`assess_reuse`](../../../src/librsi/reuse.py#L106)
 
-**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`evaluate_selector`](../../../src/librsi/recursion.py#L135), [`_calibrate`](../../../benchmarks/study.py#L78), [`run`](../../../benchmarks/qualification.py#L67)
-
-**Assertions** — [`test_every_workload_has_matched_inputs_and_separate_admission_and_final_splits`](../../../tests/test_qualification_benchmark.py#L27), [`test_reuse_and_masked_control_pay_identical_discovery_costs`](../../../tests/test_qualification_benchmark.py#L62), [`test_full_arm_set_can_be_regenerated_and_is_hash_checked`](../../../tests/test_qualification_benchmark.py#L117), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47)
+**Assertions** — [`test_every_workload_has_matched_inputs_and_separate_admission_and_final_splits`](../../../tests/test_qualification_benchmark.py#L27), [`test_reuse_and_masked_control_pay_identical_discovery_costs`](../../../tests/test_qualification_benchmark.py#L62), [`test_full_arm_set_can_be_regenerated_and_is_hash_checked`](../../../tests/test_qualification_benchmark.py#L117), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92), [`test_reuse_payments_match_and_memory_flows_from_development_only`](../../../tests/test_audit_reuse.py#L34), [`test_stalled_search_reinvests_exact_remainder_without_repeated_configurations`](../../../tests/test_audit_reuse.py#L70), [`test_reuse_archive_reconciles_all_effects_and_rejects_altered_claims`](../../../tests/test_audit_recheck_reuse.py#L21)
 
 ## B13 · Symbolic verification
 
@@ -2568,17 +2566,15 @@ The operator report exposes the verification failure reason and rollback. Tests 
 
 ### AUD-011
 
-**partial** · Earlier register verified · Evidence class B
+**covered** · Earlier register verified · Evidence class B
 
 Check recursive gains against equal-cost baselines. Reproduce the original behavior and verify the correction offline
 
-The controlled comparison checks identical downstream probe counts and the portfolio example checks equal total evaluations. The archived multi-family recursive comparison charges discovery and uses a common ceiling.
+The controlled comparison checks identical downstream probe counts and the portfolio example checks equal total evaluations. The archived multi-family recursive comparison charges discovery and uses a common ceiling. A fresh two-generation comparison reinvests the actual setup invoice per stream. Ordinary and memory-assisted controls use equal realized work under all settings. Reconciliation rejected altered claims, missing charges and broken history. All setup attempts count even on fallback.
 
-**Limit** — The archived comparison spent 54.10 units on average for recursion and 37.37 for direct adaptive search. Equal realized total costs for a revised selector and its direct baseline are untested in that study.
+**Implementation** — [`Trial._develop`](../../../benchmarks/study.py#L249), [`_audit`](../../../benchmarks/qualification.py#L85), [`summarize`](../../../benchmarks/qualification.py#L313), [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`compare`](../../../examples/search_portfolio.py#L64), [`recheck`](../../../docs/implementation/audit/recheck_qualification.py#L100), [`execute`](../../../benchmarks/recursion/run.py#L178), [`replay`](../../../benchmarks/recursion/analysis.py#L221), [`recheck`](../../../docs/implementation/audit/recheck_reuse.py#L374), [`assess_reuse`](../../../src/librsi/reuse.py#L106)
 
-**Implementation** — [`Trial._develop`](../../../benchmarks/study.py#L249), [`_audit`](../../../benchmarks/qualification.py#L85), [`summarize`](../../../benchmarks/qualification.py#L313), [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`compare`](../../../examples/search_portfolio.py#L64), [`recheck`](../../../docs/implementation/audit/recheck_qualification.py#L100)
-
-**Assertions** — [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+**Assertions** — [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92), [`test_reuse_payments_match_and_memory_flows_from_development_only`](../../../tests/test_audit_reuse.py#L34), [`test_stalled_search_reinvests_exact_remainder_without_repeated_configurations`](../../../tests/test_audit_reuse.py#L70), [`test_reuse_archive_reconciles_all_effects_and_rejects_altered_claims`](../../../tests/test_audit_recheck_reuse.py#L21), [`test_assignments_charges_restarts_and_memory_are_checked_per_job`](../../../tests/test_audit_recheck_reuse.py#L81)
 
 ## B0 · Reconcile revisions and dependencies
 
@@ -2698,13 +2694,13 @@ The controlled two-probe family uses separate development, qualification and ver
 
 Measure the revised selector against the original on previously unseen problems with matched resources. Establish a transferable gain only if the adjusted lower confidence bound exceeds zero.
 
-The original 1,344-row study averages 14 synthetic families within eight paired seeds. Recalculation gives a recursive minus adaptive mean of −0.00127 and an adjusted interval of [−0.00635, 0.00381]. No candidate selector qualified.
+The original 1,344-row study averages 14 synthetic families within eight paired seeds. Recalculation gives a recursive minus adaptive mean of −0.00127 and an adjusted interval of [−0.00635, 0.00381]. No candidate selector qualified. The registered fresh comparison tested 36 independent streams, two horizons, two generations and shifted inputs. No revision cleared qualification. Against the original, gross effects were zero. The 5,904 setup units made all eight net upper bounds negative at the registered price.
 
-**Limit** — The lower bound is negative. All recursive arms retained the initial selector, and only one of 112 recursive versus adaptive pairs spent equal effort under the common cap. These observations cannot establish a transferable benefit from a revised selector.
+**Limit** — The decision to try recursion lost value under these conditions. The incremental effect of an actually qualified revision is unidentified on this panel. There is no evidence for general transfer.
 
-**Implementation** — [`_calibrate`](../../../benchmarks/study.py#L78), [`summarize`](../../../benchmarks/qualification.py#L313), [`recheck`](../../../docs/implementation/audit/recheck_qualification.py#L100)
+**Implementation** — [`_calibrate`](../../../benchmarks/study.py#L78), [`summarize`](../../../benchmarks/qualification.py#L313), [`recheck`](../../../docs/implementation/audit/recheck_qualification.py#L100), [`execute`](../../../benchmarks/recursion/run.py#L178), [`replay`](../../../benchmarks/recursion/analysis.py#L221), [`recheck`](../../../docs/implementation/audit/recheck_reuse.py#L374), [`assess_reuse`](../../../src/librsi/reuse.py#L106)
 
-**Assertions** — [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53)
+**Assertions** — [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92), [`test_reuse_archive_reconciles_all_effects_and_rejects_altered_claims`](../../../tests/test_audit_recheck_reuse.py#L21), [`test_assignments_charges_restarts_and_memory_are_checked_per_job`](../../../tests/test_audit_recheck_reuse.py#L81), [`test_adjusted_intervals_cpu_cost_and_critical_rollback_all_govern_eligibility`](../../../tests/test_audit_recheck_reuse.py#L131), [`test_robustness_requires_both_regimes_on_the_same_snapshot_and_horizon`](../../../tests/test_audit_recheck_reuse.py#L150)
 
 ### E2E-010
 

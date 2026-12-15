@@ -721,16 +721,25 @@
       "benchmarks/qualification.py::summarize",
       "src/librsi/recursion.py::optimize_selector",
       "examples/search_portfolio.py::compare",
-      "docs/implementation/audit/recheck_qualification.py::recheck"
+      "docs/implementation/audit/recheck_qualification.py::recheck",
+      "benchmarks/recursion/run.py::execute",
+      "benchmarks/recursion/analysis.py::replay",
+      "docs/implementation/audit/recheck_reuse.py::recheck",
+      "src/librsi/reuse.py::assess_reuse"
     ],
     "tests": [
       "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs",
       "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks",
-      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms",
+      "tests/test_audit_reuse.py::test_measured_recursion_pays_for_attempts_and_reports_all_32_controls",
+      "tests/test_audit_reuse.py::test_reuse_payments_match_and_memory_flows_from_development_only",
+      "tests/test_audit_reuse.py::test_stalled_search_reinvests_exact_remainder_without_repeated_configurations",
+      "tests/test_audit_recheck_reuse.py::test_reuse_archive_reconciles_all_effects_and_rejects_altered_claims",
+      "tests/test_audit_recheck_reuse.py::test_assignments_charges_restarts_and_memory_are_checked_per_job"
     ],
-    "verdict": "partial",
-    "finding": "The controlled comparison checks identical downstream probe counts and the portfolio example checks equal total evaluations. The archived multi-family recursive comparison charges discovery and uses a common ceiling.",
-    "gap": "The archived comparison spent 54.10 units on average for recursion and 37.37 for direct adaptive search. Equal realized total costs for a revised selector and its direct baseline are untested in that study."
+    "verdict": "covered",
+    "finding": "The controlled comparison checks identical downstream probe counts and the portfolio example checks equal total evaluations. The archived multi-family recursive comparison charges discovery and uses a common ceiling. A fresh two-generation comparison reinvests the actual setup invoice per stream. Ordinary and memory-assisted controls use equal realized work under all settings. Reconciliation rejected altered claims, missing charges and broken history. All setup attempts count even on fallback.",
+    "gap": ""
   },
   "E2E-001": {
     "source": [
@@ -868,15 +877,24 @@
     "source": [
       "benchmarks/study.py::_calibrate",
       "benchmarks/qualification.py::summarize",
-      "docs/implementation/audit/recheck_qualification.py::recheck"
+      "docs/implementation/audit/recheck_qualification.py::recheck",
+      "benchmarks/recursion/run.py::execute",
+      "benchmarks/recursion/analysis.py::replay",
+      "docs/implementation/audit/recheck_reuse.py::recheck",
+      "src/librsi/reuse.py::assess_reuse"
     ],
     "tests": [
       "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs",
-      "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks"
+      "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks",
+      "tests/test_audit_reuse.py::test_measured_recursion_pays_for_attempts_and_reports_all_32_controls",
+      "tests/test_audit_recheck_reuse.py::test_reuse_archive_reconciles_all_effects_and_rejects_altered_claims",
+      "tests/test_audit_recheck_reuse.py::test_assignments_charges_restarts_and_memory_are_checked_per_job",
+      "tests/test_audit_recheck_reuse.py::test_adjusted_intervals_cpu_cost_and_critical_rollback_all_govern_eligibility",
+      "tests/test_audit_recheck_reuse.py::test_robustness_requires_both_regimes_on_the_same_snapshot_and_horizon"
     ],
     "verdict": "inconclusive",
-    "finding": "The original 1,344-row study averages 14 synthetic families within eight paired seeds. Recalculation gives a recursive minus adaptive mean of −0.00127 and an adjusted interval of [−0.00635, 0.00381]. No candidate selector qualified.",
-    "gap": "The lower bound is negative. All recursive arms retained the initial selector, and only one of 112 recursive versus adaptive pairs spent equal effort under the common cap. These observations cannot establish a transferable benefit from a revised selector."
+    "finding": "The original 1,344-row study averages 14 synthetic families within eight paired seeds. Recalculation gives a recursive minus adaptive mean of −0.00127 and an adjusted interval of [−0.00635, 0.00381]. No candidate selector qualified. The registered fresh comparison tested 36 independent streams, two horizons, two generations and shifted inputs. No revision cleared qualification. Against the original, gross effects were zero. The 5,904 setup units made all eight net upper bounds negative at the registered price.",
+    "gap": "The decision to try recursion lost value under these conditions. The incremental effect of an actually qualified revision is unidentified on this panel. There is no evidence for general transfer."
   },
   "E2E-010": {
     "source": [
