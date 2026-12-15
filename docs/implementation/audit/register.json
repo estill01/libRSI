@@ -5191,9 +5191,12 @@
         "D-27",
         "D-28",
         "D-29",
+        "D-30",
+        "D-31",
         "E-38",
         "E-39",
         "E-40",
+        "E-41",
         "H-78",
         "H-79",
         "H-80",
@@ -5211,6 +5214,7 @@
         "H-92",
         "H-93",
         "H-94",
+        "H-95",
         "R-23",
         "R-25",
         "X-09",
@@ -5952,7 +5956,7 @@
         "D-29",
         "H-90"
       ],
-      "state": "active",
+      "state": "measured",
       "links": [
         "B36",
         "B46",
@@ -5966,9 +5970,16 @@
         "examples/freight/run.py",
         "docs/implementation/audit/freight/protocol.md",
         "docs/implementation/audit/freight/collect.py",
-        "docs/implementation/audit/freight/score.py"
+        "docs/implementation/audit/freight/score.py",
+        "docs/implementation/audit/freight/results.md",
+        "docs/implementation/audit/freight/observations.json.gz",
+        "tests/test_audit_freight.py",
+        "docs/tuning-scout.md",
+        "tests/test_audit_freight.py::test_preserved_workflow_prices_misses_and_direct_comparison",
+        "tests/test_audit_freight.py::test_an_absent_dispatch_or_unearned_learning_record_cannot_be_replayed",
+        "tests/test_audit_freight.py::test_the_sql_oracle_checks_order_corrections_ties_and_negative_charges"
       ],
-      "effect": "not applicable"
+      "effect": "mixed"
     },
     "H-93": {
       "title": "Propagate confirmed registry changes to matching recipient leases",
@@ -6052,6 +6063,80 @@
         "tests/test_audit_compression.py::test_replay_rejects_a_substituted_trial_or_forgiven_probe"
       ],
       "effect": "adverse"
+    },
+    "D-30": {
+      "title": "Independently qualify a fixed setting for a versioned job",
+      "needs": [
+        "E-39",
+        "H-84",
+        "H-82"
+      ],
+      "state": "planned",
+      "links": [
+        "ECO-007",
+        "ECO-008",
+        "B36",
+        "B46"
+      ],
+      "acceptance": "Measure a qualified constant setting with no per-request policy lookup, preserve direct controls, fixed setup and later costs, fresh evidence, cancellation, project identity, historical receipt checks and fallback. Reject conditional routing or unresolved substitution.",
+      "limit": "A host must verify settings against its current deployment and explicitly install or revert them. An exported setting cannot enforce freshness after handoff.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-31": {
+      "title": "Find eligible functions in a trusted loaded module",
+      "needs": [
+        "D-26",
+        "D-28"
+      ],
+      "state": "planned",
+      "links": [
+        "B36",
+        "B46",
+        "DSC-016"
+      ],
+      "acceptance": "Discover supported functions in explicit already-loaded modules without importing code or resolving dynamic attributes. Recheck approved identities, expose exclusions and connect a mixed module to a budgeted trial.",
+      "limit": "Module observation is opt-in. Declaration checks cannot prove purity, consent or registration of every useful setting.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-95": {
+      "title": "Bind external operation advice to a live host revision",
+      "needs": [
+        "D-25",
+        "H-84"
+      ],
+      "state": "planned",
+      "links": [
+        "B2",
+        "B14",
+        "B36",
+        "B46",
+        "EVA-011",
+        "EVA-012"
+      ],
+      "acceptance": "Provide a host freshness check for foreign code, configuration and manifest revisions. Refuse stale or unavailable advice, including queued work and replay, without further application calls.",
+      "limit": "The host must identify all relevant inputs and enforce remote deadlines. A snapshot by itself cannot establish freshness.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "E-41": {
+      "title": "Check the same fixed option with and without a direct comparator",
+      "needs": [
+        "D-30",
+        "E-39"
+      ],
+      "state": "planned",
+      "links": [
+        "ECO-007",
+        "ECO-008",
+        "B36",
+        "B46"
+      ],
+      "acceptance": "Exercise both fixed job reviews, one against the incumbent and one against a matching direct control, on fresh inputs. Verify answer correctness, measured work, pricing and refusal when extra lookup provides no value.",
+      "limit": "A controlled local application can illustrate the cost of verification. A setting needs new evaluation in a different deployment.",
+      "refs": [],
+      "effect": "not applicable"
     }
   }
 }

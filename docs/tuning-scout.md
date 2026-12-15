@@ -126,6 +126,11 @@ else:
 
 ## Collect several operations in one replay
 
+Run the [freight example](../examples/freight/run.py) with
+`python -I examples/freight/run.py`. Its [measured results](implementation/audit/freight/results.md)
+include missed opportunities, the cost of serving a recommendation and
+a comparison with setting the option directly.
+
 For a workflow that calls more than one promising function, collect
 separate examples in **one** new workflow. Choose the exact functions or
 component names to observe. Each needs an eligible measured opportunity.

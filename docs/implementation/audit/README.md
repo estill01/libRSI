@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1514 distinct tests across the reviews and work register, including 586 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1517 distinct tests across the reviews and work register, including 589 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,20 +37,21 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1182 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1185 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-39
+**Locally actionable** · D-30, D-31, H-95
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-39, X-03, X-04
-2. R-24, X-05
-3. R-02
-4. R-03
+1. D-30, D-31, H-95, X-03, X-04
+2. E-41, X-05
+3. R-24
+4. R-02
+5. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -253,19 +254,23 @@ Wave | Task | Needs | State | Effect
 29 | [D-26](#d-26) Collect and price several approved operations in one fresh workflow | D-12, D-21, D-22, H-84, H-85, D-28 | checked | not applicable
 29 | [D-27](#d-27) Handle local integer-indexed records with stable evidence identities | H-84 | checked | not applicable
 29 | [H-90](#h-90) Avoid durable disk traffic for a disposable comparison | H-83, H-84 | checked | not applicable
+29 | [H-95](#h-95) Bind external operation advice to a live host revision | D-25, H-84 | planned | not applicable
 29 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, H-58, H-59, H-60, H-61, D-20, E-30, R-19 | checked | not applicable
 30 | [D-29](#d-29) Feed measured investigation costs back into opportunity estimates | D-26, H-75 | checked | not applicable
+30 | [D-31](#d-31) Find eligible functions in a trusted loaded module | D-26, D-28 | planned | not applicable
 30 | [E-27](#e-27) Measure lookup costs on the same data in isolated builds | E-26, R-20 | measured | mixed
 30 | [E-28](#e-28) Check the value of a frozen recommendation on a fresh application panel | D-20, H-54, H-59, E-26, R-20 | measured | adverse
 30 | [E-31](#e-31) Exercise the cheaper policy and economic screen from an installed package | E-30, R-20 | checked | not applicable
-31 | [E-39](#e-39) Compare observed and estimated investigation costs on a shipping workflow | D-29, H-90 | active | not applicable
+31 | [E-39](#e-39) Compare observed and estimated investigation costs on a shipping workflow | D-29, H-90 | measured | mixed
 31 | [H-62](#h-62) Settle a serving recommendation against the complete host clock | E-28, H-59, H-60, H-61 | checked | not applicable
+32 | [D-30](#d-30) Independently qualify a fixed setting for a versioned job | E-39, H-84, H-82 | planned | not applicable
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
+33 | [E-41](#e-41) Check the same fixed option with and without a direct comparator | D-30, E-39 | planned | not applicable
 33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, D-22, E-34 | checked | not applicable
 34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, H-77, R-22 | checked | not applicable
 35 | [R-25](#r-25) Check installed utility artifacts against approved digests | R-23 | checked | not applicable
-36 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | D-24, D-25, D-26, D-27, D-28, D-29, E-38, E-39, E-40, H-78, H-79, H-80, H-81, H-82, H-83, H-84, H-85, H-86, H-87, H-88, H-89, H-90, H-91, H-92, H-93, H-94, R-23, R-25, X-09, X-10, X-11, X-12, X-13, X-14, X-15, X-16 | planned | not applicable
+36 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | D-24, D-25, D-26, D-27, D-28, D-29, D-30, D-31, E-38, E-39, E-40, E-41, H-78, H-79, H-80, H-81, H-82, H-83, H-84, H-85, H-86, H-87, H-88, H-89, H-90, H-91, H-92, H-93, H-94, H-95, R-23, R-25, X-09, X-10, X-11, X-12, X-13, X-14, X-15, X-16 | planned | not applicable
 37 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 38 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -4314,6 +4319,13 @@ Related work includes B36, B46, ECO-007, ECO-008, REV-4.
 - [`protocol.md`](../../../docs/implementation/audit/freight/protocol.md)
 - [`collect.py`](../../../docs/implementation/audit/freight/collect.py)
 - [`score.py`](../../../docs/implementation/audit/freight/score.py)
+- [`results.md`](../../../docs/implementation/audit/freight/results.md)
+- [`observations.json.gz`](../../../docs/implementation/audit/freight/observations.json.gz)
+- [`test_audit_freight.py`](../../../tests/test_audit_freight.py)
+- [`tuning-scout.md`](../../../docs/tuning-scout.md)
+- [`test_preserved_workflow_prices_misses_and_direct_comparison`](../../../tests/test_audit_freight.py#L13)
+- [`test_an_absent_dispatch_or_unearned_learning_record_cannot_be_replayed`](../../../tests/test_audit_freight.py#L40)
+- [`test_the_sql_oracle_checks_order_corrections_ties_and_negative_charges`](../../../tests/test_audit_freight.py#L58)
 
 ### H-93
 
@@ -4378,3 +4390,43 @@ Related work includes E2E-009, ECO-007, ECO-008.
 - [`test_audit_compression.py`](../../../tests/test_audit_compression.py)
 - [`test_cost_bounds_control_losses_and_clock_exception`](../../../tests/test_audit_compression.py#L8)
 - [`test_replay_rejects_a_substituted_trial_or_forgiven_probe`](../../../tests/test_audit_compression.py#L25)
+
+### D-30
+
+**Independently qualify a fixed setting for a versioned job**
+
+Measure a qualified constant setting with no per-request policy lookup, preserve direct controls, fixed setup and later costs, fresh evidence, cancellation, project identity, historical receipt checks and fallback. Reject conditional routing or unresolved substitution.
+
+A host must verify settings against its current deployment and explicitly install or revert them. An exported setting cannot enforce freshness after handoff.
+
+Related work includes ECO-007, ECO-008, B36, B46.
+
+### D-31
+
+**Find eligible functions in a trusted loaded module**
+
+Discover supported functions in explicit already-loaded modules without importing code or resolving dynamic attributes. Recheck approved identities, expose exclusions and connect a mixed module to a budgeted trial.
+
+Module observation is opt-in. Declaration checks cannot prove purity, consent or registration of every useful setting.
+
+Related work includes B36, B46, DSC-016.
+
+### H-95
+
+**Bind external operation advice to a live host revision**
+
+Provide a host freshness check for foreign code, configuration and manifest revisions. Refuse stale or unavailable advice, including queued work and replay, without further application calls.
+
+The host must identify all relevant inputs and enforce remote deadlines. A snapshot by itself cannot establish freshness.
+
+Related work includes B2, B14, B36, B46, EVA-011, EVA-012.
+
+### E-41
+
+**Check the same fixed option with and without a direct comparator**
+
+Exercise both fixed job reviews, one against the incumbent and one against a matching direct control, on fresh inputs. Verify answer correctness, measured work, pricing and refusal when extra lookup provides no value.
+
+A controlled local application can illustrate the cost of verification. A setting needs new evaluation in a different deployment.
+
+Related work includes ECO-007, ECO-008, B36, B46.

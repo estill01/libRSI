@@ -70,6 +70,11 @@ actual serving path before acting on the result. A
 [follow-up](docs/tuning-followup.md) can compare that path against a
 simpler alternative and include planning, execution and later review costs.
 
+For a workflow with several operations, run `python -I examples/freight/run.py`.
+The [shipping example](examples/freight/run.py) collects two functions in one replay
+and funds at most one comparison. See how [prior trial costs](docs/tuning-scout.md#estimate-the-next-investigation-from-completed-runs)
+changed the decision and [when the lookup cost erased the gain](docs/implementation/audit/freight/results.md).
+
 For functions without tuning parameters, the [digit search example](examples/digit_search/lookup.py)
 finds two implementations with matching project tests and compares them
 on fresh requests. Run `python -I examples/digit_search/lookup.py`.
