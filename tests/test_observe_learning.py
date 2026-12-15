@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 
+from librsi.observatory._context_demo import DEMO as context
 from librsi.observatory._economics_demo import DEMO as economics
 from librsi.observatory.contracts import Context, Demo, Outcome
 
@@ -60,3 +61,31 @@ def test_cancel_before_fresh_verification(tmp_path: Path) -> None:
         "Recommendation.reprice_impact",
     ]
     assert not any(e["kind"] == "decision" for e in events)
+
+
+def test_contextual_rule_preserves_harm_and_abstains_outside_scope(tmp_path: Path) -> None:
+    outcome, events = run_once(context, tmp_path)
+    frozen = next(e for e in events if e["source"] == "conditions.fit")
+    assert frozen["usage"]["evaluations"] == 16 + 128
+    assert frozen["evidence"]["feature"] == "queries" and frozen["evidence"]["upper"]
+    alternatives = frozen["evidence"]["alternatives"]
+    assert len(alternatives) == 3 and all(a["reasons"] for a in alternatives)
+    supported, rejected = [e for e in events if e["sample"]]
+    for event in (supported, rejected):
+        evidence = event["evidence"]
+        assert evidence["report"] == outcome.evidence["report"]
+        assert evidence["reserved"] != frozen["evidence"]["training"]
+        assert evidence["families"] == 64 and not evidence["unmeasured"]
+        assert evidence["cost"] == 64 * (64 + 2)  # Build and sentinel checks per batch.
+        assert event["sample"]["value"] == evidence["signed_total"] / 64
+    assert supported["evidence"]["lower"] > 0 > rejected["evidence"]["upper"]
+    assert rejected["evidence"]["negative"] == 64
+    assert outcome.evidence["vs_local"]["total"] == supported["evidence"]["signed_total"]
+    assert outcome.evidence["vs_always_index"]["total"] == -rejected["evidence"]["signed_total"]
+    assert outcome.evidence["screens"] == {"1": "violated", "32": "clear", "16": "inapplicable"}
+    negative = next(e["evidence"] for e in events if e["disposition"] == "violated")
+    assert len(negative["counterexample"]) == 64 and negative["net_probes"] < 0
+    assert negative["graph"] == outcome.evidence["graph"]
+    assert outcome.usage == context.limits
+    repeated, _ = run_once(context, tmp_path)
+    assert repeated.evidence == outcome.evidence

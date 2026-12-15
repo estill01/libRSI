@@ -239,11 +239,14 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Learn a scoped condition on real measurements and preserve a counterexample, adverse results and independent reassessment.",
       "verify": "Compare recorded local decisions under both contexts.",
       "limit": "Generated cohorts cannot qualify external transfer.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/_context_demo.py",
+        "tests/test_observe_learning.py::test_contextual_rule_preserves_harm_and_abstains_outside_scope"
+      ]
     },
     {
       "id": "O-18",
@@ -336,11 +339,15 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Start separate journals and exchange an authorized measured finding over loopback. Independently check local value and contrasting conditions.",
       "verify": "Verify HTTP communication, recipient costs, disjoint authority, adverse evidence, retirement and cleanup.",
       "limit": "Local examples do not provide field evidence.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/_network_demo.py",
+        "tests/test_observe_network_demo.py::test_real_http_transfer_matches_private_journals",
+        "tests/test_observe_network_demo.py::test_cancelling_mid_panel_shuts_down_server"
+      ]
     },
     {
       "id": "O-25",

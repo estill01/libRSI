@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-03, O-04, O-12, O-13, O-16, O-17, O-19, O-20, O-24, O-25
+**Frontier** O-03, O-04, O-12, O-13, O-16, O-19, O-20, O-25
 
 ```mermaid
 flowchart TD
@@ -135,11 +135,11 @@ Wave | Work | Owner | Needs | Status
 3 | [O-12](#o-12) Observe an existing workspace | Integration | O-02 | active
 3 | [O-13](#o-13) Ground a goal before spending | Integration | O-02 | active
 3 | [O-16](#o-16) Reopen experience after change | Demos | O-02 | active
-3 | [O-17](#o-17) Test applicability and exceptions | Demos | O-02 | active
+3 | [O-17](#o-17) Test applicability and exceptions | Demos | O-02 | checked
 3 | [O-18](#o-18) Price further research | Demos | O-02 | checked
 3 | [O-19](#o-19) Investigate the search procedure | Demos | O-02 | active
 3 | [O-21](#o-21) Route authorized reasoning | Models | O-20 | planned
-3 | [O-24](#o-24) Demonstrate two independent instances | Network | O-02 | active
+3 | [O-24](#o-24) Demonstrate two independent instances | Network | O-02 | checked
 4 | [O-05](#o-05) Launch and stop on loopback | Runtime | O-03, O-04 | planned
 4 | [O-08](#o-08) Pause, cancel and recover | Runtime | O-03 | planned
 4 | [O-11](#o-11) Publish scoped human and JSON reports | Runtime | O-03 | planned
@@ -264,6 +264,9 @@ Learn a scoped condition on real measurements and preserve a counterexample, adv
 
 Generated cohorts cannot qualify external transfer.
 
+- [`_context_demo.py`](../../../src/librsi/observatory/_context_demo.py)
+- [`test_contextual_rule_preserves_harm_and_abstains_outside_scope`](../../../tests/test_observe_learning.py)
+
 ### O-18
 
 Show a worthwhile choice and a hold against cheaper alternatives, verification and research charges. Separate estimates from observed performance.
@@ -299,6 +302,10 @@ Start separate journals and exchange an authorized measured finding over loopbac
 **Verification** · Verify HTTP communication, recipient costs, disjoint authority, adverse evidence, retirement and cleanup.
 
 Local examples do not provide field evidence.
+
+- [`_network_demo.py`](../../../src/librsi/observatory/_network_demo.py)
+- [`test_real_http_transfer_matches_private_journals`](../../../tests/test_observe_network_demo.py)
+- [`test_cancelling_mid_panel_shuts_down_server`](../../../tests/test_observe_network_demo.py)
 
 ### O-05
 
