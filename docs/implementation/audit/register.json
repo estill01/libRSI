@@ -1071,6 +1071,7 @@
         "E-19",
         "E-20",
         "E-21",
+        "E-22",
         "H-10",
         "H-11",
         "H-12",
@@ -3287,6 +3288,31 @@
         "tests/test_audit_dispatch.py::test_negative_pilot_pays_full_setup_and_uses_fallback_even_after_rejection"
       ],
       "effect": "not applicable"
+    },
+    "E-22": {
+      "title": "Separate the cost of refusing a revision from its measured downstream effect",
+      "needs": [
+        "E-21"
+      ],
+      "state": "measured",
+      "links": [
+        "E2E-009",
+        "DSC-084"
+      ],
+      "acceptance": "Reconcile every schedule, charge, held-out decision, reinvestment, direct policy and protected contrast. Keep the counterfactual separate from the prespecified fallback.",
+      "limit": "The rejected pair beat adaptive reinvestment in the pooled comparison but lost to reusing the best individual rules. No group established a robust advantage. The original transfer question remains open.",
+      "refs": [
+        "docs/implementation/audit/scheduling/README.md",
+        "docs/implementation/audit/scheduling/source.md",
+        "docs/implementation/audit/scheduling/verify.py",
+        "docs/implementation/audit/scheduling/replay_orders.py",
+        "docs/implementation/audit/evidence/dispatch-source-1a9b21a.json.gz",
+        "docs/implementation/audit/evidence/dispatch-target-1a9b21a.json.gz",
+        "docs/implementation/audit/evidence/dispatch-report-1a9b21a.json",
+        "tests/test_audit_dispatch_checks.py::test_independent_checker_rejects_wrong_priority_missing_jobs_and_changed_screen",
+        "tests/test_audit_dispatch_checks.py::test_challenger_cannot_erase_a_better_control_or_an_adverse_stratum"
+      ],
+      "effect": "mixed"
     }
   }
 }

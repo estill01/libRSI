@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1042 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1044 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -170,8 +170,9 @@ Wave | Task | Needs | State | Effect
 17 | [E-20](#e-20) Check a new application mix and include host preparation in repayment | D-14, R-14, R-16 | measured | mixed
 18 | [E-21](#e-21) Freeze a test of a learned two-probe search on larger schedules | E-06, E-20 | reviewed | not applicable
 18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
-19 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
-20 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
+20 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+21 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -2285,3 +2286,23 @@ Related work includes E2E-009, DSC-084.
 - [`collect.py`](../../../docs/implementation/audit/scheduling/collect.py)
 - [`estimate.py`](../../../docs/implementation/audit/scheduling/estimate.py)
 - [`test_negative_pilot_pays_full_setup_and_uses_fallback_even_after_rejection`](../../../tests/test_audit_dispatch.py#L26)
+
+### E-22
+
+**Separate the cost of refusing a revision from its measured downstream effect**
+
+Reconcile every schedule, charge, held-out decision, reinvestment, direct policy and protected contrast. Keep the counterfactual separate from the prespecified fallback.
+
+The rejected pair beat adaptive reinvestment in the pooled comparison but lost to reusing the best individual rules. No group established a robust advantage. The original transfer question remains open.
+
+Related work includes E2E-009, DSC-084.
+
+- [`README.md`](../../../docs/implementation/audit/scheduling/README.md)
+- [`source.md`](../../../docs/implementation/audit/scheduling/source.md)
+- [`verify.py`](../../../docs/implementation/audit/scheduling/verify.py)
+- [`replay_orders.py`](../../../docs/implementation/audit/scheduling/replay_orders.py)
+- [`dispatch-source-1a9b21a.json.gz`](../../../docs/implementation/audit/evidence/dispatch-source-1a9b21a.json.gz)
+- [`dispatch-target-1a9b21a.json.gz`](../../../docs/implementation/audit/evidence/dispatch-target-1a9b21a.json.gz)
+- [`dispatch-report-1a9b21a.json`](../../../docs/implementation/audit/evidence/dispatch-report-1a9b21a.json)
+- [`test_independent_checker_rejects_wrong_priority_missing_jobs_and_changed_screen`](../../../tests/test_audit_dispatch_checks.py#L9)
+- [`test_challenger_cannot_erase_a_better_control_or_an_adverse_stratum`](../../../tests/test_audit_dispatch_checks.py#L30)
