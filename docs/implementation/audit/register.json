@@ -3112,20 +3112,27 @@
         "R-14",
         "R-16"
       ],
-      "state": "implemented",
+      "state": "measured",
       "links": [
         "DSC-089",
         "DSC-084"
       ],
       "acceptance": "Repeat the installed cases with explicit cost evidence. Verify both independent stock panels including small requests, on fresh store IDs. Recompute entailed payback and include the total host clock.",
-      "limit": "The examples and protocol are frozen before new installed measurements. Repeated inputs do not supply new independent observations.",
+      "limit": "The index won every bulk query but lost every single-item query. Independent groups reuse the same inputs across interpreters. Host preparation raised estimated digit payback to 22,453–25,242 uses. No deployment occurred.",
       "refs": [
         "docs/implementation/audit/application-scope.md",
         "docs/tuning-scout.md",
         "examples/stockroom/run.py::main",
-        "examples/digit_search/lookup.py::main"
+        "examples/digit_search/lookup.py::main",
+        "docs/implementation/audit/measure_apps.sh",
+        "docs/implementation/audit/application-results.md",
+        "docs/implementation/audit/application_costs.py::verify",
+        "docs/implementation/audit/evidence/applications-c5d2660.json",
+        "tests/test_audit_application_costs.py::test_all_three_installations_preserve_the_demand_reversal_and_charge_the_host",
+        "tests/test_audit_application_costs.py::test_strict_breakeven_and_independent_student_critical_values",
+        "tests/test_audit_application_costs.py::test_rehashing_cannot_turn_a_withheld_change_into_a_paid_win"
       ],
-      "effect": "untested"
+      "effect": "mixed"
     },
     "R-16": {
       "title": "Identify the candidate after the independent application review",

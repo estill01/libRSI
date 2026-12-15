@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1023 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1026 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -35,19 +35,18 @@ The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-ch
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 851 distinct named checks, 468 appear in those reports. For 211 of 394 criteria, every named check has a record. For 72 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 853 distinct named checks, 468 appear in those reports. For 211 of 394 criteria, every named check has a record. For 72 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-20
+**Locally actionable** · R-02
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-20, X-03, X-04
-2. R-02, X-05
-3. R-03
+1. R-02, X-03, X-04
+2. R-03, X-05
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -163,7 +162,7 @@ Wave | Task | Needs | State | Effect
 16 | [R-15](#r-15) Separate Discovery replay latency from retry costs | R-14 | measured | mixed
 16 | [R-16](#r-16) Identify the candidate after the independent application review | R-14, H-49, D-14, H-50 | checked | not applicable
 17 | [A-09](#a-09) Resolve each acceptance review to executed cases and accountable inputs | A-06, A-07, A-08 | checked | not applicable
-17 | [E-20](#e-20) Check a new application mix and include host preparation in repayment | D-14, R-14, R-16 | implemented | untested
+17 | [E-20](#e-20) Check a new application mix and include host preparation in repayment | D-14, R-14, R-16 | measured | mixed
 18 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, X-01, X-02 | planned | not applicable
 19 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -2158,7 +2157,7 @@ Related work includes DSC-084, DSC-090, E2E-009.
 
 Repeat the installed cases with explicit cost evidence. Verify both independent stock panels including small requests, on fresh store IDs. Recompute entailed payback and include the total host clock.
 
-The examples and protocol are frozen before new installed measurements. Repeated inputs do not supply new independent observations.
+The index won every bulk query but lost every single-item query. Independent groups reuse the same inputs across interpreters. Host preparation raised estimated digit payback to 22,453–25,242 uses. No deployment occurred.
 
 Related work includes DSC-089, DSC-084.
 
@@ -2166,6 +2165,13 @@ Related work includes DSC-089, DSC-084.
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
 - [`main`](../../../examples/stockroom/run.py#L75)
 - [`main`](../../../examples/digit_search/lookup.py#L66)
+- [`measure_apps.sh`](../../../docs/implementation/audit/measure_apps.sh)
+- [`application-results.md`](../../../docs/implementation/audit/application-results.md)
+- [`verify`](../../../docs/implementation/audit/application_costs.py#L241)
+- [`applications-c5d2660.json`](../../../docs/implementation/audit/evidence/applications-c5d2660.json)
+- [`test_all_three_installations_preserve_the_demand_reversal_and_charge_the_host`](../../../tests/test_audit_application_costs.py#L10)
+- [`test_strict_breakeven_and_independent_student_critical_values`](../../../tests/test_audit_application_costs.py#L25)
+- [`test_rehashing_cannot_turn_a_withheld_change_into_a_paid_win`](../../../tests/test_audit_application_costs.py#L46)
 
 ### R-16
 
