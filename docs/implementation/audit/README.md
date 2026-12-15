@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1644 distinct tests across the reviews and work register, including 644 cited by the original 196. It follows 5 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1645 distinct tests across the reviews and work register, including 644 cited by the original 196. It follows 5 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,11 +27,11 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The candidate wheel at `2eea04e` has 51 passing cases from 49 distinct functions across [38 cases on CPython 3.12.14](evidence/installed-2eea04e.json) and [13 cases on CPython 3.12.14](evidence/lifecycle-2eea04e.json). 15 candidate inputs have changed. 66 criteria cite at least one such function.
+The candidate wheel at `b28c087` has 50 passing cases from 48 distinct functions across [37 cases on CPython 3.12.14](evidence/installed-b28c087.json) and [13 cases on CPython 3.12.14](evidence/lifecycle-b28c087.json). The recorded candidate inputs match. 58 criteria cite at least one such function.
 
-Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json), [20 passing cases on `61d6206`](evidence/installed-61d6206.json). Across all wheels 113 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
+Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json), [20 passing cases on `61d6206`](evidence/installed-61d6206.json), [38 passing cases on `2eea04e`](evidence/installed-2eea04e.json), [13 passing cases on `2eea04e`](evidence/lifecycle-2eea04e.json). Across all wheels 115 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
-[Candidate and hashes](build-consumer.md) · [Lifecycle checks](lifecycle.md) · [Application measurements](application-results.md) · [Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · [Pilot outcomes](pilot-results.md) · [Selection and rejected attempts](observations.md)
+[Candidate build](evidence/build-b28c087.json) · [Previous wheel](build-consumer.md) · [Lifecycle checks](lifecycle.md) · [Application measurements](application-results.md) · [Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · [Pilot outcomes](pilot-results.md) · [Selection and rejected attempts](observations.md)
 
 ## Historical test records
 
@@ -285,7 +285,8 @@ Wave | Task | Needs | State | Effect
 39 | [H-105](#h-105) Limit transient work when reading repeated record data | H-102, H-103 | checked | not applicable
 40 | [H-106](#h-106) Persist a workflow update in one checked runtime transaction | H-105 | checked | not applicable
 41 | [R-27](#r-27) Measure native adoption costs and check upgraded readers | H-101, H-102, H-103, H-104, H-105, H-106 | planned | not applicable
-42 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, R-26, R-27, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+41 | [R-28](#r-28) Track repeated installed checks across independent builds | R-26, H-106 | checked | not applicable
+42 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, R-26, R-27, R-28, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 43 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -1859,10 +1860,10 @@ Related work includes REV-4, DSC-089.
 
 - [`build.md`](../../../docs/implementation/audit/build.md)
 - [`build-22ee979.json`](../../../docs/implementation/audit/evidence/build-22ee979.json)
-- [`assemble`](../../../docs/implementation/audit/candidate.py#L258)
+- [`assemble`](../../../docs/implementation/audit/candidate.py#L271)
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
-- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L65)
+- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L69)
 - [`build-267148e.json`](../../../docs/implementation/audit/evidence/build-267148e.json)
 
 ### H-43
@@ -2168,12 +2169,12 @@ A successful join establishes traceability only. It leaves both unobserved check
 
 Related work includes DSC-090, EXT-032, REV-4.
 
-- [`reconcile`](../../../docs/implementation/audit/execution.py#L134)
-- [`trace`](../../../docs/implementation/audit/execution.py#L192)
+- [`reconcile`](../../../docs/implementation/audit/execution.py#L149)
+- [`trace`](../../../docs/implementation/audit/execution.py#L207)
 - [`executions.md`](../../../docs/implementation/audit/executions.md)
 - [`test_every_criterion_resolves_to_a_report_with_exact_executions`](../../../tests/test_audit_execution.py#L16)
 - [`test_earlier_failures_and_current_external_status_survive_the_join`](../../../tests/test_audit_execution.py#L50)
-- [`test_removing_or_inventing_execution_evidence_fails`](../../../tests/test_audit_execution.py#L66)
+- [`test_removing_or_inventing_execution_evidence_fails`](../../../tests/test_audit_execution.py#L77)
 
 ### H-49
 
@@ -2312,11 +2313,11 @@ The local c5d2660 build retains version 0.3.0. Identify development products by 
 Related work includes REV-4, DEP-004, DSC-090.
 
 - [`build-current.md`](../../../docs/implementation/audit/build-current.md)
-- [`validate`](../../../docs/implementation/audit/candidate.py#L345)
+- [`validate`](../../../docs/implementation/audit/candidate.py#L358)
 - [`build-c5d2660.json`](../../../docs/implementation/audit/evidence/build-c5d2660.json)
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
-- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L65)
+- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L69)
 
 ### R-17
 
@@ -3827,8 +3828,8 @@ Related work includes DSC-089, DEP-004, REV-4.
 - [`test_check_locations_cover_each_cited_test_including_delegated_cases`](../../../tests/test_audit_plan.py#L146)
 - [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L171)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
-- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L65)
-- [`test_duplicate_archive_entries_are_not_silently_collapsed`](../../../tests/test_audit_candidate.py#L80)
+- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L69)
+- [`test_duplicate_archive_entries_are_not_silently_collapsed`](../../../tests/test_audit_candidate.py#L84)
 
 ### H-82
 
@@ -4911,3 +4912,29 @@ Related work includes AUD-009.
 - [`test_automatic_batching_does_not_bypass_an_append_override`](../../../tests/test_runtime_batch.py#L205)
 - [`test_cancellation_closes_the_batch_without_spending_pending_capacity`](../../../tests/test_runtime_batch.py#L220)
 - [`test_batch_cannot_import_a_legacy_rounding_exception_as_a_new_event`](../../../tests/test_runtime_batch.py#L243)
+
+### R-28
+
+**Track repeated installed checks across independent builds**
+
+Preserve case variants, exact commands, changed inputs and installation identities for each wheel. Reject duplicate claims within one build, count distinct citations once and expose repeated results in the graph and CLI.
+
+Rechecking a subset on a different wheel does not verify its entire criterion or any unseen branch.
+
+Related work includes REV-4, DSC-090, T-08, E2E-011.
+
+- [`combine_reports`](../../../docs/implementation/audit/plan.py#L345)
+- [`installed_cases`](../../../docs/implementation/audit/plan.py#L372)
+- [`installed`](../../../docs/implementation/audit/execution.py#L96)
+- [`trace`](../../../docs/implementation/audit/execution.py#L207)
+- [`inspect`](../../../docs/implementation/audit/verify_graph.py#L14)
+- [`activation-selection.json`](../../../docs/implementation/audit/activation-selection.json)
+- [`lifecycle-selection.json`](../../../docs/implementation/audit/lifecycle-selection.json)
+- [`installed-b28c087.json`](../../../docs/implementation/audit/evidence/installed-b28c087.json)
+- [`lifecycle-b28c087.json`](../../../docs/implementation/audit/evidence/lifecycle-b28c087.json)
+- [`executions.md`](../../../docs/implementation/audit/executions.md)
+- [`test_repeated_cases_must_be_from_distinct_checked_builds`](../../../tests/test_audit_plan.py#L229)
+- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L171)
+- [`test_earlier_failures_and_current_external_status_survive_the_join`](../../../tests/test_audit_execution.py#L50)
+- [`test_removing_or_inventing_execution_evidence_fails`](../../../tests/test_audit_execution.py#L77)
+- [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)

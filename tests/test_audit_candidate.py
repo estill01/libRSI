@@ -28,8 +28,12 @@ def test_record_binds_sources_generated_members_and_both_wheels() -> None:
     assert len(pilot["inputs"]) == 930
     latest = c.reviewed(c.LATEST)
     failed = c.reviewed(c.PRECHECK)
-    assert failed["revision"] != latest["revision"]
-    assert failed["inputs"] == latest["inputs"]
+    consumer = c.reviewed(c.CONSUMER)
+    assert failed["revision"] != consumer["revision"]
+    assert failed["inputs"] == consumer["inputs"]
+    assert consumer["revision"] != latest["revision"]
+    assert len(c.changed(c.ROOT, consumer["inputs"])) == 18
+    assert c.changed(c.ROOT, consumer["inputs"]) == c.changed(c.ROOT, failed["inputs"])
     assert (
         latest["members"] == 393 and latest["sdist_files"] == 951 and len(latest["inputs"]) == 945
     )

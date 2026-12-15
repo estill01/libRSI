@@ -156,7 +156,7 @@ PRECHECK = Target(
     HERE / "evidence/build-54fa99a.json",
     "e962b43db6ecb63850f836a5fba55c79adf7cac99500c12c8735dfb3782c8ef2",
 )
-LATEST = Target(
+CONSUMER = Target(
     "2eea04e3e46f42a4838828dcdbeb04268aa2ac4e",
     "6a9ab24c23874fba339a599c2d9c9524976b1a450861fd432f52f0470cbf23f5",
     {
@@ -168,10 +168,23 @@ LATEST = Target(
     HERE / "evidence/build-2eea04e.json",
     "6ad9ea6f8bef1deb21b81d811f571bbd771629b70389889236b7d7b82218175f",
 )
+LATEST = Target(
+    "b28c087355bfdea63191ea71e8339bf346f10fd7",
+    "91001f5897f85f5ffa1c764a9e35a8ff48b8db042ba729d7f17668173a9fbb65",
+    {
+        WHEEL: "3b75baa737b568c4d1db32f525c4b2eae84e2658543436c18b75a7b643c78741",
+        SDIST: "a721ce032d12be9f0a3b8c348c8f3048238d0bb70078ba057603be5ce5249505",
+    },
+    393,
+    943,
+    HERE / "evidence/build-b28c087.json",
+    "08a7215309e102164e2b98338ec33fdbb592977d72c3fac8c9e84f78df277eea",
+)
 TARGETS = {
     item.revision[:7]: item
     for item in (
         LATEST,
+        CONSUMER,
         PRECHECK,
         PILOT,
         AUTHORITY,

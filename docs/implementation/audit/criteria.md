@@ -440,6 +440,8 @@ Discovery.validate charges a separate evaluator and binds the verdict to the can
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 10 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 10 cited functions
+
 [Historical records](graph.html#JAZ-012) · 2 of 10 checks recorded · 0 with matching files
 
 ### DSP-001
@@ -556,6 +558,8 @@ The optimizer rejects qualification examples and verification feedback before us
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 11 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 11 cited functions
+
 [Historical records](graph.html#DSP-008) · 2 of 11 checks recorded · 0 with matching files
 
 ### DSP-009
@@ -614,6 +618,8 @@ The optimized predictor and its original version are both scored against the sam
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#DSP-012) · 1 of 3 checks recorded · 0 with matching files
 
 ## B3 · Stateful search
@@ -659,6 +665,8 @@ Each accepted score updates strategy history and earns a gain against the curren
 **Assertions** — [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_rederive_policy_and_forecast_even_after_outer_checksum_changes`](../../../tests/test_search_engine.py#L499)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#SRC-003) · 3 of 3 checks recorded · 0 with matching files
 
@@ -804,6 +812,8 @@ A restricted portfolio issues local and evolutionary proposals. Adaptive search 
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#SRC-012) · 3 of 3 checks recorded · 0 with matching files
 
 ## B7 · Adaptive strategy selection
@@ -822,6 +832,8 @@ Selector contexts describe conditional and structural dimensions, family, shape,
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#MAS-001) · 4 of 4 checks recorded · 0 with matching files
 
 ### MAS-002
@@ -837,6 +849,8 @@ The portfolio keeps up to 128 rewards per method and context. Tests compare each
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_large_histories_keep_early_failures_and_bound_native_priors`](../../../tests/test_strategy_memory.py#L283), [`test_replay_and_import_preserve_failures`](../../../tests/test_strategy_memory.py#L115), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 5 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 5 cited functions
 
 [Historical records](graph.html#MAS-002) · 4 of 5 checks recorded · 0 with matching files
 
@@ -854,6 +868,8 @@ The adaptive menu depends on space structure. Tests select a numeric optimizer f
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 4 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 4 cited functions
+
 [Historical records](graph.html#MAS-003) · 4 of 4 checks recorded · 0 with matching files
 
 ### MAS-004
@@ -869,6 +885,8 @@ Each issued ticket charges its chosen method under the shared allowance. With eq
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#MAS-004) · 2 of 3 checks recorded · 0 with matching files
 
@@ -886,6 +904,8 @@ The contextual upper-confidence rule combines observed rewards, a discounted fam
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 5 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 5 cited functions
+
 [Historical records](graph.html#MAS-005) · 3 of 5 checks recorded · 0 with matching files
 
 ### MAS-006
@@ -901,6 +921,8 @@ For three observations with one win the test checks expected gain of one third, 
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_utility_contrasts_include_failed_and_partial_work`](../../../tests/test_strategy_memory.py#L202), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#MAS-006) · 2 of 3 checks recorded · 0 with matching files
 
@@ -918,6 +940,8 @@ A zero-reward streak stops search after four trials at patience two. Session spe
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 5 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 5 cited functions
+
 [Historical records](graph.html#MAS-007) · 5 of 5 checks recorded · 0 with matching files
 
 ### MAS-008
@@ -934,6 +958,8 @@ On a plateau the selector rewards less-tried methods. A controlled five-evaluati
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#MAS-008) · 2 of 3 checks recorded · 0 with matching files
 
 ### MAS-009
@@ -949,6 +975,8 @@ Feedback from each accepted ticket changes later method ranking. Tests distingui
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_checkpoint_recovery_rejects_drift_and_changed_observations`](../../../tests/test_search_engine.py#L210), [`test_rederive_policy_and_forecast_even_after_outer_checksum_changes`](../../../tests/test_search_engine.py#L499), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
 
 [Historical records](graph.html#MAS-009) · 3 of 4 checks recorded · 0 with matching files
 
@@ -968,6 +996,8 @@ Adaptive search ranks the observed parent strategies and splices their proposals
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#MAS-010) · 2 of 3 checks recorded · 0 with matching files
 
 ## B7 · Adaptive strategy selection
@@ -986,6 +1016,8 @@ Search settings become candidate revisions evaluated against the original select
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#MAS-011) · 3 of 3 checks recorded · 0 with matching files
 
 ### MAS-012
@@ -1002,6 +1034,8 @@ A reusable revision carries evidence and compatible method priors. Tests price e
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#MAS-012) · 4 of 4 checks recorded · 0 with matching files
 
 ### MAS-013
@@ -1017,6 +1051,8 @@ Unfamiliar families start without transferred weight and untried methods retain 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_changed_family_matches_the_entire_cold_schedule_including_reinvented_methods`](../../../tests/test_audit_search_paths.py#L53), [`test_legacy_catalog_prefix_replays_strictly_without_recharging_the_pending_ticket`](../../../tests/test_audit_search_paths.py#L90)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 6 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 6 cited functions
 
 [Historical records](graph.html#MAS-013) · 3 of 6 checks recorded · 0 with matching files
 
@@ -1036,6 +1072,8 @@ The portfolio creates named search programs from new expression trees and execut
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#MAS-014) · 1 of 2 checks recorded · 0 with matching files
 
 ## B7 · Adaptive strategy selection
@@ -1053,6 +1091,8 @@ Four fixed methods, cold adaptation and a frozen transferred selector each recei
 **Assertions** — [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_contextual_full_invoices_and_failures`](../../../tests/test_contextual_study.py#L57)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#MAS-015) · 2 of 2 checks recorded · 2 with matching files
 
@@ -1100,6 +1140,8 @@ The evaluator fits individual and joint signal weights on development references
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#EVA-003) · 2 of 2 checks recorded · 0 with matching files
 
 ### EVA-004
@@ -1115,6 +1157,8 @@ The proxy search identifies an observable predictor of a separately supplied out
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 2 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 2 cited functions
 
 [Historical records](graph.html#EVA-004) · 2 of 2 checks recorded · 0 with matching files
 
@@ -1132,6 +1176,8 @@ On separate qualification families, the useful predictor reaches unit predictive
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#EVA-005) · 2 of 2 checks recorded · 0 with matching files
 
 ### EVA-006
@@ -1147,6 +1193,8 @@ The nuisance check changes one signal between its extremes with the reference ou
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_external_review_and_preconditions`](../../../tests/test_evaluators.py#L155)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#EVA-006) · 2 of 2 checks recorded · 0 with matching files
 
@@ -1164,6 +1212,8 @@ The incumbent and frozen challenger predict the same host-supplied external labe
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#EVA-007) · 2 of 2 checks recorded · 0 with matching files
 
 ### EVA-008
@@ -1179,6 +1229,8 @@ The quality report measures calibration by prediction bin, squared-error skill, 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_external_review_and_preconditions`](../../../tests/test_evaluators.py#L155)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#EVA-008) · 3 of 3 checks recorded · 0 with matching files
 
@@ -1198,6 +1250,8 @@ A qualifying replacement becomes the active development predictor. Tests show th
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 6 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 6 cited functions
+
 [Historical records](graph.html#EVA-009) · 4 of 6 checks recorded · 0 with matching files
 
 ### EVA-010
@@ -1215,6 +1269,8 @@ The calibration ledger reserves development, validation and qualification cohort
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 2 passed · 2 of 9 cited functions
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 9 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 9 cited functions
 
 [Historical records](graph.html#EVA-010) · 3 of 9 checks recorded · 0 with matching files
 
@@ -1278,6 +1334,8 @@ The development seal binds the plan and incumbent to the calibration references.
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#EVA-013) · 2 of 4 checks recorded · 0 with matching files
 
 ### EVA-014
@@ -1293,6 +1351,8 @@ One preselected challenger and its incumbent reach a separate family-level quali
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_calibration_requires_qualified_report_and_original_seals`](../../../tests/test_calibrated_evaluation.py#L178), [`test_calibration_disjoint_from_all_cases_and_families_before_calls`](../../../tests/test_calibrated_evaluation.py#L133)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
 
 [Historical records](graph.html#EVA-014) · 4 of 4 checks recorded · 0 with matching files
 
@@ -1610,6 +1670,8 @@ Matched transfer charges both arms and stores the measured difference. Tests rec
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#KNW-006) · 3 of 3 checks recorded · 0 with matching files
 
 ### KNW-007
@@ -1788,6 +1850,8 @@ Maintenance compares tracked and fallback measurements on the same cohort. Tests
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#LIF-004) · 3 of 3 checks recorded · 0 with matching files
 
 ### LIF-005
@@ -1803,6 +1867,8 @@ On drift the maintenance path funds a new improvement from the remaining budget.
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_monitoring_and_replacement_splits_are_independent_even_after_restart`](../../../tests/test_maintenance_recovery.py#L199), [`test_nested_replacement_replays_once_with_frozen_budget`](../../../tests/test_maintenance_recovery.py#L242)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#LIF-005) · 3 of 3 checks recorded · 0 with matching files
 
@@ -2124,6 +2190,8 @@ Explicit patience and value rules withhold funding after repeated failures. Test
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 6 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 6 cited functions
+
 [Historical records](graph.html#ECO-011) · 3 of 6 checks recorded · 0 with matching files
 
 ### ECO-012
@@ -2158,6 +2226,8 @@ The component factory checks a fixed inventory and rejects authorization as a ta
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 9 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 9 cited functions
+
 [Historical records](graph.html#RSI-001) · 3 of 9 checks recorded · 0 with matching files
 
 ### RSI-002
@@ -2187,6 +2257,8 @@ The internal selector target reaches the ordinary self-change workflow through t
 **Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_accepted_self_change_uses_approval_bound_ordinary_application`](../../../tests/test_block17_self_change_governance.py#L131), [`test_activation_disabled_runs_every_gate_without_target_effect`](../../../tests/test_block17_self_change_governance.py#L104)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#RSI-003) · 3 of 3 checks recorded · 0 with matching files
 
@@ -2302,6 +2374,8 @@ The internal portfolio develops bounded search expressions from observed results
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#RSI-011) · 3 of 4 checks recorded · 0 with matching files
 
 ### RSI-012
@@ -2315,6 +2389,8 @@ The independent reviewer reads sealed measurements and governance binds the appr
 **Implementation** — [`SelfChangeReview.__post_init__`](../../../src/librsi/rsi/records.py#L501), [`SelfChangePolicy.approval`](../../../src/librsi/rsi/policy.py#L79), [`_IndependentReview.review`](../../../src/librsi/autonomous/qualification.py#L173), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L321), [`RSIWorkflow.submit`](../../../src/librsi/rsi/workflow.py#L374), [`action_record`](../../../src/librsi/_operation.py#L41)
 
 **Assertions** — [`test_same_actor_review_is_rejected_before_runtime_transition`](../../../tests/test_block17_self_change_governance.py#L356), [`test_activation_disabled_runs_every_gate_without_target_effect`](../../../tests/test_block17_self_change_governance.py#L104), [`test_accepted_self_change_uses_approval_bound_ordinary_application`](../../../tests/test_block17_self_change_governance.py#L131), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30), [`test_external_submission_reuses_its_own_evaluation_and_revalidates_on_retry`](../../../tests/test_submission_replay.py#L49), [`test_stale_meta_target_rejects_start_and_submission`](../../../tests/test_block17_self_change_governance.py#L298)
+
+[Installed cases](evidence/installed-b28c087.json) · b28c087 · 1 passed · 1 of 6 cited functions
 
 [Historical records](graph.html#RSI-012) · 5 of 6 checks recorded · 0 with matching files
 
@@ -2331,6 +2407,8 @@ Cumulative gain reports the accepted outer effect for one study and zero after r
 **Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L123), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L61), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92), [`test_successive_adoptions_recover_independent_native_reviews_and_fallbacks`](../../../tests/test_audit_selector_generations.py#L27), [`test_remeasure_against_fixed_initial_after_all_costs_and_detect_forgetting`](../../../tests/test_audit_selector_generations.py#L83), [`test_synthetic_study_cannot_change_an_existing_profile`](../../../tests/test_audit_selector_generations.py#L145)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 7 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 7 cited functions
 
 [Historical records](graph.html#RSI-013) · 3 of 7 checks recorded · 0 with matching files
 
@@ -2708,6 +2786,8 @@ JAZ and DSPy expose procedure environments and proposal adapters. Tests execute 
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#API-003) · 3 of 4 checks recorded · 0 with matching files
 
 ### API-004
@@ -2723,6 +2803,8 @@ Objective preparation recognizes scalar directions and maps other text to host-s
 **Assertions** — [`test_objectives_keep_primary_directions_absolute_constraints_and_valid_values`](../../../tests/test_autonomous.py#L190), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78), [`test_ambiguous_goals_and_invalid_declarations_fail_at_registration`](../../../tests/test_audit_provider.py#L176)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 7 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 7 cited functions
 
 [Historical records](graph.html#API-004) · 4 of 7 checks recorded · 0 with matching files
 
@@ -2751,6 +2833,8 @@ One registered dispatcher supplies the four shared operations. A single persiste
 **Implementation** — [`registered`](../../../src/librsi/cli/autonomous.py#L36), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147), [`create_http_app`](../../../src/librsi/http/app.py#L95), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L45), [`_read_json`](../../../src/librsi/identity.py#L95), [`_record`](../../../src/librsi/cli/main.py#L92), [`canonical_record_from_dict`](../../../src/librsi/service/codec.py#L141), [`ManagedRunBody`](../../../src/librsi/http/app.py#L60)
 
 **Assertions** — [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_mcp_and_http_use_the_same_registration_but_separate_authority`](../../../tests/test_autonomous_transports.py#L101), [`test_protected_http_maintenance_is_bound_and_host_errors_are_masked`](../../../tests/test_autonomous_transports.py#L164), [`test_input_cannot_change_one_number_type_while_retaining_the_root`](../../../tests/test_public_inputs.py#L21), [`test_cli_requires_a_single_unambiguous_document_before_admission`](../../../tests/test_public_inputs.py#L46), [`test_http_json_is_checked_before_dispatch_even_if_the_final_value_would_pass`](../../../tests/test_public_inputs.py#L60), [`test_http_action_limits_and_permissions_do_not_coerce_json_values`](../../../tests/test_public_inputs.py#L76), [`test_mcp_rechecks_a_typed_count_before_looking_up_a_run`](../../../tests/test_public_inputs.py#L109), [`test_numbers_must_be_finite_before_a_request_reaches_the_host`](../../../tests/test_public_inputs.py#L124)
+
+[Installed cases](evidence/installed-b28c087.json) · b28c087 · 6 passed · 6 of 9 cited functions
 
 [Historical records](graph.html#API-006) · 2 of 9 checks recorded · 0 with matching files
 
@@ -2809,6 +2893,8 @@ The examples and domain guides demonstrate instrument calibration, meal planning
 **Assertions** — [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 5 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 5 cited functions
 
 [Historical records](graph.html#API-010) · 3 of 5 checks recorded · 0 with matching files
 
@@ -3134,6 +3220,8 @@ The codec round-trips text and rejects malformed or oversized frames. Mixed-form
 
 [Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 2 passed · 2 of 63 cited functions
 
+[Installed cases](evidence/installed-b28c087.json) · b28c087 · 27 passed · 27 of 63 cited functions
+
 [Historical records](graph.html#AUD-009) · 4 of 63 checks recorded · 0 with matching files
 
 ## B15 · Developer interfaces
@@ -3170,6 +3258,8 @@ The controlled comparison checks identical downstream probe counts and the portf
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 10 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 10 cited functions
+
 [Historical records](graph.html#AUD-011) · 3 of 10 checks recorded · 0 with matching files
 
 ## B0 · Reconcile revisions and dependencies
@@ -3204,6 +3294,8 @@ Intake translates a broad support-prompt goal to two hypotheses and a host-appro
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 1 of 8 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 1 of 8 cited functions
+
 [Historical records](graph.html#E2E-001) · 3 of 8 checks recorded · 0 with matching files
 
 ### E2E-002
@@ -3219,6 +3311,8 @@ The evaluator study learns an axis against external labels and checks calibratio
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
 
 [Historical records](graph.html#E2E-002) · 3 of 3 checks recorded · 0 with matching files
 
@@ -3236,6 +3330,8 @@ The calibration example investigates one outlier with deterministic JAZ, DSPy an
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#E2E-003) · 2 of 2 checks recorded · 0 with matching files
 
 ### E2E-004
@@ -3251,6 +3347,8 @@ The portfolio ranks available methods and synthesizes hybrid programs from trial
 **Assertions** — [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
 
 [Historical records](graph.html#E2E-004) · 3 of 3 checks recorded · 0 with matching files
 
@@ -3268,6 +3366,8 @@ Adaptive trials update method rewards and can stop on stagnation. Tests reconstr
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 3 passed · 3 of 3 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 3 passed · 3 of 3 cited functions
+
 [Historical records](graph.html#E2E-005) · 3 of 3 checks recorded · 0 with matching files
 
 ### E2E-006
@@ -3283,6 +3383,8 @@ The first kitchen discovers a four-meal adjustment. The test checks eight simula
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_held_out_never_reaches_optimization_or_changes_success`](../../../tests/test_autonomous.py#L61)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 2 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 2 cited functions
 
 [Historical records](graph.html#E2E-006) · 2 of 2 checks recorded · 0 with matching files
 
@@ -3300,6 +3402,8 @@ Native approval changes the serving pointer only after qualification. Tests veri
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
 
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#E2E-007) · 2 of 2 checks recorded · 0 with matching files
 
 ### E2E-008
@@ -3315,6 +3419,8 @@ The controlled two-probe family uses separate development, qualification and ver
 **Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#E2E-008) · 2 of 2 checks recorded · 0 with matching files
 
@@ -3344,6 +3450,8 @@ The original 1,344-row study averages 14 synthetic families within eight paired 
 
 [Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 5 passed · 5 of 68 cited functions
 
+[Installed cases](evidence/installed-b28c087.json) · b28c087 · 1 passed · 1 of 68 cited functions
+
 [Historical records](graph.html#E2E-009) · 2 of 68 checks recorded · 0 with matching files
 
 ### E2E-010
@@ -3359,6 +3467,8 @@ The second kitchen starts with the first kitchen’s configuration and discovery
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116), [`test_transfer_excludes_its_source_evidence_even_on_another_target`](../../../tests/test_autonomous.py#L373)
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
 
 [Historical records](graph.html#E2E-010) · 3 of 3 checks recorded · 0 with matching files
 
@@ -3377,6 +3487,8 @@ An authorized monitoring tick can withdraw a degraded revision and launch a sepa
 [Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 1 passed · 1 of 7 cited functions
 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 7 cited functions
+
+[Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 7 cited functions
 
 [Historical records](graph.html#E2E-011) · 4 of 7 checks recorded · 0 with matching files
 
@@ -5450,7 +5562,7 @@ A clean consumer reproduces the planned, completed, rejected and resumed paths w
 
 The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records. The interim build passed planning, completion, stale denial, measured regression rejection, pause and resume, HTTP and MCP reads, including a denied read-only mutation. At 22ee979 all 365 packaged runtime members matched the Git export, including the CLI, schemas and web assets. The three base installs, five alternate resolutions and isolated consumer workflows passed. The public file list, MIT audit and bounded text scan establish only their stated coverage. On three isolated interpreters the installed comparison recommended an index for bulk queries and withheld the global replacement after eight single-item losses in each two-panel study. The decision and internal and host time estimates are independently reconstructed. On deea5f9 an isolated consumer ran the selected persistent routing and cancellation cases. The installed observer checked imports and all package bytes independently of the source path. On three base installations of that wheel, a scheduling replay recovered the two-rule order. The mixed-order trial passed against scanning. Resolving advice per request cost more than scanning on every fresh mixed block. Matching two isolated wheels on 288 fresh stores preserved every choice and answer, with lower overhead on both mixes. No path cleared all three direct controls. Three installations of 3239f26 independently reconciled every saved host bill. All nine replays retained the original holds. A separate eabcdef installation ran both bindings and the local clients on a new project. Both used ten evaluations and withheld adoption. Three base installs also retained the earlier billing and hold decisions. The 2eea04e wheel was checked in fresh base environments on Python 3.12 through 3.14. All 393 installed members matched, all three freight decisions reproduced and the independently decoded JavaScript operation saved 84 bytes per generated log. Reopening a v1 pilot preserved its record without issuing new work.
 
-**Implementation** — [`_audit_payloads`](../../../tests/block26_release_audit.py#L593), [`_validate_record`](../../../tests/block26_release_audit.py#L332), [`installed_files`](../../../tools/check_install.py#L30), [`discovery-runtime-15e7674.json`](../../../docs/implementation/audit/evidence/discovery-runtime-15e7674.json), [`check_discovery`](../../../docs/implementation/audit/installed_results.py#L80), [`stage`](../../../docs/implementation/audit/verify_discovery_runtime.py#L116), [`verify`](../../../docs/implementation/audit/verify_discovery_runtime.py#L550), [`scan`](../../../docs/implementation/audit/verify_discovery_runtime.py#L80), [`exercise`](../../../tools/qualify_discovery.py#L163), [`reject_regression`](../../../tools/qualify_discovery.py#L133), [`validate`](../../../docs/implementation/audit/installed_candidate.py#L233), [`assemble`](../../../docs/implementation/audit/candidate.py#L258), [`review`](../../../docs/implementation/audit/application_costs.py#L121), [`application-results.md`](../../../docs/implementation/audit/application-results.md), [`collect`](../../../docs/implementation/audit/wheel_checks.py#L136), [`verify`](../../../docs/implementation/audit/routing/analyze.py#L375), [`blocks`](../../../docs/implementation/audit/routing/review_serving.py#L126), [`serving-results.md`](../../../docs/implementation/audit/routing/serving-results.md), [`installed`](../../../docs/implementation/audit/routing/price_consumer.py#L97), [`verify`](../../../docs/implementation/audit/routing/review_prices.py#L27), [`validate`](../../../docs/implementation/audit/review_upgrade.py#L113), [`build-readiness.md`](../../../docs/implementation/audit/build-readiness.md), [`read`](../../../docs/implementation/audit/pilot_upgrade.py#L131), [`run`](../../../examples/freight_job.py#L27)
+**Implementation** — [`_audit_payloads`](../../../tests/block26_release_audit.py#L593), [`_validate_record`](../../../tests/block26_release_audit.py#L332), [`installed_files`](../../../tools/check_install.py#L30), [`discovery-runtime-15e7674.json`](../../../docs/implementation/audit/evidence/discovery-runtime-15e7674.json), [`check_discovery`](../../../docs/implementation/audit/installed_results.py#L80), [`stage`](../../../docs/implementation/audit/verify_discovery_runtime.py#L116), [`verify`](../../../docs/implementation/audit/verify_discovery_runtime.py#L550), [`scan`](../../../docs/implementation/audit/verify_discovery_runtime.py#L80), [`exercise`](../../../tools/qualify_discovery.py#L163), [`reject_regression`](../../../tools/qualify_discovery.py#L133), [`validate`](../../../docs/implementation/audit/installed_candidate.py#L233), [`assemble`](../../../docs/implementation/audit/candidate.py#L271), [`review`](../../../docs/implementation/audit/application_costs.py#L121), [`application-results.md`](../../../docs/implementation/audit/application-results.md), [`collect`](../../../docs/implementation/audit/wheel_checks.py#L136), [`verify`](../../../docs/implementation/audit/routing/analyze.py#L375), [`blocks`](../../../docs/implementation/audit/routing/review_serving.py#L126), [`serving-results.md`](../../../docs/implementation/audit/routing/serving-results.md), [`installed`](../../../docs/implementation/audit/routing/price_consumer.py#L97), [`verify`](../../../docs/implementation/audit/routing/review_prices.py#L27), [`validate`](../../../docs/implementation/audit/review_upgrade.py#L113), [`build-readiness.md`](../../../docs/implementation/audit/build-readiness.md), [`read`](../../../docs/implementation/audit/pilot_upgrade.py#L131), [`run`](../../../examples/freight_job.py#L27)
 
 **Assertions** — [`test_dsc_089_distribution`](../../../tests/test_dsc_release.py#L172), [`test_installed_record_detects_changed_or_extra_modules`](../../../tests/test_dsc_release.py#L407), [`test_wheel_record_includes_each_payload_once`](../../../tests/test_dsc_release.py#L472), [`test_incomplete_services_different_artifacts_and_unaccounted_resume_are_rejected`](../../../tests/test_audit_installed_results.py#L36), [`test_installed_qualification_preserves_refusals_bills_and_artifacts`](../../../tests/test_audit_installed_candidate.py#L17), [`test_installed_timing_and_decision_cannot_be_substituted`](../../../tests/test_audit_installed_candidate.py#L35), [`test_first_build_rejects_mixed_or_partial_installed_results`](../../../tests/test_audit_installed_candidate.py#L51), [`test_all_three_installations_preserve_the_demand_reversal_and_charge_the_host`](../../../tests/test_audit_application_costs.py#L10), [`test_rehashing_cannot_turn_a_withheld_change_into_a_paid_win`](../../../tests/test_audit_application_costs.py#L46), [`test_persistent_route_replay_binds_measurement_range_without_rebilling`](../../../tests/test_tuning_routing.py#L188), [`test_no_partial_advice_on_cancellation_or_source_change`](../../../tests/test_tuning_batch.py#L75), [`test_paid_gain_against_scan_never_clears_all_direct_policies`](../../../tests/test_audit_serving.py#L12), [`test_changed_installation_bills_inputs_and_witnesses_are_rejected`](../../../tests/test_audit_serving.py#L83), [`test_same_answers_less_overhead_and_no_complete_win_against_direct_controls`](../../../tests/test_audit_review_serving.py#L8), [`test_wrong_branch_unmatched_work_and_missing_measurement_cannot_keep_the_result`](../../../tests/test_audit_review_serving.py#L33), [`test_saved_replays_identify_all_wheels_and_reject_one_dissenting_result`](../../../tests/test_audit_price_consumer.py#L67), [`test_installed_upgrade_keeps_prior_receipts_and_accounting`](../../../tests/test_audit_upgrade.py#L8), [`test_cannot_hide_a_lost_price_panel_or_bad_restore`](../../../tests/test_audit_upgrade.py#L33), [`test_legacy_receipt_replayed_with_no_authority_on_either_installation`](../../../tests/test_audit_consumers.py#L58), [`test_installed_host_examples_use_the_reviewed_inputs_and_keep_the_incumbent`](../../../tests/test_audit_consumers.py#L86)
 
@@ -5468,9 +5580,9 @@ The validator binds discovery criteria to executed node variants, evidence diges
 
 **Limit** — The default register validation checks the archived release. Live input comparison is optional and the discovery receipt loop starts after the original 272 tasks. A passing register cannot substantiate current implementation coverage for every ID.
 
-**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`accepted_nodes`](../../../docs/implementation/discovery_evidence.py#L264), [`validate_record`](../../../docs/implementation/discovery_evidence.py#L498), [`reconcile`](../../../docs/implementation/audit/execution.py#L134), [`trace`](../../../docs/implementation/audit/execution.py#L192)
+**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`accepted_nodes`](../../../docs/implementation/discovery_evidence.py#L264), [`validate_record`](../../../docs/implementation/discovery_evidence.py#L498), [`reconcile`](../../../docs/implementation/audit/execution.py#L149), [`trace`](../../../docs/implementation/audit/execution.py#L207)
 
-**Assertions** — [`test_dsc_090_evidence`](../../../tests/test_dsc_release.py#L334), [`test_additional_regressions_need_provenance_and_every_variant`](../../../tests/test_dsc_release.py#L379), [`test_dsc_001_register`](../../../tests/test_dsc_contracts.py#L26), [`test_every_criterion_resolves_to_a_report_with_exact_executions`](../../../tests/test_audit_execution.py#L16), [`test_removing_or_inventing_execution_evidence_fails`](../../../tests/test_audit_execution.py#L66)
+**Assertions** — [`test_dsc_090_evidence`](../../../tests/test_dsc_release.py#L334), [`test_additional_regressions_need_provenance_and_every_variant`](../../../tests/test_dsc_release.py#L379), [`test_dsc_001_register`](../../../tests/test_dsc_contracts.py#L26), [`test_every_criterion_resolves_to_a_report_with_exact_executions`](../../../tests/test_audit_execution.py#L16), [`test_removing_or_inventing_execution_evidence_fails`](../../../tests/test_audit_execution.py#L77)
 
 [Historical records](graph.html#DSC-090) · 3 of 5 checks recorded · 0 with matching files
 
@@ -5587,6 +5699,8 @@ The earlier 0.3.0 planner exercise records an approved change in first choice. T
 **Assertions** — [`test_real_planner_uses_only_local_approved_funded_method_and_keeps_replay`](../../../tests/test_exchange_bridge.py#L192), [`test_trial_requires_prespecified_eligible_fresh_groups_and_honors_local_veto`](../../../tests/test_exchange_bridge.py#L247), [`test_failure_is_preserved_and_can_be_reported_without_authorizing_use`](../../../tests/test_exchange_bridge.py#L297), [`test_refresh_offline_and_revocation_preserve_history_but_drop_permission`](../../../tests/test_exchange_bridge.py#L321), [`test_exchange_and_session_panel_claims_are_reciprocal`](../../../tests/test_exchange_eligibility.py#L70), [`test_protected_exchange_panel_withholds_automatic_retraining`](../../../tests/test_exchange_lineage.py#L136), [`test_committed_revocation_stops_remaining_callbacks_across_handles`](../../../tests/test_exchange_live_revocation.py#L42), [`test_raw_trial_cannot_claim_a_screened_id_before_its_grant_or_upgrade_its_result`](../../../tests/test_audit_recipient_guard.py#L21), [`test_standalone_recipient_still_supports_digest_ids_and_revocation`](../../../tests/test_audit_recipient_guard.py#L108), [`test_review_sees_local_revocation_committed_during_registry_lookup`](../../../tests/test_exchange_live_revocation.py#L266), [`test_replay_does_not_recreate_missing_trial_authority`](../../../tests/test_exchange_live_revocation.py#L277), [`test_local_veto_arriving_during_registry_refresh_blocks_authority`](../../../tests/test_exchange_live_revocation.py#L295), [`test_standalone_recipient_checks_current_release_subsets_and_respects_owner_scope`](../../../tests/test_exchange_panel_cohorts.py#L162), [`test_earlier_screen_cannot_be_omitted_when_reserving_new_work`](../../../tests/test_exchange_panel_cohorts.py#L102)
 
 [Installed cases](evidence/focused-267148e.json) · 267148e · 3 passed · 2 of 14 cited functions
+
+[Installed cases](evidence/installed-b28c087.json) · b28c087 · 2 passed · 1 of 14 cited functions
 
 [Historical records](graph.html#EX-5) · 6 of 14 checks recorded · 0 with matching files
 
@@ -5779,6 +5893,8 @@ The grant binds the selected comparison, action, panel and expiry. Freshness che
 [Installed cases](evidence/focused-267148e.json) · 267148e · 3 passed · 2 of 34 cited functions
 
 [Installed cases](evidence/transfer-checks-267148e.json) · 267148e · 1 passed · 1 of 34 cited functions
+
+[Installed cases](evidence/installed-b28c087.json) · b28c087 · 3 passed · 2 of 34 cited functions
 
 [Historical records](graph.html#T-08) · 0 of 34 checks recorded · 0 with matching files
 

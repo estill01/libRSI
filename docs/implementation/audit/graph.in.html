@@ -174,15 +174,16 @@ function archivedResult(parent,ref){
   }
 }
 function installedResult(parent,ref){
-  const run=data.installed.reports.find(report=>report.tests[ref]);
-  if(!run)return;
-  const n=run.tests[ref];
-  const fold=text(parent,'details','','installed');
-  text(fold,'summary','Installed · '+run.revision.slice(0,7)+' · '+n+' passed');
-  text(fold,'p','CPython '+run.python+' · '+run.started.slice(0,10)+' UTC');
-  text(fold,'p',run.changes.length?'Historical only. '+run.changes.length+' inputs changed.':'Recorded inputs match. Only these cases ran in this selection.');
-  for(const node of run.cases)if(node.split('[')[0]===ref)text(fold,'p',node);
-  reference(fold,'View all phases and hashes',run.receipt);
+  const results=data.installed.reports.filter(report=>report.tests[ref]).reverse();
+  for(const run of results){
+    const n=run.tests[ref];
+    const fold=text(parent,'details','','installed');
+    text(fold,'summary','Installed · '+run.revision.slice(0,7)+' · '+n+' passed');
+    text(fold,'p','CPython '+run.python+' · '+run.started.slice(0,10)+' UTC');
+    text(fold,'p',run.changes.length?'Historical only. '+run.changes.length+' inputs changed.':'Recorded inputs match. Only these cases ran in this selection.');
+    for(const node of run.cases)if(node.split('[')[0]===ref)text(fold,'p',node);
+    reference(fold,'View all phases and hashes',run.receipt);
+  }
 }
 function locationLinks(parent,ref){
   const site=data.sites[ref];

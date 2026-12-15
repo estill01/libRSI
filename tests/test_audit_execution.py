@@ -59,7 +59,18 @@ def test_earlier_failures_and_current_external_status_survive_the_join(
     old = index["historical"]
     assert any(row["history"].get("exchange/full", {}).get("failed") for row in old.values())
     assert any(any("[" in n for n in r["cases"]) for r in old.values())
-    assert len(execution.trace(data, index, "T-08")["runs"]) == 2
+    trial = execution.trace(data, index, "T-08")
+    assert len(trial["runs"]) == 3
+    ref = next(r for r in trial["tests"] if "committed_revocation" in r)
+    newest = trial["tests"][ref]["installed"]
+    (previous,) = newest["earlier_builds"]
+    assert newest["cases"] == previous["cases"] and len(newest["cases"]) == 2
+    assert trial["runs"][newest["run"]]["revision"] == data["installed"]["candidate"]
+    assert trial["runs"][previous["run"]]["revision"].startswith("267148e")
+    assert (
+        trial["runs"][newest["run"]]["receipt_sha256"]
+        != trial["runs"][previous["run"]]["receipt_sha256"]
+    )
 
 
 @pytest.mark.parametrize("field", ["parameters", "history", "command", "installed", "missing"])

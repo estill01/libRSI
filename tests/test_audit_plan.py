@@ -172,34 +172,49 @@ def test_installed_observations_resolve_to_exact_parameter_variants(data: plan.R
     record = data["installed"]
     assert "src/librsi/objectives.py" in record["changes"]
     assert set(record["changes"]) == {name for run in record["reports"] for name in run["changes"]}
-    assert len(record["cases"]) == 264 and len(record["tests"]) == 223
-    latest, lifecycle = record["reports"][-2:]
-    assert latest["revision"] == record["candidate"]
-    assert len({r["revision"] for r in record["reports"]}) == 8
-    assert len(latest["cases"]) == 38 and len(latest["tests"]) == 37
-    assert not latest["changes"] and not lifecycle["changes"]
-    assert [len(r["cases"]) for r in record["reports"]] == [39, 20, 27, 26, 30, 13, 38, 20, 38, 13]
+    assert len(record["cases"]) == 314 and len(record["tests"]) == 257
+    assert len(set(record["cases"])) == 298
+    previous, lifecycle, latest, repeated = record["reports"][-4:]
+    assert latest["revision"] == repeated["revision"] == record["candidate"]
+    assert len({r["revision"] for r in record["reports"]}) == 9
+    assert [len(r["cases"]) for r in record["reports"]] == [
+        39,
+        20,
+        27,
+        26,
+        30,
+        13,
+        38,
+        20,
+        38,
+        13,
+        37,
+        13,
+    ]
+    assert [len(r["tests"]) for r in record["reports"][-4:]] == [37, 12, 36, 12]
     assert not any(r["revision"].startswith("54fa99a") for r in record["reports"])
-    assert latest["wheel"] != record["reports"][0]["wheel"]
-    assert latest["wheel"] == lifecycle["wheel"]
-    assert latest["tests"].keys().isdisjoint(lifecycle["tests"])
-    assert len(lifecycle["cases"]) == 13 and len(lifecycle["tests"]) == 12
+    assert latest["wheel"] == repeated["wheel"] != previous["wheel"] == lifecycle["wheel"]
+    assert previous["changes"] == lifecycle["changes"] and len(previous["changes"]) == 15
+    assert not latest["changes"] and not repeated["changes"]
+    assert latest["tests"].keys().isdisjoint(repeated["tests"])
+    assert repeated["cases"] == lifecycle["cases"]
     for n in range(1, 12):
         observations = plan.installed_cases(data, f"E2E-{n:03d}")["reports"]
-        expected = latest if n == 9 else lifecycle
-        assert expected["sha256"] in {r["sha256"] for r in observations}
-    assert latest["sha256"] in {
+        expected = (previous, latest) if n == 9 else (lifecycle, repeated)
+        assert {r["sha256"] for r in expected} <= {r["sha256"] for r in observations}
+    assert previous["sha256"] in {
         r["sha256"] for r in plan.installed_cases(data, "ECO-008")["reports"]
     }
     refs = {r for task in data["tasks"].values() for r in task["refs"]}
     refs.update(r for item in data["items"].values() for r in item["tests"])
     assert set(record["tests"]) <= refs
     installed = plan.installed_cases(data, "T-08")
-    assert len(installed["cases"]) == 3
+    assert len(installed["cases"]) == 4
+    assert sum(map(len, installed["cases"].values())) == 5
     assert {
         n.split("[")[-1] for nodes in installed["cases"].values() for n in nodes if "[" in n
     } == {"True]", "False]"}
-    assert len(installed["reports"]) == 2
+    assert [len(row["cases"]) for row in installed["reports"]] == [3, 1, 3]
     assert {k for r in installed["reports"] for k in r["tests"]} == installed["cases"].keys()
     for k in data["tasks"]["A-05"]["links"]:
         match = plan.installed_cases(data, k)
@@ -209,3 +224,18 @@ def test_installed_observations_resolve_to_exact_parameter_variants(data: plan.R
     # The set of archived reports remains independent of the installed roster.
     for run in record["reports"]:
         assert run["receipt"] not in json.dumps(data["historical"])
+
+
+def test_repeated_cases_must_be_from_distinct_checked_builds(data: plan.Row) -> None:
+    installed = data["installed"]
+    version = installed["candidate"]
+    original = installed["reports"][-1]
+    other = {**original, "wheel": "different"}
+    with pytest.raises(ValueError, match="mixed installation"):
+        plan.combine_reports(version, [original, other])
+    with pytest.raises(ValueError, match="repeated observation"):
+        plan.combine_reports(version, [original, original])
+    with pytest.raises(ValueError, match="different installed cases"):
+        plan.combine_reports(version, [{**original, "cases": original["cases"][:-1]}])
+    with pytest.raises(ValueError, match="missing candidate"):
+        plan.combine_reports("absent", [original])

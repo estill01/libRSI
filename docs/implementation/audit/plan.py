@@ -231,7 +231,7 @@ def historical_records(items: Index) -> Row:
 
 
 def installed_record() -> Row:
-    """Keep each disjoint selection attached to the exact build it exercised."""
+    """Keep each selection attached to the exact build it exercised."""
     build = checker("candidate")
     candidate = build.reviewed()
     path = HERE / "evidence/focused-267148e.json"
@@ -292,13 +292,27 @@ def installed_record() -> Row:
         ROOT,
         HERE / "evidence/installed-2eea04e.json",
         pin="eae3ec074b284cd5e49b9a4aedbc843f3f5767a633e882dea8662a6a8b54ee40",
-        target=build.LATEST,
+        target=build.CONSUMER,
         selection=HERE / "consumer-selection.json",
     )
     lifecycle: Row = checker("wheel_checks").read_report(
         ROOT,
         HERE / "evidence/lifecycle-2eea04e.json",
         pin="e8a662771d8ea183131d4b966e97907119f2c931fe762c53d0f9e0247b38928c",
+        target=build.CONSUMER,
+        selection=HERE / "lifecycle-selection.json",
+    )
+    activation: Row = checker("wheel_checks").read_report(
+        ROOT,
+        HERE / "evidence/installed-b28c087.json",
+        pin="61074c696907af8f037a641b873457521a10060d909d04e12f61537284d93e18",
+        target=build.LATEST,
+        selection=HERE / "activation-selection.json",
+    )
+    repeated: Row = checker("wheel_checks").read_report(
+        ROOT,
+        HERE / "evidence/lifecycle-b28c087.json",
+        pin="73804da12b1bc694bdcb3516d8128ba1a76bcc962230db0b64b01ce0ee11dd33",
         target=build.LATEST,
         selection=HERE / "lifecycle-selection.json",
     )
@@ -313,6 +327,8 @@ def installed_record() -> Row:
         pilot,
         consumer,
         lifecycle,
+        activation,
+        repeated,
     ]
     check(
         all(observation[k] == transfer[k] for k in ("revision", "wheel", "python")),
@@ -322,14 +338,34 @@ def installed_record() -> Row:
         all(consumer[k] == lifecycle[k] for k in ("revision", "wheel", "python")),
         "different lifecycle build",
     )
-    tests = {ref: n for run in reports for ref, n in run["tests"].items()}
-    check(len(tests) == sum(len(run["tests"]) for run in reports), "repeated observation")
+    check(lifecycle["cases"] == repeated["cases"], "different lifecycle cases")
+    return combine_reports(activation["revision"], reports)
+
+
+def combine_reports(candidate: str, reports: list[Row]) -> Row:
+    """Count each function once per build while retaining its individual executions."""
+    seen: set[tuple[str, str]] = set()
+    builds: dict[str, str] = {}
+    tests: Counter[str] = Counter()
+    for run in reports:
+        revision = run["revision"]
+        check(builds.setdefault(revision, run["wheel"]) == run["wheel"], "mixed installation")
+        counts = Counter(node.partition("[")[0] for node in run["cases"])
+        check(
+            len(run["cases"]) == len(set(run["cases"])) and counts == run["tests"],
+            "different installed cases",
+        )
+        for name in counts:
+            check((revision, name) not in seen, "repeated observation of one build")
+            seen.add((revision, name))
+        tests.update(counts)
+    check(candidate in builds, "missing candidate observation")
     return dict(
-        candidate=consumer["revision"],
+        candidate=candidate,
         reports=reports,
         changes=sorted({name for run in reports for name in run["changes"]}),
         cases=[node for run in reports for node in run["cases"]],
-        tests=tests,
+        tests=dict(tests),
     )
 
 
@@ -338,7 +374,7 @@ def installed_cases(data: Row, key: str) -> Row:
     row = data["tasks"].get(key) or data["items"][key]
     record = data["installed"]
     cases = {
-        ref: [node for node in record["cases"] if node.partition("[")[0] == ref]
+        ref: list(dict.fromkeys(node for node in record["cases"] if node.partition("[")[0] == ref))
         for ref in row.get("tests", row.get("refs", []))
         if ref in record["tests"]
     }
@@ -349,6 +385,7 @@ def installed_cases(data: Row, key: str) -> Row:
                 for k in ("receipt", "sha256", "started", "changes", "revision", "wheel", "python")
             },
             "tests": [key for key in cases if key in run["tests"]],
+            "cases": [node for node in run["cases"] if node.partition("[")[0] in cases],
         }
         for run in record["reports"]
         if run["tests"].keys() & cases.keys()
@@ -515,7 +552,8 @@ def markdown(data: Row) -> str:
         "Use the **Installed case recorded** filter in the graph or "
         "`python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.",
         "",
-        "[Candidate and hashes](build-consumer.md) · [Lifecycle checks](lifecycle.md) · "
+        "[Candidate build](evidence/build-b28c087.json) · [Previous wheel](build-consumer.md) · "
+        "[Lifecycle checks](lifecycle.md) · "
         "[Application measurements](application-results.md) · "
         "[Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · "
         "[Pilot outcomes](pilot-results.md) · [Selection and rejected attempts](observations.md)",
@@ -665,7 +703,7 @@ def criteria(data: Row) -> str:
         selection = installed_cases(data, key)
         if selection["cases"]:
             for report in selection["reports"]:
-                total = sum(len(selection["cases"][ref]) for ref in report["tests"])
+                total = len(report["cases"])
                 lines += [
                     f"[Installed cases]({Path(report['receipt']).relative_to(HERE.relative_to(ROOT))}) · "
                     f"{report['revision'][:7]} · {total} passed · "

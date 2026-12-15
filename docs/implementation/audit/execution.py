@@ -100,10 +100,14 @@ def installed(data: Row) -> tuple[Index, Index]:
     require(record == data["installed"], "Different installed results")
     runs: Index = {}
     tests: Index = {}
+    # Installations of the same named test remain distinct. Prefer this
+    # candidate, then the latest observed run for a test absent from it.
+    groups: dict[str, list[Row]] = defaultdict(list)
     for run in record["reports"]:
         path = run["receipt"]
         receipt = plan.read(ROOT / path)
         key = "installed/" + Path(path).stem
+        require(key not in runs, "Repeated installed report")
         runs[key] = dict(
             kind="installed",
             receipt=path,
@@ -121,13 +125,24 @@ def installed(data: Row) -> tuple[Index, Index]:
         for ref, n in run["tests"].items():
             filename = ref.partition("::")[0]
             nodes = {node: "passed" for node in run["cases"] if node.partition("[")[0] == ref}
-            require(len(nodes) == n and ref not in tests, f"Wrong case count for {ref}")
-            tests[ref] = dict(
-                run=key,
-                cases=nodes,
-                test_sha256=receipt["inputs"][filename],
-                test_match="changed" if filename in run["changes"] else "same",
+            require(len(nodes) == n, f"Wrong case count for {ref}")
+            groups[ref].append(
+                dict(
+                    run=key,
+                    cases=nodes,
+                    test_sha256=receipt["inputs"][filename],
+                    test_match="changed" if filename in run["changes"] else "same",
+                )
             )
+    for ref, observations in groups.items():
+        observations.sort(
+            key=lambda obs: (
+                runs[obs["run"]]["revision"] == record["candidate"],
+                runs[obs["run"]]["started"],
+            ),
+            reverse=True,
+        )
+        tests[ref] = dict(observations[0], earlier_builds=observations[1:])
     return runs, tests
 
 
@@ -202,6 +217,8 @@ def trace(data: Row, index: Row, key: str) -> Row:
                 selected = result[kind] = index[kind][ref]
                 name = selected["run"]
                 runs[name] = index["runs"][name]
+                for other in selected.get("earlier_builds", ()):
+                    runs[other["run"]] = index["runs"][other["run"]]
                 for earlier, counts in selected.get("history", {}).items():
                     if set(counts) - {"passed"}:
                         runs[earlier] = index["runs"][earlier]

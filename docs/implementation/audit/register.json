@@ -1190,6 +1190,7 @@
         "R-24",
         "R-26",
         "R-27",
+        "R-28",
         "X-01",
         "X-02",
         "X-06",
@@ -6723,6 +6724,40 @@
         "tests/test_runtime_batch.py::test_automatic_batching_does_not_bypass_an_append_override",
         "tests/test_runtime_batch.py::test_cancellation_closes_the_batch_without_spending_pending_capacity",
         "tests/test_runtime_batch.py::test_batch_cannot_import_a_legacy_rounding_exception_as_a_new_event"
+      ],
+      "effect": "not applicable"
+    },
+    "R-28": {
+      "title": "Track repeated installed checks across independent builds",
+      "needs": [
+        "R-26",
+        "H-106"
+      ],
+      "state": "checked",
+      "links": [
+        "REV-4",
+        "DSC-090",
+        "T-08",
+        "E2E-011"
+      ],
+      "acceptance": "Preserve case variants, exact commands, changed inputs and installation identities for each wheel. Reject duplicate claims within one build, count distinct citations once and expose repeated results in the graph and CLI.",
+      "limit": "Rechecking a subset on a different wheel does not verify its entire criterion or any unseen branch.",
+      "refs": [
+        "docs/implementation/audit/plan.py::combine_reports",
+        "docs/implementation/audit/plan.py::installed_cases",
+        "docs/implementation/audit/execution.py::installed",
+        "docs/implementation/audit/execution.py::trace",
+        "docs/implementation/audit/verify_graph.py::inspect",
+        "docs/implementation/audit/activation-selection.json",
+        "docs/implementation/audit/lifecycle-selection.json",
+        "docs/implementation/audit/evidence/installed-b28c087.json",
+        "docs/implementation/audit/evidence/lifecycle-b28c087.json",
+        "docs/implementation/audit/executions.md",
+        "tests/test_audit_plan.py::test_repeated_cases_must_be_from_distinct_checked_builds",
+        "tests/test_audit_plan.py::test_installed_observations_resolve_to_exact_parameter_variants",
+        "tests/test_audit_execution.py::test_earlier_failures_and_current_external_status_survive_the_join",
+        "tests/test_audit_execution.py::test_removing_or_inventing_execution_evidence_fails",
+        "tests/test_audit_candidate.py::test_record_binds_sources_generated_members_and_both_wheels"
       ],
       "effect": "not applicable"
     }
