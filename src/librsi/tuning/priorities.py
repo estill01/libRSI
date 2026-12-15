@@ -15,7 +15,7 @@ from .activity import Activity, _Application, _label
 from .activity import Opportunity as Lead
 from .profiling import ProfileReport
 from .selection import Investigation, _candidates
-from .study import Recommendation, Trial
+from .study import Checkpoint, Recommendation, Trial
 from .timing import Dispatch, TrialTiming
 
 _DEFAULT_POLICY = AllocationPolicy()
@@ -125,8 +125,17 @@ class TrialDecision:
             raise ValueError("the selected trial differs from the recorded decision")
         return root
 
-    def run(self) -> Recommendation:
-        """Run just the selected local trial, subject to its original checks."""
+    def run(self, *, checkpoint: Checkpoint | None = None) -> Recommendation:
+        """Run just the selected local trial, subject to its original checks.
+
+        A synchronous checkpoint may govern a fresh dispatch. It receives a
+        stage and cumulative application callbacks started. It can be called
+        more than once per measurement, including before and after host work.
+        It sees no inputs or outputs. Raising aborts the comparison. Retrieving
+        cached advice invokes no checkpoint.
+        """
+        if checkpoint is not None and not callable(checkpoint):
+            raise TypeError("supply a callable checkpoint")
         plan = self.investigation
         if plan is None:
             raise ValueError("no trial cleared the activity and economic checks")
@@ -137,7 +146,7 @@ class TrialDecision:
         if price and "timing" in price and plan.trial.available:
             dispatch = Dispatch.begin(root, price["timing"])
         return plan.trial._execute(
-            dispatch, decision=root, guard=self._guard, preflight=self._fresh
+            dispatch, decision=root, guard=self._guard, preflight=self._fresh, checkpoint=checkpoint
         )
 
 
@@ -300,6 +309,8 @@ def _prioritize(
             constraints=len(objective["constraints"]),
             splits=plan["splits"],
             source="operation" if "operation" in plan else "callable",
+            search=plan["search"],
+            registered_strategies=len(plan["strategy_names"]),
             maximum_calls=plan["maximum_calls"],
             next_cost=option.next_cost,
             declared_ceiling=option.remaining_gain_per_use,

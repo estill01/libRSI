@@ -40,6 +40,7 @@ _SCORER = "tuning-v2"  # Earlier comparisons accepted reordered keys and changes
 
 type Measure = Callable[[Any, Case], Mapping[str, float]]
 type Check = Callable[[], None]
+type Checkpoint = Callable[[str, int], None]
 
 
 def _objective(objective: Objective | str | None, measure: Measure | None) -> Objective:
@@ -102,6 +103,7 @@ def _measure(
     check: Check,
     *,
     charge: Callable[[], None] | None = None,
+    attempt: _Attempt | None = None,
 ) -> Callable[..., dict[str, float]]:
     stage_starts = tuple(
         stage[0]
@@ -123,7 +125,10 @@ def _measure(
                 else:
                     charge()
                 args, kwargs = deepcopy(example.arguments())
-                answer = fn(*args, **kwargs, **deepcopy(knobs))
+                controls = deepcopy(knobs)
+                if attempt is not None and attempt.checkpoint is not None:
+                    attempt.enter(token, ledger)
+                answer = fn(*args, **kwargs, **controls)
                 check()
                 matched &= _same(example.expected, answer)
         for i in range(repeats):
@@ -140,7 +145,10 @@ def _measure(
             original = roster.cases[token["case_id"]]
             args, kwargs = deepcopy(original.arguments())
             controls = deepcopy(knobs)
-            ledger.check()
+            if attempt is not None and attempt.checkpoint is not None:
+                attempt.enter(token, ledger)
+            else:
+                ledger.check()
             before = time.perf_counter_ns()
             value = fn(*args, **kwargs, **controls)
             elapsed = time.perf_counter_ns() - before
@@ -255,6 +263,21 @@ class _Attempt:
     decision: str | None = None
     decision_guard: Check | None = None
     interrupted: bool = False
+    checkpoint: Checkpoint | None = None
+    checkpoint_owner: int | None = None
+    phases: dict[str, str] = field(default_factory=dict)
+    phase: str = "preparation"
+    application_calls: int | None = None
+
+    def enter(self, token: FrozenMap, ledger: Ledger) -> None:
+        """Mark a real callback boundary, before timing the application itself."""
+        self.phase = self.phases[token["case_id"]]
+        self.check()
+        ledger.check()
+        with self.gate:
+            self.check_cancelled()
+            assert self.application_calls is not None
+            self.application_calls += 1
 
     def check_cancelled(self) -> None:
         """Safe under a trial gate or journal transaction. Calls no host code."""
@@ -263,6 +286,10 @@ class _Attempt:
 
     def check(self) -> None:
         self.check_cancelled()
+        if self.checkpoint is not None and threading.get_ident() == self.checkpoint_owner:
+            assert self.application_calls is not None
+            self.checkpoint(self.phase, self.application_calls)
+            self.check_cancelled()
         if self.validate_adapter is not None:
             self.validate_adapter()
             self.check_cancelled()
@@ -309,6 +336,7 @@ class Trial:
         decision: str | None = None,
         guard: Check | None = None,
         preflight: Check | None = None,
+        checkpoint: Checkpoint | None = None,
     ) -> Recommendation:
         attempt = self._attempt
         self._check()
@@ -330,7 +358,18 @@ class Trial:
             attempt.started = True
             attempt.decision = decision
             attempt.decision_guard = guard
+            if checkpoint is not None:
+                attempt.phases = {
+                    token["case_id"]: phase
+                    for phase in ("development", "qualification", "verification")
+                    for token in getattr(self._source.roster, phase)
+                }
+                attempt.checkpoint_owner = threading.get_ident()
+                attempt.application_calls = 0
+                attempt.checkpoint = checkpoint
         try:
+            if checkpoint is not None:
+                attempt.check()
             result = self._run(self._pilot_root)
             self._check()
             with attempt.gate:
@@ -342,6 +381,12 @@ class Trial:
             with attempt.gate:
                 attempt.interrupted = True
             raise
+        finally:
+            if checkpoint is not None:
+                with attempt.gate:
+                    attempt.checkpoint = None
+                    attempt.checkpoint_owner = None
+                    attempt.phases.clear()
 
     def prepare_followup(
         self,
@@ -615,7 +660,7 @@ def prepare(
         component,
         binding.initial,
         binding.domain,
-        _measure(binding, roster, measure, repeats, check),
+        _measure(binding, roster, measure, repeats, check, attempt=attempt),
         binding.revision,
         "local-callable",
     )

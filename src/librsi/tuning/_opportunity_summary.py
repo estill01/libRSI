@@ -61,7 +61,14 @@ def _unit(name: str) -> str:
 
 def _usage(row: FrozenMap) -> dict[str, int | float | None]:
     return _numbers(
-        row, "compute_units", "cost_usd", "model_calls", "evaluations", "seconds", "tokens"
+        row,
+        "compute_units",
+        "cost_usd",
+        "model_calls",
+        "evaluations",
+        "seconds",
+        "tokens",
+        "memory_mb",
     )
 
 
@@ -165,6 +172,7 @@ def _candidate(ordinal: int, row: FrozenMap) -> dict[str, Any]:
         primary=_unit(row["primary"]) if "primary" in row else None,
         direction=(("minimize" if row["minimize"] else "maximize") if "minimize" in row else None),
         source=row.get("source") if row.get("source") in ("operation", "callable") else None,
+        search=row["search"] if row.get("search") in ("grid", "adaptive") else "other",
         splits=(
             _numbers(splits, "development", "qualification", "verification") if splits else None
         ),
@@ -176,6 +184,7 @@ def _candidate(ordinal: int, row: FrozenMap) -> dict[str, Any]:
             row,
             "activity_rank",
             "constraints",
+            "registered_strategies",
             "share",
             "signal_total",
             "next_cost",
@@ -204,11 +213,13 @@ def summarize(decision: TrialDecision) -> FrozenMap:
     report = decision.report
     plan = decision.investigation
     state, result = "held", None
+    application_calls = None
     if plan is not None:
         attempt = plan.trial._attempt
         with attempt.gate:
             if attempt.decision == root:
                 result = attempt.result
+                application_calls = attempt.application_calls
             if attempt.cancelled.is_set():
                 state = "cancelled"
             elif attempt.sampling or (attempt.started and attempt.decision != root):
@@ -236,6 +247,7 @@ def summarize(decision: TrialDecision) -> FrozenMap:
         decision_root=root,
         mode="explicit" if report.get("target") is not None else "autonomous",
         state=state,
+        application_calls=application_calls,
         target=ordinals.get(report.get("target")),
         selected=ordinals.get(report["selected"]),
         unit=_unit(report["unit"]),

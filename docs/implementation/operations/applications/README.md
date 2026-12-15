@@ -1,6 +1,7 @@
 # From application traffic to a checked recommendation
 
 [Worked host](../../../../examples/application_opportunities.py) ·
+[Live Observatory adapter](observer.md) ·
 [Regression checks](../../../../tests/test_tuning_opportunities.py) ·
 [Stockroom study and results](stockroom.md) ·
 [Capability map](../capabilities.md#k26)
