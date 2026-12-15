@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import base64
-import json
 import sqlite3
 from collections.abc import Mapping
 from decimal import localcontext
 from typing import Any
 
+from ._native_bounds import MAX_EVENTS as _MAX_EVENTS
+from ._native_bounds import runtime_scope as _runtime_scope
 from .contracts import Document, _point, amounts, evidence_map, require
 
 _METERS = frozenset(
@@ -24,7 +24,6 @@ _METERS = frozenset(
         "dollars",
     )
 )
-_MAX_EVENTS = 500
 _RUNTIME_TITLES = {
     "run_started": "Run started",
     "action_requested": "Action requested",
@@ -117,48 +116,6 @@ class _Timeline:
         )
 
 
-def _runtime_scope(db: sqlite3.Connection, key: str) -> None:
-    """Bound expanded history and refuse host record constructors before replay."""
-    from .._storage import _PREFIX, decode_text
-    from ..records import _RECORD_SCHEMA, _RECORD_TYPES
-
-    external = {
-        name
-        for name, cls in _RECORD_TYPES.copy().items()
-        if not cls.__module__.startswith("librsi.")
-    }
-    remaining = 64 * 1024**2
-    for table in ("runtime_runs", "runtime_events", "runtime_states", "runtime_transitions"):
-        count = 0
-        decoded = table in {"runtime_runs", "runtime_events"}
-        # States and transitions are byte-compared to the replay. Only run
-        # and event documents will be decoded into registered record classes.
-        sql = f"SELECT serialized FROM {table} WHERE run_id=?"
-        for (text,) in db.execute(sql, (key,)):
-            count += 1
-            require(count <= _MAX_EVENTS, "Too many runtime records")
-            if text.startswith(_PREFIX):
-                header = base64.b64decode(text[len(_PREFIX) : len(_PREFIX) + 8], validate=True)
-                remaining -= int.from_bytes(header[:4])
-            else:
-                remaining -= len(text.encode())
-            require(remaining >= 0, "Expanded runtime history is too large")
-            if external and decoded:
-                stack = [json.loads(decode_text(text))]
-                while stack:
-                    item = stack.pop()
-                    if isinstance(item, list):
-                        stack.extend(item)
-                    elif isinstance(item, dict):
-                        if item.get("$schema") == _RECORD_SCHEMA:
-                            require(
-                                item.get("record_type") not in external,
-                                "Host record types require an explicit adapter",
-                            )
-                        stack.extend(item.values())
-        require(count, "Missing runtime records")
-
-
 def _runtime(db: sqlite3.Connection, key: str) -> Document:
     from ..runtime.sqlite import _RuntimeReader
 
@@ -206,6 +163,7 @@ def _session(db: sqlite3.Connection, key: str) -> Document:
     from ..sessions._account import decode, snapshot
     from ..sessions._session_db import _read_account
     from ..sessions.store import _receipts
+    from ._native_sessions import controller, finish, receipt_stage
 
     count = db.execute("SELECT count(*) FROM session_receipts WHERE session=?", (key,)).fetchone()[
         0
@@ -221,18 +179,24 @@ def _session(db: sqlite3.Connection, key: str) -> Document:
     require(status in _SESSION_STATES, "Invalid session state")
     timeline = _Timeline("SessionStore · durable receipts")
     open_actions = 0
+    managed = controller(account)
+    retained = []
     for index, receipt in enumerate(_receipts(db, key), 1):
+        stage, label = receipt_stage(receipt) if managed else ("unknown", "Action")
+        if managed:
+            retained.append(receipt)
         action = receipt["status"]
         require(action in _RECEIPT_STATES, "Invalid receipt state")
         if action in {"reserved", "dispatched"}:
             open_actions += 1
         timeline.add(
             "stage",
-            f"Action {index} · {action}",
+            f"{label} {index} · {action}",
             "Latest receipt in reservation order. Maximum and actual charges are separate.",
             action,
             disposition=action,
             evidence=dict(
+                **({"stage": stage} if managed else {}),
                 maximum=_meters(receipt["maximum"]),
                 minimum=_meters(receipt.get("minimum") or {}),
                 actual=_meters(receipt["actual"]) if receipt["actual"] is not None else None,
@@ -240,6 +204,15 @@ def _session(db: sqlite3.Connection, key: str) -> Document:
             ),
         )
     require(_count(account["open"]) == open_actions, "Missing session reservation")
+    evidence = dict(
+        open_actions=open_actions,
+        reserved=_meters(account["reserved"]),
+        available=_meters(account["available"]),
+        revision=_count(account["revision"]),
+        expired_at_checkpoint=account["expired"] is True,
+    )
+    if managed:
+        return finish(timeline, account, retained, evidence)
     timeline.add(
         "checkpoint",
         f"Session {status}",
@@ -248,13 +221,7 @@ def _session(db: sqlite3.Connection, key: str) -> Document:
         status,
         usage=_meters(account["spent"]),
         disposition=status,
-        evidence=dict(
-            open_actions=open_actions,
-            reserved=_meters(account["reserved"]),
-            available=_meters(account["available"]),
-            revision=_count(account["revision"]),
-            expired_at_checkpoint=account["expired"] is True,
-        ),
+        evidence=evidence,
     )
     return timeline.finish(
         _meters(account["caps"]),

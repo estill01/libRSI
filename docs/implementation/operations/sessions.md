@@ -1,0 +1,84 @@
+# Inspect a Sessions or Discovery decision
+
+Point [Observatory](../../observatory-native.md) at the directory containing
+`sessions.sqlite`, or at the root containing a registered Discovery profile.
+Use a trusted directory whose viewers can see aggregate decisions and costs.
+
+```python
+from pathlib import Path
+from librsi.observatory.native import Native
+
+reader = Native(Path("my-profile"))
+for item in reader.view()["journals"]:
+    if item["kind"] == "session":
+        record = reader.read(item["id"])
+        checkpoint = record["events"][-1]
+        print(checkpoint["title"], checkpoint["detail"])
+        decision = checkpoint["evidence"].get("decision")
+        if decision:
+            print(decision["selected"], decision["alternatives"])
+            print(decision["invoice"], record["next_step"])
+```
+
+## What the journal establishes
+
+* Each receipt shows the latest recorded state of one action, in reservation
+  order. The final checkpoint alone shows the decision. Reading a shorter
+  prefix hides later charges, limits and outcomes. A pending charge survives
+  cancellation until the host reconciles it.
+* `selected` refers to the pending or last attempted round. A diagnostic probe
+  can be the last attempt. `recommendation_round` identifies the qualified
+  recommendation separately. A null value means there is no recorded winner.
+  A scope review has a quoted cost and a closing reserve, with no authority
+  to dispatch while the decision is pending.
+* Discovery saves an intent with the eligible options, prediction, costs and
+  any accepted ordering advice. The view gives the number of options and up
+  to six alternatives at the time of selection. A null menu means unavailable.
+  The latest policy decision has its own forecast and up to six price estimates.
+  These may concern continuing after that selection. A zero-spend comparison
+  and a forecast with insufficient data are distinct.
+* Baseline and observed values come from the last selection's primary
+  **development** comparison. A proxy can improve while independent tests fail.
+  The view shows confirmation and verification through qualification status,
+  the target milestone, and whether the closing audit covered the recommended
+  round and supported its target. It withholds protected measurements.
+* The first-hit charge ends at the first round that met the target. The
+  invoice includes later audits, adoption and follow-up work. Do not add
+  stage totals to the invoice. Memory is a peak. A metered preparation action
+  can include model calls and tokens. Absence of those meters leaves model use
+  undetermined. A meter with zero usage may appear in account balances and
+  be absent from the settled invoice.
+* Saved application, publication, monitoring and active state have separate
+  fields. Later monitoring can revoke a change while earlier checks still
+  support the historical target. Only the host can establish current liveness,
+  source availability, permission or the live deployment.
+
+## Evidence and limits
+
+The [reader](../../../src/librsi/observatory/_native_sessions.py) checks
+the saved account, receipts, inclusive invoice and trial bindings. Discovery
+additionally replays sealed intents and checks the development projection.
+It applies the registered read filters to saved report fields, then emits
+bounded categories and aggregates. It never opens a host controller to
+recompute a forecast or enumerate fresh opportunities. Unrecognized or
+legacy controller shapes keep the generic receipt view. File and receipt
+bounds are the same as the other [native projections](../../observatory-native.md).
+These checks establish consistency within the available records. They cannot
+authenticate the original writer or independently rerun the experiment.
+
+The [focused cases](../../../tests/test_observe_sessions.py) compare a
+registered Discovery decision card and an ordinary `Sessions.public_report`
+with native reads. They also exercise cancellation with a late bill, paid
+stopping, scope denial, rollback and a changed intent inside an otherwise
+valid account. Reusing DSC-048 changes only the simulated responses.
+
+| Host action in DSC-048 | Visible choice | First target spend | Total spend | Closing evidence |
+| --- | --- | ---: | ---: | --- |
+| Acquire an index | Acquisition | $29 | $30 | Direct checks and closing audit supported the target |
+| Host method named reformulate | Invention | $26 | $27 | Direct checks and closing audit supported the target |
+| No further proposal | Probe, then search exhausted | — | $16 | No direct assessment |
+
+The method named reformulate registers an **architecture** change. A private
+method label cannot justify claiming a problem reformulation. These figures
+are synthetic test invoices. They show that measured inputs alter a governed
+choice. They do not establish the value of an acquisition in a new application.

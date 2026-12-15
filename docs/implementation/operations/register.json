@@ -202,7 +202,7 @@
       ],
       "acceptance": "Show actual pass decisions, training comparisons, separate gates and verified outcome in watched workspaces. Restrict links to provable identities.",
       "verify": "Reopen the same profile. Check verified, declined, failed and rollback cases, prefix scrub and export. A completed child must not imply promotion.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -222,9 +222,13 @@
       ],
       "acceptance": "Reuse role-filtered reports to distinguish acquisition, reformulation and stop. Retain spent, pending, forecast, alternatives and limitations separately.",
       "verify": "Change only the measured effects in DSC-048. Compare projections to the three native decisions with no protected data in the read view.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "On DSC-048 the same menu led to acquisition ($30), invention ($27) or exhausted search ($16) under different simulated responses. A private method name cannot establish reformulation.",
+      "evidence": [
+        "docs/implementation/operations/sessions.md",
+        "tests/test_observe_sessions.py",
+        "tests/test_observe_native.py::test_session_cancellation_preserves_charges_and_dispatched_work"
+      ]
     },
     {
       "id": "C4",
@@ -305,7 +309,7 @@
       ],
       "acceptance": "Show the difference between choosing a supplied alternative, composing procedures, editing a graph and changing a formulation. Keep independent checks and rejected attempts visible.",
       "verify": "Reconcile a host-authorized synthesis, reversible graph edit and reformulation with real traces. Suppress private payloads and preserve failure counts.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
