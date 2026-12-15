@@ -143,3 +143,30 @@ sequence. A collection in a timer can explain variation without proving its orig
 python -IB docs/implementation/audit/replay_cost.py --candidate "$candidate" \
     --cpu 0 --output "$candidate/replay-cost.json"
 ~~~
+
+### Replay result
+
+The [recorded blocks](evidence/replay-cost-267148e.json) retain all four profiles in
+each of four processes. Each wheel contributes six measured profiles after excluding
+the first in its two blocks, each with one replay in context and eight subsequent reads.
+
+Operation | Baseline median CPU | Follow-up median CPU | Full collections, baseline / follow-up
+--- | ---: | ---: | ---:
+Status before replay | 24.79 ms | 8.90 ms | 6 / 0
+Retry before replay | 38.39 ms | 23.57 ms | 0 / 0
+First replay, immediately after retry | 17.84 ms | 25.73 ms | 0 / 6
+Later replay, 48 per build | 17.80 ms | 14.44 ms | 0 / 0
+
+The first replay slowdown repeated. Every measured follow-up first replay included
+a full garbage collection. For the baseline this occurred during status instead.
+The slower replay did **not** persist on isolated reads. These observations are
+consistent with allocation differences shifting collection between operations.
+They cannot isolate its precise contribution. Do not disable collection or force
+a collection on every request based on these results.
+
+Run the check with
+`python -IB docs/implementation/audit/replay_cost.py --check docs/implementation/audit/evidence/replay-cost-267148e.json`.
+The checker requires the same interpreter, library sources, host calls and bill
+reported by the original comparison. It recomputes the medians and counts including
+the adverse result. A new measurement requires a trusted build directory, as in
+the [original timing procedure](compare_exchange.py).

@@ -2879,17 +2879,20 @@
       "needs": [
         "R-14"
       ],
-      "state": "active",
+      "state": "measured",
       "links": [
         "REV-3"
       ],
       "acceptance": "Record first and isolated replays with normal garbage collection, the same callback order, fresh profiles and unchanged results. Preserve adverse timings.",
-      "limit": "Repeating a read on a local profile cannot establish a latency guarantee for another installation.",
+      "limit": "The first replay still cost 25.73 versus 17.84 CPU ms and included a full collection in six of six measured profiles. The median of 48 subsequent reads fell to 14.44 versus 17.80 ms. Collection timing is associated, not causal proof.",
       "refs": [
         "docs/implementation/audit/storage-results.md",
-        "docs/implementation/audit/replay_cost.py::measure"
+        "docs/implementation/audit/replay_cost.py::measure",
+        "docs/implementation/audit/evidence/replay-cost-267148e.json",
+        "tests/test_audit_replay_cost.py::test_first_and_repeated_replays_have_distinct_denominators",
+        "tests/test_audit_replay_cost.py::test_missing_replay_or_shifted_meter_cannot_improve_a_report"
       ],
-      "effect": "untested"
+      "effect": "mixed"
     }
   }
 }
