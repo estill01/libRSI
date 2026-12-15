@@ -51,7 +51,7 @@
       ],
       "acceptance": "Restore the read-only audit trace for the inherited SQLite projection check without silently resolving an unrelated name. Preserve the earlier 394 judgments.",
       "verify": "Run the actual evidence join and a focused missing or ambiguous declaration test against the old and current locations.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -178,9 +178,13 @@
       ],
       "acceptance": "Read bounded, role-safe summaries of native passes with pass identity, predecessor, inputs, hypotheses, outcomes, score and adoption. Never infer parentage by time.",
       "verify": "Compare a failed pass and follow-up with native history. Test private markers, stale or tampered data, replay prefixes and no writes.",
-      "state": "planned",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "active",
+      "effect": "Factored the reader and canonical profile checks. Ten owner and store-port cases passed on 0e96e96. End-to-end projection pending.",
+      "evidence": [
+        "src/librsi/facade/learning_store.py",
+        "tests/test_learning_store.py",
+        "tests/test_learning_store_port.py"
+      ]
     },
     {
       "id": "C2",
@@ -218,7 +222,7 @@
       ],
       "acceptance": "Reuse role-filtered reports to distinguish acquisition, reformulation and stop. Retain spent, pending, forecast, alternatives and limitations separately.",
       "verify": "Change only the measured effects in DSC-048. Compare projections to the three native decisions with no protected data in the read view.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -319,7 +323,7 @@
       ],
       "acceptance": "Record per-action provider identity and usage in learning history using an existing scoped session. Preserve backend compatibility and avoid leaking private text.",
       "verify": "Run a typed local provider through AdaptiveLoop. Verify the reported 128-token fixture and replay with one call, including failure and cancellation.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -392,7 +396,7 @@
       ],
       "acceptance": "Measure representative short and long histories, status, reopen, memory and bytes. Keep generated fixtures reproducible and bounded.",
       "verify": "Record lengths, method, versions, repeated samples and limits. Compare growth and identify a measured bottleneck.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -546,7 +550,7 @@
       ],
       "acceptance": "Document and exercise a minimal host setup with explicit objectives and a separate path for measured autonomous ranking.",
       "verify": "Demonstrate a registered operation and discovery from measured activity. Capture permissions, preparation effort, no-action reasons and rejected targets.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -624,9 +628,12 @@
       ],
       "acceptance": "Preregister a comparison on recurring tasks with materially different best actions. Bound prospective value against a strong cheap alternative before new measurement.",
       "verify": "Freeze the source panel, permitted data, prices, direct and memory controls, independent unit and stopping rule. Report hold if headroom is implausible.",
-      "state": "planned",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "active",
+      "effect": "Design and executable frozen before the screen. No new results at registration.",
+      "evidence": [
+        "docs/implementation/operations/recursion/protocol.md",
+        "docs/implementation/operations/recursion/cache_screen.py"
+      ]
     },
     {
       "id": "H2",
