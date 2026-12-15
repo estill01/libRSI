@@ -88,7 +88,7 @@ Audit existing custom computational implementations against mature alternatives.
 
 The computation review selects SciPy while retaining the earlier Student interval for historical replay. Tests compare lower bounds for two sample sizes, round-trip the legacy assessment and exercise SciPy, Z3 and Optuna on bounded problems. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. The computational review maps ten dependencies and the alternatives to retained algorithms. NetworkX verifies graph order, Optuna confirms Pareto ties, and NumPy and SciPy check p95, standard errors, information gain and the saturation fit. Standard-library topological ordering preserves the search grid. The MIT-audited 15e7674 wheel passed five isolated Linux dependency configurations, including the ten direct minima on all three Python minors and two additional resolutions on 3.12. This evidence covers the tested versions only.
 
-**Implementation** — [`dependencies.md`](../../../docs/dependencies.md), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`_legacy_multiplier`](../../../src/librsi/comparison/paired.py#L34), [`Quadratic.propose`](../../../src/librsi/search/strategies.py#L145), [`Bayesian.propose`](../../../src/librsi/search/strategies.py#L97), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`computation-review.md`](../../../docs/computation-review.md), [`Space.__init__`](../../../src/librsi/search/space.py#L172), [`pareto`](../../../src/librsi/search/records.py#L60), [`BayesianDesign.information_gain`](../../../src/librsi/experimental/design.py#L84), [`_fit`](../../../src/librsi/sessions/forecast.py#L210), [`Estimator.estimate`](../../../src/librsi/sessions/_estimation.py#L94), [`main`](../../../docs/implementation/audit/ranges/check_ranges.py#L70), [`ranges-15e7674.json`](../../../docs/implementation/audit/evidence/ranges-15e7674.json), [`check_ranges`](../../../docs/implementation/audit/installed_results.py#L28)
+**Implementation** — [`dependencies.md`](../../../docs/dependencies.md), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`_legacy_multiplier`](../../../src/librsi/comparison/paired.py#L34), [`Quadratic.propose`](../../../src/librsi/search/strategies.py#L145), [`Bayesian.propose`](../../../src/librsi/search/strategies.py#L97), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`computation-review.md`](../../../docs/computation-review.md), [`Space.__init__`](../../../src/librsi/search/space.py#L172), [`pareto`](../../../src/librsi/search/records.py#L60), [`BayesianDesign.information_gain`](../../../src/librsi/experimental/design.py#L85), [`_fit`](../../../src/librsi/sessions/forecast.py#L210), [`Estimator.estimate`](../../../src/librsi/sessions/_estimation.py#L94), [`main`](../../../docs/implementation/audit/ranges/check_ranges.py#L70), [`ranges-15e7674.json`](../../../docs/implementation/audit/evidence/ranges-15e7674.json), [`check_ranges`](../../../docs/implementation/audit/installed_results.py#L28)
 
 **Assertions** — [`test_student_v1_preserves_old_bytes_while_scipy_has_matching_inference`](../../../tests/test_paired_comparison.py#L344), [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_space_order_matches_networkx_generations_and_preserves_condition_checks`](../../../tests/test_audit_computation.py#L46), [`test_information_gain_matches_scipy_entropy_with_dependent_probes`](../../../tests/test_audit_computation.py#L71), [`test_pareto_front_keeps_equal_scores_like_optuna`](../../../tests/test_audit_computation.py#L301), [`test_session_saturation_amplitude_and_next_increment_match_scipy_nnls`](../../../tests/test_audit_computation.py#L318), [`test_independent_sem_and_cluster_quantile_match_mature_point_references`](../../../tests/test_audit_computation.py#L337), [`test_lower_bounds_check_every_backend_and_keep_distinct_resolutions`](../../../tests/test_audit_installed_results.py#L14)
 
@@ -114,13 +114,13 @@ The installed check times root import, rejects eager backends, imports all ten c
 
 Preserve replaceable interfaces for all major computational dependencies. Artifact audit and installed smoke tests pass on supported interpreters
 
-Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. JAZ, DSPy and a host provider preserve request lineage. Seven strategies share scoring. Identified solvers can replace proxy or polynomial fitting without held-out data. Malformed responses fail and an unsafe simplification fails the independent domain check. Historical statistics, exact expression construction and proof replay retain their pinned semantics. The MIT-audited 15e7674 wheel passed five isolated Linux dependency configurations, including the ten direct minima on all three Python minors and two additional resolutions on 3.12. This evidence covers the tested versions only.
+Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. JAZ, DSPy and a host provider preserve request lineage. Seven strategies share scoring. Identified solvers can replace proxy or polynomial fitting without held-out data. Malformed responses fail and an unsafe simplification fails the independent domain check. Historical statistics, exact expression construction and proof replay retain their pinned semantics. The MIT-audited 15e7674 wheel passed five isolated Linux dependency configurations, including the ten direct minima on all three Python minors and two additional resolutions on 3.12. This evidence covers the tested versions only. A custom fit now enters a native investigation and survives restart. Its sealed solver identity and exposure must match before the evaluator can use the report.
 
-**Implementation** — [`ReasoningBackend`](../../../src/librsi/reasoning/adapters.py#L14), [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61), [`Strategy`](../../../src/librsi/search/records.py#L97), [`Environment`](../../../src/librsi/representations/procedure.py#L47), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`computation-review.md`](../../../docs/computation-review.md), [`LinearSolver.coefficients`](../../../src/librsi/fitting.py#L35), [`develop_evaluator`](../../../src/librsi/evaluators.py#L330), [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L76), [`Expression.simplify`](../../../src/librsi/symbolic/algebra.py#L235), [`main`](../../../docs/implementation/audit/ranges/check_ranges.py#L70), [`ranges-15e7674.json`](../../../docs/implementation/audit/evidence/ranges-15e7674.json), [`check_ranges`](../../../docs/implementation/audit/installed_results.py#L28)
+**Implementation** — [`ReasoningBackend`](../../../src/librsi/reasoning/adapters.py#L14), [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61), [`Strategy`](../../../src/librsi/search/records.py#L97), [`Environment`](../../../src/librsi/representations/procedure.py#L47), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`computation-review.md`](../../../docs/computation-review.md), [`LinearSolver.coefficients`](../../../src/librsi/fitting.py#L35), [`develop_evaluator`](../../../src/librsi/evaluators.py#L355), [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L76), [`Expression.simplify`](../../../src/librsi/symbolic/algebra.py#L235), [`main`](../../../docs/implementation/audit/ranges/check_ranges.py#L70), [`ranges-15e7674.json`](../../../docs/implementation/audit/evidence/ranges-15e7674.json), [`check_ranges`](../../../docs/implementation/audit/installed_results.py#L28), [`EvaluatorResult._require_plan`](../../../src/librsi/evaluators.py#L235), [`CalibratedEvaluator`](../../../src/librsi/autonomous/calibration.py#L18)
 
-**Assertions** — [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_host_and_two_program_backends_return_the_same_native_proposal`](../../../tests/test_audit_computation.py#L226), [`test_search_swaps_library_program_and_host_strategies_under_one_scoring_contract`](../../../tests/test_audit_computation.py#L247), [`test_host_proxy_replaces_numpy_fit_but_never_sees_held_out_rows`](../../../tests/test_audit_computation.py#L111), [`test_invalid_solver_cannot_open_protected_splits`](../../../tests/test_audit_computation.py#L137), [`test_host_polynomial_fit_matches_sklearn_and_preserves_rank_error_and_budget`](../../../tests/test_audit_computation.py#L149), [`test_custom_rewrite_must_pass_grammar_and_separate_domain_proof`](../../../tests/test_audit_computation.py#L208), [`test_lower_bounds_check_every_backend_and_keep_distinct_resolutions`](../../../tests/test_audit_installed_results.py#L14)
+**Assertions** — [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_host_and_two_program_backends_return_the_same_native_proposal`](../../../tests/test_audit_computation.py#L226), [`test_search_swaps_library_program_and_host_strategies_under_one_scoring_contract`](../../../tests/test_audit_computation.py#L247), [`test_host_proxy_replaces_numpy_fit_but_never_sees_held_out_rows`](../../../tests/test_audit_computation.py#L111), [`test_invalid_solver_cannot_open_protected_splits`](../../../tests/test_audit_computation.py#L137), [`test_host_polynomial_fit_matches_sklearn_and_preserves_rank_error_and_budget`](../../../tests/test_audit_computation.py#L149), [`test_custom_rewrite_must_pass_grammar_and_separate_domain_proof`](../../../tests/test_audit_computation.py#L208), [`test_lower_bounds_check_every_backend_and_keep_distinct_resolutions`](../../../tests/test_audit_installed_results.py#L14), [`test_versioned_fitted_proxy_guides_development_only`](../../../tests/test_fitter_and_replication.py#L27), [`test_fitter_binding_rejects_stale_exposures_and_substituted_solver`](../../../tests/test_fitter_and_replication.py#L57)
 
-[Historical records](graph.html#DEP-008) · 3 of 11 checks recorded · 0 with matching files
+[Historical records](graph.html#DEP-008) · 3 of 13 checks recorded · 0 with matching files
 
 ## B1 · Versioned procedures
 
@@ -1030,7 +1030,7 @@ Develop candidate metrics and evaluation procedures. Discriminate useful, mislea
 
 The evaluator fits individual and joint signal weights on development references, removes a renamed duplicate and screens alternatives on validation cases. The tests check the selected predictor, fitting charges and rejection when its held-out relationship reverses.
 
-**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L330), [`_fit`](../../../src/librsi/evaluators.py#L292), [`Proxy.predict`](../../../src/librsi/evaluators.py#L75)
+**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L355), [`_fit`](../../../src/librsi/evaluators.py#L317), [`Proxy.predict`](../../../src/librsi/evaluators.py#L75)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94)
 
@@ -1044,7 +1044,7 @@ Identify measurable proxies for difficult objectives. Discriminate useful, misle
 
 The proxy search identifies an observable predictor of a separately supplied outcome. Tests exclude the misleading length signal and show that a development winner scoring worse on direct measurements leaves the baseline active.
 
-**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L330), [`evaluate_proxy`](../../../src/librsi/evaluators.py#L155), [`CalibratedEvaluator.development`](../../../src/librsi/autonomous/calibration.py#L111)
+**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L355), [`evaluate_proxy`](../../../src/librsi/evaluators.py#L155), [`CalibratedEvaluator.development`](../../../src/librsi/autonomous/calibration.py#L111)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
 
@@ -1058,7 +1058,7 @@ Evaluate whether proposed proxies predict desired outcomes. Discriminate useful,
 
 On separate qualification families, the useful predictor reaches unit predictive skill and the incumbent has negative skill. Reversing the held-out signal makes the same frozen challenger fail, as does high uncertainty from too few families.
 
-**Implementation** — [`evaluate_proxy`](../../../src/librsi/evaluators.py#L155), [`develop_evaluator`](../../../src/librsi/evaluators.py#L330)
+**Implementation** — [`evaluate_proxy`](../../../src/librsi/evaluators.py#L155), [`develop_evaluator`](../../../src/librsi/evaluators.py#L355)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94)
 
@@ -1086,7 +1086,7 @@ Compare independent evaluators against externally established references. Discri
 
 The incumbent and frozen challenger predict the same host-supplied external labels. Tests check 32 independent family contrasts, opposite error directions after a reference reversal and retention of the incumbent on failure.
 
-**Implementation** — [`ReferenceCase`](../../../src/librsi/evaluators.py#L32), [`develop_evaluator`](../../../src/librsi/evaluators.py#L330), [`evaluate_proxy`](../../../src/librsi/evaluators.py#L155)
+**Implementation** — [`ReferenceCase`](../../../src/librsi/evaluators.py#L32), [`develop_evaluator`](../../../src/librsi/evaluators.py#L355), [`evaluate_proxy`](../../../src/librsi/evaluators.py#L155)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94)
 
@@ -1100,7 +1100,7 @@ Measure evaluator calibration, reliability and disagreement. Discriminate useful
 
 The quality report measures calibration by prediction bin, squared-error skill, absolute error and threshold disagreement. Tests contrast complete disagreement with zero disagreement, leave skill undefined for a constant reference and reject an underpowered apparent improvement.
 
-**Implementation** — [`EvaluatorQuality`](../../../src/librsi/evaluators.py#L144), [`evaluate_proxy`](../../../src/librsi/evaluators.py#L155), [`develop_evaluator`](../../../src/librsi/evaluators.py#L330)
+**Implementation** — [`EvaluatorQuality`](../../../src/librsi/evaluators.py#L144), [`evaluate_proxy`](../../../src/librsi/evaluators.py#L155), [`develop_evaluator`](../../../src/librsi/evaluators.py#L355)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_external_review_and_preconditions`](../../../tests/test_evaluators.py#L155)
 
@@ -1112,13 +1112,13 @@ The quality report measures calibration by prediction bin, squared-error skill, 
 
 Support autonomous improvement and replacement of evaluators. Discriminate useful, misleading and overfit proxies on separate cases
 
-A qualifying replacement becomes the active development predictor. Tests show that a strong incumbent prevents a needless final look, a failed challenger leaves the incumbent in place and a proposed target still faces direct qualification.
+A qualifying replacement becomes the active development predictor. Tests show that a strong incumbent prevents a needless final look, a failed challenger leaves the incumbent in place and a proposed target still faces direct qualification. A versioned external fit can propose a target that direct qualification rejects. Substituting another solver or an incomplete validation cohort now blocks binding.
 
-**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L330), [`EvaluatorResult.active`](../../../src/librsi/evaluators.py#L240), [`CalibratedEvaluator.development`](../../../src/librsi/autonomous/calibration.py#L111)
+**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L355), [`EvaluatorResult.active`](../../../src/librsi/evaluators.py#L260), [`CalibratedEvaluator.development`](../../../src/librsi/autonomous/calibration.py#L111), [`EvaluatorResult._require_plan`](../../../src/librsi/evaluators.py#L235), [`CalibratedEvaluator`](../../../src/librsi/autonomous/calibration.py#L18)
 
-**Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_no_valid_challenger_skips_qualification`](../../../tests/test_evaluators.py#L106), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
+**Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_no_valid_challenger_skips_qualification`](../../../tests/test_evaluators.py#L106), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60), [`test_versioned_fitted_proxy_guides_development_only`](../../../tests/test_fitter_and_replication.py#L27), [`test_fitter_binding_rejects_stale_exposures_and_substituted_solver`](../../../tests/test_fitter_and_replication.py#L57)
 
-[Historical records](graph.html#EVA-009) · 4 of 4 checks recorded · 0 with matching files
+[Historical records](graph.html#EVA-009) · 4 of 6 checks recorded · 0 with matching files
 
 ### EVA-010
 
@@ -1128,7 +1128,7 @@ Maintain separate development, validation and final qualification evidence. Disc
 
 The calibration ledger reserves development, validation and qualification cohorts before fitting and records each exposure. Tests reconstruct the three stages, reject overlapping families before any charge and reject target cases that repeat calibration inputs under different names.
 
-**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L330), [`EvidenceLedger.reserve`](../../../src/librsi/experimental/evidence.py#L73), [`CalibratedEvaluator.validate_monitor`](../../../src/librsi/autonomous/calibration.py#L92)
+**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L355), [`EvidenceLedger.reserve`](../../../src/librsi/experimental/evidence.py#L73), [`CalibratedEvaluator.validate_monitor`](../../../src/librsi/autonomous/calibration.py#L92)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_inadequate_information_or_overlap_rejects_before_fit`](../../../tests/test_evaluators.py#L137), [`test_calibration_disjoint_from_all_cases_and_families_before_calls`](../../../tests/test_calibrated_evaluation.py#L133)
 
@@ -1156,7 +1156,7 @@ Preserve user objectives and protected criteria during recursive optimization. D
 
 Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes.
 
-**Implementation** — [`_selector`](../../../src/librsi/autonomous/engine.py#L46), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L87), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`EvaluatorResult.measure`](../../../src/librsi/evaluators.py#L247)
+**Implementation** — [`_selector`](../../../src/librsi/autonomous/engine.py#L46), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L87), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`EvaluatorResult.measure`](../../../src/librsi/evaluators.py#L267)
 
 **Assertions** — [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L425), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L153), [`test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined`](../../../tests/test_evaluators.py#L114)
 
@@ -1170,7 +1170,7 @@ Detect changes to evaluation criteria that would artificially improve reported p
 
 The development seal binds the plan and incumbent to the calibration references. Tests reject reversing the objective on a qualified report in both measurement and evaluator construction, reject changed scorer identity and require matching registered references for legacy replay.
 
-**Implementation** — [`EvaluatorResult._require_plan`](../../../src/librsi/evaluators.py#L226), [`CalibratedEvaluator.__post_init__`](../../../src/librsi/autonomous/calibration.py#L32), [`_restore_report`](../../../src/librsi/sessions/studies.py#L429), [`bind`](../../../src/librsi/autonomous/journal.py#L40)
+**Implementation** — [`EvaluatorResult._require_plan`](../../../src/librsi/evaluators.py#L235), [`CalibratedEvaluator.__post_init__`](../../../src/librsi/autonomous/calibration.py#L32), [`_restore_report`](../../../src/librsi/sessions/studies.py#L429), [`bind`](../../../src/librsi/autonomous/journal.py#L40)
 
 **Assertions** — [`test_qualified_evaluator_cannot_be_rebound_to_a_changed_plan`](../../../tests/test_audit_lifecycle.py#L118), [`test_legacy_evaluator_requires_the_registered_reference_rows`](../../../tests/test_audit_lifecycle.py#L128), [`test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined`](../../../tests/test_evaluators.py#L114), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
 
@@ -1184,7 +1184,7 @@ Establish independent qualification procedures for new evaluation methods. Discr
 
 One preselected challenger and its incumbent reach a separate family-level qualification comparison. Tests reject missing or substituted seals, check the lower Hoeffding bound against the declared threshold and prevent another choice after a failed final comparison.
 
-**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L330), [`EvidenceLedger.seal`](../../../src/librsi/experimental/evidence.py#L132), [`CalibratedEvaluator.__post_init__`](../../../src/librsi/autonomous/calibration.py#L32)
+**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L355), [`EvidenceLedger.seal`](../../../src/librsi/experimental/evidence.py#L132), [`CalibratedEvaluator.__post_init__`](../../../src/librsi/autonomous/calibration.py#L32)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_calibration_requires_qualified_report_and_original_seals`](../../../tests/test_calibrated_evaluation.py#L178), [`test_calibration_disjoint_from_all_cases_and_families_before_calls`](../../../tests/test_calibrated_evaluation.py#L133)
 
@@ -1242,7 +1242,7 @@ Support Bayesian experimental design. Test statistical coverage assumptions, inv
 
 The designer normalizes the prior and revises it with binary likelihoods. The pilot moves one hypothesis to 0.9 and the reference moves the other to 1. Impossible observations and a cancelled final callback leave the recorded history empty.
 
-**Implementation** — [`BayesianDesign.__init__`](../../../src/librsi/experimental/design.py#L63), [`BayesianDesign.observe`](../../../src/librsi/experimental/design.py#L107)
+**Implementation** — [`BayesianDesign.__init__`](../../../src/librsi/experimental/design.py#L64), [`BayesianDesign.observe`](../../../src/librsi/experimental/design.py#L108)
 
 **Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174), [`test_discovery_preconditions_and_impossible_results`](../../../tests/test_experimental.py#L197), [`test_final_bayesian_probe_cannot_update_the_posterior_after_cancellation`](../../../tests/test_audit_controls.py#L289)
 
@@ -1256,7 +1256,7 @@ Implement expected-information-gain calculations where applicable. Test statisti
 
 Predictive entropy minus expected conditional entropy yields one bit for a perfect binary discriminator and about 0.531 bits for the noisy pilot. The test checks lower remaining information after the pilot and no further choice after certainty.
 
-**Implementation** — [`BayesianDesign.information_gain`](../../../src/librsi/experimental/design.py#L84), [`_entropy`](../../../src/librsi/experimental/design.py#L44)
+**Implementation** — [`BayesianDesign.information_gain`](../../../src/librsi/experimental/design.py#L85), [`_entropy`](../../../src/librsi/experimental/design.py#L45)
 
 **Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174)
 
@@ -1270,7 +1270,7 @@ Support multi-fidelity experimentation. Test statistical coverage assumptions, i
 
 Each fidelity has a cost, likelihoods and an evidence family. The test selects the inexpensive pilot before the high-fidelity reference, refuses a second probe on the exposed family and charges 11 compute units for the two outcomes.
 
-**Implementation** — [`Probe`](../../../src/librsi/experimental/design.py#L20), [`BayesianDesign.choose`](../../../src/librsi/experimental/design.py#L91), [`BayesianDesign.observe`](../../../src/librsi/experimental/design.py#L107)
+**Implementation** — [`Probe`](../../../src/librsi/experimental/design.py#L21), [`BayesianDesign.choose`](../../../src/librsi/experimental/design.py#L92), [`BayesianDesign.observe`](../../../src/librsi/experimental/design.py#L108)
 
 **Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174)
 
@@ -1284,7 +1284,7 @@ Develop autonomous selection of discriminating experiments. Test statistical cov
 
 The investigation selects an affordable, informative probe by expected bits per compute unit and reconsiders after each observation. Tests cover insufficient funds, switching probes, exhaustion of useful evidence and a paid cancellation before posterior update.
 
-**Implementation** — [`BayesianDesign.choose`](../../../src/librsi/experimental/design.py#L91), [`BayesianDesign.investigate`](../../../src/librsi/experimental/design.py#L123)
+**Implementation** — [`BayesianDesign.choose`](../../../src/librsi/experimental/design.py#L92), [`BayesianDesign.investigate`](../../../src/librsi/experimental/design.py#L124)
 
 **Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174), [`test_final_bayesian_probe_cannot_update_the_posterior_after_cancellation`](../../../tests/test_audit_controls.py#L289)
 
@@ -1312,7 +1312,7 @@ Implement causal hypothesis and intervention representations. Test statistical c
 
 An intervention binds a hypothesis, frozen controls and a change to declared settings. The test checks the reported intervention digest, matched score direction and rejection of unknown or unchanged settings.
 
-**Implementation** — [`Intervention.__post_init__`](../../../src/librsi/experimental/design.py#L146), [`Intervention.treatment`](../../../src/librsi/experimental/design.py#L156), [`counterfactual`](../../../src/librsi/experimental/design.py#L210)
+**Implementation** — [`Intervention.__post_init__`](../../../src/librsi/experimental/design.py#L147), [`Intervention.treatment`](../../../src/librsi/experimental/design.py#L157), [`counterfactual`](../../../src/librsi/experimental/design.py#L240)
 
 **Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218)
 
@@ -1326,7 +1326,7 @@ Support controlled counterfactual investigations. Test statistical coverage assu
 
 Counterfactual execution uses the same input, environment and seed for each control and treatment and alternates order. Tests check the first four calls, observed signed effects, total evaluations and rejection when the last measurement misses its deadline.
 
-**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L210), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
+**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L240), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
 
 **Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218), [`test_final_counterfactual_measurement_cannot_claim_replication_after_deadline`](../../../tests/test_audit_controls.py#L306)
 
@@ -1340,7 +1340,7 @@ Track experimental dependencies, repeated measurements and correlated observatio
 
 Matched observations collapse repeats within a pair and then pairs within an independent cluster. Four measurements produce two independent units with mean gain 2 and the corresponding Student bound. Missing-arm and minimum-cluster checks can withhold a conclusion.
 
-**Implementation** — [`_observations`](../../../src/librsi/comparison/paired.py#L106), [`paired_intervals`](../../../src/librsi/comparison/paired.py#L149), [`counterfactual`](../../../src/librsi/experimental/design.py#L210)
+**Implementation** — [`_observations`](../../../src/librsi/comparison/paired.py#L106), [`paired_intervals`](../../../src/librsi/comparison/paired.py#L149), [`counterfactual`](../../../src/librsi/experimental/design.py#L240)
 
 **Assertions** — [`test_repeated_samples_and_related_pairs_do_not_inflate_precision_or_weight`](../../../tests/test_paired_comparison.py#L168), [`test_only_complete_pairs_contribute_even_with_one_invalid_arm`](../../../tests/test_paired_comparison.py#L186), [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218)
 
@@ -1382,7 +1382,7 @@ Detect biased or unrepresentative experimental samples. Test statistical coverag
 
 Observed strata are compared with a declared target mixture. The test detects the missing large stratum and an unexpected category, checks total variation of 0.5 and rejects an invalid target mixture.
 
-**Implementation** — [`sample_balance`](../../../src/librsi/experimental/design.py#L171)
+**Implementation** — [`sample_balance`](../../../src/librsi/experimental/design.py#L172)
 
 **Assertions** — [`test_sample_shift_and_missing_strata`](../../../tests/test_experimental.py#L272)
 
@@ -1396,7 +1396,7 @@ Test robustness across environments and operating conditions. Test statistical c
 
 The robustness decision requires every environment and executor to clear its adjusted lower bound. The test checks an alpha allocation of 0.05 over four comparisons and a loss of robustness when one environment reverses the sign.
 
-**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L210), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
+**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L240), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
 
 **Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218)
 
@@ -1408,13 +1408,13 @@ The robustness decision requires every environment and executor to clear its adj
 
 Support replication of consequential findings through independent execution. Test statistical coverage assumptions, invalid evidence and review disagreements
 
-The host supplies separate executors and the report requires robust effects across them. Tests accept independent runner instances, reject both a repeated function and two references to the same instance method before spending, and prevent an expired final callback from establishing replication.
+The host supplies separate executors and the report requires robust effects across them. Tests accept independent runner instances, reject both a repeated function and two references to the same instance method before spending, and prevent an expired final callback from establishing replication. Direct and partial aliases of a single callable cannot count as independent replication. Distinct runners still require host evidence of independence.
 
-**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L210)
+**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L240), [`_executor_key`](../../../src/librsi/experimental/design.py#L219)
 
-**Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218), [`test_aliases_of_one_bound_executor_do_not_establish_independent_replication`](../../../tests/test_audit_controls.py#L165), [`test_final_counterfactual_measurement_cannot_claim_replication_after_deadline`](../../../tests/test_audit_controls.py#L306)
+**Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218), [`test_aliases_of_one_bound_executor_do_not_establish_independent_replication`](../../../tests/test_audit_controls.py#L165), [`test_final_counterfactual_measurement_cannot_claim_replication_after_deadline`](../../../tests/test_audit_controls.py#L306), [`test_replication_rejects_transparent_aliases_but_accepts_different_runners`](../../../tests/test_fitter_and_replication.py#L94)
 
-[Historical records](graph.html#EXP-016) · 1 of 3 checks recorded · 0 with matching files
+[Historical records](graph.html#EXP-016) · 1 of 4 checks recorded · 0 with matching files
 
 ## B8 · Knowledge transfer
 
@@ -3022,7 +3022,7 @@ Determine how to measure success. Reproduce the named demonstration with indepen
 
 The evaluator study learns an axis against external labels and checks calibration, nuisance sensitivity and a grouped bound on separate examples. Direct measurements reject a proxy-selected winner. The host still specifies the reference outcome and protected constraints.
 
-**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L330), [`CalibratedEvaluator.development`](../../../src/librsi/autonomous/calibration.py#L111), [`Survey.sample`](../../../src/librsi/autonomous/qualification.py#L46)
+**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L355), [`CalibratedEvaluator.development`](../../../src/librsi/autonomous/calibration.py#L111), [`Survey.sample`](../../../src/librsi/autonomous/qualification.py#L46)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
 

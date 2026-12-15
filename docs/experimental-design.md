@@ -116,8 +116,10 @@ assert balance.missing == ("loaded",)
 Executors receive frozen settings, the same input and seed for each pair and a
 declared environment. Run order alternates. The report retains raw paired results
 and requires favorable simultaneous lower bounds across all environments and
-executors. The host must arrange independent execution and isolate effects. Two
-different callables can still share a defect. Total variation measures population
+executors. Renaming a runner, accessing the same bound method twice or
+registering equivalent `functools.partial` wrappers does not supply a second
+runner. The host must still arrange independent execution and isolate effects.
+Different callables or settings can share a defect. Total variation measures population
 mix discrepancies and cannot detect unobserved confounders.
 [Component analysis](components.md) covers interacting changes and ablations.
 

@@ -35,6 +35,8 @@ class CalibratedEvaluator:
             not isinstance(report, EvaluatorResult)
             or report.disposition != "qualified"
             or report.proposed is None
+            or report.proposed not in report.candidates
+            or tuple(v.proxy for v in report.validation) != tuple(p.root for p in report.candidates)
             or report.improvement is None
             or not report.improvement.lower >= report.plan.minimum_gain
             or len(report.qualification) != 2
@@ -45,8 +47,7 @@ class CalibratedEvaluator:
             raise ValueError("use a qualified calibration or bind the direct evaluator alone")
         registry = EvidenceLedger.from_dict(report.evidence)
         exposures = {(row.stage, row.recipient, row.purpose) for row in registry.exposures}
-        if ("development", "fit", "development") not in exposures:
-            raise ValueError("missing calibration development evidence")
+        report._require_plan()
         for stage, options in (
             ("validation", report.candidates),
             ("qualification", (report.previous, report.proposed)),
@@ -61,7 +62,6 @@ class CalibratedEvaluator:
                 candidates=[option.root for option in options],
                 scorer=report.reference_roots[stage],
             )
-        report._require_plan()
         if (
             not callable(self.signals)
             or not callable(self.direct)

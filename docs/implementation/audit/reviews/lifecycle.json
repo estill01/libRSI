@@ -156,16 +156,20 @@
     "source": [
       "src/librsi/evaluators.py::develop_evaluator",
       "src/librsi/evaluators.py::EvaluatorResult.active",
-      "src/librsi/autonomous/calibration.py::CalibratedEvaluator.development"
+      "src/librsi/autonomous/calibration.py::CalibratedEvaluator.development",
+      "src/librsi/evaluators.py::EvaluatorResult._require_plan",
+      "src/librsi/autonomous/calibration.py::CalibratedEvaluator"
     ],
     "tests": [
       "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
       "tests/test_evaluators.py::test_failed_qualification_keeps_incumbent_and_does_not_rerank",
       "tests/test_evaluators.py::test_no_valid_challenger_skips_qualification",
-      "tests/test_calibrated_evaluation.py::test_direct_measurements_reject_proxy_winner_and_replay_without_calls"
+      "tests/test_calibrated_evaluation.py::test_direct_measurements_reject_proxy_winner_and_replay_without_calls",
+      "tests/test_fitter_and_replication.py::test_versioned_fitted_proxy_guides_development_only",
+      "tests/test_fitter_and_replication.py::test_fitter_binding_rejects_stale_exposures_and_substituted_solver"
     ],
     "verdict": "covered",
-    "finding": "A qualifying replacement becomes the active development predictor. Tests show that a strong incumbent prevents a needless final look, a failed challenger leaves the incumbent in place and a proposed target still faces direct qualification.",
+    "finding": "A qualifying replacement becomes the active development predictor. Tests show that a strong incumbent prevents a needless final look, a failed challenger leaves the incumbent in place and a proposed target still faces direct qualification. A versioned external fit can propose a target that direct qualification rejects. Substituting another solver or an incomplete validation cohort now blocks binding.",
     "gap": ""
   },
   "EVA-010": {

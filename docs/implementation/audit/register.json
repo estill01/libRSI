@@ -1066,6 +1066,7 @@
         "H-35",
         "H-36",
         "H-37",
+        "H-38",
         "R-01",
         "R-04",
         "R-05",
@@ -2100,14 +2101,20 @@
       "needs": [
         "H-30"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "DEP-008",
         "EVA-009"
       ],
       "acceptance": "Run a supplied solver through development, qualification and reuse by an evaluator. Recheck the exposure, solver and challenger identities.",
-      "limit": "The host remains responsible for fit quality and independent task selection.",
-      "refs": [],
+      "limit": "Old custom reports lack the solver seal. Requalify custom fits before binding them. Default report format is unchanged.",
+      "refs": [
+        "src/librsi/evaluators.py::EvaluatorResult._require_plan",
+        "src/librsi/autonomous/calibration.py::CalibratedEvaluator",
+        "tests/test_fitter_and_replication.py::test_versioned_fitted_proxy_guides_development_only",
+        "tests/test_fitter_and_replication.py::test_fitter_binding_rejects_stale_exposures_and_substituted_solver",
+        "docs/computation-review.md"
+      ],
       "effect": "not applicable"
     },
     "H-37": {
@@ -2115,12 +2122,31 @@
       "needs": [
         "A-02"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "EXP-016"
       ],
       "acceptance": "Treat repeated direct, bound, callable and partial references to one implementation as one source. Preserve distinct configured methods.",
       "limit": "Code identity is insufficient to establish independent evidence.",
+      "refs": [
+        "src/librsi/experimental/design.py::_executor_key",
+        "tests/test_fitter_and_replication.py::test_replication_rejects_transparent_aliases_but_accepts_different_runners",
+        "docs/experimental-design.md"
+      ],
+      "effect": "not applicable"
+    },
+    "H-38": {
+      "title": "Decline a search observation after branch cancellation",
+      "needs": [
+        "H-02"
+      ],
+      "state": "active",
+      "links": [
+        "SRC-008",
+        "ECO-010"
+      ],
+      "acceptance": "Check the billed branch when sequential, parallel and delayed observations return. Reject late data before learning and preserve charges.",
+      "limit": "A running callback must return or cooperate before search can settle.",
       "refs": [],
       "effect": "not applicable"
     }

@@ -25,13 +25,13 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 773 distinct named checks, 468 appear in those reports. For 227 of 394 criteria, every named check has a record. For 91 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 776 distinct named checks, 468 appear in those reports. For 226 of 394 criteria, every named check has a record. For 91 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. E-12, H-34, H-35, H-36, H-37, R-01, X-03, X-04
+1. E-12, H-34, H-35, H-38, R-01, X-03, X-04
 2. R-02, X-05
 3. R-03
 
@@ -82,7 +82,8 @@ Wave | Task | Needs | State | Effect
 3 | [H-29](#h-29) Keep large session history off the billing write path | H-08 | measured | mixed
 3 | [H-30](#h-30) Review and exercise replaceable computational operations | A-02 | checked | not applicable
 3 | [H-31](#h-31) Keep screened advice bound to its owner | H-01 | checked | not applicable
-3 | [H-37](#h-37) Prevent trivial aliases from counting as replication | A-02 | active | not applicable
+3 | [H-37](#h-37) Prevent trivial aliases from counting as replication | A-02 | checked | not applicable
+3 | [H-38](#h-38) Decline a search observation after branch cancellation | H-02 | active | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
@@ -97,7 +98,7 @@ Wave | Task | Needs | State | Effect
 4 | [H-24](#h-24) Consolidate transfer evidence without hiding earlier losses | H-11 | checked | not applicable
 4 | [H-32](#h-32) Bind repeated inputs, substitutes and exact baseline prices | D-03 | checked | not applicable
 4 | [H-33](#h-33) Avoid repeated serialization of unchanged evidence | H-10, H-29 | measured | benefit
-4 | [H-36](#h-36) Carry calibrated custom fits into native evaluation | H-30 | active | not applicable
+4 | [H-36](#h-36) Carry calibrated custom fits into native evaluation | H-30 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
@@ -115,7 +116,7 @@ Wave | Task | Needs | State | Effect
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | active | not applicable
-8 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, E-02, E-04, E-05, E-06, E-07, E-11, E-12, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, R-01, R-04, R-05, R-06, R-07, R-08, X-01, X-02 | planned | not applicable
+8 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, E-02, E-04, E-05, E-06, E-07, E-11, E-12, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, R-01, R-04, R-05, R-06, R-07, R-08, X-01, X-02 | planned | not applicable
 9 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -1360,9 +1361,15 @@ Related work includes E2E-009, AUD-011, B48.
 
 Run a supplied solver through development, qualification and reuse by an evaluator. Recheck the exposure, solver and challenger identities.
 
-The host remains responsible for fit quality and independent task selection.
+Old custom reports lack the solver seal. Requalify custom fits before binding them. Default report format is unchanged.
 
 Related work includes DEP-008, EVA-009.
+
+- [`EvaluatorResult._require_plan`](../../../src/librsi/evaluators.py#L235)
+- [`CalibratedEvaluator`](../../../src/librsi/autonomous/calibration.py#L18)
+- [`test_versioned_fitted_proxy_guides_development_only`](../../../tests/test_fitter_and_replication.py#L27)
+- [`test_fitter_binding_rejects_stale_exposures_and_substituted_solver`](../../../tests/test_fitter_and_replication.py#L57)
+- [`computation-review.md`](../../../docs/computation-review.md)
 
 ### H-37
 
@@ -1373,3 +1380,17 @@ Treat repeated direct, bound, callable and partial references to one implementat
 Code identity is insufficient to establish independent evidence.
 
 Related work includes EXP-016.
+
+- [`_executor_key`](../../../src/librsi/experimental/design.py#L219)
+- [`test_replication_rejects_transparent_aliases_but_accepts_different_runners`](../../../tests/test_fitter_and_replication.py#L94)
+- [`experimental-design.md`](../../../docs/experimental-design.md)
+
+### H-38
+
+**Decline a search observation after branch cancellation**
+
+Check the billed branch when sequential, parallel and delayed observations return. Reject late data before learning and preserve charges.
+
+A running callback must return or cooperate before search can settle.
+
+Related work includes SRC-008, ECO-010.

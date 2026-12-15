@@ -6,8 +6,9 @@ import math
 from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
+from functools import partial
 from statistics import fmean
-from types import MethodType
+from types import MethodType, MethodWrapperType
 from typing import Any
 
 from ..identity import FrozenMap, digest, freeze
@@ -207,6 +208,35 @@ class CounterfactualResult:
         return asdict(self)
 
 
+def _argument_key(value: Any) -> tuple[Any, ...]:
+    """Compare data configurations by value and opaque host objects by identity."""
+    try:
+        return type(value), digest(value)
+    except (TypeError, ValueError):
+        return (id(value),)
+
+
+def _executor_key(fn: Any) -> tuple[Any, ...]:
+    """Identify transparent aliases without merging different methods or settings."""
+    if isinstance(fn, partial) and type(fn).__call__ is partial.__call__:
+        key = _executor_key(fn.func)
+        if not fn.args and not fn.keywords:
+            return key
+        return (
+            "partial",
+            key,
+            tuple(_argument_key(arg) for arg in fn.args),
+            tuple((k, _argument_key(v)) for k, v in sorted(fn.keywords.items())),
+        )
+    if isinstance(fn, MethodType):
+        if fn.__func__ is type(fn.__self__).__call__:
+            return _executor_key(fn.__self__)
+        return "method", id(fn.__self__), id(fn.__func__)
+    if isinstance(fn, MethodWrapperType) and fn.__name__ == "__call__":
+        return _executor_key(fn.__self__)
+    return (id(fn),)
+
+
 def counterfactual(
     intervention: Intervention,
     cases: Sequence[Any],
@@ -225,16 +255,12 @@ def counterfactual(
 
     A claim is robust only if every adjusted lower bound clears the required
     gain. Independent replication additionally needs two distinct host runners.
+    The host must establish independence beyond detectable callable aliases.
     """
     case_root = EvidenceLedger().reserve("controlled", cases, families=families)
     units = tuple(families) if families is not None else tuple(str(i) for i in range(len(cases)))
     threshold = _number(threshold)
-    # Looking up the same instance method twice creates distinct wrappers.
-    # Compare its underlying function and receiver before funding replication.
-    runners = {
-        (id(fn.__self__), id(fn.__func__)) if isinstance(fn, MethodType) else id(fn)
-        for fn in executors.values()
-    }
+    runners = {_executor_key(fn) for fn in executors.values()}
     if (
         not executors
         or len(runners) != len(executors)

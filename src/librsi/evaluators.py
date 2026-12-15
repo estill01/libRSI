@@ -205,6 +205,14 @@ def evaluate_proxy(
     )
 
 
+def _development_scorer(plan: str, references: str, solver: str | None) -> str:
+    # Keep the original default seal. Versioned fitters need an explicit binding
+    # even when two methods happen to return the same coefficients.
+    if solver is None:
+        return digest([plan, references])
+    return digest([plan, references, "solver", _name(solver)])
+
+
 @dataclass(frozen=True, slots=True)
 class EvaluatorResult:
     """An operator report. Do not send assessment evidence to the optimizer."""
@@ -219,18 +227,30 @@ class EvaluatorResult:
     disposition: str
     evidence: FrozenMap
     reference_roots: FrozenMap
+    solver_identity: str | None = field(default=None, kw_only=True)
     # Older session reports can be rebound only by checking their registered
     # reference rows. Keep that check out of their serialized identity.
     _restored_binding: str | None = field(default=None, kw_only=True, repr=False, compare=False)
 
     def _require_plan(self) -> None:
+        expected_fit = "fit" if self.solver_identity is None else f"fit:{self.solver_identity}"
+        fits = {
+            row["recipient"]
+            for row in self.evidence["exposures"]
+            if row["stage"] == row["purpose"] == "development"
+            and (row["recipient"] == "fit" or row["recipient"].startswith("fit:"))
+        }
+        if fits != {expected_fit}:
+            raise ValueError("missing or inconsistent calibration development evidence")
         seal = self.evidence["seals"].get("development")
-        if seal is None:
+        if seal is None and self.solver_identity is None:
             expected = digest([self.plan.root, self.previous.root, self.reference_roots])
             if self._restored_binding == expected:
                 return
         elif seal == (
-            digest([self.plan.root, self.reference_roots["development"]]),
+            _development_scorer(
+                self.plan.root, self.reference_roots["development"], self.solver_identity
+            ),
             self.previous.root,
         ):
             return
@@ -276,6 +296,11 @@ class EvaluatorResult:
     def to_dict(self) -> dict[str, Any]:
         return {
             "plan": asdict(self.plan),
+            **(
+                {"solver_identity": self.solver_identity}
+                if self.solver_identity is not None
+                else {}
+            ),
             "previous": self.previous.to_dict(),
             "candidates": [item.to_dict() for item in self.candidates],
             "validation": [asdict(item) for item in self.validation],
@@ -373,8 +398,11 @@ def develop_evaluator(
         raise ValueError("declare nuisance tests for available signals")
     # A reference digest alone cannot be recomputed from a portable report.
     # Bind the plan and incumbent explicitly before opening the training split.
+    solver_identity = solver.identity if solver is not None else None
     registry.seal(
-        "development", candidates=[incumbent.root], scorer=digest([plan.root, roots["development"]])
+        "development",
+        candidates=[incumbent.root],
+        scorer=_development_scorer(plan.root, roots["development"], solver_identity),
     )
     registry.expose(
         "development", "fit" if solver is None else f"fit:{solver.identity}", purpose="development"
@@ -450,4 +478,5 @@ def develop_evaluator(
         disposition,
         FrozenMap(registry.to_dict()),
         FrozenMap(roots),
+        solver_identity=solver_identity,
     )

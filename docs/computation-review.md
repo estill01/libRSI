@@ -62,6 +62,13 @@ The solver identity appears in the proxy name and development exposure, or
 in the optional field on the polynomial observation. Omitting the argument
 retains the centered NumPy or scikit-learn fit and the existing record shape.
 
+When binding a qualified custom fit to a [calibrated
+evaluator](experimental-design.md), preserve the report's `solver_identity`.
+The development seal binds that identity to the plan, references and incumbent.
+The registered fitting exposure must agree. An older custom fit without that
+binding needs a new, independently qualified report. A proxy can guide search
+during development. Final application scoring still uses the direct evaluator.
+
 A rewrite has a simpler interface. For example,
 `expression.simplify(rewrite=lambda source, names: names[0] + " + 1")` supplies
 one proposal using the first declared variable. The library parses it against

@@ -170,7 +170,9 @@
       "src/librsi/symbolic/algebra.py::Expression.simplify",
       "docs/implementation/audit/ranges/check_ranges.py::main",
       "docs/implementation/audit/evidence/ranges-15e7674.json",
-      "docs/implementation/audit/installed_results.py::check_ranges"
+      "docs/implementation/audit/installed_results.py::check_ranges",
+      "src/librsi/evaluators.py::EvaluatorResult._require_plan",
+      "src/librsi/autonomous/calibration.py::CalibratedEvaluator"
     ],
     "tests": [
       "tests/test_dspy.py::test_dspy_uses_existing_typed_backend_and_preserves_native_lineage",
@@ -183,10 +185,12 @@
       "tests/test_audit_computation.py::test_invalid_solver_cannot_open_protected_splits",
       "tests/test_audit_computation.py::test_host_polynomial_fit_matches_sklearn_and_preserves_rank_error_and_budget",
       "tests/test_audit_computation.py::test_custom_rewrite_must_pass_grammar_and_separate_domain_proof",
-      "tests/test_audit_installed_results.py::test_lower_bounds_check_every_backend_and_keep_distinct_resolutions"
+      "tests/test_audit_installed_results.py::test_lower_bounds_check_every_backend_and_keep_distinct_resolutions",
+      "tests/test_fitter_and_replication.py::test_versioned_fitted_proxy_guides_development_only",
+      "tests/test_fitter_and_replication.py::test_fitter_binding_rejects_stale_exposures_and_substituted_solver"
     ],
     "verdict": "covered",
-    "finding": "Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. JAZ, DSPy and a host provider preserve request lineage. Seven strategies share scoring. Identified solvers can replace proxy or polynomial fitting without held-out data. Malformed responses fail and an unsafe simplification fails the independent domain check. Historical statistics, exact expression construction and proof replay retain their pinned semantics. The MIT-audited 15e7674 wheel passed five isolated Linux dependency configurations, including the ten direct minima on all three Python minors and two additional resolutions on 3.12. This evidence covers the tested versions only.",
+    "finding": "Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. JAZ, DSPy and a host provider preserve request lineage. Seven strategies share scoring. Identified solvers can replace proxy or polynomial fitting without held-out data. Malformed responses fail and an unsafe simplification fails the independent domain check. Historical statistics, exact expression construction and proof replay retain their pinned semantics. The MIT-audited 15e7674 wheel passed five isolated Linux dependency configurations, including the ten direct minima on all three Python minors and two additional resolutions on 3.12. This evidence covers the tested versions only. A custom fit now enters a native investigation and survives restart. Its sealed solver identity and exposure must match before the evaluator can use the report.",
     "gap": ""
   },
   "REP-001": {

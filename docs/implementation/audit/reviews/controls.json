@@ -211,15 +211,17 @@
   },
   "EXP-016": {
     "source": [
-      "src/librsi/experimental/design.py::counterfactual"
+      "src/librsi/experimental/design.py::counterfactual",
+      "src/librsi/experimental/design.py::_executor_key"
     ],
     "tests": [
       "tests/test_experimental.py::test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift",
       "tests/test_audit_controls.py::test_aliases_of_one_bound_executor_do_not_establish_independent_replication",
-      "tests/test_audit_controls.py::test_final_counterfactual_measurement_cannot_claim_replication_after_deadline"
+      "tests/test_audit_controls.py::test_final_counterfactual_measurement_cannot_claim_replication_after_deadline",
+      "tests/test_fitter_and_replication.py::test_replication_rejects_transparent_aliases_but_accepts_different_runners"
     ],
     "verdict": "covered",
-    "finding": "The host supplies separate executors and the report requires robust effects across them. Tests accept independent runner instances, reject both a repeated function and two references to the same instance method before spending, and prevent an expired final callback from establishing replication.",
+    "finding": "The host supplies separate executors and the report requires robust effects across them. Tests accept independent runner instances, reject both a repeated function and two references to the same instance method before spending, and prevent an expired final callback from establishing replication. Direct and partial aliases of a single callable cannot count as independent replication. Distinct runners still require host evidence of independence.",
     "gap": ""
   },
   "AUD-001": {
