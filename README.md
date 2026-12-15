@@ -18,6 +18,7 @@ the result and how much to spend. You can work entirely offline.
 | A project directory | [Inspect the workspace](docs/tuning-workspace.md) without importing the application. |
 | A trusted Python workflow and a few replayable functions | [Measure where time goes and find tunable settings](docs/tuning-scout.md). |
 | An explicit objective, examples and a correctness check | [Tune a function](docs/tuning.md) or [call an operation in another language](docs/tuning-operation.md). |
+| Several functions in the same workflow | [Collect them in one replay](docs/tuning-scout.md#collect-several-operations-in-one-replay) with separate quotas and correctness checks. |
 | Several possible investigations and a limited budget | [Compare expected gains after costs](docs/activity.md#choose-one-trial-by-expected-value) using measured activity. |
 | An improvement that helps only some requests | [Test bounded settings by request size](docs/tuning-route.md). |
 | A qualified recommendation | [Measure it on fresh traffic against direct alternatives](docs/tuning-followup.md), including the cost of looking up advice. |

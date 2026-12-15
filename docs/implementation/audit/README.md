@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1458 distinct tests across the reviews and work register, including 569 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1468 distinct tests across the reviews and work register, including 576 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 41 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 43 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,20 +37,21 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1129 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1136 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-26, R-25, X-11, X-12
+**Locally actionable** · D-29, H-90, H-91, H-92, R-25, X-11, X-12
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-26, R-25, X-03, X-04, X-11, X-12
-2. R-24, X-05
-3. R-02
-4. R-03
+1. D-29, H-90, H-91, H-92, R-25, X-03, X-04, X-11, X-12
+2. E-39, X-05
+3. R-24
+4. R-02
+5. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -227,6 +228,7 @@ Wave | Task | Needs | State | Effect
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
 19 | [X-16](#x-16) Recover missing exposure commitments from a matching historical slate | X-13, X-15 | checked | not applicable
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
+20 | [H-92](#h-92) Invalidate stale use after a failed Exchange refresh | X-15, X-16 | planned | not applicable
 21 | [E-29](#e-29) Check whether a simple direct policy already chooses the proposed actions | E-22, E-23 | reviewed | not applicable
 21 | [H-52](#h-52) Preserve large counts from proposal comparison through history replay | H-49, E-23 | checked | not applicable
 22 | [H-55](#h-55) Settle recursive utility before rounding large observations | H-52, H-46 | checked | not applicable
@@ -243,21 +245,25 @@ Wave | Task | Needs | State | Effect
 26 | [H-59](#h-59) Reconcile a later decision from the prior result, frozen plan and retained observations | D-20, H-57 | checked | not applicable
 26 | [H-82](#h-82) Price all measured pilot work in later evaluations | H-81, D-20 | checked | not applicable
 27 | [H-60](#h-60) Keep advice and actual dispatch identical for type-sensitive settings | D-20, H-59 | checked | not applicable
+27 | [H-91](#h-91) Settle direct and recursive probe differences before display rounding | E-38, H-75 | planned | not applicable
 28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
 28 | [H-84](#h-84) Compare observable Python answers and defaults consistently | H-60, D-14 | checked | not applicable
-29 | [D-26](#d-26) Collect and price several approved operations in one fresh workflow | D-12, D-21, D-22, H-84, H-85, D-28 | planned | not applicable
+29 | [D-26](#d-26) Collect and price several approved operations in one fresh workflow | D-12, D-21, D-22, H-84, H-85, D-28 | checked | not applicable
 29 | [D-27](#d-27) Handle local integer-indexed records with stable evidence identities | H-84 | checked | not applicable
+29 | [H-90](#h-90) Avoid durable disk traffic for a disposable comparison | H-83, H-84 | planned | not applicable
 29 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, H-58, H-59, H-60, H-61, D-20, E-30, R-19 | checked | not applicable
+30 | [D-29](#d-29) Feed measured investigation costs back into opportunity estimates | D-26, H-75 | planned | not applicable
 30 | [E-27](#e-27) Measure lookup costs on the same data in isolated builds | E-26, R-20 | measured | mixed
 30 | [E-28](#e-28) Check the value of a frozen recommendation on a fresh application panel | D-20, H-54, H-59, E-26, R-20 | measured | adverse
 30 | [E-31](#e-31) Exercise the cheaper policy and economic screen from an installed package | E-30, R-20 | checked | not applicable
+31 | [E-39](#e-39) Compare observed and estimated investigation costs on a shipping workflow | D-29, H-90 | planned | not applicable
 31 | [H-62](#h-62) Settle a serving recommendation against the complete host clock | E-28, H-59, H-60, H-61 | checked | not applicable
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
 33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, D-22, E-34 | checked | not applicable
 34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, H-77, R-22 | checked | not applicable
 35 | [R-25](#r-25) Check installed utility artifacts against approved digests | R-23 | planned | not applicable
-36 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | D-24, D-25, D-26, D-27, D-28, E-38, H-78, H-79, H-80, H-81, H-82, H-83, H-84, H-85, H-86, H-87, H-88, H-89, R-23, R-25, X-09, X-10, X-11, X-12, X-13, X-14, X-15, X-16 | planned | not applicable
+36 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | D-24, D-25, D-26, D-27, D-28, D-29, E-38, E-39, H-78, H-79, H-80, H-81, H-82, H-83, H-84, H-85, H-86, H-87, H-88, H-89, H-90, H-91, H-92, R-23, R-25, X-09, X-10, X-11, X-12, X-13, X-14, X-15, X-16 | planned | not applicable
 37 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 38 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -1804,8 +1810,8 @@ CPython monitoring observes explicitly approved, synchronous module-level code. 
 
 Related work includes B36, B46.
 
-- [`scout`](../../../src/librsi/tuning/scouting.py#L134)
-- [`collect`](../../../src/librsi/tuning/_collection.py#L120)
+- [`scout`](../../../src/librsi/tuning/scouting.py#L159)
+- [`collect`](../../../src/librsi/tuning/_collection.py#L121)
 - [`Capture.collect`](../../../src/librsi/tuning/capturing.py#L347)
 - [`run.py`](../../../examples/stockroom/run.py)
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
@@ -1897,7 +1903,7 @@ The focused cases ran on CPython 3.12.14, 3.13.5 and 3.14.10. In a local 27,940-
 Related work includes DSC-089.
 
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
-- [`_checked_controls`](../../../src/librsi/tuning/scouting.py#L33)
+- [`_checked_controls`](../../../src/librsi/tuning/scouting.py#L35)
 - [`_monitor`](../../../src/librsi/tuning/profiling.py#L90)
 - [`test_scout_rejects_stale_literal_choices_before_the_replay`](../../../tests/test_tuning_scout.py#L234)
 - [`test_scout_checks_literal_controls_without_evaluating_other_annotations`](../../../tests/test_tuning_scout.py#L243)
@@ -1916,7 +1922,7 @@ Requires an explicitly trusted caller and stable application. Matching tests aut
 Related work includes DSC-089.
 
 - [`match`](../../../src/librsi/tuning/_peers.py#L52)
-- [`scout`](../../../src/librsi/tuning/scouting.py#L134)
+- [`scout`](../../../src/librsi/tuning/scouting.py#L159)
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
 - [`main`](../../../examples/digit_search/lookup.py#L66)
 - [`test_matching_assertions_shortlist_without_running_a_substitute`](../../../tests/test_tuning_substitutes.py#L75)
@@ -2494,7 +2500,7 @@ Only supported literal assertions and up to 256 independent, scalar settings. Te
 Related work includes B36, DSC-089.
 
 - [`normalize`](../../../src/librsi/tuning/_regressions.py#L20)
-- [`NoEligibleControls`](../../../src/librsi/tuning/scouting.py#L23)
+- [`NoEligibleControls`](../../../src/librsi/tuning/scouting.py#L25)
 - [`Capture.prepare`](../../../src/librsi/tuning/capturing.py#L358)
 - [`tuning-project.md`](../../../docs/tuning-project.md)
 - [`test_control_specific_contract_is_paid_per_candidate_and_can_veto`](../../../tests/test_tuning_preflight.py#L55)
@@ -3113,7 +3119,7 @@ Only fixed synchronous functions and approved defaulted keyword-only settings ar
 Related work includes DSC-016, B36, B46.
 
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
-- [`_menu`](../../../src/librsi/tuning/scouting.py#L53)
+- [`_menu`](../../../src/librsi/tuning/scouting.py#L55)
 - [`test_frozen_explicit_switches_survive_profiling_collection_and_qualification`](../../../tests/test_tuning_scout_spaces.py#L46)
 - [`test_menu_replaces_only_its_function_controls_and_respects_project_tests`](../../../tests/test_tuning_scout_spaces.py#L95)
 - [`test_invalid_function_controls_defaults_and_choices_never_start_workload`](../../../tests/test_tuning_scout_spaces.py#L135)
@@ -3297,7 +3303,7 @@ Related work includes B36, B46.
 
 - [`Activity.rank`](../../../src/librsi/tuning/activity.py#L253)
 - [`ProfileReport._covers`](../../../src/librsi/tuning/profiling.py#L222)
-- [`scout`](../../../src/librsi/tuning/scouting.py#L134)
+- [`scout`](../../../src/librsi/tuning/scouting.py#L159)
 - [`select`](../../../src/librsi/tuning/selection.py#L26)
 - [`test_automatic_and_direct_selection_distinguish_equal_display_shares`](../../../tests/test_opportunity_order.py#L40)
 - [`test_zero_totals_error_thresholds_and_true_ties`](../../../tests/test_opportunity_order.py#L68)
@@ -3929,6 +3935,25 @@ A workflow is trusted host code. Observations, search, deployment and disclosure
 
 Related work includes B36, B46, ECO-007, ECO-008.
 
+- [`_collection.py`](../../../src/librsi/tuning/_collection.py)
+- [`collection.py`](../../../src/librsi/tuning/collection.py)
+- [`scouting.py`](../../../src/librsi/tuning/scouting.py)
+- [`__init__.py`](../../../src/librsi/tuning/__init__.py)
+- [`priorities.py`](../../../src/librsi/tuning/priorities.py)
+- [`test_tuning_collection.py`](../../../tests/test_tuning_collection.py)
+- [`README.md`](../../../README.md)
+- [`tuning-scout.md`](../../../docs/tuning-scout.md)
+- [`test_one_fresh_workflow_handles_nesting_recursion_and_independent_quotas`](../../../tests/test_tuning_collection.py#L68)
+- [`test_measured_caps_host_prices_and_impact_horizon_can_reverse_the_ranking`](../../../tests/test_tuning_collection.py#L122)
+- [`test_missing_approval_duplicate_or_mixed_keys_never_run_the_application`](../../../tests/test_tuning_collection.py#L174)
+- [`test_failure_or_monitor_change_discards_all_retained_rows`](../../../tests/test_tuning_collection.py#L190)
+- [`test_no_second_dispatch_or_leaked_rows_after_cancellation`](../../../tests/test_tuning_collection.py#L222)
+- [`test_refuse_partial_tool_setup_without_leaving_events`](../../../tests/test_tuning_collection.py#L254)
+- [`test_omissions_in_one_window_do_not_contaminate_another`](../../../tests/test_tuning_collection.py#L277)
+- [`test_an_unfundable_quote_does_not_suppress_a_sibling`](../../../tests/test_tuning_collection.py#L298)
+- [`test_screen_cannot_send_a_short_forecast_to_a_more_optimistic_review`](../../../tests/test_tuning_collection.py#L324)
+- [`test_fixed_study_cost_must_survive_into_the_actual_impact_check`](../../../tests/test_tuning_collection.py#L348)
+
 ### D-27
 
 **Handle local integer-indexed records with stable evidence identities**
@@ -4161,3 +4186,53 @@ Related work includes EX-5, T-08, T-09.
 - [`test_missing_revised_or_duplicated_inputs_cannot_reseal_history`](../../../tests/test_exchange_cohort_archive.py#L109)
 - [`test_supplements_cannot_cross_owner_boundaries_or_renew_withdrawn_authority`](../../../tests/test_exchange_cohort_archive.py#L131)
 - [`test_inconsistent_supplement_fails_closed_before_dispatch`](../../../tests/test_exchange_cohort_archive.py#L165)
+
+### D-29
+
+**Feed measured investigation costs back into opportunity estimates**
+
+Include the actual host work of earlier comparable local trials when screening fresh observations. Keep cold and warm costs distinguishable, preserve original prices and require matching trial structure.
+
+No portable guarantee about future setup time or workload. External delays and adoption remain host assumptions.
+
+Related work includes ECO-007, ECO-008, B36, B46.
+
+### H-90
+
+**Avoid durable disk traffic for a disposable comparison**
+
+Cut disposable journal and copy overhead while retaining the same gates, callback accounting, observations and fallback. Explicit profiles must retain durable issuance, recovery and synchronization.
+
+One-shot local runs cannot resume after process exit. The framework must never use this mode for a persistent profile.
+
+Related work includes AUD-009, EVA-011, EVA-012.
+
+### H-91
+
+**Settle direct and recursive probe differences before display rounding**
+
+Reproduce and reject an exactly tied selector and an apparent gain masking a loss after per-probe charges. Recheck implications for original measurements.
+
+Protecting the comparison does not establish any incremental value from recursion.
+
+Related work includes E2E-009, DSC-084.
+
+### H-92
+
+**Invalidate stale use after a failed Exchange refresh**
+
+Withdraw previously permitted use following a failed authority refresh, including independent registry errors and restart. Preserve unrelated lease scopes.
+
+A failed refresh is evidence of missing authority. The host controls availability and active remote callbacks.
+
+Related work includes EX-5, T-09.
+
+### E-39
+
+**Compare observed and estimated investigation costs on a shipping workflow**
+
+Run isolated cold and warm trials with separate training and independent checks on two operations. Measure all stage costs including holds, compare callback forecasts with observed costs and a simple direct implementation.
+
+One local Python example is not representative of all hosting conditions or applications.
+
+Related work includes B36, B46, ECO-007, ECO-008, REV-4.

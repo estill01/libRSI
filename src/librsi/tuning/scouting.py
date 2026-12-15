@@ -10,12 +10,14 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
+from ..discovery.understand import ApplicationMap
 from ..identity import FrozenMap
 from ._binding import Fn, _choices, bind_function, parameters, signature
 from ._collection import _fixed
 from ._peers import match
 from .activity import Opportunity
 from .capturing import Capture, capture
+from .collection import CaptureSet, Operation, Setting
 from .profiling import ProfileReport, profile_workload
 from .project import Project
 
@@ -87,6 +89,29 @@ class Scout:
     _functions: Mapping[str, Fn] = field(repr=False)
     substitutes: FrozenMap = field(default_factory=lambda: FrozenMap({}))
     _declarations: FrozenMap = field(default_factory=FrozenMap, repr=False)
+
+    _minimum_calls: int = field(default=3, repr=False)
+    _minimum_time_coverage: float = field(default=0.5, repr=False)
+
+    @property
+    def application(self) -> ApplicationMap:
+        """The inspected map for selecting and pricing explicit plans."""
+        return self._project.application
+
+    def capture_many(
+        self,
+        operations: Sequence[Operation],
+        *,
+        group: Setting[str | None] = None,
+        capacity: Setting[int] = 32,
+        max_bytes: Setting[int] = 1 << 20,
+    ) -> CaptureSet:
+        """Open separate windows for a single fresh workflow, without running it.
+
+        List eligible functions or their exact component names. Each option
+        can be shared or supplied as a mapping over exactly this selection.
+        """
+        return CaptureSet(self, operations, group=group, capacity=capacity, max_bytes=max_bytes)
 
     @property
     def lead(self) -> Opportunity | None:
@@ -265,4 +290,6 @@ def scout(
         MappingProxyType(functions),
         FrozenMap(substitutes),
         FrozenMap(declarations),
+        minimum_calls,
+        minimum_time_coverage,
     )

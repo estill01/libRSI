@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import KW_ONLY, asdict, dataclass
+from dataclasses import KW_ONLY, asdict, dataclass, replace
 from fractions import Fraction
 from typing import Any
 
@@ -116,6 +116,34 @@ def prioritize(
     window is one period. All estimates, observed returns and available funds
     must use the same unit. The host remains responsible for authorization.
     """
+    return _prioritize(
+        activity,
+        estimates,
+        available=available,
+        unit=unit,
+        policy=policy,
+        application=application,
+        focus=focus,
+        minimum_calls=minimum_calls,
+        maximum_calls=maximum_calls,
+        minimum_time_coverage=minimum_time_coverage,
+    )
+
+
+def _prioritize(
+    activity: Activity | ProfileReport,
+    estimates: Sequence[TrialEstimate],
+    *,
+    available: float,
+    policy: AllocationPolicy,
+    application: _Application | None,
+    minimum_calls: int,
+    maximum_calls: int | None,
+    minimum_time_coverage: float | None,
+    unit: str = "elapsed_ns",
+    focus: str = "auto",
+    prices: dict[str, FrozenMap] | None = None,
+) -> TrialDecision:
     _number("available", available)
     _text(unit)
     if not isinstance(policy, AllocationPolicy):
@@ -147,14 +175,34 @@ def prioritize(
             depth=option.depth,
             decision=skipped.get(name, "no-supported-signal"),
         )
+        if prices is not None:
+            rows[name]["pricing"] = prices[name]
+            rows[name]["next_cost"] = prices[name]["total_ns"]
     candidates: list[tuple[Fraction, Fraction, Lead]] = []
     for index, lead in enumerate(leads, 1):
         name = lead.component
         row = rows[name]
         option = offers[name]
         row.update(signal=lead.focus, share=lead.share, activity_rank=index, observed=lead.observed)
+        price = prices[name] if prices is not None else None
+        if price is not None and set(price["omissions"]) - {"after_capacity"}:
+            row.update(decision="incomplete-capture")
+            continue
         if lead.dropped:
             row.update(decision="dropped-observations", dropped=lead.dropped)
+            continue
+        if (
+            price is not None
+            and price["verification_uses"] is not None
+            and price["verification_uses"] > price["forecast_uses"]
+        ):
+            row.update(decision="unsupported-horizon")
+            continue
+        if price is not None and not price["setup_covered"]:
+            row.update(decision="unpriced-overhead")
+            continue
+        if price is not None and price["uses"] >= 2**63:
+            row.update(decision="unbounded-horizon")
             continue
         if _price(option.next_cost) > _price(available):
             row.update(decision="unfunded")
@@ -164,16 +212,19 @@ def prioritize(
         study = Opportunity(
             target=name,
             strategy=row["plan"],
-            recent_uses=(lead.outer_calls,),
+            recent_uses=(lead.outer_calls if price is None else price["uses"],),
             returns=option.returns,
             next_cost=option.next_cost,
             remaining_gain_per_use=ceiling,
             depth=option.depth,
         )
-        forecast, net = policy._estimate(study, measured_cap=exact)
+        # A measured price already applies periods and the approved use
+        # horizon. Keep a shorter horizon exact even for multiple periods.
+        forecast_policy = policy if price is None else replace(policy, periods=1)
+        forecast, net = forecast_policy._estimate(study, measured_cap=exact)
         row.update(
             remaining_gain_per_use=ceiling,
-            future_uses=forecast.future_uses,
+            future_uses=forecast.future_uses if price is None else price["uses"],
             marginal_gain_per_use=forecast.marginal_gain_per_use,
             expected_net=forecast.expected_net,
             historical_cost=forecast.historical_cost,
@@ -181,6 +232,9 @@ def prioritize(
         )
         if _price(forecast.expected_net) != net:
             row["net_ratio"] = [net.numerator, net.denominator]
+        if price is not None and net <= price["minimum_net_ns"]:
+            row["decision"] = "low-value"
+            continue
         if forecast.decision == "continue":
             candidates.append((-net, _price(option.next_cost), lead))
             row["decision"] = "alternative"
@@ -197,7 +251,9 @@ def prioritize(
             best, tuple(item[2] for item in candidates[1:]), eligible[selected]
         )
     report = dict(
-        schema="librsi.trial-decision/v1",
+        schema="librsi.trial-decision/v1"
+        if prices is None
+        else "librsi.measured-trial-decision/v1",
         selected=selected,
         trials=rows,
         unit=unit,

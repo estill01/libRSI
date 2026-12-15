@@ -5190,7 +5190,9 @@
         "D-26",
         "D-27",
         "D-28",
+        "D-29",
         "E-38",
+        "E-39",
         "H-78",
         "H-79",
         "H-80",
@@ -5203,6 +5205,9 @@
         "H-87",
         "H-88",
         "H-89",
+        "H-90",
+        "H-91",
+        "H-92",
         "R-23",
         "R-25",
         "X-09",
@@ -5447,7 +5452,7 @@
         "H-85",
         "D-28"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "B36",
         "B46",
@@ -5456,7 +5461,26 @@
       ],
       "acceptance": "Observe a set of distinct approved functions once with per-function caps, preserve explicit grouping and independent verification, and connect local plans to opportunity pricing without duplicate host dispatch.",
       "limit": "A workflow is trusted host code. Observations, search, deployment and disclosure require separate decisions.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/_collection.py",
+        "src/librsi/tuning/collection.py",
+        "src/librsi/tuning/scouting.py",
+        "src/librsi/tuning/__init__.py",
+        "src/librsi/tuning/priorities.py",
+        "tests/test_tuning_collection.py",
+        "README.md",
+        "docs/tuning-scout.md",
+        "tests/test_tuning_collection.py::test_one_fresh_workflow_handles_nesting_recursion_and_independent_quotas",
+        "tests/test_tuning_collection.py::test_measured_caps_host_prices_and_impact_horizon_can_reverse_the_ranking",
+        "tests/test_tuning_collection.py::test_missing_approval_duplicate_or_mixed_keys_never_run_the_application",
+        "tests/test_tuning_collection.py::test_failure_or_monitor_change_discards_all_retained_rows",
+        "tests/test_tuning_collection.py::test_no_second_dispatch_or_leaked_rows_after_cancellation",
+        "tests/test_tuning_collection.py::test_refuse_partial_tool_setup_without_leaving_events",
+        "tests/test_tuning_collection.py::test_omissions_in_one_window_do_not_contaminate_another",
+        "tests/test_tuning_collection.py::test_an_unfundable_quote_does_not_suppress_a_sibling",
+        "tests/test_tuning_collection.py::test_screen_cannot_send_a_short_forecast_to_a_more_optimistic_review",
+        "tests/test_tuning_collection.py::test_fixed_study_cost_must_survive_into_the_actual_impact_check"
+      ],
       "effect": "not applicable"
     },
     "D-27": {
@@ -5773,6 +5797,92 @@
         "tests/test_exchange_cohort_archive.py::test_supplements_cannot_cross_owner_boundaries_or_renew_withdrawn_authority",
         "tests/test_exchange_cohort_archive.py::test_inconsistent_supplement_fails_closed_before_dispatch"
       ],
+      "effect": "not applicable"
+    },
+    "D-29": {
+      "title": "Feed measured investigation costs back into opportunity estimates",
+      "needs": [
+        "D-26",
+        "H-75"
+      ],
+      "state": "planned",
+      "links": [
+        "ECO-007",
+        "ECO-008",
+        "B36",
+        "B46"
+      ],
+      "acceptance": "Include the actual host work of earlier comparable local trials when screening fresh observations. Keep cold and warm costs distinguishable, preserve original prices and require matching trial structure.",
+      "limit": "No portable guarantee about future setup time or workload. External delays and adoption remain host assumptions.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-90": {
+      "title": "Avoid durable disk traffic for a disposable comparison",
+      "needs": [
+        "H-83",
+        "H-84"
+      ],
+      "state": "planned",
+      "links": [
+        "AUD-009",
+        "EVA-011",
+        "EVA-012"
+      ],
+      "acceptance": "Cut disposable journal and copy overhead while retaining the same gates, callback accounting, observations and fallback. Explicit profiles must retain durable issuance, recovery and synchronization.",
+      "limit": "One-shot local runs cannot resume after process exit. The framework must never use this mode for a persistent profile.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-91": {
+      "title": "Settle direct and recursive probe differences before display rounding",
+      "needs": [
+        "E-38",
+        "H-75"
+      ],
+      "state": "planned",
+      "links": [
+        "E2E-009",
+        "DSC-084"
+      ],
+      "acceptance": "Reproduce and reject an exactly tied selector and an apparent gain masking a loss after per-probe charges. Recheck implications for original measurements.",
+      "limit": "Protecting the comparison does not establish any incremental value from recursion.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-92": {
+      "title": "Invalidate stale use after a failed Exchange refresh",
+      "needs": [
+        "X-15",
+        "X-16"
+      ],
+      "state": "planned",
+      "links": [
+        "EX-5",
+        "T-09"
+      ],
+      "acceptance": "Withdraw previously permitted use following a failed authority refresh, including independent registry errors and restart. Preserve unrelated lease scopes.",
+      "limit": "A failed refresh is evidence of missing authority. The host controls availability and active remote callbacks.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "E-39": {
+      "title": "Compare observed and estimated investigation costs on a shipping workflow",
+      "needs": [
+        "D-29",
+        "H-90"
+      ],
+      "state": "planned",
+      "links": [
+        "B36",
+        "B46",
+        "ECO-007",
+        "ECO-008",
+        "REV-4"
+      ],
+      "acceptance": "Run isolated cold and warm trials with separate training and independent checks on two operations. Measure all stage costs including holds, compare callback forecasts with observed costs and a simple direct implementation.",
+      "limit": "One local Python example is not representative of all hosting conditions or applications.",
+      "refs": [],
       "effect": "not applicable"
     }
   }

@@ -507,7 +507,9 @@
       "src/librsi/tuning/priorities.py::TrialEstimate._ceiling",
       "src/librsi/tuning/priorities.py::TrialDecision.run",
       "src/librsi/tuning/selection.py::_candidates",
-      "src/librsi/tuning/activity.py::Opportunity.outer_calls"
+      "src/librsi/tuning/activity.py::Opportunity.outer_calls",
+      "src/librsi/tuning/collection.py::CaptureSet.prioritize",
+      "src/librsi/tuning/priorities.py::_prioritize"
     ],
     "tests": [
       "tests/test_resources.py::test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search",
@@ -520,10 +522,15 @@
       "tests/test_tuning_priorities.py::test_profile_self_time_can_supply_a_cap_only_with_adequate_coverage",
       "tests/test_tuning_recursive_traffic.py::test_billing_profile_counts_one_use_for_each_collectible_request",
       "tests/test_tuning_recursive_traffic.py::test_recursive_measured_ceiling_and_pilot_history_use_the_same_call_unit",
-      "tests/test_tuning_recursive_traffic.py::test_aggregate_recursion_keeps_raw_totals_and_breaks_ties_by_outer_volume"
+      "tests/test_tuning_recursive_traffic.py::test_aggregate_recursion_keeps_raw_totals_and_breaks_ties_by_outer_volume",
+      "tests/test_tuning_collection.py::test_one_fresh_workflow_handles_nesting_recursion_and_independent_quotas",
+      "tests/test_tuning_collection.py::test_measured_caps_host_prices_and_impact_horizon_can_reverse_the_ranking",
+      "tests/test_tuning_collection.py::test_an_unfundable_quote_does_not_suppress_a_sibling",
+      "tests/test_tuning_collection.py::test_screen_cannot_send_a_short_forecast_to_a_more_optimistic_review",
+      "tests/test_tuning_collection.py::test_fixed_study_cost_must_survive_into_the_actual_impact_check"
     ],
     "verdict": "covered",
-    "finding": "Utilization is estimated from recent equal-duration traffic and a planning horizon. Tests exclude an older high-traffic period, project 200 uses from the latest 80 and 120, and independently compute discounted future uses for a contextual selector. Recent traffic enters the calculation as a rational mean. A nonterminating mean and three discounted periods preserve exact break-even. A local decision now connects per-operation traffic to a prepared trial. The allocator retains the exact ratio of total observed work or self time to calls for the measured ceiling. The host chooses the horizon. Three independent billing requests create 153 recursive frames. At one cent of headroom per request the five-cent trial correctly holds at a projected loss of 4.7 cents.",
+    "finding": "Utilization is estimated from recent equal-duration traffic and a planning horizon. Tests exclude an older high-traffic period, project 200 uses from the latest 80 and 120, and independently compute discounted future uses for a contextual selector. Recent traffic enters the calculation as a rational mean. A nonterminating mean and three discounted periods preserve exact break-even. A local decision now connects per-operation traffic to a prepared trial. The allocator retains the exact ratio of total observed work or self time to calls for the measured ceiling. The host chooses the horizon. Three independent billing requests create 153 recursive frames. At one cent of headroom per request the five-cent trial correctly holds at a projected loss of 4.7 cents. One fresh workflow can supply distinct metered opportunities. The elapsed-time screen separates self-time headroom from inclusive replay cost, uses the full call cap, and holds proposals with a longer verification horizon.",
     "gap": ""
   },
   "ECO-008": {
@@ -553,7 +560,8 @@
       "src/librsi/autonomous/impact.py::_pilot_charge",
       "src/librsi/tuning/_pilot_review.py::charged",
       "src/librsi/tuning/_follow_plan.py::_rates",
-      "src/librsi/tuning/_pilot_plan.py::_item"
+      "src/librsi/tuning/_pilot_plan.py::_item",
+      "src/librsi/tuning/_collection.py::collect_windows"
     ],
     "tests": [
       "tests/test_resources.py::test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search",
@@ -585,10 +593,14 @@
       "tests/test_tuning_pilot_charges.py::test_charging_the_whole_pilot_reverses_a_favorable_followup",
       "tests/test_tuning_pilot_charges.py::test_impact_can_hold_on_pilot_cost_and_cannot_be_repriced_into_approval",
       "tests/test_tuning_pilot_charges.py::test_abandoned_measurements_carry_actual_spend_into_independent_main",
-      "tests/test_tuning_recursive_traffic.py::test_recursive_measured_ceiling_and_pilot_history_use_the_same_call_unit"
+      "tests/test_tuning_recursive_traffic.py::test_recursive_measured_ceiling_and_pilot_history_use_the_same_call_unit",
+      "tests/test_tuning_collection.py::test_measured_caps_host_prices_and_impact_horizon_can_reverse_the_ranking",
+      "tests/test_tuning_collection.py::test_no_second_dispatch_or_leaked_rows_after_cancellation",
+      "tests/test_tuning_collection.py::test_omissions_in_one_window_do_not_contaminate_another",
+      "tests/test_tuning_collection.py::test_fixed_study_cost_must_survive_into_the_actual_impact_check"
     ],
     "verdict": "covered",
-    "finding": "The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance. Selection now uses the unrounded figures for affordability, comparison with the minimum net, and ranking. Tests distinguish a tied amount from the next unit even above 2**53. A route that exceeds the remaining allowance by a small confirmation fee no longer displaces an affordable one. The funded route reaches qualification. A measured workload with two candidate trials selects the smaller workload because its expected net benefit is higher. A call cap, missing coverage, dropped observations, prior stagnation, or a failed qualification prevents further calls outside the approved trial. The decision correctly maximized its own forecast in a real database exercise but missed the better return by 53.65 MB in projected file volume. The independent review charges each plan for all 57 files it used. A separate paired pilot now charges all exploratory options before ranking an independent main trial. It cannot let a displayed tie or protected error through. On fresh generated file panels, paying for the pilot gained 49.65 MB over the ordinary forecast in one scenario. It lost to the better fixed rule in three. One held pilot still paid 4.73 MB. Version 2 caps the estimate at the observed gain per request. An uneven sample losing eleven units overall now blocks a positive per-group recommendation. Earlier receipts retain their original rule. The main result carries all measured pilot usage separately. Six projected uses at five units each fail to repay 32 calls, including 16 for the pilot. The same hold survives restart. The pilot screen uses the same root request denominator for current headroom and earlier per-use returns.",
+    "finding": "The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance. Selection now uses the unrounded figures for affordability, comparison with the minimum net, and ranking. Tests distinguish a tied amount from the next unit even above 2**53. A route that exceeds the remaining allowance by a small confirmation fee no longer displaces an affordable one. The funded route reaches qualification. A measured workload with two candidate trials selects the smaller workload because its expected net benefit is higher. A call cap, missing coverage, dropped observations, prior stagnation, or a failed qualification prevents further calls outside the approved trial. The decision correctly maximized its own forecast in a real database exercise but missed the better return by 53.65 MB in projected file volume. The independent review charges each plan for all 57 files it used. A separate paired pilot now charges all exploratory options before ranking an independent main trial. It cannot let a displayed tie or protected error through. On fresh generated file panels, paying for the pilot gained 49.65 MB over the ordinary forecast in one scenario. It lost to the better fixed rule in three. One held pilot still paid 4.73 MB. Version 2 caps the estimate at the observed gain per request. An uneven sample losing eleven units overall now blocks a positive per-group recommendation. Earlier receipts retain their original rule. The main result carries all measured pilot usage separately. Six projected uses at five units each fail to repay 32 calls, including 16 for the pilot. The same hold survives restart. The pilot screen uses the same root request denominator for current headroom and earlier per-use returns. The measured screen ranks only complete eligible windows, keeps declined alternatives unexecuted and includes declared setup and serving costs. Call estimates can severely understate cold startup and journal time.",
     "gap": ""
   },
   "ECO-009": {

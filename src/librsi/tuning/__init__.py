@@ -7,6 +7,7 @@ from ._pilot_journal import pilot_record
 from .accounting import PricedAdvice, account_followup
 from .activity import Activity, Opportunity
 from .capturing import Capture, capture
+from .collection import CaptureSet
 from .followup import FollowUp
 from .operation import prepare_operation
 from .pilot import Pilot, PilotStudy, prepare_pilot, resume_pilot, verify_pilot
@@ -22,6 +23,7 @@ from .workspace import Workspace, workspace
 __all__ = [
     "Activity",
     "Capture",
+    "CaptureSet",
     "capture",
     "Project",
     "Route",

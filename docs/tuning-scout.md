@@ -124,6 +124,89 @@ else:
    verification stores up to three times, giving at most 120 calls.
    The host owns both original replays and their separate costs.
 
+## Collect several operations in one replay
+
+For a workflow that calls more than one promising function, collect
+separate examples in **one** new workflow. Choose the exact functions or
+component names to observe. Each needs an eligible measured opportunity.
+Here the host supplies two shipment functions, separate input windows and
+fresh reference answers for each operation. Both functions take an
+argument named `consignment`.
+
+```python
+from librsi.autonomous import Budget, ImpactPolicy
+from librsi.resources import AllocationPolicy
+from librsi.tuning import scout
+
+approved = [summarize, top_charge]
+ranking = scout("./app", initial_workload, allow=approved, inline_generators=True)
+batch = ranking.capture_many(approved, group="consignment", capacity=12)
+counts = batch.collect(fresh_workload)
+
+for fn in approved:
+    batch.prepare(
+        fn,
+        verification=independent_answers[fn],
+        impact=ImpactPolicy(uses=2400, value_per_unit=1e-9,
+                            compute_unit_cost=1e-9, cost_per_second=1),
+        budget=Budget(compute_units=144, seconds=3),
+    )
+
+decision = batch.prioritize(
+    available_ns=1_200_000_000,
+    policy=AllocationPolicy(periods=200),
+)
+print(decision.report["trials"])
+if decision.investigation:  # only run within the host's separate experiment permission
+    recommendation = decision.run()
+    print(recommendation.result.disposition, recommendation.config)
+```
+
+This example assumes 12 independent requests per operation per period.
+The prices are illustrative. If one operation has fewer requests, its
+forecast may fall short of the approved verification horizon. A review
+at a longer horizon could turn a loss into an apparent gain, so this
+decision holds it with `unsupported-horizon`. Set a defensible horizon
+before the study. A shorter verification horizon caps both decisions.
+
+- `capacity`, `group` and `max_bytes` accept either one value per set or a
+  mapping with exactly one entry per selected operation. The total storage
+  allowance is the sum of the per-window allowances. Counts are available
+  before planning via `batch.summary()`.
+- Collection visits the original functions on the calling thread, including
+  nested calls to another selected function. Each function counts its own
+  outer invocations. An exception leaving the workflow, a changed monitoring
+  hook or a changed target discards the entire collection. A conflicting
+  answer invalidates only its own window. `batch.cancel()` clears retained
+  inputs and cancels prepared trials. In-flight host calls may finish.
+- `batch.prepare(fn, ...)` supports [single-window planning](tuning-capture.md).
+  Each trial needs its own permissions, fresh answers and independent groups.
+  A window with dropped calls or explicit overrides is ineligible for automatic
+  pricing even if the host allowed a partial trial. A planned capacity cutoff
+  remains visible. Only prepare the comparisons you want to consider.
+- `prioritize` uses the original coverage and call requirements. The optimistic
+  gain per use cannot exceed measured **self** time per outer call. Replay cost
+  uses **inclusive** time per outer call, rounded up and multiplied by the full
+  call ceiling. `call_floor_ns` can raise the estimated cost of a call.
+  Do not sum projected gains from nested operations.
+- For a priced trial the screen converts charges to whole nanoseconds at
+  `value_per_unit`, rounding costs up. It takes the higher of the replay
+  estimate and the declared compute plus clock charge, then adds fixed
+  setup and serving charges. `overhead_ns` is a fixed cost floor. If the
+  approved `setup_cost` cannot cover it, the trial holds as
+  `unpriced-overhead`. Both floors accept per-operation mappings over
+  the prepared trials. The `pricing` entry records the assumptions.
+- `available_ns` limits the **estimate**. Framework startup, storage, collecting
+  evidence, slower alternatives and host costs can dominate actual elapsed
+  time. Use a native `Budget` to enforce limits at dispatch. Include known
+  fixed costs in `ImpactPolicy.setup_cost`, specify a time price for elapsed
+  work and [check realized expenses](tuning-impact.md) before use. The host
+  retains its current method in all cases.
+- For another objective, supply `objective` and `measure` when preparing
+  that trial. Use [explicit prices](activity.md#choose-one-trial-by-expected-value)
+  via `prioritize(ranking.profile, estimates, application=ranking.application,
+  unit=unit, available=limit)`. Keep all estimates in the same unit.
+
 ## Approve settings without changing the function
 
 Suppose your application already calls
