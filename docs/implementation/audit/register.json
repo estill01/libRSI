@@ -1118,6 +1118,7 @@
         "R-14",
         "R-15",
         "R-16",
+        "R-17",
         "X-01",
         "X-02"
       ],
@@ -3157,6 +3158,35 @@
         "docs/implementation/audit/rebuild.sh",
         "tests/test_audit_candidate.py::test_record_binds_sources_generated_members_and_both_wheels",
         "tests/test_audit_candidate.py::test_one_replaced_member_cannot_pass_as_an_independent_rebuild"
+      ],
+      "effect": "not applicable"
+    },
+    "R-17": {
+      "title": "Resolve installed ranking and pricing checks to the updated build",
+      "needs": [
+        "R-16",
+        "A-09"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-090",
+        "EVA-011",
+        "SRC-010",
+        "E2E-009"
+      ],
+      "acceptance": "Check the exact installed wheel and every setup, call and teardown on the 27 revised cases. Keep earlier receipts attached to their tested builds. Display a separate candidate filter.",
+      "limit": "This covers the changed ranking, frequency and capped spending cases on one Linux interpreter. The wider evidence remains historical.",
+      "refs": [
+        "docs/implementation/audit/ranking_observe.py",
+        "docs/implementation/audit/evidence/ranking-c5d2660.json",
+        "docs/implementation/audit/observations.md",
+        "docs/implementation/audit/ranking-selection.json",
+        "tests/test_audit_ranking_observe.py::test_new_case_list_and_distribution_cannot_be_swapped",
+        "tests/test_audit_ranking_observe.py::test_incomplete_or_unrelated_ranking_run_is_rejected",
+        "tests/test_reuse_capped.py::test_real_fees_stress_and_protected_losses_still_apply",
+        "tests/test_reuse_capped.py::test_bad_direct_telemetry_cannot_supply_a_receipt",
+        "tests/test_reuse_capped.py::test_budget_classes_are_disjoint_and_all_streams_must_match",
+        "tests/test_exchange_lifecycle.py::test_secondary_loss_respects_direction_groups_and_fresh_decisions"
       ],
       "effect": "not applicable"
     }

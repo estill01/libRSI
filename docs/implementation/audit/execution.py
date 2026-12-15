@@ -174,6 +174,13 @@ def reconcile(data: Row) -> Row:
             ),
             historical_reports=len(data["historical"]["runs"]),
             installed_reports=len(iruns),
+            candidate=sum(
+                any(
+                    iruns[current[ref]["run"]]["revision"] == data["installed"]["candidate"]
+                    for ref in row["installed"]
+                )
+                for row in items.values()
+            ),
         ),
         items=items,
         runs=hruns | iruns,

@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1026 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1032 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,9 +27,11 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-checks-267148e.json) selections on `267148e` contain 59 passing cases from 45 selected functions on CPython 3.12.14. 13 recorded inputs have changed. The record applies to the named build only. 33 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
+The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. The recorded candidate inputs match. 3 criteria cite at least one such function.
 
-[Build and hashes](build.md) · [Selection and rejected attempts](observations.md)
+The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-checks-267148e.json) selections on `267148e` contain 59 passing cases on that earlier build. Across both wheels 35 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
+
+[Candidate and hashes](build-current.md) · [Application measurements](application-results.md) · [Selection and rejected attempts](observations.md)
 
 ## Historical test records
 
@@ -163,8 +165,9 @@ Wave | Task | Needs | State | Effect
 16 | [R-16](#r-16) Identify the candidate after the independent application review | R-14, H-49, D-14, H-50 | checked | not applicable
 17 | [A-09](#a-09) Resolve each acceptance review to executed cases and accountable inputs | A-06, A-07, A-08 | checked | not applicable
 17 | [E-20](#e-20) Check a new application mix and include host preparation in repayment | D-14, R-14, R-16 | measured | mixed
-18 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, X-01, X-02 | planned | not applicable
-19 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
+19 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02 | planned | not applicable
+20 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -2041,7 +2044,7 @@ A successful join establishes traceability only. It leaves both unobserved check
 Related work includes DSC-090, EXT-032, REV-4.
 
 - [`reconcile`](../../../docs/implementation/audit/execution.py#L134)
-- [`trace`](../../../docs/implementation/audit/execution.py#L185)
+- [`trace`](../../../docs/implementation/audit/execution.py#L192)
 - [`executions.md`](../../../docs/implementation/audit/executions.md)
 - [`test_every_criterion_resolves_to_a_report_with_exact_executions`](../../../tests/test_audit_execution.py#L16)
 - [`test_earlier_failures_and_current_external_status_survive_the_join`](../../../tests/test_audit_execution.py#L50)
@@ -2189,3 +2192,24 @@ Related work includes REV-4, DEP-004, DSC-090.
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
 - [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L44)
+
+### R-17
+
+**Resolve installed ranking and pricing checks to the updated build**
+
+Check the exact installed wheel and every setup, call and teardown on the 27 revised cases. Keep earlier receipts attached to their tested builds. Display a separate candidate filter.
+
+This covers the changed ranking, frequency and capped spending cases on one Linux interpreter. The wider evidence remains historical.
+
+Related work includes DSC-090, EVA-011, SRC-010, E2E-009.
+
+- [`ranking_observe.py`](../../../docs/implementation/audit/ranking_observe.py)
+- [`ranking-c5d2660.json`](../../../docs/implementation/audit/evidence/ranking-c5d2660.json)
+- [`observations.md`](../../../docs/implementation/audit/observations.md)
+- [`ranking-selection.json`](../../../docs/implementation/audit/ranking-selection.json)
+- [`test_new_case_list_and_distribution_cannot_be_swapped`](../../../tests/test_audit_ranking_observe.py#L15)
+- [`test_incomplete_or_unrelated_ranking_run_is_rejected`](../../../tests/test_audit_ranking_observe.py#L28)
+- [`test_real_fees_stress_and_protected_losses_still_apply`](../../../tests/test_reuse_capped.py#L38)
+- [`test_bad_direct_telemetry_cannot_supply_a_receipt`](../../../tests/test_reuse_capped.py#L126)
+- [`test_budget_classes_are_disjoint_and_all_streams_must_match`](../../../tests/test_reuse_capped.py#L89)
+- [`test_secondary_loss_respects_direction_groups_and_fresh_decisions`](../../../tests/test_exchange_lifecycle.py#L392)

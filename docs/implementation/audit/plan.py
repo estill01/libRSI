@@ -231,7 +231,7 @@ def historical_records(items: Index) -> Row:
 
 
 def installed_record() -> Row:
-    """Combine disjoint observations from the same interpreter and installed build."""
+    """Keep each disjoint selection attached to the exact build it exercised."""
     build = checker("candidate")
     candidate = build.reviewed()
     path = HERE / "evidence/focused-267148e.json"
@@ -248,16 +248,24 @@ def installed_record() -> Row:
         HERE / "evidence/transfer-checks-267148e.json",
         pin="4da3c1131c6dde9a30e4ef9df6d330707b78f372d91129b35d30fd0064390aa4",
     )
-    reports = [observation, transfer]
-    common = {k: observation[k] for k in ("revision", "wheel", "python")}
-    check(all(v == transfer[k] for k, v in common.items()), "different installed build")
-    check(observation["tests"].keys().isdisjoint(transfer["tests"]), "repeated observation")
+    ranking: Row = checker("ranking_observe").read_report(
+        ROOT,
+        HERE / "evidence/ranking-c5d2660.json",
+        pin="0cbd422b377d6d4ebda5b35659401df74cade55091af4370ff7ca68378d3edf4",
+    )
+    reports = [observation, transfer, ranking]
+    check(
+        all(observation[k] == transfer[k] for k in ("revision", "wheel", "python")),
+        "different installed build",
+    )
+    tests = {ref: n for run in reports for ref, n in run["tests"].items()}
+    check(len(tests) == sum(len(run["tests"]) for run in reports), "repeated observation")
     return dict(
-        **common,
+        candidate=ranking["revision"],
         reports=reports,
-        changes=sorted(set(observation["changes"]) | set(transfer["changes"])),
-        cases=observation["cases"] + transfer["cases"],
-        tests=observation["tests"] | transfer["tests"],
+        changes=sorted({name for run in reports for name in run["changes"]}),
+        cases=[node for run in reports for node in run["cases"]],
+        tests=tests,
     )
 
 
@@ -272,17 +280,16 @@ def installed_cases(data: Row, key: str) -> Row:
     }
     matches = [
         {
-            **{k: run[k] for k in ("receipt", "sha256", "started", "changes")},
+            **{
+                k: run[k]
+                for k in ("receipt", "sha256", "started", "changes", "revision", "wheel", "python")
+            },
             "tests": [key for key in cases if key in run["tests"]],
         }
         for run in record["reports"]
         if run["tests"].keys() & cases.keys()
     ]
-    return {
-        **{k: record[k] for k in ("revision", "wheel", "python")},
-        "cases": cases,
-        "reports": matches,
-    }
+    return {"cases": cases, "reports": matches}
 
 
 def compile_plan(*, complete: bool = False) -> Row:
@@ -365,12 +372,16 @@ def markdown(data: Row) -> str:
     observed = archived["counts"]
     installed = data["installed"]
     count = sum(bool(installed_cases(data, key)["cases"]) for key in items)
-    relation = (
-        f"{len(installed['changes'])} recorded inputs have changed. The record applies "
-        "to the named build only."
-        if installed["changes"]
-        else "All recorded inputs match this checkout."
+    current = installed["reports"][-1]
+    current_count = sum(
+        bool(current["tests"].keys() & set(row.get("tests", ()))) for row in items.values()
     )
+    drift = (
+        f"{len(current['changes'])} candidate inputs have changed."
+        if current["changes"]
+        else "The recorded candidate inputs match."
+    )
+    earlier = installed["reports"][:-1]
     all_refs = archived["all_references"]
     weak = Counter(x.get("verdict", "unreviewed") for x in items.values() if x["evidence"] == "S")
     indirect = sum(bool(x["caveats"]) for x in data["sites"].values())
@@ -420,16 +431,22 @@ def markdown(data: Row) -> str:
         "",
         "## Installed checks",
         "",
-        f"The [focused](evidence/{Path(installed['reports'][0]['receipt']).name}) and "
-        f"[transfer](evidence/{Path(installed['reports'][1]['receipt']).name}) selections on "
-        f"`{installed['revision'][:7]}` contain {len(installed['cases'])} passing cases "
-        f"from {len(installed['tests'])} selected functions on CPython {installed['python']}. "
-        f"{relation} {count} criteria cite at least one selected function. "
+        f"The [candidate selection](evidence/{Path(current['receipt']).name}) on "
+        f"`{current['revision'][:7]}` contains {len(current['cases'])} passing cases from "
+        f"{len(current['tests'])} functions on CPython {current['python']}. {drift} "
+        f"{current_count} criteria cite at least one such function.",
+        "",
+        f"The [focused](evidence/{Path(earlier[0]['receipt']).name}) and "
+        f"[transfer](evidence/{Path(earlier[1]['receipt']).name}) selections on "
+        f"`{earlier[0]['revision'][:7]}` contain {sum(len(r['cases']) for r in earlier)} "
+        "passing cases on that earlier build. "
+        f"Across both wheels {count} criteria cite at least one selected function. "
         "This does not establish full coverage of those criteria. "
         "Use the **Installed case recorded** filter in the graph or "
         "`python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.",
         "",
-        "[Build and hashes](build.md) · [Selection and rejected attempts](observations.md)",
+        "[Candidate and hashes](build-current.md) · [Application measurements](application-results.md) · "
+        "[Selection and rejected attempts](observations.md)",
         "",
         "## Historical test records",
         "",
@@ -575,12 +592,14 @@ def criteria(data: Row) -> str:
                 ]
         selection = installed_cases(data, key)
         if selection["cases"]:
-            total = sum(len(v) for v in selection["cases"].values())
-            lines += [
-                f"[Installed cases](graph.html#{key}) · {selection['revision'][:7]} · "
-                f"{total} passed · {len(selection['cases'])} of {len(row['tests'])} cited functions",
-                "",
-            ]
+            for report in selection["reports"]:
+                total = sum(len(selection["cases"][ref]) for ref in report["tests"])
+                lines += [
+                    f"[Installed cases]({Path(report['receipt']).relative_to(HERE.relative_to(ROOT))}) · "
+                    f"{report['revision'][:7]} · {total} passed · "
+                    f"{len(report['tests'])} of {len(row['tests'])} cited functions",
+                    "",
+                ]
         archived = data["historical"]["items"][key]
         lines += [
             f"[Historical records](graph.html#{key}) · {archived['recorded']} of "

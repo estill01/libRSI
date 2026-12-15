@@ -86,3 +86,34 @@ checks a retained installation record. For fresh end-to-end execution see
 [the separate consumer checks](installation-notes.md). T-13 through T-15 test
 refusals, wire behavior and treatment of harm. Their field requirements remain
 open until independent observations and review are available.
+
+## Ranking and cost follow-up on c5d2660
+
+Use the [new pair](build-current.md). From a clean export with a populated
+cache and the same tooling, prepare a separate development consumer outside
+the source tree. Run the observer from the review checkout.
+
+~~~sh
+export UV_PROJECT_ENVIRONMENT="$candidate/dev"
+(
+  cd "$candidate/src"
+  uv sync --offline --frozen --no-build --no-install-project --extra dev --python 3.12.14
+)
+P="$UV_PROJECT_ENVIRONMENT/bin/python"
+uv pip install --python "$P" --offline --no-deps "$candidate"/dist/*.whl
+uv pip check --offline --python "$P"
+"$P" -IB docs/implementation/audit/ranking_observe.py --source "$candidate/source.tar" \
+  --wheel "$candidate"/dist/*.whl --output "$candidate/ranking.json"
+~~~
+
+The [exact selection](ranking-selection.json) comprises 21 functions and
+27 parameter variants for independent group weighting, a large-count tie,
+restart, missing measurements, hard constraints, demand shifts and the cost
+of cheaper direct alternatives. [All 27 passed](evidence/ranking-c5d2660.json)
+on CPython 3.12.14. The observer checked 366 installed package members,
+eight test inputs, 227 imported module paths and the package environment.
+The temporary workspace contains only the selected tests and fixtures.
+The earlier two reports apply to `267148e`. The graph's **Candidate wheel
+only** filter and `execution.py --id EVA-011` separate these observations.
+See [the application evaluation](application-results.md) for the additional
+price checks on three base installations.

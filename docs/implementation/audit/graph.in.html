@@ -46,6 +46,7 @@ aside:focus{outline:none}.main{align-items:stretch}.box{display:flex;flex-direct
 <select id="series" aria-label="Register"></select><select id="status" aria-label="Review or work status"></select>
 <select id="archive" aria-label="Test records" hidden>
 <option value="">Test records · All</option>
+<option value="candidate">Candidate wheel only</option>
 <option value="installed">Installed case recorded</option>
 <optgroup label="Historical reports">
 <option value="all">All tests recorded</option>
@@ -264,6 +265,7 @@ function matches(){
     if(scope&&(mode==='work'?k[0]:node.series)!==scope)return false;
     if(mode!=='work'&&archive){
       const {recorded,both_same}=historical.items[k], total=node.tests?.length||0;
+      if(archive==='candidate'&&!data.installed.reports.some(r=>r.revision===data.installed.candidate&&node.tests?.some(ref=>r.tests[ref])))return false;
       if(archive==='installed'&&!node.tests?.some(ref=>data.installed.tests[ref]))return false;
       if(archive==='same'&&(!total||both_same!==total))return false;
       if(archive==='all'&&(!total||recorded!==total))return false;
