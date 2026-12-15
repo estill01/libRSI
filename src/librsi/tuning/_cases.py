@@ -112,6 +112,33 @@ def _canonical(value: Any) -> Any:
     return value
 
 
+def _references(value: Any) -> tuple[tuple[int, int], ...]:
+    """Track container sharing that a value-only repr would lose on replay.
+
+    A stable traversal position identifies the first visit. Memory addresses
+    never enter the persisted identity. Only use after the depth/size check.
+    """
+    first: dict[int, int] = {}
+    aliases = []
+    position = 0
+
+    def visit(x: Any) -> None:
+        nonlocal position
+        if type(x) not in (dict, tuple, list):
+            return
+        position += 1
+        prior = first.get(id(x))
+        if prior is not None:
+            aliases.append((position, prior))
+            return
+        first[id(x)] = position
+        for item in x.values() if type(x) is dict else x:
+            visit(item)
+
+    visit(value)
+    return tuple(aliases)
+
+
 def _commit(key: bytes, role: str, value: Any) -> str:
     return hmac.digest(key, repr((role, value)).encode("utf8", "surrogatepass"), "sha256").hex()
 
@@ -123,6 +150,7 @@ class Roster:
     cases: Mapping[str, Case] = field(repr=False)
     labeled: bool
     groups: int
+    regressions: tuple[Case, ...] = field(repr=False)
 
     def copy(self, token: Mapping[str, Any]) -> Case:
         return deepcopy(self.cases[token["case_id"]])
@@ -135,6 +163,7 @@ def bind(
     signature: inspect.Signature,
     knobs: Mapping[str, Any],
     names: Sequence[str],
+    regressions: tuple[Case, ...],
     key: bytes,
 ) -> Roster:
     """Validate aliases, freeze arguments and assign whole families to final review."""
@@ -151,7 +180,7 @@ def bind(
     rows = []
     seen = set()
     allowance = [64 * 1024 * 1024]
-    for row in (*cases, *(qualification or ())):
+    for index, row in enumerate((*cases, *(qualification or ()), *regressions)):
         if type(row) is not Case:
             raise TypeError("use Case(value, expected) or Case.call")
         args, kwargs = row.arguments()
@@ -167,14 +196,19 @@ def bind(
         _safe(data, [64 * 1024 * 1024])
         identity = _commit(key, "input", _canonical(data))
         if identity in seen:
+            if index >= count:
+                raise ValueError("a project regression cannot be reused as fresh evidence")
             raise ValueError("repeated input cannot be independent")
         seen.add(identity)
+        if index >= count:
+            continue
         group = identity if row.group is None else _commit(key, "group", row.group)
         # Changes to syntax or expected value invalidate cached measurements.
         # The input fence itself remains independent of those values and group labels.
-        stamp = _commit(
-            key, "request", (args, kwargs, row.labeled, row.expected if row.labeled else None)
-        )
+        payload = (args, kwargs, row.labeled, row.expected if row.labeled else None)
+        aliases = _references(payload)
+        role = "request:call" if type(row.value) is _Call else "request"
+        stamp = _commit(key, role, (payload, aliases) if aliases else payload)
         values[identity] = deepcopy(row)
         rows.append(FrozenMap(dict(case_id=identity, payload=identity, group=group, stamp=stamp)))
     labeled = {case.labeled for case in values.values()}
@@ -195,4 +229,4 @@ def bind(
     last = {r["group"] for r in final}
     if first & last or min(len(first), len(last)) < 2:
         raise ValueError("each split needs two disjoint independent groups")
-    return Roster(dev, final, values, labeled.pop(), len(groups))
+    return Roster(dev, final, values, labeled.pop(), len(groups), regressions)

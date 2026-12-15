@@ -171,3 +171,10 @@ Import resolution stops after 16 steps. Reachability stops after 12 hops,
 shows up to 128 opportunities. Static inspection can miss code that runs
 only under special environments, generated modules, plugins or native
 extensions. A missing link is inconclusive.
+
+## Use the map for an experiment
+
+The [project tuning example](tuning-project.md) binds an already loaded
+function to an inventory, preserves literal examples as correctness checks,
+ranks measured operations and runs a bounded local comparison. For other
+languages and package manifests, see [mixed workspace inspection](tuning-workspace.md).

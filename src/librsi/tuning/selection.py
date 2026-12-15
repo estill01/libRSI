@@ -1,0 +1,63 @@
+"""Choose one of the host's prepared comparisons using only measured activity."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from .activity import Activity, Opportunity, _Application
+from .study import Recommendation, Trial
+
+
+@dataclass(frozen=True, slots=True)
+class Investigation:
+    """A local plan. Running it never authorizes a second candidate or a deployment."""
+
+    lead: Opportunity
+    alternatives: tuple[Opportunity, ...]
+    trial: Trial
+
+    def run(self) -> Recommendation:
+        return self.trial.run()
+
+
+def select(
+    activity: Activity,
+    trials: Sequence[Trial],
+    *,
+    application: _Application | None = None,
+    focus: str = "auto",
+    minimum_calls: int = 3,
+    maximum_calls: int | None = None,
+) -> Investigation | None:
+    """Choose the leading measured, registered and affordable comparison.
+
+    Return no suggestion if the window dropped observations. A measured share
+    is a priority signal, not a prediction of improvement. Each trial has its
+    own independent metric and safety conditions.
+    """
+    if maximum_calls is not None and (type(maximum_calls) is not int or maximum_calls < 0):
+        raise ValueError("expected a nonnegative maximum callback count")
+    eligible = {}
+    seen = set()
+    root = application.root if application else None
+    for trial in trials:
+        item = trial.plan
+        name = item["component"]
+        if name in seen:
+            raise ValueError("register only one trial per operation")
+        seen.add(name)
+        if item["project_root"] is not None and root != item["project_root"]:
+            raise ValueError("supply the same inspected application for source-bound trials")
+        if trial.available and (maximum_calls is None or item["maximum_calls"] <= maximum_calls):
+            eligible[name] = trial
+    leads = activity.rank(
+        application=application,
+        focus=focus,
+        minimum_calls=minimum_calls,
+        components=tuple(eligible),
+    )
+    if not leads or leads[0].dropped:
+        return None
+    best = eligible[leads[0].component]
+    return Investigation(leads[0], leads[1:], best)

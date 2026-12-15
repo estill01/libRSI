@@ -758,14 +758,23 @@
         "D-01",
         "D-03"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "B36",
         "B46"
       ],
       "acceptance": "Connect trusted callable bindings and literal contracts into a minimal local workflow and check a changed project before use.",
-      "limit": "Regression fixtures establish compatibility on those cases only.",
-      "refs": [],
+      "limit": "Trusted plain functions and direct literal assertions only. The host owns globals, external resources and representative cases. Historical test cases can stop a change without increasing the qualification count.",
+      "refs": [
+        "docs/tuning-project.md",
+        "src/librsi/tuning/project.py::Project.bind",
+        "src/librsi/tuning/selection.py::select",
+        "tests/test_tuning_project.py::test_a_faster_incompatible_method_is_not_efficacy_evidence",
+        "tests/test_tuning_project.py::test_contracts_cannot_become_holdouts_or_bypass_the_call_cap",
+        "tests/test_tuning_project.py::test_registration_rejects_source_drift_before_running_a_single_callback",
+        "tests/test_tuning_project.py::test_explicit_priorities_change_the_choice_without_autorunning_or_ignoring_drops",
+        "tests/test_tuning_project.py::test_three_file_project_guide_recommends_only_after_all_paid_checks"
+      ],
       "effect": "not applicable"
     },
     "D-05": {
@@ -1040,6 +1049,7 @@
         "H-29",
         "H-30",
         "H-31",
+        "H-32",
         "R-01",
         "R-04",
         "R-05",
@@ -1784,6 +1794,29 @@
         "tests/test_audit_recipient_guard.py::test_missing_original_grant_blocks_both_lease_paths",
         "tests/test_audit_recipient_guard.py::test_standalone_recipient_still_supports_digest_ids_and_revocation",
         "docs/exchange-recipient.md"
+      ],
+      "effect": "not applicable"
+    },
+    "H-32": {
+      "title": "Bind repeated inputs, substitutes and exact baseline prices",
+      "needs": [
+        "D-03"
+      ],
+      "state": "checked",
+      "links": [
+        "B36",
+        "B46"
+      ],
+      "acceptance": "Conserve input exposure under alternative call signatures. Reject lossy settings and malformed strategies before dispatch. Separate request forms in replay and remove rounding windfalls at break-even.",
+      "limit": "Use a fresh study and independent cases for changed callable conventions. Host dependencies and implicit state require explicit versioning.",
+      "refs": [
+        "src/librsi/tuning/_binding.py::validate_calls",
+        "src/librsi/tuning/study.py::Recommendation.net_lower",
+        "tests/test_tuning_study.py::test_pricing_preserves_exact_decimal_break_even_and_refuses_overflow",
+        "tests/test_tuning_study.py::test_case_representation_and_shared_containers_cannot_replay_old_scores",
+        "tests/test_tuning_study.py::test_registration_refuses_lossy_baselines_and_invalid_proposers_before_any_calls",
+        "tests/test_tuning_study.py::test_persistent_comparisons_share_one_unambiguous_exposure_definition",
+        "tests/test_tuning_study.py::test_timed_repeats_isolate_mutable_knobs_and_require_boolean_authority"
       ],
       "effect": "not applicable"
     }

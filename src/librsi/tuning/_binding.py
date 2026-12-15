@@ -14,7 +14,7 @@ from typing import Any, Literal, get_args, get_origin
 from ..experimental.evidence import _name
 from ..identity import FrozenMap, digest
 from ..search import Space
-from ._cases import Case, _safe
+from ._cases import Case, _canonical, _commit, _safe
 
 type Fn = Callable[..., Any]
 
@@ -55,9 +55,7 @@ def _literal(annotation: Any) -> tuple[Any, ...]:
         options = get_args(annotation)
     else:
         return ()
-    if not 2 <= len(options) <= 256 or any(
-        type(v) not in (int, bool, str, type(None)) for v in options
-    ):
+    if not 2 <= len(options) <= 256 or any(type(v) not in (int, str, type(None)) for v in options):
         return ()
     return tuple(options)
 
@@ -137,7 +135,15 @@ def bind_function(
                 raise ValueError("a conditional parameter requires a callable default")
             if p.default is not p.empty and domain[key].active(controls):
                 controls[key] = p.default
-        base = domain.validate(controls if initial is None else initial)
+        incumbent = controls if initial is None else dict(initial)
+        base = domain.validate(incumbent)
+        # The engine stores JSON-compatible controls. Never silently substitute
+        # a list for a tuple or a floating point value for a typed integer.
+        normalized = base.to_dict()
+        for key, current in incumbent.items():
+            _safe(current, [1 << 20])
+            if marshal.dumps(current, 2) != marshal.dumps(normalized[key], 2):
+                raise ValueError("the incumbent setting would change during normalization")
     callbacks = list(options.values()) if options else [fn]
     if scorer is not None:
         signature(scorer).bind(None, None)
@@ -154,10 +160,38 @@ def bind_function(
     return Binding(fn, options, domain, base, revision, digest(stamps), check)
 
 
-def validate_calls(binding: Binding, cases: Sequence[Case]) -> None:
-    """Check alternate signatures before dispatch. No call is made here."""
-    for alt in binding.options.values():
+def _shape(sig: inspect.Signature) -> tuple[tuple[str, int, bytes | None], ...]:
+    """Names, argument modes and exact defaults determine exposure identity."""
+    result = []
+    for key, p in sig.parameters.items():
+        stamp = None
+        if p.default is not p.empty:
+            _safe(p.default, [1 << 20])
+            stamp = marshal.dumps(p.default, 2)
+        result.append((key, int(p.kind), stamp))
+    return tuple(result)
+
+
+def validate_calls(
+    binding: Binding, cases: Sequence[Case], *, key: bytes, persistent: bool
+) -> None:
+    """An input can alias only for a substitute with different argument binding."""
+    reference = _shape(signature(binding.function)) if persistent and binding.options else ()
+    for name, alt in binding.options.items():
+        if name == "current":
+            continue  # Already checked by the case binder.
         sig = signature(alt)
+        if persistent and _shape(sig) != reference:
+            raise ValueError(
+                "persistent alternatives must have matching argument names, modes and defaults"
+            )
+        seen = set()
         for case in cases:
             args, kwargs = case.arguments()
-            sig.bind(*args, **kwargs)
+            call = sig.bind(*args, **kwargs)
+            call.apply_defaults()
+            _safe(call.arguments, [64 * 1024 * 1024])
+            identity = _commit(key, "input", _canonical(call.arguments))
+            if identity in seen:
+                raise ValueError("repeated input under an alternative signature")
+            seen.add(identity)

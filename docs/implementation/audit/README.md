@@ -25,8 +25,8 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. D-04, E-10, E-11, X-03, X-04
-2. E-05, R-01, X-05
+1. E-10, E-11, R-01, X-03, X-04
+2. E-05, X-05
 3. R-02
 4. R-03
 
@@ -79,7 +79,7 @@ Wave | Task | Needs | State | Effect
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
-4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | active | not applicable
+4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | checked | not applicable
 4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | checked | not applicable
 4 | [E-04](#e-04) Measure the value of recursion | E-03 | measured | adverse
 4 | [E-08](#e-08) Measure a ticket queue under a write surge | D-03 | measured | adverse
@@ -87,6 +87,7 @@ Wave | Task | Needs | State | Effect
 4 | [E-10](#e-10) Price repeated downloads on real source packages | D-03 | active | untested
 4 | [H-18](#h-18) Keep field evidence and authorization distinct | X-01 | checked | not applicable
 4 | [H-24](#h-24) Consolidate transfer evidence without hiding earlier losses | H-11 | checked | not applicable
+4 | [H-32](#h-32) Bind repeated inputs, substitutes and exact baseline prices | D-03 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
@@ -95,7 +96,7 @@ Wave | Task | Needs | State | Effect
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, D-06, D-07, E-02, E-04, E-05, E-06, E-07, E-11, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, R-01, R-04, R-05, R-06, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, D-06, D-07, E-02, E-04, E-05, E-06, E-07, E-11, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, R-01, R-04, R-05, R-06, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -377,7 +378,7 @@ Only registered, trusted pure callables. Cancellation fences later dispatch. Res
 Related work includes B4, B17, B19, B22.
 
 - [`tuning.md`](../../../docs/tuning.md)
-- [`prepare`](../../../src/librsi/tuning/study.py#L219)
+- [`prepare`](../../../src/librsi/tuning/study.py#L251)
 - [`test_plan_discovers_literal_choices_then_tests_only_a_frozen_winner_on_unseen_groups`](../../../tests/test_tuning_study.py#L16)
 - [`test_held_out_failure_retains_priced_incumbent_and_cannot_trigger_reranking`](../../../tests/test_tuning_study.py#L51)
 - [`test_defaults_time_exact_answers_on_copies_and_never_accept_a_fast_boolean`](../../../tests/test_tuning_study.py#L73)
@@ -392,9 +393,18 @@ Related work includes B4, B17, B19, B22.
 
 Connect trusted callable bindings and literal contracts into a minimal local workflow and check a changed project before use.
 
-Regression fixtures establish compatibility on those cases only.
+Trusted plain functions and direct literal assertions only. The host owns globals, external resources and representative cases. Historical test cases can stop a change without increasing the qualification count.
 
 Related work includes B36, B46.
+
+- [`tuning-project.md`](../../../docs/tuning-project.md)
+- [`Project.bind`](../../../src/librsi/tuning/project.py#L70)
+- [`select`](../../../src/librsi/tuning/selection.py#L24)
+- [`test_a_faster_incompatible_method_is_not_efficacy_evidence`](../../../tests/test_tuning_project.py#L47)
+- [`test_contracts_cannot_become_holdouts_or_bypass_the_call_cap`](../../../tests/test_tuning_project.py#L125)
+- [`test_registration_rejects_source_drift_before_running_a_single_callback`](../../../tests/test_tuning_project.py#L103)
+- [`test_explicit_priorities_change_the_choice_without_autorunning_or_ignoring_drops`](../../../tests/test_tuning_project.py#L150)
+- [`test_three_file_project_guide_recommends_only_after_all_paid_checks`](../../../tests/test_tuning_project.py#L190)
 
 ### D-05
 
@@ -1115,3 +1125,21 @@ Related work includes EX-5, T-08, T-09.
 - [`test_missing_original_grant_blocks_both_lease_paths`](../../../tests/test_audit_recipient_guard.py#L89)
 - [`test_standalone_recipient_still_supports_digest_ids_and_revocation`](../../../tests/test_audit_recipient_guard.py#L108)
 - [`exchange-recipient.md`](../../../docs/exchange-recipient.md)
+
+### H-32
+
+**Bind repeated inputs, substitutes and exact baseline prices**
+
+Conserve input exposure under alternative call signatures. Reject lossy settings and malformed strategies before dispatch. Separate request forms in replay and remove rounding windfalls at break-even.
+
+Use a fresh study and independent cases for changed callable conventions. Host dependencies and implicit state require explicit versioning.
+
+Related work includes B36, B46.
+
+- [`validate_calls`](../../../src/librsi/tuning/_binding.py#L175)
+- [`Recommendation.net_lower`](../../../src/librsi/tuning/study.py#L145)
+- [`test_pricing_preserves_exact_decimal_break_even_and_refuses_overflow`](../../../tests/test_tuning_study.py#L259)
+- [`test_case_representation_and_shared_containers_cannot_replay_old_scores`](../../../tests/test_tuning_study.py#L299)
+- [`test_registration_refuses_lossy_baselines_and_invalid_proposers_before_any_calls`](../../../tests/test_tuning_study.py#L332)
+- [`test_persistent_comparisons_share_one_unambiguous_exposure_definition`](../../../tests/test_tuning_study.py#L370)
+- [`test_timed_repeats_isolate_mutable_knobs_and_require_boolean_authority`](../../../tests/test_tuning_study.py#L278)

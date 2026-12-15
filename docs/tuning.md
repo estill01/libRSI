@@ -68,9 +68,15 @@ application is changed.
   only simple finite keyword-only `Literal` options with valid defaults.
   Boolean switches, continuous bounds, operational permissions and
   missing defaults need host input. Keep operational flags out of tuning.
+  Controls use JSON values, including lists for sequences. A default or
+  initial setting whose type would change in that conversion is refused.
 * Alternatively pass `alternatives={"linear": faster_fn}` for direct
   substitutes with compatible arguments. The result uses `method`
-  with the baseline label `current`. Use `Case.call((a, b), {"mode": 1},
+  with the baseline label `current`. The binder checks for inputs that become
+  duplicates after each substitute applies its defaults. Persistent runs
+  require the same parameter names, modes and defaults across alternatives.
+  Wrap an incompatible implementation behind that public signature.
+  Use `Case.call((a, b), {"mode": 1},
   expected=answer)` for several arguments. Simple built-in literals,
   string-keyed dictionaries and bytes are supported, with bounded depth
   and total size. Every call receives a fresh copy.
@@ -121,7 +127,9 @@ provenance. Keep these and any exported result private unless authorized.
 The checks cannot discover hidden mutation in a closure or a remote
 dependency. Version changes explicitly and review them before registration.
 
-Find candidates with [application inspection](understand.md),
+Follow [the project example](tuning-project.md) to use existing tests as
+vetoes and select one of several measured leads. Find candidates with
+[application inspection](understand.md),
 [local activity](activity.md) and [workload profiles](tuning-profile.md).
 
 See the [replaceable provider example](tuning-providers.md) for local

@@ -8,7 +8,9 @@ import secrets
 import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
+from copy import deepcopy
 from dataclasses import dataclass, field, replace
+from fractions import Fraction
 from itertools import islice
 from statistics import median
 from tempfile import TemporaryDirectory
@@ -22,6 +24,7 @@ from ..resources import BudgetExceeded, Cancelled, Ledger
 from ..search import Proposal, Real, SearchContext, Space, Strategy
 from ._binding import Binding, Fn, bind_function, signature, validate_calls
 from ._cases import Case, Roster, bind
+from .project import Project
 
 type Measure = Callable[[Any, Case], Mapping[str, float]]
 type Check = Callable[[], None]
@@ -47,7 +50,7 @@ def _goal(objective: Objective | str | None, roster: Roster, measure: Measure | 
     fields = set(goal.priorities) | {k for k, _, _ in goal.rules}
     if measure is None and (fields != {"elapsed_ns"} or not roster.labeled):
         raise ValueError("supply an independent measurement or reference answers for timed cases")
-    if roster.labeled:
+    if roster.labeled or roster.regressions:
         goal = replace(goal, constraints=(*goal.constraints, "matches_reference == 1"))
     return goal
 
@@ -61,8 +64,10 @@ def _same(expected: Any, value: Any) -> bool:
             _same(x, y) for x, y in zip(expected, value, strict=True)
         )
     if type(expected) is dict:
-        return expected.keys() == value.keys() and all(
-            _same(v, value[k]) for k, v in expected.items()
+        return (
+            all(type(key) is str for key in value)
+            and expected.keys() == value.keys()
+            and all(_same(v, value[k]) for k, v in expected.items())
         )
     return bool(expected == value)
 
@@ -74,15 +79,26 @@ def _measure(
         fn, knobs = binding.select(configuration)
         samples = []
         matched = True
+        # One paid regression pass per arm and stage. The ordinary native
+        # receipt for the first row carries the veto, never a score bonus.
+        if roster.regressions and token in (roster.development[0], roster.qualification[0]):
+            for example in roster.regressions:
+                check()
+                ledger.charge(compute_units=1)
+                args, kwargs = deepcopy(example.arguments())
+                answer = fn(*args, **kwargs, **deepcopy(knobs))
+                check()
+                matched &= _same(example.expected, answer)
         for i in range(repeats):
             check()
             if i:
                 ledger.charge(compute_units=1)
             case = roster.copy(token)
             args, kwargs = case.arguments()
+            controls = deepcopy(knobs)
             ledger.check()
             before = time.perf_counter_ns()
-            value = fn(*args, **kwargs, **knobs)
+            value = fn(*args, **kwargs, **controls)
             elapsed = time.perf_counter_ns() - before
             check()
             ledger.check()
@@ -99,7 +115,7 @@ def _measure(
             metrics["elapsed_ns"] = elapsed
             samples.append(metrics)
         result = {k: float(median(_number(s[k]) for s in samples)) for k in samples[0]}
-        if roster.labeled:
+        if roster.labeled or roster.regressions:
             result["matches_reference"] = float(matched)
         return result
 
@@ -145,7 +161,14 @@ class Recommendation:
             return None
         primary = self.plan["objective"]["priorities"][0]
         lower = self.result.improvements["qualification"]["metrics"][primary]["lower"]
-        return _number(uses * (lower * value_per_unit - per_use_cost) - investigation_cost)
+        # Convert at the boundary only. A binary rounding residual at break-even
+        # can otherwise look like a gain after multiplication by a large horizon.
+        gain = Fraction(str(lower)) * Fraction(str(value_per_unit))
+        net = uses * (gain - Fraction(str(per_use_cost))) - Fraction(str(investigation_cost))
+        try:
+            return _number(float(net))
+        except OverflowError:
+            raise ValueError("net estimate exceeds the finite reporting range") from None
 
 
 @dataclass(slots=True)
@@ -168,6 +191,15 @@ class Trial:
     _run: Callable[[], Result] = field(repr=False)
     _check: Check = field(repr=False)
     _attempt: _Attempt = field(repr=False)
+
+    @property
+    def available(self) -> bool:
+        with self._attempt.gate:
+            return (
+                bool(self.plan["ready"])
+                and not self._attempt.started
+                and not self._attempt.cancelled.is_set()
+            )
 
     def cancel(self) -> None:
         """Prevent further local dispatch. Already running host code must return."""
@@ -234,6 +266,7 @@ def prepare(
     seed: int = 0,
     search: str | Sequence[str] | None = None,
     strategies: Mapping[str, Strategy] | None = None,
+    project: Project | None = None,
     profile: RSI | None = None,
     case_key: bytes | None = None,
     run_id: str | None = None,
@@ -251,6 +284,11 @@ def prepare(
         raise ValueError("supply at least 32 private bytes for case identities")
     if strategies and (version is None or budget is None):
         raise ValueError("register a strategy version and its explicit resource allowance")
+    for strategy in (strategies or {}).values():
+        try:
+            signature(strategy.propose).bind(None)
+        except (AttributeError, TypeError, ValueError):
+            raise TypeError("a strategy needs a synchronous propose(context) method") from None
     if run_id is not None:
         _name(run_id)
     if repeats is None:
@@ -266,15 +304,26 @@ def prepare(
         version=version,
         scorer=measure,
     )
+    regressions: tuple[Case, ...] = ()
+    source_root = None
+    if project is not None:
+        inspected, regressions = project.bind(function)
+        if name is not None and name != inspected:
+            raise ValueError("registered name differs from the inspected component")
+        name = inspected
+        source_root = project.application.root
     roster = bind(
         cases,
         qualification,
         signature=signature(function),
         knobs={} if binding.options else binding.initial,
         names=() if binding.options else tuple(binding.domain),
+        regressions=regressions,
         key=key,
     )
-    validate_calls(binding, tuple(roster.cases.values()))
+    validate_calls(
+        binding, (*roster.cases.values(), *regressions), key=key, persistent=profile is not None
+    )
     goal = _goal(objective, roster, measure)
     component = _name(name if name is not None else getattr(function, "__name__", "callable"))
     if search is None:
@@ -291,13 +340,13 @@ def prepare(
         raise TypeError("use a native Budget")
     cap = min(budget.evaluations, trials + 3)
     if budget.compute_units is not None:
-        affordable = (int(budget.compute_units) // repeats - 2 * len(roster.qualification)) // len(
-            roster.development
-        )
+        affordable = (
+            int(budget.compute_units) - 2 * (len(roster.qualification) * repeats + len(regressions))
+        ) // (len(roster.development) * repeats + len(regressions))
         cap = min(cap, max(0, affordable) + 2)
-    maximum = (
-        (1 + max(0, cap - 3)) * len(roster.development) + 2 * len(roster.qualification)
-    ) * repeats
+    maximum = (1 + max(0, cap - 3)) * (len(roster.development) * repeats + len(regressions)) + 2 * (
+        len(roster.qualification) * repeats + len(regressions)
+    )
     if budget.compute_units is None:
         budget = replace(budget, compute_units=maximum)
     budget = replace(budget, evaluations=cap)
@@ -330,6 +379,7 @@ def prepare(
                 hmac.digest(key, b"librsi/identity/v1", "sha256").hex(),
                 repeats,
                 roster.labeled,
+                *([source_root] if source_root is not None else []),
             ]
         ),
         budget=budget,
@@ -341,23 +391,26 @@ def prepare(
         strategies={k: _Guarded(v, check) for k, v in strategies.items()} if strategies else None,
     )
     preview = (profile or RSI.open(".")).plan(**kwargs)
-    if (
-        repeats > 1
-        and budget.compute_units is not None
-        and budget.compute_units < repeats * preview["minimum_samples"]
-    ):
-        preview["blockers"].append("insufficient-repeat-budget")
+    if budget.compute_units is not None and budget.compute_units < repeats * preview[
+        "minimum_samples"
+    ] + 4 * len(regressions):
+        preview["blockers"].append("insufficient-measurement-budget")
     preview.update(
         ready=not preview["blockers"],
         component=component,
         revision=binding.revision,
         implementation_root=binding.implementation_root,
+        project_root=source_root,
+        regression_cases=len(regressions),
         initial=binding.initial,
         space=binding.domain.to_dict(),
         groups=roster.groups,
         repeats=repeats,
         maximum_calls=maximum,
         search=search,
+        seed=seed,
+        strategy_names=tuple(sorted(strategies or ())),
+        request_id=digest(run_id) if run_id is not None else None,
         workload_root=digest([roster.development, roster.qualification]),
         persistence=profile is not None,
     )
@@ -368,7 +421,12 @@ def prepare(
         with TemporaryDirectory(prefix="librsi-") as directory:
             return RSI.open(directory).improve(**kwargs)
 
-    return Trial(FrozenMap(preview), execute, check, attempt)
+    def current() -> None:
+        check()
+        if project is not None:
+            project.check()
+
+    return Trial(FrozenMap(preview), execute, current, attempt)
 
 
 def tune(function: Fn, cases: Sequence[Case], **options: Any) -> Recommendation:

@@ -236,3 +236,171 @@ def test_annotation_discovery_does_not_evaluate_expressions_or_enable_boolean_sw
     assert not parameters(host)
     with pytest.raises(ValueError, match="no finite"):
         prepare(host, [Case(i, i) for i in range(4)])
+
+
+def test_each_substitute_checks_defaulted_arguments_across_both_splits():
+    def baseline(x, y=1):
+        pytest.fail("registration executed the incumbent")
+
+    def altered(x, y=2):
+        pytest.fail("registration executed the challenger")
+
+    with pytest.raises(ValueError, match="repeated input under an alternative"):
+        prepare(
+            baseline,
+            [Case(1), Case(2)],
+            qualification=[Case.call((1, 2)), Case.call((2, 2))],
+            alternatives={"altered": altered},
+            objective="maximize score",
+            measure=lambda x, case: {"score": x},
+        )
+
+
+def test_pricing_preserves_exact_decimal_break_even_and_refuses_overflow():
+    def count(x, *, k: Literal[1, 2] = 1):
+        return 3 * k
+
+    receipt = tune(
+        count,
+        [Case(i) for i in range(4)],
+        objective="maximize score",
+        measure=lambda x, case: {"score": x},
+    )
+    assert receipt.config == {"k": 2}
+    assert (
+        receipt.net_lower(uses=10**18, value_per_unit=0.1, per_use_cost=0.3, investigation_cost=1)
+        == -1
+    )
+    with pytest.raises(ValueError, match="finite"):
+        receipt.net_lower(uses=10**400, value_per_unit=1, investigation_cost=1)
+
+
+def test_timed_repeats_isolate_mutable_knobs_and_require_boolean_authority():
+    seen = []
+
+    def process(x, *, queue, commit: Literal[False, True] = False):
+        assert not commit
+        seen.append(tuple(queue))
+        queue.clear()
+        return x
+
+    assert not parameters(process)
+    tune(
+        process,
+        [Case(i, i) for i in range(4)],
+        space={"queue": [[1], [2]]},
+        initial={"queue": [1]},
+        repeats=3,
+    )
+    assert len(seen) >= 12 and set(seen) == {(1,), (2,)}
+
+
+@pytest.mark.parametrize("kind", ["call", "alias"])
+def test_case_representation_and_shared_containers_cannot_replay_old_scores(tmp_path, kind):
+    def baseline(x):
+        return 0
+
+    def challenger(x):
+        return 1
+
+    def score(value, case):
+        allowed = type(case.value) is int if kind == "call" else case.value[0] is case.value[1]
+        return {"score": value if allowed else -value}
+
+    settings: dict = dict(
+        alternatives={"challenger": challenger},
+        measure=score,
+        objective="maximize score",
+        version="one",
+        case_key=b"X" * 32,
+        run_id="same",
+    )
+    profile = RSI.open(tmp_path)
+    a, b = [Case(i) for i in range(4)], [Case.call((i,)) for i in range(4)]
+    if kind == "alias":
+        a = [Case([row, row]) for row in [[i] for i in range(4)]]
+        b = [Case([[i], [i]]) for i in range(4)]
+    before = prepare(baseline, a, profile=profile, **settings)
+    after = prepare(baseline, b, profile=profile, **settings)
+    assert before.plan["workload_root"] != after.plan["workload_root"]
+    assert before.run().config == {"method": "challenger"}
+    with pytest.raises(ValueError, match="different"):
+        after.run()
+    assert tune(baseline, b, **settings).config is None
+
+
+def test_registration_refuses_lossy_baselines_and_invalid_proposers_before_any_calls():
+    from librsi.search import Real
+
+    def service(x, *, profile=(1,), level=1):
+        pytest.fail("registration called the operation")
+
+    cases = [Case(i, i) for i in range(4)]
+    for grid in ({"profile": [(1,), (2,)]}, {"level": Real(0, 2)}):
+        with pytest.raises(ValueError, match="incumbent setting"):
+            prepare(service, cases, space=grid)
+    with pytest.raises(TypeError, match="propose"):
+        prepare(
+            service,
+            cases,
+            space={"level": [1, 2]},
+            search="invalid",
+            strategies={"invalid": object()},  # type: ignore[dict-item]
+            version="one",
+            budget=Budget(evaluations=4),
+        )
+
+
+def test_exact_answers_reject_implicit_dictionary_key_coercion():
+    from enum import StrEnum
+
+    class Name(StrEnum):
+        STATUS = "status"
+
+    trial = prepare(
+        lambda i: {"status": i},
+        [Case(i, {"status": i}) for i in range(5)],
+        alternatives={"alt": lambda i: {Name.STATUS: i}},
+        objective="maximize grade",
+        measure=lambda x, case: {"grade": int(type(next(iter(x))) is Name)},
+    )
+    assert trial.run().config is None
+
+
+def test_persistent_comparisons_share_one_unambiguous_exposure_definition(tmp_path):
+    def first(x, y=1):
+        pytest.fail("cannot register different default bindings")
+
+    def second(x, y=2):
+        pytest.fail("cannot register different default bindings")
+
+    with pytest.raises(ValueError, match="matching argument"):
+        prepare(
+            first,
+            [Case(i, i) for i in range(4)],
+            profile=RSI.open(tmp_path),
+            case_key=b"x" * 32,
+            version="one",
+            alternatives={"second": second},
+        )
+    assert not list(tmp_path.iterdir())
+
+
+def test_preview_distinguishes_seeds_and_opaque_request_identifiers():
+    def first(x, *, y: Literal[1, 2, 3] = 1):
+        return x
+
+    def preview(seed, run):
+        return prepare(
+            first,
+            [Case(i, i) for i in range(4)],
+            case_key=b"z" * 32,
+            search="random",
+            seed=seed,
+            run_id=run,
+            trials=1,
+        ).plan
+
+    assert preview(1, "private-run") != preview(2, "private-run")
+    assert preview(1, "private-run") != preview(1, "other-run")
+    assert "private-run" not in str(preview(1, "private-run"))
