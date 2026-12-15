@@ -72,6 +72,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-26](#h-26) Ground broad goals in available measurements and compare an admitted alternative | A-02 | checked | not applicable
 3 | [H-28](#h-28) Bind versioned internal components to independent downstream tasks | H-08 | checked | not applicable
 3 | [H-29](#h-29) Keep large session history off the billing write path | H-08 | measured | mixed
+3 | [H-30](#h-30) Review and exercise replaceable computational operations | A-02 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -88,7 +89,7 @@ Wave | Task | Needs | State | Effect
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, E-07, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, E-07, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -940,3 +941,20 @@ Related work includes RSI-013, E2E-009.
 - [`test_successive_adoptions_recover_independent_native_reviews_and_fallbacks`](../../../tests/test_audit_selector_generations.py#L27)
 - [`test_remeasure_against_fixed_initial_after_all_costs_and_detect_forgetting`](../../../tests/test_audit_selector_generations.py#L83)
 - [`test_synthetic_study_cannot_change_an_existing_profile`](../../../tests/test_audit_selector_generations.py#L145)
+
+### H-30
+
+**Review and exercise replaceable computational operations**
+
+Check retained implementations against library references, preserve conditional ordering and isolate host solvers and rewrites from protected inputs and proof authority.
+
+The bounded references test numerical and protocol behavior. Installed compatibility requires separate release evidence.
+
+Related work includes DEP-006, DEP-008.
+
+- [`computation-review.md`](../../../docs/computation-review.md)
+- [`test_space_order_matches_networkx_generations_and_preserves_condition_checks`](../../../tests/test_audit_computation.py#L46)
+- [`test_information_gain_matches_scipy_entropy_with_dependent_probes`](../../../tests/test_audit_computation.py#L71)
+- [`test_search_swaps_library_program_and_host_strategies_under_one_scoring_contract`](../../../tests/test_audit_computation.py#L247)
+- [`test_host_polynomial_fit_matches_sklearn_and_preserves_rank_error_and_budget`](../../../tests/test_audit_computation.py#L149)
+- [`test_custom_rewrite_must_pass_grammar_and_separate_domain_proof`](../../../tests/test_audit_computation.py#L208)

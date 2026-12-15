@@ -16,6 +16,7 @@ from typing import Any
 from .experimental import Effect, EvidenceLedger, paired_effect
 from .experimental.evidence import _name
 from .experimental.statistics import _number
+from .fitting import LinearSolver
 from .identity import FrozenMap, digest, freeze
 from .objectives import Objective
 from .resources import Ledger
@@ -288,11 +289,26 @@ class EvaluatorResult:
         }
 
 
-def _fit(rows: Sequence[ReferenceCase], terms: tuple[str, ...], ledger: Ledger) -> Proxy:
-    """Fit centered outcomes from development references only."""
+def _fit(
+    rows: Sequence[ReferenceCase],
+    terms: tuple[str, ...],
+    ledger: Ledger,
+    solver: LinearSolver | None,
+) -> Proxy:
+    """Fit development outcomes. Keep each proposal on the same training budget."""
+    ledger.charge(evaluations=1)
+    if solver is not None:
+        design = tuple((1.0, *(row.signals[key] for key in terms)) for row in rows)
+        intercept, *coefficients = solver.coefficients(design, tuple(row.outcome for row in rows))
+        ledger.check()
+        return Proxy(
+            f"fit:{solver.identity}:" + "+".join(terms),
+            dict(zip(terms, coefficients, strict=True)),
+            intercept,
+        )
+
     import numpy as np
 
-    ledger.charge(evaluations=1)
     x = np.array([[row.signals[key] for key in terms] for row in rows])
     y = np.array([row.outcome for row in rows])
     weights = np.linalg.lstsq(x - x.mean(axis=0), y - y.mean(), rcond=None)[0]
@@ -321,12 +337,17 @@ def develop_evaluator(
     ledger: Ledger,
     alternatives: Sequence[Proxy] = (),
     evidence: EvidenceLedger | None = None,
+    solver: LinearSolver | None = None,
 ) -> EvaluatorResult:
     """Fit and screen proxies, opening final references for only one frozen challenger.
 
     A family contributes one paired gain to the independent qualification test.
     A failed challenger cannot be swapped out using the same evidence.
+    An optional solver receives only development signals and outcomes. It
+    replaces the centered NumPy fit for each individual and combined model.
     """
+    if solver is not None and not isinstance(solver, LinearSolver):
+        raise TypeError("supply a LinearSolver")
     splits = {
         "development": tuple(development),
         "validation": tuple(validation),
@@ -355,14 +376,18 @@ def develop_evaluator(
     registry.seal(
         "development", candidates=[incumbent.root], scorer=digest([plan.root, roots["development"]])
     )
-    registry.expose("development", "fit", purpose="development")
+    registry.expose(
+        "development", "fit" if solver is None else f"fit:{solver.identity}", purpose="development"
+    )
     development_budget = ledger.child("development")
     proposals = [*alternatives]
     for key in names:
-        proposals.extend([Proxy(f"raw:{key}", {key: 1.0}), _fit(train, (key,), development_budget)])
+        proposals.extend(
+            [Proxy(f"raw:{key}", {key: 1.0}), _fit(train, (key,), development_budget, solver)]
+        )
     terms = tuple(key for key in names if key not in plan.nuisance_signals)
     if len(terms) > 1:
-        proposals.append(_fit(train, terms, development_budget))
+        proposals.append(_fit(train, terms, development_budget, solver))
     # An evaluator with a cosmetic name change cannot create a new comparison.
     unique = {digest([incumbent.weights, incumbent.intercept]): incumbent}
     for proxy in proposals:

@@ -6,6 +6,7 @@ import math
 from abc import ABC, abstractmethod
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from graphlib import CycleError, TopologicalSorter
 from random import Random
 from types import MappingProxyType
 from typing import Any
@@ -171,18 +172,31 @@ class Space(Mapping[str, Dimension]):
     def __init__(self, dimensions: Mapping[str, Dimension | Sequence[Any]]) -> None:
         if not dimensions or any(type(k) is not str or not k.strip() for k in dimensions):
             raise ValueError("space requires named dimensions")
-        pending = {k: d if isinstance(d, Dimension) else Choice(d) for k, d in dimensions.items()}
-        ordered: dict[str, Dimension] = {}
-        while pending:
-            ready = sorted(k for k, d in pending.items() if d.when.keys() <= ordered.keys())
-            if not ready:
+        nodes = {k: d if isinstance(d, Dimension) else Choice(d) for k, d in dimensions.items()}
+        if not any(d.when for d in nodes.values()):
+            object.__setattr__(self, "_dimensions", MappingProxyType(dict(sorted(nodes.items()))))
+            return
+        # TopologicalSorter silently adds unknown predecessors. Reject them first,
+        # and sort each ready generation to preserve the original grid and seed order.
+        order: TopologicalSorter[str] = TopologicalSorter()
+        for name, dim in nodes.items():
+            if not dim.when.keys() <= nodes.keys():
                 raise ValueError("conditional dimensions have a cycle or unknown parent")
+            order.add(name, *dim.when)
+        try:
+            order.prepare()
+        except CycleError as exc:
+            raise ValueError("conditional dimensions have a cycle or unknown parent") from exc
+        ordered: dict[str, Dimension] = {}
+        while order.is_active():
+            ready = sorted(order.get_ready())
             for k in ready:
-                dimension = pending.pop(k)
+                dimension = nodes[k]
                 for key, value in dimension.when.items():
                     if digest(ordered[key].normalize(value)) != digest(value):
                         raise ValueError("condition must use the parent's canonical type")
                 ordered[k] = dimension
+            order.done(*ready)
         object.__setattr__(self, "_dimensions", MappingProxyType(ordered))
 
     def __iter__(self) -> Iterator[str]:

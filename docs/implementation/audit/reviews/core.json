@@ -106,16 +106,27 @@
       "src/librsi/search/strategies.py::Bayesian.propose",
       "docs/implementation/audit/evidence/installed-345ed81.json",
       "tools/check_install.py::main",
-      "tests/block26_release_audit.py::audit_distributions"
+      "tests/block26_release_audit.py::audit_distributions",
+      "docs/computation-review.md",
+      "src/librsi/search/space.py::Space.__init__",
+      "src/librsi/search/records.py::pareto",
+      "src/librsi/experimental/design.py::BayesianDesign.information_gain",
+      "src/librsi/sessions/forecast.py::_fit",
+      "src/librsi/sessions/_estimation.py::Estimator.estimate"
     ],
     "tests": [
       "tests/test_paired_comparison.py::test_student_v1_preserves_old_bytes_while_scipy_has_matching_inference",
       "tests/test_search_engine.py::test_scipy_z3_and_optuna_receive_bounded_structured_assessments",
-      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends"
+      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends",
+      "tests/test_audit_computation.py::test_space_order_matches_networkx_generations_and_preserves_condition_checks",
+      "tests/test_audit_computation.py::test_information_gain_matches_scipy_entropy_with_dependent_probes",
+      "tests/test_audit_computation.py::test_pareto_front_keeps_equal_scores_like_optuna",
+      "tests/test_audit_computation.py::test_session_saturation_amplitude_and_next_increment_match_scipy_nnls",
+      "tests/test_audit_computation.py::test_independent_sem_and_cluster_quantile_match_mature_point_references"
     ],
     "verdict": "partial",
-    "finding": "The computation review selects SciPy while retaining the earlier Student interval for historical replay. Tests compare lower bounds for two sample sizes, round-trip the legacy assessment and exercise SciPy, Z3 and Optuna on bounded problems. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.",
-    "gap": "The documented dependency choices and paired numerical comparison do not constitute an inventory and evaluation of every custom implementation."
+    "finding": "The computation review selects SciPy while retaining the earlier Student interval for historical replay. Tests compare lower bounds for two sample sizes, round-trip the legacy assessment and exercise SciPy, Z3 and Optuna on bounded problems. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. The computational review maps ten dependencies and the alternatives to retained algorithms. NetworkX verifies graph order, Optuna confirms Pareto ties, and NumPy and SciPy check p95, standard errors, information gain and the saturation fit. Standard-library topological ordering preserves the search grid.",
+    "gap": "The newly added host interfaces still need a current artifact audit and installed smoke tests on all supported interpreters."
   },
   "DEP-007": {
     "source": [
@@ -143,17 +154,28 @@
       "src/librsi/comparison/paired.py::_student_multiplier",
       "docs/implementation/audit/evidence/installed-345ed81.json",
       "tools/check_install.py::main",
-      "tests/block26_release_audit.py::audit_distributions"
+      "tests/block26_release_audit.py::audit_distributions",
+      "docs/computation-review.md",
+      "src/librsi/fitting.py::LinearSolver.coefficients",
+      "src/librsi/evaluators.py::develop_evaluator",
+      "src/librsi/symbolic/discovery.py::fit_polynomial",
+      "src/librsi/symbolic/algebra.py::Expression.simplify"
     ],
     "tests": [
       "tests/test_dspy.py::test_dspy_uses_existing_typed_backend_and_preserves_native_lineage",
       "tests/test_search_engine.py::test_shared_nested_ledger_and_proposal_only_context",
       "tests/test_procedures.py::test_typed_snapshots_changes_and_compatible_substitution",
-      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends"
+      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends",
+      "tests/test_audit_computation.py::test_host_and_two_program_backends_return_the_same_native_proposal",
+      "tests/test_audit_computation.py::test_search_swaps_library_program_and_host_strategies_under_one_scoring_contract",
+      "tests/test_audit_computation.py::test_host_proxy_replaces_numpy_fit_but_never_sees_held_out_rows",
+      "tests/test_audit_computation.py::test_invalid_solver_cannot_open_protected_splits",
+      "tests/test_audit_computation.py::test_host_polynomial_fit_matches_sklearn_and_preserves_rank_error_and_budget",
+      "tests/test_audit_computation.py::test_custom_rewrite_must_pass_grammar_and_separate_domain_proof"
     ],
     "verdict": "partial",
-    "finding": "Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.",
-    "gap": "Some algorithms import a concrete library internally. The checks do not demonstrate per-backend replacements for each numerical, symbolic and program operation."
+    "finding": "Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. JAZ, DSPy and a host provider preserve request lineage. Seven strategies share scoring. Identified solvers can replace proxy or polynomial fitting without held-out data. Malformed responses fail and an unsafe simplification fails the independent domain check. Historical statistics, exact expression construction and proof replay retain their pinned semantics.",
+    "gap": "The newly added host interfaces still need a current artifact audit and installed smoke tests on all supported interpreters."
   },
   "REP-001": {
     "source": [

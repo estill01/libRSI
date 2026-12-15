@@ -1005,6 +1005,7 @@
         "H-27",
         "H-28",
         "H-29",
+        "H-30",
         "R-01",
         "R-04",
         "R-05",
@@ -1560,6 +1561,28 @@
         "tests/test_audit_selector_generations.py::test_synthetic_study_cannot_change_an_existing_profile"
       ],
       "effect": "mixed"
+    },
+    "H-30": {
+      "title": "Review and exercise replaceable computational operations",
+      "needs": [
+        "A-02"
+      ],
+      "state": "checked",
+      "links": [
+        "DEP-006",
+        "DEP-008"
+      ],
+      "acceptance": "Check retained implementations against library references, preserve conditional ordering and isolate host solvers and rewrites from protected inputs and proof authority.",
+      "limit": "The bounded references test numerical and protocol behavior. Installed compatibility requires separate release evidence.",
+      "refs": [
+        "docs/computation-review.md",
+        "tests/test_audit_computation.py::test_space_order_matches_networkx_generations_and_preserves_condition_checks",
+        "tests/test_audit_computation.py::test_information_gain_matches_scipy_entropy_with_dependent_probes",
+        "tests/test_audit_computation.py::test_search_swaps_library_program_and_host_strategies_under_one_scoring_contract",
+        "tests/test_audit_computation.py::test_host_polynomial_fit_matches_sklearn_and_preserves_rank_error_and_budget",
+        "tests/test_audit_computation.py::test_custom_rewrite_must_pass_grammar_and_separate_domain_proof"
+      ],
+      "effect": "not applicable"
     }
   }
 }

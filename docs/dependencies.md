@@ -31,13 +31,15 @@ authority to spend money or apply changes.
 | Numerical methods | Use NumPy and SciPy for array computations, inference and optimization. Version 2 of the paired Student interval uses SciPy. Version 1 retains its original numerical inversion for exact historical replay. Independent intervals retain the declared multiplier and arithmetic. |
 | Search and modeling | Optuna supplies adaptive samplers. scikit-learn supports fitting and prediction. Use the search interface for custom strategies and the common evaluation contract for comparing them. |
 | Symbolic procedures | SymPy supplies algebra and Z3 supplies constraint checks. Keep variable declarations, domain restrictions, verification results and target identities in the host contract. |
-| Graph operations | NetworkX supports graph algorithms. Canonical records, ordered provenance and admission checks remain under libRSI policy. |
+| Graph operations | The standard library orders dependencies. NetworkX is installed and supplies an independent reference in tests. Production scheduling does not import it. |
 
-These dependencies are replaceable **at their interfaces**. A host can supply
-its own reasoning backend, search strategy and measurement adapter. Keep
-identities and serialized observations portable. Record the implementation
-and environment used for a result whenever a backend can change that result.
-A successful import or optimizer proposal does not qualify an improvement.
+A host can supply a reasoning backend, search strategy, procedure, development
+fitter or symbolic rewrite. The [computation review](computation-review.md)
+maps each dependency to the public interface, shows how to provide a solver
+and describes the independent checks that stay fixed. Record the implementation
+and environment whenever either can change a result. Give changed strategies
+new versioned names when resuming from a checkpoint. A successful import or
+optimizer proposal does not qualify an improvement.
 
 ## Reproducibility
 

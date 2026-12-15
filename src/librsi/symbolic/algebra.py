@@ -232,19 +232,28 @@ class Expression:
             ast.unparse(tree), tuple(name for name in self.variables if name not in bindings)
         )
 
-    def simplify(self) -> Expression:
-        """Propose a lower-operation implementation. Proof and qualification are separate."""
-        import sympy as sp
+    def simplify(
+        self, *, rewrite: Callable[[str, tuple[str, ...]], str] | None = None
+    ) -> Expression:
+        """Propose a lower-operation implementation. Proof and qualification are separate.
 
-        expr = self.symbolic
-        forms = [expr, sp.cancel(expr), sp.factor(expr)]
-        if expr.free_symbols and expr.is_polynomial():
-            forms.append(sp.horner(expr))
+        A host rewrite receives only the source and ordered signature. Its
+        proposal must pass the same grammar and signature checks as the original.
+        """
         candidates = [self]
-        for form in forms:
-            try:
-                candidates.append(Expression(str(form), self.variables))
-            except ValueError:
-                # A rearrangement can exceed the executable grammar's size or power limit.
-                continue
+        if rewrite is not None:
+            candidates.append(Expression(rewrite(self.source, self.variables), self.variables))
+        else:
+            import sympy as sp
+
+            expr = self.symbolic
+            forms = [expr, sp.cancel(expr), sp.factor(expr)]
+            if expr.free_symbols and expr.is_polynomial():
+                forms.append(sp.horner(expr))
+            for form in forms:
+                try:
+                    candidates.append(Expression(str(form), self.variables))
+                except ValueError:
+                    # A rearrangement can exceed the executable grammar's size or power limit.
+                    continue
         return min(candidates, key=lambda e: (e.operations, len(e.source), e.source))
