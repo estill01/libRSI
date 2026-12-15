@@ -101,18 +101,22 @@ or outcome definition after opening results.
 5. Use `Ledger.register` only with independent, consenting hosts and
    unique lineage, panel, consent and holdout receipts. The reservation
    persists even if screening reveals an infeasible allocation. Call
-   `check_registration(study, limits, expected_projection)` in both host
-   authorization checks to reject a changed allocation, changed design
+   `check_registration(study, limits, expected_projection)` at every
+   host authorization check to reject a changed allocation, changed design
    or impossible scenario. The projection binds arithmetic inputs.
    Independently validate the full study root, identities, permissions,
    graph, live release, review and remaining budget. Host checks must
    still be side-effect-free and deny by default.
 6. Keep access, spend enforcement and interruption handling under host
-   control. The field collector is a single callback. Revoking permission
-   cannot preempt an operation already running. Stop dispatching work
-   inside that collector, cancel any interruptible jobs, settle actual
-   charges and record all losses, holds, failures and censoring. An
-   interrupted panel stays spent. Protect the ledger and retain the
+   control. Prefer [`Ledger.run_each`](../../exchange-field.md#checking-permission-for-each-family)
+   for separately callable families. It rechecks permission around each
+   measurement and stops dispatching after a withdrawal. Its settlement
+   callback must account for each missing result without collecting any
+   more outcomes. With the single `Ledger.run` batch callback the host
+   must also stop subsequent measurements inside that batch. Neither
+   interface preempts running code. Cancel interruptible jobs, settle
+   actual charges and record all losses, holds, failures and censoring.
+   An interrupted panel stays spent. Protect the ledger and retain the
    evidence and replay roots separately.
 7. Require independent [compatibility review](compatibility/README.md)
    covering the actual graph and corrections. The reviewer must be

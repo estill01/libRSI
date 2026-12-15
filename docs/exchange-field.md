@@ -75,6 +75,83 @@ Keep the returned `report.root` externally. Recompute a completed study with
 Replay verifies the historical comparison and recorded clearance outcome.
 It grants no current authority and never calls either host hook.
 
+## Checking permission for each family
+
+Use `run_each` when the host can measure one registered family at a time.
+Choose either collection method for a study. Both spend the same one-time
+reservation and produce the same report and replay format.
+
+```python
+report = ledger.run_each(
+    study.root,
+    authorize=check,
+    observe=measure_family,
+    settle=account_for_missing_result,
+    cancelled=stop_event.is_set,
+)
+report_pin = report.root
+```
+
+The host supplies three required hooks and an optional cancellation check.
+
+1. `check(study)` checks live authority for the whole registration and
+   returns the original `Clearance`. Before opening, secure the budget for
+   `len(study.screens) * study.design.per_family`, including the screen charge
+   for every family. The ledger checks that ceiling and commits the whole
+   roster and authorization before the first dispatch. The host enforces the
+   actual spending limits and handles payments. Initial denial or cancellation
+   prevents opening and calls neither measurement nor settlement.
+2. `measure_family(study, screen)` returns one `Observation` for the given
+   family, including when the rule holds. Use the registered panel, facts,
+   ancestry, feasible slate and a separate measurement receipt. Start at or
+   after dispatch and finish by the cutoff. Return every real observation,
+   including losses, breaches, bills above the ceiling and partially observed
+   cases with a censoring reason. The ledger keeps returned records intact.
+3. `account_for_missing_result(study, screen, reason)` reads accounting
+   records only. It must remain authorized to reconcile charges after access
+   ends. Never open a panel or run an evaluator here. Supply a censored
+   `Observation` with its own host receipt, actual charges, accounting
+   timestamps within the open study (at or after dispatch for an
+   attempted measurement), a truthful basis and a nonempty
+   `censor`. Preserve the exact slate and set `benefit` and every local
+   `net` to `None`. Record zero cost only when no cost was incurred.
+   The fixed screen charge is added separately, including for uncalled families.
+4. `stop_event.is_set()` can be any local cancellation check returning
+   exactly `False` to continue. Errors and other values stop collection.
+
+| Settlement reason | Host accounting needed |
+| --- | --- |
+| `not_dispatched` | The assignment never ran. Include actual committed costs and leave failures and breaches at zero. |
+| `missing_observation` | Measurement returned `None`. Reconcile that attempt. |
+| `permission_refused` | Measurement raised `PermissionError`. Reconcile any work already performed. |
+| `measurement_failed` | Measurement raised another ordinary exception. Record actual costs and failure counts. |
+
+A normal collection checks authority once to open, then before and after each
+measurement in frozen family order. Cancellation and the trusted clock are
+checked around authorization lookups. The trusted clock must be a quick,
+side-effect-free read. It also runs inside the opening transaction after the
+write lock is acquired. The ledger releases its locks before calling the
+permission, cancellation, measurement and settlement functions.
+The first refusal, changed clearance, cancellation, missed deadline, missing
+result, failed callback, overrun, bound violation or breach stops further
+measurement. No later approval can undo that stop. An in-flight host function
+can still finish and needs cooperative cancellation for immediate interruption.
+An ordinary measured loss or a valid censored observation alone does not stop
+later authorized measurements.
+
+After a stop, settle every missing assignment once. A fully accounted stopped
+study replays as `hold` with empty scope. The shared `authorization_lost`
+reason means the collection lacked final clearance to recommend, including a
+local stop. An invalid spend also records `cost_overrun` and the full cost.
+Expired clearance adds `expired`. Inspect each case for late results and
+other adverse evidence. Keep the specific stop event and dispatch log privately
+if you need to distinguish a cancellation from a changed grant.
+
+A malformed returned record cannot be replaced with a cheaper settlement.
+Invalid evidence, an unavailable settlement, a clock rollback or process
+interruption can leave a spent registration without a report. Retain host
+receipts as work proceeds, reconcile privately and never reopen the panel.
+
 ## Reading the result
 
 For each family let `d` be transfer benefit less transfer costs and the largest

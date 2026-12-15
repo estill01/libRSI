@@ -1115,6 +1115,7 @@
         "H-48",
         "H-49",
         "H-50",
+        "H-51",
         "R-01",
         "R-04",
         "R-05",
@@ -3372,6 +3373,36 @@
         "tests/test_search_history.py::test_history_name_pins_resume_and_aliases_fail_before_work",
         "tests/test_audit_history.py::test_history_reconstructs_the_original_order_and_measured_outcomes",
         "tests/test_audit_history.py::test_history_does_not_use_a_held_out_task_or_reorder_a_recorded_outcome"
+      ],
+      "effect": "not applicable"
+    },
+    "H-51": {
+      "title": "Stop field measurements at a family boundary and reconcile the full roster",
+      "needs": [
+        "H-18",
+        "X-07"
+      ],
+      "state": "checked",
+      "links": [
+        "T-13",
+        "T-15"
+      ],
+      "acceptance": "Check live permissions, cutoff and cancellation before and after each measurement. Refuse new dispatch after the first stop. Keep paid and adverse outcomes, require host settlement for every unobserved assignment and preserve the batch replay format.",
+      "limit": "No forced interruption of a running function. The host controls live spending, termination and truth of receipts. Invalid settlement leaves a spent panel with no final report. Generated inputs cannot clear field gates.",
+      "refs": [
+        "src/librsi/exchange/field/_ledger.py::Ledger.run_each",
+        "src/librsi/exchange/field/_collection.py::collect",
+        "docs/exchange-field.md",
+        "docs/implementation/audit/field-readiness.md",
+        "tests/test_field_dispatch.py::test_each_uses_the_batch_report_and_checks_each_held_or_selected_family",
+        "tests/test_field_dispatch.py::test_first_loss_and_every_remaining_assignment_survive_a_stop",
+        "tests/test_field_dispatch.py::test_last_family_cancellation_holds_even_a_complete_favorable_panel",
+        "tests/test_field_dispatch.py::test_permission_lookup_can_outlast_access_to_the_next_family",
+        "tests/test_field_dispatch.py::test_overrun_never_substitutes_a_cheaper_settlement_for_an_actual_result",
+        "tests/test_field_dispatch.py::test_missing_result_requires_host_accounting_for_that_attempt_and_the_rest",
+        "tests/test_field_dispatch.py::test_invalid_evidence_or_settlement_stops_access_and_keeps_the_reservation",
+        "tests/test_field_dispatch.py::test_opening_wait_cannot_bypass_the_frozen_cutoff",
+        "tests/test_field_dispatch.py::test_attempted_settlement_cannot_predate_dispatch"
       ],
       "effect": "not applicable"
     }

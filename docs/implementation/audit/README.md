@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1062 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1071 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. 5 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. 6 candidate inputs have changed. 3 criteria cite at least one such function.
 
 The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-checks-267148e.json) selections on `267148e` contain 59 passing cases on that earlier build. Across both wheels 35 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -136,6 +136,7 @@ Wave | Task | Needs | State | Effect
 6 | [E-13](#e-13) Bound the value of selector research for checkpoint recovery | H-27, E-09 | measured | mixed
 6 | [H-40](#h-40) Settle interrupted monitoring and selector spending | H-34 | checked | not applicable
 6 | [H-43](#h-43) Reserve independent local transfer work across writers | H-41 | checked | not applicable
+6 | [H-51](#h-51) Stop field measurements at a family boundary and reconcile the full roster | H-18, X-07 | checked | not applicable
 6 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18, X-07 | external | untested
 6 | [X-04](#x-04) Obtain independent review | X-02, X-06, X-08 | external | not applicable
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
@@ -173,7 +174,7 @@ Wave | Task | Needs | State | Effect
 18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
-21 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+21 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 22 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -593,7 +594,7 @@ Synthetic checks cannot establish a field result.
 Related work includes T-13, T-15.
 
 - [`exchange-field.md`](../../../docs/exchange-field.md)
-- [`Ledger.register`](../../../src/librsi/exchange/field/_ledger.py#L123)
+- [`Ledger.register`](../../../src/librsi/exchange/field/_ledger.py#L124)
 - [`project`](../../../src/librsi/exchange/field/_analysis.py#L49)
 - [`test_worked_generated_lookup_study_cannot_grant_scope`](../../../tests/test_exchange_field.py#L407)
 - [`test_pre_enrollment_projection_exposes_infeasible_mix_and_exact_power_threshold`](../../../tests/test_exchange_field.py#L516)
@@ -885,7 +886,7 @@ Both host checks require a trusted idempotent permission function. Earlier studi
 
 Related work includes T-13, T-15.
 
-- [`_reserve_clearance`](../../../src/librsi/exchange/field/_ledger.py#L72)
+- [`_reserve_clearance`](../../../src/librsi/exchange/field/_ledger.py#L73)
 - [`_case`](../../../src/librsi/exchange/field/_analysis.py#L186)
 - [`test_compilation_or_training_cannot_supply_new_clearance`](../../../tests/test_audit_field_limits.py#L16)
 - [`test_ancestral_source_identity_cannot_be_a_fresh_measurement`](../../../tests/test_audit_field_limits.py#L31)
@@ -2355,3 +2356,27 @@ Related work includes E2E-009, DSC-084.
 - [`test_history_name_pins_resume_and_aliases_fail_before_work`](../../../tests/test_search_history.py#L288)
 - [`test_history_reconstructs_the_original_order_and_measured_outcomes`](../../../tests/test_audit_history.py#L8)
 - [`test_history_does_not_use_a_held_out_task_or_reorder_a_recorded_outcome`](../../../tests/test_audit_history.py#L17)
+
+### H-51
+
+**Stop field measurements at a family boundary and reconcile the full roster**
+
+Check live permissions, cutoff and cancellation before and after each measurement. Refuse new dispatch after the first stop. Keep paid and adverse outcomes, require host settlement for every unobserved assignment and preserve the batch replay format.
+
+No forced interruption of a running function. The host controls live spending, termination and truth of receipts. Invalid settlement leaves a spent panel with no final report. Generated inputs cannot clear field gates.
+
+Related work includes T-13, T-15.
+
+- [`Ledger.run_each`](../../../src/librsi/exchange/field/_ledger.py#L295)
+- [`collect`](../../../src/librsi/exchange/field/_collection.py#L21)
+- [`exchange-field.md`](../../../docs/exchange-field.md)
+- [`field-readiness.md`](../../../docs/implementation/audit/field-readiness.md)
+- [`test_each_uses_the_batch_report_and_checks_each_held_or_selected_family`](../../../tests/test_field_dispatch.py#L94)
+- [`test_first_loss_and_every_remaining_assignment_survive_a_stop`](../../../tests/test_field_dispatch.py#L140)
+- [`test_last_family_cancellation_holds_even_a_complete_favorable_panel`](../../../tests/test_field_dispatch.py#L177)
+- [`test_permission_lookup_can_outlast_access_to_the_next_family`](../../../tests/test_field_dispatch.py#L187)
+- [`test_overrun_never_substitutes_a_cheaper_settlement_for_an_actual_result`](../../../tests/test_field_dispatch.py#L212)
+- [`test_missing_result_requires_host_accounting_for_that_attempt_and_the_rest`](../../../tests/test_field_dispatch.py#L227)
+- [`test_invalid_evidence_or_settlement_stops_access_and_keeps_the_reservation`](../../../tests/test_field_dispatch.py#L260)
+- [`test_opening_wait_cannot_bypass_the_frozen_cutoff`](../../../tests/test_field_dispatch.py#L302)
+- [`test_attempted_settlement_cannot_predate_dispatch`](../../../tests/test_field_dispatch.py#L323)

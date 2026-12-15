@@ -15,6 +15,7 @@ from ..conditions import Outcome, Plan, replay_study
 from ..contracts import Release, decode, fingerprint, timestamp
 from ..portable import Knowledge, evaluate
 from ._analysis import Report, capacity, summarize
+from ._collection import collect, stopped
 from ._records import Clearance, Design, Family, Observation, Registration, Screen
 
 _SCHEMA = """
@@ -235,22 +236,26 @@ class Ledger:
         _check_enrollment(db, study, pin)
         return study
 
-    def run(
+    def _open(
         self,
         pin: str,
-        *,
         authorize: Callable[[Registration], Clearance],
-        observe: Callable[[Registration], Sequence[Observation]],
-    ) -> Report:
-        """Check live permission before opening and after observation, outside ledger locks."""
+        cancelled: Callable[[], bool] | None = None,
+    ) -> tuple[Registration, Clearance, int]:
         with self._transaction() as db:
             study = self._load(db, pin, unopened=True)
         if any(group.reasons for group in capacity(study)):
             raise PermissionError("infeasible preregistration, inspect capacity before access")
+        if stopped(cancelled):
+            raise PermissionError("field collection cancelled before opening")
         clearance = authorize(study)
+        if stopped(cancelled):
+            raise PermissionError("field collection cancelled before opening")
         with self._transaction() as db:
-            opened = timestamp(int(self._clock()))
             _check_enrollment(db, study, pin)
+            # A competing writer can delay the reservation beyond cutoff.
+            # Read the trusted clock once we own the opening transaction.
+            opened = timestamp(int(self._clock()))
             _clearance(study, clearance, opened)
             changed = db.execute(
                 """UPDATE studies SET opened=?, clearance=?
@@ -263,6 +268,17 @@ class Ledger:
             _reserve_clearance(db, study, clearance)
         # Commit before invoking host code. An interruption or rejected panel
         # leaves the reservation spent, including across process restarts.
+        return study, clearance, opened
+
+    def run(
+        self,
+        pin: str,
+        *,
+        authorize: Callable[[Registration], Clearance],
+        observe: Callable[[Registration], Sequence[Observation]],
+    ) -> Report:
+        """Check live permission before opening and after observation, outside ledger locks."""
+        study, clearance, opened = self._open(pin, authorize)
         observations = tuple(observe(study))
         if any(not isinstance(o, Observation) for o in observations):
             raise ValueError("supply typed field observations")
@@ -274,6 +290,59 @@ class Ledger:
             # and charges already incurred on the authorized panel.
             current = False
         closed = timestamp(int(self._clock()))
+        return self._finish(study, clearance, opened, closed, observations, current)
+
+    def run_each(
+        self,
+        pin: str,
+        *,
+        authorize: Callable[[Registration], Clearance],
+        observe: Callable[[Registration, Screen], Observation | None],
+        settle: Callable[[Registration, Screen, str], Observation],
+        cancelled: Callable[[], bool] | None = None,
+    ) -> Report:
+        """Reserve the full panel, then check permission around each host measurement.
+
+        A stop is final. For every missing result the host must supply a censored
+        accounting record with actual costs and a separate receipt. Settlement
+        must never open a panel. A running callback requires host cancellation.
+        """
+        if not callable(observe) or not callable(settle):
+            raise TypeError("provide both measurement and settlement callbacks")
+        study, clearance, opened = self._open(pin, authorize, cancelled)
+        # Autocommit releases each receipt lookup before the next callback.
+        # The final transaction also protects against a concurrent reservation.
+        with closing(sqlite3.connect(self._uri, uri=True, isolation_level=None)) as db:
+
+            def claimed(receipt: str) -> bool:
+                with closing(
+                    db.execute("SELECT 1 FROM reserved WHERE identity=?", (receipt,))
+                ) as c:
+                    return c.fetchone() is not None
+
+            observations, closed, current = collect(
+                study,
+                clearance,
+                opened,
+                clock=self._clock,
+                authorize=authorize,
+                observe=observe,
+                settle=settle,
+                cancelled=cancelled,
+                claimed=claimed,
+            )
+        return self._finish(study, clearance, opened, closed, observations, current)
+
+    def _finish(
+        self,
+        study: Registration,
+        clearance: Clearance,
+        opened: int,
+        closed: int,
+        observations: tuple[Observation, ...],
+        current: bool,
+    ) -> Report:
+        pin = clearance.registration
         report = summarize(study, clearance, observations, opened, closed, current=current)
         root = report.root
         evidence = {
