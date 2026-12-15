@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 357 | 186
-partial | 28 | 9
+covered | 359 | 188
+partial | 26 | 7
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -66,6 +66,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-19](#h-19) Protect final partitions and distinguish recovery from ordinary work | E-02 | checked | not applicable
 3 | [H-20](#h-20) Bind watch deliveries to stored events and a consistent observation time | A-05 | checked | not applicable
 3 | [H-21](#h-21) Learn and independently test intermediate objectives | A-02 | checked | not applicable
+3 | [H-22](#h-22) Prevent repeated evaluator entry and replay lost settlement replies | H-05 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -79,7 +80,7 @@ Wave | Task | Needs | State | Effect
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05 | planned | untested
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -292,7 +293,7 @@ Related work includes ECO-001.
 
 - [`resources.md`](../../../docs/resources.md)
 - [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L320)
-- [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L286)
+- [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L301)
 - [`test_late_action_is_recorded_once_before_stopping`](../../../tests/test_audit_invoices.py#L31)
 - [`test_overrun_blocks_authority_without_losing_other_meters`](../../../tests/test_audit_invoices.py#L55)
 - [`test_concurrent_retries_do_not_reopen_a_late_invoice`](../../../tests/test_audit_invoices.py#L75)
@@ -778,3 +779,20 @@ Related work includes EVA-002.
 - [`test_intake_goal_infers_one_threshold_then_only_reorders_fresh_development`](../../../tests/test_audit_intermediate.py#L232)
 - [`test_fast_responses_overfit_then_fail_without_selecting_another_rule_on_holdout`](../../../tests/test_audit_intermediate.py#L282)
 - [`test_one_urgent_miss_vetoes_a_predictor_with_good_aggregate_skill`](../../../tests/test_audit_intermediate.py#L319)
+
+### H-22
+
+**Prevent repeated evaluator entry and replay lost settlement replies**
+
+Confirm a claim once before invoking the worker. Compare a real two-process Dask execution to native operation with retries and cancellation.
+
+Different attempts require idempotent host effects. Upgrade remote handlers before workers. Older three-method coordinators must supply unique delivery.
+
+Related work includes DST-010, DST-012.
+
+- [`test_duplicate_delivery_never_enters_second_evaluator`](../../../tests/test_audit_distributed.py#L105)
+- [`test_retry_on_another_worker_uses_one_host_effect`](../../../tests/test_audit_distributed.py#L160)
+- [`test_cached_start_reply_cannot_admit_a_second_call`](../../../tests/test_audit_distributed.py#L202)
+- [`test_two_process_dask_matches_native_cost_and_outputs`](../../../tests/test_audit_distributed.py#L277)
+- [`test_cancel_reaches_live_child_and_blocks_delayed_delivery`](../../../tests/test_audit_distributed.py#L123)
+- [`test_retry_identical_invoice_without_rerunning_evaluator`](../../../tests/test_audit_distributed.py#L177)

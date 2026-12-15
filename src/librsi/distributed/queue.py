@@ -245,7 +245,7 @@ class ExperimentQueue:
                     job, worker, row["attempt"] + 1, uuid4().hex, self._expires(run, job, now, now)
                 )
                 db.execute(
-                    "UPDATE dist_jobs SET status='running', attempt=? WHERE root=?",
+                    "UPDATE dist_jobs SET status='claimed', attempt=? WHERE root=?",
                     (lease.attempt, job.root),
                 )
                 db.execute(
@@ -272,12 +272,27 @@ class ExperimentQueue:
             raise LostLease("lease does not match the exact worker and experiment")
         return row
 
+    def begin_attempt(self, lease: Lease) -> None:
+        """Permit one evaluator entry for this exact live assignment, even across restarts."""
+        self._confirm(lease, start=True)
+
     def renew(self, lease: Lease) -> float:
+        return self._confirm(lease, start=False)
+
+    def _confirm(self, lease: Lease, *, start: bool) -> float:
         with self._transaction() as db:
             now = self._clock()
             row = self._lookup(db, lease)
             if row["finished"] is not None or now >= row["expires"]:
                 raise LostLease("experiment was revoked or expired")
+            if start:
+                entered = db.execute(
+                    """UPDATE dist_jobs SET status='running'
+                       WHERE root=? AND attempt=? AND status='claimed'""",
+                    (row["job"], row["attempt"]),
+                )
+                if entered.rowcount != 1:
+                    raise LostLease("experiment attempt already started")
             self._register(db, lease.worker, now)
             expires = self._expires(self._run(db, row["run"]), _load(row), row["started"], now)
             db.execute("UPDATE dist_attempts SET expires=? WHERE token=?", (expires, lease.token))
@@ -438,7 +453,9 @@ class ExperimentQueue:
                         outcome=outcome,
                     )
                 )
-            return dict(experiment=job.to_dict(), status=saved["status"], attempts=attempts)
+            # Both a reserved slot and an executing evaluator are active work.
+            status = "running" if saved["status"] == "claimed" else saved["status"]
+            return dict(experiment=job.to_dict(), status=status, attempts=attempts)
 
     def register_target(self, snapshot: TargetSnapshot) -> None:
         """Fence the prior snapshot before delegating a native application to a single owner."""

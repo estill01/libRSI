@@ -54,9 +54,24 @@ Omitting the scope means all matching investigations, appropriate only for
 trusted local workers. Never trust a caller to choose its permissions. On the
 worker pass `RemoteCoordinator(request)` into `run_one`. The host supplies a
 bounded request function that sends and receives JSON objects and translates
-lease conflicts to `LostLease`. Only claim, renew and finish cross this boundary.
+lease conflicts to `LostLease`. Only `claim`, `begin`, `renew` and `finish` cross
+this boundary. Upgrade the handler and allowlist `begin` before upgrading workers.
 Protect trial material and lease tokens in storage and transit. The library
 does not open a listening socket or distribute executable code.
+
+After a claim, `run_one` calls `begin_attempt(lease)` before invoking the
+evaluator. The SQLite coordinator atomically admits a single start for the
+current, unexpired attempt. A second delivery, including in a different
+process, raises `LostLease` before evaluator entry. Each remote start must
+return the fresh nonce supplied by the worker. This guards against cached
+replies. It cannot authenticate a peer. A lost start reply leaves the
+reservation in place until cancellation or expiry.
+
+Use the same start check when implementing a custom worker atop the queue.
+For a custom coordinator that implements only the original three methods,
+`run_one` confirms liveness with `renew` and the host must guarantee unique
+delivery. Upgrade existing workers together and drain old leases first.
+Older workers that skip the start check cannot enforce it.
 
 ## Recovery and authority
 
@@ -76,11 +91,19 @@ does not open a listening socket or distribute executable code.
   immediately and workers cancel cooperatively on renewal failure. Use executor
   limits for blocking operations. A later claim, inspection or usage read
   recovers expired leases. Timeouts and connection failures retry within the
-  declared allowance. A stale generation cannot publish. A duplicate final
-  acknowledgement is safe only for the exact same receipt.
-- An interrupted attempt may execute again. Require pure evaluations or an
-  external idempotency barrier keyed by `experiment.root`. Each experiment has
-  one published outcome. Keep application outside worker execution.
+  declared allowance. A stale generation cannot publish. On `TimeoutError`
+  or `ConnectionError` during settlement, `RemoteCoordinator` resends the exact
+  same receipt once, including elapsed time. A reply lost after commit cannot
+  bill twice. A second transport failure propagates to the caller. Inspect the
+  queue before taking further action.
+- Each experiment has one published outcome. An expired or interrupted
+  attempt can still be running when a new attempt starts. Require pure
+  evaluations or an external idempotency barrier keyed by `experiment.root`.
+  For a database effect, commit the change and a unique row containing that
+  key and its result in the same host transaction. On retry, return the
+  stored result. An attempt token changes on retry and cannot serve as this
+  key. Set `max_attempts=1` to prohibit automatic re-execution. The host must
+  still reconcile unknown effects. Keep application outside worker execution.
 - For native applications the authorized controller first calls
   `queue.register_target(snapshot)`. Only the first successful
   `queue.begin_application(request)` grants ownership at that exact snapshot.
@@ -104,3 +127,13 @@ drained the batch faster than the serial owner in this run. Adding cluster
 startup made the total slower. These are single-host observations under
 concurrent load. The comparison motivates keeping the bounded native worker
 available and measuring actual workload size before introducing a cluster.
+
+With that optional dependency installed, run
+`python -m pytest -q tests/test_audit_distributed.py` to check both native
+threads and two separate local Dask worker processes. The tests deliver one
+lease twice concurrently, cancel an active child and a delayed assignment,
+and lose a reply after a host-side commit. They also compare outputs and
+charges for four small jobs across all three execution modes. Dask tests
+skip when the optional dependency is absent. The processes share the
+coordinator host and its local filesystem. These checks do not qualify a
+remote cluster, network transport or third-party effect provider.

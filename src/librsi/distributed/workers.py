@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from threading import Event, Thread
 from typing import Any
+from uuid import uuid4
 
 from ..application import APPLICATION_ACTION_KINDS
 from ..capabilities import Experimenter
@@ -15,12 +16,22 @@ from ..identity import FrozenMap, thaw
 from ..records import record_from_dict
 from ..resources import Ledger
 from ..runtime import Action, ActionResult
-from .contracts import Coordinator, Evaluator, Experiment, Lease, LostLease, Worker
+from .contracts import Coordinator, Evaluator, Experiment, Lease, LostLease, Worker, _name
 
 
 def _check_assignment(worker: Worker, lease: Lease) -> None:
     if lease.worker != worker or not worker._accepts(lease.experiment):
         raise LostLease("assignment exceeds the worker's identity, scope or capacity")
+
+
+def _begin_attempt(coordinator: Coordinator, lease: Lease) -> None:
+    # Custom coordinators with only the original protocol must ensure unique
+    # delivery themselves. Always confirm the lease before entering user code.
+    begin = getattr(coordinator, "begin_attempt", None)
+    if begin is None:
+        coordinator.renew(lease)
+    else:
+        begin(lease)
 
 
 def native_experimenter(provider: Experimenter, *, action_kind: str) -> Evaluator:
@@ -61,6 +72,7 @@ def run_one(
     if lease is None:
         return False
     _check_assignment(worker, lease)
+    _begin_attempt(coordinator, lease)
     job = lease.experiment
     account = Ledger(job.budget)
     done = Event()
@@ -152,6 +164,13 @@ class RemoteCoordinator:
     def renew(self, lease: Lease) -> float:
         return self._request({"op": "renew", "lease": lease.to_dict()})["expires_at"]
 
+    def begin_attempt(self, lease: Lease) -> None:
+        """A delayed or cached acknowledgement cannot admit a second execution."""
+        nonce = uuid4().hex
+        reply = self._request({"op": "begin", "lease": lease.to_dict(), "nonce": nonce})
+        if reply.get("started") != nonce:
+            raise LostLease("unconfirmed experiment start")
+
     def finish(
         self,
         lease: Lease,
@@ -161,7 +180,7 @@ class RemoteCoordinator:
         error: str | None = None,
         retryable: bool = False,
     ) -> None:
-        self._request(
+        message = FrozenMap(
             dict(
                 op="finish",
                 lease=lease.to_dict(),
@@ -171,6 +190,12 @@ class RemoteCoordinator:
                 retryable=retryable,
             )
         )
+        # Only settlement is replay-safe. Keep the original elapsed time,
+        # output and invoice even if a transport mutates its request body.
+        try:
+            self._request(message.to_dict())
+        except (TimeoutError, ConnectionError):
+            self._request(message.to_dict())
 
 
 def handle_worker(
@@ -185,11 +210,15 @@ def handle_worker(
         if lease is not None:
             _check_assignment(authorized, lease)
         return {"lease": lease.to_dict() if lease else None}
-    if op not in ("renew", "finish"):
+    if op not in ("begin", "renew", "finish"):
         raise ValueError("unsupported worker operation")
     supplied = Lease.from_dict(message["lease"])
     if supplied.worker != authorized or not authorized._accepts(supplied.experiment):
         raise PermissionError("lease exceeds the authenticated worker's authority")
+    if op == "begin":
+        nonce = _name(message["nonce"])
+        _begin_attempt(coordinator, supplied)
+        return {"started": nonce}
     if op == "renew":
         return {"expires_at": coordinator.renew(supplied)}
     coordinator.finish(

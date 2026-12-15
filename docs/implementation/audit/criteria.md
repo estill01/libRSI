@@ -1574,7 +1574,7 @@ Extend existing runtime budgets to support hierarchical resource accounting. Nes
 
 The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill.
 
-**Implementation** — [`Budget.runtime_budget`](../../../src/librsi/resources/ledger.py#L75), [`Ledger._apply`](../../../src/librsi/resources/ledger.py#L261), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L414), [`Ledger.account_result`](../../../src/librsi/resources/ledger.py#L350), [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L320), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L286)
+**Implementation** — [`Budget.runtime_budget`](../../../src/librsi/resources/ledger.py#L75), [`Ledger._apply`](../../../src/librsi/resources/ledger.py#L261), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L414), [`Ledger.account_result`](../../../src/librsi/resources/ledger.py#L350), [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L320), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L301)
 
 **Assertions** — [`test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items`](../../../tests/test_resources.py#L166), [`test_nested_caps_rollback_and_durable_deduplication`](../../../tests/test_resources.py#L47), [`test_one_shared_budget_across_concurrent_nested_model_invocations`](../../../tests/test_resources.py#L25), [`test_meter_totals_and_caps_are_independent_of_host_decimal_precision`](../../../tests/test_audit_controls.py#L67), [`test_late_action_is_recorded_once_before_stopping`](../../../tests/test_audit_invoices.py#L31), [`test_overrun_blocks_authority_without_losing_other_meters`](../../../tests/test_audit_invoices.py#L55), [`test_concurrent_retries_do_not_reopen_a_late_invoice`](../../../tests/test_audit_invoices.py#L75), [`test_worker_failure_reconciles_overrun_and_freezes_siblings`](../../../tests/test_audit_invoices.py#L94), [`test_replayed_overrun_failure_cannot_reopen_or_retry`](../../../tests/test_audit_invoices.py#L135)
 
@@ -2020,7 +2020,7 @@ Generalize existing execution providers into distributed worker contracts. Test 
 
 The adapter decodes a versioned action, checks the exact provider result and reconciles usage. Tests reject application dispatch and changed action identity, then exercise the worker protocol through interrupted, retried, duplicate and parallel attempts.
 
-**Implementation** — [`Coordinator`](../../../src/librsi/distributed/contracts.py#L182), [`Evaluator`](../../../src/librsi/distributed/contracts.py#L200), [`native_experimenter`](../../../src/librsi/distributed/workers.py#L26), [`run_one`](../../../src/librsi/distributed/workers.py#L48)
+**Implementation** — [`Coordinator`](../../../src/librsi/distributed/contracts.py#L182), [`Evaluator`](../../../src/librsi/distributed/contracts.py#L200), [`native_experimenter`](../../../src/librsi/distributed/workers.py#L37), [`run_one`](../../../src/librsi/distributed/workers.py#L59)
 
 **Assertions** — [`test_existing_native_experimenter_handles_only_exact_readonly_action`](../../../tests/test_distributed.py#L286), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218), [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179)
 
@@ -2032,7 +2032,7 @@ Implement durable experiment queues and resource-aware scheduling. Test cancella
 
 SQLite persists prioritized work and the coordinator checks capabilities, live resource use and reserved budgets. Tests cover reopened jobs, cancelled reservations, exact fractional limits and a second capability becoming eligible after a refund.
 
-**Implementation** — [`ExperimentQueue.submit`](../../../src/librsi/distributed/queue.py#L123), [`ExperimentQueue.claim`](../../../src/librsi/distributed/queue.py#L224), [`ExperimentQueue._available`](../../../src/librsi/distributed/queue.py#L181), [`ExperimentQueue._affordable`](../../../src/librsi/distributed/queue.py#L192), [`run_workers`](../../../src/librsi/distributed/workers.py#L105)
+**Implementation** — [`ExperimentQueue.submit`](../../../src/librsi/distributed/queue.py#L123), [`ExperimentQueue.claim`](../../../src/librsi/distributed/queue.py#L224), [`ExperimentQueue._available`](../../../src/librsi/distributed/queue.py#L181), [`ExperimentQueue._affordable`](../../../src/librsi/distributed/queue.py#L192), [`run_workers`](../../../src/librsi/distributed/workers.py#L117)
 
 **Assertions** — [`test_scheduler_uses_capabilities_priority_and_concurrent_capacity`](../../../tests/test_distributed.py#L105), [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_fractional_concurrent_capacity_is_exact_at_the_limit`](../../../tests/test_audit_runtime.py#L156), [`test_heterogeneous_workers_revisit_work_blocked_by_a_reservation`](../../../tests/test_audit_runtime.py#L119), [`test_deadlines_expiration_and_cancellation_fence_results`](../../../tests/test_distributed.py#L150), [`test_host_decimal_precision_cannot_overbook_workers_or_investigations`](../../../tests/test_audit_runtime.py#L294)
 
@@ -2044,7 +2044,7 @@ Support parallel candidate evaluation and independent investigations. Test cance
 
 Two synchronized slots measure ten configurations across two investigations. Tests check one result per job, separate usage totals and progress reads. Heterogeneous workers recheck eligibility after the other worker settles a temporary reservation.
 
-**Implementation** — [`run_workers`](../../../src/librsi/distributed/workers.py#L105), [`run_one`](../../../src/librsi/distributed/workers.py#L48), [`ExperimentQueue.usage`](../../../src/librsi/distributed/queue.py#L397)
+**Implementation** — [`run_workers`](../../../src/librsi/distributed/workers.py#L117), [`run_one`](../../../src/librsi/distributed/workers.py#L59), [`ExperimentQueue.usage`](../../../src/librsi/distributed/queue.py#L412)
 
 **Assertions** — [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_heterogeneous_workers_revisit_work_blocked_by_a_reservation`](../../../tests/test_audit_runtime.py#L119), [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218)
 
@@ -2068,7 +2068,7 @@ Support local, remote and heterogeneous computational resources. Test cancellati
 
 Local and JSON workers execute the same experiment contract. Tests check distinct CPU and accelerator assignments, a round trip over the host callback, rejection of excess capacity or scope, and cancellation of a remote attempt while serving continues.
 
-**Implementation** — [`RemoteCoordinator.claim`](../../../src/librsi/distributed/workers.py#L144), [`handle_worker`](../../../src/librsi/distributed/workers.py#L176), [`run_one`](../../../src/librsi/distributed/workers.py#L48), [`Worker._accepts`](../../../src/librsi/distributed/contracts.py#L68)
+**Implementation** — [`RemoteCoordinator.claim`](../../../src/librsi/distributed/workers.py#L156), [`handle_worker`](../../../src/librsi/distributed/workers.py#L201), [`run_one`](../../../src/librsi/distributed/workers.py#L59), [`Worker._accepts`](../../../src/librsi/distributed/contracts.py#L68)
 
 **Assertions** — [`test_remote_rpc_round_trip_and_identity`](../../../tests/test_distributed.py#L263), [`test_scheduler_uses_capabilities_priority_and_concurrent_capacity`](../../../tests/test_distributed.py#L105), [`test_heterogeneous_workers_revisit_work_blocked_by_a_reservation`](../../../tests/test_audit_runtime.py#L119), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246), [`test_remote_assignment_is_checked_against_capacity_and_authorized_scope`](../../../tests/test_audit_runtime.py#L51)
 
@@ -2080,7 +2080,7 @@ Preserve exact execution identities and experimental environments. Test cancella
 
 The experiment digest covers the inputs, budget and environment. Lease lookup checks worker, job, token and attempt. Tests reject forged inputs and identities, boolean or fractional generations, invalid expiries and corrupted stored results.
 
-**Implementation** — [`Experiment.root`](../../../src/librsi/distributed/contracts.py#L142), [`Lease.__post_init__`](../../../src/librsi/distributed/contracts.py#L155), [`ExperimentQueue._lookup`](../../../src/librsi/distributed/queue.py#L259), [`_check_assignment`](../../../src/librsi/distributed/workers.py#L21)
+**Implementation** — [`Experiment.root`](../../../src/librsi/distributed/contracts.py#L142), [`Lease.__post_init__`](../../../src/librsi/distributed/contracts.py#L155), [`ExperimentQueue._lookup`](../../../src/librsi/distributed/queue.py#L259), [`_check_assignment`](../../../src/librsi/distributed/workers.py#L22)
 
 **Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_remote_rpc_round_trip_and_identity`](../../../tests/test_distributed.py#L263), [`test_invalid_remote_lease_fields_do_not_authorize_work`](../../../tests/test_audit_runtime.py#L95), [`test_remote_assignment_is_checked_against_capacity_and_authorized_scope`](../../../tests/test_audit_runtime.py#L51), [`test_tampering_and_invalid_schema_are_detected`](../../../tests/test_distributed.py#L319)
 
@@ -2092,7 +2092,7 @@ Implement worker failure detection, retries and recovery. Test cancellation, fai
 
 Expiry charges the lost attempt at its ceiling and can requeue the same experiment under a fresh token. Tests reopen the database, reject late results, retry a timeout, terminate on invalid output and enforce the attempt cap.
 
-**Implementation** — [`ExperimentQueue._recover`](../../../src/librsi/distributed/queue.py#L384), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L286), [`ExperimentQueue.renew`](../../../src/librsi/distributed/queue.py#L275), [`run_one`](../../../src/librsi/distributed/workers.py#L48)
+**Implementation** — [`ExperimentQueue._recover`](../../../src/librsi/distributed/queue.py#L399), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L301), [`ExperimentQueue.renew`](../../../src/librsi/distributed/queue.py#L279), [`run_one`](../../../src/librsi/distributed/workers.py#L59)
 
 **Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218), [`test_deadlines_expiration_and_cancellation_fence_results`](../../../tests/test_distributed.py#L150), [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207)
 
@@ -2104,7 +2104,7 @@ Support coordinated cancellation and hierarchical budgets. Test cancellation, fa
 
 A group ledger reserves each concurrent attempt, reconciles actual usage and charges revoked attempts conservatively. Tests check nested costs and token limits, simultaneous memory at the decimal cap, deadline expiry and heartbeat cancellation reaching a child ledger. A low-precision host cannot overbook either memory or worker capacity.
 
-**Implementation** — [`ExperimentQueue._affordable`](../../../src/librsi/distributed/queue.py#L192), [`ExperimentQueue._stop`](../../../src/librsi/distributed/queue.py#L367), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L286), [`run_one`](../../../src/librsi/distributed/workers.py#L48)
+**Implementation** — [`ExperimentQueue._affordable`](../../../src/librsi/distributed/queue.py#L192), [`ExperimentQueue._stop`](../../../src/librsi/distributed/queue.py#L382), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L301), [`run_one`](../../../src/librsi/distributed/workers.py#L59)
 
 **Assertions** — [`test_concurrent_reservations_account_for_nested_spend_and_refund`](../../../tests/test_distributed.py#L124), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239), [`test_deadlines_expiration_and_cancellation_fence_results`](../../../tests/test_distributed.py#L150), [`test_fractional_concurrent_capacity_is_exact_at_the_limit`](../../../tests/test_audit_runtime.py#L156), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246), [`test_host_decimal_precision_cannot_overbook_workers_or_investigations`](../../../tests/test_audit_runtime.py#L294)
 
@@ -2116,23 +2116,21 @@ Implement distributed persistence with concurrency and transaction guarantees. T
 
 The coordinator opens an immediate SQLite transaction per operation. Eight independently opened coordinators produce one claimant. Tests retry a rejected invoice, acknowledge an identical outcome after reopening and detect damaged records and a changed schema.
 
-**Implementation** — [`ExperimentQueue._transaction`](../../../src/librsi/distributed/queue.py#L85), [`ExperimentQueue.claim`](../../../src/librsi/distributed/queue.py#L224), [`ExperimentQueue.finish`](../../../src/librsi/distributed/queue.py#L334), [`initialize`](../../../src/librsi/distributed/schema.py#L37)
+**Implementation** — [`ExperimentQueue._transaction`](../../../src/librsi/distributed/queue.py#L85), [`ExperimentQueue.claim`](../../../src/librsi/distributed/queue.py#L224), [`ExperimentQueue.finish`](../../../src/librsi/distributed/queue.py#L349), [`initialize`](../../../src/librsi/distributed/schema.py#L37)
 
 **Assertions** — [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207), [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_concurrent_reservations_account_for_nested_spend_and_refund`](../../../tests/test_distributed.py#L124), [`test_tampering_and_invalid_schema_are_detected`](../../../tests/test_distributed.py#L319)
 
 ### DST-010
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Prevent duplicate execution effects and conflicting adoption. Test cancellation, failure, duplicate and concurrent execution
 
-The queue accepts one exact published outcome and fences each native target snapshot during application. Tests reject conflicting receipts, competing owners and stale snapshots and require a fresh observation after an application failure.
+The queue accepts one exact published outcome and fences each native target snapshot during application. Tests reject conflicting receipts, competing owners and stale snapshots and require a fresh observation after an application failure. A transactional start and a fresh acknowledgement fence repeated delivery before callback entry. A real retry on another worker produced one host effect using the experiment root as an idempotency key. Pure evaluation or a host transaction remains required across different attempts.
 
-**Limit** — The fence covers coordinator publication. A lost attempt can execute again, so external effects still rely on a pure evaluator or a host idempotency barrier keyed by the experiment root.
+**Implementation** — [`ExperimentQueue.finish`](../../../src/librsi/distributed/queue.py#L349), [`ExperimentQueue.begin_application`](../../../src/librsi/distributed/queue.py#L475), [`ExperimentQueue.finish_application`](../../../src/librsi/distributed/queue.py#L502), [`ExperimentQueue.begin_attempt`](../../../src/librsi/distributed/queue.py#L275), [`ExperimentQueue._confirm`](../../../src/librsi/distributed/queue.py#L282), [`run_one`](../../../src/librsi/distributed/workers.py#L59), [`RemoteCoordinator.begin_attempt`](../../../src/librsi/distributed/workers.py#L167), [`RemoteCoordinator.finish`](../../../src/librsi/distributed/workers.py#L174), [`handle_worker`](../../../src/librsi/distributed/workers.py#L201)
 
-**Implementation** — [`ExperimentQueue.finish`](../../../src/librsi/distributed/queue.py#L334), [`ExperimentQueue.begin_application`](../../../src/librsi/distributed/queue.py#L458), [`ExperimentQueue.finish_application`](../../../src/librsi/distributed/queue.py#L485)
-
-**Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207), [`test_application_fence_requires_native_resolution_across_process_restart`](../../../tests/test_distributed.py#L340), [`test_failed_application_needs_current_state_before_releasing_the_fence`](../../../tests/test_distributed.py#L437)
+**Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207), [`test_application_fence_requires_native_resolution_across_process_restart`](../../../tests/test_distributed.py#L340), [`test_failed_application_needs_current_state_before_releasing_the_fence`](../../../tests/test_distributed.py#L437), [`test_duplicate_delivery_never_enters_second_evaluator`](../../../tests/test_audit_distributed.py#L105), [`test_retry_on_another_worker_uses_one_host_effect`](../../../tests/test_audit_distributed.py#L160), [`test_cached_start_reply_cannot_admit_a_second_call`](../../../tests/test_audit_distributed.py#L202), [`test_started_attempt_expires_under_the_declared_retry_limit`](../../../tests/test_audit_distributed.py#L238), [`test_three_method_custom_coordinator_rechecks_liveness`](../../../tests/test_audit_distributed.py#L218)
 
 ### DST-011
 
@@ -2142,23 +2140,21 @@ Support ongoing operation while improvement investigations execute. Test cancell
 
 A remote worker holds an experiment open while the active callable continues serving new inputs. Tests inspect its running state, cancel the investigation, reject the late result and confirm the serving configuration and profile history stayed unchanged.
 
-**Implementation** — [`run_one`](../../../src/librsi/distributed/workers.py#L48), [`ExperimentQueue.inspect`](../../../src/librsi/distributed/queue.py#L410), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L316)
+**Implementation** — [`run_one`](../../../src/librsi/distributed/workers.py#L59), [`ExperimentQueue.inspect`](../../../src/librsi/distributed/queue.py#L425), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L316)
 
 **Assertions** — [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246)
 
 ### DST-012
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Evaluate distributed execution frameworks against native provider implementations. Test cancellation, failure, duplicate and concurrent execution
 
-The comparison runs the same deterministic residual calculation serially, with threads and optionally on Dask. The automated parity check reaches the serial and threaded arms and verifies the threaded charge of 150 units.
+The comparison runs the same deterministic residual calculation serially, with threads and optionally on Dask. The automated parity check reaches the serial and threaded arms and verifies the threaded charge of 150 units. The focused comparison ran Dask and distributed 2026.11.0 on two local processes. Output and charges matched native workers. Both paths rejected duplicate entry and honored cancellation. Losing a settlement reply allowed one exact invoice replay. This does not establish cluster performance.
 
-**Limit** — The test omits the optional Dask arm. Cancellation, retry and duplicate tests run against the native coordinator without an external framework process.
+**Implementation** — [`compare`](../../../benchmarks/worker_comparison.py#L33), [`_drain`](../../../benchmarks/worker_comparison.py#L27), [`run_workers`](../../../src/librsi/distributed/workers.py#L117), [`ExperimentQueue.begin_attempt`](../../../src/librsi/distributed/queue.py#L275), [`ExperimentQueue._confirm`](../../../src/librsi/distributed/queue.py#L282), [`run_one`](../../../src/librsi/distributed/workers.py#L59), [`RemoteCoordinator.begin_attempt`](../../../src/librsi/distributed/workers.py#L167), [`RemoteCoordinator.finish`](../../../src/librsi/distributed/workers.py#L174), [`handle_worker`](../../../src/librsi/distributed/workers.py#L201)
 
-**Implementation** — [`compare`](../../../benchmarks/worker_comparison.py#L33), [`_drain`](../../../benchmarks/worker_comparison.py#L27), [`run_workers`](../../../src/librsi/distributed/workers.py#L105)
-
-**Assertions** — [`test_deadline_and_benchmark_parity`](../../../tests/test_distributed.py#L427), [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239)
+**Assertions** — [`test_deadline_and_benchmark_parity`](../../../tests/test_distributed.py#L427), [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239), [`test_two_process_dask_matches_native_cost_and_outputs`](../../../tests/test_audit_distributed.py#L277), [`test_cancel_reaches_live_child_and_blocks_delayed_delivery`](../../../tests/test_audit_distributed.py#L123), [`test_duplicate_delivery_never_enters_second_evaluator`](../../../tests/test_audit_distributed.py#L105), [`test_retry_on_another_worker_uses_one_host_effect`](../../../tests/test_audit_distributed.py#L160), [`test_retry_identical_invoice_without_rerunning_evaluator`](../../../tests/test_audit_distributed.py#L177), [`test_unavailable_settlement_stops_after_one_replay`](../../../tests/test_audit_distributed.py#L256)
 
 ## B15 · Developer interfaces
 

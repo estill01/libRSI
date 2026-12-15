@@ -313,17 +313,28 @@
     "source": [
       "src/librsi/distributed/queue.py::ExperimentQueue.finish",
       "src/librsi/distributed/queue.py::ExperimentQueue.begin_application",
-      "src/librsi/distributed/queue.py::ExperimentQueue.finish_application"
+      "src/librsi/distributed/queue.py::ExperimentQueue.finish_application",
+      "src/librsi/distributed/queue.py::ExperimentQueue.begin_attempt",
+      "src/librsi/distributed/queue.py::ExperimentQueue._confirm",
+      "src/librsi/distributed/workers.py::run_one",
+      "src/librsi/distributed/workers.py::RemoteCoordinator.begin_attempt",
+      "src/librsi/distributed/workers.py::RemoteCoordinator.finish",
+      "src/librsi/distributed/workers.py::handle_worker"
     ],
     "tests": [
       "tests/test_distributed.py::test_claim_restart_stale_generation_and_exact_receipts",
       "tests/test_distributed.py::test_parallel_coordinators_claim_same_identity_once",
       "tests/test_distributed.py::test_application_fence_requires_native_resolution_across_process_restart",
-      "tests/test_distributed.py::test_failed_application_needs_current_state_before_releasing_the_fence"
+      "tests/test_distributed.py::test_failed_application_needs_current_state_before_releasing_the_fence",
+      "tests/test_audit_distributed.py::test_duplicate_delivery_never_enters_second_evaluator",
+      "tests/test_audit_distributed.py::test_retry_on_another_worker_uses_one_host_effect",
+      "tests/test_audit_distributed.py::test_cached_start_reply_cannot_admit_a_second_call",
+      "tests/test_audit_distributed.py::test_started_attempt_expires_under_the_declared_retry_limit",
+      "tests/test_audit_distributed.py::test_three_method_custom_coordinator_rechecks_liveness"
     ],
-    "verdict": "partial",
-    "finding": "The queue accepts one exact published outcome and fences each native target snapshot during application. Tests reject conflicting receipts, competing owners and stale snapshots and require a fresh observation after an application failure.",
-    "gap": "The fence covers coordinator publication. A lost attempt can execute again, so external effects still rely on a pure evaluator or a host idempotency barrier keyed by the experiment root."
+    "verdict": "covered",
+    "finding": "The queue accepts one exact published outcome and fences each native target snapshot during application. Tests reject conflicting receipts, competing owners and stale snapshots and require a fresh observation after an application failure. A transactional start and a fresh acknowledgement fence repeated delivery before callback entry. A real retry on another worker produced one host effect using the experiment root as an idempotency key. Pure evaluation or a host transaction remains required across different attempts.",
+    "gap": ""
   },
   "DST-011": {
     "source": [
@@ -343,17 +354,29 @@
     "source": [
       "benchmarks/worker_comparison.py::compare",
       "benchmarks/worker_comparison.py::_drain",
-      "src/librsi/distributed/workers.py::run_workers"
+      "src/librsi/distributed/workers.py::run_workers",
+      "src/librsi/distributed/queue.py::ExperimentQueue.begin_attempt",
+      "src/librsi/distributed/queue.py::ExperimentQueue._confirm",
+      "src/librsi/distributed/workers.py::run_one",
+      "src/librsi/distributed/workers.py::RemoteCoordinator.begin_attempt",
+      "src/librsi/distributed/workers.py::RemoteCoordinator.finish",
+      "src/librsi/distributed/workers.py::handle_worker"
     ],
     "tests": [
       "tests/test_distributed.py::test_deadline_and_benchmark_parity",
       "tests/test_distributed.py::test_parallel_execution_across_investigations_and_readable_progress",
       "tests/test_distributed.py::test_retry_transient_failure_terminal_failure_and_invalid_results",
-      "tests/test_distributed.py::test_cooperative_cancel_reaches_nested_work_before_lease_returns"
+      "tests/test_distributed.py::test_cooperative_cancel_reaches_nested_work_before_lease_returns",
+      "tests/test_audit_distributed.py::test_two_process_dask_matches_native_cost_and_outputs",
+      "tests/test_audit_distributed.py::test_cancel_reaches_live_child_and_blocks_delayed_delivery",
+      "tests/test_audit_distributed.py::test_duplicate_delivery_never_enters_second_evaluator",
+      "tests/test_audit_distributed.py::test_retry_on_another_worker_uses_one_host_effect",
+      "tests/test_audit_distributed.py::test_retry_identical_invoice_without_rerunning_evaluator",
+      "tests/test_audit_distributed.py::test_unavailable_settlement_stops_after_one_replay"
     ],
-    "verdict": "partial",
-    "finding": "The comparison runs the same deterministic residual calculation serially, with threads and optionally on Dask. The automated parity check reaches the serial and threaded arms and verifies the threaded charge of 150 units.",
-    "gap": "The test omits the optional Dask arm. Cancellation, retry and duplicate tests run against the native coordinator without an external framework process."
+    "verdict": "covered",
+    "finding": "The comparison runs the same deterministic residual calculation serially, with threads and optionally on Dask. The automated parity check reaches the serial and threaded arms and verifies the threaded charge of 150 units. The focused comparison ran Dask and distributed 2026.11.0 on two local processes. Output and charges matched native workers. Both paths rejected duplicate entry and honored cancellation. Losing a settlement reply allowed one exact invoice replay. This does not establish cluster performance.",
+    "gap": ""
   },
   "API-001": {
     "source": [
