@@ -206,7 +206,7 @@ class _Measurement:
         self.ledger.check()
         self.review._check()
 
-    def advice(self, cases: list[Case]) -> tuple[tuple[FrozenMap, ...], int]:
+    def advice(self, cases: list[Case]) -> tuple[tuple[str, ...], int]:
         """Include the same public lookup and, for batches, input construction."""
         self.check()
         start = time.perf_counter_ns()
@@ -220,10 +220,10 @@ class _Measurement:
         self.lookups += 1
         self.advice_ns += elapsed
         self.check()
-        for config in configs:
-            key = digest(config)
+        keys = tuple(digest(config) for config in configs)
+        for key in keys:
             self.decisions[key] = self.decisions.get(key, 0) + 1
-        return configs, elapsed
+        return keys, elapsed
 
     def invoke(self, dispatch: Dispatch, case: Case) -> tuple[Any, int]:
         """Charge before entering the application, including failed or cancelled calls."""
@@ -250,7 +250,7 @@ class _Measurement:
                 # Check the advised branch without adding test calls to traffic.
                 args, kwargs = example.arguments()
                 selected = self.trial.choice_for(*args, **kwargs)
-                dispatch = self.design.choices[selected]
+                dispatch = self.design.choices[digest(selected)]
             else:
                 dispatch = self.design.references[label]
             value, _ = self.invoke(dispatch, example)

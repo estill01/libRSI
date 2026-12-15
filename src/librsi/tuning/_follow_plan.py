@@ -57,7 +57,7 @@ class Design:
     policy: ImpactPolicy
     paid: Fraction
     references: Mapping[str, Dispatch]
-    choices: Mapping[FrozenMap, Dispatch]
+    choices: Mapping[str, Dispatch]
     extra: tuple[tuple[Fn, str], ...]
 
     def check(self) -> None:
@@ -168,9 +168,7 @@ def _paths(
     policy: ImpactPolicy,
     more: Controls | None,
     cases: tuple[Case, ...],
-) -> tuple[
-    dict[str, Dispatch], dict[FrozenMap, Dispatch], dict[str, Any], tuple[tuple[Fn, str], ...]
-]:
+) -> tuple[dict[str, Dispatch], dict[str, Dispatch], dict[str, Any], tuple[tuple[Fn, str], ...]]:
     raw, target = source.raw, source.target
     paths: dict[str, Dispatch] = {}
     names: dict[str, Any] = {}
@@ -209,7 +207,9 @@ def _paths(
                 paths[label] = (control, {})
                 names[label] = dict(kind="function", revision=stamp)
     setting = fixed["route"]["setting"] if raw is not target else fixed
-    options = {raw.initial: raw.select(raw.initial), setting: raw.select(setting)}
+    # Python mapping equality collapses True, 1 and 1.0 as well as the two
+    # signed zeros. Dispatch by the same typed key as the settings receipt.
+    options = {digest(config): raw.select(config) for config in (raw.initial, setting)}
     return paths, options, names, tuple(callbacks)
 
 
@@ -228,7 +228,7 @@ def design(
 ) -> Design:
     source = trial._source
     candidate = report.config
-    if not candidate or report.fallback != source.target.initial:
+    if not candidate or digest(report.fallback) != digest(source.target.initial):
         raise ValueError(
             "follow-up requires a qualified recommendation against the original baseline"
         )
@@ -276,6 +276,7 @@ def design(
         baseline=report.fallback,
         controls=names,
         mode=mode,
+        routed=source.raw is not source.target,
         objective=asdict(goal),
         policy=policy.to_dict(),
         price_source=origin,

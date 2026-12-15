@@ -202,7 +202,8 @@
       "src/librsi/autonomous/scenario.py::reprice_impact",
       "src/librsi/tuning/followup.py::_Measurement.observe",
       "src/librsi/autonomous/impact.py::_comparisons",
-      "src/librsi/tuning/_follow_verify.py::verify_followup"
+      "src/librsi/tuning/_follow_verify.py::verify_followup",
+      "src/librsi/tuning/followup.py::_Measurement.advice"
     ],
     "tests": [
       "tests/test_goal_contracts.py::test_combined_goals_share_an_executable_contract",
@@ -224,10 +225,11 @@
       "tests/test_tuning_follow_verify.py::test_verify_paid_followup_json_offline_with_separate_root",
       "tests/test_tuning_follow_verify.py::test_reprice_unpriced_source_and_replay_hold_including_fractional_debits",
       "tests/test_tuning_follow_verify.py::test_rejects_changed_report_even_with_recomputed_hashes",
-      "tests/test_tuning_follow_verify.py::test_equal_rounded_large_means_preserve_exact_matched_gain"
+      "tests/test_tuning_follow_verify.py::test_equal_rounded_large_means_preserve_exact_matched_gain",
+      "tests/test_tuning_followup.py::test_fallback_and_active_setting_keep_distinct_types_on_the_measured_path"
     ],
     "verdict": "covered",
-    "finding": "Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail. Callable and operation investigations now apply the same equal-group means before and after freezing a candidate. An absolute constraint still excludes a single bad case. For supplied request counts, a per-request regression can now block a group-level win. Counts do not supply independent evidence. A first-difference reward preserves the priority of a higher-ranked component even for adjacent large counts. A separate routing check withholds a qualified policy after an adverse change of mix. One-use projections in a controlled case changed from +49 on qualification to −49 on a fresh comparison. Repricing the final review retains all controls and existing holds. The serving check charges the prior and later work together. A deterministic lookup charge changes the sign between individual and batched resolution. Out-of-range orders can lose to a fixed control despite gains against the incumbent. With explicit measurement retention, an offline consumer can replay held and accepted results, including fractional charges and all direct controls. Rounded means can be equal above 2^53 while paired observations preserve an exact gain of 15.",
+    "finding": "Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail. Callable and operation investigations now apply the same equal-group means before and after freezing a candidate. An absolute constraint still excludes a single bad case. For supplied request counts, a per-request regression can now block a group-level win. Counts do not supply independent evidence. A first-difference reward preserves the priority of a higher-ranked component even for adjacent large counts. A separate routing check withholds a qualified policy after an adverse change of mix. One-use projections in a controlled case changed from +49 on qualification to −49 on a fresh comparison. Repricing the final review retains all controls and existing holds. The serving check charges the prior and later work together. A deterministic lookup charge changes the sign between individual and batched resolution. Out-of-range orders can lose to a fixed control despite gains against the incumbent. With explicit measurement retention, an offline consumer can replay held and accepted results, including fractional charges and all direct controls. Rounded means can be equal above 2^53 while paired observations preserve an exact gain of 15. Every applied raw setting uses the same typed identity as its count in the report. Six checks previously executed the challenger on fallback calls and falsely approved the change.",
     "gap": ""
   },
   "EVA-012": {

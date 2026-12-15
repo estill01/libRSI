@@ -1134,6 +1134,8 @@
         "H-57",
         "H-58",
         "H-59",
+        "H-60",
+        "H-61",
         "R-01",
         "R-04",
         "R-05",
@@ -3901,6 +3903,8 @@
         "H-56",
         "H-58",
         "H-59",
+        "H-60",
+        "H-61",
         "D-20",
         "R-19"
       ],
@@ -3970,6 +3974,43 @@
         "tests/test_tuning_follow_verify.py::test_equal_rounded_large_means_preserve_exact_matched_gain"
       ],
       "effect": "not applicable"
+    },
+    "H-60": {
+      "title": "Keep advice and actual dispatch identical for type-sensitive settings",
+      "needs": [
+        "D-20",
+        "H-59"
+      ],
+      "state": "checked",
+      "links": [
+        "EVA-011",
+        "EVA-012",
+        "DSC-016"
+      ],
+      "acceptance": "Exercise both paths and compare actual calls with retained setting counts when a host distinguishes 1, True, 1.0 or signed zeros. Recompute a hold on the fallback-only panel.",
+      "limit": "Check the original application's type semantics. Old records without the explicit routed flag cannot establish a new verification.",
+      "refs": [
+        "src/librsi/tuning/_follow_plan.py::_paths",
+        "src/librsi/tuning/followup.py::_Measurement.advice",
+        "src/librsi/tuning/_follow_verify.py::_usage",
+        "tests/test_tuning_followup.py::test_fallback_and_active_setting_keep_distinct_types_on_the_measured_path"
+      ],
+      "effect": "not applicable"
+    },
+    "H-61": {
+      "title": "Validate each serving alternative on the requests it can receive",
+      "needs": [
+        "H-60"
+      ],
+      "state": "planned",
+      "links": [
+        "DSC-016",
+        "EVA-012"
+      ],
+      "acceptance": "Allow the actual fallback on a new call form. Check all direct methods and bound signatures before dispatch, and prevent redundant direct controls from consuming the host allowance.",
+      "limit": "Distinct functions can still implement the same algorithm. The host determines scientific independence and cost.",
+      "refs": [],
+      "effect": "untested"
     }
   }
 }

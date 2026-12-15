@@ -183,15 +183,19 @@ def _usage(plan: FrozenMap, report: FrozenMap) -> None:
     lookups = plan["groups"] * repeats if plan["mode"] == "batch" else requests
     settings = report["settings"]
     allowed = [plan["baseline"], plan["candidate"]]
-    if (
-        all(
-            set(row) == {"route"}
-            and isinstance(row["route"], FrozenMap)
-            and set(row["route"]) == {"setting", "minimum"}
-            for row in allowed
+    _require(type(plan["routed"]) is bool, "routing mode")
+    if plan["routed"]:
+        _require(
+            all(
+                set(row) == {"route"}
+                and isinstance(row["route"], FrozenMap)
+                and set(row["route"]) == {"setting", "minimum"}
+                for row in allowed
+            )
+            and allowed[0]["route"]["minimum"] is None
+            and type(allowed[1]["route"]["minimum"]) is int,
+            "route selection",
         )
-        and allowed[0]["route"]["minimum"] is None
-    ):
         allowed = [row["route"]["setting"] for row in allowed]
     _require(
         plan["mode"] in ("batch", "each")

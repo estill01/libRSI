@@ -577,3 +577,62 @@ def test_completed_review_remains_bound_to_prices_references_and_direct_implemen
     with pytest.raises(ValueError, match="different follow-up"):
         reopened.prepare_followup(rows, impact=PRICES, controls=control).run()
     assert reopened.followup_record()["report"] == prior and not calls
+
+
+@pytest.mark.parametrize("incumbent, alternative", [(True, 1), (1, 1.0), (0.0, -0.0)])
+@pytest.mark.parametrize("mode", ["each", "batch"])
+def test_fallback_and_active_setting_keep_distinct_types_on_the_measured_path(
+    incumbent, alternative, mode
+):
+    from librsi.tuning import Route, verify_followup
+
+    seen = []
+
+    def delivery(order, count, *, compress=incumbent):
+        seen.append((count, digest({"compress": compress})))
+        return order * count
+
+    original = digest({"compress": incumbent})
+    alternate = digest({"compress": alternative})
+    assert incumbent == alternative and original != alternate
+
+    def visits(answer, case):
+        count, kind = seen[-1]
+        return {"visits": 100 if kind == original else (5 if count >= 4 else 180)}
+
+    def orders(start, sizes):
+        return [
+            Case.call((x, n), group=f"store-{x}", expected=x * n)
+            for x in range(start, start + 4)
+            for n in sizes
+        ]
+
+    t = prepare(
+        delivery,
+        orders(0, [1, 10]),
+        qualification=orders(10, [1, 10]),
+        route=Route("count", kind="integer"),
+        objective="minimize visits",
+        measure=visits,
+        space={"compress": [incumbent, alternative]},
+    )
+    r = t.run()
+    assert r.config and digest(t.choice_for(30, 10)) == alternate
+    assert digest(t.choice_for(30, 4)) == original
+    check = t.prepare_followup(
+        {"small": orders(30, [4]), "mixed": orders(40, [4, 10])},
+        impact=PRICES,
+        mode=mode,
+        retain_measurements=True,
+    )
+    seen.clear()
+    report = check.run()
+    assert not report["accepted"]
+    assert report["panels"]["small"]["baseline"]["comparison"]["metrics"]["visits"]["ties"] == 4
+    assert report["panels"]["mixed"]["baseline"]["comparison"]["metrics"]["visits"]["mean"] == 47.5
+    assert (
+        seen.count((4, original)) == 16
+        and seen.count((10, original)) == seen.count((10, alternate)) == 4
+    )
+    assert report["settings"] == {original: 8, alternate: 4}
+    verify_followup(r.result, check.plan, report, expected_root=report["root"])
