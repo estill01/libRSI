@@ -452,11 +452,19 @@ class Release(Record):
             item.evidence.check(package.workload)
             direct = item.origin is None or item.origin == self.root
             internal = self.organization == item.organization
+            # A revision can change its terms or expiry without extending an
+            # earlier report. Only the named original can bind both fields.
+            if item.origin == self.root and (
+                item.terms != package.terms or item.expires_at != package.expires_at
+            ):
+                raise ValueError("replication differs from the original package")
+            if direct and self.submitted_at > item.evidence.measured_at:
+                raise ValueError("replication predates package submission")
             # A private sibling's report can follow an identical comparison
             # across the team, including a sibling's own later publication.
             if (
                 (direct and self.state == "pending")
-                or internal
+                or (internal or item.terms == "internal")
                 and package.destination.startswith("exchange.public.")
                 or item.actor == self.publisher
                 and (direct or not internal)
@@ -464,8 +472,6 @@ class Release(Record):
                 or not internal
                 and item.organization in organizations
                 or item.evidence.cohort in cohorts
-                or direct
-                and self.submitted_at > item.submitted_at
                 or item.submitted_at >= package.expires_at
             ):
                 raise ValueError("invalid or repeated replication")

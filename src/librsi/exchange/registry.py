@@ -31,6 +31,17 @@ from .contracts import (
 )
 from .portable import Knowledge, Publication, _catalog
 
+# Earlier registries allowed a report to reuse a cohort once the original
+# submission left public view. Keep the stored evidence and expose a blocking
+# gap on every read, including counts for the operator and batch lookups.
+_REPORTS = """(
+    SELECT r.*, CASE WHEN EXISTS (
+        SELECT 1 FROM packages p
+        WHERE p.comparison=r.comparison AND p.cohort=r.cohort
+    ) THEN 0 ELSE r.visible_until END AS usable_until
+    FROM reports r
+)"""
+
 
 @dataclass(frozen=True, slots=True)
 class Identity(Record):
@@ -424,8 +435,7 @@ class Access:
                 raise ValueError("use fresh groups measured after submission")
             comparison = row["comparison"]
             if db.execute(
-                """SELECT 1 FROM packages WHERE comparison=? AND cohort=?
-                AND state IN ('pending','published','superseded')""",
+                "SELECT 1 FROM packages WHERE comparison=? AND cohort=?",
                 (comparison, evidence.cohort),
             ).fetchone():
                 raise ExchangeError(409, "Cohort already recorded.")
@@ -535,10 +545,10 @@ class Access:
         reports: dict[str, list[Replication]] = {k: [] for k in groups}
         gaps = dict.fromkeys(groups, 0)
         for report in db.execute(
-            f"SELECT * FROM reports WHERE comparison IN ({marks}) ORDER BY seq", tuple(groups)
+            f"SELECT * FROM {_REPORTS} WHERE comparison IN ({marks}) ORDER BY seq", tuple(groups)
         ):
             key = report["comparison"]
-            if report["visible_until"] <= now:
+            if report["usable_until"] <= now:
                 gaps[key] += 1
                 continue
             evidence = Evidence.from_dict(decode(report["document"].encode()))
@@ -652,7 +662,7 @@ class Access:
                 args,
             ).fetchone()
             replicas = db.execute(
-                "SELECT COUNT(*) FROM reports WHERE visible_until>? AND comparison IN (SELECT p.comparison"
+                f"SELECT COUNT(*) FROM {_REPORTS} WHERE usable_until>? AND comparison IN (SELECT p.comparison"
                 + scope
                 + ")",
                 [now, *args],
@@ -672,9 +682,9 @@ class Access:
             if rows:
                 marks = ",".join("?" for row in rows)
                 for key, count, negative, hidden in db.execute(
-                    f"""SELECT comparison, SUM(visible_until>?),
-                    SUM(CASE WHEN visible_until>? THEN adverse ELSE 0 END), SUM(visible_until<=?)
-                    FROM reports WHERE comparison IN ({marks}) GROUP BY comparison""",
+                    f"""SELECT comparison, SUM(usable_until>?),
+                    SUM(CASE WHEN usable_until>? THEN adverse ELSE 0 END), SUM(usable_until<=?)
+                    FROM {_REPORTS} WHERE comparison IN ({marks}) GROUP BY comparison""",
                     [now, now, now, *(row["comparison"] for row in rows)],
                 ):
                     counts[key] = count, negative, hidden
