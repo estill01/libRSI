@@ -457,6 +457,17 @@ class Recipient(Journal):
 
             yield guard
 
+    @staticmethod
+    def trial_request_root(
+        root: str, host: Host, profile: Profile, *, panel: Cohort, basis: str
+    ) -> str:
+        """Bind a durable trial receipt to its exact comparison, including the panel.
+
+        This is the same stable v1 identity used for retries. Matching it cannot
+        authorize work, establish eligibility or revive a withdrawn study.
+        """
+        return digest(["exchange.trial.v1", root, host.root, profile.to_dict(), panel.root, basis])
+
     def trial(
         self,
         source: Source,
@@ -488,9 +499,7 @@ class Recipient(Journal):
         self._binding(host)
         if one_of(basis, BASES) not in profile.bases:
             raise PermissionError("the local study basis is outside the approved profile")
-        request = digest(
-            ["exchange.trial.v1", root, host.root, profile.to_dict(), panel.root, basis]
-        )
+        request = self.trial_request_root(root, host, profile, panel=panel, basis=basis)
         with self._db() as db:
             old = self._rows(db, "exchange_trials").get(trial_id)
             if old:

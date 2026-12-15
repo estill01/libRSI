@@ -472,3 +472,193 @@ def test_profile_permissions_remain_independent_of_the_credential(lab: Lab) -> N
     with pytest.raises(PermissionError):
         blocked.plan({"action": "verify", "root": lab.root})
     assert lab.trial.ledger.usage["evaluations"] == lab.calls == 0
+
+
+def test_receipt_cannot_be_relabelled_by_reusing_a_trial_id(lab: Lab, tmp_path: Path) -> None:
+    lab.publish()
+    first = lab.network(verification=lab.trial)
+    first.update({"action": "connect"})
+    result = first.run(
+        {"action": "verify", "root": lab.root},
+        Context("first", tmp_path, lambda _: None, lambda: None),
+    )
+    assert result.decision == "eligible"
+    prior = lab.recipient.history()[lab.trial.trial_id]
+    assert prior["request"] == lab.recipient.trial_request_root(
+        lab.root, lab.trial.host, _PROFILE, panel=lab.trial.panel, basis=lab.trial.basis
+    )
+    changed = lab.publish(replace(lab.package, version=2, title="A revised comparison"))
+    for grant, profile in (
+        (replace(lab.trial, root=changed), _PROFILE),
+        (replace(lab.trial, panel=panel("another-panel", count=256)), _PROFILE),
+        (lab.trial, replace(_PROFILE, uses=_PROFILE.uses + 1)),
+    ):
+        fresh = lab.network(verification=grant, profile=profile)
+        snapshot = fresh.update({"action": "connect"})
+        assert snapshot["verification"]["state"] == "conflict"
+        with pytest.raises(PermissionError):
+            fresh.plan({"action": "verify", "root": grant.root})
+    assert lab.calls == 512 and lab.recipient.history()[lab.trial.trial_id] == prior
+
+
+def test_permission_ending_with_the_last_score_cannot_confirm_a_trial(
+    lab: Lab, tmp_path: Path
+) -> None:
+    lab.publish()
+    trial = replace(lab.trial, permitted=lambda: lab.calls < lab.trial.evaluations)
+    connection = lab.network(verification=trial)
+    connection.update({"action": "connect"})
+    events: list[dict] = []
+    with pytest.raises(PermissionError):
+        connection.run(
+            {"action": "verify", "root": lab.root},
+            Context("permission", tmp_path, events.append, lambda: None),
+        )
+    assert lab.calls == lab.trial.evaluations == 512
+    assert lab.trial.ledger.usage["evaluations"] == 512
+    assert events[-1]["usage"]["evaluations"] == 512
+    assert lab.recipient.history()[trial.trial_id]["result"] is None
+    assert connection.view()["verification"]["state"] == "revoked"
+    assert connection.view()["findings"][0]["decision"] == "hold"
+
+
+@pytest.mark.parametrize(
+    "change", ["withdrawn", "superseded", "revoked", "adverse", "during_review"]
+)
+def test_paid_trial_with_late_change_preserves_evidence_without_eligibility(
+    lab: Lab, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    lab.publish()
+    allowed = True
+    measured = False
+    events: list[dict] = []
+
+    def publish(event: dict) -> None:
+        nonlocal allowed, measured
+        events.append(event)
+        if event["kind"] == "experiment":
+            measured = True
+            if change == "withdrawn":
+                lab.author.withdraw(lab.root, reason="Correction")
+            elif change == "superseded":
+                lab.publish(replace(lab.package, version=2, title="New revision"))
+            elif change == "adverse":
+                lab.peer.replicate(lab.root, lab.evidence("other", gain=-0.5), disclose=True)
+            elif change == "revoked":
+                allowed = False
+
+    original = Client.get
+
+    def fetch(client: Client, root: str):
+        nonlocal allowed
+        release = original(client, root)
+        if measured and change == "during_review":
+            allowed = False
+        return release
+
+    monkeypatch.setattr(Client, "get", fetch)
+    connection = lab.network(verification=replace(lab.trial, permitted=lambda: allowed))
+    connection.update({"action": "connect"})
+    result = connection.run(
+        {"action": "verify", "root": lab.root}, Context("review", tmp_path, publish, lambda: None)
+    )
+    assert result.decision == "hold" and result.approved == "No advice grant"
+    assert result.usage == {"evaluations": 512, "prepaid_usd": 2.56} and lab.calls == 512
+    study = lab.recipient.history()["test"]
+    assert study["result"] == result.evidence["study"] and study["approval"] is None
+    assert events[-1]["kind"] == "finding" and events[-1]["disposition"] == "hold"
+    snapshot = connection.view()
+    if change == "adverse":
+        assert "nonpositive_gain" in result.evidence["reasons"]
+        assert snapshot["findings"][0]["reports"][0]["gain"] == -0.5
+        assert snapshot["findings"][0]["decision"] == "hold"
+    elif change in ("superseded", "withdrawn"):
+        assert snapshot["stale"] and snapshot["findings"] == []
+        assert snapshot["changes"][0]["state"] == change
+        assert result.evidence["reasons"] == [change]
+        assert connection.update({"action": "refresh"})["verification"]["state"] == "hold"
+    else:
+        assert not allowed and result.evidence["reasons"] == ["revoked"]
+        assert snapshot["verification"]["state"] == "revoked"
+
+
+def test_loss_of_local_access_discards_private_snapshot(lab: Lab) -> None:
+    lab.publish()
+    available = True
+
+    def credential() -> str:
+        if not available:
+            raise FileNotFoundError("private host details")
+        return lab.key
+
+    connection = lab.network(credential=credential)
+    assert connection.update({"action": "connect"})["findings"]
+    available = False
+    with pytest.raises(PermissionError) as stopped:
+        connection.update({"action": "refresh"})
+    assert "private host details" not in str(stopped.value)
+    assert not connection.view()["connected"] and not connection.view()["findings"]
+
+
+def test_reconnect_recovers_pending_without_disclosing_an_unsent_digest_and_never_resends(
+    lab: Lab, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    draft = lab.draft()
+    root = draft.contribution.package.root("origin")
+    fetched: list[str] = []
+    lookup = Client.get
+
+    def trace(client: Client, package: str):
+        fetched.append(package)
+        return lookup(client, package)
+
+    monkeypatch.setattr(Client, "get", trace)
+
+    def connect():
+        connection = lab.network(actor="origin", credential=lambda: lab.writer, publication=draft)
+        return connection, connection.update({"action": "connect"})["publication"]["state"]
+
+    writer, state = connect()
+    assert state == "available" and fetched == []
+    command = {"action": "publish", "root": root, "disclose": True}
+    assert writer.update(command)["publication"]["state"] == "pending"
+    fetched.clear()
+    reopened, state = connect()
+    assert state == "pending" and not fetched
+    with pytest.raises(PermissionError):
+        reopened.update(command)
+    lab.author.withdraw(root, reason="Do not redistribute")
+    retired, _ = connect()
+    assert not fetched
+    monkeypatch.setattr(
+        Client, "submit", lambda *_args, **_kw: pytest.fail("resubmitted retired package")
+    )
+    assert retired.update(command)["publication"]["state"] == "retired"
+    assert fetched == [root]
+
+
+def test_host_registered_pin_remains_reviewable_beyond_first_page(
+    lab: Lab, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lab.publish()
+    for n in range(12):
+        lab.publish(replace(lab.package, name=f"unrelated-{n}"))
+    connection = lab.network(verification=lab.trial)
+    snapshot = connection.update({"action": "connect"})
+    assert snapshot["partial"] and len(snapshot["findings"]) == 13
+    assert snapshot["findings"][-1]["root"] == lab.root
+    assert snapshot["verification"]["state"] == "available"
+    assert connection.plan({"action": "verify", "root": lab.root}).limits["evaluations"] == 512
+    assert lab.calls == 0
+    # A local pending draft is never an authorized public pin.
+    draft = lab.draft()
+    root = draft.contribution.package.root("origin")
+    monkeypatch.setattr(Client, "get", lambda *_: pytest.fail("exposed an undisclosed digest"))
+    writer = lab.network(
+        actor="origin",
+        credential=lambda: lab.writer,
+        publication=draft,
+        verification=replace(lab.trial, root=root),
+    )
+    view = writer.update({"action": "connect"})
+    assert view["verification"]["state"] == "hold" and view["publication"]["state"] == "available"

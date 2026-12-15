@@ -17,8 +17,10 @@ from typing import Any
 
 from ..discovery.knowledge import Catalog
 from ..exchange import (
+    Assessment,
     Client,
     Contribution,
+    Evidence,
     ExchangeError,
     Identity,
     Observation,
@@ -90,9 +92,11 @@ class _Snapshot:
         return self.failed or not self.checked <= now < self.checked + _FRESH
 
 
-def _finding(release: Release, profile: Profile | None, now: int) -> Document:
+def _finding(release: Release, profile: Profile | None, now: int, *, stale: bool) -> Document:
     package = release.package
     score = assess(release, profile, now=now) if profile else None
+    if score and score.decision == "trial" and stale:
+        score = replace(score, decision="hold", reasons=(*score.reasons, "stale_snapshot"))
     study = package.evidence
     return dict(
         root=release.root,
@@ -161,6 +165,24 @@ def _changes(
     return tuple(changes)
 
 
+class _ReviewClient(Client):
+    """Observe the exact release checked by Recipient.review, without a second fetch."""
+
+    latest: Release | None = None
+
+    def get(self, root: str) -> Release:
+        self.latest = super().get(root)
+        return self.latest
+
+
+class _GrantEnded(PermissionError):
+    """A local trial lost its dispatch authority during a host operation."""
+
+    def __init__(self, state: str) -> None:
+        self.state = state
+        super().__init__("The local trial permission ended.")
+
+
 class _IdentityChanged(PermissionError):
     """The last observation belongs to an identity we can no longer verify."""
 
@@ -168,6 +190,107 @@ class _IdentityChanged(PermissionError):
 def _active(stop: Event) -> None:
     if stop.is_set():
         raise PermissionError("The network connection ended.")
+
+
+def _draft_receipt(client: Client, root: str) -> str | None:
+    """Only query a known or explicitly authorized digest. Never retry a retired body."""
+    try:
+        return client.get(root).state
+    except ExchangeError as error:
+        if error.status == 410:
+            return "retired"
+        if error.status == 404:
+            return None
+        raise
+
+
+def _review(
+    client: _ReviewClient,
+    trial: Verification,
+    profile: Profile,
+    release: Release,
+    permitted: Callable[[], None],
+) -> Assessment | str:
+    """A completed comparison may have lost its grant or publication."""
+    try:
+        permitted()
+        result = trial.recipient.review(client, trial.host, profile, trial_id=trial.trial_id)
+        permitted()
+    except _GrantEnded as denied:
+        return denied.state
+    except ExchangeError as error:
+        if error.status != 410:
+            raise
+        return "expired" if time.time() >= release.package.expires_at else "withdrawn"
+    except PermissionError:
+        if not client.latest or client.latest.state != "superseded":
+            raise
+        return "superseded"
+    return result
+
+
+def _report(
+    ctx: Context,
+    profile: Profile,
+    root: str,
+    observed: Evidence,
+    usage: Document,
+    result: Assessment | str,
+) -> Outcome:
+    evidence: Document = {"package": root, "study": observed.to_dict()}
+    measurement = (
+        f"Measured a signed gain of {observed.gain:+.4g} {profile.workload.unit}."
+        if observed.groups
+        else "No complete pair established a gain."
+    )
+    if isinstance(result, str):
+        detail = f"The publication or trial grant was {result} before final review."
+        decision = "hold"
+        evidence.update(reasons=[result])
+    else:
+        detail = measurement
+        decision = result.decision
+        evidence.update(
+            reasons=list(result.reasons),
+            lower=result.lower,
+            upper=result.upper,
+            external_reports=result.external_reports,
+            internal_reports=result.internal_reports,
+        )
+    qualifies = decision == "eligible"
+    title = "Eligible for separate local review" if qualifies else "Keep the current method"
+    limitation = "The host prepaid this comparison. Projected value remains conditional."
+    next_step = (
+        "Review the local evidence before granting advice."
+        if qualifies
+        else "Check the blocking conditions and refresh before requesting further work."
+    )
+    ctx.emit(
+        "finding",
+        title,
+        detail,
+        disposition=decision,
+        source="Recipient.review",
+        evidence=evidence,
+        usage=usage,
+        limitation=limitation,
+        next_step=next_step,
+    )
+    return Outcome(
+        title=title,
+        summary=detail,
+        decision=decision,
+        limitation=limitation,
+        next_step=next_step,
+        usage=usage,
+        evidence=evidence,
+        source="Recipient.review",
+        baseline=profile.workload.baseline,
+        observed=measurement,
+        verified=decision,
+        approved="No advice grant",
+        active="No deployment",
+    )
 
 
 class Network:
@@ -260,7 +383,12 @@ class Network:
             else:
                 with self._lock:
                     if self._snapshot:
-                        self._snapshot = replace(self._snapshot, failed=True)
+                        status = (
+                            error.state
+                            if isinstance(error, _GrantEnded)
+                            else self._snapshot.verification
+                        )
+                        self._snapshot = replace(self._snapshot, failed=True, verification=status)
             raise PermissionError(
                 "The network operation could not be confirmed. Check local grants and refresh."
             ) from None
@@ -268,11 +396,25 @@ class Network:
             with self._lock:
                 self._stop = None
 
-    def _client(self, stop: Event, draft: Submission | None = None) -> tuple[Client, Identity]:
+    def _client(
+        self, stop: Event, draft: Submission | None = None
+    ) -> tuple[_ReviewClient, Identity]:
         _active(stop)
-        token = self._credential() if self._credential else None
-        if self._credential and not token:
-            raise _IdentityChanged("Missing network credential.")
+        token = None
+        if self._credential is not None:
+            try:
+                token = self._credential()
+                if (
+                    type(token) is not str
+                    or not token
+                    or not token.isascii()
+                    or not token.isprintable()
+                ):
+                    raise ValueError("Invalid network credential.")
+            except Exception:
+                # Removing the host credential ends access to the previous
+                # private snapshot just as a registry refusal does.
+                raise _IdentityChanged("Missing network credential.") from None
 
         def guard() -> None:
             _active(stop)
@@ -286,7 +428,7 @@ class Network:
                 )
                 _active(stop)
 
-        client = Client(
+        client = _ReviewClient(
             self._origin,
             destination=self._destination,
             token=token,
@@ -310,32 +452,56 @@ class Network:
     def _refresh(self, stop: Event, old: _Snapshot | None) -> None:
         client, identity = self._client(stop)
         page = client.evidence(self._family, limit=_PAGE)
-        changes = _changes(client, old, page.items)
+        items = page.items
+        draft = (
+            self._draft.contribution.package.root(self._actor)
+            if self._draft and self._actor
+            else None
+        )
+        if (
+            self._trial
+            and page.before is not None
+            and self._trial.root != draft
+            and all(r.root != self._trial.root for r in items)
+        ):
+            # The authorized public pin should not become unusable when
+            # unrelated findings displace it from the family page.
+            try:
+                pin = client.get(self._trial.root)
+            except ExchangeError as error:
+                if error.status not in (404, 410):
+                    raise
+            else:
+                if pin.state == "published" and pin.package.workload.family == self._family:
+                    items += (pin,)
+        changes = _changes(client, old, items)
         verification = publication = "available"
         if self._trial:
             # Read only on an explicit operation. A retry after process restart
             # must expose a spent reservation, even when no result was recorded.
-            previous = self._trial.recipient.history().get(self._trial.trial_id)
+            trial = self._trial
+            assert self._profile is not None
+            previous = trial.recipient.history().get(trial.trial_id)
             if previous:
-                verification = (
-                    "revoked"
-                    if previous["revoked"]
-                    else "complete"
-                    if previous["result"]
-                    else "reserved"
+                expected = trial.recipient.trial_request_root(
+                    trial.root, trial.host, self._profile, panel=trial.panel, basis=trial.basis
                 )
-        if self._draft and self._actor:
-            root = self._draft.contribution.package.root(self._actor)
-            if any(r.root == root for r in page.items):
+                if previous["request"] != expected:
+                    verification = "conflict"
+                elif previous["revoked"]:
+                    verification = "revoked"
+                else:
+                    verification = "complete" if previous["result"] else "reserved"
+        if draft and identity.member and identity.member.role == "contributor":
+            if any(r.root == draft for r in items):
                 publication = "published"
             elif old and old.publication != "available":
-                # Never send the digest of an undisclosed draft while browsing.
-                try:
-                    publication = client.get(root).state
-                except ExchangeError as error:
-                    if error.status != 410:
-                        raise
-                    publication = "retired"
+                publication = _draft_receipt(client, draft) or "retired"
+            else:
+                # Recover pending submissions without sending a new draft's
+                # name, digest or body. Only the existing family is queried.
+                mine = client.browse(view="mine", family=self._family, limit=48)
+                publication = next((r.state for r in mine.items if r.root == draft), "available")
         if client.identity() != identity:
             raise _IdentityChanged("The registry identity changed during refresh.")
         self._commit(
@@ -343,7 +509,7 @@ class Network:
             _Snapshot(
                 identity,
                 int(time.time()),
-                page.items,
+                items,
                 page.before is not None,
                 changes,
                 verification,
@@ -377,7 +543,7 @@ class Network:
         if not trial or not profile or not snapshot:
             return None
         state = snapshot.verification
-        if state == "available":
+        if state in ("available", "complete"):
             current = next((r for r in snapshot.items if r.root == trial.root), None)
             if trial.valid_until <= now:
                 state = "expired"
@@ -385,9 +551,12 @@ class Network:
                 state = "stale"
             elif not current or assess(current, profile, now=now).decision != "trial":
                 state = "hold"
-            elif trial.ledger.remaining_evaluations < trial.evaluations or (
-                trial.ledger.remaining_cost_usd is not None
-                and trial.ledger.remaining_cost_usd < profile.trial_cost
+            elif state == "available" and (
+                trial.ledger.remaining_evaluations < trial.evaluations
+                or (
+                    trial.ledger.remaining_cost_usd is not None
+                    and trial.ledger.remaining_cost_usd < profile.trial_cost
+                )
             ):
                 state = "budget"
         return dict(
@@ -419,7 +588,11 @@ class Network:
             stale=snapshot.stale(now) if snapshot else False,
             partial=snapshot.partial if snapshot else False,
             changes=[dict(item) for item in snapshot.changes] if snapshot else [],
-            findings=[_finding(r, self._profile, now) for r in snapshot.items] if snapshot else [],
+            findings=[
+                _finding(r, self._profile, now, stale=snapshot.stale(now)) for r in snapshot.items
+            ]
+            if snapshot
+            else [],
             publication=self._publication(snapshot, now),
             verification=self._verification(snapshot, now),
         )
@@ -448,12 +621,17 @@ class Network:
                 client, identity = self._client(stop, self._draft)
                 if identity != old.identity:
                     raise _IdentityChanged("The publisher changed.")
-                receipt = self._draft.contribution.submit(
-                    self._draft.catalog, client, disclose=True
-                )
-                if receipt.root != draft["root"]:
-                    raise _IdentityChanged("The submitted finding changed.")
-                self._commit(stop, replace(old, publication=receipt.state))
+                # A restart may have lost the receipt, including after a
+                # curator retired a draft. Never resend an observed body.
+                state = _draft_receipt(client, draft["root"])
+                if state is None:
+                    receipt = self._draft.contribution.submit(
+                        self._draft.catalog, client, disclose=True
+                    )
+                    if receipt.root != draft["root"]:
+                        raise _IdentityChanged("The submitted finding changed.")
+                    state = receipt.state
+                self._commit(stop, replace(old, publication=state))
         else:
             raise ValueError("Unknown network action or unexpected fields.")
         return self.view()
@@ -510,10 +688,15 @@ class Network:
 
             def locally_permitted() -> None:
                 _active(stop)
-                if trial.permitted is not None and trial.permitted() is not True:
-                    raise PermissionError("The local trial permission ended.")
+                if trial.permitted is not None:
+                    try:
+                        allowed = trial.permitted()
+                    except Exception:
+                        raise _GrantEnded("revoked") from None
+                    if allowed is not True:
+                        raise _GrantEnded("revoked")
                 if time.time() >= deadline:
-                    raise PermissionError("The trial authorization expired.")
+                    raise _GrantEnded("expired")
                 _active(stop)
 
             locally_permitted()
@@ -553,9 +736,12 @@ class Network:
                 nonlocal count
                 _active(stop)
                 count += 1
-                result = trial.measure(config, case)
-                _active(stop)
-                return result
+                try:
+                    return trial.measure(config, case)
+                finally:
+                    # The last arm has no following dispatch at which the
+                    # host's permission could otherwise be checked.
+                    locally_permitted()
 
             observed = trial.recipient.trial(
                 client,
@@ -594,56 +780,42 @@ class Network:
                 if observed.groups
                 else None,
             )
-            result = trial.recipient.review(client, trial.host, profile, trial_id=trial.trial_id)
+            result = _review(client, trial, profile, release, locally_permitted)
             _active(stop)
-            qualifies = result.decision == "eligible"
-            title = "Eligible for separate local review" if qualifies else "Keep the current method"
-            detail = (
-                f"Measured a signed gain of {observed.gain:+.4g} {profile.workload.unit}."
-                if observed.groups
-                else "No complete pair established a gain."
-            )
-            evidence = {
-                "package": trial.root,
-                "study": observed.to_dict(),
-                "reasons": list(result.reasons),
-                "lower": result.lower,
-                "upper": result.upper,
-                "external_reports": result.external_reports,
-                "internal_reports": result.internal_reports,
-            }
-            limitation = "The host prepaid this comparison. Projected value remains conditional."
-            next_step = (
-                "Review the local evidence before granting advice."
-                if qualifies
-                else "Inspect the blocking conditions before requesting further work."
-            )
-            ctx.emit(
-                "finding",
-                title,
-                detail,
-                disposition=result.decision,
-                source="Recipient.review",
-                evidence=evidence,
-                usage=usage,
-                limitation=limitation,
-                next_step=next_step,
-            )
-            return Outcome(
-                title=title,
-                summary=detail,
-                decision=result.decision,
-                limitation=limitation,
-                next_step=next_step,
-                usage=usage,
-                evidence=evidence,
-                source="Recipient.review",
-                baseline=profile.workload.baseline,
-                observed=detail,
-                verified=result.decision,
-                approved="No advice grant",
-                active="No deployment",
-            )
+            if isinstance(result, str):
+                # Keep paid study evidence, retire obsolete releases and
+                # withhold eligibility until an explicit fresh review.
+                removed = (
+                    result in ("withdrawn", "superseded")
+                    or time.time() >= release.package.expires_at
+                )
+                snapshot = replace(
+                    old,
+                    failed=True,
+                    verification=result if result in ("revoked", "expired") else "hold",
+                    items=tuple(r for r in old.items if r.root != trial.root)
+                    if removed
+                    else old.items,
+                    changes=(dict(title=release.package.title, root=trial.root, state=result),)
+                    if removed
+                    else old.changes,
+                )
+            else:
+                latest = client.latest
+                if not latest or latest.root != trial.root:
+                    raise PermissionError("Missing review receipt.")
+                # Include reports added during measurement without fetching
+                # a different release after completing the native review.
+                items = tuple(latest if r.root == trial.root else r for r in old.items)
+                status = "complete" if result.decision == "eligible" else "hold"
+                snapshot = replace(
+                    old,
+                    items=items,
+                    changes=_changes(client, old, items) if latest != release else old.changes,
+                    verification="revoked" if "revoked" in result.reasons else status,
+                )
+            self._commit(stop, snapshot)
+            return _report(ctx, profile, trial.root, observed, usage, result)
 
 
 def from_environment() -> Network:

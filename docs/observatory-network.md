@@ -87,14 +87,20 @@ Rotating the file does not require putting a key into the browser.
 Open **Network** and choose **Connect**. An empty registry has no findings.
 Use **Refresh** to check for updates, corrections, retractions and retirement.
 The view covers the newest 12 publications in one family. A partial result
-means additional pages exist. Use [Exchange](exchange.md) or
+means additional pages exist. When the host has registered a verification
+for a specific public package outside that page, connecting or refreshing
+can also look up that digest. This keeps the pinned comparison available
+as the registry grows. A local undisclosed draft is excluded from this
+lookup. Use [Exchange](exchange.md) or
 [Watch](exchange-watch.md) for larger scans and durable change notifications.
 The adapter rechecks previously visible items that leave the page. A missing
 list entry alone cannot establish withdrawal. Changes compare consecutive
 snapshots within the current connection.
 
 Snapshots become stale after five minutes or a failed refresh. A clock rollback
-also blocks action. Refresh before using a stale view. **Disconnect** drops
+also blocks action. A stale recommendation moves to `hold`. Refresh before
+acting. Missing local credentials or a registry refusal clear the private
+snapshot when the connection is checked. **Disconnect** drops
 the snapshot and stops subsequent requests and measurement callbacks.
 A request or callback already in progress can finish. Inspect the original
 journal and registry after an interrupted submission. Membership revocation,
@@ -157,17 +163,33 @@ A verification grant names one package digest, one stable trial ID, a
 fresh independent `Cohort`, its true evidence basis, a host measurement
 function, an authorized `Ledger` and an expiry in Unix seconds. The optional
 `permitted` callback returns a Boolean and must be cheap to recheck. Only
-one trial can be registered per adapter. A queued plan belongs to one
-reviewed snapshot. Refreshing, disconnecting, losing permission, exhausting
-the budget or changing the evidence can stop it before prepayment.
+one trial can be registered per adapter. Use a published digest the host
+authorizes the registry to see. A queued plan belongs to one reviewed
+snapshot. Refreshing, disconnecting, losing permission, exhausting the
+budget or changing the evidence can stop it before prepayment.
+
+A trial ID can identify only one combination of package, host, profile,
+panel and evidence basis. Reopening a journal with that ID and different
+inputs shows `conflict` and blocks work. Inspect the original record and
+choose a new ID and fresh cases for a genuinely different comparison.
+The native recipient still enforces its own duplication and overlap rules.
 
 The local `Recipient` prepays both arms and the fixed trial price.
 `prepaid_usd` records that charge. The host remains responsible for actual
 external invoices and callback idempotence. An interrupted reservation stays
 spent. Inspect `Recipient.history()` before attempting recovery. A committed
 local `Recipient.revoke` stops future measurement dispatches, including after
-a pause. Registry access is rechecked for the final review. No trial
-automatically publishes a result, approves advice or deploys a change.
+a pause. The optional host grant is checked before and after each callback
+and around the final review. Losing it during measurement stops the trial,
+even on the last callback.
+
+Registry access is checked again for the final review. A withdrawn or
+superseded publication, or a grant that ended after measurement, yields
+an explicit `hold` while retaining the local aggregate and invoice.
+Reports received during measurement are included in the final assessment.
+A `complete` receipt records a finished measurement. Only the separate
+review determines eligibility. No trial automatically publishes a result,
+approves advice or deploys a change.
 
 The live adapter uses the v1 package and profile workflow. For separately
 pinned computable rules, local facts, advice leases and monitoring windows,
@@ -180,7 +202,12 @@ under an expiring grant to the exact audience. Register
 `librsi.observatory.network` on that application’s `Network`. Review the
 complete package, terms, destination and digest locally. Explicit disclosure
 submits only that draft for separate curator review. The catalog grants are
-rechecked at dispatch. Keep the original local manifest for
+rechecked at dispatch. On reconnect the adapter checks up to 48 active
+submissions belonging to the contributor without sending an undisclosed
+draft's name or digest. An older, rejected or withdrawn draft can appear
+available after a restart. With explicit publication permission the
+adapter checks the digest before upload and stops if the registry already
+knows the package or reports its retirement. Keep the original local manifest for
 `lesson.reconcile(catalog, writer, root=published_root)` if authority ends.
 Send replication evidence only under its own explicit permission through
 `Client.replicate`.

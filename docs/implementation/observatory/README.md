@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-06, O-09, O-10, O-11, O-25, O-26, O-28, O-30
+**Frontier** O-06, O-09, O-10, O-11, O-26, O-28, O-29, O-30, O-31
 
 ```mermaid
 flowchart TD
@@ -128,7 +128,7 @@ Wave | Work | Owner | Needs | Status
 1 | [O-01](#o-01) Preserve the previous assessment | Review | – | checked
 2 | [O-02](#o-02) Define a public observation contract | Runtime | O-01 | checked
 2 | [O-20](#o-20) Register optional connections | Models | O-01 | checked
-2 | [O-25](#o-25) Opt in to a compatible registry | Network | O-01 | active
+2 | [O-25](#o-25) Opt in to a compatible registry | Network | O-01 | checked
 2 | [O-35](#o-35) Obtain independent transfer outcomes | Evidence | O-01 | external
 3 | [O-03](#o-03) Keep a durable local history | Runtime | O-02 | checked
 3 | [O-04](#o-04) Run one real offline comparison | Demos | O-02 | measured
@@ -216,6 +216,13 @@ Live network access is opt-in.
 - [`test_disconnect_stops_future_callbacks_and_invalidates_queued_plan`](../../../tests/test_observe_network.py)
 - [`test_revoke_during_pause_stops_even_the_first_prepaid_callback`](../../../tests/test_observe_network.py)
 - [`test_no_publication_after_loss_of_grant_during_identity_check`](../../../tests/test_observe_network.py)
+- [`bridge.py`](../../../src/librsi/exchange/bridge.py)
+- [`observatory-network.md`](../../observatory-network.md)
+- [`test_receipt_cannot_be_relabelled_by_reusing_a_trial_id`](../../../tests/test_observe_network.py)
+- [`test_permission_ending_with_the_last_score_cannot_confirm_a_trial`](../../../tests/test_observe_network.py)
+- [`test_paid_trial_with_late_change_preserves_evidence_without_eligibility`](../../../tests/test_observe_network.py)
+- [`test_loss_of_local_access_discards_private_snapshot`](../../../tests/test_observe_network.py)
+- [`test_reconnect_recovers_pending_without_disclosing_an_unsent_digest_and_never_resends`](../../../tests/test_observe_network.py)
 
 ### O-35
 

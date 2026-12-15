@@ -442,7 +442,7 @@
       "depends_on": [
         "O-01"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Connect only to approved registries. Discover, review, evaluate, share authorized information, inspect changes and disconnect.",
       "verify": "Check denied operations, explicit refresh and independent local authority with the public registry contract.",
       "limit": "Live network access is opt-in.",
@@ -450,7 +450,14 @@
         "src/librsi/observatory/network.py",
         "tests/test_observe_network.py::test_disconnect_stops_future_callbacks_and_invalidates_queued_plan",
         "tests/test_observe_network.py::test_revoke_during_pause_stops_even_the_first_prepaid_callback",
-        "tests/test_observe_network.py::test_no_publication_after_loss_of_grant_during_identity_check"
+        "tests/test_observe_network.py::test_no_publication_after_loss_of_grant_during_identity_check",
+        "src/librsi/exchange/bridge.py",
+        "docs/observatory-network.md",
+        "tests/test_observe_network.py::test_receipt_cannot_be_relabelled_by_reusing_a_trial_id",
+        "tests/test_observe_network.py::test_permission_ending_with_the_last_score_cannot_confirm_a_trial",
+        "tests/test_observe_network.py::test_paid_trial_with_late_change_preserves_evidence_without_eligibility",
+        "tests/test_observe_network.py::test_loss_of_local_access_discards_private_snapshot",
+        "tests/test_observe_network.py::test_reconnect_recovers_pending_without_disclosing_an_unsent_digest_and_never_resends"
       ]
     },
     {
