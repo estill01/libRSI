@@ -539,6 +539,9 @@ def markdown(data: Row) -> str:
         "",
         data["objective"],
         "",
+        "[Release assessment](release.md) · [Verify this snapshot](snapshot.md) · "
+        "[Check the installed build](build-activation.md) · [Independent review](compatibility/README.md)",
+        "",
         "## Evidence boundaries",
         "",
         "The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain their original "
@@ -683,6 +686,10 @@ def markdown(data: Row) -> str:
         "The checker rejects duplicate reviews, stale views, missing symbols and edges, dependency "
         "cycles and changed historical register digests. The original evidence remains available "
         "even when its illustrative case supplies little support for an individual claim.",
+        "",
+        "The [snapshot verifier](snapshot.md) checks a frozen revision. Rebuilding the views "
+        "does not refresh the reviewed manifest. Keep the previous qualification attached to "
+        "its own revision until a new assessment is complete.",
         "",
         "When changing a previously qualified source, stage the intended edits first. Run "
         "`python -IB retain.py --write` and stage `retained.zip`. The [retention tool](retain.py) "

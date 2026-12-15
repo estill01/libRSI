@@ -1199,14 +1199,33 @@
         "X-07",
         "X-08"
       ],
-      "state": "planned",
+      "state": "reviewed",
       "links": [
         "REV-4",
         "B50"
       ],
       "acceptance": "Summarize current behaviors, changed evidence, open risks, install checks and the scope of measured effects.",
-      "limit": "A readiness assessment may conclude that a release is premature.",
-      "refs": [],
+      "limit": "Use this build for bounded local evaluation. No broad coverage run, current CI result or production qualification is claimed. T-13 through T-15 remain open.",
+      "refs": [
+        "docs/implementation/audit/release.md",
+        "docs/implementation/audit/snapshot.md",
+        "docs/implementation/audit/verify_release.py",
+        "tests/test_audit_release.py",
+        "docs/implementation/audit/executions.md",
+        "docs/implementation/audit/build-activation.md",
+        "docs/implementation/audit/revision-cost.md",
+        "docs/implementation/audit/field-readiness.md",
+        "docs/implementation/audit/compatibility/README.md",
+        "tests/test_audit_release.py::test_changed_requirement_missing_study_or_fabricated_pass_stops_before_import",
+        "tests/test_audit_release.py::test_editing_expected_digest_cannot_reseal_the_manifest",
+        "tests/test_audit_release.py::test_identical_bytes_through_a_symlink_are_rejected",
+        "tests/test_audit_release.py::test_noncanonical_inventories_fail_even_when_the_pin_matches",
+        "tests/test_audit_release.py::test_generation_requires_matching_staged_bytes_and_complete_inventory",
+        "tests/test_audit_release.py::test_unmerged_duplicate_and_nonregular_index_entries_fail",
+        "tests/test_audit_release.py::test_detached_tree_reconciles_views_execution_and_criterion_trace",
+        "tests/test_audit_release.py::test_detached_cli_uses_only_the_verified_fixture_and_standard_library",
+        "docs/implementation/audit/onboarding.md"
+      ],
       "effect": "not applicable"
     },
     "R-03": {

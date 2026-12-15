@@ -6576,21 +6576,19 @@ The distribution tests use synthetic wheels and source archives to reject altere
 
 ### DSC-090
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 Every verified ID resolves to executed test nodes, commands, revision and evidence hashes. Removing a required study, changing a requirement or fabricating a passing status fails the audit. Report all remaining limitations and repeatable next steps.
 
-The validator binds discovery criteria to executed node variants, evidence digests and commands. Removing a study, changing a selector, omitting a variant or fabricating execution fails the mutation checks. The successor join requires a named execution for each of the 394 entries and reports each unobserved test separately.
+The validator binds discovery criteria to executed node variants, evidence digests and commands. Removing a study, changing a selector, omitting a variant or fabricating execution fails the mutation checks. The successor join requires a named execution for each of the 394 entries and reports each unobserved test separately. The snapshot verifier checks the complete reviewed inventory against a pin before importing the audit tools. It requires fresh views, exact candidate build inputs and unchanged candidate test receipts. The older validator remains scoped to its archived release. An execution trace may refer to historical software and does not certify all current clauses.
 
-**Limit** — The default register validation checks the archived release. Live input comparison is optional and the discovery receipt loop starts after the original 272 tasks. A passing register cannot substantiate current implementation coverage for every ID.
+**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`accepted_nodes`](../../../docs/implementation/discovery_evidence.py#L264), [`validate_record`](../../../docs/implementation/discovery_evidence.py#L498), [`reconcile`](../../../docs/implementation/audit/execution.py#L149), [`trace`](../../../docs/implementation/audit/execution.py#L217), [`verify_hashes`](../../../docs/implementation/audit/verify_release.py#L131), [`verify`](../../../docs/implementation/audit/verify_release.py#L155), [`snapshot.md`](../../../docs/implementation/audit/snapshot.md), [`release.md`](../../../docs/implementation/audit/release.md)
 
-**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`accepted_nodes`](../../../docs/implementation/discovery_evidence.py#L264), [`validate_record`](../../../docs/implementation/discovery_evidence.py#L498), [`reconcile`](../../../docs/implementation/audit/execution.py#L149), [`trace`](../../../docs/implementation/audit/execution.py#L217)
+**Assertions** — [`test_dsc_090_evidence`](../../../tests/test_dsc_release.py#L334), [`test_additional_regressions_need_provenance_and_every_variant`](../../../tests/test_dsc_release.py#L379), [`test_dsc_001_register`](../../../tests/test_dsc_contracts.py#L26), [`test_every_criterion_resolves_to_a_report_with_exact_executions`](../../../tests/test_audit_execution.py#L16), [`test_removing_or_inventing_execution_evidence_fails`](../../../tests/test_audit_execution.py#L107), [`test_changed_requirement_missing_study_or_fabricated_pass_stops_before_import`](../../../tests/test_audit_release.py#L66), [`test_editing_expected_digest_cannot_reseal_the_manifest`](../../../tests/test_audit_release.py#L79), [`test_generation_requires_matching_staged_bytes_and_complete_inventory`](../../../tests/test_audit_release.py#L135), [`test_detached_cli_uses_only_the_verified_fixture_and_standard_library`](../../../tests/test_audit_release.py#L220)
 
-**Assertions** — [`test_dsc_090_evidence`](../../../tests/test_dsc_release.py#L334), [`test_additional_regressions_need_provenance_and_every_variant`](../../../tests/test_dsc_release.py#L379), [`test_dsc_001_register`](../../../tests/test_dsc_contracts.py#L26), [`test_every_criterion_resolves_to_a_report_with_exact_executions`](../../../tests/test_audit_execution.py#L16), [`test_removing_or_inventing_execution_evidence_fails`](../../../tests/test_audit_execution.py#L107)
+[Cited functions](graph.html#DSC-090) · 0 on candidate · 0 on earlier wheels only · 3 in archives only · 6 unobserved
 
-[Cited functions](graph.html#DSC-090) · 0 on candidate · 0 on earlier wheels only · 3 in archives only · 2 unobserved
-
-[Historical records](graph.html#DSC-090) · 3 of 5 checks recorded · 0 with matching files
+[Historical records](graph.html#DSC-090) · 3 of 9 checks recorded · 0 with matching files
 
 ## Exchange · Follow-up
 

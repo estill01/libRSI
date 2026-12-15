@@ -4,14 +4,16 @@
 
 Find changes worth testing, compare them against the best feasible local choice, and preserve the evidence to stop or reverse an unsatisfactory change.
 
+[Release assessment](release.md) · [Verify this snapshot](snapshot.md) · [Check the installed build](build-activation.md) · [Independent review](compatibility/README.md)
+
 ## Evidence boundaries
 
 The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain their original wording, dependencies and status. The review below reads current implementation and test paths. It gives no new credit for the status recorded in an earlier register.
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 381 | 195
-partial | 4 | 0
+covered | 382 | 195
+partial | 3 | 0
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -19,7 +21,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1652 distinct tests across the reviews and work register, including 647 cited by the original 196. It follows 5 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1660 distinct tests across the reviews and work register, including 647 cited by the original 196. It follows 5 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -46,18 +48,18 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1282 distinct named checks, 469 appear in those reports. For 189 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1286 distinct named checks, 469 appear in those reports. For 189 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-02
+**Locally actionable** · None
 
-**Awaiting independent input** · X-03, X-04
+**Awaiting independent input** · R-03, X-03, X-04
 
-1. R-02, X-03, X-04
-2. R-03, X-05
+1. R-03, X-03, X-04
+2. X-05
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -298,7 +300,7 @@ Wave | Task | Needs | State | Effect
 42 | [R-30](#r-30) Follow installed experimental evidence through recovery and change | A-02, R-28 | checked | not applicable
 42 | [R-32](#r-32) Exercise both getting-started guides on three base installations | D-07, D-31, R-28 | checked | not applicable
 43 | [R-31](#r-31) Distinguish one observed citation from all recorded checks | R-29, R-30 | checked | not applicable
-44 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, R-26, R-27, R-28, R-31, R-32, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+44 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, R-26, R-27, R-28, R-31, R-32, X-01, X-02, X-06, X-07, X-08 | reviewed | not applicable
 45 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -319,6 +321,8 @@ python -IB historical_cases.py --details
 For an optional offline browser check use a Python with Playwright installed and run `python -IB verify_graph.py --chromium /path/to/chromium`. This loads the generated HTML in memory at desktop and mobile widths, with the network disabled.
 
 Edit [register.json](register.json) and [criterion reviews](reviews/), then run `python -IB plan.py`. Add `--complete` to require a judgment for every historical ID. The checker rejects duplicate reviews, stale views, missing symbols and edges, dependency cycles and changed historical register digests. The original evidence remains available even when its illustrative case supplies little support for an individual claim.
+
+The [snapshot verifier](snapshot.md) checks a frozen revision. Rebuilding the views does not refresh the reviewed manifest. Keep the previous qualification attached to its own revision until a new assessment is complete.
 
 When changing a previously qualified source, stage the intended edits first. Run `python -IB retain.py --write` and stage `retained.zip`. The [retention tool](retain.py) copies only additional matched original inputs from the pinned Git revision. `python -IB ../verify_predecessor.py` checks the reconstructed historical candidate.
 
@@ -801,9 +805,28 @@ Related work includes B0, B15, B33, T-12.
 
 Summarize current behaviors, changed evidence, open risks, install checks and the scope of measured effects.
 
-A readiness assessment may conclude that a release is premature.
+Use this build for bounded local evaluation. No broad coverage run, current CI result or production qualification is claimed. T-13 through T-15 remain open.
 
 Related work includes REV-4, B50.
+
+- [`release.md`](../../../docs/implementation/audit/release.md)
+- [`snapshot.md`](../../../docs/implementation/audit/snapshot.md)
+- [`verify_release.py`](../../../docs/implementation/audit/verify_release.py)
+- [`test_audit_release.py`](../../../tests/test_audit_release.py)
+- [`executions.md`](../../../docs/implementation/audit/executions.md)
+- [`build-activation.md`](../../../docs/implementation/audit/build-activation.md)
+- [`revision-cost.md`](../../../docs/implementation/audit/revision-cost.md)
+- [`field-readiness.md`](../../../docs/implementation/audit/field-readiness.md)
+- [`README.md`](../../../docs/implementation/audit/compatibility/README.md)
+- [`test_changed_requirement_missing_study_or_fabricated_pass_stops_before_import`](../../../tests/test_audit_release.py#L66)
+- [`test_editing_expected_digest_cannot_reseal_the_manifest`](../../../tests/test_audit_release.py#L79)
+- [`test_identical_bytes_through_a_symlink_are_rejected`](../../../tests/test_audit_release.py#L92)
+- [`test_noncanonical_inventories_fail_even_when_the_pin_matches`](../../../tests/test_audit_release.py#L100)
+- [`test_generation_requires_matching_staged_bytes_and_complete_inventory`](../../../tests/test_audit_release.py#L135)
+- [`test_unmerged_duplicate_and_nonregular_index_entries_fail`](../../../tests/test_audit_release.py#L158)
+- [`test_detached_tree_reconciles_views_execution_and_criterion_trace`](../../../tests/test_audit_release.py#L170)
+- [`test_detached_cli_uses_only_the_verified_fixture_and_standard_library`](../../../tests/test_audit_release.py#L220)
+- [`onboarding.md`](../../../docs/implementation/audit/onboarding.md)
 
 ### R-03
 
