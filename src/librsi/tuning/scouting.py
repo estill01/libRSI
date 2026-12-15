@@ -140,6 +140,7 @@ def scout(
     match_tests: bool = False,
     minimum_calls: int = 3,
     minimum_time_coverage: float = 0.5,
+    inline_generators: bool = False,
 ) -> Scout:
     """Run one authorized profile, or reuse one. Only allowlisted functions are eligible.
 
@@ -155,6 +156,10 @@ def scout(
     """
     if type(match_tests) is not bool:
         raise TypeError("match_tests requires explicit permission to compare test inputs")
+    if type(inline_generators) is not bool:
+        raise TypeError("inline_generators requires a boolean")
+    if isinstance(workload, ProfileReport) and workload.inline_generators is not inline_generators:
+        raise ValueError("use the same inline_generators setting as the supplied profile")
     if not isinstance(allow, Sequence) or not 1 <= len(allow) <= 64:
         raise ValueError("supply one to 64 trusted functions")
     if spaces is None:
@@ -222,6 +227,7 @@ def scout(
             application=snapshot.application,
             exclude=snapshot.exclude,
             minimum_calls=minimum_calls,
+            inline_generators=inline_generators,
         )
     # The workload itself can mutate code or options. Recheck the same snapshot.
     inventory = snapshot._current()

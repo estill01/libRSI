@@ -5616,14 +5616,26 @@
         "H-85",
         "D-21"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "B36",
         "B46"
       ],
       "acceptance": "Attribute measured self time only while an eligible expression runs in its known synchronous parent. Test suspension gaps, escaped iterators, code identity, unsupported sites and workload failures.",
       "limit": "This is an opt-in observation mode. The observer changes timings and cannot infer the cost of arbitrary iterators.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/scouting.py",
+        "src/librsi/tuning/profiling.py",
+        "tests/test_tuning_inline_generators.py",
+        "docs/tuning-profile.md",
+        "tests/test_tuning_inline_generators.py::test_scout_counts_expression_segments_for_coverage_only",
+        "tests/test_tuning_inline_generators.py::test_nested_segments_exclude_external_calls_and_caught_unwinds",
+        "tests/test_tuning_inline_generators.py::test_only_supported_direct_sites_can_authorize_expression_time",
+        "tests/test_tuning_inline_generators.py::test_missing_instruction_positions_leave_the_work_unmapped",
+        "tests/test_tuning_inline_generators.py::test_generator_suspension_does_not_run_the_expression_clock",
+        "tests/test_tuning_inline_generators.py::test_expression_evidence_is_checked_and_binds_the_accounting_mode",
+        "tests/test_tuning_inline_generators.py::test_failed_and_interrupted_profiles_restore_local_calls"
+      ],
       "effect": "not applicable"
     },
     "X-12": {

@@ -220,7 +220,9 @@
       "src/librsi/tuning/_binding.py::distinct_calls",
       "src/librsi/tuning/_follow_plan.py::_applicable",
       "src/librsi/tuning/accounting.py::account_followup",
-      "src/librsi/tuning/scouting.py::_menu"
+      "src/librsi/tuning/scouting.py::_menu",
+      "src/librsi/tuning/profiling.py::_direct_sites",
+      "src/librsi/tuning/profiling.py::_Window._enter"
     ],
     "tests": [
       "tests/test_dsc_onboarding.py::test_dsc_016_baseline",
@@ -235,10 +237,15 @@
       "tests/test_tuning_followup.py::test_an_advice_handle_checks_direct_defaults_too",
       "tests/test_tuning_accounting.py::test_reopened_result_needs_a_saved_clock_and_exact_replay_before_repricing",
       "tests/test_tuning_scout_spaces.py::test_menu_replaces_only_its_function_controls_and_respects_project_tests",
-      "tests/test_tuning_scout_spaces.py::test_explicit_menu_does_not_waive_source_and_default_checks"
+      "tests/test_tuning_scout_spaces.py::test_explicit_menu_does_not_waive_source_and_default_checks",
+      "tests/test_tuning_inline_generators.py::test_scout_counts_expression_segments_for_coverage_only",
+      "tests/test_tuning_inline_generators.py::test_nested_segments_exclude_external_calls_and_caught_unwinds",
+      "tests/test_tuning_inline_generators.py::test_only_supported_direct_sites_can_authorize_expression_time",
+      "tests/test_tuning_inline_generators.py::test_generator_suspension_does_not_run_the_expression_clock",
+      "tests/test_tuning_inline_generators.py::test_failed_and_interrupted_profiles_restore_local_calls"
     ],
     "verdict": "covered",
-    "finding": "Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target. A previously counted duplicate could alter the tie breaker under a substitute. Capture now drops the entire conflicting window. Qualification cannot project a gain on an unsupported live call form. A later serving comparison rejects old capture families, aliasing under a substitute function's defaults and underfunded panels before dispatch. A losing alternative can no longer veto a valid new keyword form. A direct control must bind every call it receives, and advice checks its code and defaults. Reopening completed work requires the original host time when priced. A changed series fails verification even under a new report digest. An explicit menu replaces automatic choices only for that function. Its project tests and typed defaults still have to match before a candidate can be compared.",
+    "finding": "Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target. A previously counted duplicate could alter the tie breaker under a substitute. Capture now drops the entire conflicting window. Qualification cannot project a gain on an unsupported live call form. A later serving comparison rejects old capture families, aliasing under a substitute function's defaults and underfunded panels before dispatch. A losing alternative can no longer veto a valid new keyword form. A direct control must bind every call it receives, and advice checks its code and defaults. Reopening completed work requires the original host time when priced. A changed series fails verification even under a new report digest. An explicit menu replaces automatic choices only for that function. Its project tests and typed defaults still have to match before a candidate can be compared. Optional profiling attributes only active segments of directly consumed generator expressions. The source site, consumer identity and synchronous caller must match. One economic use remains one outer invocation.",
     "gap": ""
   },
   "DSC-017": {

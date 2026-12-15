@@ -115,7 +115,8 @@ adoption. `plan.run()` leaves the application unchanged.
   self time by three. Separate calls can still share an account or
   another dependency. Group those cases before judging a change.
 * `self_ns` is elapsed time in the function excluding other observed
-  Python frames. It can include native computation, I/O, scheduling delay
+  Python frames, except for explicitly included generator expressions.
+  It can include native computation, I/O, scheduling delay
   and waits. `total_ns` also includes child frames. For recursive calls
   only the outermost active invocation contributes inclusive time. Adding
   inclusive times across different functions double counts nested work.
@@ -127,7 +128,8 @@ adoption. `plan.run()` leaves the application unchanged.
   Its `leads` tuple links static suggestions from the same application map.
   A share describes this window and makes no prediction about savings.
   Aggregates have no per-call tail measurement. `p95_floor_ns` is `None`.
-* `call_coverage` is `matched_calls` divided by matched plus unmapped calls.
+* `call_coverage` is `matched_segments` divided by `matched_segments +
+  unmapped_calls`. By default `matched_segments` equals `matched_calls`.
   Each Python frame entry or resumption counts once. `time_coverage` uses
   the same fraction over `matched_self_ns` and `unmapped_self_ns`. A
   missing denominator gives `None`. When coverage is low, inspect the
@@ -136,6 +138,51 @@ adoption. `plan.run()` leaves the application unchanged.
   omit most callback bookkeeping. Dispatch costs still affect short
   functions. The clock reports nanoseconds and its actual resolution can
   be coarser. Validate improvements with independent, unprofiled workloads.
+
+## Include directly consumed generator expressions
+
+If your workload uses expressions like `sum(qty for sku, qty in items if
+sku == key)`, much of the work can appear as unmapped time. To measure
+these expressions within their enclosing operations, opt in when
+profiling. The same setting is available on `scout`.
+
+```python
+report = profile_workload(project, replay, inline_generators=True)
+for row in report.functions:
+    if row.generator_segments:
+        print(row.component, row.outer_calls, row.generator_segments, row.generator_self_ns)
+```
+
+When reusing a report with `scout`, supply the same `inline_generators`
+setting. A prior profile cannot identify expression time retroactively.
+The evidence digest binds this choice and the attributed measurements.
+
+* libRSI recognizes a generator expression passed directly as the sole
+  argument to the built-in `sum`, `min`, `max`, `list` or `tuple`. It checks
+  the compiler's source positions, adjacent calls, exact nested code and
+  actual built-in callable. It enables local call events only on code
+  with a recognized site. The profiler ignores the arguments supplied by
+  the monitor.
+* A stored generator, a named generator, a helper that consumes the
+  expression, a shadowed built-in, a branching call site or unavailable
+  position information can leave the work unmapped. Keep the coverage
+  threshold in place and inspect `report.unmapped_calls`. The source and
+  runtime checks assume the trusted application described below.
+* `generator_self_ns` is the portion of `self_ns` spent executing those
+  segments. A yield stops the expression clock. Time spent by ordinary
+  Python callees stays with those frames. A generator resume contributes
+  to `generator_segments` and coverage. Function invocation counts,
+  exceptional exits, sample thresholds and forecast uses still refer to
+  the enclosing operation. An exception caught there leaves its exit
+  successful.
+* Extra events cost time. In a local shipping example with 38 function
+  calls and 1,920 generator segments, median profiling time increased
+  from 3.7–4.0 ms to 5.8–6.7 ms across CPython 3.12–3.14. An ordinary
+  loop without generator expressions measured within 7% of the default.
+  These are illustrative measurements of `wall_ns` on one host using 11
+  alternating runs per setting per interpreter. They exclude project
+  inspection. Compare both settings on your own replay before relying
+  on a ranking.
 
 ## Scope and limitations
 
@@ -151,7 +198,7 @@ A match requires the absolute filename under the inspected project, the
 definition line, the qualified name and the short name. Different code
 objects claiming one location in the same window invalidate the report.
 Relative and symlink aliases, ambiguous static definitions, decorated
-functions, generators, async functions, names over 256 characters and
+functions, named generators, async functions, names over 256 characters and
 out-of-project frames remain unmapped. Built-ins create no Python frame.
 Native work inside a Python function is charged to that function. A
 native-only callback can therefore yield an empty report.

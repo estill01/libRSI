@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1443 distinct tests across the reviews and work register, including 569 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1450 distinct tests across the reviews and work register, including 569 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,21 +37,20 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1117 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1122 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-28, R-25, X-11, X-12
+**Locally actionable** · D-26, R-25, X-11, X-12
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-28, R-25, X-03, X-04, X-11, X-12
-2. D-26, X-05
-3. R-24
-4. R-02
-5. R-03
+1. D-26, R-25, X-03, X-04, X-11, X-12
+2. R-24, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -202,7 +201,7 @@ Wave | Task | Needs | State | Effect
 13 | [H-85](#h-85) Use outer requests when projecting repeated work | D-22, D-23, H-70 | checked | not applicable
 13 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | checked | not applicable
 13 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | checked | not applicable
-14 | [D-28](#d-28) Optionally attribute immediately consumed generator expressions | H-85, D-21 | planned | not applicable
+14 | [D-28](#d-28) Optionally attribute immediately consumed generator expressions | H-85, D-21 | checked | not applicable
 14 | [E-17](#e-17) Reconstruct the recursive workload's missing prediction labels | E-12 | checked | not applicable
 14 | [H-47](#h-47) Reduce retry work on completed sessions | R-06, R-01, H-29 | measured | benefit
 14 | [H-48](#h-48) Support write-ahead logging on local investigation journals | R-06, R-01, H-39, H-40 | measured | benefit
@@ -1465,7 +1464,7 @@ By default at least half of all observed self time must map to the inspected app
 
 Related work includes B36, B46.
 
-- [`ProfileReport.rank`](../../../src/librsi/tuning/profiling.py#L165)
+- [`ProfileReport.rank`](../../../src/librsi/tuning/profiling.py#L228)
 - [`select`](../../../src/librsi/tuning/selection.py#L26)
 - [`tuning-profile.md`](../../../docs/tuning-profile.md)
 - [`test_choose_measured_profile_under_budget_before_running`](../../../tests/test_tuning_profile.py#L405)
@@ -1897,7 +1896,7 @@ Related work includes DSC-089.
 
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
 - [`_checked_controls`](../../../src/librsi/tuning/scouting.py#L33)
-- [`_monitor`](../../../src/librsi/tuning/profiling.py#L50)
+- [`_monitor`](../../../src/librsi/tuning/profiling.py#L90)
 - [`test_scout_rejects_stale_literal_choices_before_the_replay`](../../../tests/test_tuning_scout.py#L234)
 - [`test_scout_checks_literal_controls_without_evaluating_other_annotations`](../../../tests/test_tuning_scout.py#L243)
 - [`test_scout_compiles_each_module_once_per_inventory_and_rechecks_defaults`](../../../tests/test_tuning_scout.py#L267)
@@ -3295,7 +3294,7 @@ Aggregate counters are observations of this window. Their relative size does not
 Related work includes B36, B46.
 
 - [`Activity.rank`](../../../src/librsi/tuning/activity.py#L253)
-- [`ProfileReport._covers`](../../../src/librsi/tuning/profiling.py#L159)
+- [`ProfileReport._covers`](../../../src/librsi/tuning/profiling.py#L222)
 - [`scout`](../../../src/librsi/tuning/scouting.py#L134)
 - [`select`](../../../src/librsi/tuning/selection.py#L26)
 - [`test_automatic_and_direct_selection_distinguish_equal_display_shares`](../../../tests/test_opportunity_order.py#L40)
@@ -4048,6 +4047,18 @@ Attribute measured self time only while an eligible expression runs in its known
 This is an opt-in observation mode. The observer changes timings and cannot infer the cost of arbitrary iterators.
 
 Related work includes B36, B46.
+
+- [`scouting.py`](../../../src/librsi/tuning/scouting.py)
+- [`profiling.py`](../../../src/librsi/tuning/profiling.py)
+- [`test_tuning_inline_generators.py`](../../../tests/test_tuning_inline_generators.py)
+- [`tuning-profile.md`](../../../docs/tuning-profile.md)
+- [`test_scout_counts_expression_segments_for_coverage_only`](../../../tests/test_tuning_inline_generators.py#L82)
+- [`test_nested_segments_exclude_external_calls_and_caught_unwinds`](../../../tests/test_tuning_inline_generators.py#L123)
+- [`test_only_supported_direct_sites_can_authorize_expression_time`](../../../tests/test_tuning_inline_generators.py#L145)
+- [`test_missing_instruction_positions_leave_the_work_unmapped`](../../../tests/test_tuning_inline_generators.py#L159)
+- [`test_generator_suspension_does_not_run_the_expression_clock`](../../../tests/test_tuning_inline_generators.py#L173)
+- [`test_expression_evidence_is_checked_and_binds_the_accounting_mode`](../../../tests/test_tuning_inline_generators.py#L204)
+- [`test_failed_and_interrupted_profiles_restore_local_calls`](../../../tests/test_tuning_inline_generators.py#L230)
 
 ### X-12
 
