@@ -78,9 +78,50 @@ Pin a dependent component with
 `dependencies={"parent": digest(registry.active("parent"))}` using
 `librsi.identity.digest`. Publication or withdrawal of the parent suspends
 affected dependents transitively in the same transaction. For each dependent,
-collect independent fresh observations under the new conditions and pass
-`dependencies` with current digests to an authorized `monitor` call. Restore
-parents first. Reactivation cannot remove a dependency or change its name.
+restore the parents first. Collect fresh observations under the new
+conditions and pass `dependencies` with current digests to **both** the
+advisory and authorized `monitor` calls. Reactivation cannot remove a
+dependency or change its name.
+
+A [maintenance tick](autonomous.md#monitor-replace-and-recover) checks the
+target's pins before reserving examples or resuming measurements. If a
+dependency changes, the registry suspends the dependent and changes its
+history head. The tick checks the head before each target and evaluator
+call and again when recording the decision. A running callback can finish.
+The host still owns cancellation and reconciliation of external effects.
+
+For a direct review, hold the registry open and bind the observations to
+the same parent versions throughout. The following example takes a
+host-supplied `assess` function returning an independent `Observation`.
+The host must actually run that function against the specified revisions.
+
+```python
+from librsi.identity import digest
+from librsi.longitudinal import EffectivenessPolicy
+
+def review_dependent(registry, name, parent, now, assess):
+    head = registry.history(name)[-1]
+    pins = {parent: digest(registry.active(parent))}
+    check = registry.review_guard(
+        name, expected_head=head["root"], dependencies=pins,
+    )
+    check()
+    observation = assess(head["state"]["subject"], pins, now)
+    return registry.monitor(
+        name, observations=[observation], policy=EffectivenessPolicy(max_age=5),
+        now=now, dependencies=pins, expected_head=head["root"],
+        authorized=False,
+    )
+```
+
+Inspect the resulting event's `review_dependencies` while the subject awaits
+a new binding. For a later authorization, pass those pins, the reviewed
+event's root as `expected_head`, the same context and the current time.
+A changed head requires a fresh decision. Unpinned observations recorded
+while awaiting a new binding, including those from older profiles, remain
+in history. They retain adverse findings and cannot confirm reactivation
+or clear a fallback failure. Supplying pins only at authorization cannot
+retroactively qualify an earlier observation.
 
 ## Enforce a fallback review
 

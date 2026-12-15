@@ -633,15 +633,18 @@
     "source": [
       "src/librsi/autonomous/maintenance.py::_decision",
       "src/librsi/lifecycle/controller.py::Lifecycle.monitor",
-      "src/librsi/longitudinal.py::EffectivenessPolicy.assess"
+      "src/librsi/longitudinal.py::EffectivenessPolicy.assess",
+      "src/librsi/lifecycle/controller.py::Lifecycle._review_pins"
     ],
     "tests": [
       "tests/test_autonomous.py::test_native_publication_recovery_monitoring_and_requalification",
       "tests/test_managed_lifecycle.py::test_only_verified_native_publication_can_change_serving_revision",
-      "tests/test_maintenance_recovery.py::test_reconcile_interruption_on_either_side_of_lifecycle_commit"
+      "tests/test_maintenance_recovery.py::test_reconcile_interruption_on_either_side_of_lifecycle_commit",
+      "tests/test_review_dependencies.py::test_wrong_parent_rejected_before_spending_or_reserving",
+      "tests/test_review_dependencies.py::test_first_registration_refuses_an_unavailable_parent_without_sampling"
     ],
     "verdict": "covered",
-    "finding": "A monitoring tick passes a bound observation, delegated authority and the sampled registry head to the effectiveness policy. Tests show that an unauthorized recommendation leaves the candidate serving, an authorized decision restores its fallback and a retry reconciles the commit.",
+    "finding": "A monitoring tick passes a bound observation, delegated authority and the sampled registry head to the effectiveness policy. Tests show that an unauthorized recommendation leaves the candidate serving, an authorized decision restores its fallback and a retry reconciles the commit. An absent or stale parent prevents the first sample as well as later requalification.",
     "gap": ""
   },
   "LIF-003": {
@@ -774,10 +777,12 @@
     "tests": [
       "tests/test_managed_lifecycle.py::test_drift_retires_without_fallback_and_only_new_confirmations_restore_it",
       "tests/test_audit_lifecycle.py::test_reactivation_keeps_all_required_reviews_until_expiry",
-      "tests/test_longitudinal.py::test_rejections_retire_until_enough_fresh_reviewed_measurements_accumulate"
+      "tests/test_longitudinal.py::test_rejections_retire_until_enough_fresh_reviewed_measurements_accumulate",
+      "tests/test_review_dependencies.py::test_replaying_an_unbound_review_cannot_relabel_its_dependency",
+      "tests/test_review_dependencies.py::test_legacy_interrupted_review_rechecks_parent_before_another_sample"
     ],
     "verdict": "covered",
-    "finding": "Repeated failures retire a subject and fresh independent reviews can restore it. Tests reject transition-time approval, preserve both unexpired confirmations across restart after reactivation and deactivate when the first required confirmation expires.",
+    "finding": "Repeated failures retire a subject and fresh independent reviews can restore it. Tests reject transition-time approval, preserve both unexpired confirmations across restart after reactivation and deactivate when the first required confirmation expires. A prior positive assessment without a recorded dependency set cannot authorize a suspended revision retroactively.",
     "gap": ""
   },
   "LIF-011": {
@@ -806,15 +811,21 @@
     "source": [
       "src/librsi/lifecycle/controller.py::Lifecycle._cascade",
       "src/librsi/lifecycle/controller.py::Lifecycle._dependencies",
-      "src/librsi/lifecycle/controller.py::Lifecycle.monitor"
+      "src/librsi/lifecycle/controller.py::Lifecycle.monitor",
+      "src/librsi/lifecycle/controller.py::Lifecycle.review_guard",
+      "src/librsi/lifecycle/journal.py::Journal.check_head"
     ],
     "tests": [
       "tests/test_managed_lifecycle.py::test_dependency_invalidation_cascades_and_requalification_requires_live_pins",
       "tests/test_audit_lifecycle.py::test_dependency_recovery_invalidates_reviews_sampled_while_unavailable",
-      "tests/test_managed_lifecycle.py::test_only_verified_native_publication_can_change_serving_revision"
+      "tests/test_managed_lifecycle.py::test_only_verified_native_publication_can_change_serving_revision",
+      "tests/test_review_dependencies.py::test_resumed_advice_binds_current_pins_for_later_authorization",
+      "tests/test_review_dependencies.py::test_parent_change_stops_further_work_and_reuse",
+      "tests/test_review_dependencies.py::test_independent_head_change_stops_an_unrelated_next_case",
+      "tests/test_review_dependencies.py::test_change_after_durable_issuance_stops_target_dispatch"
     ],
     "verdict": "covered",
-    "finding": "Changing a parent invalidates descendants in the same registry transaction. Tests require current dependency digests and fresh approval, reject a changed graph and exclude reviews made before parent recovery even if the original digest returns.",
+    "finding": "Changing a parent invalidates descendants in the same registry transaction. Tests require current dependency digests and fresh approval, reject a changed graph and exclude reviews made before parent recovery even if the original digest returns. An intervening registry decision stops further callbacks, including during the interval between durable issuance and dispatch. Requalification requires observations made on current dependencies.",
     "gap": ""
   },
   "LIF-013": {

@@ -58,6 +58,15 @@ class Journal:
             r[0] for r in self.db.execute("SELECT name FROM lifecycle_heads ORDER BY name")
         )
 
+    def check_head(self, name: str, expected: str) -> None:
+        """Cheap dispatch guard between full admission and publication checks."""
+        with self.lock:
+            row = self.db.execute(
+                "SELECT root FROM lifecycle_heads WHERE name=?", (name,)
+            ).fetchone()
+        if row != (expected,):
+            raise ValueError("monitoring evidence was superseded before publication")
+
     def read(self, name: str) -> list[dict[str, Any]]:
         rows = self.db.execute(
             "SELECT sequence,root,document FROM lifecycle_events WHERE name=? ORDER BY sequence",

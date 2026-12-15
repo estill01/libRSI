@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, Self
 
@@ -45,6 +45,7 @@ def _fallback(
     paired: Observation | None,
     violations: list[str],
     authorized: bool,
+    unbound: set[str],
 ) -> dict[str, Any]:
     """Apply unresolved protected failures to this adoption's exact fallback."""
     state = history[-1]["state"]
@@ -62,7 +63,7 @@ def _fallback(
     if authorized and not violations:
         # Recommendations persist across intervening events and restarts. A
         # positive recheck must postdate the failure and still be in scope.
-        current = set(decision.evidence_ids)
+        current = set(decision.evidence_ids) - unbound
         clean = (
             (paired.observed_at, paired.evidence_id)
             if paired is not None and paired.evidence_id in current
@@ -205,6 +206,39 @@ class Lifecycle:
             if digest(self._active(component)) != version:
                 raise RequalificationRequired(f"{component} dependency has changed")
         return seen
+
+    def _review_pins(
+        self, name: str, state: Mapping[str, Any], requested: Mapping[str, str]
+    ) -> FrozenMap:
+        """Validate the exact live configuration of every declared parent."""
+        if not isinstance(requested, Mapping):
+            raise TypeError("dependencies must name configuration digests")
+        pins = FrozenMap(requested)
+        if set(pins) != set(state["dependencies"]):
+            raise ValueError("requalification cannot change the component graph")
+        self._dependencies(name, pins)
+        return pins
+
+    def review_guard(
+        self, name: str, *, expected_head: str, dependencies: Mapping[str, str]
+    ) -> Callable[[], None]:
+        """Check parent revisions before a review, including a suspended component.
+
+        Invoke the returned check before each callback while this registry is
+        open. It detects intervening decisions without holding a transaction
+        over user code. Submit the same head and pins to monitor for publication.
+        """
+        with self._journal.transaction():
+            head = self._history(name)[-1]
+            if head["root"] != expected_head:
+                raise ValueError("monitoring evidence was superseded before publication")
+            self._review_pins(name, head["state"], dependencies)
+
+        def check() -> None:
+            # Parent changes update every affected dependent head atomically.
+            self._journal.check_head(name, expected_head)
+
+        return check
 
     def _cascade(self, changed: str, now: int) -> None:
         """Suspend stale dependents within the same transaction as the change."""
@@ -635,11 +669,21 @@ class Lifecycle:
                         protected_failure=True,
                     ),
                 )
-            known = {
-                item["evidence_id"]: Observation(**item)
-                for event in history[state["epoch"] :]
-                for item in event.get("observations", ())
-            }
+            # A successful review made while suspended must identify the
+            # versions it measured. A later authorization may supply matching
+            # pins but cannot attach them retroactively to an older sample.
+            pins = None if state["rebind"] else state["dependencies"]
+            if dependencies is not None:
+                pins = self._review_pins(name, state, dependencies)
+            known = {}
+            unbound: set[str] = set()
+            for event in history[state["epoch"] :]:
+                index = event["sequence"]
+                suspended = index > 0 and history[index - 1]["state"]["rebind"]
+                for item in event.get("observations", ()):
+                    known[item["evidence_id"]] = Observation(**item)
+                    if suspended and (pins is None or event.get("review_dependencies") != pins):
+                        unbound.add(item["evidence_id"])
             new = []
             if state["context"] not in (None, context):
                 new.append(
@@ -673,8 +717,26 @@ class Lifecycle:
                 ):
                     raise ValueError("a paired fallback check requires one fresh observation")
                 paired = submitted[0]
+            if pins is None:
+                if fallback_checked or (
+                    authorized
+                    and any(
+                        row.independent_review
+                        and row.disposition == "accepted"
+                        and not row.protected_failure
+                        and not row.stale
+                        for row in new
+                    )
+                ):
+                    raise RequalificationRequired("fresh dependency pins required")
+                unbound.update(row.evidence_id for row in new)
+            # Preserve raw observations and adverse evidence. Unbound reviews
+            # cannot supply a positive confirmation or fallback clearance.
             decision = policy.assess(
-                [*known.values(), *new],
+                [
+                    replace(row, independent_review=False) if row.evidence_id in unbound else row
+                    for row in (*known.values(), *new)
+                ],
                 subject=state["subject"],
                 context=context,
                 status=state["status"],
@@ -683,19 +745,19 @@ class Lifecycle:
             )
             previous = digest(state["active"])
             state["context"] = context
-            details = _fallback(history, decision, paired, violations, authorized)
+            details = _fallback(history, decision, paired, violations, authorized, unbound)
+            if state["rebind"] and pins is not None and new:
+                details["review_dependencies"] = pins
             if interaction_id is not None:
                 if study["root"] not in decision.failure_ids:
                     raise ValueError("joint failure does not govern this decision")
                 details["interaction_review"] = interaction_id
             if authorized and decision.action != "retain":
                 if decision.action == "reactivate":
-                    if state["rebind"] and dependencies is None:
+                    if pins is None:
                         raise RequalificationRequired("fresh dependency pins required")
-                    pins = state["dependencies"] if dependencies is None else dependencies
-                    if set(pins) != set(state["dependencies"]):
-                        raise ValueError("requalification cannot change the component graph")
-                    self._dependencies(name, pins)
+                    if dependencies is None:
+                        self._dependencies(name, pins)
                     if pins != state["dependencies"]:
                         state["fallback"] = None
                         state.pop("withdrawn_fallback", None)

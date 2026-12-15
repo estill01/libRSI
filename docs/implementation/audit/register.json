@@ -5556,7 +5556,7 @@
         "H-66",
         "H-67"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "LIF-002",
         "LIF-010",
@@ -5565,7 +5565,21 @@
       ],
       "acceptance": "Refuse stale and in-flight changes before the next call and recheck dependencies at publication, including advisories, retries and reactivation.",
       "limit": "An executing host callback can finish. A matching current implementation still needs independent measurements.",
-      "refs": [],
+      "refs": [
+        "src/librsi/lifecycle/controller.py",
+        "src/librsi/lifecycle/journal.py",
+        "src/librsi/autonomous/maintenance.py",
+        "tests/test_review_dependencies.py",
+        "docs/lifecycle.md",
+        "tests/test_review_dependencies.py::test_wrong_parent_rejected_before_spending_or_reserving",
+        "tests/test_review_dependencies.py::test_resumed_advice_binds_current_pins_for_later_authorization",
+        "tests/test_review_dependencies.py::test_replaying_an_unbound_review_cannot_relabel_its_dependency",
+        "tests/test_review_dependencies.py::test_parent_change_stops_further_work_and_reuse",
+        "tests/test_review_dependencies.py::test_legacy_interrupted_review_rechecks_parent_before_another_sample",
+        "tests/test_review_dependencies.py::test_first_registration_refuses_an_unavailable_parent_without_sampling",
+        "tests/test_review_dependencies.py::test_independent_head_change_stops_an_unrelated_next_case",
+        "tests/test_review_dependencies.py::test_change_after_durable_issuance_stops_target_dispatch"
+      ],
       "effect": "not applicable"
     },
     "H-89": {

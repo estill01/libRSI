@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1425 distinct tests across the reviews and work register, including 556 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1433 distinct tests across the reviews and work register, including 564 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 35 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 38 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1099 distinct named checks, 468 appear in those reports. For 194 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1107 distinct named checks, 468 appear in those reports. For 192 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-28, H-88, H-89, R-25, X-11, X-12, X-14
+**Locally actionable** · D-28, H-89, R-25, X-11, X-12, X-14
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-28, H-88, H-89, R-25, X-03, X-04, X-11, X-12, X-14
+1. D-28, H-89, R-25, X-03, X-04, X-11, X-12, X-14
 2. D-26, X-05
 3. R-24
 4. R-02
@@ -172,7 +172,7 @@ Wave | Task | Needs | State | Effect
 8 | [H-56](#h-56) Reprice the final independent evidence with the original invoice | D-08, H-35 | checked | not applicable
 8 | [H-70](#h-70) Order measured opportunities before rounding display shares | D-11, D-09 | checked | not applicable
 8 | [H-75](#h-75) Compare expected value and costs before rounding | H-35, H-63 | checked | not applicable
-8 | [H-88](#h-88) Bind maintenance evidence to current component dependencies | H-66, H-67 | planned | not applicable
+8 | [H-88](#h-88) Bind maintenance evidence to current component dependencies | H-66, H-67 | checked | not applicable
 9 | [D-22](#d-22) Choose an affordable trial by its expected incremental value | H-70, H-75, D-11 | checked | not applicable
 9 | [E-15](#e-15) Specify order-aware direct controls for the 512-use result | E-01, E-14 | reviewed | not applicable
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
@@ -883,9 +883,9 @@ Host-supplied safety measurements need a meaningful rule. A negative interaction
 Related work includes LIF-011.
 
 - [`lifecycle.md`](../../../docs/lifecycle.md)
-- [`Lifecycle.investigate_adoptions`](../../../src/librsi/lifecycle/controller.py#L490)
-- [`Lifecycle.interaction_result`](../../../src/librsi/lifecycle/controller.py#L485)
-- [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L570)
+- [`Lifecycle.investigate_adoptions`](../../../src/librsi/lifecycle/controller.py#L524)
+- [`Lifecycle.interaction_result`](../../../src/librsi/lifecycle/controller.py#L519)
+- [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L604)
 - [`_interaction_report`](../../../src/librsi/lifecycle/components.py#L126)
 - [`test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes`](../../../tests/test_audit_joint.py#L84)
 - [`test_joint_study_refuses_unverified_stale_or_incomplete_inputs`](../../../tests/test_audit_joint.py#L146)
@@ -3210,7 +3210,7 @@ Monitoring remains cooperative. Independently check which revision an external h
 Related work includes LIF-009.
 
 - [`_fallback`](../../../src/librsi/lifecycle/controller.py#L42)
-- [`_decision`](../../../src/librsi/autonomous/maintenance.py#L174)
+- [`_decision`](../../../src/librsi/autonomous/maintenance.py#L183)
 - [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106)
 - [`lifecycle.md`](../../../docs/lifecycle.md)
 - [`test_enforce_after_restart_never_dispatches_to_the_failed_fallback`](../../../tests/test_monitor_fallback.py#L98)
@@ -4004,6 +4004,20 @@ Refuse stale and in-flight changes before the next call and recheck dependencies
 An executing host callback can finish. A matching current implementation still needs independent measurements.
 
 Related work includes LIF-002, LIF-010, LIF-012, E2E-011.
+
+- [`controller.py`](../../../src/librsi/lifecycle/controller.py)
+- [`journal.py`](../../../src/librsi/lifecycle/journal.py)
+- [`maintenance.py`](../../../src/librsi/autonomous/maintenance.py)
+- [`test_review_dependencies.py`](../../../tests/test_review_dependencies.py)
+- [`lifecycle.md`](../../../docs/lifecycle.md)
+- [`test_wrong_parent_rejected_before_spending_or_reserving`](../../../tests/test_review_dependencies.py#L97)
+- [`test_resumed_advice_binds_current_pins_for_later_authorization`](../../../tests/test_review_dependencies.py#L116)
+- [`test_replaying_an_unbound_review_cannot_relabel_its_dependency`](../../../tests/test_review_dependencies.py#L155)
+- [`test_parent_change_stops_further_work_and_reuse`](../../../tests/test_review_dependencies.py#L221)
+- [`test_legacy_interrupted_review_rechecks_parent_before_another_sample`](../../../tests/test_review_dependencies.py#L252)
+- [`test_first_registration_refuses_an_unavailable_parent_without_sampling`](../../../tests/test_review_dependencies.py#L278)
+- [`test_independent_head_change_stops_an_unrelated_next_case`](../../../tests/test_review_dependencies.py#L289)
+- [`test_change_after_durable_issuance_stops_target_dispatch`](../../../tests/test_review_dependencies.py#L305)
 
 ### H-89
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import asdict, dataclass, replace
 from decimal import Decimal
@@ -111,21 +111,30 @@ def _measure(
     evaluator: Evaluator,
     policy: MaintenancePolicy,
     state: FrozenMap,
+    guard: Callable[[], None],
 ) -> None:
     cohort = policy.qualification_cases
 
     def sample(role: str) -> list[FrozenMap]:
         config = state[role]
+        guard()
         ledger.charge(evaluations=1, operation_id=digest([tick.key, role]))
 
         def evaluate(case: Any) -> FrozenMap:
+            # A registry change can commit during the write-ahead receipt.
+            guard()
             output = target.execute(config, case, ledger)
+            guard()
             return goal.measure(invoke(evaluator, output, case, ledger))
 
-        return [
-            tick.measurement(digest([role, config, case]), ledger, partial(evaluate, case))
-            for case in cohort
-        ]
+        measurements = []
+        for index, case in enumerate(cohort):
+            if index:
+                guard()
+            measurements.append(
+                tick.measurement(digest([role, config, case]), ledger, partial(evaluate, case))
+            )
+        return measurements
 
     rows = sample("tracked")
     protected = any(goal.violations(row) for row in rows)
@@ -275,8 +284,24 @@ def monitor(
         if not tick.state:
             with suppress(RequalificationRequired):
                 lifecycle.initialize(target.name, target.initial, dependencies=target.dependencies)
-        history = lifecycle.history(target.name)
+        try:
+            history = lifecycle.history(target.name)
+        except KeyError as error:
+            # A suspended subject can be reviewed. A failed first registration
+            # has no subject until the host supplies current parent versions.
+            if not tick.state and target.dependencies and error.args == (target.name,):
+                raise RequalificationRequired("register with live dependencies first") from error
+            raise
         head = history[-1]
+        # Report any unsettled callback invoice even if a retry would be stale.
+        ledger = tick.account() if tick.state else Ledger(policy.budget)
+        guard = None
+        if not tick.state or head["root"] == tick.state["prior"]:
+            # Validate before reserving cases or resuming a partially sampled
+            # tick. A previously committed decision is historical on replay.
+            guard = lifecycle.review_guard(
+                target.name, expected_head=head["root"], dependencies=target.dependencies
+            )
         if not tick.state:
             if policy.now < head["now"]:
                 raise ValueError("lifecycle time must be monotonic")
@@ -285,10 +310,7 @@ def monitor(
             evidence.reserve(
                 "monitoring", cohort, families=_groups(cohort, policy.group_key) or None
             )
-            ledger = Ledger(policy.budget)
             tick.begin(head, evidence, policy._replacement(), ledger)
-        else:
-            ledger = tick.account()
         # A pre-upgrade tick may lack the paired fallback check. Bind its
         # stored measurements to the unchanged sampled head before commit.
         if "observation" not in tick.state or (
@@ -296,9 +318,9 @@ def monitor(
             and head["state"]["fallback"] is not None
             and "fallback_check" not in tick.state
         ):
-            if head["root"] != tick.state["prior"]:
+            if guard is None:
                 raise ValueError("monitoring evidence was superseded before publication")
-            _measure(tick, ledger, target, goal, evaluator, policy, head["state"])
+            _measure(tick, ledger, target, goal, evaluator, policy, head["state"], guard)
         if "summary" not in tick.state:
             event = _decision(tick, ledger, target, policy, lifecycle, history)
             summary = dict(

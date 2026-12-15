@@ -1014,16 +1014,20 @@
       "examples/continuous_improvement.py::run",
       "src/librsi/autonomous/maintenance.py::monitor",
       "src/librsi/autonomous/monitoring_journal.py::MonitoringJournal.measurement",
-      "src/librsi/autonomous/monitoring_journal.py::MonitoringJournal.finish"
+      "src/librsi/autonomous/monitoring_journal.py::MonitoringJournal.finish",
+      "src/librsi/autonomous/maintenance.py::_measure"
     ],
     "tests": [
       "tests/test_continuous_improvement.py::test_transfer_drift_replacement_and_restart",
       "tests/test_maintenance_recovery.py::test_nested_replacement_replays_once_with_frozen_budget",
       "tests/test_maintenance_recovery.py::test_published_replacement_recovered_and_stale_adoption_guarded",
-      "tests/test_maintenance_recovery.py::test_intervening_revision_fences_child_work"
+      "tests/test_maintenance_recovery.py::test_intervening_revision_fences_child_work",
+      "tests/test_review_dependencies.py::test_resumed_advice_binds_current_pins_for_later_authorization",
+      "tests/test_review_dependencies.py::test_parent_change_stops_further_work_and_reuse",
+      "tests/test_review_dependencies.py::test_change_after_durable_issuance_stops_target_dispatch"
     ],
     "verdict": "covered",
-    "finding": "An authorized monitoring tick can withdraw a degraded revision and launch a separately qualified child run. Tests recover interrupted handoffs, preserve the remaining budget and reject stale publication after a newer revision. The host schedules ticks and supplies fresh cases.",
+    "finding": "An authorized monitoring tick can withdraw a degraded revision and launch a separately qualified child run. Tests recover interrupted handoffs, preserve the remaining budget and reject stale publication after a newer revision. The host schedules ticks and supplies fresh cases. A resumed capacity comparison rejects a superseded dependency, charges the lost attempt and the two current measurements, and leaves the dependent suspended when the new configuration violates its cap.",
     "gap": ""
   }
 }
