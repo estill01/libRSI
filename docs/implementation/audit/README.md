@@ -31,9 +31,10 @@ Of 791 distinct named checks, 468 appear in those reports. For 223 of 394 criter
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. E-12, E-13, H-39, H-40, H-41, R-01, R-10, X-03, X-04
-2. R-02, X-05
-3. R-03
+1. D-12, E-12, E-13, H-39, H-40, H-41, H-42, R-01, R-10, R-11, X-03, X-04
+2. R-12, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -100,9 +101,11 @@ Wave | Task | Needs | State | Effect
 4 | [H-32](#h-32) Bind repeated inputs, substitutes and exact baseline prices | D-03 | checked | not applicable
 4 | [H-33](#h-33) Avoid repeated serialization of unchanged evidence | H-10, H-29 | measured | benefit
 4 | [H-36](#h-36) Carry calibrated custom fits into native evaluation | H-30 | checked | not applicable
+4 | [H-42](#h-42) Recheck authority through the final Exchange refresh | H-31, H-01 | active | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [R-10](#r-10) Make current source releases repeatable | R-09 | active | not applicable
+4 | [R-11](#r-11) Navigate remaining work and inspect each evidence claim | A-06 | active | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
 5 | [D-11](#d-11) Pick a comparison directly from a workload profile | D-06, D-04 | checked | not applicable
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05, E-08, E-09, E-10 | measured | mixed
@@ -113,6 +116,7 @@ Wave | Task | Needs | State | Effect
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
+5 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
 6 | [D-08](#d-08) Challenge recommendations on fresh workload and cost panels | D-04, E-05 | checked | not applicable
 6 | [E-13](#e-13) Bound the value of selector research for checkpoint recovery | H-27, E-09 | active | untested
@@ -122,8 +126,9 @@ Wave | Task | Needs | State | Effect
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
-8 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, X-01, X-02 | planned | not applicable
-9 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | planned | not applicable
+9 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, D-12, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, X-01, X-02 | planned | not applicable
+10 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -1462,6 +1467,12 @@ A ceiling can rule out a pilot in scope. It cannot establish that a practical le
 
 Related work includes E2E-009.
 
+- [`checkpoint-ceiling.md`](../../../docs/implementation/audit/checkpoint-ceiling.md)
+- [`ceiling.py`](../../../benchmarks/recursion/ceiling.py)
+- [`test_closed_form_matches_every_practice_fault_draw_and_its_exact_probability`](../../../tests/test_recursion_ceiling.py#L20)
+- [`test_incremental_cost_floor_and_strict_crossover`](../../../tests/test_recursion_ceiling.py#L50)
+- [`test_practice_archive_rechecks_without_running_the_processor`](../../../tests/test_recursion_ceiling.py#L72)
+
 ### R-09
 
 **Recover the adaptive implementation and package history**
@@ -1510,3 +1521,43 @@ Build twice, compare all source payloads, normalize variable archive metadata in
 A reproducible current source package cannot reconstruct the missing historical archive.
 
 Related work includes REV-4, ADP-020.
+
+### H-42
+
+**Recheck authority through the final Exchange refresh**
+
+Cancel or revoke while a final source refresh is returning. Reject stale retention, approval or trial state and prevent cached replay from restoring a missing grant.
+
+Cannot force already running host code to stop. Retained historical evidence confers no new permission.
+
+Related work includes EX-5, T-08, T-09.
+
+### R-11
+
+**Navigate remaining work and inspect each evidence claim**
+
+Keep full labels visible and make local tasks, externally blocked work, dependencies and historical references distinguishable in the offline graph. Check mobile and desktop interaction.
+
+The work plan and its execution history have different evidence standards.
+
+Related work includes DSC-090, EXT-032.
+
+### R-12
+
+**Bind focused checks and measured outcomes to a candidate**
+
+Record exact selected tests, observations, archive digests and implementation revision. Detect missing or substituted evidence and unsupported status upgrades. Keep previous and current executions separate.
+
+Only directly observed nodes count toward current verification. Neither passing assertions nor preserved history establishes a production release.
+
+Related work includes DSC-090, EXT-032, REV-4.
+
+### D-12
+
+**Find and investigate controls in trusted workflows**
+
+Identify tunable controls among allowed host functions and choose an affordable measured lead. Keep observation, replay and scoring separate, refuse ambiguous samples and preserve an independent check.
+
+A trusted host must allow the functions, choose representative data and supply independent correctness checks where exact replay is insufficient.
+
+Related work includes B36, B46.

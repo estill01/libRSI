@@ -1031,6 +1031,7 @@
         "D-09",
         "D-10",
         "D-11",
+        "D-12",
         "E-02",
         "E-04",
         "E-05",
@@ -1071,6 +1072,7 @@
         "H-39",
         "H-40",
         "H-41",
+        "H-42",
         "R-01",
         "R-04",
         "R-05",
@@ -1079,6 +1081,8 @@
         "R-08",
         "R-09",
         "R-10",
+        "R-11",
+        "R-12",
         "X-01",
         "X-02"
       ],
@@ -2224,7 +2228,13 @@
       ],
       "acceptance": "Price a minimum research invoice against an optimistic ceiling available from all legal intervals. Compare frozen direct choices with fair reinvestment under normal and adverse faults.",
       "limit": "A ceiling can rule out a pilot in scope. It cannot establish that a practical learned policy works.",
-      "refs": [],
+      "refs": [
+        "docs/implementation/audit/checkpoint-ceiling.md",
+        "benchmarks/recursion/ceiling.py",
+        "tests/test_recursion_ceiling.py::test_closed_form_matches_every_practice_fault_draw_and_its_exact_probability",
+        "tests/test_recursion_ceiling.py::test_incremental_cost_floor_and_strict_crossover",
+        "tests/test_recursion_ceiling.py::test_practice_archive_rechecks_without_running_the_processor"
+      ],
       "effect": "untested"
     },
     "R-09": {
@@ -2296,6 +2306,70 @@
       ],
       "acceptance": "Build twice, compare all source payloads, normalize variable archive metadata in a separate artifact and rebuild the wheel from it. Keep upstream build products unchanged.",
       "limit": "A reproducible current source package cannot reconstruct the missing historical archive.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-42": {
+      "title": "Recheck authority through the final Exchange refresh",
+      "needs": [
+        "H-31",
+        "H-01"
+      ],
+      "state": "active",
+      "links": [
+        "EX-5",
+        "T-08",
+        "T-09"
+      ],
+      "acceptance": "Cancel or revoke while a final source refresh is returning. Reject stale retention, approval or trial state and prevent cached replay from restoring a missing grant.",
+      "limit": "Cannot force already running host code to stop. Retained historical evidence confers no new permission.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "R-11": {
+      "title": "Navigate remaining work and inspect each evidence claim",
+      "needs": [
+        "A-06"
+      ],
+      "state": "active",
+      "links": [
+        "DSC-090",
+        "EXT-032"
+      ],
+      "acceptance": "Keep full labels visible and make local tasks, externally blocked work, dependencies and historical references distinguishable in the offline graph. Check mobile and desktop interaction.",
+      "limit": "The work plan and its execution history have different evidence standards.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "R-12": {
+      "title": "Bind focused checks and measured outcomes to a candidate",
+      "needs": [
+        "R-11"
+      ],
+      "state": "planned",
+      "links": [
+        "DSC-090",
+        "EXT-032",
+        "REV-4"
+      ],
+      "acceptance": "Record exact selected tests, observations, archive digests and implementation revision. Detect missing or substituted evidence and unsupported status upgrades. Keep previous and current executions separate.",
+      "limit": "Only directly observed nodes count toward current verification. Neither passing assertions nor preserved history establishes a production release.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-12": {
+      "title": "Find and investigate controls in trusted workflows",
+      "needs": [
+        "D-09",
+        "D-11"
+      ],
+      "state": "planned",
+      "links": [
+        "B36",
+        "B46"
+      ],
+      "acceptance": "Identify tunable controls among allowed host functions and choose an affordable measured lead. Keep observation, replay and scoring separate, refuse ambiguous samples and preserve an independent check.",
+      "limit": "A trusted host must allow the functions, choose representative data and supply independent correctness checks where exact replay is insufficient.",
       "refs": [],
       "effect": "not applicable"
     }
