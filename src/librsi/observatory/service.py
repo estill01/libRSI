@@ -14,6 +14,7 @@ from .supervisor import Observatory
 
 if TYPE_CHECKING:
     from ..providers.connections import Connections
+    from .application_map import ProjectMap
     from .goals import Goals
     from .native import Native
     from .network import Network
@@ -112,6 +113,7 @@ class Service:
         connections: Connections | None = None,
         network: Network | None = None,
         native: Native | None = None,
+        application_map: ProjectMap | None = None,
     ) -> None:
         self.supervisor = supervisor
         self.name = name
@@ -119,6 +121,7 @@ class Service:
         self.connections = connections
         self.network = network
         self.native = native
+        self.application_map = application_map
 
     def info(self) -> Document:
         # Report only registration counts. Opening a workspace has no need
@@ -139,6 +142,7 @@ class Service:
                 "connections": self.connections is not None,
                 "network": self.network is not None,
                 "native": self.native is not None,
+                "application_map": self.application_map is not None,
             },
         )
 
@@ -172,6 +176,8 @@ class Service:
         return view
 
     def resources(self, kind: str) -> Document:
+        if kind == "application-map" and self.application_map:
+            return self.application_map.view()
         if kind == "goals" and self.goals:
             return self.goals.catalog()
         if kind == "connections" and self.connections:

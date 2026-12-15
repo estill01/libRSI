@@ -202,7 +202,13 @@ def create_app(service: Service, *, port: int, origin: str | None = None) -> Fas
         return await run_in_threadpool(service.control, run_id, await _body(request))
 
     @app.get("/api/{kind}")
-    def resource(kind: str) -> Document:
+    def resource(kind: str, request: Request) -> Document:
+        if kind == "application-map" and (
+            request.scope["query_string"]
+            or "transfer-encoding" in request.headers
+            or any(value != "0" for value in request.headers.getlist("content-length"))
+        ):
+            raise RequestError("The operator selects this map at startup. Supply no arguments.")
         return service.resources(kind)
 
     @app.post("/api/{kind:path}")

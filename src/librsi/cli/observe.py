@@ -60,7 +60,19 @@ def parsers(commands: Any) -> None:
         "--project",
         type=Path,
         metavar="DIRECTORY",
-        help="Inspect an authorized project for measurement opportunities",
+        help="Register the authorized Python selector comparison for preview and execution",
+    )
+    host.add_argument(
+        "--map-project",
+        type=Path,
+        metavar="DIRECTORY",
+        help="Inspect once for read-only application leads, without registering a runnable target",
+    )
+    host.add_argument(
+        "--map-labels",
+        type=Path,
+        metavar="FILE",
+        help="Publish reviewed captions for IDs from the --map-project directory",
     )
     host.add_argument(
         "--factory", metavar="MODULE:CALLABLE", help="Load trusted application targets at startup"
@@ -218,20 +230,38 @@ def _configured(station: Observatory, args: argparse.Namespace, stack: ExitStack
             ) from None
     elif watch.is_dir():
         native = Native(watch.expanduser())
-    if args.read_only:
-        if any(
-            (
-                args.project,
-                args.factory,
-                args.network_factory,
-                args.connection_file,
-                args.provider_factory,
+    if args.read_only and any(
+        (
+            args.project,
+            args.factory,
+            args.network_factory,
+            args.connection_file,
+            args.provider_factory,
+        )
+    ):
+        raise _Configuration(
+            "Read-only mode supports saved history, --watch and --map-project. "
+            "Run trusted integrations on the owning supervisor."
+        )
+    project_map = None
+    mapped = getattr(args, "map_project", None)
+    labels = getattr(args, "map_labels", None)
+    if labels is not None and mapped is None:
+        raise _Configuration("Supply --map-project to use --map-labels.")
+    if mapped is not None:
+        from ..observatory.application_map import ProjectMap, _captions
+
+        try:
+            project_map = ProjectMap(
+                mapped.expanduser(), labels=_captions(labels.expanduser()) if labels else None
             )
-        ):
+        except (OSError, ValueError, TypeError, AttributeError, RuntimeError, OverflowError):
             raise _Configuration(
-                "Read-only mode supports saved history and --watch. Run trusted integrations on the owning supervisor."
-            )
-        return Service(station, native=native)
+                "Check --map-project access and --map-labels captions. Use a readable, "
+                "unlinked local directory and reviewed component IDs."
+            ) from None
+    if args.read_only:
+        return Service(station, native=native, application_map=project_map)
 
     book = None
     if args.no_models and (args.connection_file or args.provider_factory):
@@ -274,7 +304,14 @@ def _configured(station: Observatory, args: argparse.Namespace, stack: ExitStack
         if not isinstance(network, Network):
             raise _Configuration("Return a configured Network from --network-factory.")
         stack.callback(network.close)
-    return Service(station, goals=goals, connections=book, native=native, network=network)
+    return Service(
+        station,
+        goals=goals,
+        connections=book,
+        native=native,
+        network=network,
+        application_map=project_map,
+    )
 
 
 def _launch(path: Path, args: argparse.Namespace) -> int:
@@ -297,6 +334,14 @@ def _launch(path: Path, args: argparse.Namespace) -> int:
         port = _bind(listener, args.port)
         if args.project and path.resolve().is_relative_to(args.project.resolve()):
             raise _Configuration("Choose a --workspace outside the project before starting.")
+        mapped = getattr(args, "map_project", None)
+        if mapped:
+            try:
+                overlap = path.resolve().is_relative_to(mapped.expanduser().resolve())
+            except (OSError, RuntimeError):
+                raise _Configuration("Use a direct --map-project and --workspace path.") from None
+            if overlap:
+                raise _Configuration("Choose a --workspace outside --map-project before starting.")
         station = stack.enter_context(Observatory(path, readonly=args.read_only))
         service = _configured(station, args, stack)
         site = create_app(service, port=port)
