@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1433 distinct tests across the reviews and work register, including 564 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1438 distinct tests across the reviews and work register, including 564 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 38 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 39 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1107 distinct named checks, 468 appear in those reports. For 192 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1112 distinct named checks, 468 appear in those reports. For 192 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-28, H-89, R-25, X-11, X-12, X-14
+**Locally actionable** · D-28, H-89, R-25, X-11, X-12
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-28, H-89, R-25, X-03, X-04, X-11, X-12, X-14
+1. D-28, H-89, R-25, X-03, X-04, X-11, X-12
 2. D-26, X-05
 3. R-24
 4. R-02
@@ -221,7 +221,7 @@ Wave | Task | Needs | State | Effect
 17 | [A-09](#a-09) Resolve each acceptance review to executed cases and accountable inputs | A-06, A-07, A-08 | checked | not applicable
 17 | [E-20](#e-20) Check a new application mix and include host preparation in repayment | D-14, R-14, R-16 | measured | mixed
 17 | [E-24](#e-24) Check conditional decisions under realistic serving costs | D-18, R-16 | reviewed | not applicable
-17 | [X-14](#x-14) Check consistency of local stratum evidence | X-13 | planned | not applicable
+17 | [X-14](#x-14) Check consistency of local stratum evidence | X-13 | checked | not applicable
 18 | [E-21](#e-21) Freeze a test of a learned two-probe search on larger schedules | E-06, E-20 | reviewed | not applicable
 18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
@@ -4079,7 +4079,15 @@ Reject duplicate disjoint cohorts and impossible reconciliations between a local
 
 Consistency does not prove the quality or independence of the underlying measurements.
 
-Related work includes T-08, T-09.
+Related work includes T-07, T-08, T-09.
+
+- [`choices.py`](../../../src/librsi/exchange/recipient/choices.py)
+- [`test_exchange_alternative_strata.py`](../../../tests/test_exchange_alternative_strata.py)
+- [`test_repeating_a_successful_local_subset_cannot_clear_two_protections`](../../../tests/test_exchange_alternative_strata.py#L24)
+- [`test_complete_local_partition_must_reproduce_weighted_signed_means`](../../../tests/test_exchange_alternative_strata.py#L36)
+- [`test_unreported_groups_must_be_able_to_supply_the_missing_metric_gain`](../../../tests/test_exchange_alternative_strata.py#L67)
+- [`test_failure_and_breach_counts_must_fit_inside_the_remaining_attempts`](../../../tests/test_exchange_alternative_strata.py#L80)
+- [`test_separately_reduced_means_survive_cancellation_and_unequal_sizes`](../../../tests/test_exchange_alternative_strata.py#L93)
 
 ### R-25
 

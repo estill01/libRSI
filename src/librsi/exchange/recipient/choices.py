@@ -133,9 +133,45 @@ class Candidate:
         )
 
 
+def _check_partition(total: Evidence, parts: tuple[Evidence, ...], span: float) -> None:
+    """Reject contradictions that are visible without any of the original group IDs."""
+    if not parts:
+        return
+    if len({p.cohort for p in parts}) != len(parts) or any(
+        (p.cohort == total.cohort and p.groups != total.groups)
+        or (not total.failures and p.groups == total.groups and p.cohort != total.cohort)
+        for p in parts
+    ):
+        raise ValueError("local stratum cohorts must identify disjoint subsets of one study")
+    remaining = total.groups - sum(p.groups for p in parts)
+    failures = total.failures - sum(p.failures for p in parts)
+    breaches = total.breaches - sum(p.breaches for p in parts)
+    if remaining < 0 or failures < 0 or not 0 <= breaches <= remaining + failures:
+        raise ValueError("local stratum counts must fit the total study")
+
+    # Completed pairs have equal weights. Each omitted pair can contribute
+    # at most one metric span either way. Check signed operating means only
+    # for complete partitions. Price and systematic uncertainty need not add.
+    for metric in ("gain", "extra_cost", "latency_ms"):
+        if remaining and metric != "gain":
+            continue
+        terms = [total.groups * getattr(total, metric)]
+        terms.extend(-p.groups * getattr(p, metric) for p in parts)
+        # Means can be reduced independently by fsum, divided by the group
+        # count, then multiplied back. Bound rounding before cancellation.
+        rounding = 4 * math.fsum(p.groups * math.ulp(getattr(p, metric)) for p in (total, *parts))
+        if abs(math.fsum(terms)) > remaining * span + rounding:
+            raise ValueError(f"local stratum means cannot produce the overall {metric}")
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Alternative(Record):
-    """A host-attested local comparison with the same baseline and population."""
+    """A host-attested local comparison with the same baseline and population.
+
+    Each reported stratum must be a disjoint subset of the same paired
+    study. Any unreported groups must be able to account for the residual
+    gain. The host still attests to membership and independence.
+    """
 
     method: str
     workload: Workload
@@ -163,8 +199,7 @@ class Alternative(Record):
                 or result.measured_at != self.evidence.measured_at
             ):
                 raise ValueError("local strata must come from the same study")
-        if sum(e.groups for _, e in strata) > self.evidence.groups:
-            raise ValueError("local strata must be disjoint subsets")
+        _check_partition(self.evidence, tuple(e for _, e in strata), self.workload.span)
         object.__setattr__(self, "strata", strata)
 
 

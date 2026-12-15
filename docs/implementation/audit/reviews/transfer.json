@@ -112,7 +112,8 @@
       "src/librsi/exchange/recipient/choices.py::_shared",
       "src/librsi/exchange/recipient/choices.py::_compare",
       "src/librsi/exchange/recipient/schedule.py::Schedule.check",
-      "src/librsi/exchange/recipient/workflow.py::Agent.screen"
+      "src/librsi/exchange/recipient/workflow.py::Agent.screen",
+      "src/librsi/exchange/recipient/choices.py::_check_partition"
     ],
     "tests": [
       "tests/test_exchange_recipient.py::test_an_independent_local_choice_sets_the_hurdle_and_failure_fallback",
@@ -120,10 +121,13 @@
       "tests/test_exchange_schedule.py::test_followup_survives_restart_and_only_accepts_the_planned_slate",
       "tests/test_exchange_schedule.py::test_prescreen_needs_both_slots_and_cannot_rebind_an_existing_study",
       "tests/test_exchange_schedule.py::test_concurrent_request_cannot_steal_a_followup",
-      "tests/test_exchange_recipient_comparison.py::test_prior_trial_remains_a_local_alternative_but_never_another_trial"
+      "tests/test_exchange_recipient_comparison.py::test_prior_trial_remains_a_local_alternative_but_never_another_trial",
+      "tests/test_exchange_alternative_strata.py::test_complete_local_partition_must_reproduce_weighted_signed_means",
+      "tests/test_exchange_alternative_strata.py::test_unreported_groups_must_be_able_to_supply_the_missing_metric_gain",
+      "tests/test_exchange_alternative_strata.py::test_separately_reduced_means_survive_cancellation_and_unequal_sizes"
     ],
     "verdict": "covered",
-    "finding": "The unchanged baseline stays available. Expected value includes failure fallback, trial, setup and reserved maintenance. The tests change an access cost by seven units, verify a reserve of sixteen, and refuse a budget one cent below the required outlay. A concurrent request cannot claim a reserved second screen. Earlier local evidence survives without authorizing another attempt.",
+    "finding": "The unchanged baseline stays available. Expected value includes failure fallback, trial, setup and reserved maintenance. The tests change an access cost by seven units, verify a reserve of sixteen, and refuse a budget one cent below the required outlay. A concurrent request cannot claim a reserved second screen. Earlier local evidence survives without authorizing another attempt. Observed subset means must fit the signed, equally weighted parent comparison, allowing for numerical roundoff and the maximum plausible contribution of undisclosed groups.",
     "gap": ""
   },
   "T-08": {
@@ -158,10 +162,12 @@
       "tests/test_exchange_panel_cohorts.py::test_earlier_screen_cannot_be_omitted_when_reserving_new_work",
       "tests/test_exchange_panel_cohorts.py::test_disclosing_a_trial_later_does_not_change_its_completed_replay",
       "tests/test_exchange_panel_cohorts.py::test_new_disclosure_during_registry_refresh_precedes_the_final_reservation",
-      "tests/test_exchange_panel_cohorts.py::test_older_mixed_screen_preserves_audit_but_cannot_establish_freshness"
+      "tests/test_exchange_panel_cohorts.py::test_older_mixed_screen_preserves_audit_but_cannot_establish_freshness",
+      "tests/test_exchange_alternative_strata.py::test_repeating_a_successful_local_subset_cannot_clear_two_protections",
+      "tests/test_exchange_alternative_strata.py::test_failure_and_breach_counts_must_fit_inside_the_remaining_attempts"
     ],
     "verdict": "covered",
-    "finding": "The grant binds the selected comparison, action, panel and expiry. Freshness checks include external and previously observed groups. A shared result of about 0.30 cannot outrank a local 0.375 merely because local uncertainty is larger. Revocation prevents new dispatch and retains prepaid usage. In-flight host calls need cooperative cancellation. An Agent screen reserves its trial identity before charging. Lost trial authority stops monitoring before prepayment. A cancellation during the last source read or a pending monitor during a renewal blocks new authority. Historical evidence alone is insufficient. Restarted trials check prior screen digests for local strata and unselected replications. The check happens at reservation time, leaving completed replay unchanged.",
+    "finding": "The grant binds the selected comparison, action, panel and expiry. Freshness checks include external and previously observed groups. A shared result of about 0.30 cannot outrank a local 0.375 merely because local uncertainty is larger. Revocation prevents new dispatch and retains prepaid usage. In-flight host calls need cooperative cancellation. An Agent screen reserves its trial identity before charging. Lost trial authority stops monitoring before prepayment. A cancellation during the last source read or a pending monitor during a renewal blocks new authority. Historical evidence alone is insufficient. Restarted trials check prior screen digests for local strata and unselected replications. The check happens at reservation time, leaving completed replay unchanged. A host cannot use one identical cohort for two disjoint local protections or omit recorded failures from the parent comparison.",
     "gap": ""
   },
   "T-09": {

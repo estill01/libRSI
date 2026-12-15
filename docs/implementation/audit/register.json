@@ -5661,14 +5661,23 @@
       "needs": [
         "X-13"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
+        "T-07",
         "T-08",
         "T-09"
       ],
       "acceptance": "Reject duplicate disjoint cohorts and impossible reconciliations between a local estimate and its protected subsets. Permit honest roundoff and partial disclosure.",
       "limit": "Consistency does not prove the quality or independence of the underlying measurements.",
-      "refs": [],
+      "refs": [
+        "src/librsi/exchange/recipient/choices.py",
+        "tests/test_exchange_alternative_strata.py",
+        "tests/test_exchange_alternative_strata.py::test_repeating_a_successful_local_subset_cannot_clear_two_protections",
+        "tests/test_exchange_alternative_strata.py::test_complete_local_partition_must_reproduce_weighted_signed_means",
+        "tests/test_exchange_alternative_strata.py::test_unreported_groups_must_be_able_to_supply_the_missing_metric_gain",
+        "tests/test_exchange_alternative_strata.py::test_failure_and_breach_counts_must_fit_inside_the_remaining_attempts",
+        "tests/test_exchange_alternative_strata.py::test_separately_reduced_means_survive_cancellation_and_unequal_sizes"
+      ],
       "effect": "not applicable"
     },
     "R-25": {
