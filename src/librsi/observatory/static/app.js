@@ -177,7 +177,7 @@ function stats(r){
     stat("runs","Experiments",fmt(r.events.filter(isTrial).length),"","Observed so far");
   const qual=r.plan.key==="archive"&&out?.evidence?.qualification;
   let metrics;
-  if(qual){
+  if(qual&&qual.metrics?.bytes?.baseline>0){
     const scores=qual.metrics.bytes, pct=100*scores.mean/scores.baseline;
     metrics=stat("baseline","Baseline",fmt(scores.baseline/1000,2),"kB","Level 1 · fresh logs")+
       stat("done",qual.accepted?"Verified size":"Tested size",fmt(scores.candidate/1000,2),"kB",out.verified.split(" ·")[0]+" · "+fmt(scores.n)+" paired checks")+

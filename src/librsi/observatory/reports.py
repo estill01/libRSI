@@ -16,7 +16,7 @@ def recording(through: int | None = None) -> Document:
     raw = files(__package__).joinpath("static", "example.json").read_bytes()
     if (
         hashlib.sha256(raw).hexdigest()
-        != "10bb7d3988a13c0b5d07c0f3343ad6164d8e00141d6c0b6b84513ec64af0d90a"
+        != "89072c119108868c706cf212a531308ba8ddf2f7c5fa8293b5bb0d567a8ed688"
     ):
         raise CorruptHistory("Incomplete recording")
     data = json.loads(raw)
@@ -62,13 +62,14 @@ def report(run: Document) -> str:
         "example": "Recorded example",
         "demo": "Local demonstration",
         "live": "Registered investigation",
+        "native": "Observed local workspace",
     }[run["mode"]]
     lines = [
         meta["title"],
         "=" * len(meta["title"]),
         "",
         f"{scope} · {run['id']} · {run['state']}",
-        run["started"],
+        run["started"] or "Original event time unavailable",
         "",
         meta["objective"],
         meta["workload"],
@@ -117,5 +118,9 @@ def report(run: Document) -> str:
             for field in ("limitation", "next_step", "source"):
                 if event.get(field):
                     lines.append(event[field])
-    lines.extend(["", f"Snapshot {run['seq']} · {run['updated']}", run["revision"]])
+    if not end and run.get("limitation"):
+        lines.extend(["", run["limitation"], run["next_step"]])
+    lines.extend(
+        ["", f"Snapshot {run['seq']} · {run['updated'] or 'No event time'}", run["revision"]]
+    )
     return "\n".join(lines) + "\n"

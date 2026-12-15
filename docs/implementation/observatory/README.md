@@ -249,6 +249,8 @@ Demonstration inputs do not measure production performance.
 - [`_archive_demo.py`](../../../src/librsi/observatory/_archive_demo.py)
 - [`example.json`](../../../src/librsi/observatory/static/example.json)
 - [`test_archive_matches_independent_panel_and_recording`](../../../tests/test_observe_workspace.py)
+- [`test_archive_decode_failures_remain_bound_to_the_measured_arm`](../../../tests/test_observe_archive.py)
+- [`test_archive_records_partial_measurements_on_cancellation`](../../../tests/test_observe_archive.py)
 
 ### O-12
 
