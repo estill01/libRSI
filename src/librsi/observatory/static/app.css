@@ -388,3 +388,9 @@ dialog:has(.reviewFoot) {width:min(690px,calc(100vw - 26px))}
   .station {padding:12px;gap:6px}
   .flow+.between>.grow {flex-basis:100%}
 }
+
+.tour {display:flex;flex-direction:column;gap:14px;padding-left:22px;margin:0 0 8px}
+.tour li::marker {color:var(--brand);font-weight:650}
+.tour .stack {padding-left:6px}
+.tile .note {font-size:12px}
+.tile .note .ico {height:14px;width:14px}

@@ -476,16 +476,19 @@ function viewPlan(p,launch=false) {
   show(p.title,`<div class="row">${tag(p.capability,"violet")}</div>${sub("Objective",p.objective)}${sub("Workload",p.workload)}
     ${sub("Method",p.method)}<div><h4>Constraints</h4>${list(p.constraints)}</div>
     <h4>Resource ceilings</h4>${dl(Object.entries(p.limits).map(([k,v])=>[labelFor(k),valueFor(k,v)]),"compact")}
-    ${p.requires?.length?sub("Prerequisites",p.requires.join(", ")+(p.setup?" · "+p.setup:"")):""}
+    ${launch?`<section class="stack tight"><h4>Run from a terminal</h4><pre>librsi demo ${esc(p.key)}</pre>
+      <p>Stop the browser service first or choose another workspace. Each new launch clears its temporary files and keeps a local report for replay.</p></section>`:""}
+    ${p.requires?.length?sub("Prerequisites",p.requires.join(", ")+(p.setup?" · "+p.setup:" · Available when recorded or checked")):launch?sub("Prerequisites","Base installation. No accounts, downloaded data or external services."):""}
     ${launch&&!info.readonly?`<div class="actions foot">${btn("demo","Run demo","play","primary",p.key,!p.available)}</div>`:""}`);
 }
 
 function catalog(){
   const tile = d=>{
-    const saved=historyRows.find(r=>r.plan?.key===d.key&&r.outcome&&r.mode!=="live");
+    const saved=historyRows.find(r=>r.plan?.key===d.key&&r.outcome&&r.mode==="demo");
     return `<article class="card tile"><div class="between">${glyph(demoIcon(d.key),"large")}${tag(d.capability)}</div>
       <h2>${esc(d.title)}</h2><p>${esc(d.summary)}</p>
       <small>${esc(d.workload)}</small>
+      <div class="row note">${ico("runs")}Up to ${fmt(d.limits.evaluations)} evaluations${d.requires.length?" · Server extra":""}</div>
       ${d.available?"":`<div class="notice">${esc(d.setup)}</div>`}
       <div class="actions">
       ${!info.readonly?btn("demo","Run demo","play","primary",d.key,!d.available):""}
@@ -496,13 +499,23 @@ function catalog(){
     `<div class="tiles">${info.demos.map(tile).join("")}</div>`;
 }
 function tour(){
-  show("A short guided tour",`<p>Start with a measured comparison. Then look at where learning helps and where it fails.</p>
-    <ol><li><b>Compare a setting.</b> Open the recorded archive example. Select a point to inspect the files behind it. Compare the development curve with the independent check and the level still in use.</li>
-    <li><b>Step back in time.</b> Choose Replay. Pause at the last candidate. Step forward through the fresh comparison.</li>
-    <li><b>Try a different context.</b> Choose “When does an index help?” in the demo catalog. Inspect both the gains and the counterexample.</li>
-    <li><b>Share a lesson.</b> Open the two-application network demo. Follow the second application’s local test and later reassessment.</li>
-    <li><b>Inspect a decision.</b> See which alternatives were rejected and why. Export a report to share just the evidence in view.</li></ol>
-    <div class="actions foot">${go("demos","Demo catalog","demos")}${go(urlFor(info.recording),"Archive example","box","btn primary")}</div>`);
+  const step=(title,minutes,details,id)=>{
+    const demo=info.demos.find(d=>d.key===id);
+    const recent=historyRows.find(r=>r.plan?.key===id&&r.outcome&&r.mode==="demo");
+    const action=(!info.readonly&&demo&&id!=="archive")?btn("demo","Run "+id,"play","link",demo.key,!demo.available):"";
+    const link=id==="archive"?go(urlFor(info.recording),"Archive example","box","link"):
+      recent?go(urlFor(recent.id),"View recording","replay","link"):"";
+    return `<li><div class="stack tight"><div class="between"><h4>${esc(title)}</h4>${tag(minutes+" min")}</div>
+      <p>${esc(details)}</p><div class="actions">${link}${action}</div></div></li>`;
+  };
+  show("A seven-minute tour",`<p>Open Quick tour again from any page to pick up the next step. ${offline?"All examples are recorded.":"These short demos use generated cases and no external accounts."}</p>
+    <ol class="tour">
+    ${step("Compare two settings",2,"Open the archive example. Select a point on the curve. Compare its development score with the eight fresh checks. Which setting is still active?","archive")}
+    ${step("Find a counterexample",1,"Open the index study. In Activity, select Findings. Check why a single lookup and a batch of 32 lead to different decisions.","context")}
+    ${step("Watch a lesson travel",3,"Follow A’s measured gain to B’s local trial. Select that trial and choose View at this point. Play forward until the order mix changes. Open Exchange activity to see what was shared.","network")}
+    ${step("Explain the decision",1,"Notice why the fixed setting changes the value of further research. Use Export to save a report at the selected event.","economics")}
+    </ol>
+    <div class="actions foot">${go("demos","Demo catalog","demos")}${go(urlFor(info.recording),"Start tour","arrow","btn primary")}</div>`);
 }
 function exportRun(){
   const r=run;

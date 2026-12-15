@@ -105,3 +105,29 @@ receipt. Reloading left it pending, with no second submission control. The
 only three writes from that browser were connect, publish and disconnect.
 These two fixtures exercise different permissions. Use the self-contained
 demo to follow a single publication between applications.
+
+## Catalog checks
+
+A clean development workspace with `--no-models` exposed eight demos to
+Chromium at 1360 × 892. For each item, **Details** showed the terminal
+command, prerequisites and ceilings. The browser started the job and
+compared its outcome title with the full API record, checked the JSON
+report for equality, looked up the same decision and revision in text,
+checked every declared ceiling and checked for the catalog's last-run link.
+The earlier terminal pass used a separate workspace and different IDs.
+
+| Demo | Events | Evaluations | Terminal decision |
+| --- | ---: | ---: | --- |
+| archive | 17 | 11 | qualified |
+| discovery | 32 | 18 | qualified |
+| context | 12 | 272 | qualified |
+| economics | 9 | 9 | hold |
+| network | 28 | 3,104 | withdrawn |
+| recursion | 12 | 122 | hold |
+| recovery | 18 | 26 | withdrawn |
+| routing | 24 | 96 | withdrawn |
+
+All decisions and counts agreed across the two runs. Archive CPU time
+varied. Each browser result reported zero provider calls and zero actual
+provider spend. No `work-*` directories remained. The two passes do not
+provide independent field evidence.

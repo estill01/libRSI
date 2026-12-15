@@ -112,6 +112,10 @@ def _demonstrate(path: Path, args: argparse.Namespace) -> int:
         else:
             for d in catalog:
                 print(f"{d['key']:12} {d['title']}\n             {d['summary']}")
+                limit = d["limits"].get("evaluations")
+                if limit is not None:
+                    needs = "server extra" if d["requires"] else "base installation"
+                    print(f"             Up to {limit:,} evaluations · {needs}")
                 if not d["available"]:
                     print("             " + d["setup"])
         return 0

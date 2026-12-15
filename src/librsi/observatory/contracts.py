@@ -247,6 +247,12 @@ class Demo:
             workload=label(self.workload),
             requires=list(self.requires),
             available=not missing,
-            setup="Install the server extra with the same libRSI version." if missing else "",
+            setup=(
+                f"Missing {', '.join(missing)}. Install the server extra from your checkout with python -m pip install '.[server]'."
+                if set(missing) & {"fastapi", "uvicorn"}
+                else f"Ask the host to install {', '.join(missing)}."
+                if missing
+                else ""
+            ),
             missing=missing,
         )

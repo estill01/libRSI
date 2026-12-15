@@ -52,6 +52,7 @@ REQUIRED_SOURCES = (
     "docs/exchange.md",
     "docs/exchange-operations.md",
     "deploy/exchange/librsi-exchange.service",
+    "examples/README.md",
     "examples/shared_learning.py",
     "docs/license-decision.md",
     "docs/migration-0.2.md",

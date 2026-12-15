@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-30, O-31
+**Frontier** O-31, O-32
 
 ```mermaid
 flowchart TD
@@ -149,7 +149,7 @@ Wave | Work | Owner | Needs | Status
 5 | [O-06](#o-06) Separate observation from authority | Runtime | O-05 | checked
 5 | [O-07](#o-07) Watch a first investigation | Interface | O-05 | checked
 5 | [O-23](#o-23) Use a provider in a real workflow | Models | O-14, O-21 | checked
-5 | [O-30](#o-30) Curate and present the catalog | Demos | O-04, O-15, O-16, O-17, O-18, O-19, O-22, O-24 | active
+5 | [O-30](#o-30) Curate and present the catalog | Demos | O-04, O-15, O-16, O-17, O-18, O-19, O-22, O-24 | measured
 5 | [O-31](#o-31) Document first use and extension | Integration | O-05, O-12, O-14, O-25 | active
 6 | [O-09](#o-09) Compare measurements and cost | Interface | O-07 | checked
 6 | [O-10](#o-10) Replay history without new work | Interface | O-07, O-08 | checked
@@ -497,6 +497,12 @@ Make each example available from CLI and UI, show prerequisites and limits, supp
 **Verification** · Run every catalog item, reopen results, repeat and verify cleanup.
 
 Duration is a presentation estimate.
+
+- [`README.md`](../../../examples/README.md)
+- [`catalog.py`](../../../src/librsi/observatory/catalog.py)
+- [`app.js`](../../../src/librsi/observatory/static/app.js)
+- [`observatory.md`](../../observatory.md)
+- [`browser-notes.md`](browser-notes.md)
 
 ### O-31
 

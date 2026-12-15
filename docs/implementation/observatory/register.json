@@ -573,11 +573,17 @@
         "O-22",
         "O-24"
       ],
-      "status": "active",
+      "status": "measured",
       "acceptance": "Make each example available from CLI and UI, show prerequisites and limits, support repeatable isolated runs and provide a five to ten minute tour.",
       "verify": "Run every catalog item, reopen results, repeat and verify cleanup.",
       "limit": "Duration is a presentation estimate.",
-      "evidence": []
+      "evidence": [
+        "examples/README.md",
+        "src/librsi/observatory/catalog.py",
+        "src/librsi/observatory/static/app.js",
+        "docs/observatory.md",
+        "docs/implementation/observatory/browser-notes.md"
+      ]
     },
     {
       "id": "O-31",
