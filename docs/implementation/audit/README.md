@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1246 distinct tests across the reviews and work register, including 441 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1247 distinct tests across the reviews and work register, including 442 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 20 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 21 candidate inputs have changed. 3 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,7 +37,7 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 965 distinct named checks, 468 appear in those reports. For 205 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 966 distinct named checks, 468 appear in those reports. For 204 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
@@ -151,6 +151,7 @@ Wave | Task | Needs | State | Effect
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
 7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | measured | mixed
 7 | [H-67](#h-67) Carry adverse fallback evidence into an authorized rollback | H-40 | checked | not applicable
+7 | [H-69](#h-69) Resume a learning pass across the change to retry accounting | H-65 | checked | not applicable
 7 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
 8 | [E-14](#e-14) Screen the best possible return before spending | E-13, H-35 | checked | not applicable
@@ -212,8 +213,8 @@ Wave | Task | Needs | State | Effect
 31 | [H-62](#h-62) Settle a serving recommendation against the complete host clock | E-28, H-59, H-60, H-61 | checked | not applicable
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
-33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33 | planned | untested
-34 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69 | planned | untested
+34 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 35 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -3171,3 +3172,17 @@ Related work includes EVA-012, LIF-008.
 - [`test_validation_of_noisy_integer_winner_does_not_cover_steady_boolean`](../../../tests/test_autonomous_config_identity.py#L113)
 - [`test_transfer_and_rejection_history_separate_typed_choices`](../../../tests/test_autonomous_config_identity.py#L150)
 - [`test_frequency_veto_and_recovery_use_paid_typed_measurements`](../../../tests/test_autonomous_config_identity.py#L190)
+
+### H-69
+
+**Resume a learning pass across the change to retry accounting**
+
+Reopen an already applied pass after verification was recorded on the prior version. Preserve the native request and reject unrelated drift without repeating the external effects.
+
+This applies to the fixed one-cycle learning pass. Other clients still need the exact request used for their native run.
+
+Related work includes AUD-002, AUD-010.
+
+- [`improve`](../../../src/librsi/facade/learning_workflows.py#L160)
+- [`test_resume_after_receipt_requires_the_original_improvement_request`](../../../tests/test_learning_quote_recovery.py#L24)
+- [`resources.md`](../../../docs/resources.md)

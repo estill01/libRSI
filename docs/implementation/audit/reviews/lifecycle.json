@@ -795,14 +795,16 @@
       "src/librsi/facade/learning_host.py::LearningHost.verify",
       "src/librsi/facade/learning_workflows.py::recorded_action",
       "src/librsi/facade/learning_workflows.py::recurse",
-      "src/librsi/facade/learning_host.py::LearningHost.apply"
+      "src/librsi/facade/learning_host.py::LearningHost.apply",
+      "src/librsi/facade/learning_workflows.py::improve"
     ],
     "tests": [
       "tests/test_learning_reliability.py::test_verifier_timeout_is_durable_and_restores_authority",
-      "tests/test_block16_application_lifecycle.py::test_verifier_infrastructure_failure_is_operational_and_rolls_back"
+      "tests/test_block16_application_lifecycle.py::test_verifier_infrastructure_failure_is_operational_and_rolls_back",
+      "tests/test_learning_quote_recovery.py::test_resume_after_receipt_requires_the_original_improvement_request"
     ],
     "verdict": "covered",
-    "finding": "A timeout produces an unavailable verification tied to the applied receipt. The test interrupts immediately after saving that result on both local stores, reopens each pending pass and checks a single failed measurement, exactly one rollback, the original active state and successful next-task execution.",
+    "finding": "A timeout produces an unavailable verification tied to the applied receipt. The test interrupts immediately after saving that result on both local stores, reopens each pending pass and checks a single failed measurement, exactly one rollback, the original active state and successful next-task execution. On a pending learning pass the fixed one-cycle quote is reconstructed in its original encoding only for an exact run match. Regression checks cover both quote formats, no repeated effects after recording verification, and rejection of a different budget.",
     "gap": ""
   },
   "RSI-001": {

@@ -714,16 +714,18 @@
       "src/librsi/facade/learning_history.py::LearningAttempt.report",
       "src/librsi/facade/learning.py::AdaptiveLoop.preflight",
       "src/librsi/autonomous/client.py::RSI.plan",
-      "src/librsi/cli/autonomous.py::offline_binding"
+      "src/librsi/cli/autonomous.py::offline_binding",
+      "src/librsi/facade/learning_workflows.py::improve"
     ],
     "tests": [
       "tests/test_learning_reliability.py::test_verifier_timeout_is_durable_and_restores_authority",
       "tests/test_learning_reliability.py::test_preflight_counts_before_truncation_and_group_protection",
       "tests/test_autonomous.py::test_bound_planning_and_unknown_strategies_leave_no_profile",
-      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp"
+      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp",
+      "tests/test_learning_quote_recovery.py::test_resume_after_receipt_requires_the_original_improvement_request"
     ],
     "verdict": "covered",
-    "finding": "The operator report exposes the verification failure reason and rollback. Tests interrupt a timed-out verification, verify recovery, check call counts before truncation and distinguish unknown from estimated costs. The offline example completes with no model calls and leaves adoption disabled by default.",
+    "finding": "The operator report exposes the verification failure reason and rollback. Tests interrupt a timed-out verification, verify recovery, check call counts before truncation and distinguish unknown from estimated costs. The offline example completes with no model calls and leaves adoption disabled by default. On a pending learning pass the fixed one-cycle quote is reconstructed in its original encoding only for an exact run match. Regression checks cover both quote formats, no repeated effects after recording verification, and rejection of a different budget.",
     "gap": ""
   },
   "AUD-011": {

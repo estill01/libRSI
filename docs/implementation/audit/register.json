@@ -1149,6 +1149,7 @@
         "H-66",
         "H-67",
         "H-68",
+        "H-69",
         "R-01",
         "R-04",
         "R-05",
@@ -4348,7 +4349,8 @@
         "H-66",
         "H-67",
         "H-68",
-        "E-33"
+        "E-33",
+        "H-69"
       ],
       "state": "planned",
       "links": [
@@ -4470,6 +4472,25 @@
         "tests/test_autonomous_config_identity.py::test_validation_of_noisy_integer_winner_does_not_cover_steady_boolean",
         "tests/test_autonomous_config_identity.py::test_transfer_and_rejection_history_separate_typed_choices",
         "tests/test_autonomous_config_identity.py::test_frequency_veto_and_recovery_use_paid_typed_measurements"
+      ],
+      "effect": "not applicable"
+    },
+    "H-69": {
+      "title": "Resume a learning pass across the change to retry accounting",
+      "needs": [
+        "H-65"
+      ],
+      "state": "checked",
+      "links": [
+        "AUD-002",
+        "AUD-010"
+      ],
+      "acceptance": "Reopen an already applied pass after verification was recorded on the prior version. Preserve the native request and reject unrelated drift without repeating the external effects.",
+      "limit": "This applies to the fixed one-cycle learning pass. Other clients still need the exact request used for their native run.",
+      "refs": [
+        "src/librsi/facade/learning_workflows.py::improve",
+        "tests/test_learning_quote_recovery.py::test_resume_after_receipt_requires_the_original_improvement_request",
+        "docs/resources.md"
       ],
       "effect": "not applicable"
     }

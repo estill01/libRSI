@@ -2060,7 +2060,7 @@ Implement recursive improvement requests using the existing self-change workflow
 
 The internal selector target reaches the ordinary self-change workflow through the adaptive learning bridge. Tests require an approval tied to the application and version-two verification, confirm that disabled activation has no effect and observe the reviewed selector on a subsequent task.
 
-**Implementation** — [`govern`](../../../src/librsi/autonomous/qualification.py#L216), [`recurse`](../../../src/librsi/facade/learning_workflows.py#L198), [`RSIWorkflow.start`](../../../src/librsi/rsi/workflow.py#L261), [`SelfChangePolicy.approval`](../../../src/librsi/rsi/policy.py#L79)
+**Implementation** — [`govern`](../../../src/librsi/autonomous/qualification.py#L216), [`recurse`](../../../src/librsi/facade/learning_workflows.py#L220), [`RSIWorkflow.start`](../../../src/librsi/rsi/workflow.py#L261), [`SelfChangePolicy.approval`](../../../src/librsi/rsi/policy.py#L79)
 
 **Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_accepted_self_change_uses_approval_bound_ordinary_application`](../../../tests/test_block17_self_change_governance.py#L131), [`test_activation_disabled_runs_every_gate_without_target_effect`](../../../tests/test_block17_self_change_governance.py#L104)
 
@@ -2870,13 +2870,13 @@ The current learning host keeps timing in metadata and gives exact ties zero wei
 
 Reconcile unavailable verification and retry interruptions on both stores. Reproduce the original behavior and verify the correction offline
 
-A timeout produces an unavailable verification tied to the applied receipt. The test interrupts immediately after saving that result on both local stores, reopens each pending pass and checks a single failed measurement, exactly one rollback, the original active state and successful next-task execution.
+A timeout produces an unavailable verification tied to the applied receipt. The test interrupts immediately after saving that result on both local stores, reopens each pending pass and checks a single failed measurement, exactly one rollback, the original active state and successful next-task execution. On a pending learning pass the fixed one-cycle quote is reconstructed in its original encoding only for an exact run match. Regression checks cover both quote formats, no repeated effects after recording verification, and rejection of a different budget.
 
-**Implementation** — [`LearningHost.verify`](../../../src/librsi/facade/learning_host.py#L433), [`recorded_action`](../../../src/librsi/facade/learning_workflows.py#L49), [`recurse`](../../../src/librsi/facade/learning_workflows.py#L198), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L406)
+**Implementation** — [`LearningHost.verify`](../../../src/librsi/facade/learning_host.py#L433), [`recorded_action`](../../../src/librsi/facade/learning_workflows.py#L49), [`recurse`](../../../src/librsi/facade/learning_workflows.py#L220), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L406), [`improve`](../../../src/librsi/facade/learning_workflows.py#L160)
 
-**Assertions** — [`test_verifier_timeout_is_durable_and_restores_authority`](../../../tests/test_learning_reliability.py#L126), [`test_verifier_infrastructure_failure_is_operational_and_rolls_back`](../../../tests/test_block16_application_lifecycle.py#L206)
+**Assertions** — [`test_verifier_timeout_is_durable_and_restores_authority`](../../../tests/test_learning_reliability.py#L126), [`test_verifier_infrastructure_failure_is_operational_and_rolls_back`](../../../tests/test_block16_application_lifecycle.py#L206), [`test_resume_after_receipt_requires_the_original_improvement_request`](../../../tests/test_learning_quote_recovery.py#L24)
 
-[Historical records](graph.html#AUD-002) · 2 of 2 checks recorded · 0 with matching files
+[Historical records](graph.html#AUD-002) · 2 of 3 checks recorded · 0 with matching files
 
 ## B4 · Experimental controls
 
@@ -2998,13 +2998,13 @@ The codec round-trips text and rejects malformed or oversized frames. Mixed-form
 
 Show decision details, preflight expenses and offline first steps. Reproduce the original behavior and verify the correction offline
 
-The operator report exposes the verification failure reason and rollback. Tests interrupt a timed-out verification, verify recovery, check call counts before truncation and distinguish unknown from estimated costs. The offline example completes with no model calls and leaves adoption disabled by default.
+The operator report exposes the verification failure reason and rollback. Tests interrupt a timed-out verification, verify recovery, check call counts before truncation and distinguish unknown from estimated costs. The offline example completes with no model calls and leaves adoption disabled by default. On a pending learning pass the fixed one-cycle quote is reconstructed in its original encoding only for an exact run match. Regression checks cover both quote formats, no repeated effects after recording verification, and rejection of a different budget.
 
-**Implementation** — [`LearningAttempt.report`](../../../src/librsi/facade/learning_history.py#L94), [`AdaptiveLoop.preflight`](../../../src/librsi/facade/learning.py#L109), [`RSI.plan`](../../../src/librsi/autonomous/client.py#L157), [`offline_binding`](../../../src/librsi/cli/autonomous.py#L12)
+**Implementation** — [`LearningAttempt.report`](../../../src/librsi/facade/learning_history.py#L94), [`AdaptiveLoop.preflight`](../../../src/librsi/facade/learning.py#L109), [`RSI.plan`](../../../src/librsi/autonomous/client.py#L157), [`offline_binding`](../../../src/librsi/cli/autonomous.py#L12), [`improve`](../../../src/librsi/facade/learning_workflows.py#L160)
 
-**Assertions** — [`test_verifier_timeout_is_durable_and_restores_authority`](../../../tests/test_learning_reliability.py#L126), [`test_preflight_counts_before_truncation_and_group_protection`](../../../tests/test_learning_reliability.py#L18), [`test_bound_planning_and_unknown_strategies_leave_no_profile`](../../../tests/test_autonomous.py#L294), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
+**Assertions** — [`test_verifier_timeout_is_durable_and_restores_authority`](../../../tests/test_learning_reliability.py#L126), [`test_preflight_counts_before_truncation_and_group_protection`](../../../tests/test_learning_reliability.py#L18), [`test_bound_planning_and_unknown_strategies_leave_no_profile`](../../../tests/test_autonomous.py#L294), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_resume_after_receipt_requires_the_original_improvement_request`](../../../tests/test_learning_quote_recovery.py#L24)
 
-[Historical records](graph.html#AUD-010) · 3 of 4 checks recorded · 0 with matching files
+[Historical records](graph.html#AUD-010) · 3 of 5 checks recorded · 0 with matching files
 
 ## B16 · Independent qualification
 

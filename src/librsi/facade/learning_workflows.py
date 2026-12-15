@@ -166,6 +166,28 @@ def improve(
     store = host.store
     workflow = ImprovementWorkflow()
     state = store.runtime.resume(request.canonical_run().run_id)
+    if (
+        state is not None
+        and state.run.intent != request.ref
+        and request.budget.allocation_version == 2
+        and request.budget.max_iterations == 1
+        and request.budget.max_retries == 0
+        and request.budget.max_resource_units == 1
+    ):
+        # This pass has one zero-cost native submission with no retries.
+        # The earlier encoding omitted the allocation version. Recreate
+        # its lineage from these same inputs, never from a stored proposal.
+        previous = ImprovementRequest.create(
+            request_id=request.request_id,
+            operationalization=request.operationalization,
+            question=request.question,
+            initial_hypotheses=request.initial_hypotheses,
+            risk_policy=request.risk_policy,
+            governance_requirement=request.governance_requirement,
+            budget=replace(request.budget, allocation_version=1),
+        )
+        if state.run == previous.canonical_run():
+            request = previous
     update = (
         workflow.start(request, current_snapshot=host.baseline)
         if state is None

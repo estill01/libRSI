@@ -116,6 +116,12 @@ insufficient funds for a retry. The exact native cap still applies. Never
 edit the version on a pending request. Start a new request to change the
 allocation rule.
 
+A local learning pass makes a single native submission with no retries.
+After an upgrade, the loop can reconstruct the earlier encoding from
+the frozen pass when the complete native run matches. Resume with the
+same pass ID and case assignments. An already recorded verification is
+reused. A different unit allowance or input still stops recovery.
+
 ## Choose the next investigation or stop
 
 ```python
