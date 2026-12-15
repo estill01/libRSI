@@ -13,7 +13,7 @@ from contextlib import suppress
 from pathlib import Path
 from typing import Any, Self
 
-from .contracts import Context, Demo, Document, Outcome, amounts, digest, require
+from .contracts import Context, Document, Investigation, Outcome, amounts, digest, require
 from .journal import TERMINAL, Conflict, Journal
 
 
@@ -129,7 +129,7 @@ class Observatory:
 
     def submit(
         self,
-        job: Demo,
+        job: Investigation,
         *,
         submission: str,
         mode: str = "live",
@@ -193,7 +193,12 @@ class Observatory:
             return journal.read(run_id)
 
     def _execute(
-        self, journal: Journal, job: Demo, run_id: str, signal: threading.Event, limits: Document
+        self,
+        journal: Journal,
+        job: Investigation,
+        run_id: str,
+        signal: threading.Event,
+        limits: Document,
     ) -> None:
         path = _scratch(journal, run_id)
         charged: Document = {}

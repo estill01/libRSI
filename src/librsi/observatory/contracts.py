@@ -217,7 +217,7 @@ class Context:
 
 
 @dataclass(frozen=True, slots=True)
-class Demo:
+class Investigation:
     """A trusted, bounded runner. No callbacks are invoked by a metadata read."""
 
     key: str
@@ -256,3 +256,7 @@ class Demo:
             ),
             missing=missing,
         )
+
+
+# Historical demos and ordinary hosted work share one supervision contract.
+Demo = Investigation
