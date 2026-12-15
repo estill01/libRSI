@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ...identity import FrozenMap
+from ._services import Methods, instance_calls, service_methods
 from ._symbols import Definition, Index, names
 
 # Scores order the investigation queue only. All units are suggested measurements.
@@ -154,7 +155,7 @@ def _calculation(fn: Definition) -> bool:
 
 
 class Analysis(ast.NodeVisitor):
-    def __init__(self, index: Index, item: Definition, calculations: set[str]):
+    def __init__(self, index: Index, item: Definition, calculations: set[str], methods: Methods):
         self.item = item
         self.index = index
         self.calculations = calculations
@@ -166,6 +167,7 @@ class Analysis(ast.NodeVisitor):
         self._sorts: set[ast.Call] = set()
         self._previous: dict[str, int] = {}
         self._seen: set[str] = set()
+        self._instances = instance_calls(index, item, methods)
         for statement in item.node.body:
             self.visit(statement)
 
@@ -277,6 +279,8 @@ class Analysis(ast.NodeVisitor):
         )
         target = self.index.call(self.item, node.func)
         kind = "direct" if target else "unresolved"
+        if target is None and node in self._instances:
+            target, kind = self._instances[node], "instance"
         if (
             self.item.benchmark
             and target is None
@@ -309,11 +313,12 @@ class Analysis(ast.NodeVisitor):
 
 def analyze(index: Index) -> dict[str, Analysis]:
     calculations = {key for key, fn in index.functions.items() if _calculation(fn)}
+    methods = service_methods(index)
     rows = {}
     sites = 0
     for key, fn in index.functions.items():
         try:
-            row = Analysis(index, fn, calculations)
+            row = Analysis(index, fn, calculations, methods)
         except RecursionError as exc:
             raise ValueError("exclude functions with excessive nesting") from exc
         sites += len(row.sites)

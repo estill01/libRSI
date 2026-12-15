@@ -71,7 +71,9 @@ and the execution environment are outside that identity.
   conventional entry name or a sole public function.
 * `calls` lists call sites with loop depth and a zero-based UTF-8 byte
   column. The analyzer follows direct imports, aliases, relative imports,
-  re-exports and some same-class calls. It skips common built-ins.
+  re-exports and some same-class calls. An `instance` link marks a
+  [method on a locally constructed service](tuning-service.md). The map
+  skips common built-ins.
   Computed receivers, dynamic imports, ambiguous bindings and external
   dependencies can leave the callee unresolved. Nested declarations and
   framework dispatch can hide additional work.

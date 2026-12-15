@@ -1056,6 +1056,7 @@
         "D-13",
         "D-14",
         "D-15",
+        "D-16",
         "E-02",
         "E-04",
         "E-05",
@@ -3403,6 +3404,31 @@
         "tests/test_field_dispatch.py::test_invalid_evidence_or_settlement_stops_access_and_keeps_the_reservation",
         "tests/test_field_dispatch.py::test_opening_wait_cannot_bypass_the_frozen_cutoff",
         "tests/test_field_dispatch.py::test_attempted_settlement_cannot_predate_dispatch"
+      ],
+      "effect": "not applicable"
+    },
+    "D-16": {
+      "title": "Connect project entry points to methods on locally constructed Python services",
+      "needs": [
+        "D-01",
+        "D-06"
+      ],
+      "state": "checked",
+      "links": [
+        "B36",
+        "DSC-012",
+        "DSC-013"
+      ],
+      "acceptance": "Link an inline or singly assigned plain service to its visible bound methods, including eager comprehension calls. Preserve entry, test and benchmark reachability. Suppress ambiguous, incompatible or dynamic dispatch without importing any code.",
+      "limit": "The static links describe possible calls. Constructors, unknown wrappers, state and external dispatch still require local review. Method links grant no additional replay or literal-test permissions.",
+      "refs": [
+        "src/librsi/discovery/understand/_services.py::instance_calls",
+        "src/librsi/discovery/understand/_signals.py::analyze",
+        "docs/tuning-service.md",
+        "tests/test_service_map.py::test_local_service_connects_entry_test_and_benchmark_to_real_work",
+        "tests/test_service_map.py::test_only_the_visible_instance_receives_links",
+        "tests/test_service_map.py::test_ambiguous_receivers_and_nonlocal_control_flow_stay_unresolved",
+        "tests/test_service_map.py::test_reject_custom_dispatch_and_wrong_arguments_without_importing"
       ],
       "effect": "not applicable"
     }

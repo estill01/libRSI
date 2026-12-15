@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1071 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1075 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. 6 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. 7 candidate inputs have changed. 3 criteria cite at least one such function.
 
 The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-checks-267148e.json) selections on `267148e` contain 59 passing cases on that earlier build. Across both wheels 35 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -107,6 +107,7 @@ Wave | Task | Needs | State | Effect
 4 | [A-07](#a-07) Inspect assertion locations behind each reference | A-06 | checked | not applicable
 4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | checked | not applicable
 4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | checked | not applicable
+4 | [D-16](#d-16) Connect project entry points to methods on locally constructed Python services | D-01, D-06 | checked | not applicable
 4 | [E-04](#e-04) Measure the value of recursion | E-03 | measured | adverse
 4 | [E-08](#e-08) Measure a ticket queue under a write surge | D-03 | measured | adverse
 4 | [E-09](#e-09) Measure crash recovery and checkpoint frequency | D-03 | measured | mixed
@@ -174,7 +175,7 @@ Wave | Task | Needs | State | Effect
 18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
-21 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+21 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 22 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -2380,3 +2381,21 @@ Related work includes T-13, T-15.
 - [`test_invalid_evidence_or_settlement_stops_access_and_keeps_the_reservation`](../../../tests/test_field_dispatch.py#L260)
 - [`test_opening_wait_cannot_bypass_the_frozen_cutoff`](../../../tests/test_field_dispatch.py#L302)
 - [`test_attempted_settlement_cannot_predate_dispatch`](../../../tests/test_field_dispatch.py#L323)
+
+### D-16
+
+**Connect project entry points to methods on locally constructed Python services**
+
+Link an inline or singly assigned plain service to its visible bound methods, including eager comprehension calls. Preserve entry, test and benchmark reachability. Suppress ambiguous, incompatible or dynamic dispatch without importing any code.
+
+The static links describe possible calls. Constructors, unknown wrappers, state and external dispatch still require local review. Method links grant no additional replay or literal-test permissions.
+
+Related work includes B36, DSC-012, DSC-013.
+
+- [`instance_calls`](../../../src/librsi/discovery/understand/_services.py#L105)
+- [`analyze`](../../../src/librsi/discovery/understand/_signals.py#L314)
+- [`tuning-service.md`](../../../docs/tuning-service.md)
+- [`test_local_service_connects_entry_test_and_benchmark_to_real_work`](../../../tests/test_service_map.py#L18)
+- [`test_only_the_visible_instance_receives_links`](../../../tests/test_service_map.py#L87)
+- [`test_ambiguous_receivers_and_nonlocal_control_flow_stay_unresolved`](../../../tests/test_service_map.py#L115)
+- [`test_reject_custom_dispatch_and_wrong_arguments_without_importing`](../../../tests/test_service_map.py#L196)
