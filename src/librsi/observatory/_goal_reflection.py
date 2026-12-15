@@ -1,0 +1,110 @@
+"""Optional, proposal-only next-step selection on an anonymous projection."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from typing import TYPE_CHECKING
+
+from ..intake import IntakeNeedsInformation
+from ..reasoning import ReasoningRequest
+from ..records import Observation
+from ..resources import BudgetExceeded, Ledger
+from ._goal_run import usage
+from .contracts import Context, Document, Outcome
+
+if TYPE_CHECKING:
+    from ..providers.connections import Connections
+
+_FOLLOW_UP = {
+    "broaden-cases": "Add fresh cases from a wider range of conditions.",
+    "audit-guardrails": "Check how the protected outcomes were measured.",
+    "investigate-costs": "Compare the expected gains with implementation and operating costs.",
+}
+
+
+def authorize(book: Connections | None, preview: Document) -> None:
+    if book is None:
+        raise IntakeNeedsInformation(
+            "Can you configure an authorized model connection or disable reflection?"
+        )
+    view = book.view()
+    policy = view["policy"]
+    if view["revision"] != preview["revision"] or policy["mode"] == "off":
+        raise IntakeNeedsInformation(
+            "Can you review current model settings or turn off reflection?"
+        )
+    preview["permissions"].append(
+        "After measurement, share only the decision, check statuses and pair counts with the selected model. "
+        "It may suggest a next step. Preview uses no model calls."
+    )
+    limits = preview["limits"]
+    limits.update(
+        compute_units=limits["compute_units"] + 2 * policy["calls"],
+        tokens=policy["tokens"],
+        model_calls=policy["calls"],
+        cost_usd=policy["max_usd"],
+    )
+
+
+def suggest(
+    ctx: Context, book: Connections, revision: str, ledger: Ledger, outcome: Outcome
+) -> Outcome:
+    projection = dict(
+        decision=outcome.decision,
+        checks=[
+            dict(result=c["disposition"], pairs=c["pairs"])
+            for c in outcome.evidence.get("criteria", ())
+        ],
+    )
+    public = Observation(kind="comparison.summary", value=projection)
+    request = ReasoningRequest(
+        request_id=public.root,
+        kind="reflection",
+        input_refs=(public.ref,),
+        lineage=(public.ref,),
+        instruction=(
+            "Suggest one follow-up for this completed comparison. Return one code in summary "
+            f"from {', '.join(_FOLLOW_UP)}. Include one supporting observation. "
+            "The first check is the objective and any others are protections. No deployment is authorized."
+        ),
+        context=projection,
+    )
+    ctx.emit(
+        "routing",
+        "Request a follow-up suggestion",
+        "Share only the decision, check statuses and pair counts. The measured outcome is fixed.",
+        source="Connections",
+        evidence={"shared": projection, "revision": revision},
+    )
+    session = None
+    advice = None
+    try:
+        session = book.session(
+            ledger,
+            revision=revision,
+            disclosure=True,
+            roles=("reflection",),
+            before_send=ctx.checkpoint,
+        )
+        answer = session.respond(request)
+        # Never display raw model text or use it to authorize subsequent work.
+        advice = _FOLLOW_UP.get(answer.content["summary"])
+    except (PermissionError, RuntimeError, BudgetExceeded, ValueError):
+        pass
+    finally:
+        receipt = session.receipts[-1] if session and session.receipts else {}
+        ctx.emit(
+            "routing",
+            "Model suggestion" if advice else "No usable model suggestion",
+            advice or "The optional step was unavailable or returned no admissible suggestion.",
+            evidence=receipt,
+            source="Connections",
+            usage=usage(ledger),
+            disposition="proposed" if advice else "hold",
+            limitation="Unverified suggestion only. No additional work or change is authorized.",
+        )
+    return replace(
+        outcome,
+        usage=usage(ledger),
+        evidence={**outcome.evidence, "model_proposal": advice, "model_receipt": receipt},
+    )

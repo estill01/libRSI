@@ -206,13 +206,15 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Preview an existing target or project using public intake. Resolve units and constraints and ask focused questions about missing evidence.",
       "verify": "Try the cost and accuracy goal, ambiguity, an unsupported path and changed constraints.",
       "limit": "A prompt alone cannot grant permission or supply an evaluator.",
       "evidence": [
+        "src/librsi/observatory/goals.py",
+        "tests/test_observe_goals.py::test_preview_clarifies_missing_authority_without_scoring",
         "tests/test_observe_goals_intake.py::test_percentage_constraints_preserve_registered_floor_and_direction",
-        "src/librsi/intake/grounding.py"
+        "tests/test_observe_goals_project.py::test_static_map_never_executes_unknown_code_or_returns_private_names"
       ]
     },
     {
@@ -223,11 +225,18 @@
         "O-13",
         "O-03"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Bind the preview and authorized budget. Drive native evaluation to a terminal recommendation on independent cases with the registered host.",
       "verify": "Use an external factory and an example target. Try altered bindings, insufficient budgets and a repeated request.",
       "limit": "No deployment by default.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/_goal_run.py",
+        "tests/test_observe_goals.py::test_factory_runs_live_and_protects_fresh_cases_on_reopen",
+        "tests/test_observe_goals.py::test_held_out_regression_is_never_approved",
+        "tests/test_observe_goals.py::test_two_launches_share_one_atomic_reservation_even_on_failure",
+        "tests/test_observe_goals_project.py::test_inspected_project_revalidates_source_and_relies_on_native_audit",
+        "docs/observatory-goals.md"
+      ]
     },
     {
       "id": "O-15",
@@ -237,11 +246,14 @@
         "O-04",
         "O-13"
       ],
-      "status": "active",
+      "status": "measured",
       "acceptance": "Generate and test competing hypotheses for a registered example, show reasons to continue or stop, and retain limitations.",
       "verify": "Inspect the sequence, rejected proposals and terminal evidence.",
       "limit": "The demonstrated search space is bounded.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/_goal_classifier.py",
+        "tests/test_observe_goals.py::test_demo_uses_native_screen_and_sealed_pairs"
+      ]
     },
     {
       "id": "O-16",
@@ -380,11 +392,15 @@
         "O-14",
         "O-21"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Offer an explicitly authorized, scoped reasoning step. Bind selection and invoice and separate any model proposal from verified facts.",
       "verify": "Run a fixture-assisted goal, a denial, and the same investigation with no model.",
       "limit": "Inference cannot supply missing external evidence.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/_goal_reflection.py",
+        "tests/test_observe_goals_models.py::test_model_authority_is_explicit_pinned_and_checked_before_start",
+        "tests/test_observe_goals_models.py::test_optional_reflection_sees_only_approved_aggregates_and_never_changes_result"
+      ]
     },
     {
       "id": "O-24",

@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-06, O-09, O-10, O-11, O-12, O-13, O-25
+**Frontier** O-06, O-09, O-10, O-11, O-12, O-25, O-26, O-28, O-30
 
 ```mermaid
 flowchart TD
@@ -133,7 +133,7 @@ Wave | Work | Owner | Needs | Status
 3 | [O-03](#o-03) Keep a durable local history | Runtime | O-02 | checked
 3 | [O-04](#o-04) Run one real offline comparison | Demos | O-02 | measured
 3 | [O-12](#o-12) Observe an existing workspace | Integration | O-02 | active
-3 | [O-13](#o-13) Ground a goal before spending | Integration | O-02 | active
+3 | [O-13](#o-13) Ground a goal before spending | Integration | O-02 | checked
 3 | [O-16](#o-16) Reopen experience after change | Demos | O-02 | measured
 3 | [O-17](#o-17) Test applicability and exceptions | Demos | O-02 | checked
 3 | [O-18](#o-18) Price further research | Demos | O-02 | checked
@@ -143,12 +143,12 @@ Wave | Work | Owner | Needs | Status
 4 | [O-05](#o-05) Launch and stop on loopback | Runtime | O-03, O-04 | checked
 4 | [O-08](#o-08) Pause, cancel and recover | Runtime | O-03 | checked
 4 | [O-11](#o-11) Publish scoped human and JSON reports | Runtime | O-03 | active
-4 | [O-14](#o-14) Run a bounded host investigation | Integration | O-13, O-03 | active
-4 | [O-15](#o-15) Show autonomous exploration | Demos | O-04, O-13 | active
+4 | [O-14](#o-14) Run a bounded host investigation | Integration | O-13, O-03 | checked
+4 | [O-15](#o-15) Show autonomous exploration | Demos | O-04, O-13 | measured
 4 | [O-22](#o-22) Test learned routing and fallback | Models | O-02, O-21 | measured
 5 | [O-06](#o-06) Separate observation from authority | Runtime | O-05 | active
 5 | [O-07](#o-07) Watch a first investigation | Interface | O-05 | checked
-5 | [O-23](#o-23) Use a provider in a real workflow | Models | O-14, O-21 | active
+5 | [O-23](#o-23) Use a provider in a real workflow | Models | O-14, O-21 | checked
 5 | [O-30](#o-30) Curate and present the catalog | Demos | O-04, O-15, O-16, O-17, O-18, O-19, O-22, O-24 | active
 5 | [O-31](#o-31) Document first use and extension | Integration | O-05, O-12, O-14, O-25 | active
 6 | [O-09](#o-09) Compare measurements and cost | Interface | O-07 | active
@@ -260,8 +260,10 @@ Preview an existing target or project using public intake. Resolve units and con
 
 A prompt alone cannot grant permission or supply an evaluator.
 
+- [`goals.py`](../../../src/librsi/observatory/goals.py)
+- [`test_preview_clarifies_missing_authority_without_scoring`](../../../tests/test_observe_goals.py)
 - [`test_percentage_constraints_preserve_registered_floor_and_direction`](../../../tests/test_observe_goals_intake.py)
-- [`grounding.py`](../../../src/librsi/intake/grounding.py)
+- [`test_static_map_never_executes_unknown_code_or_returns_private_names`](../../../tests/test_observe_goals_project.py)
 
 ### O-16
 
@@ -381,6 +383,13 @@ Bind the preview and authorized budget. Drive native evaluation to a terminal re
 
 No deployment by default.
 
+- [`_goal_run.py`](../../../src/librsi/observatory/_goal_run.py)
+- [`test_factory_runs_live_and_protects_fresh_cases_on_reopen`](../../../tests/test_observe_goals.py)
+- [`test_held_out_regression_is_never_approved`](../../../tests/test_observe_goals.py)
+- [`test_two_launches_share_one_atomic_reservation_even_on_failure`](../../../tests/test_observe_goals.py)
+- [`test_inspected_project_revalidates_source_and_relies_on_native_audit`](../../../tests/test_observe_goals_project.py)
+- [`observatory-goals.md`](../../observatory-goals.md)
+
 ### O-15
 
 Generate and test competing hypotheses for a registered example, show reasons to continue or stop, and retain limitations.
@@ -388,6 +397,9 @@ Generate and test competing hypotheses for a registered example, show reasons to
 **Verification** · Inspect the sequence, rejected proposals and terminal evidence.
 
 The demonstrated search space is bounded.
+
+- [`_goal_classifier.py`](../../../src/librsi/observatory/_goal_classifier.py)
+- [`test_demo_uses_native_screen_and_sealed_pairs`](../../../tests/test_observe_goals.py)
 
 ### O-22
 
@@ -432,6 +444,10 @@ Offer an explicitly authorized, scoped reasoning step. Bind selection and invoic
 **Verification** · Run a fixture-assisted goal, a denial, and the same investigation with no model.
 
 Inference cannot supply missing external evidence.
+
+- [`_goal_reflection.py`](../../../src/librsi/observatory/_goal_reflection.py)
+- [`test_model_authority_is_explicit_pinned_and_checked_before_start`](../../../tests/test_observe_goals_models.py)
+- [`test_optional_reflection_sees_only_approved_aggregates_and_never_changes_result`](../../../tests/test_observe_goals_models.py)
 
 ### O-30
 

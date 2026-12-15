@@ -10,6 +10,7 @@ from .contracts import Demo
 # Explicit registration keeps untrusted paths out of the import boundary.
 MODULES = (
     "_archive_demo",
+    "goals",
     "_context_demo",
     "_economics_demo",
     "_network_demo",
