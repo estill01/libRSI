@@ -7,6 +7,7 @@ import sys
 from collections.abc import Callable, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, replace
+from fractions import Fraction
 from pathlib import Path
 from sys import monitoring
 from threading import get_ident
@@ -150,6 +151,12 @@ class ProfileReport:
         elapsed = self.matched_self_ns + self.unmapped_self_ns
         return self.matched_self_ns / elapsed if elapsed else None
 
+    def _covers(self, minimum: float) -> bool:
+        """Compare measured integers against the stated decimal threshold."""
+        matched = self.matched_self_ns
+        total = matched + self.unmapped_self_ns
+        return total > 0 and Fraction(matched, total) >= Fraction(str(minimum))
+
     def rank(
         self,
         *,
@@ -216,8 +223,7 @@ class ProfileReport:
             minimum_calls=minimum_calls,
             components=components,
         )
-        coverage = self.time_coverage
-        if not leads or coverage is None or coverage < minimum_time_coverage:
+        if not leads or not self._covers(minimum_time_coverage):
             return ()
         root = digest(
             [

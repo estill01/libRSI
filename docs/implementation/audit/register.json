@@ -4510,15 +4510,24 @@
         "D-11",
         "D-09"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "B36",
         "B46"
       ],
       "acceptance": "For coincident floating-point shares, choose the largest exact measured share. Apply coverage gates to the raw totals.",
       "limit": "Aggregate counters are observations of this window. Their relative size does not predict savings.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "src/librsi/tuning/activity.py::Activity.rank",
+        "src/librsi/tuning/profiling.py::ProfileReport._covers",
+        "src/librsi/tuning/scouting.py::scout",
+        "src/librsi/tuning/selection.py::select",
+        "tests/test_opportunity_order.py::test_automatic_and_direct_selection_distinguish_equal_display_shares",
+        "tests/test_opportunity_order.py::test_zero_totals_error_thresholds_and_true_ties",
+        "tests/test_opportunity_order.py::test_profile_selection_and_scout_check_the_unrounded_coverage",
+        "docs/activity.md"
+      ],
+      "effect": "not applicable"
     },
     "H-71": {
       "title": "Keep final cases out of optimizer reflections",

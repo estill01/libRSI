@@ -241,10 +241,10 @@ def scout(
         components=tuple(functions),
     )
     observations = {f.component: f for f in report.functions}
-    coverage = report.time_coverage
+    covered = report._covers(minimum_time_coverage)
     for name in functions:
         row = observations.get(name)
-        if coverage is None or coverage < minimum_time_coverage:
+        if not covered:
             skipped[name] = "insufficient-coverage"
         elif row is None or row.calls < minimum_calls:
             skipped[name] = "insufficient-calls"

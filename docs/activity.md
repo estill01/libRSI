@@ -40,6 +40,14 @@ or `tail` to specify a priority. Filtering by `components` keeps the
 original denominators. A large share indicates where to investigate.
 It does not estimate the attainable improvement.
 
+Ranking compares the original counts exactly. Two displayed shares can
+both be `0.5` even when one operation recorded a little more work.
+Use the returned order when choosing a trial. For an exact tie within
+an operation, automatic ranking prefers time, then work, then failures.
+For tied operations, more calls take priority, then the component name.
+Similarly, [profile selection](tuning-profile.md) checks the declared
+coverage threshold against the original durations before rounding.
+
 Tail mode needs at least 20 individual observations per component.
 It reports the lower endpoint of the power-of-two nanosecond bucket
 containing the empirical 95th percentile. The share is relative to the

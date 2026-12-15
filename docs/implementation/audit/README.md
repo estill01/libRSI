@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1254 distinct tests across the reviews and work register, including 449 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1257 distinct tests across the reviews and work register, including 449 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 24 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 26 candidate inputs have changed. 3 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -43,11 +43,11 @@ Of 973 distinct named checks, 468 appear in those reports. For 202 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · H-70, H-71, H-72
+**Locally actionable** · H-71, H-72
 
 **Awaiting independent input** · X-03, X-04
 
-1. H-70, H-71, H-72, X-03, X-04
+1. H-71, H-72, X-03, X-04
 2. R-22, X-05
 3. R-02
 4. R-03
@@ -161,7 +161,7 @@ Wave | Task | Needs | State | Effect
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
 8 | [E-14](#e-14) Screen the best possible return before spending | E-13, H-35 | checked | not applicable
 8 | [H-56](#h-56) Reprice the final independent evidence with the original invoice | D-08, H-35 | checked | not applicable
-8 | [H-70](#h-70) Order measured opportunities before rounding display shares | D-11, D-09 | active | untested
+8 | [H-70](#h-70) Order measured opportunities before rounding display shares | D-11, D-09 | checked | not applicable
 9 | [E-15](#e-15) Specify order-aware direct controls for the 512-use result | E-01, E-14 | reviewed | not applicable
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
 9 | [H-49](#h-49) Use the review population and exact values to freeze finalists | D-12, H-19 | checked | not applicable
@@ -490,7 +490,7 @@ Labels and aggregates may be sensitive. Shares are leads within the observed win
 Related work includes DSC-012, DSC-013, B37.
 
 - [`activity.md`](../../../docs/activity.md)
-- [`Activity.rank`](../../../src/librsi/tuning/activity.py#L212)
+- [`Activity.rank`](../../../src/librsi/tuning/activity.py#L213)
 - [`test_observed_bottlenecks_support_automatic_and_targeted_discovery`](../../../tests/test_tuning_activity.py#L12)
 - [`test_decorators_count_awaited_time_and_propagate_the_original_private_failure`](../../../tests/test_tuning_activity.py#L38)
 - [`test_rotation_concurrency_and_tail_rank_are_bounded`](../../../tests/test_tuning_activity.py#L69)
@@ -1428,7 +1428,7 @@ By default at least half of all observed self time must map to the inspected app
 
 Related work includes B36, B46.
 
-- [`ProfileReport.rank`](../../../src/librsi/tuning/profiling.py#L153)
+- [`ProfileReport.rank`](../../../src/librsi/tuning/profiling.py#L160)
 - [`select`](../../../src/librsi/tuning/selection.py#L26)
 - [`tuning-profile.md`](../../../docs/tuning-profile.md)
 - [`test_choose_measured_profile_under_budget_before_running`](../../../tests/test_tuning_profile.py#L405)
@@ -1860,7 +1860,7 @@ Related work includes DSC-089.
 
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
 - [`_checked_controls`](../../../src/librsi/tuning/scouting.py#L33)
-- [`_monitor`](../../../src/librsi/tuning/profiling.py#L49)
+- [`_monitor`](../../../src/librsi/tuning/profiling.py#L50)
 - [`test_scout_rejects_stale_literal_choices_before_the_replay`](../../../tests/test_tuning_scout.py#L234)
 - [`test_scout_checks_literal_controls_without_evaluating_other_annotations`](../../../tests/test_tuning_scout.py#L243)
 - [`test_scout_compiles_each_module_once_per_inventory_and_rechecks_defaults`](../../../tests/test_tuning_scout.py#L267)
@@ -3202,6 +3202,15 @@ For coincident floating-point shares, choose the largest exact measured share. A
 Aggregate counters are observations of this window. Their relative size does not predict savings.
 
 Related work includes B36, B46.
+
+- [`Activity.rank`](../../../src/librsi/tuning/activity.py#L213)
+- [`ProfileReport._covers`](../../../src/librsi/tuning/profiling.py#L154)
+- [`scout`](../../../src/librsi/tuning/scouting.py#L134)
+- [`select`](../../../src/librsi/tuning/selection.py#L26)
+- [`test_automatic_and_direct_selection_distinguish_equal_display_shares`](../../../tests/test_opportunity_order.py#L40)
+- [`test_zero_totals_error_thresholds_and_true_ties`](../../../tests/test_opportunity_order.py#L68)
+- [`test_profile_selection_and_scout_check_the_unrounded_coverage`](../../../tests/test_opportunity_order.py#L90)
+- [`activity.md`](../../../docs/activity.md)
 
 ### H-71
 

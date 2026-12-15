@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from functools import wraps
+from math import lcm
 from typing import Any, Protocol
 
 from ..experimental.evidence import _name
@@ -241,6 +242,10 @@ class Activity:
             )
             for signal in signals
         }
+        # At most three denominators share a window. Compare integer numerators
+        # on their common scale so rounded display shares cannot create ties.
+        denominator = lcm(*(total for total in totals.values() if total))
+        scale = {key: denominator // total for key, total in totals.items() if total}
         root = application.root if application else None
         reasons: dict[str, list[FrozenMap]] = {}
         if application:
@@ -249,7 +254,7 @@ class Activity:
         evidence = digest(
             [snapshot, root, focus, minimum_calls, sorted(allowed) if allowed is not None else None]
         )
-        result = []
+        ranked = []
         for name, row in rows.items():
             if (allowed is not None and name not in allowed) or row["calls"] < minimum_calls:
                 continue
@@ -260,21 +265,20 @@ class Activity:
                 if focus == "auto" and signal == "errors" and row["failed"] < 2:
                     continue
                 amount = row[mapping[signal]]
-                if amount and totals[signal]:
-                    values.append((amount / totals[signal], signal))
+                if amount:
+                    values.append((amount * scale[signal], signal))
             if values:
-                share, selected = max(values, key=lambda x: x[0])
-                result.append(
-                    Opportunity(
-                        name,
-                        selected,
-                        share,
-                        row,
-                        evidence,
-                        root,
-                        tuple(reasons.get(name, ())),
-                        snapshot["dropped"],
-                    )
+                numerator, selected = max(values, key=lambda x: x[0])
+                opportunity = Opportunity(
+                    name,
+                    selected,
+                    numerator / denominator,
+                    row,
+                    evidence,
+                    root,
+                    tuple(reasons.get(name, ())),
+                    snapshot["dropped"],
                 )
-        result.sort(key=lambda x: (-x.share, -x.observed["calls"], x.component))
-        return tuple(result)
+                ranked.append((numerator, opportunity))
+        ranked.sort(key=lambda x: (-x[0], -x[1].observed["calls"], x[1].component))
+        return tuple(opportunity for _, opportunity in ranked)
