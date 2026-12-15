@@ -659,3 +659,43 @@ def test_hard_interruption_keeps_conservative_invoice_and_propagates(tmp_path: P
     )
     assert attempt["charged_usd"] == ledger.usage["cost_usd"] > 0
     assert "private cancellation details" not in repr(receipt)
+
+
+def test_shorter_request_cannot_expand_reviewed_model_scope(tmp_path: Path) -> None:
+    called: list[str] = []
+
+    def invoke(task: Inference) -> Completion:
+        called.append(task.model)
+        return Completion(_PROPOSAL, model=task.model, tokens=23, cost_usd=0)
+
+    book = _book(tmp_path, _local(invoke))
+    revision = _configure(book, models=[_FAST, _DEEP], escalate=True)
+    sizing = book.preview_reasoning(_request(), revision=revision)
+    assert sizing["primary"] == 0 and sizing["fallback"] == 1 and not called
+    revision = _configure(book, models=[_FAST | {"context": sizing["token_ceiling"]}, _DEEP])
+    from dataclasses import replace
+
+    longer = replace(_request(), instruction="Explain the next investigation in detail.")
+    scope = book.preview_reasoning(longer, revision=revision)
+    assert scope["choices"] == [1] and scope["primary"] == 1 and scope["fallback"] is None
+    session = book.session(
+        Ledger(Budget()),
+        revision=revision,
+        roles=("reflection",),
+        disclosure=True,
+        allowed_choices=scope["choices"],
+    )
+    scope["choices"].append(0)
+    session.respond(_request())
+    assert called == ["deep"] and session.receipts[0]["eligibility"]["eligible"] == 1
+
+    revision = _configure(book, roles={"reflection": 0})
+    with pytest.raises(PermissionError, match="reviewed scope"):
+        book.session(
+            Ledger(Budget()),
+            revision=revision,
+            roles=("reflection",),
+            disclosure=True,
+            allowed_choices=[1],
+        ).respond(_request())
+    assert called == ["deep"]

@@ -222,7 +222,15 @@ class Goals:
             return historical(ctx, result)
         if view["reflect"]:
             assert self.connections is not None
-            return reflection.suggest(ctx, self.connections, view["revision"], ledger, result, plan)
+            return reflection.suggest(
+                ctx,
+                self.connections,
+                view["revision"],
+                ledger,
+                result,
+                plan,
+                view["model_check"]["choices"],
+            )
         return result
 
 

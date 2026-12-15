@@ -181,7 +181,7 @@ function stats(r){
   const stat=(icon,label,value,unit,note,css="")=>`<div class="stat"><span class="pair">${ico(icon)}${esc(label)}</span><b class="${css}">${value}${unit?` <em>${esc(unit)}</em>`:""}</b><small>${esc(note)}</small></div>`;
   const time=stat("clock","Elapsed time",elapsed(r.updated,r.started),"",terminal(r.state)?"Recorded duration":"At last observation");
   const use=modelUse(r);
-  const cost=stat("coin",use?.charges==="unknown"?"Cost reserved":use?.charges==="estimated"?"Estimated cost":"Cost recorded",usage.cost_usd!=null?money(usage.cost_usd):limit.cost_usd===0?"$0 cap":"—","",
+  const cost=r.unconfirmed_model_use?stat("coin","Model cost","Pending","","Usage unconfirmed"):stat("coin",use?.charges==="unknown"?"Cost reserved":use?.charges==="estimated"?"Estimated cost":"Cost recorded",usage.cost_usd!=null?money(usage.cost_usd):limit.cost_usd===0?"$0 cap":"—","",
     use?.charges==="unknown"?"Actual charge unknown":calls!=null ? fmt(calls)+" model call"+(calls===1?"":"s"):limit.model_calls===0?"No inference authorized":"Usage unconfirmed");
   const checks=evals!=null||limit.evaluations!=null?stat("runs","Evaluations",fmt(evals),limit.evaluations?" / "+fmt(limit.evaluations):"",elapsed(r.updated,r.started)+" elapsed"):
     stat("runs","Experiments",fmt(r.events.filter(isTrial).length),"","Observed so far");
@@ -367,7 +367,7 @@ function budget(r){
   ${bars}
   ${dl(["model_calls","tokens","cost_usd"].filter(k=>!positive.slice(0,3).includes(k)&&(k in used||k in caps)).map(k=>[labelFor(k),valueFor(k,used[k])]),"compact")}
     ${r.mode==="native"&&!Object.keys(used).length?'<p class="note">This checkpoint carries no usage totals.</p>':""}
-  ${r.state==="completed"?"":'<p class="note line">Unsettled work can still incur charges.</p>'}
+  ${r.unconfirmed_model_use?'<p class="notice">Last settled totals only. Check any outstanding model charge.</p>':r.state==="completed"?"":'<p class="note line">Unsettled work can still incur charges.</p>'}
   <div class="line">${btn("bill","All resources","cpu","link")}</div></section>`;
 }
 function issue(r){
@@ -666,7 +666,7 @@ async function action(name,value) {
     case "demo":return submit({demo:value});
     case "detail":return viewPlan(info.demos.find(d=>d.key===value),true);
     case "plan":return viewPlan(run.plan);
-    case "bill":return show("Resource use",`<p>Ledger totals and authorized ceilings at event ${run.seq}. A missing measurement is unknown. Allowances may be retained when the provider does not report usage.</p>${dl(spendRows(run),"compact")}${receiptView(modelUse(run)?.receipt)}${raw("Usage record",run.usage)}`);
+    case "bill":return show("Resource use",`<p>${run.unconfirmed_model_use?"Outstanding model use is unconfirmed. ":""}Ledger totals and authorized ceilings at event ${run.seq}. A missing measurement is unknown. Allowances may be retained when the provider does not report usage.</p>${dl(spendRows(run),"compact")}${receiptView(modelUse(run)?.receipt)}${raw("Usage record",run.usage)}`);
     case "event":return inspect(value);
     case "export":return exportRun();
     case "download":{

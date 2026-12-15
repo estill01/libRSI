@@ -236,7 +236,27 @@ class Observatory:
 
         def publish(event: Document) -> None:
             with self._gate:
-                reconcile(event)
+                try:
+                    reconcile(event)
+                except _UsageError:
+                    # Keep the public provider receipt even on an overrun.
+                    # Its ledger debit may differ from the reported amount.
+                    if (
+                        event.get("kind") == "routing"
+                        and event.get("source") == "Connections"
+                        and event.get("evidence", {}).get("schema") == "librsi.model-use/v1"
+                    ):
+                        journal.append(
+                            run_id,
+                            dict(
+                                event,
+                                title="Model charge requires review",
+                                detail="Verification of the provider invoice failed. No advice is authorized.",
+                                disposition="hold",
+                                usage=dict(charged),
+                            ),
+                        )
+                    raise
                 journal.append(run_id, event)
                 self._gate.notify_all()
 

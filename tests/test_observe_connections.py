@@ -202,6 +202,16 @@ def test_unavailable_provider_host_and_invalid_policy_edits_do_not_displace_curr
         )
     with pytest.raises(ValueError, match="matching"):
         _change(changed, "enable", "manual")
+    disabled = changed.update(dict(action="off", revision=changed.view()["revision"]))
+    assert disabled["policy"] == {**saved["policy"], "mode": "off"}
+    with pytest.raises(ValueError, match="unregistered"):
+        changed.update(
+            dict(action="configure", policy=saved["policy"], revision=disabled["revision"])
+        )
+    with pytest.raises(PermissionError, match="off"):
+        changed.session(
+            Ledger(Budget()), roles=("reflection",), disclosure=True, revision=disabled["revision"]
+        )
     removed = _change(changed, "remove", "manual")
     assert removed["policy"]["mode"] == "off" and not removed["policy"]["models"]
     with sqlite3.connect(book.path) as db:

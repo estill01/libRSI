@@ -88,6 +88,7 @@ def suggest(
     ledger: Ledger,
     outcome: Outcome,
     plan: Prepared,
+    allowed_choices: list[int],
 ) -> Outcome:
     projection = dict(
         decision=outcome.decision,
@@ -102,7 +103,12 @@ def suggest(
         "Request a follow-up suggestion",
         "Share only the decision, check statuses and pair counts. The measured outcome is fixed.",
         source="Connections",
-        evidence={"shared": projection, "revision": revision},
+        evidence={
+            "schema": "librsi.model-request/v1",
+            "status": "pending",
+            "shared": projection,
+            "revision": revision,
+        },
     )
     stale = False
 
@@ -113,6 +119,13 @@ def suggest(
             stale = True
             raise PermissionError("The comparison is no longer current")
 
+    def approved() -> bool:
+        try:
+            return bool(book.view()["revision"] == revision)
+        except Exception:
+            # Failure to reread authority is not permission to publish.
+            return False
+
     session = None
     advice = None
     try:
@@ -121,16 +134,25 @@ def suggest(
             revision=revision,
             disclosure=True,
             roles=("reflection",),
+            allowed_choices=allowed_choices,
             before_send=before_send,
         )
         answer = session.respond(request)
         before_send()
         # Never display raw model text or use it to authorize subsequent work.
-        advice = _FOLLOW_UP.get(answer.content["summary"])
+        if approved():
+            advice = _FOLLOW_UP.get(answer.content["summary"])
     except (PermissionError, RuntimeError, BudgetExceeded, ValueError):
         pass
     finally:
-        receipt = session.receipts[-1] if session and session.receipts else {}
+        receipt = (
+            session.receipts[-1]
+            if session and session.receipts
+            else {"schema": "librsi.model-request/v1", "status": "not_sent"}
+        )
+        if not approved():
+            advice = None
+            receipt["publication"] = "withheld"
         ctx.emit(
             "routing",
             "Model suggestion" if advice else "No usable model suggestion",
@@ -141,6 +163,10 @@ def suggest(
             disposition="proposed" if advice else "hold",
             limitation="Unverified suggestion only. No additional work or change is authorized.",
         )
+    # Emitting a receipt is itself a cooperative pause boundary.
+    if not approved():
+        advice = None
+        receipt["publication"] = "withheld"
     if stale or not plan.current():
         return historical(
             ctx,

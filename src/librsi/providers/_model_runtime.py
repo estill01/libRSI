@@ -68,13 +68,27 @@ class _Menu:
     """Pure model and effort eligibility shared by preview and dispatch."""
 
     def __init__(
-        self, catalog: Connections, state: Row, ledger: Ledger, monitor: RouteMonitor | None = None
+        self,
+        catalog: Connections,
+        state: Row,
+        ledger: Ledger,
+        monitor: RouteMonitor | None = None,
+        allowed_choices: Sequence[int] | None = None,
     ):
         self._catalog = catalog
         self._connections = state["connections"]
         self._policy = policy = state["policy"]
         self._ledger = ledger
         self._monitor = monitor
+        self._allowed = (
+            tuple(range(len(policy["models"])))
+            if allowed_choices is None
+            else tuple(allowed_choices)
+        )
+        if not self._allowed or any(
+            type(i) is not int or not 0 <= i < len(policy["models"]) for i in self._allowed
+        ):
+            raise PermissionError("select valid indexes in the reviewed policy")
         self.experts = tuple(
             _expert(i, m, self._connections[m["provider"]]["identity"], policy["output_tokens"])
             for i, m in enumerate(policy["models"])
@@ -120,6 +134,9 @@ class _Menu:
         blocks = []
         for i, (expert, row) in enumerate(zip(self.experts, policy["models"], strict=True)):
             if pin is not None and i != pin:
+                continue
+            if i not in self._allowed:
+                blocks.append("outside reviewed scope")
                 continue
             provider = self._catalog.providers.get(row["provider"])
             reason = self._eligible(provider, row, tokens, typed)
@@ -176,10 +193,16 @@ def preview(catalog: Connections, state: Row, request: ReasoningRequest) -> Row:
         ),
     )
     tokens = _size(reasoning_prompt(request), policy["output_tokens"])
-    _, eligible, basis = menu.route(request.kind, tokens, True, {"complexity": 0})
+    router, eligible, basis = menu.route(request.kind, tokens, True, {"complexity": 0})
+    indexes = {expert.name: i for i, expert in enumerate(menu.experts)}
+    selected = router.choose({"complexity": 0})
     return dict(
         selection=basis,
         token_ceiling=tokens,
+        primary=indexes[selected],
+        fallback=indexes[router.fallback]
+        if router.fallback != selected and policy["calls"] > 1
+        else None,
         choices=[i for i, expert in enumerate(menu.experts) if expert.root in eligible],
     )
 
@@ -197,6 +220,7 @@ class Session:
         disclosure: bool,
         before_send: Callable[[], None] | None,
         monitor: RouteMonitor | None,
+        allowed_choices: Sequence[int] | None = None,
     ) -> None:
         if (
             type(disclosure) is not bool
@@ -223,7 +247,7 @@ class Session:
                 model_calls=policy["calls"], tokens=policy["tokens"], max_cost_usd=policy["max_usd"]
             ),
         )
-        self._menu = _Menu(connections, state, self._ledger, monitor)
+        self._menu = _Menu(connections, state, self._ledger, monitor, allowed_choices)
         self._receipts: list[FrozenMap] = []
         self._records: list[tuple[Request, Decision]] = []
 

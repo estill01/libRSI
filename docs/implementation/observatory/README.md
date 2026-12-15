@@ -560,6 +560,9 @@ Users supply provider access outside the dashboard.
 - [`browser-notes.md`](browser-notes.md)
 - [`test_observe_goals_models.py`](../../../tests/test_observe_goals_models.py)
 - [`observatory-models.md`](../../observatory-models.md)
+- [`test_shorter_request_cannot_expand_reviewed_model_scope`](../../../tests/test_observe_connections_routing.py)
+- [`test_overrun_preserves_account_and_actual_cost_after_pending_request`](../../../tests/test_observe_goals_models.py)
+- [`test_revoke_at_return_checkpoint_drops_advice_and_keeps_bill`](../../../tests/test_observe_goals_models.py)
 
 ### O-29
 

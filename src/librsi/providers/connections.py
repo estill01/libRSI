@@ -272,10 +272,16 @@ class Connections:
         state = self._pinned(payload["revision"])
         directory = state["connections"]
         action = payload.get("action")
-        keys = {"action", "revision", "policy" if action == "configure" else "provider"}
+        keys = {"action", "revision"}
+        if action != "off":
+            keys.add("policy" if action == "configure" else "provider")
         if payload.keys() != keys:
             raise ValueError("unexpected connection fields")
-        if action == "configure":
+        if action == "off":
+            # Revocation must remain possible even after a registration has
+            # disappeared. Enabling again always requires fresh validation.
+            state["policy"]["mode"] = "off"
+        elif action == "configure":
             state["policy"] = _policy(payload["policy"], directory, self.providers)
         else:
             name = identifier(payload["provider"])
@@ -353,6 +359,7 @@ class Connections:
         disclosure: bool = False,
         before_send: Callable[[], None] | None = None,
         monitor: RouteMonitor | None = None,
+        allowed_choices: Sequence[int] | None = None,
     ) -> Session:
         """Bind exact settings and separately authorized roles to one investigation ledger."""
         from ._model_runtime import Session
@@ -365,4 +372,5 @@ class Connections:
             disclosure=disclosure,
             before_send=before_send,
             monitor=monitor,
+            allowed_choices=allowed_choices,
         )

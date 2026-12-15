@@ -144,3 +144,74 @@ def test_preview_checks_actual_model_menu_without_disclosure(tmp_path, block):
     assert not denied["ready"] and "Connections" in denied["questions"][0]
     assert host.preview(dict(payload, reflect=False))["ready"]
     assert book.view() == changed
+
+
+@pytest.mark.parametrize("stage", ["answer", "receipt"])
+def test_revoke_at_return_checkpoint_drops_advice_and_keeps_bill(tmp_path, stage):
+    events: list[dict] = []
+    returned = False
+
+    def answer(call):
+        nonlocal returned
+        returned = True
+        return Completion(_REPLY, model=call.model, tokens=19, cost_usd=0)
+
+    book = _book(tmp_path, answer)
+    host = Goals(tmp_path, connections=book)
+    revision = book.view()["revision"]
+    request = dict(goal=DEMO.objective, reflect=True, revision=revision)
+    preview = host.preview(request)
+
+    def boundary():
+        nonlocal returned
+        if returned and (stage == "answer" or events[-1]["title"] == "Model suggestion"):
+            returned = False
+            book.update(dict(action="off", revision=revision))
+
+    result = host.run(
+        dict(request, root=preview["root"]), Context("example", tmp_path, events.append, boundary)
+    )
+    assert result.evidence["model_proposal"] is None
+    assert result.evidence["model_receipt"]["publication"] == "withheld"
+    assert result.decision == "qualified" and result.usage["tokens"] == 19
+    assert book.view()["policy"]["mode"] == "off"
+    if stage == "answer":
+        assert not any(e["title"] == "Model suggestion" for e in events)
+
+
+def test_overrun_preserves_account_and_actual_cost_after_pending_request(tmp_path):
+    from dataclasses import replace
+
+    from librsi.observatory import Observatory
+    from librsi.observatory.reports import report
+
+    def answer(call):
+        return Completion(_REPLY, model=call.model, tokens=32, output_tokens=6, cost_usd=0.25)
+
+    book = _book(tmp_path, answer)
+    host = Goals(tmp_path, connections=book)
+    request = dict(goal=DEMO.objective, reflect=True, revision=book.view()["revision"])
+    preview = host.preview(request)
+    job = replace(
+        DEMO,
+        limits=preview["limits"],
+        run=lambda ctx: host.run(dict(request, root=preview["root"]), ctx),
+    )
+    with Observatory(tmp_path / "runs") as owner:
+        rid = owner.submit(job, submission="overrun")
+        result = owner.wait(rid, timeout=40)
+        pending = next(
+            e for e in result["events"] if e["title"] == "Request a follow-up suggestion"
+        )
+        early = owner.read(rid, through=pending["seq"])
+        assert early["unconfirmed_model_use"] and "Model use unconfirmed" in report(early)
+        assert "unconfirmed_model_use" not in result
+        assert result["state"] == "failed" and result["outcome"] is None
+        assert result["usage"]["cost_usd"] == 0.25
+        receipt = result["events"][-2]
+        assert receipt["disposition"] == "hold"
+        assert receipt["evidence"]["attempts"][0]["status"] == "overrun"
+        text = report(result)
+        assert "Requested  fixture / test" in text and "USD debit  0.25" in text
+        assert "Reported output tokens  6" in text
+        assert "model-only-text" not in text

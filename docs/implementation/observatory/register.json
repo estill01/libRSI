@@ -538,7 +538,10 @@
         "src/librsi/providers/_model_runtime.py",
         "docs/implementation/observatory/browser-notes.md",
         "tests/test_observe_goals_models.py",
-        "docs/observatory-models.md"
+        "docs/observatory-models.md",
+        "tests/test_observe_connections_routing.py::test_shorter_request_cannot_expand_reviewed_model_scope",
+        "tests/test_observe_goals_models.py::test_overrun_preserves_account_and_actual_cost_after_pending_request",
+        "tests/test_observe_goals_models.py::test_revoke_at_return_checkpoint_drops_advice_and_keeps_bill"
       ]
     },
     {

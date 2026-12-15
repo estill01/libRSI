@@ -2,14 +2,15 @@
 "use strict";
 
 const modelView=(()=>{
-  let book,policy,editing,editingIndex,writing=false;
+  let book,policy,editing,editingIndex,writing=null,changeId=0;
   const preferences={balanced:"Balanced",economy:"Economy",quality:"Maximum quality",latency:"Minimum latency",local:"Local only"};
   const modes={off:"Off",manual:"Manual",auto:"Automatic"};
   const registered=id=>book.connections.find(c=>c.provider===id);
   const provider=id=>book.providers.find(c=>c.id===id);
   const available=()=>book.providers.filter(p=>registered(p.id)?.enabled&&registered(p.id)?.health!=="changed");
   const source=p=>p.source==="none"?"No credential":p.source==="host"?"Managed by host":p.source;
-  const description=m=>(provider(m.provider)?.label||m.provider)+" / "+m.model+(m.effort==="default"?"":" · "+m.effort);
+  const account=p=>p.label===p.id?p.label:p.label+" ("+p.id+")";
+  const description=m=>(provider(m.provider)?account(provider(m.provider)):m.provider)+" / "+m.model+(m.effort==="default"?"":" · "+m.effort);
   const options=(items,current)=>items.map(([k,title])=>`<option value="${esc(k)}" ${String(k)===String(current)?"selected":""}>${esc(title)}</option>`).join("");
   const number=(id,label,value,min=0,max=1000000,step="any")=>`<label class="stack">${esc(label)}
     <input type="number" required id="${id}" min="${min}" max="${max}" step="${step}" value="${esc(value)}"></label>`;
@@ -30,7 +31,7 @@ const modelView=(()=>{
       c.health==="unavailable"?"Check the host and credential source. No inference was requested.":
       c.checked?fmt(c.models.length)+" models listed · Checked "+date(c.checked):"Model list has not been requested.";
     return `<section class="registered stack"><div class="between"><div class="pair">${glyph(p?.local?"work":"connections","gray")}
-      <div><h3>${esc(p?.label||id)}</h3><small>${p?.local?"Local":"Hosted"} · ${esc(valid?source(p):id)}</small></div></div>${badge(c)}</div>
+      <div><h3>${esc(p?account(p):id)}</h3><small>${p?.local?"Local":"Hosted"} · ${esc(valid?source(p):id)}</small></div></div>${badge(c)}</div>
       <p class="note">${esc(hint)}</p>
       <div class="actions">${valid&&p.discovery?btn("check","Check models","replay","sm",id,!p.ready||!c.enabled):""}
       ${valid?btn("useModel","Choose model","plus","sm",id,!c.enabled):""}
@@ -76,25 +77,37 @@ librsi observe --provider-factory my_app.models:register</pre>
     if(version===generation){book=snapshot;overview();}
   }
   async function change(action,value){
-    if(writing)return;
-    const version=generation;
-    writing=true;
+    // A catalog lookup may block on I/O. Allow revocation to win the
+    // revision check without waiting for the provider to respond.
+    if(writing&&!(writing==="check"&&["disable","off","remove"].includes(action)))
+      throw new ApiError("An update is pending. Wait for its receipt and try again.");
+    const version=generation, ticket=++changeId;
+    const origin=dialog.open?$("#dialogTitle"):null;
+    writing=action;
     try{
       const snapshot=await api("/api/connections",{action,revision:book.revision,...value});
-      if(version!==generation)return;
-      dialog.close();
+      if(version!==generation||ticket!==changeId)return;
+      if(!origin&&dialog.open&&dialog.querySelector("#policyForm,#choiceForm")) {
+        dialog.close();
+        book=snapshot;overview();
+        toast("The settings changed. Reopen and review the latest policy.");
+        return;
+      }
+      if(origin&&origin===$("#dialogTitle"))dialog.close();
       book=snapshot;
       overview();
       const message=action==="check"?"Catalog check · "+cap(registered(value.provider).health):
         action==="configure"?"Model policy saved. No inference requested.":action==="add"?"Connection added. No request sent.":"Connection updated.";
       toast(message);
-    }finally{writing=false;}
+    }catch(e){
+      if(version===generation&&ticket===changeId)throw e;
+    }finally{if(ticket===changeId)writing=null;}
   }
   function add(){
     const all=book.providers.filter(p=>!registered(p.id));
     show("Add a connection",`<p>Select a registered source. Access stays with the host. You can check for models after adding it.</p>
       <div class="list">${all.map(p=>`<button data-act="add" data-v="${esc(p.id)}" class="listItem">${glyph(p.local?"work":"connections")}
-        <span class="grow"><b>${esc(p.label)}</b><small>${esc(source(p))}</small></span>${tag(!p.ready?"Source missing":p.local?"Local":"Hosted",!p.ready?"orange":"")}${ico("plus")}</button>`).join("")}</div>
+        <span class="grow"><b>${esc(account(p))}</b><small>${esc(source(p))}</small></span>${tag(!p.ready?"Source missing":p.local?"Local":"Hosted",!p.ready?"orange":"")}${ico("plus")}</button>`).join("")}</div>
       <small>No credentials or endpoint addresses are accepted here. Additions do not authorize disclosure.</small>`);
   }
   function remove(id){
@@ -121,8 +134,13 @@ librsi observe --provider-factory my_app.models:register</pre>
       if(el.value!=="")policy.roles[el.dataset.role]=Number(el.value);
     }
   }
+  function allowChange(index){
+    const pins=Object.keys(policy.roles).filter(role=>policy.roles[role]===index);
+    if(pins.length)throw new ApiError("Reassign or clear these role pins before replacing this choice: "+pins.map(cap).join(", ")+".");
+  }
   function reorder(index,drop=false) {
     capture();
+    if(drop)allowChange(index);
     // Role pins identify a particular approved row even across a reorder.
     const pins=Object.entries(policy.roles).map(([role,i])=>[role,policy.models[i]]);
     const [m]=policy.models.splice(index,1);
@@ -177,6 +195,7 @@ librsi observe --provider-factory my_app.models:register</pre>
   }
   function modeHint(){
     const mode=$("#modelMode").value;
+    for(const el of $("#policyFields").querySelectorAll("input,select"))el.disabled=mode==="off";
     $("#policyFields").hidden=mode==="off";
     $("#escalateRow").hidden=mode!=="auto";
     $("#preference").closest("label").hidden=mode==="off";
@@ -188,7 +207,7 @@ librsi observe --provider-factory my_app.models:register</pre>
     editingIndex=index;
     editing=policy.models[index];
     const id=sourceID||editing?.provider||available()[0]?.id;
-    const accounts=available().map(p=>[p.id,p.label]);
+    const accounts=available().map(p=>[p.id,account(p)]);
     if(!accounts.some(([key])=>key===id))accounts.push([id,(provider(id)?.label||id)+" · Unavailable"]);
     show(editing?"Edit model":"Choose model",`<form id="choiceForm" autocomplete="off" class="stack loose">
       <label class="stack">Connection<select id="account">${options(accounts,id)}</select></label>
@@ -234,6 +253,7 @@ librsi observe --provider-factory my_app.models:register</pre>
       const id=$("#account").value;
       const m={provider:id,model:$("#modelId").value||$("#exactId").value.trim(),effort:$("#effort").value,revision:$("#modelRevision").value.trim(),
         usd_per_million:val("rate"),quality:val("quality"),reliability:val("reliability"),latency_ms:val("latency"),context:val("context")};
+      if(editing&&["model","provider","effort","revision"].some(k=>editing[k]!==m[k]))allowChange(editingIndex);
       if(!m.model)throw new ApiError("Select or enter an approved model ID.");
       if(!provider(id)?.local&&m.usd_per_million<=0)throw new ApiError("Enter the hosted provider’s approved upper rate before continuing.");
       if(policy.models.some((other,i)=>i!==editingIndex&&other.provider===id&&other.model===m.model&&other.effort===m.effort))
@@ -253,10 +273,20 @@ librsi observe --provider-factory my_app.models:register</pre>
     return change("configure",{policy});
   }
   function off(){
-    return change("configure",{policy:{...book.policy,mode:"off"}});
+    return change("off",{});
   }
   function field(el){
     if(el.id==="modelMode")modeHint();
+    if(["modelId","effort","exactId"].includes(el.id)){
+      // Model-specific terms and measurements do not transfer implicitly.
+      const local=provider($("#account").value)?.local;
+      $("#rate").value=local?"0":"";
+      $("#modelRevision").value="";
+      $("#quality").value="0.5";
+      $("#reliability").value="1";
+      $("#latency").value="1000";
+      $("#context").value="8192";
+    }
     if(el.id==="account")modelFields(el.value);
     if(el.id==="modelId"){
       $("#explicit").hidden=Boolean(el.value);
@@ -285,13 +315,14 @@ librsi observe --provider-factory my_app.models:register</pre>
 function receiptView(receipt){
   if(!receipt?.attempts)return "";
   return `<section class="stack"><h4>Model receipt</h4>
-    ${dl([["Role",cap(receipt.role)],["Selection",cap(receipt.selection)],["Eligible choices",receipt.eligibility?.eligible],["Result",cap(receipt.status)]])}
+    ${dl([["Role",cap(receipt.role)],["Selection",cap(receipt.selection)],["Eligible choices",receipt.eligibility?.eligible],["Result",cap(receipt.status)],["Suggestion",cap(receipt.publication)]])}
     ${receipt.attempts.map((a,i)=>{
       const asked=a.requested, got=a.reported||{};
       return `<div class="receipt stack"><div class="between"><b>Attempt ${i+1}</b>${statusTag(a.status)}</div>
         ${dl([["Requested",asked.provider+" / "+asked.model],["Requested revision",asked.revision||"Unpinned"],["Effort",asked.effort],
           ["Reported account",got.provider||"Unknown"],["Reported model",got.model||"Unknown"],["Reported revision",got.revision||"Unknown"],
           ["Reported effort",got.effort||"Unknown"],["Reported tokens",a.tokens==null?"Unknown":fmt(a.tokens)],
+          ["Reported output tokens",a.output_tokens==null?"Unknown":fmt(a.output_tokens)],
           ["Reported USD",a.cost_usd==null?"Unknown":money(a.cost_usd)],
           ["Ledger",fmt(a.charged_tokens)+" tokens · "+money(a.charged_usd)],["Cost source",cap(a.cost_source)]])}
         <small>${a.cost_source==="estimated"?"Ledger cost uses the configured upper rate.":a.cost_source==="unknown"?"The host retained an allowance. The actual charge is unknown.":"The provider reported the amount."}</small></div>`;
@@ -309,10 +340,12 @@ function modelUse(r){
 }
 function modelPanel(r){
   const use=modelUse(r);
+  if(r.unconfirmed_model_use)return '<section class="card stack"><h2>Model use unconfirmed</h2><p>There is no final receipt for this request. Totals cover only previous work. Check the host before retrying.</p></section>';
   if(!use)return "";
   const {receipt,event,charges,tokens}=use;
   const last=receipt.attempts.at(-1);
-  const text=r.outcome?r.outcome.evidence?.model_proposal:event?.disposition==="proposed"?event.detail:null;
+  const text=receipt.publication==="withheld"||["cancelled","failed","interrupted"].includes(r.state)?null:
+    r.outcome?r.outcome.evidence?.model_proposal:event?.disposition==="proposed"?event.detail:null;
   const label=charges==="unknown"?"Unknown cost · reserve retained":charges==="estimated"?"Estimated cost":"Reported cost";
   return `<section class="card stack">
     <div class="between"><h2>Model use</h2>${tag(text?"Proposal only":"No suggestion",text?"violet":"orange")}</div>

@@ -150,3 +150,21 @@ snapshot had four events, four recomputed matching SHA-256 revisions and no
 outcome. Findings search, the network trace and eight catalog links worked
 with zero subsequent HTTP requests. Direct file URLs are blocked by the
 test browser's managed policy, so the load check used the local HTTP path.
+
+### Revocation and charge checks
+
+While editing a registered fixture, deleting a pinned entry or replacing its
+model required explicit reassignment of the reflection role. The preview
+named the pinned account, model and effort. A later invocation of `unknown`
+at a synthetic rate of 10 per million tokens and a $1 limit retained
+$0.02751 for an unconfirmed charge. The receipt reported unknown tokens
+and cost. In a separate fixture with a 2.5-second catalog delay, **Turn off**
+completed before the list returned. The stale list lost the revision check
+with HTTP 409. The policy remained off after refresh.
+
+[Focused checks](../../../tests/test_observe_goals_models.py) also exercise
+revocation at both return checkpoints, a prefix with outstanding usage and
+a reported overrun. The final record kept the requested identity, 6 output
+tokens and the reported $0.25 charge even though the grant was zero.
+[Routing scope](../../../tests/test_observe_connections_routing.py) covers a
+shorter final request that would otherwise admit a second model.

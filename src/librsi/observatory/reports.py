@@ -75,6 +75,8 @@ def _model_receipt(evidence: Document) -> list[str]:
                 f"USD debit  {attempt['charged_usd']} · cost {attempt['cost_source']}",
             ]
         )
+        if attempt.get("output_tokens") is not None:
+            lines.append(f"Reported output tokens  {attempt['output_tokens']}")
         if "unknown" in (attempt["token_source"], attempt["cost_source"]):
             lines.append("A retained allowance may differ from the final invoice.")
     return lines
@@ -119,6 +121,13 @@ def report(run: Document) -> str:
                 "No terminal decision in this snapshot.",
                 run["events"][-1]["title"],
                 run["events"][-1].get("detail", ""),
+            ]
+        )
+    if run.get("unconfirmed_model_use"):
+        lines.extend(
+            [
+                "",
+                "Model use unconfirmed. Totals below cover only previous work. Reconcile any outstanding charge with the host.",
             ]
         )
     if warning := run["events"][-1].get("cleanup"):

@@ -23,7 +23,10 @@ and monitor with synthetic responses. It needs no account.
    preview. The host checks the current settings against a representative
    typed request using `book.preview_reasoning(request, revision=...)`.
    This performs local eligibility checks without starting a session.
-   The actual inputs and remaining budget must still pass admission.
+   Review the requested account, model, effort and any possible fallback.
+   The actual inputs and remaining budget must still pass admission. The
+   reviewed choices are a ceiling on disclosure, even if a shorter prompt
+   could fit a different model.
    Starting that investigation with reflection enabled **can incur
    model charges**. After measurement the model may suggest a follow-up.
    The task includes the decision, check outcomes and pair counts with a
@@ -182,7 +185,9 @@ with TemporaryDirectory() as scratch:
 
 Use `book.view()` for a read-only snapshot. Every `book.update` requires the
 current revision. The actions `add`, `check`, `disable`, `enable` and `remove`
-take `provider`. The `configure` action replaces the full `policy`. A changed
+take `provider`. The `off` action takes just the revision and disables
+inference even if registrations have changed. The `configure` action
+replaces the full `policy`. A changed
 revision invalidates pending sessions. Do a fresh review instead of retrying
 an edit automatically. A host may pass `before_send` to check revocation or
 cancellation immediately before each attempt. Already-sent data and external
@@ -197,6 +202,16 @@ A policy accepts up to 32 entries. Each has `provider`, `model` and optional
 govern automatic choices. Map `roles` to zero-based model indexes, for example
 `{"reflection": 1}` for the second entry. To try two reasoning efforts on
 one model, list that model twice with different authorized efforts.
+When editing a pinned entry in the browser, explicitly reassign or clear
+its role before removing or replacing it. Check fresh model-specific rates
+and version requirements after changing an account, model or effort.
+
+For the same restriction as the goal form, pass the reviewed
+`allowed_choices=preview["choices"]` to `book.session` with the same revision.
+These are indexes into the pinned policy. This can only narrow the set.
+A role pinned outside this subset is unavailable. The preview's primary
+and conditional fallback use the initial settings and default complexity.
+No fallback may spend resources the ledger no longer has.
 
 The session implements `ReasoningBackend`. Supply it to an `IntakeAgent`
 when the host has separately authorized disclosure of intake data and the
@@ -285,7 +300,10 @@ prompts, outputs, authorization headers and error bodies.
   A client timeout cannot prove that a remote service stopped work. Reconcile
   interrupted calls before authorizing more spend. When interrupted before
   a native decision, the receipt has no final `usage` and retains the maximum
-  debit per interrupted attempt. The shared ledger remains authoritative.
+  debit per interrupted attempt. A host that disappears before recording
+  a response can leave an Observatory snapshot with `unconfirmed_model_use`.
+  The previous totals are only a lower bound. Check the external invoice.
+  The shared ledger remains authoritative.
 
 ## Learn from outcomes
 

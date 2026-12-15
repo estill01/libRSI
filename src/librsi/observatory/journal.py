@@ -346,6 +346,20 @@ class Journal:
                     events.append(event)
             previous = events[-1]["revision"]
             last = events[-1]
+            model: Document = next(
+                (
+                    e.get("evidence", {})
+                    for e in reversed(events)
+                    if e["kind"] == "routing" and e.get("source") == "Connections"
+                ),
+                {},
+            )
+            # A previous zero is a confirmed subtotal, never a final receipt
+            # for an operation that may already have reached the provider.
+            pending = (
+                model.get("schema") == "librsi.model-request/v1"
+                and model.get("status") == "pending"
+            )
             return dict(
                 **head,
                 state=last["state"],
@@ -355,4 +369,5 @@ class Journal:
                 events=events,
                 outcome=last.get("outcome"),
                 usage=usage,
+                **({"unconfirmed_model_use": True} if pending else {}),
             )
