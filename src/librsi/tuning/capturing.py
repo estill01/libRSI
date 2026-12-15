@@ -155,6 +155,8 @@ class Capture[**P, R]:
         self._pending: set[str] = set()
         self._used = 0
         self._state = "open"
+        self._collecting = False
+        self._collected = False
         self._counts = dict.fromkeys(
             (*_DROPS, "accepted", "duplicates", "overrides", "after_capacity"), 0
         )
@@ -175,6 +177,8 @@ class Capture[**P, R]:
                     **self._counts,
                     state="full"
                     if len(self._rows) == self._capacity and not self._pending
+                    else "collected"
+                    if self._collected and self._state == "open"
                     else self._state,
                     component=self._name,
                     capacity=self._capacity,
@@ -248,7 +252,7 @@ class Capture[**P, R]:
 
     def _begin(self, args: tuple[Any, ...], kwargs: dict[str, Any]) -> str | None:
         with self._gate:
-            if self._state != "open":
+            if self._state != "open" or self._collected:
                 return None
             if len(self._rows) == self._capacity:
                 self._counts["overlap" if self._pending else "after_capacity"] += 1
@@ -318,8 +322,14 @@ class Capture[**P, R]:
 
     def __call__(self, /, *args: P.args, **kwargs: P.kwargs) -> R:
         """Perform exactly one original call, preserving its result or exception."""
-        identity = self._begin(args, kwargs)
         function = self._binding.function
+        with self._gate:
+            collecting = self._collecting
+        # During explicit collection the profiler observes the underlying
+        # callable, including calls through this wrapper, exactly once.
+        if collecting:
+            return function(*args, **kwargs)
+        identity = self._begin(args, kwargs)
         if identity is None:
             return function(*args, **kwargs)
         start = perf_counter_ns()
@@ -330,6 +340,17 @@ class Capture[**P, R]:
             raise
         self._finish(identity, perf_counter_ns() - start, False, result)
         return result
+
+    def collect(self, workload: Callable[[], object]) -> FrozenMap:
+        """Observe original calls inside one approved synchronous workload.
+
+        The registered project function must have a fixed signature. Only the
+        calling thread and outermost calls to this code are admitted. The
+        caller is authorizing the complete workload and local data collection.
+        """
+        from ._collection import collect
+
+        return collect(self, workload)
 
     def prepare(
         self,
@@ -352,7 +373,7 @@ class Capture[**P, R]:
                 raise Cancelled("capture cancelled")
             if self._state != "open" or not self._live():
                 raise RuntimeError(f"capture is {self._state}")
-            if self._pending:
+            if self._pending or self._collecting:
                 raise RuntimeError("wait for outstanding host calls to finish")
             if not allow_partial and any(self._counts[k] for k in _DROPS):
                 raise ValueError(

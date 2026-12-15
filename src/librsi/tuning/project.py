@@ -67,11 +67,10 @@ class Project:
         """Refuse a stale result on reopen or before a local decision."""
         self._current()
 
-    def bind(self, function: Fn) -> tuple[str, tuple[Case, ...]]:
-        """Match the supplied function, its source bytes and the independent inventory."""
+    def _match(self, function: Fn, entries: dict[str, bytes]) -> str:
+        """Resolve a callable in a single inspected snapshot without reading test inputs."""
         if not inspect.isfunction(function):
             raise TypeError("bind a plain synchronous module-level function")
-        entries = self._current()
         code = function.__code__
         filename = Path(code.co_filename)
         matches = [
@@ -103,9 +102,14 @@ class Project:
             for item in module.co_consts
         ):
             raise ValueError("loaded function differs from inspected source")
+        return str(row["id"])
+
+    def bind(self, function: Fn) -> tuple[str, tuple[Case, ...]]:
+        """Match the supplied function, its source bytes and the independent inventory."""
+        name = self._match(function, self._current())
         fixtures = literal_examples(
-            self.directory, row["id"], expected_root=self.application.root, exclude=self.exclude
+            self.directory, name, expected_root=self.application.root, exclude=self.exclude
         )
-        return row["id"], tuple(
+        return name, tuple(
             Case.call(args, kwargs, expected=answer) for args, kwargs, answer in fixtures
         )

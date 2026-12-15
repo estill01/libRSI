@@ -1,0 +1,123 @@
+# Find a comparison in an existing Python workflow
+
+Start with a **trusted, synchronous replay** you already own and a few
+functions that are safe to call again. You can keep the original call sites.
+No component is installed into the running application. Select a directory
+you have permission to inspect and choose functions whose arguments and
+answers you can handle safely.
+
+## See it run
+
+From a checkout or the extracted source distribution, install libRSI and
+run the [stockroom example](../examples/stockroom/run.py).
+
+```sh
+python examples/stockroom/run.py
+```
+
+A store gets a list of item numbers and needs the current quantity of
+each, including repeats and missing items. The application currently scans
+all movements for each requested item. It also supports building an index
+once per request. The workflow calls the existing function normally.
+
+The first six synthetic stores supply a workload profile. libRSI checks
+the reviewed functions for controls and ranks their measured self time.
+It retains no input values from those calls. A second replay provides up
+to 12 **different** stores for a local, in-memory comparison. A third set
+of eight stores has independent answers computed with SQLite. Only a
+qualified candidate reaches this final test.
+
+Read `suggested` and `active` separately. Even a qualified index leaves
+`scan` active. The benchmark has no application installation step. Timing
+noise, especially on a shared machine, can leave the recommendation unchanged.
+The final verification compares elapsed nanoseconds on eight groups. Its
+`checks` list contains any failed constraints. `net_positive` assumes
+50,000 similar requests and the same value of one dollar per second for
+elapsed investigation time and a second saved on a request. Those are
+illustrative units. The estimate excludes the host's setup, sampling,
+SQLite preparation, maintenance and adoption costs.
+
+## Connect your workload
+
+For the shortest interface, assume the host supplies `operation`, a
+trusted function with a keyword-only `Literal` setting, and two distinct
+zero-argument workloads that already call it.
+
+```python
+from librsi.autonomous import Budget
+from librsi.tuning import scout
+
+ranking = scout("./app", initial_workload, allow=[operation])
+if ranking.lead:
+    print(ranking.lead.component, ranking.lead.share)
+    window = ranking.capture(capacity=12)
+    print(window.collect(fresh_workload))
+    trial = window.prepare(budget=Budget(compute_units=120))
+    if trial.available:
+        recommendation = trial.run()
+        print(recommendation.result.disposition, trial.choice())
+else:
+    print(ranking.skipped)
+```
+
+1. **Measure.** Pass one to 64 previously imported plain functions from
+   the inspected project. Each must match the file, code and defaults.
+   `scout` runs the supplied workload once, or accepts a
+   [ProfileReport](tuning-profile.md) from the same project. For exclusions,
+   supply `Project.inspect(path, exclude=...)` as the first argument.
+   libRSI never imports the application for you. Profile time includes
+   instrumentation. The workload retains its normal effects.
+2. **Choose.** `ranking.opportunities` contains the eligible options in
+   priority order. The denominator includes all mapped functions, including
+   unregistered work. Each target needs at least three calls by default
+   and the map must cover at least half of observed self time. Use
+   `minimum_calls` and `minimum_time_coverage` to set explicit thresholds.
+   Inspect `ranking.controls` before replay. The allowed operations must
+   be safe across **all** declared choices. If no function supplies finite
+   controls, use [prepare](tuning.md) with a host-defined menu or alternative.
+3. **Collect only if authorized.** `ranking.capture()` opens a private
+   window for the top lead. Choose a different eligible function with
+   `component=...`. A wrapper call can supply individual examples.
+   Alternatively `window.collect(workload)` observes the original function
+   on the calling thread during that callback. It reads that function's
+   bound parameters at entry and its answer at return. Use `group="store"`
+   when calls share a family. All [retention limits](tuning-capture.md)
+   apply. Review omissions, discard the window with `cancel()` or proceed
+   with planning. Collection is single-use even if there are no observations.
+4. **Compare.** `prepare()` checks exact agreement with the recorded answers
+   and defaults to minimizing elapsed time. Give it `measure=...` and
+   `objective="minimize bytes"` for a host metric, or an `Objective`
+   with explicit constraints. The example uses [fresh verification
+   cases](tuning-impact.md) to check correctness and costs after qualification.
+   Review `trial.plan`. `run()` is the authorization to spend on comparison.
+   The budget covers trial measurements only. In the example the two
+   configurations each visit 8 development, 4 qualification and 8
+   verification stores up to three times, giving at most 120 calls.
+   The host owns both original replays and their separate costs.
+
+## Where collection stops
+
+Use CPython 3.12–3.14 with an available `sys.monitoring` profiler slot.
+Collect from a fixed-signature, undecorated top-level Python function
+in a stable module. There is no guessing how to pack variadic arguments,
+restore closure state, consume generators or measure asynchronous jobs.
+For these cases use a direct adapter. Collection accepts only the selected
+code in its original module namespace. It records the outermost activation
+of recursive calls. Other threads, other functions and non-default control
+values are excluded. An explicit value equal to the default is
+indistinguishable at entry. Replay supplies bound arguments, including
+defaults, in signature order.
+
+A failed workload, denied frame access, changed source or detected
+monitoring interference invalidates collection. An in-flight host call can
+still complete. Only use this API with trusted code. An alias using the
+same code and globals can be indistinguishable from the original. Avoid
+changing monitoring state during the callback. Literal controls do not
+establish that the choices are harmless. Never include privileged controls
+or workloads that cannot be safely replayed.
+
+The host is responsible for keeping the profiling, sampling and independent
+verification populations apart. There are no input fingerprints in the
+initial timing report. A match to recorded answers establishes compatibility
+with those examples. Separate checks are needed for the broader application
+contract, deployment and actual production outcomes.

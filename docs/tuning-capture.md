@@ -3,7 +3,10 @@
 Use `capture` when a trusted synchronous Python function already receives
 representative calls and it is safe to run those inputs again. Only calls
 through the returned wrapper are observed. No global hook is installed.
-Calling the original function bypasses collection.
+Calling the original function bypasses this wrapper. For a project-bound
+function, a separate [`window.collect(workload)` call](tuning-scout.md)
+can observe original calls during one approved workload using CPython's
+monitoring API.
 
 **Authorize data collection first.** The wrapper keeps copies of complete
 inputs and successful answers in process memory. Do not wrap calls carrying

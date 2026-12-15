@@ -31,15 +31,14 @@ Of 818 distinct named checks, 468 appear in those reports. For 217 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-12
+**Locally actionable** · R-13
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-12, X-03, X-04
-2. R-13, X-05
-3. E-12, R-01, R-12
-4. R-02
-5. R-03
+1. R-13, X-03, X-04
+2. E-12, R-01, R-12, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -130,7 +129,7 @@ Wave | Task | Needs | State | Effect
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
 7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | measured | mixed
-8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | active | not applicable
+8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
 9 | [R-13](#r-13) Freeze the candidate and compare independent builds | H-39, H-42, H-43, H-44, D-10, D-12, R-10, R-11, E-13 | planned | not applicable
 10 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
 10 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
@@ -441,7 +440,7 @@ Trusted plain functions and direct literal assertions only. The host owns global
 Related work includes B36, B46.
 
 - [`tuning-project.md`](../../../docs/tuning-project.md)
-- [`Project.bind`](../../../src/librsi/tuning/project.py#L70)
+- [`Project.bind`](../../../src/librsi/tuning/project.py#L107)
 - [`select`](../../../src/librsi/tuning/selection.py#L26)
 - [`test_a_faster_incompatible_method_is_not_efficacy_evidence`](../../../tests/test_tuning_project.py#L47)
 - [`test_contracts_cannot_become_holdouts_or_bypass_the_call_cap`](../../../tests/test_tuning_project.py#L125)
@@ -1286,8 +1285,8 @@ Capture holds approved input and answer snapshots locally. Replaying the same an
 
 Related work includes B36, B46.
 
-- [`capture`](../../../src/librsi/tuning/capturing.py#L395)
-- [`Capture.prepare`](../../../src/librsi/tuning/capturing.py#L334)
+- [`capture`](../../../src/librsi/tuning/capturing.py#L416)
+- [`Capture.prepare`](../../../src/librsi/tuning/capturing.py#L355)
 - [`tuning-capture.md`](../../../docs/tuning-capture.md)
 - [`test_capture_replays_pre_call_inputs_and_original_answers_on_a_frozen_split`](../../../tests/test_tuning_capture.py#L25)
 - [`test_no_hooks_payload_serialization_or_silent_omissions`](../../../tests/test_tuning_capture.py#L108)
@@ -1324,7 +1323,7 @@ By default at least half of all observed self time must map to the inspected app
 
 Related work includes B36, B46.
 
-- [`ProfileReport.rank`](../../../src/librsi/tuning/profiling.py#L77)
+- [`ProfileReport.rank`](../../../src/librsi/tuning/profiling.py#L145)
 - [`select`](../../../src/librsi/tuning/selection.py#L26)
 - [`tuning-profile.md`](../../../docs/tuning-profile.md)
 - [`test_choose_measured_profile_under_budget_before_running`](../../../tests/test_tuning_profile.py#L405)
@@ -1636,9 +1635,25 @@ Related work includes DSC-090, EXT-032, REV-4.
 
 Identify tunable controls among allowed host functions and choose an affordable measured lead. Keep observation, replay and scoring separate, refuse ambiguous samples and preserve an independent check.
 
-A trusted host must allow the functions, choose representative data and supply independent correctness checks where exact replay is insufficient.
+CPython monitoring observes explicitly approved, synchronous module-level code. Check the replay budget after selecting examples. Separate populations, trusted controls and independent correctness checks remain host responsibilities.
 
 Related work includes B36, B46.
+
+- [`scout`](../../../src/librsi/tuning/scouting.py#L62)
+- [`collect`](../../../src/librsi/tuning/_collection.py#L111)
+- [`Capture.collect`](../../../src/librsi/tuning/capturing.py#L344)
+- [`run.py`](../../../examples/stockroom/run.py)
+- [`tuning-scout.md`](../../../docs/tuning-scout.md)
+- [`test_rank_collect_then_qualify_a_fresh_workflow`](../../../tests/test_tuning_scout.py#L65)
+- [`test_coverage_and_eligibility_fail_closed_before_execution`](../../../tests/test_tuning_scout.py#L101)
+- [`test_permission_to_observe_never_approves_replay_or_expands_the_budget`](../../../tests/test_tuning_scout.py#L132)
+- [`test_capture_thread_depth_drops_and_cleanup`](../../../tests/test_tuning_scout.py#L147)
+- [`test_ambiguous_alias_never_supplies_examples_or_breaks_workload`](../../../tests/test_tuning_scout.py#L179)
+- [`test_workload_cancellation_and_exception_keep_the_original_callable`](../../../tests/test_tuning_scout.py#L195)
+- [`test_disabling_local_events_cannot_silently_truncate_evidence`](../../../tests/test_tuning_scout.py#L246)
+- [`test_frame_access_refusal_never_changes_the_workload`](../../../tests/test_tuning_scout.py#L262)
+- [`test_scout_limits_a_measured_shortlist_and_preserves_provenance`](../../../tests/test_tuning_scout.py#L280)
+- [`test_stockroom_oracle_checks_multiplicity_absence_and_order`](../../../tests/test_tuning_scout.py#L309)
 
 ### R-13
 

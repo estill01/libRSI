@@ -2436,14 +2436,30 @@
         "D-09",
         "D-11"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "B36",
         "B46"
       ],
       "acceptance": "Identify tunable controls among allowed host functions and choose an affordable measured lead. Keep observation, replay and scoring separate, refuse ambiguous samples and preserve an independent check.",
-      "limit": "A trusted host must allow the functions, choose representative data and supply independent correctness checks where exact replay is insufficient.",
-      "refs": [],
+      "limit": "CPython monitoring observes explicitly approved, synchronous module-level code. Check the replay budget after selecting examples. Separate populations, trusted controls and independent correctness checks remain host responsibilities.",
+      "refs": [
+        "src/librsi/tuning/scouting.py::scout",
+        "src/librsi/tuning/_collection.py::collect",
+        "src/librsi/tuning/capturing.py::Capture.collect",
+        "examples/stockroom/run.py",
+        "docs/tuning-scout.md",
+        "tests/test_tuning_scout.py::test_rank_collect_then_qualify_a_fresh_workflow",
+        "tests/test_tuning_scout.py::test_coverage_and_eligibility_fail_closed_before_execution",
+        "tests/test_tuning_scout.py::test_permission_to_observe_never_approves_replay_or_expands_the_budget",
+        "tests/test_tuning_scout.py::test_capture_thread_depth_drops_and_cleanup",
+        "tests/test_tuning_scout.py::test_ambiguous_alias_never_supplies_examples_or_breaks_workload",
+        "tests/test_tuning_scout.py::test_workload_cancellation_and_exception_keep_the_original_callable",
+        "tests/test_tuning_scout.py::test_disabling_local_events_cannot_silently_truncate_evidence",
+        "tests/test_tuning_scout.py::test_frame_access_refusal_never_changes_the_workload",
+        "tests/test_tuning_scout.py::test_scout_limits_a_measured_shortlist_and_preserves_provenance",
+        "tests/test_tuning_scout.py::test_stockroom_oracle_checks_multiplicity_absence_and_order"
+      ],
       "effect": "not applicable"
     },
     "R-13": {

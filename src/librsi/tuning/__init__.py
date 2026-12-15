@@ -7,6 +7,7 @@ from .capturing import Capture, capture
 from .operation import prepare_operation
 from .profiling import FunctionProfile, ProfileReport, profile_workload
 from .project import Project
+from .scouting import Scout, scout
 from .selection import Investigation, select
 from .study import Recommendation, Trial, prepare, tune
 from .workspace import Workspace, workspace
@@ -16,6 +17,8 @@ __all__ = [
     "Capture",
     "capture",
     "Project",
+    "Scout",
+    "scout",
     "Investigation",
     "select",
     "FunctionProfile",

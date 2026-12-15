@@ -44,6 +44,10 @@ project directory or changed component files. Replacing a file with an
 identical copy also invalidates the window. A failed callback propagates
 its exception after monitoring cleanup. No partial report is published.
 
+For keyword-only `Literal` controls, [scout](tuning-scout.md) can reuse
+this report, rank the registered functions and collect examples from a
+second workload without changing application call sites.
+
 ## Turn measured demand into a local comparison
 
 Continue in the same driver. Bind a registered option to its source. This

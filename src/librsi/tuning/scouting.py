@@ -1,0 +1,146 @@
+"""Shortlist previously approved, tunable functions using one measured Python workload."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from types import MappingProxyType
+from typing import Any
+
+from ..identity import FrozenMap
+from ._binding import Fn, bind_function, parameters, signature
+from ._collection import _fixed
+from .activity import Opportunity
+from .capturing import Capture, capture
+from .profiling import ProfileReport, profile_workload
+from .project import Project
+
+
+@dataclass(frozen=True, slots=True)
+class Scout:
+    """A private ranking. No arguments or answers have been collected by this tool."""
+
+    profile: ProfileReport
+    opportunities: tuple[Opportunity, ...]
+    controls: FrozenMap
+    skipped: FrozenMap
+    _project: Project = field(repr=False)
+    _functions: Mapping[str, Fn] = field(repr=False)
+
+    @property
+    def lead(self) -> Opportunity | None:
+        return self.opportunities[0] if self.opportunities else None
+
+    def capture(
+        self,
+        *,
+        component: str | None = None,
+        capacity: int = 32,
+        max_bytes: int = 1 << 20,
+        group: str | None = None,
+    ) -> Capture[..., Any]:
+        """Open a bounded window for the top lead or a named qualified alternative."""
+        if component is None and self.lead:
+            component = self.lead.component
+        if component is None or not any(op.component == component for op in self.opportunities):
+            raise ValueError("select a measured, eligible component")
+        function = self._functions[component]
+        if parameters(function) != self.controls[component]:
+            raise ValueError("registered controls changed after profiling")
+        return capture(
+            function,
+            name=component,
+            project=self._project,
+            capacity=capacity,
+            max_bytes=max_bytes,
+            group=group,
+            space=self.controls[component],
+        )
+
+
+def scout(
+    project: Project | str | Path,
+    workload: Fn | ProfileReport,
+    *,
+    allow: Sequence[Fn],
+    minimum_calls: int = 3,
+    minimum_time_coverage: float = 0.5,
+) -> Scout:
+    """Run one authorized profile, or reuse one. Only allowlisted functions are eligible.
+
+    A plain fixed-signature Python function is eligible when it matches the
+    approved project and exposes usable keyword-only Literal controls. A result
+    contains diagnostic omissions and no replayable values. Call capture()
+    explicitly to authorize collection for the chosen function.
+    """
+    if not isinstance(allow, Sequence) or not 1 <= len(allow) <= 64:
+        raise ValueError("supply one to 64 trusted functions")
+    if type(minimum_time_coverage) not in (float, int) or not 0 <= minimum_time_coverage <= 1:
+        raise ValueError("expected minimum time coverage between zero and one")
+    if type(minimum_calls) is not int or minimum_calls < 1:
+        raise ValueError("supply a positive minimum call count")
+    snapshot = project if isinstance(project, Project) else Project.inspect(project)
+    inventory = snapshot._current()
+    controls: dict[str, FrozenMap] = {}
+    functions: dict[str, Fn] = {}
+    skipped: dict[str, str] = {}
+    for function in allow:
+        name = snapshot._match(function, inventory)
+        if name in functions or name in skipped:
+            raise ValueError("register each operation once")
+        sig = signature(function)
+        if not _fixed(function, sig):
+            skipped[name] = "variable-signature"
+            continue
+        knobs = parameters(function)
+        if not knobs:
+            skipped[name] = "no-literal-controls"
+            continue
+        bind_function(
+            function, alternatives=None, space=knobs, initial=None, version=None, scorer=None
+        )
+        controls[name] = knobs
+        functions[name] = function
+    del inventory
+    if not functions:
+        raise ValueError("no eligible controls, register a space or alternatives with prepare")
+    if isinstance(workload, ProfileReport):
+        report = workload
+    else:
+        report = profile_workload(
+            snapshot.directory,
+            workload,
+            application=snapshot.application,
+            exclude=snapshot.exclude,
+            minimum_calls=minimum_calls,
+        )
+    # The workload itself can mutate code or options. Recheck the same snapshot.
+    inventory = snapshot._current()
+    for name, function in functions.items():
+        if snapshot._match(function, inventory) != name or parameters(function) != controls[name]:
+            raise ValueError("registered controls changed during profiling")
+    leads = report.rank(
+        application=snapshot.application,
+        minimum_calls=minimum_calls,
+        minimum_time_coverage=minimum_time_coverage,
+        components=tuple(functions),
+    )
+    observations = {f.component: f for f in report.functions}
+    coverage = report.time_coverage
+    for name in functions:
+        row = observations.get(name)
+        if coverage is None or coverage < minimum_time_coverage:
+            skipped[name] = "insufficient-coverage"
+        elif row is None or row.calls < minimum_calls:
+            skipped[name] = "insufficient-calls"
+        elif not row.self_ns:
+            skipped[name] = "no-measured-time"
+    return Scout(
+        report,
+        leads,
+        FrozenMap(controls),
+        FrozenMap(skipped),
+        snapshot,
+        MappingProxyType(functions),
+    )

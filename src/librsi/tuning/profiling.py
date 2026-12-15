@@ -33,6 +33,74 @@ def _check_slot() -> None:
         raise RuntimeError("an existing profiler is active")
 
 
+def _validate_workload(workload: Callable[[], object]) -> None:
+    if not callable(workload) or any(
+        check(workload)
+        for check in (
+            inspect.isgeneratorfunction,
+            inspect.iscoroutinefunction,
+            inspect.isasyncgenfunction,
+        )
+    ):
+        raise TypeError("expected a synchronous workload callback")
+
+
+def _monitor(
+    workload: Callable[[], object],
+    callbacks: dict[int, Callable[..., None]],
+    owner: str,
+    *,
+    code: CodeType | None = None,
+) -> int:
+    """Reserve the profiler slot for one callback and restore it on all exits."""
+    lost = local = False
+    previous: dict[int, Callable[..., object] | None] = {}
+    _check_slot()
+    try:
+        monitoring.use_tool_id(_SLOT, owner)
+    except ValueError as exc:
+        raise RuntimeError("another profiler just acquired the monitoring slot") from exc
+    try:
+        for event, callback in callbacks.items():
+            previous[event] = monitoring.register_callback(_SLOT, event, callback)
+        if code is None:
+            monitoring.set_events(_SLOT, sum(callbacks))
+        else:
+            if monitoring.get_local_events(_SLOT, code):
+                raise RuntimeError("existing local profiler events")
+            # Unwind is a global event. The callback filters by exact code and thread.
+            monitoring.set_local_events(_SLOT, code, _EVENTS.PY_START | _EVENTS.PY_RETURN)
+            local = True
+            monitoring.set_events(_SLOT, _EVENTS.PY_UNWIND)
+        started = perf_counter_ns()
+        result = workload()
+        elapsed = perf_counter_ns() - started
+    finally:
+        if monitoring.get_tool(_SLOT) == owner:
+            expected = sum(callbacks) if code is None else _EVENTS.PY_UNWIND
+            lost = monitoring.get_events(_SLOT) != expected
+            if local and code is not None:
+                lost |= monitoring.get_local_events(_SLOT, code) != (
+                    _EVENTS.PY_START | _EVENTS.PY_RETURN
+                )
+            monitoring.set_events(_SLOT, 0)
+            if local and code is not None:
+                monitoring.set_local_events(_SLOT, code, 0)
+            for event, original in previous.items():
+                active = monitoring.register_callback(_SLOT, event, original)
+                lost |= active is not callbacks[event]
+            monitoring.free_tool_id(_SLOT)
+        else:
+            lost = True
+    if inspect.iscoroutine(result) and inspect.getcoroutinestate(result) == inspect.CORO_CREATED:
+        result.close()
+    if inspect.isawaitable(result) or inspect.isasyncgen(result) or inspect.isgenerator(result):
+        raise TypeError("run the workload to completion inside the callback")
+    if lost:
+        raise ValueError("incomplete profile, monitoring changed")
+    return elapsed
+
+
 @dataclass(frozen=True, slots=True)
 class FunctionProfile:
     """Counts and durations for a single map component. Total excludes recursion overlap."""
@@ -243,34 +311,7 @@ class _Window:
             _EVENTS.PY_UNWIND: self._unwind,
         }
         owner = f"libRSI.profile_workload.{id(self)}"
-        previous: dict[int, Callable[..., object] | None] = {}
-        _check_slot()
-        try:
-            monitoring.use_tool_id(_SLOT, owner)
-        except ValueError as exc:
-            raise RuntimeError("another profiler just acquired the monitoring slot") from exc
-        try:
-            for event, callback in callbacks.items():
-                previous[event] = monitoring.register_callback(_SLOT, event, callback)
-            monitoring.set_events(_SLOT, sum(callbacks))
-            started = perf_counter_ns()
-            result = workload()
-            elapsed = perf_counter_ns() - started
-        finally:
-            if monitoring.get_tool(_SLOT) == owner:
-                monitoring.set_events(_SLOT, 0)
-                for event, original in previous.items():
-                    monitoring.register_callback(_SLOT, event, original)
-                monitoring.free_tool_id(_SLOT)
-            else:
-                self.invalid = True
-        if (
-            inspect.iscoroutine(result)
-            and inspect.getcoroutinestate(result) == inspect.CORO_CREATED
-        ):
-            result.close()
-        if inspect.isawaitable(result) or inspect.isasyncgen(result) or inspect.isgenerator(result):
-            raise TypeError("run the workload to completion inside the callback")
+        elapsed = _monitor(workload, callbacks, owner)
         if self.invalid or self.stack:
             raise ValueError("ambiguous or incomplete profile, check for reloaded code")
         return elapsed
@@ -310,15 +351,7 @@ def profile_workload(
     to prevent execution on a changed project. Exclusions apply to both inspections.
     The workload owns its side effects and must consume any streams or awaitables.
     """
-    if not callable(workload) or any(
-        check(workload)
-        for check in (
-            inspect.isgeneratorfunction,
-            inspect.iscoroutinefunction,
-            inspect.isasyncgenfunction,
-        )
-    ):
-        raise TypeError("expected a synchronous workload callback")
+    _validate_workload(workload)
     if type(minimum_calls) is not int or minimum_calls < 1:
         raise ValueError("supply a positive minimum call count")
     if isinstance(exclude, str):

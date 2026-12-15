@@ -7,6 +7,10 @@ timing comparison is `tune(function, cases)`. Each `Case(value, answer)`
 supplies a required exact result. A result of `None` for the recommended
 configuration means keep the baseline.
 
+Already have a trusted workload? [Find a comparison](tuning-scout.md)
+by profiling allowed functions and collecting a bounded, separate window
+of original calls. You can keep your existing call sites.
+
 ## A complete comparison
 
 This example optimizes encoded size and checks every decoded payload.
