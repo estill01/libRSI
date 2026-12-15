@@ -382,6 +382,25 @@
       ]
     },
     {
+      "id": "C9",
+      "title": "Distinguish a learned policy from its fallback",
+      "needs": [
+        "C3",
+        "C4",
+        "E4"
+      ],
+      "capabilities": [
+        "K13",
+        "K24",
+        "K49"
+      ],
+      "acceptance": "Bind a pinned Discovery policy to its eligible unassisted choice, advice or abstention, supporting history and costs. Keep unknown historical decisions, changed choices, qualification and measured benefit distinct.",
+      "verify": "Read real learned, unavailable and abstained decisions in a fresh read-only client. Exercise replay, earlier journals, altered evidence, hidden fields and limits. Compare the original and final choices.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
       "id": "D1",
       "title": "Bind a provider receipt to native reasoning",
       "needs": [
@@ -472,6 +491,46 @@
         "docs/implementation/operations/generation/README.md",
         "tests/test_model_proposals.py"
       ]
+    },
+    {
+      "id": "D5",
+      "title": "Reconcile repeated reasoning charges",
+      "needs": [
+        "D1",
+        "E4"
+      ],
+      "capabilities": [
+        "K02",
+        "K04",
+        "K14",
+        "K40"
+      ],
+      "acceptance": "A reused reasoning backend must not reassign an earlier charge to a new pass. Treat unconfirmed work separately from settled, pending and zero usage. Retain durable recovery semantics.",
+      "verify": "Compare two charges from identical inputs across profiles with the underlying account. Check interrupted and repeated dispatch, shared accounting, concurrent callers and the existing provider adapter.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "D6",
+      "title": "Measure a typed model proposal in AdaptiveLoop",
+      "needs": [
+        "D3",
+        "D5",
+        "F3"
+      ],
+      "capabilities": [
+        "K02",
+        "K04",
+        "K10",
+        "K49",
+        "K54"
+      ],
+      "acceptance": "Run an explicitly bounded local structured generation on synthetic observations. Use the existing validator, experiments and independent checks. Report a rejected proposal if the provider fails. Preserve earlier unstructured failures.",
+      "verify": "Predeclare domain, permission, accounting, direct comparator and stop. Check model, proposal, training and verification receipts and confirm replay does no extra work.",
+      "state": "planned",
+      "effect": "unmeasured",
+      "evidence": []
     },
     {
       "id": "E1",
@@ -775,8 +834,11 @@
       "acceptance": "Expose bounded inferred leads through the existing workspace map under explicit startup consent. Keep measured activity, registered targets and authority separate. Never trigger application code or new scans from the browser.",
       "verify": "Check mixed languages, a project with no leads, label review, omitted paths, measured counters, read-only access, limits, no automatic scans and mobile usability.",
       "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "Read-only startup and seven map-specific checks passed. Browser use and navigation pending.",
+      "evidence": [
+        "docs/implementation/operations/applications/map.md",
+        "tests/test_observe_application_map.py"
+      ]
     },
     {
       "id": "G6",
@@ -962,7 +1024,10 @@
         "C7",
         "C8",
         "G5",
-        "G6"
+        "G6",
+        "C9",
+        "D5",
+        "D6"
       ],
       "capabilities": [
         "K40",
