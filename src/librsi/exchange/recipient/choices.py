@@ -501,6 +501,26 @@ def _slate(
     return keys
 
 
+def _slate_root(
+    binding: str | None,
+    policy: Policy,
+    profile: Profile,
+    alternatives: Sequence[Alternative],
+    candidate_roots: Sequence[str],
+) -> str:
+    """Commit in method and package order, with no dependency on a live source."""
+    return digest(
+        [
+            "exchange.slate.v1",
+            binding,
+            policy.to_dict(),
+            profile.to_dict(),
+            [a.to_dict() for a in alternatives],
+            list(candidate_roots),
+        ]
+    )
+
+
 def _compare(
     profile: Profile,
     releases: Sequence[Release],
@@ -562,16 +582,7 @@ def _compare(
             winner, best = option, net
 
     assert winner.method is not None
-    request = digest(
-        [
-            "exchange.slate.v1",
-            binding,
-            policy.to_dict(),
-            profile.to_dict(),
-            [a.to_dict() for a in alternatives],
-            [c.root for c in candidates],
-        ]
-    )
+    request = _slate_root(binding, policy, profile, alternatives, [c.root for c in candidates])
     return Decision(
         action=winner.kind,
         selected=winner.package,

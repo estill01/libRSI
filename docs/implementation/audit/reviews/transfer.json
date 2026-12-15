@@ -143,7 +143,10 @@
       "src/librsi/exchange/bridge.py::Recipient.approve",
       "src/librsi/exchange/bridge.py::Recipient.review",
       "src/librsi/exchange/recipient/workflow.py::_cohorts",
-      "src/librsi/exchange/recipient/workflow.py::Agent.screen"
+      "src/librsi/exchange/recipient/workflow.py::Agent.screen",
+      "src/librsi/exchange/recipient/workflow.py::Agent.attach_cohorts",
+      "src/librsi/exchange/recipient/_archive.py::check_archive",
+      "src/librsi/exchange/recipient/_archive.py::verify_supplement"
     ],
     "tests": [
       "tests/test_exchange_recipient.py::test_prespecification_and_grants_are_independent_and_cannot_be_rebound",
@@ -164,10 +167,14 @@
       "tests/test_exchange_panel_cohorts.py::test_new_disclosure_during_registry_refresh_precedes_the_final_reservation",
       "tests/test_exchange_panel_cohorts.py::test_older_mixed_screen_preserves_audit_but_cannot_establish_freshness",
       "tests/test_exchange_alternative_strata.py::test_repeating_a_successful_local_subset_cannot_clear_two_protections",
-      "tests/test_exchange_alternative_strata.py::test_failure_and_breach_counts_must_fit_inside_the_remaining_attempts"
+      "tests/test_exchange_alternative_strata.py::test_failure_and_breach_counts_must_fit_inside_the_remaining_attempts",
+      "tests/test_exchange_cohort_archive.py::test_archives_only_exclude_previous_panels_and_never_reactivate_the_old_study",
+      "tests/test_exchange_cohort_archive.py::test_missing_revised_or_duplicated_inputs_cannot_reseal_history",
+      "tests/test_exchange_cohort_archive.py::test_supplements_cannot_cross_owner_boundaries_or_renew_withdrawn_authority",
+      "tests/test_exchange_cohort_archive.py::test_inconsistent_supplement_fails_closed_before_dispatch"
     ],
     "verdict": "covered",
-    "finding": "The grant binds the selected comparison, action, panel and expiry. Freshness checks include external and previously observed groups. A shared result of about 0.30 cannot outrank a local 0.375 merely because local uncertainty is larger. Revocation prevents new dispatch and retains prepaid usage. In-flight host calls need cooperative cancellation. An Agent screen reserves its trial identity before charging. Lost trial authority stops monitoring before prepayment. A cancellation during the last source read or a pending monitor during a renewal blocks new authority. Historical evidence alone is insufficient. Restarted trials check prior screen digests for local strata and unselected replications. The check happens at reservation time, leaving completed replay unchanged. A host cannot use one identical cohort for two disjoint local protections or omit recorded failures from the parent comparison.",
+    "finding": "The grant binds the selected comparison, action, panel and expiry. Freshness checks include external and previously observed groups. A shared result of about 0.30 cannot outrank a local 0.375 merely because local uncertainty is larger. Revocation prevents new dispatch and retains prepaid usage. In-flight host calls need cooperative cancellation. An Agent screen reserves its trial identity before charging. Lost trial authority stops monitoring before prepayment. A cancellation during the last source read or a pending monitor during a renewal blocks new authority. Historical evidence alone is insufficient. Restarted trials check prior screen digests for local strata and unselected replications. The check happens at reservation time, leaving completed replay unchanged. A host cannot use one identical cohort for two disjoint local protections or omit recorded failures from the parent comparison. The host may reconstruct missing exclusion commitments from the original profile, alternatives and release snapshots. A supplement cannot renew authority or alter earlier study results.",
     "gap": ""
   },
   "T-09": {

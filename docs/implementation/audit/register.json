@@ -5753,7 +5753,7 @@
         "X-13",
         "X-15"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "EX-5",
         "T-08",
@@ -5761,7 +5761,18 @@
       ],
       "acceptance": "Use original retained host inputs to reconstruct only the missing exact cohort commitments. Verify each input and keep historical authorizations, expiries and outcomes unchanged.",
       "limit": "Recovery needs original inputs. An unknown original cannot establish a fresh cohort.",
-      "refs": [],
+      "refs": [
+        "src/librsi/exchange/bridge.py",
+        "src/librsi/exchange/recipient/choices.py",
+        "src/librsi/exchange/recipient/workflow.py",
+        "src/librsi/exchange/recipient/_archive.py",
+        "tests/test_exchange_cohort_archive.py",
+        "docs/exchange-recipient.md",
+        "tests/test_exchange_cohort_archive.py::test_archives_only_exclude_previous_panels_and_never_reactivate_the_old_study",
+        "tests/test_exchange_cohort_archive.py::test_missing_revised_or_duplicated_inputs_cannot_reseal_history",
+        "tests/test_exchange_cohort_archive.py::test_supplements_cannot_cross_owner_boundaries_or_renew_withdrawn_authority",
+        "tests/test_exchange_cohort_archive.py::test_inconsistent_supplement_fails_closed_before_dispatch"
+      ],
       "effect": "not applicable"
     }
   }

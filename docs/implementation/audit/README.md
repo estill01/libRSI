@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1454 distinct tests across the reviews and work register, including 569 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1458 distinct tests across the reviews and work register, including 569 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1125 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1129 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-26, R-25, X-11, X-12, X-16
+**Locally actionable** · D-26, R-25, X-11, X-12
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-26, R-25, X-03, X-04, X-11, X-12, X-16
+1. D-26, R-25, X-03, X-04, X-11, X-12
 2. R-24, X-05
 3. R-02
 4. R-03
@@ -225,7 +225,7 @@ Wave | Task | Needs | State | Effect
 18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
 18 | [X-15](#x-15) Bind prior local evidence to retained trial and monitoring records | X-14 | checked | not applicable
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
-19 | [X-16](#x-16) Recover missing exposure commitments from a matching historical slate | X-13, X-15 | planned | not applicable
+19 | [X-16](#x-16) Recover missing exposure commitments from a matching historical slate | X-13, X-15 | checked | not applicable
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
 21 | [E-29](#e-29) Check whether a simple direct policy already chooses the proposed actions | E-22, E-23 | reviewed | not applicable
 21 | [H-52](#h-52) Preserve large counts from proposal comparison through history replay | H-49, E-23 | checked | not applicable
@@ -1319,8 +1319,8 @@ Previously granted remote advice can remain live until its next refresh. Local r
 
 Related work includes EX-5, T-08, T-09.
 
-- [`Recipient._require_owner`](../../../src/librsi/exchange/bridge.py#L383)
-- [`_StudyRecipient._require_owner`](../../../src/librsi/exchange/recipient/workflow.py#L205)
+- [`Recipient._require_owner`](../../../src/librsi/exchange/bridge.py#L398)
+- [`_StudyRecipient._require_owner`](../../../src/librsi/exchange/recipient/workflow.py#L206)
 - [`test_raw_trial_cannot_claim_a_screened_id_before_its_grant_or_upgrade_its_result`](../../../tests/test_audit_recipient_guard.py#L21)
 - [`test_direct_rebinding_cannot_restore_a_suspended_agent_route`](../../../tests/test_audit_recipient_guard.py#L49)
 - [`test_missing_original_grant_blocks_both_lease_paths`](../../../tests/test_audit_recipient_guard.py#L89)
@@ -1744,9 +1744,9 @@ Final reads and grant transactions check local authority. A remote change can st
 
 Related work includes EX-5, T-08, T-09.
 
-- [`Agent._finish`](../../../src/librsi/exchange/recipient/workflow.py#L551)
-- [`Recipient.approve`](../../../src/librsi/exchange/bridge.py#L619)
-- [`Recipient.review`](../../../src/librsi/exchange/bridge.py#L593)
+- [`Agent._finish`](../../../src/librsi/exchange/recipient/workflow.py#L588)
+- [`Recipient.approve`](../../../src/librsi/exchange/bridge.py#L634)
+- [`Recipient.review`](../../../src/librsi/exchange/bridge.py#L608)
 - [`test_cancellation_during_final_refresh_cannot_authorize_advice`](../../../tests/test_exchange_live_revocation.py#L180)
 - [`test_monitor_cannot_outlive_earlier_advice_approval_at_refresh`](../../../tests/test_exchange_live_revocation.py#L225)
 - [`test_monitor_replay_checks_withdrawal_after_refresh`](../../../tests/test_exchange_live_revocation.py#L249)
@@ -4150,3 +4150,14 @@ Use original retained host inputs to reconstruct only the missing exact cohort c
 Recovery needs original inputs. An unknown original cannot establish a fresh cohort.
 
 Related work includes EX-5, T-08, T-09.
+
+- [`bridge.py`](../../../src/librsi/exchange/bridge.py)
+- [`choices.py`](../../../src/librsi/exchange/recipient/choices.py)
+- [`workflow.py`](../../../src/librsi/exchange/recipient/workflow.py)
+- [`_archive.py`](../../../src/librsi/exchange/recipient/_archive.py)
+- [`test_exchange_cohort_archive.py`](../../../tests/test_exchange_cohort_archive.py)
+- [`exchange-recipient.md`](../../../docs/exchange-recipient.md)
+- [`test_archives_only_exclude_previous_panels_and_never_reactivate_the_old_study`](../../../tests/test_exchange_cohort_archive.py#L54)
+- [`test_missing_revised_or_duplicated_inputs_cannot_reseal_history`](../../../tests/test_exchange_cohort_archive.py#L109)
+- [`test_supplements_cannot_cross_owner_boundaries_or_renew_withdrawn_authority`](../../../tests/test_exchange_cohort_archive.py#L131)
+- [`test_inconsistent_supplement_fails_closed_before_dispatch`](../../../tests/test_exchange_cohort_archive.py#L165)

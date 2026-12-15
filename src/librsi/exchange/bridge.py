@@ -366,10 +366,25 @@ class Recipient(Journal):
         if trial_id in self._rows(db, "exchange_revocations"):
             raise PermissionError("study withdrawn")
 
+    def _supplements(
+        self, db: sqlite3.Connection | None, screens: dict[str, Row]
+    ) -> dict[str, list[str]]:
+        from .recipient._archive import verify_supplement
+
+        additions = self._rows(db, "exchange_screen_cohorts")
+        if not additions.keys() <= screens.keys():
+            raise ValueError("missing screen for cohort supplement")
+        return {
+            key: verify_supplement(self.profile, key, screens[key], record)
+            for key, record in additions.items()
+        }
+
     def _require_unseen(self, db: sqlite3.Connection | None, cohorts: set[str]) -> None:
         """Check all screens at reservation time, without disallowing later replay."""
-        for screen in self._rows(db, "exchange_screens").values():
-            recorded = screen.get("cohorts")
+        screens = self._rows(db, "exchange_screens")
+        recovered = self._supplements(db, screens)
+        for study_id, screen in screens.items():
+            recorded = screen.get("cohorts", recovered.get(study_id))
             if recorded is None:
                 # Older journals retained only primary aggregate reports.
                 recorded = [

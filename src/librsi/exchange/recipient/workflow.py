@@ -40,6 +40,7 @@ from ..contracts import (
 from ..portable import Publication, evaluate
 from ..registry import ExchangeError, Source
 from ..scoring import Profile, assess
+from . import _archive
 from .choices import (
     Alternative,
     Candidate,
@@ -417,6 +418,42 @@ class Agent(Journal):
         if not screen:
             raise ValueError("unknown recipient study")
         return screen
+
+    def cohort_gaps(self) -> tuple[str, ...]:
+        """List old screens without a complete set of known group commitments."""
+        with self._db() as db:
+            screens = self._rows(db, "exchange_screens")
+            recovered = self._v1._supplements(db, screens)
+            return tuple(
+                key for key, row in screens.items() if "cohorts" not in row and key not in recovered
+            )
+
+    def attach_cohorts(
+        self,
+        study_id: str,
+        profile: Profile,
+        *,
+        alternatives: Sequence[Alternative] = (),
+        releases: Sequence[Release] = (),
+    ) -> tuple[str, ...]:
+        """Recover exclusions offline using exact archived inputs from an older screen.
+
+        Only group commitments are added to this profile. No decision, permission
+        or expiry changes, even if every archived input is still available.
+        """
+        screen = self._screen(study_id)
+        local, archived = _archive.check_archive(
+            self.profile, study_id, screen, profile, alternatives, releases
+        )
+        cohorts = _cohorts(archived, local)
+        record = dict(
+            scope=_archive.scope(self.profile, study_id, screen, cohorts), cohorts=cohorts
+        )
+        with self._db(write=True) as db:
+            if self._rows(db, "exchange_screens").get(study_id) != screen:
+                raise PermissionError("historical screen changed during recovery")
+            self._append(db, "exchange_screen_cohorts", study_id, record)
+        return tuple(cohorts)
 
     def _open(
         self,
@@ -825,8 +862,12 @@ class Agent(Journal):
         key = _trial_id(Decision.from_dict(screen["decision"]))
         with self._db() as db:
             effects = self._rows(db, "exchange_impacts")
+            supplement = self._rows(db, "exchange_screen_cohorts").get(study_id)
+            if supplement is not None:
+                _archive.verify_supplement(self.profile, study_id, screen, supplement)
             return {
                 **screen,
+                **({"cohort_supplement": supplement} if supplement is not None else {}),
                 "study_id": study_id,
                 "trial_id": key,
                 "grant": self._rows(db, "exchange_trial_grants").get(key),
