@@ -72,6 +72,22 @@ that result and the ordinary historical replay, forward shadow, independent revi
 application, produced-state verification, and rollback owners rather than introducing
 a service-specific lifecycle.
 
+### Typed input and spending limits
+
+Pass a positive JSON integer for `max_actions`. Use an explicit JSON boolean for
+`allow_application` on HTTP. Omission leaves it false. Text and numeric
+substitutes are refused. The MCP managed operation checks its action count
+and leaves application disabled. In every case the bound on work is separate
+from approval of a change.
+
+The CLI and HTTP readers reject duplicate member names and nonfinite values
+before interpreting inputs. HTTP checks the bounded POST body before request
+model parsing. When supplying Python mappings, or using an upstream parser
+such as an MCP transport, reject duplicates during the first parse. A later
+reader cannot recover names already overwritten by that parser.
+[Canonical records](external-agent-protocol.md) preserve JSON number types,
+including `1` versus `1.0`. Key order and insignificant whitespace do not matter.
+
 ## HTTP v1
 
 `librsi-http --data-dir .librsi` binds to `127.0.0.1:8000` by default. The maintained

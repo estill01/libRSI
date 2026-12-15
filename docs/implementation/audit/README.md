@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1612 distinct tests across the reviews and work register, including 620 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1626 distinct tests across the reviews and work register, including 626 cited by the original 196. It follows 5 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The candidate wheel at `2eea04e` has 51 passing cases from 49 distinct functions across [38 cases on CPython 3.12.14](evidence/installed-2eea04e.json) and [13 cases on CPython 3.12.14](evidence/lifecycle-2eea04e.json). 6 candidate inputs have changed. 66 criteria cite at least one such function.
+The candidate wheel at `2eea04e` has 51 passing cases from 49 distinct functions across [38 cases on CPython 3.12.14](evidence/installed-2eea04e.json) and [13 cases on CPython 3.12.14](evidence/lifecycle-2eea04e.json). 11 candidate inputs have changed. 66 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json), [20 passing cases on `61d6206`](evidence/installed-61d6206.json). Across all wheels 113 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1255 distinct named checks, 469 appear in those reports. For 189 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1261 distinct named checks, 469 appear in those reports. For 189 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · H-102, H-104
+**Locally actionable** · H-102
 
 **Awaiting independent input** · X-03, X-04
 
-1. H-102, H-104, X-03, X-04
+1. H-102, X-03, X-04
 2. R-27, X-05
 3. R-02
 4. R-03
@@ -282,7 +282,7 @@ Wave | Task | Needs | State | Effect
 38 | [H-101](#h-101) Reduce repeated evidence reconstruction inside a synchronous decision | R-26, H-73 | checked | not applicable
 38 | [H-102](#h-102) Reduce repeated traversal of shared canonical records | R-26, H-73 | planned | not applicable
 38 | [H-103](#h-103) Reject ambiguous records and distinguish exact metadata during decode | R-26 | checked | not applicable
-39 | [H-104](#h-104) Require unambiguous public workflow inputs | H-103 | planned | not applicable
+39 | [H-104](#h-104) Require unambiguous public workflow inputs | H-103 | checked | not applicable
 40 | [R-27](#r-27) Measure native adoption costs and check upgraded readers | H-101, H-102, H-103, H-104 | planned | not applicable
 41 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, R-26, R-27, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 42 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
@@ -1817,7 +1817,7 @@ Related work includes DSC-090, EXT-032, REV-4.
 - [`focused-22ee979.json`](../../../docs/implementation/audit/evidence/focused-22ee979.json)
 - [`installed_record`](../../../docs/implementation/audit/plan.py#L233)
 - [`test_same_count_with_an_unreviewed_parameter_is_rejected_before_execution`](../../../tests/test_audit_observe.py#L131)
-- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L167)
+- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L171)
 - [`focused-267148e.json`](../../../docs/implementation/audit/evidence/focused-267148e.json)
 
 ### D-12
@@ -1906,11 +1906,13 @@ A static match cannot show that a branch ran or that the check measures a useful
 
 Related work includes DSC-090.
 
-- [`inspect`](../../../docs/implementation/audit/assertion_sites.py#L238)
+- [`inspect`](../../../docs/implementation/audit/assertion_sites.py#L261)
 - [`verify_graph.py`](../../../docs/implementation/audit/verify_graph.py)
 - [`test_check_locations_cover_each_cited_test_including_delegated_cases`](../../../tests/test_audit_plan.py#L146)
 - [`test_rechecks_current_bytes_and_rejects_bare_or_disappeared_tests`](../../../tests/test_audit_assertion_sites.py#L49)
 - [`test_only_verified_scenario_helpers_supply_wrapper_ranges`](../../../tests/test_audit_assertion_sites.py#L89)
+- [`_local_async`](../../../docs/implementation/audit/assertion_sites.py#L151)
+- [`test_only_an_immediately_run_local_coroutine_contributes_checks`](../../../tests/test_audit_assertion_sites.py#L126)
 
 ### H-45
 
@@ -2153,7 +2155,7 @@ Review [all 20 criteria](graph.html#A-08) in this group.
 - [`verify_graph.py`](../../../docs/implementation/audit/verify_graph.py)
 - [`test_exact_transfer_receipt_binds_one_reviewed_case_per_criterion`](../../../tests/test_audit_transfer_observe.py#L14)
 - [`test_mismatched_or_incomplete_observation_is_rejected`](../../../tests/test_audit_transfer_observe.py#L29)
-- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L167)
+- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L171)
 
 ### A-09
 
@@ -2862,7 +2864,7 @@ Related work includes DEP-004, DSC-089, REV-4.
 - [`build-followup.md`](../../../docs/implementation/audit/build-followup.md)
 - [`build-bab6fae.json`](../../../docs/implementation/audit/evidence/build-bab6fae.json)
 - [`installed-bab6fae.json`](../../../docs/implementation/audit/evidence/installed-bab6fae.json)
-- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L167)
+- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L171)
 
 ### H-58
 
@@ -3822,7 +3824,7 @@ Related work includes DSC-089, DEP-004, REV-4.
 - [`test_reviews_reject_forged_assertions_and_collisions`](../../../tests/test_audit_plan.py#L111)
 - [`test_frontier_separates_actionable_work_from_independent_decisions`](../../../tests/test_audit_plan.py#L128)
 - [`test_check_locations_cover_each_cited_test_including_delegated_cases`](../../../tests/test_audit_plan.py#L146)
-- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L167)
+- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L171)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
 - [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L65)
 - [`test_duplicate_archive_entries_are_not_silently_collapsed`](../../../tests/test_audit_candidate.py#L80)
@@ -4740,7 +4742,7 @@ Related work includes E2E-001, E2E-002, E2E-003, E2E-004, E2E-005, E2E-006, E2E-
 - [`lifecycle-selection.json`](../../../docs/implementation/audit/lifecycle-selection.json)
 - [`lifecycle.md`](../../../docs/implementation/audit/lifecycle.md)
 - [`lifecycle-2eea04e.json`](../../../docs/implementation/audit/evidence/lifecycle-2eea04e.json)
-- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L167)
+- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L171)
 - [`test_unfamiliar_support_goal_reaches_independent_native_outcome`](../../../tests/test_grounded_intake.py#L302)
 - [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58)
 - [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
@@ -4831,3 +4833,26 @@ Check exact record values before transport dispatch. Require typed managed bound
 A host that first parses a wire message must reject duplicate names before supplying the resulting mapping.
 
 Related work includes API-006, AUD-004, DST-008, RSI-012.
+
+- [`identity.py`](../../../src/librsi/identity.py)
+- [`records.py`](../../../src/librsi/records.py)
+- [`codec.py`](../../../src/librsi/service/codec.py)
+- [`main.py`](../../../src/librsi/cli/main.py)
+- [`app.py`](../../../src/librsi/http/app.py)
+- [`server.py`](../../../src/librsi/mcp/server.py)
+- [`test_public_inputs.py`](../../../tests/test_public_inputs.py)
+- [`service-protocol.md`](../../../docs/service-protocol.md)
+- [`test_cli_rejects_malformed_unknown_noncanonical_and_duplicate_inputs`](../../../tests/test_block20_cli.py#L98)
+- [`test_cli_drives_a_complete_external_run_through_json_and_restarts`](../../../tests/test_block20_cli.py#L55)
+- [`test_http_drives_restartable_run_with_structured_auth_and_duplicate_safety`](../../../tests/test_block21_http.py#L18)
+- [`test_http_projection_is_transport_neutral_and_managed_execution_is_bounded`](../../../tests/test_block21_http.py#L83)
+- [`test_http_rejects_oversized_malformed_unauthorized_and_secret_inputs`](../../../tests/test_block21_http.py#L114)
+- [`test_in_memory_mcp_projects_tools_resources_and_durable_handles`](../../../tests/test_block21_mcp.py#L45)
+- [`test_mcp_expected_failures_remain_actionable_and_server_faults_remain_masked`](../../../tests/test_block21_mcp.py#L316)
+- [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
+- [`test_input_cannot_change_one_number_type_while_retaining_the_root`](../../../tests/test_public_inputs.py#L21)
+- [`test_cli_requires_a_single_unambiguous_document_before_admission`](../../../tests/test_public_inputs.py#L46)
+- [`test_http_json_is_checked_before_dispatch_even_if_the_final_value_would_pass`](../../../tests/test_public_inputs.py#L60)
+- [`test_http_action_limits_and_permissions_do_not_coerce_json_values`](../../../tests/test_public_inputs.py#L76)
+- [`test_mcp_rechecks_a_typed_count_before_looking_up_a_run`](../../../tests/test_public_inputs.py#L109)
+- [`test_numbers_must_be_finite_before_a_request_reaches_the_host`](../../../tests/test_public_inputs.py#L124)

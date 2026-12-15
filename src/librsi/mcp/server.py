@@ -10,6 +10,7 @@ from mcp.server import MCPServer
 from mcp.server.auth.provider import TokenVerifier
 from mcp.server.auth.settings import AuthSettings
 from mcp.server.mcpserver.exceptions import ResourceError, ResourceNotFoundError, ToolError
+from pydantic import StrictInt
 
 from ..improvement import ImprovementRequest
 from ..intake import IntakeRequest
@@ -353,7 +354,7 @@ def create_mcp_server(
 
     @server.tool(name="librsi_run_managed", structured_output=True)
     @tool_errors
-    def run_managed(run_id: str, max_actions: int) -> dict[str, Any]:
+    def run_managed(run_id: str, max_actions: StrictInt) -> dict[str, Any]:
         """Execute a bounded automatic pass that always stops at application authority."""
 
         bound({"run_id": run_id, "max_actions": max_actions}, "managed execution")

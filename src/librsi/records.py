@@ -9,7 +9,7 @@ from dataclasses import MISSING, dataclass, field, fields
 from typing import Any, ClassVar, TypeVar
 
 from ._operation import decoding_scope
-from .identity import FrozenMap, canonical_json, digest, freeze, thaw
+from .identity import FrozenMap, _read_json, canonical_json, digest, freeze, thaw
 
 _RECORD_SCHEMA = "librsi.record/v1"
 _REF_SCHEMA = "librsi.ref/v1"
@@ -1301,13 +1301,6 @@ def record_from_dict(payload: Mapping[str, Any]) -> SemanticRecord:
     return _DecodeCache().decode(payload)
 
 
-def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    obj = dict(pairs)
-    if len(obj) != len(pairs):
-        raise ValueError("duplicate member in serialized record")
-    return obj
-
-
 class _DecodeCache:
     """Reuse exact subdocuments within a public decode or one store operation."""
 
@@ -1327,7 +1320,7 @@ class _DecodeCache:
     def deserialize(self, serialized: str) -> SemanticRecord:
         if not isinstance(serialized, str):
             raise TypeError("serialized semantic record must be text")
-        payload = json.loads(serialized, object_pairs_hook=_unique_object)
+        payload = _read_json(serialized)
         if not isinstance(payload, Mapping):
             raise ValueError("serialized semantic record must contain a JSON object")
         return self.decode(payload)

@@ -6,8 +6,16 @@ import json
 from collections.abc import Mapping, Sequence
 from typing import Any, cast
 
+from ..identity import canonical_json
 from ..knowledge import KnowledgeQuery
-from ..records import RecordRef, TargetRef, TargetSnapshot, record_from_dict
+from ..records import (
+    RecordRef,
+    SemanticRecord,
+    TargetRef,
+    TargetSnapshot,
+    record_from_dict,
+    serialize_record,
+)
 
 _QUERY_FIELDS = frozenset(
     {
@@ -130,11 +138,13 @@ def knowledge_query_to_dict(query: KnowledgeQuery) -> dict[str, Any]:
     }
 
 
-def canonical_record_from_dict(payload: Mapping[str, Any], *, label: str) -> object:
+def canonical_record_from_dict(payload: Mapping[str, Any], *, label: str) -> SemanticRecord:
     """Reconstruct a canonical record and reject any transport-side field drift."""
 
     document = _mapping(payload, label)
     record = record_from_dict(document)
-    if record.to_dict() != dict(document):
+    # Python equality conflates booleans, integers, floats and signed zeros.
+    # Compare the typed contents, independent of input field order and spacing.
+    if serialize_record(record) != canonical_json(document):
         raise ValueError(f"{label} fields diverge from the canonical record")
     return record

@@ -78,6 +78,30 @@ def thaw(value: FrozenValue) -> Any:
     return value
 
 
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("duplicate member in JSON object")
+    return obj
+
+
+def _finite_float(text: str) -> float:
+    number = float(text)
+    if not math.isfinite(number):
+        raise ValueError("JSON numbers must be finite")
+    return number
+
+
+def _read_json(text: str | bytes | bytearray) -> Any:
+    """Reject ambiguous object members before a decoder can silently choose one."""
+    return json.loads(
+        text,
+        object_pairs_hook=_unique_object,
+        parse_constant=_finite_float,
+        parse_float=_finite_float,
+    )
+
+
 def canonical_json(value: Any) -> str:
     """Encode canonical JSON with a native fast path and a stack-safe fallback."""
 

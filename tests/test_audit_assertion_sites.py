@@ -121,3 +121,38 @@ def test_only_verified_scenario_helpers_supply_wrapper_ranges(
     helper.write_text("def exercise(tmp_path): pass", encoding="utf-8")
     with pytest.raises(ValueError, match="No direct static checks"):
         inspect(tmp_path, [ref])
+
+
+def test_only_an_immediately_run_local_coroutine_contributes_checks(tmp_path: Path) -> None:
+    file = tmp_path / "tests/test_worker.py"
+    file.parent.mkdir()
+    ref = "tests/test_worker.py::test_reply"
+    text = (
+        "import asyncio\n"
+        "def test_reply():\n"
+        "    async def exercise():\n"
+        "        reply = await send()\n"
+        "        assert reply.ready\n"
+        "    asyncio.run(exercise())\n"
+    )
+    file.write_text(text)
+    site = inspect(tmp_path, [ref])[ref]
+    assert site["path"] == "tests/test_worker.py" and site["ranges"] == [[5, 5]]
+    assert site["caveats"] == ["Line 6 calls asyncio.run on exercise()."]
+    for variant in (
+        text.replace("asyncio.run(exercise())", "exercise()"),
+        text.replace("asyncio.run(exercise())", "asyncio.run(another())"),
+        text.replace("asyncio.run(exercise())", "if False: asyncio.run(exercise())"),
+        text.replace("import asyncio", "import other as asyncio"),
+        text.replace("test_reply()", "test_reply(asyncio)"),
+        text.replace("async def", "@other\n    async def"),
+        text.replace("exercise():", "exercise(value):"),
+        text.replace("reply = await send()", "yield 1"),
+        text.replace("async def", "def").replace("await ", ""),
+        text.replace("    asyncio.run", "    return\n    asyncio.run"),
+        text + "asyncio = others\n",
+        text.replace("exercise", "asyncio"),
+    ):
+        file.write_text(variant)
+        with pytest.raises(ValueError, match="No direct static checks"):
+            inspect(tmp_path, [ref])

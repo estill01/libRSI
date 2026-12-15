@@ -154,7 +154,11 @@ def test_check_locations_cover_each_cited_test_including_delegated_cases(data: p
     assert cited | work == data["sites"].keys()
     for ref, site in data["sites"].items():
         assert site["ranges"] and sum(site["counts"].values()) > 0
-        if site["caveats"]:
+        if site["caveats"] and "calls asyncio.run" in site["caveats"][0]:
+            assert len(site["caveats"]) == 1
+            assert ref.startswith(site["path"] + "::")
+            assert site["ranges"][0][0] > data["lines"][ref]
+        elif site["caveats"]:
             assert ref.startswith("tests/test_dsc_scenarios.py::")
             assert site["path"] in {"tests/dsc_project.py", "tests/dsc_math.py"}
         else:

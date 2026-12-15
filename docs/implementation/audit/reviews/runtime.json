@@ -495,15 +495,25 @@
       "src/librsi/cli/autonomous.py::registered",
       "src/librsi/service/autonomous.py::RegisteredImprovements.request",
       "src/librsi/http/app.py::create_http_app",
-      "src/librsi/mcp/server.py::create_mcp_server"
+      "src/librsi/mcp/server.py::create_mcp_server",
+      "src/librsi/identity.py::_read_json",
+      "src/librsi/cli/main.py::_record",
+      "src/librsi/service/codec.py::canonical_record_from_dict",
+      "src/librsi/http/app.py::ManagedRunBody"
     ],
     "tests": [
       "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp",
       "tests/test_autonomous_transports.py::test_mcp_and_http_use_the_same_registration_but_separate_authority",
-      "tests/test_autonomous_transports.py::test_protected_http_maintenance_is_bound_and_host_errors_are_masked"
+      "tests/test_autonomous_transports.py::test_protected_http_maintenance_is_bound_and_host_errors_are_masked",
+      "tests/test_public_inputs.py::test_input_cannot_change_one_number_type_while_retaining_the_root",
+      "tests/test_public_inputs.py::test_cli_requires_a_single_unambiguous_document_before_admission",
+      "tests/test_public_inputs.py::test_http_json_is_checked_before_dispatch_even_if_the_final_value_would_pass",
+      "tests/test_public_inputs.py::test_http_action_limits_and_permissions_do_not_coerce_json_values",
+      "tests/test_public_inputs.py::test_mcp_rechecks_a_typed_count_before_looking_up_a_run",
+      "tests/test_public_inputs.py::test_numbers_must_be_finite_before_a_request_reaches_the_host"
     ],
     "verdict": "covered",
-    "finding": "One registered dispatcher supplies the four shared operations. A single persisted offline run returns identical documents on CLI, authenticated HTTP and in-process MCP. Tests prohibit unprivileged adoption, inspect the MCP input schema and mask host failures.",
+    "finding": "One registered dispatcher supplies the four shared operations. A single persisted offline run returns identical documents on CLI, authenticated HTTP and in-process MCP. Tests prohibit unprivileged adoption, inspect the MCP input schema and mask host failures. The CLI and HTTP reject duplicate member names and nonfinite numbers at input. The managed HTTP and MCP clients must supply an integer action count. The shared record check distinguishes numeric types before dispatch.",
     "gap": ""
   },
   "API-007": {

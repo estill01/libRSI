@@ -8,9 +8,11 @@ import sys
 from pathlib import Path
 from typing import NoReturn
 
+from ..identity import _read_json
 from ..protocol import ExternalAgentController, TargetAdmission, error_document, serialize_response
-from ..records import SemanticRecord, TargetSnapshot, record_from_dict
+from ..records import SemanticRecord, TargetSnapshot
 from ..runtime import ActionResult
+from ..service import canonical_record_from_dict
 
 
 class _Parser(argparse.ArgumentParser):
@@ -90,15 +92,12 @@ def _parser() -> argparse.ArgumentParser:
 def _record(path: str) -> SemanticRecord:
     text = sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
     try:
-        payload = json.loads(text)
+        payload = _read_json(text)
     except json.JSONDecodeError as error:
         raise ValueError("input must contain valid JSON") from error
     if not isinstance(payload, dict):
         raise ValueError("input must contain one JSON object")
-    record = record_from_dict(payload)
-    if payload != record.to_dict():
-        raise ValueError("input fields diverge from the canonical record")
-    return record
+    return canonical_record_from_dict(payload, label="input")
 
 
 def _run(args: argparse.Namespace) -> dict[str, object]:
@@ -125,7 +124,7 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
         text = (
             sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
         )
-        payload = json.loads(text)
+        payload = _read_json(text)
         with load_service_factory(
             args.factory, data_directory=args.data_dir, limits=ServiceLimits()
         ) as service:

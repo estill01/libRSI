@@ -2689,7 +2689,9 @@
         "docs/implementation/audit/verify_graph.py",
         "tests/test_audit_plan.py::test_check_locations_cover_each_cited_test_including_delegated_cases",
         "tests/test_audit_assertion_sites.py::test_rechecks_current_bytes_and_rejects_bare_or_disappeared_tests",
-        "tests/test_audit_assertion_sites.py::test_only_verified_scenario_helpers_supply_wrapper_ranges"
+        "tests/test_audit_assertion_sites.py::test_only_verified_scenario_helpers_supply_wrapper_ranges",
+        "docs/implementation/audit/assertion_sites.py::_local_async",
+        "tests/test_audit_assertion_sites.py::test_only_an_immediately_run_local_coroutine_contributes_checks"
       ],
       "effect": "not applicable"
     },
@@ -6624,7 +6626,7 @@
       "needs": [
         "H-103"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "API-006",
         "AUD-004",
@@ -6633,7 +6635,30 @@
       ],
       "acceptance": "Check exact record values before transport dispatch. Require typed managed bounds and preserve duplicate-member diagnostics without echoing inputs.",
       "limit": "A host that first parses a wire message must reject duplicate names before supplying the resulting mapping.",
-      "refs": [],
+      "refs": [
+        "src/librsi/identity.py",
+        "src/librsi/records.py",
+        "src/librsi/service/codec.py",
+        "src/librsi/cli/main.py",
+        "src/librsi/http/app.py",
+        "src/librsi/mcp/server.py",
+        "tests/test_public_inputs.py",
+        "docs/service-protocol.md",
+        "tests/test_block20_cli.py::test_cli_rejects_malformed_unknown_noncanonical_and_duplicate_inputs",
+        "tests/test_block20_cli.py::test_cli_drives_a_complete_external_run_through_json_and_restarts",
+        "tests/test_block21_http.py::test_http_drives_restartable_run_with_structured_auth_and_duplicate_safety",
+        "tests/test_block21_http.py::test_http_projection_is_transport_neutral_and_managed_execution_is_bounded",
+        "tests/test_block21_http.py::test_http_rejects_oversized_malformed_unauthorized_and_secret_inputs",
+        "tests/test_block21_mcp.py::test_in_memory_mcp_projects_tools_resources_and_durable_handles",
+        "tests/test_block21_mcp.py::test_mcp_expected_failures_remain_actionable_and_server_faults_remain_masked",
+        "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp",
+        "tests/test_public_inputs.py::test_input_cannot_change_one_number_type_while_retaining_the_root",
+        "tests/test_public_inputs.py::test_cli_requires_a_single_unambiguous_document_before_admission",
+        "tests/test_public_inputs.py::test_http_json_is_checked_before_dispatch_even_if_the_final_value_would_pass",
+        "tests/test_public_inputs.py::test_http_action_limits_and_permissions_do_not_coerce_json_values",
+        "tests/test_public_inputs.py::test_mcp_rechecks_a_typed_count_before_looking_up_a_run",
+        "tests/test_public_inputs.py::test_numbers_must_be_finite_before_a_request_reaches_the_host"
+      ],
       "effect": "not applicable"
     }
   }

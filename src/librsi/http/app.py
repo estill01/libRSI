@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..errors import RSICapabilityError
+from ..identity import _read_json
 from ..improvement import ImprovementRequest
 from ..intake import IntakeRequest
 from ..investigation import InvestigationRequest
@@ -57,8 +58,8 @@ class SubmitResultBody(_StrictBody):
 
 
 class ManagedRunBody(_StrictBody):
-    max_actions: int = Field(gt=0)
-    allow_application: bool = False
+    max_actions: int = Field(gt=0, strict=True)
+    allow_application: bool = Field(default=False, strict=True)
 
 
 class KnowledgeQueryBody(_StrictBody):
@@ -144,6 +145,16 @@ def create_http_app(
                     content=error_document(ValueError("request body exceeds configured limit")),
                 )
             body.extend(chunk)
+        # A parsed request model has already lost any duplicate member names.
+        # Inspect the bounded bytes before handing them to the framework.
+        if body and request.method == "POST":
+            try:
+                _read_json(body)
+            except (ValueError, RecursionError):
+                return JSONResponse(
+                    status_code=422,
+                    content=error_document(ValueError("request validation failed")),
+                )
         request._body = bytes(body)
         return await call_next(request)
 

@@ -1,9 +1,9 @@
 """Locate static checks without importing tests, inferring coverage or claiming execution.
 
 Only syntactic checks in the named body count. Ordinary helper calls, fixtures,
-decorators and nested definitions are outside the scan. The two known scenario
-wrappers have an explicit, checked link to their helper instead. Branches, mocks
-and dynamic binding still require human review.
+decorators and unused nested definitions are outside the scan. Known scenario
+wrappers and direct asyncio.run calls have an explicit, checked link to their
+helper. Branches, mocks and dynamic binding still require human review.
 """
 
 from __future__ import annotations
@@ -148,6 +148,29 @@ def _wrapper(
     return path, helper, exercise, f"Line {fn.body[0].lineno} delegates the checks to {target}."
 
 
+def _local_async(fn: Function, symbols: Symbols) -> ast.AsyncFunctionDef | None:
+    """Match only a local zero-argument coroutine immediately passed to asyncio.run."""
+    if (
+        not isinstance(fn, ast.FunctionDef)
+        or len(fn.body) != 2
+        or symbols.get("asyncio") != "asyncio"
+        or any(isinstance(a, ast.arg) and a.arg == "asyncio" for a in ast.walk(fn.args))
+    ):
+        return None
+    helper, call = fn.body
+    if (
+        not isinstance(helper, ast.AsyncFunctionDef)
+        or helper.name == "asyncio"
+        or helper.decorator_list
+        or helper.type_params
+        or any(isinstance(a, ast.arg) for a in ast.walk(helper.args))
+        or any(isinstance(n, ast.Yield | ast.YieldFrom) for n in ast.walk(helper))
+    ):
+        return None
+    expected = ast.parse(f"asyncio.run({helper.name}())").body[0]
+    return helper if ast.dump(call) == ast.dump(expected) else None
+
+
 def _call(expr: ast.expr, symbols: Symbols, *, manager: bool) -> str | None:
     if not isinstance(expr, ast.Call):
         return None
@@ -249,6 +272,9 @@ def inspect(root: Path, refs: Iterable[str]) -> dict[str, Site]:
             if ref in _WRAPPERS:
                 helper, bindings, exercise, note = _wrapper(root, ref, symbols, fn)
                 result[ref] = _scan(helper, ref, bindings, exercise, [note])
+            elif coroutine := _local_async(fn, symbols):
+                note = f"Line {fn.body[-1].lineno} calls asyncio.run on {coroutine.name}()."
+                result[ref] = _scan(path, ref, symbols, coroutine, [note])
             else:
                 result[ref] = _scan(path, ref, symbols, fn, [])
     return result
