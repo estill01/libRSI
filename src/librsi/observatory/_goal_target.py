@@ -112,6 +112,22 @@ class Prepared:
     adapter: IntakeAdapter
     observed: IntakeContext
     workflow: ImprovementRequest
+    _observed_root: str = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "_observed_root", self.observed.record(self.request).root)
+
+    def current(self) -> bool:
+        """Compare the complete typed observation. Python equality aliases True and 1."""
+        try:
+            actual = self.target.observe()
+            return (
+                type(actual) is IntakeContext
+                and actual.record(self.request).root == self._observed_root
+            )
+        except Exception:
+            # Raw host errors can contain confidential inputs or local paths.
+            return False
 
     @property
     def metric(self) -> Metric:

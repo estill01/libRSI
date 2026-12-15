@@ -8,9 +8,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from ..intake import IntakeNeedsInformation
+from ._goal_run import historical
 from .contracts import Context, Document, Outcome, digest, require
 
 if TYPE_CHECKING:
+    from ..discovery.client import Discovery
     from ..discovery.project import Project
 
 TARGET = dict(
@@ -106,11 +108,55 @@ def prepare(directory: Path, path: Path, goal: str, limit: int) -> ProjectPlan:
     return ProjectPlan(project, preview["root"], preview["summary"])
 
 
+class _ProjectChanged(BaseException):
+    """Unwind a dispatch with a meter checkpoint, without scoring stale work."""
+
+
+def _cancel(client: Discovery, request_id: str, panels: int) -> None:
+    """Cancel the native session and close only a known local panel invoice.
+
+    This adapter runs synchronous local work with a fixed unit charge per
+    panel. An interrupted callback leaves a durable minimum in SessionStore.
+    The minimum alone cannot settle unknown costs, so check it against the
+    independently counted attempts and already settled receipts.
+    """
+    report = client.cancel("project", request_id)
+    pending = [r for r in report["receipts"] if r["status"] == "dispatched"]
+    if len(pending) != 1:
+        return
+    receipt = pending[0]
+    due = panels - report["spent"]["evaluations"]
+    minimum = receipt.get("minimum", {})
+    if (
+        0 < due <= receipt["maximum"]["evaluations"]
+        and set(minimum) <= {"evaluations", "dollars"}
+        and minimum.get("evaluations") == due
+        and minimum.get("dollars", 0) == 0
+        and receipt["maximum"]["dollars"] == 0
+    ):
+        client.reconcile(
+            "project",
+            request_id,
+            action_id=receipt["action_id"],
+            actual={"evaluations": due, "dollars": 0},
+        )
+
+
 def investigate(ctx: Context, directory: Path, plan: ProjectPlan, goal: str) -> Outcome:
     from ..discovery.client import Discovery
     from ..discovery.isolation import IsolatedPython
 
     panels = 0
+    stale = False
+
+    def current() -> bool:
+        nonlocal stale
+        if not stale and target.recheck is not None:
+            try:
+                target.recheck()
+            except Exception:
+                stale = True
+        return not stale
 
     class Observed(IsolatedPython):
         """The native project charges one evaluation before entering this runner."""
@@ -124,18 +170,30 @@ def investigate(ctx: Context, directory: Path, plan: ProjectPlan, goal: str) -> 
             cancel: threading.Event | None = None,
         ) -> Any:
             nonlocal panels
-            ctx.checkpoint()
             panels += 1
+            launched = False
             try:
-                return super().run(source, payload, entry=entry, cancel=cancel)
+                ctx.checkpoint()
+                # Project.evaluate checked the source before charging. A pause
+                # at this boundary may have outlived that observation.
+                if not current():
+                    raise _ProjectChanged
+                launched = True
+                measured = super().run(source, payload, entry=entry, cancel=cancel)
             finally:
                 ctx.emit(
                     "experiment",
                     f"Isolated panel {panels} of at most 10",
-                    "One charged test group. Independent checks determine the final result.",
+                    "One charged test group. Independent checks determine the final result."
+                    if launched
+                    else "One panel attempt was charged before execution stopped.",
                     source="Project.evaluate",
                     usage={"evaluations": panels, "compute_units": panels},
                 )
+            # Never accept measurements after a paused or in-flight source change.
+            if not current():
+                raise _ProjectChanged
+            return measured
 
     target = replace(plan.project, runner=Observed(**vars(plan.project.runner))).bind()
     client = Discovery(directory, {"project": target})
@@ -146,7 +204,17 @@ def investigate(ctx: Context, directory: Path, plan: ProjectPlan, goal: str) -> 
         source="Discovery.preview",
         evidence={"plan": plan.root},
     )
-    report = client.run("project", goal, request_id=digest(ctx.run_id), plan_root=plan.root)
+    request_id = digest(ctx.run_id)
+    try:
+        report = client.run("project", goal, request_id=request_id, plan_root=plan.root)
+    except BaseException as interrupted:
+        # Cooperative stops unwind through the active native dispatch. The
+        # worker has exited and its meter floor has now been checkpointed.
+        if panels and not isinstance(interrupted, Exception):
+            _cancel(client, request_id, panels)
+        if not isinstance(interrupted, _ProjectChanged):
+            raise
+        report = client.report("project", request_id)
     spent = report["spent"]
     n = spent["evaluations"]
     require(panels <= n <= 10 and spent["dollars"] == 0, "Project accounting mismatch")
@@ -189,6 +257,10 @@ def investigate(ctx: Context, directory: Path, plan: ProjectPlan, goal: str) -> 
             count=item["count"],
             behavior=measured["behavior"]["candidate"],
         )
+    if not current():
+        evidence["current"] = False
+        passed = False
+        text = "The registered project changed or became unavailable. Inspect the current source."
     decision = "qualified" if passed else "hold"
     title = (
         f"Single scan using {plan.project.algorithm} passed audit"
@@ -206,7 +278,7 @@ def investigate(ctx: Context, directory: Path, plan: ProjectPlan, goal: str) -> 
         disposition=decision,
         limitation=limitation,
     )
-    return Outcome(
+    result = Outcome(
         title=title,
         summary=text,
         decision=decision,
@@ -221,3 +293,6 @@ def investigate(ctx: Context, directory: Path, plan: ProjectPlan, goal: str) -> 
         evidence=evidence,
         source="Discovery",
     )
+    if not current():
+        return historical(ctx, replace(result, evidence={**evidence, "current": False}))
+    return result

@@ -17,7 +17,7 @@ from ..improvement import ImprovementResult
 from ..intake import GroundedIntake, IntakeContext, IntakeRequest
 from ..records import record_from_dict
 from ..resources import Ledger
-from ..runtime import Action
+from ..runtime import Action, ActionResult, RuntimeFailure
 from ._goal_evidence import reserve
 from ._goal_target import Prepared
 from .contracts import Context, Document, Outcome, require
@@ -61,11 +61,8 @@ class _Progress:
         self.stale = False
 
     def collect(self, _: IntakeRequest) -> IntakeContext:
-        try:
-            if self.plan.target.observe() == self.plan.observed:
-                return self.plan.observed
-        except Exception:
-            pass
+        if self.plan.current():
+            return self.plan.observed
         self.stale = True
         raise ValueError("The host observation changed or is unavailable. Preview fresh evidence.")
 
@@ -84,7 +81,10 @@ class _Progress:
         self.ledger.charge(evaluations=1, compute_units=1)
         try:
             self.collect(plan.request)
+            # A pause can outlive the observation. Recheck at dispatch even
+            # when the request was current before the safe boundary.
             ctx.checkpoint()
+            self.collect(plan.request)
             row = plan.target.measure(config, case)
             scores = {key: row[key] for key in plan.workflow.contract.baseline.measurements}
             if not all(
@@ -92,7 +92,8 @@ class _Progress:
                 for v in scores.values()
             ):
                 raise ValueError("Missing or unusable host scores")
-        except Exception:
+        except BaseException:
+            # A cancellation arriving after admission still incurred an attempt.
             ctx.emit(
                 "experiment",
                 "Score unavailable",
@@ -111,6 +112,10 @@ class _Progress:
                 source=_SOURCE,
                 usage=usage(self.ledger),
             )
+            if self.qualification == len(self.held) * 2:
+                # There is no next score to catch drift inside this callback
+                # or while the final measurement event was paused.
+                self.collect(plan.request)
         else:
             rows = self.values[name]
             rows.append(scores)
@@ -136,6 +141,31 @@ class _Progress:
                 sample=sample,
             )
         return scores
+
+
+def historical(ctx: Context, result: Outcome) -> Outcome:
+    """Keep a completed comparison inspectable after its observation changes."""
+    reason = "The host observation changed or became unavailable. The comparison is historical."
+    ctx.emit(
+        "finding",
+        "Refresh the target",
+        reason,
+        source=result.source,
+        disposition="hold",
+        usage=result.usage,
+    )
+    return replace(
+        result,
+        title="Refresh the target",
+        summary=reason,
+        decision="hold",
+        verified="No current qualification.",
+        approved="No approval.",
+        active="Check the current configuration with the host.",
+        limitation="Measurements describe only the earlier registered observation.",
+        next_step="Preview the current target and register fresh cases.",
+        evidence={**result.evidence, "historical_only": True},
+    )
 
 
 def _criterion(item: CriterionAssessment) -> Document:
@@ -171,7 +201,12 @@ def _outcome(progress: _Progress, result: ImprovementResult, evidence: Document)
             "finding",
             f"{name} · {branch.status}",
             f"Development means were {_summary(means)}. {failures} of {len(branch.evidence)} cases contradicted the prediction.",
-            evidence={"branch": branch.root, "means": means, "counterexamples": failures},
+            evidence={
+                "branch": branch.root,
+                "alternative": name,
+                "means": means,
+                "counterexamples": failures,
+            },
             source="InvestigationResult",
             disposition=branch.status,
             limitation="Development scores rank candidates. They cannot establish independent success.",
@@ -226,8 +261,8 @@ def _outcome(progress: _Progress, result: ImprovementResult, evidence: Document)
             else " The evidence did not clear every check."
         ),
         decision="qualified" if passed else "hold",
-        baseline=_summary(progress.means["Baseline"]),
-        observed=text,
+        baseline=f"Development · {_summary(progress.means['Baseline'])}",
+        observed=f"Development · {candidate} · {_summary(progress.means[candidate])}",
         verified="Passed the paired comparison." if passed else "No verified improvement.",
         approved="Proposal only.",
         active=_LOCAL,
@@ -240,6 +275,23 @@ def _outcome(progress: _Progress, result: ImprovementResult, evidence: Document)
         usage=usage(progress.ledger),
         evidence=evidence,
         source="ImprovementResult",
+    )
+
+
+def _stopped(action: Action, ledger: Ledger, error: BaseException) -> ActionResult:
+    """Close an accepted, exclusively owned action without retrying a score."""
+    cancelled = not isinstance(error, Exception)
+    failure = RuntimeFailure(
+        classification="cancelled" if cancelled else "execution",
+        message="The registered comparison stopped before returning a result.",
+        lineage=(action.ref,),
+    )
+    return ActionResult(
+        action=action,
+        disposition="cancelled" if cancelled else "failed",
+        resource_usage={"units": ledger.usage["evaluations"]},
+        failure=failure,
+        lineage=(action.ref, failure.ref),
     )
 
 
@@ -280,20 +332,26 @@ def investigate(ctx: Context, plan: Prepared, ledger: Ledger, *, live: Path | No
         action = record_from_dict(service.next_actions(run_id)["data"]["action"])
         if not isinstance(action, Action) or comparison.resource_claim(action) != plan.units:
             raise ValueError("The admitted resource claim differs from the preview")
-        ctx.emit(
-            "stage",
-            "Remeasure the registered baseline",
-            f"At most {plan.units} scores. A changed baseline stops this investigation.",
-            source="LibRSIService",
-            evidence={"action": action.root},
-        )
-        if live is not None:
-            reserve(live, comparison, run=digest(ctx.run_id))
-        measured = comparison.improve_cycle(action)
-        require(
-            measured.resource_usage["units"] == ledger.usage["evaluations"],
-            "The provider and native ledger disagree",
-        )
+        try:
+            ctx.emit(
+                "stage",
+                "Remeasure the registered baseline",
+                f"At most {plan.units} scores. A changed baseline stops this investigation.",
+                source="LibRSIService",
+                evidence={"action": action.root},
+            )
+            if live is not None:
+                reserve(live, comparison, run=digest(ctx.run_id))
+            measured = comparison.improve_cycle(action)
+            require(
+                measured.resource_usage["units"] == ledger.usage["evaluations"],
+                "The provider and native ledger disagree",
+            )
+        except BaseException as error:
+            # We own this synchronous action and no result has been submitted.
+            # Never try to settle twice on an ambiguous service write.
+            service.submit_result(run_id, _stopped(action, ledger, error), authority="external")
+            raise
         state = service.submit_result(run_id, measured, authority="external")["data"]
         require(state["terminal"], "The native comparison has not completed")
         evidence = dict(
@@ -325,7 +383,9 @@ def investigate(ctx: Context, plan: Prepared, ledger: Ledger, *, live: Path | No
                 next_step="Check the registered scorer and refresh the cases.",
                 verified="Unverified.",
                 approved="No approval.",
-                active=_LOCAL,
+                active="Check the current configuration with the host."
+                if progress.stale
+                else _LOCAL,
                 usage=usage(ledger),
                 evidence=evidence,
                 source="ActionResult",

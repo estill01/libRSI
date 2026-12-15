@@ -245,7 +245,11 @@
         "tests/test_observe_goals.py::test_held_out_regression_is_never_approved",
         "tests/test_observe_goals.py::test_two_launches_share_one_atomic_reservation_even_on_failure",
         "tests/test_observe_goals_project.py::test_inspected_project_revalidates_source_and_relies_on_native_audit",
-        "docs/observatory-goals.md"
+        "docs/observatory-goals.md",
+        "tests/test_observe_goals_safety.py::test_no_qualification_after_typed_drift_or_a_stale_resume",
+        "tests/test_observe_goals_safety.py::test_project_cancel_closes_only_the_exact_local_bill",
+        "tests/test_observe_goals_safety.py::test_project_rechecks_source_after_pauses",
+        "tests/test_observe_goals_safety.py::test_registered_stop_closes_admitted_action_with_native_usage"
       ]
     },
     {
@@ -415,7 +419,8 @@
       "evidence": [
         "src/librsi/observatory/_goal_reflection.py",
         "tests/test_observe_goals_models.py::test_model_authority_is_explicit_pinned_and_checked_before_start",
-        "tests/test_observe_goals_models.py::test_optional_reflection_sees_only_approved_aggregates_and_never_changes_result"
+        "tests/test_observe_goals_models.py::test_optional_reflection_sees_only_approved_aggregates_and_never_changes_result",
+        "tests/test_observe_goals_safety.py::test_optional_inference_rechecks_approval_and_preserves_charges"
       ]
     },
     {

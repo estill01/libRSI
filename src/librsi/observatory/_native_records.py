@@ -15,6 +15,7 @@ _METERS = frozenset(
     (
         "evaluations",
         "compute_units",
+        "units",
         "tokens",
         "model_calls",
         "cost_usd",

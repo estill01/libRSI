@@ -14,7 +14,7 @@ from . import _goal_project as project_adapter
 from . import _goal_reflection as reflection
 from ._goal_classifier import classifier
 from ._goal_evidence import reserve
-from ._goal_run import investigate
+from ._goal_run import historical, investigate
 from ._goal_target import GoalTarget, Prepared, prepare
 from .contracts import Context, Demo, Document, Outcome, digest, label, require
 
@@ -81,10 +81,7 @@ class Goals:
         self.project = project
         self._inventory = None
         if project is not None:
-            require(
-                not workspace.resolve().is_relative_to(project.resolve()),
-                "Keep Observatory evidence outside the source project",
-            )
+            self._check_project_scope()
             self._inventory = project_adapter.describe(project)
         self._example = classifier()
         self._targets = {self._example.id: self._example}
@@ -96,6 +93,22 @@ class Goals:
                 "Supply unique registered goal targets",
             )
             self._targets[target.id] = target
+
+    def _check_project_scope(self) -> None:
+        if self.project is None:
+            return
+        source = self.project.resolve()
+        paths = (
+            self.directory.parent,
+            self.directory,
+            self.directory / "project" / "discovery",
+            self.directory / "profiles",
+            self.directory / "exposures.sqlite3",
+        )
+        require(
+            all(not path.resolve().is_relative_to(source) for path in paths),
+            "Keep Observatory evidence outside the source project",
+        )
 
     def catalog(self) -> Document:
         items = [
@@ -129,6 +142,7 @@ class Goals:
                 "Can you turn off reflection? This host forbids model disclosure."
             )
         plan: Plan
+        self._check_project_scope()
         if name == "project":
             assert self.project is not None
             plan = project_adapter.prepare(self.directory / "project", self.project, goal, limit)
@@ -201,9 +215,14 @@ class Goals:
         )
         live = None if plan.target is self._example else self.directory
         result = investigate(ctx, plan, ledger, live=live)
-        if view["reflect"] and result.source == "ImprovementResult":
+        if result.source != "ImprovementResult":
+            return result
+        ctx.checkpoint()
+        if not plan.current():
+            return historical(ctx, result)
+        if view["reflect"]:
             assert self.connections is not None
-            return reflection.suggest(ctx, self.connections, view["revision"], ledger, result)
+            return reflection.suggest(ctx, self.connections, view["revision"], ledger, result, plan)
         return result
 
 

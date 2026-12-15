@@ -417,6 +417,10 @@ No deployment by default.
 - [`test_two_launches_share_one_atomic_reservation_even_on_failure`](../../../tests/test_observe_goals.py)
 - [`test_inspected_project_revalidates_source_and_relies_on_native_audit`](../../../tests/test_observe_goals_project.py)
 - [`observatory-goals.md`](../../observatory-goals.md)
+- [`test_no_qualification_after_typed_drift_or_a_stale_resume`](../../../tests/test_observe_goals_safety.py)
+- [`test_project_cancel_closes_only_the_exact_local_bill`](../../../tests/test_observe_goals_safety.py)
+- [`test_project_rechecks_source_after_pauses`](../../../tests/test_observe_goals_safety.py)
+- [`test_registered_stop_closes_admitted_action_with_native_usage`](../../../tests/test_observe_goals_safety.py)
 
 ### O-15
 
@@ -476,6 +480,7 @@ Inference cannot supply missing external evidence.
 - [`_goal_reflection.py`](../../../src/librsi/observatory/_goal_reflection.py)
 - [`test_model_authority_is_explicit_pinned_and_checked_before_start`](../../../tests/test_observe_goals_models.py)
 - [`test_optional_reflection_sees_only_approved_aggregates_and_never_changes_result`](../../../tests/test_observe_goals_models.py)
+- [`test_optional_inference_rechecks_approval_and_preserves_charges`](../../../tests/test_observe_goals_safety.py)
 
 ### O-30
 

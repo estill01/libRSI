@@ -9,7 +9,8 @@ from ..intake import IntakeNeedsInformation
 from ..reasoning import ReasoningRequest
 from ..records import Observation
 from ..resources import BudgetExceeded, Ledger
-from ._goal_run import usage
+from ._goal_run import historical, usage
+from ._goal_target import Prepared
 from .contracts import Context, Document, Outcome
 
 if TYPE_CHECKING:
@@ -47,7 +48,12 @@ def authorize(book: Connections | None, preview: Document) -> None:
 
 
 def suggest(
-    ctx: Context, book: Connections, revision: str, ledger: Ledger, outcome: Outcome
+    ctx: Context,
+    book: Connections,
+    revision: str,
+    ledger: Ledger,
+    outcome: Outcome,
+    plan: Prepared,
 ) -> Outcome:
     projection = dict(
         decision=outcome.decision,
@@ -76,6 +82,15 @@ def suggest(
         source="Connections",
         evidence={"shared": projection, "revision": revision},
     )
+    stale = False
+
+    def before_send() -> None:
+        nonlocal stale
+        ctx.checkpoint()
+        if not plan.current():
+            stale = True
+            raise PermissionError("The comparison is no longer current")
+
     session = None
     advice = None
     try:
@@ -84,9 +99,10 @@ def suggest(
             revision=revision,
             disclosure=True,
             roles=("reflection",),
-            before_send=ctx.checkpoint,
+            before_send=before_send,
         )
         answer = session.respond(request)
+        before_send()
         # Never display raw model text or use it to authorize subsequent work.
         advice = _FOLLOW_UP.get(answer.content["summary"])
     except (PermissionError, RuntimeError, BudgetExceeded, ValueError):
@@ -102,6 +118,15 @@ def suggest(
             usage=usage(ledger),
             disposition="proposed" if advice else "hold",
             limitation="Unverified suggestion only. No additional work or change is authorized.",
+        )
+    if stale or not plan.current():
+        return historical(
+            ctx,
+            replace(
+                outcome,
+                usage=usage(ledger),
+                evidence={**outcome.evidence, "model_proposal": None, "model_receipt": receipt},
+            ),
         )
     return replace(
         outcome,

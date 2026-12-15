@@ -119,6 +119,23 @@ submission IDs, pause, resume and cancellation. Direct callers own their event
 sink and request deduplication. A cancellation is cooperative and cannot
 interrupt an already running host callback.
 
+The adapter compares the complete typed observation before dispatch, at
+safe boundaries around a pause, after the final score and before optional
+inference. A changed revision, metric, alternative or fact can place the
+comparison on hold. A completed comparison that has gone stale remains
+inspectable as historical evidence. Keep `observe()` inexpensive and stable.
+Include every input that should invalidate a comparison in the revision or
+observed facts. A host that needs to revoke an operation while it is running
+must check its own authority inside the callback and stop safely. The
+observer cannot undo an external call already sent.
+
+A charged score attempt remains on the ledger even if observation fails or
+the operator cancels before the scorer returns. A cooperative stop closes
+the admitted action and keeps the charge on the native runtime record.
+To inspect those aggregate records directly, point the [native journal
+reader](observatory-native.md) at `<workspace>/goals/profiles`. Each runtime
+`units` entry represents a score attempt on this adapter.
+
 ## Inspect an authorized source directory
 
 ```sh
@@ -138,6 +155,12 @@ Try “Reduce comparisons. Preserve existing behavior.” The native `Discovery`
 grant permits up to ten local panel evaluations, with no edits or deployment.
 A panel is a test group. No project code runs at preview. Admission rechecks
 the source and plan. A recommendation requires a current independent audit.
+The adapter rechecks the project after pauses and holds a recommendation
+if its source changed during the audit. A cooperative stop cancels the
+underlying Discovery session. Each attempted panel incurs its native charge
+at admission, including a stop just before the isolated process starts.
+The local adapter settles a dispatched charge only when its panel count
+agrees with the recorded invoice. Uncertain invoices require owner review.
 If isolation is unavailable, there is no unsandboxed fallback.
 
 ## Evidence and disclosure
