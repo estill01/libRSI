@@ -10,14 +10,30 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, fields
 from decimal import Decimal
+from fractions import Fraction
 from typing import Any
 
-from ..resources import AllocationPolicy, Opportunity
+from ..resources.allocation import _discount, _display, _price
 from ..resources.ledger import _number
 from ._account import accounting
 from .exploration import Exploration
 from .exploration import quote as action_quote
 from .forecast import Records, Report, _finite, _flag, _label, forecast, trajectory
+
+
+class _Offer(dict[str, Any]):
+    """Carry individual stage prices through admission without changing persisted reports."""
+
+    def __init__(self, option: Report, action: Fraction, overhead: Fraction) -> None:
+        self.action = action
+        self.price = action + overhead
+        super().__init__(option, cost=_display(self.price))
+
+
+def _measurement(value: float) -> float:
+    """Keep the ordinary float representation without rounding large integer inputs."""
+    displayed = _finite(value)
+    return value if type(value) is int and abs(value) >= 2**53 else displayed
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,51 +137,27 @@ class Policy:
 
     @accounting
     def _value(
-        self, *, method: str, cost: float, gain: float | None, savings: float = 0.0, depth: int = 0
-    ) -> Report:
-        """Price one downstream effect. Historical work never enters the new quote."""
+        self, *, cost: Fraction, gain: float | None, savings: float = 0.0, depth: int = 0
+    ) -> tuple[Report, Fraction | None]:
+        """Return the display and a separate decision key for one downstream effect."""
         if self.uses_per_period is None or self.dollars_per_unit is None or gain is None:
-            return {"net": None, "benefit": None}
-        # An option supplies its failure-adjusted marginal expectation. Use the
-        # whole estimate as the initial headroom, without a second prior haircut.
-        allocation = AllocationPolicy(
-            periods=self.periods,
-            minimum_net=self.margin,
-            depth_discount=1 - self.risk,
-            initial_fraction=1.0,
-        )
-        # Discount only benefits. A projected operating loss is still incurred
-        # in full even if it is smaller than the projected quality benefit.
-        performance = Decimal(str(gain)) * Decimal(str(self.dollars_per_unit))
-        operating = Decimal(str(savings))
-        upside = max(Decimal(0), performance) + max(Decimal(0), operating)
-        downside = max(Decimal(0), -performance) + max(Decimal(0), -operating)
-        additional_cost = downside * self.periods * self.uses_per_period
-        prediction = allocation.forecast(
-            Opportunity(
-                target="downstream",
-                strategy=method,
-                recent_uses=(self.uses_per_period,),
-                returns=(),
-                next_cost=cost + float(additional_cost),
-                remaining_gain_per_use=float(upside),
-                depth=depth + 1,
-            )
-        )
-        # Reconcile the allocation forecast in the invoice's decimal units.
-        # In binary arithmetic $0.10 x 3 could authorize a tied $0.30 purchase.
-        discount = (1 - Decimal(str(self.risk))) ** prediction.opportunity.depth
-        expected = Decimal(str(prediction.marginal_gain_per_use)) * discount
-        benefit = expected * Decimal(str(prediction.future_uses)) - additional_cost
+            return {"net": None, "benefit": None}, None
+        # These are already failure-adjusted marginal expectations. Discount
+        # positive components separately, charging adverse changes in full.
+        uses = self.periods * self.uses_per_period
+        discount = _discount(Decimal(1) - Decimal(str(self.risk)), depth + 1)
+        effects = (_price(gain) * _price(self.dollars_per_unit), _price(savings))
+        benefit = uses * sum((x * discount if x > 0 else x for x in effects), Fraction())
+        net = benefit - cost
         return {
-            "net": _finite(float(benefit - Decimal(str(cost)))),
-            "benefit": _finite(float(benefit)),
-            "uses": prediction.future_uses,
+            "net": _display(net),
+            "benefit": _display(benefit),
+            "uses": _display(Fraction(uses)),
             "depth": depth,
             "risk": self.risk,
             "dollars_per_unit": self.dollars_per_unit,
             "margin": self.margin,
-        }
+        }, net
 
     def preview(
         self,
@@ -181,21 +173,23 @@ class Policy:
             _finite(target_gain)
         history = trajectory(rounds)
         quotes = []
+        limit = _price(remaining)
         for price in prices:
             _number("price", price)
+            cost = _price(price)
             prediction = self._prediction(rounds, price, target_gain)
             if history["target_met"]:
                 prediction["probability"] = 1.0
             elif price == 0 and target_gain is not None:
                 prediction["probability"] = 0.0
             gain = None if prediction.get("proxy") else prediction["gain"]
-            net = self._value(method="continuation", cost=price, gain=gain)["net"] if price else 0.0
+            net = self._value(cost=cost, gain=gain)[0]["net"] if price else 0.0
             quotes.append(
                 dict(
                     prediction,
                     price=price,
                     remaining=remaining,
-                    funded=price <= remaining,
+                    funded=cost <= limit,
                     sunk=history["total_spend"],
                     net=net,
                     forecast=prediction,
@@ -203,9 +197,12 @@ class Policy:
             )
         return quotes
 
-    def _estimate(self, option: Mapping[str, Any], prediction: Report, *, funded: bool) -> Report:
+    def _estimate(
+        self, option: Mapping[str, Any], prediction: Report, *, funded: bool
+    ) -> tuple[Report, Fraction | None, Fraction | None]:
         method = _label(option.get("method", "default"))
         cost = option["cost"]
+        price = option.price if isinstance(option, _Offer) else _price(cost)
         probability = option.get("probability")
         if probability is not None:
             _number("probability", probability)
@@ -213,27 +210,32 @@ class Policy:
                 raise ValueError("probability must be at most one")
         gain = option.get("expected_gain")
         if gain is not None:
-            gain = _finite(gain)
+            gain = _measurement(gain)
         elif (
             not prediction.get("proxy")
             and cost == prediction["increment"]
             and method in prediction.get("methods", [])
         ):
             gain = prediction["gain"]
-        savings = _finite(option.get("savings_per_use", 0.0))
+        savings = _measurement(option.get("savings_per_use", 0.0))
         depth = option.get("depth", 0)
         _number("depth", depth, count=True)
-        value = self._value(method=method, cost=cost, gain=gain, savings=savings, depth=depth)
-        return dict(
+        value, net = self._value(cost=price, gain=gain, savings=savings, depth=depth)
+        quotient = price / _price(probability) if probability else None
+        row = dict(
             value,
             cost=cost,
             method=method,
             funded=funded,
             probability=probability,
-            cost_per_success=_finite(cost / probability) if probability else None,
+            cost_per_success=_display(quotient) if quotient is not None else None,
             expected_gain=gain,
             savings_per_use=savings,
         )
+        for field, amount in (("cost", price), ("net", net), ("cost_per_success", quotient)):
+            if amount is not None and _price(row[field]) != amount:
+                row[field + "_ratio"] = [amount.numerator, amount.denominator]
+        return row, net, quotient
 
     @accounting
     def _checks(self, rounds: Records, prediction: Report, after_review: int) -> Report:
@@ -307,21 +309,35 @@ class Policy:
             _number("cost", option["cost"])
             eligible = _flag(option.get("funded", True))
             if eligible and remaining is not None:
-                amount = action_quote(option) if self.exploration else Decimal(str(option["cost"]))
-                eligible = amount <= Decimal(str(remaining))
+                if isinstance(option, _Offer):
+                    fee = option.action if self.exploration else option.price
+                else:
+                    fee = (
+                        Fraction(action_quote(option))
+                        if self.exploration
+                        else _price(option["cost"])
+                    )
+                eligible = fee <= _price(remaining)
             funded.append(eligible)
         available = [i for i, eligible in enumerate(funded) if eligible]
         price = self.increment or (options[available[0]]["cost"] if available else 0)
         forecasts = {price: self._prediction(rounds, price)}
         prediction = forecasts[price]
         estimates = []
+        nets: dict[int, Fraction] = {}
+        prices: dict[int, Fraction] = {}
         for i, option in enumerate(options):
             if self.economic and funded[i] and option.get("expected_gain") is None:
                 cost = option["cost"]
                 if cost not in forecasts:
                     forecasts[cost] = self._prediction(rounds, cost)
             estimate = forecasts.get(option["cost"], prediction)
-            estimates.append(self._estimate(option, estimate, funded=funded[i]))
+            display, net, quotient = self._estimate(option, estimate, funded=funded[i])
+            estimates.append(display)
+            if net is not None:
+                nets[i] = net
+            if quotient is not None:
+                prices[i] = quotient
         plateau = self._checks(rounds, prediction, max(after_review, history["segment_start"]))
 
         investigation = self.exploration
@@ -379,8 +395,11 @@ class Policy:
             return decision("search_exhausted", "No candidate remains in the authorized search.")
         if self.economic:
             candidates = len(available)
-            valued = [i for i in available if estimates[i]["net"] is not None]
-            available = [i for i in valued if estimates[i]["net"] > self.margin]
+            margin = _price(self.margin)
+            valued = [i for i in available if i in nets]
+            # A positive remainder below the reporting range cannot justify
+            # another intervention. Keep its ratio visible for rescaling.
+            available = [i for i in valued if nets[i] > margin and estimates[i]["net"] > 0]
             if not available:
                 if len(valued) < candidates:
                     return decision(
@@ -390,15 +409,15 @@ class Policy:
                 return decision(
                     "low_value", "Expected downstream value fails to clear cost and margin."
                 )
-            available.sort(key=lambda i: -estimates[i]["net"])
+            available.sort(key=nets.__getitem__, reverse=True)
         if self.least_cost and not met:
-            available = [i for i in available if estimates[i]["cost_per_success"] is not None]
+            available = [i for i in available if i in prices]
             if not available:
                 return decision(
                     "insufficient_information",
                     "No positive estimated probability of confirmed success.",
                 )
-            available.sort(key=lambda i: estimates[i]["cost_per_success"])
+            available.sort(key=prices.__getitem__)
         if investigation is not None:
             exploration, reason, index = investigation.plan(
                 active,

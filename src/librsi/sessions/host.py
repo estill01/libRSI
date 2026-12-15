@@ -44,14 +44,16 @@ def amounts(values: Cost) -> FrozenMap:
 
 @accounting
 def total(*values: Cost) -> dict[str, float]:
-    """Combine quotes without introducing fractional-cent authorization errors."""
+    """Combine meter displays, preserving large whole amounts through replay."""
     keys = {key for row in values for key in row}
-    return {
-        key: float(
-            (max if key == "memory_mb" else sum)(Decimal(str(row.get(key, 0))) for row in values)
+    result: dict[str, float] = {}
+    for key in sorted(keys):
+        terms = (Decimal(str(row.get(key, 0))) for row in values)
+        value = max(terms) if key == "memory_mb" else sum(terms, Decimal(0))
+        result[key] = (
+            int(value) if value >= 2**53 and value == value.to_integral_value() else float(value)
         )
-        for key in sorted(keys)
-    }
+    return result
 
 
 def period_need(setup: Cost, attempt: Cost, final: Cost) -> dict[str, float]:
@@ -385,11 +387,15 @@ class Host:
         )
 
 
-def final_reserve(host: Host, mode: str) -> dict[str, float]:
-    """The final audit and any publication stay outside exploration spending."""
+def _closing_prices(host: Host, mode: str) -> tuple[Cost, ...]:
     if host.exploratory:
-        return {}
-    return total(
+        return ()
+    return (
         host.costs["audit"],
         host.costs.get("adoption", {}) if mode == "automatic_if_qualified" else {},
     )
+
+
+def final_reserve(host: Host, mode: str) -> dict[str, float]:
+    """The final audit and any publication stay outside exploration spending."""
+    return total(*_closing_prices(host, mode))

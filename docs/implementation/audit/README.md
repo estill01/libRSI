@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1269 distinct tests across the reviews and work register, including 461 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1277 distinct tests across the reviews and work register, including 469 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 27 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 30 candidate inputs have changed. 3 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 985 distinct named checks, 468 appear in those reports. For 202 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 993 distinct named checks, 468 appear in those reports. For 200 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-22, H-71, H-76
+**Locally actionable** · D-22, H-71
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-22, H-71, H-76, X-03, X-04
+1. D-22, H-71, X-03, X-04
 2. R-22, X-05
 3. R-02
 4. R-03
@@ -167,7 +167,7 @@ Wave | Task | Needs | State | Effect
 9 | [E-15](#e-15) Specify order-aware direct controls for the 512-use result | E-01, E-14 | reviewed | not applicable
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
 9 | [H-49](#h-49) Use the review population and exact values to freeze finalists | D-12, H-19 | checked | not applicable
-9 | [H-76](#h-76) Preserve actual stage costs and exact session decisions | H-75 | active | untested
+9 | [H-76](#h-76) Preserve actual stage costs and exact session decisions | H-75 | checked | not applicable
 10 | [D-13](#d-13) Find substitutes for functions without tuning parameters | H-45, D-12, D-09 | checked | not applicable
 10 | [D-14](#d-14) Account for repeated requests in local recommendations | H-49, D-12 | checked | not applicable
 10 | [E-16](#e-16) Test whether the long-horizon result beats simpler policies | E-15 | measured | mixed
@@ -3310,9 +3310,24 @@ Related work includes ECO-005, ECO-006, ECO-007, ECO-008, ECO-011, ECO-012.
 
 Reconcile all stage charges and control strict margins and cost-per-success ties in session decisions. Inspect actual activation of funded work.
 
-A declared probability is an estimate. Measured gains still need independent review.
+Estimates cannot establish traffic or success probability. New decision reports include exact ratios for rounded numbers. Discovery has a separate ranker.
 
 Related work includes ECO-005, ECO-008, EXT-024.
+
+- [`Policy._value`](../../../src/librsi/sessions/policies.py#L139)
+- [`Policy._estimate`](../../../src/librsi/sessions/policies.py#L200)
+- [`Policy.decide`](../../../src/librsi/sessions/policies.py#L280)
+- [`Investigation._options`](../../../src/librsi/sessions/rounds.py#L125)
+- [`total`](../../../src/librsi/sessions/host.py#L46)
+- [`test_large_integer_traffic_gain_and_margin_ties_never_buy`](../../../tests/test_session_value_precision.py#L18)
+- [`test_exact_net_order_and_strict_margin_survive_equal_display_values`](../../../tests/test_session_value_precision.py#L32)
+- [`test_underflowing_surplus_requests_no_further_intervention`](../../../tests/test_session_value_precision.py#L53)
+- [`test_rank_exact_cost_per_success_before_stable_ties`](../../../tests/test_session_value_precision.py#L63)
+- [`test_risk_retains_adverse_costs_and_all_invoice_components`](../../../tests/test_session_value_precision.py#L77)
+- [`test_session_rejects_full_obligation_before_dispatch_and_on_reopen`](../../../tests/test_session_value_precision.py#L100)
+- [`test_session_least_cost_distinguishes_small_confirmation_prices`](../../../tests/test_session_value_precision.py#L127)
+- [`test_unaffordable_fractional_charge_cannot_displace_a_funded_route`](../../../tests/test_session_value_precision.py#L146)
+- [`session-policies.md`](../../../docs/session-policies.md)
 
 ### D-22
 

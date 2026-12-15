@@ -108,6 +108,23 @@ assert value.decide([], [{"cost": 15, "expected_gain": 0.10}])["reason"] == "low
 
 The forecast benefit is $12 across 60 uses. The controller considers paid preparation and a newly required final audit before buying the first action. If an audit is already needed for a retained winner, another trial does not incur the same obligation again. Missing traffic or conversion information prevents an economic purchase. An initial route needs a benefit estimate. Later, an eligible method can use the comparable metered forecast at its price. Proxy or exploratory scores need a separate explicit downstream estimate, even with a fitted forecast. Selective maxima and inaccurate traffic forecasts can bias this estimate. Calibrate with local outcomes and inspect the assumptions in `estimates`.
 
+For ordinary session routes, `Policy.decide` compares the exact integer or decimal
+values of finite Python `int` and `float` inputs before rounding reports. The
+controller keeps the separate stage prices through ranking. A tie at the
+required margin stops spending. Equal cost-per-success quotients preserve the
+economic order, then the original search order. Very deep risk discounts round
+down when they exceed the accounting precision, which can understate the benefit.
+
+Reported values can look equal despite a strict difference in the underlying
+amounts. For example, adding a saving of `1e-18` to a $1 net can clear a $1
+margin even when both display as `1.0`. Keep the original quotes, policy and
+measurements to replay the decision. Large whole amounts at or above `2**53`
+can appear as JSON integers. Use a reader that preserves their full precision.
+When display rounding changes an amount, the corresponding `cost_ratio`,
+`net_ratio` or `cost_per_success_ratio` in the estimate gives its numerator
+and denominator. A positive net too small to display above zero cannot
+justify another intervention. Rescale the utility if such gains matter.
+
 ## Evidence and uncertainty
 
 `librsi.sessions.forecast.trajectory(rounds, window=1)` accepts ordered aggregate observations. Each row has a favorable cumulative development `gain` against the original comparator and an incremental investigation `cost`. Retain every failed round. Optional fields include `elapsed` in seconds, `attempts`, `successful`, `operating_cost` per use, `method`, `confirmed_gain`, `target_met` and measurement `uncertainty` as a half-width in gain units. For partial populations, pass an appropriate half-width or explicit `None` to abstain. An omitted width means an exact synthetic observation. A missing invoice leaves total cost unknown while `known_spend` still includes all receipts. A zero-cost or unmetered window has no slope.

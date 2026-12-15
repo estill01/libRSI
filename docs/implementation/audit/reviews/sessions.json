@@ -339,28 +339,39 @@
     "source": [
       "src/librsi/sessions/policies.py::Policy._estimate",
       "src/librsi/sessions/policies.py::Policy.decide",
-      "src/librsi/sessions/rounds.py::Investigation._attempt"
+      "src/librsi/sessions/rounds.py::Investigation._attempt",
+      "src/librsi/sessions/rounds.py::Investigation._options"
     ],
     "tests": [
       "tests/test_spending_policies.py::test_ext_023_least_cost",
-      "tests/test_session_routes.py::test_session_least_cost_counts_failed_direct_evidence"
+      "tests/test_session_routes.py::test_session_least_cost_counts_failed_direct_evidence",
+      "tests/test_session_value_precision.py::test_rank_exact_cost_per_success_before_stable_ties",
+      "tests/test_session_value_precision.py::test_session_least_cost_distinguishes_small_confirmation_prices"
     ],
     "verdict": "covered",
-    "finding": "The cheaper route reaches the same audited 0.88 for $9 versus $21, including the failed confirmation. Incorrect probability estimates make the policy fixture spend $29 versus $20 through qualification.",
+    "finding": "The cheaper route reaches the same audited 0.88 for $9 versus $21, including the failed confirmation. Incorrect probability estimates make the policy fixture spend $29 versus $20 through qualification. The price per success is ranked before converting to a display value. A cheaper confirmation wins even when both stage totals print identically. Equal decimal quotients retain stable ordering.",
     "gap": ""
   },
   "EXT-024": {
     "source": [
       "src/librsi/sessions/policies.py::Policy._value",
       "src/librsi/sessions/policies.py::Policy.decide",
-      "src/librsi/sessions/planning.py::plan"
+      "src/librsi/sessions/planning.py::plan",
+      "src/librsi/sessions/policies.py::Policy._estimate",
+      "src/librsi/sessions/rounds.py::Investigation._options",
+      "src/librsi/sessions/host.py::total"
     ],
     "tests": [
       "tests/test_spending_policies.py::test_ext_024_value",
-      "tests/test_session_routes.py::test_session_economics_include_confirmation_and_verification"
+      "tests/test_session_routes.py::test_session_economics_include_confirmation_and_verification",
+      "tests/test_session_value_precision.py::test_large_integer_traffic_gain_and_margin_ties_never_buy",
+      "tests/test_session_value_precision.py::test_exact_net_order_and_strict_margin_survive_equal_display_values",
+      "tests/test_session_value_precision.py::test_underflowing_surplus_requests_no_further_intervention",
+      "tests/test_session_value_precision.py::test_risk_retains_adverse_costs_and_all_invoice_components",
+      "tests/test_session_value_precision.py::test_session_rejects_full_obligation_before_dispatch_and_on_reopen"
     ],
     "verdict": "covered",
-    "finding": "Two periods of 30 uses value a 0.10 gain at $12. The policy buys $9 and rejects $15, requires traffic and conversion rates, and discounts a single downstream benefit including operating savings.",
+    "finding": "Two periods of 30 uses value a 0.10 gain at $12. The policy buys $9 and rejects $15, requires traffic and conversion rates, and discounts a single downstream benefit including operating savings. The controller now keeps separate stage costs through ordinary decisions. A session formerly paying four receipts for a tie now issues none, including after reopening. Estimates retain the ratios behind rounded net values.",
     "gap": ""
   },
   "EXT-025": {

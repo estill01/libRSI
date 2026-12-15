@@ -4661,16 +4661,31 @@
       "needs": [
         "H-75"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "ECO-005",
         "ECO-008",
         "EXT-024"
       ],
       "acceptance": "Reconcile all stage charges and control strict margins and cost-per-success ties in session decisions. Inspect actual activation of funded work.",
-      "limit": "A declared probability is an estimate. Measured gains still need independent review.",
-      "refs": [],
-      "effect": "untested"
+      "limit": "Estimates cannot establish traffic or success probability. New decision reports include exact ratios for rounded numbers. Discovery has a separate ranker.",
+      "refs": [
+        "src/librsi/sessions/policies.py::Policy._value",
+        "src/librsi/sessions/policies.py::Policy._estimate",
+        "src/librsi/sessions/policies.py::Policy.decide",
+        "src/librsi/sessions/rounds.py::Investigation._options",
+        "src/librsi/sessions/host.py::total",
+        "tests/test_session_value_precision.py::test_large_integer_traffic_gain_and_margin_ties_never_buy",
+        "tests/test_session_value_precision.py::test_exact_net_order_and_strict_margin_survive_equal_display_values",
+        "tests/test_session_value_precision.py::test_underflowing_surplus_requests_no_further_intervention",
+        "tests/test_session_value_precision.py::test_rank_exact_cost_per_success_before_stable_ties",
+        "tests/test_session_value_precision.py::test_risk_retains_adverse_costs_and_all_invoice_components",
+        "tests/test_session_value_precision.py::test_session_rejects_full_obligation_before_dispatch_and_on_reopen",
+        "tests/test_session_value_precision.py::test_session_least_cost_distinguishes_small_confirmation_prices",
+        "tests/test_session_value_precision.py::test_unaffordable_fractional_charge_cannot_displace_a_funded_route",
+        "docs/session-policies.md"
+      ],
+      "effect": "not applicable"
     },
     "D-22": {
       "title": "Choose an affordable trial by its expected incremental value",

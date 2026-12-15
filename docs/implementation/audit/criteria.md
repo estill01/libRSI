@@ -880,7 +880,7 @@ Detect stagnation and diminishing returns. Assess on unseen tasks against fixed 
 
 A zero-reward streak stops search after four trials at patience two. Session spending separately checks successive marginal-return bounds, redirects to a funded alternative and distinguishes uncertain returns. A matched-budget study evaluates plateau and exploration policies on held-out seeds.
 
-**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342), [`Policy._checks`](../../../src/librsi/sessions/policies.py#L239), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`trial`](../../../benchmarks/exploration.py#L191), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342), [`Policy._checks`](../../../src/librsi/sessions/policies.py#L241), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L280), [`trial`](../../../benchmarks/exploration.py#L191), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_ext_019_diminishing`](../../../tests/test_return_forecasts.py#L133), [`test_exploration_design`](../../../tests/test_exploration_study.py#L16), [`test_retained_exploration`](../../../tests/test_exploration_study.py#L50), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -1914,13 +1914,13 @@ The first operation ID pays once across sibling accounts and conflicting duplica
 
 Develop estimates of the expected value of proposed investigations. Nested accounting reconciles after restart without exceeding caps
 
-The policy prices future improvement and operating savings against the next investigation cost. Tests check a benefit of 12 and net value of 3, reject break-even purchases, retain projected losses and avoid rebilling historical work when planning from a resumed ledger. The standalone allocator no longer funds a tied decimal purchase or discounts a known additional expense along with a potential gain.
+The policy prices future improvement and operating savings against the next investigation cost. Tests check a benefit of 12 and net value of 3, reject break-even purchases, retain projected losses and avoid rebilling historical work when planning from a resumed ledger. The standalone allocator no longer funds a tied decimal purchase or discounts a known additional expense along with a potential gain. Two end-to-end sessions stop before dispatch when the exact stage obligations consume the benefit or margin. Forecast reports retain ratios where amounts round for display.
 
-**Implementation** — [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L155), [`Policy._value`](../../../src/librsi/sessions/policies.py#L123), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`AllocationPolicy._estimate`](../../../src/librsi/resources/allocation.py#L159), [`AllocationPolicy.choose`](../../../src/librsi/resources/allocation.py#L192), [`_discount`](../../../src/librsi/resources/allocation.py#L30)
+**Implementation** — [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L155), [`Policy._value`](../../../src/librsi/sessions/policies.py#L139), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L280), [`AllocationPolicy._estimate`](../../../src/librsi/resources/allocation.py#L159), [`AllocationPolicy.choose`](../../../src/librsi/resources/allocation.py#L192), [`_discount`](../../../src/librsi/resources/allocation.py#L30), [`Policy._estimate`](../../../src/librsi/sessions/policies.py#L200), [`Investigation._options`](../../../src/librsi/sessions/rounds.py#L125), [`total`](../../../src/librsi/sessions/host.py#L46)
 
-**Assertions** — [`test_ext_024_value`](../../../tests/test_spending_policies.py#L196), [`test_economic_risk_discount_does_not_reduce_losses`](../../../tests/test_spending_policies.py#L227), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194), [`test_zero_and_decimal_margins_hold_at_exact_break_even`](../../../tests/test_allocation_precision.py#L16), [`test_depth_discounts_only_gains_and_never_known_costs`](../../../tests/test_allocation_precision.py#L67)
+**Assertions** — [`test_ext_024_value`](../../../tests/test_spending_policies.py#L196), [`test_economic_risk_discount_does_not_reduce_losses`](../../../tests/test_spending_policies.py#L227), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194), [`test_zero_and_decimal_margins_hold_at_exact_break_even`](../../../tests/test_allocation_precision.py#L16), [`test_depth_discounts_only_gains_and_never_known_costs`](../../../tests/test_allocation_precision.py#L67), [`test_large_integer_traffic_gain_and_margin_ties_never_buy`](../../../tests/test_session_value_precision.py#L18), [`test_underflowing_surplus_requests_no_further_intervention`](../../../tests/test_session_value_precision.py#L53), [`test_risk_retains_adverse_costs_and_all_invoice_components`](../../../tests/test_session_value_precision.py#L77), [`test_session_rejects_full_obligation_before_dispatch_and_on_reopen`](../../../tests/test_session_value_precision.py#L100)
 
-[Historical records](graph.html#ECO-005) · 2 of 5 checks recorded · 0 with matching files
+[Historical records](graph.html#ECO-005) · 2 of 9 checks recorded · 0 with matching files
 
 ### ECO-006
 
@@ -1956,13 +1956,13 @@ Utilization is estimated from recent equal-duration traffic and a planning horiz
 
 Implement adaptive resource allocation across targets and strategies. Nested accounting reconciles after restart without exceeding caps
 
-The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance. Selection now uses the unrounded figures for affordability, comparison with the minimum net, and ranking. Tests distinguish a tied amount from the next unit even above 2**53.
+The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance. Selection now uses the unrounded figures for affordability, comparison with the minimum net, and ranking. Tests distinguish a tied amount from the next unit even above 2**53. A route that exceeds the remaining allowance by a small confirmation fee no longer displaces an affordable one. The funded route reaches qualification.
 
-**Implementation** — [`AllocationPolicy.choose`](../../../src/librsi/resources/allocation.py#L192), [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L155), [`Ledger.remaining_cost_usd`](../../../src/librsi/resources/ledger.py#L229), [`AllocationPolicy._estimate`](../../../src/librsi/resources/allocation.py#L159), [`_discount`](../../../src/librsi/resources/allocation.py#L30)
+**Implementation** — [`AllocationPolicy.choose`](../../../src/librsi/resources/allocation.py#L192), [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L155), [`Ledger.remaining_cost_usd`](../../../src/librsi/resources/ledger.py#L229), [`AllocationPolicy._estimate`](../../../src/librsi/resources/allocation.py#L159), [`_discount`](../../../src/librsi/resources/allocation.py#L30), [`Policy._estimate`](../../../src/librsi/sessions/policies.py#L200), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L280), [`Investigation._options`](../../../src/librsi/sessions/rounds.py#L125), [`total`](../../../src/librsi/sessions/host.py#L46)
 
-**Assertions** — [`test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search`](../../../tests/test_resources.py#L228), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194), [`test_dollar_balance_can_only_narrow_funded_actions`](../../../tests/test_spending_policies.py#L99), [`test_zero_and_decimal_margins_hold_at_exact_break_even`](../../../tests/test_allocation_precision.py#L16), [`test_integer_volumes_and_history_keep_the_last_spendable_unit`](../../../tests/test_allocation_precision.py#L35), [`test_choose_uses_exact_returns_and_costs_before_display_rounding`](../../../tests/test_allocation_precision.py#L52)
+**Assertions** — [`test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search`](../../../tests/test_resources.py#L228), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194), [`test_dollar_balance_can_only_narrow_funded_actions`](../../../tests/test_spending_policies.py#L99), [`test_zero_and_decimal_margins_hold_at_exact_break_even`](../../../tests/test_allocation_precision.py#L16), [`test_integer_volumes_and_history_keep_the_last_spendable_unit`](../../../tests/test_allocation_precision.py#L35), [`test_choose_uses_exact_returns_and_costs_before_display_rounding`](../../../tests/test_allocation_precision.py#L52), [`test_exact_net_order_and_strict_margin_survive_equal_display_values`](../../../tests/test_session_value_precision.py#L32), [`test_rank_exact_cost_per_success_before_stable_ties`](../../../tests/test_session_value_precision.py#L63), [`test_session_least_cost_distinguishes_small_confirmation_prices`](../../../tests/test_session_value_precision.py#L127), [`test_unaffordable_fractional_charge_cannot_displace_a_funded_route`](../../../tests/test_session_value_precision.py#L146)
 
-[Historical records](graph.html#ECO-008) · 2 of 6 checks recorded · 0 with matching files
+[Historical records](graph.html#ECO-008) · 2 of 10 checks recorded · 0 with matching files
 
 ### ECO-009
 
@@ -2002,7 +2002,7 @@ Terminate unproductive investigations under explicit policies. Nested accounting
 
 Explicit patience and value rules withhold funding after repeated failures. Tests stop a constant-score search at four trials, check two successive low-return bounds and redirect a recovered budget to another strategy when the first one stalls. The stop rule keeps a failed round even when the caller supplies a single-use iterator. It withholds additional budget at exact break-even.
 
-**Implementation** — [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L155), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342), [`AllocationPolicy._estimate`](../../../src/librsi/resources/allocation.py#L159)
+**Implementation** — [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L155), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L280), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342), [`AllocationPolicy._estimate`](../../../src/librsi/resources/allocation.py#L159)
 
 **Assertions** — [`test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search`](../../../tests/test_resources.py#L228), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194), [`test_ext_019_diminishing`](../../../tests/test_return_forecasts.py#L133), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_zero_and_decimal_margins_hold_at_exact_break_even`](../../../tests/test_allocation_precision.py#L16), [`test_consumable_records_keep_failures_and_require_real_traffic`](../../../tests/test_allocation_precision.py#L112)
 
@@ -3358,7 +3358,7 @@ With five competing outcomes, permuting keys preserves the frontier. Explicit pr
 
 Reversing five objectives preserves the frontier. Changing quality and cost preferences switches the winner while the protected failure remains excluded. An unresolved session pauses for review with no publication.
 
-**Implementation** — [`select`](../../../src/librsi/sessions/metrics.py#L666), [`_select`](../../../src/librsi/sessions/rounds.py#L42), [`Investigation._finish`](../../../src/librsi/sessions/rounds.py#L992), [`Investigation._publish_best`](../../../src/librsi/sessions/rounds.py#L978)
+**Implementation** — [`select`](../../../src/librsi/sessions/metrics.py#L666), [`_select`](../../../src/librsi/sessions/rounds.py#L54), [`Investigation._finish`](../../../src/librsi/sessions/rounds.py#L1011), [`Investigation._publish_best`](../../../src/librsi/sessions/rounds.py#L997)
 
 **Assertions** — [`test_ext_011_tradeoff`](../../../tests/test_objective_vectors.py#L151)
 
@@ -3388,7 +3388,7 @@ Interrupt before trial dispatch, after a result and during publication. Resume t
 
 Reservation, settlement and checkpoint interruptions preserve the clean outcome root and $21 spend. Publication and rollback each recover once. An unresolved external call stays held. After expiry a simulated committed pass restores the active revision and settles $3 without another review.
 
-**Implementation** — [`Actions._execute_reserved`](../../../src/librsi/sessions/execution.py#L272), [`publish`](../../../src/librsi/sessions/publication.py#L235), [`Investigation.finish_expired`](../../../src/librsi/sessions/rounds.py#L1024), [`SessionStore._finish_expired`](../../../src/librsi/sessions/store.py#L313)
+**Implementation** — [`Actions._execute_reserved`](../../../src/librsi/sessions/execution.py#L272), [`publish`](../../../src/librsi/sessions/publication.py#L235), [`Investigation.finish_expired`](../../../src/librsi/sessions/rounds.py#L1043), [`SessionStore._finish_expired`](../../../src/librsi/sessions/store.py#L313)
 
 **Assertions** — [`test_ext_013_controller`](../../../tests/test_improvement_rounds.py#L18), [`test_uncertain_external_result_is_quarantined_and_never_retried`](../../../tests/test_improvement_rounds.py#L60), [`test_ext_029_support_agent`](../../../tests/test_autonomy_acceptance.py#L95), [`test_expired_publication_reconciles_without_new_review`](../../../tests/test_audit_sessions.py#L118), [`test_expired_grant_recovers_a_committed_pass`](../../../tests/test_audit_sessions.py#L192)
 
@@ -3418,7 +3418,7 @@ No new challenger reuses an opened cohort. A restart or extension cannot reset e
 
 The seeded 192-session null simulation checks a 5% error ceiling and a positive control. Restart and extension preserve consecutive looks, decreasing allocations and unique cohorts. A new request with depleted evidence reports inadequate evidence without a winner.
 
-**Implementation** — [`look_alpha`](../../../src/librsi/sessions/metrics.py#L286), [`claim`](../../../src/librsi/sessions/_session_db.py#L94), [`Actions.sample`](../../../src/librsi/sessions/execution.py#L330), [`Investigation._audit`](../../../src/librsi/sessions/rounds.py#L953)
+**Implementation** — [`look_alpha`](../../../src/librsi/sessions/metrics.py#L286), [`claim`](../../../src/librsi/sessions/_session_db.py#L94), [`Actions.sample`](../../../src/librsi/sessions/execution.py#L330), [`Investigation._audit`](../../../src/librsi/sessions/rounds.py#L972)
 
 **Assertions** — [`test_ext_015_repeated_testing`](../../../tests/test_session_metrics.py#L192), [`test_receipt_recovery_never_reopens_independent_evidence`](../../../tests/test_session_invoices.py#L257)
 
@@ -3432,7 +3432,7 @@ A later regression, budget stop or crash preserves the eligible earlier result. 
 
 A failed later verification and budget stop retain the earlier audited 0.88 recommendation. Recovery restores the clean outcome, a changed workload binding fails, and recommendation-only execution leaves the active baseline unchanged.
 
-**Implementation** — [`_select`](../../../src/librsi/sessions/rounds.py#L42), [`Sessions._contract`](../../../src/librsi/sessions/controller.py#L86), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L273), [`Investigation._finish`](../../../src/librsi/sessions/rounds.py#L992), [`Investigation._publish_best`](../../../src/librsi/sessions/rounds.py#L978)
+**Implementation** — [`_select`](../../../src/librsi/sessions/rounds.py#L54), [`Sessions._contract`](../../../src/librsi/sessions/controller.py#L86), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L273), [`Investigation._finish`](../../../src/librsi/sessions/rounds.py#L1011), [`Investigation._publish_best`](../../../src/librsi/sessions/rounds.py#L997)
 
 **Assertions** — [`test_ext_016_milestones`](../../../tests/test_improvement_rounds.py#L86), [`test_ext_013_controller`](../../../tests/test_improvement_rounds.py#L18), [`test_ext_028_resume`](../../../tests/test_improvement_rounds.py#L113)
 
@@ -3448,7 +3448,7 @@ For a trace with repeated failures and a late win, report exact cost to first go
 
 Six attempts spend $1, with $0.80 through the first success. Checks cover each one-step slope and a two-step window. Zero-cost and incomplete windows suppress slopes, and a new distribution resets prior milestones. At one-digit host precision the curve and receipt still agree on $0.87.
 
-**Implementation** — [`trajectory`](../../../src/librsi/sessions/forecast.py#L112), [`_read`](../../../src/librsi/sessions/forecast.py#L69), [`Investigation._record`](../../../src/librsi/sessions/rounds.py#L847)
+**Implementation** — [`trajectory`](../../../src/librsi/sessions/forecast.py#L112), [`_read`](../../../src/librsi/sessions/forecast.py#L69), [`Investigation._record`](../../../src/librsi/sessions/rounds.py#L866)
 
 **Assertions** — [`test_ext_017_curve`](../../../tests/test_return_forecasts.py#L19), [`test_failed_or_unqualified_rows_cannot_claim_milestones`](../../../tests/test_return_forecasts.py#L59), [`test_invoice_and_reserve_do_not_inherit_provider_decimal_context`](../../../tests/test_audit_sessions.py#L21), [`test_low_precision_does_not_change_probe_or_approval_limits`](../../../tests/test_audit_sessions.py#L45)
 
@@ -3476,7 +3476,7 @@ Pause only after the configured number of supported low-return windows. A recove
 
 The policy waits for low upper bounds in windows 8 and 9. A funded alternative gets one bounded attempt and a later gain resumes progress. Wide uncertainty or an unsupported horizon prevents a plateau decision.
 
-**Implementation** — [`Policy._checks`](../../../src/librsi/sessions/policies.py#L239), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`Investigation._decide`](../../../src/librsi/sessions/rounds.py#L288)
+**Implementation** — [`Policy._checks`](../../../src/librsi/sessions/policies.py#L241), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L280), [`Investigation._decide`](../../../src/librsi/sessions/rounds.py#L307)
 
 **Assertions** — [`test_ext_019_diminishing`](../../../tests/test_return_forecasts.py#L133), [`test_low_returns_try_each_affordable_method_once`](../../../tests/test_session_uncertainty.py#L22), [`test_plateau_requires_current_horizon_and_retained_precision`](../../../tests/test_return_forecasts.py#L167)
 
@@ -3490,7 +3490,7 @@ At the same checkpoint, $0, $10 and $25 scenarios show incremental costs separat
 
 The preview prices $0, $10 and $25 separately from $100 sunk and $20 remaining. It marks $25 unfunded and abstains for $80. The test preserves the input trace and repeat inspection leaves the paused report unchanged.
 
-**Implementation** — [`Policy.preview`](../../../src/librsi/sessions/policies.py#L170), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L273), [`Investigation.preview_attempts`](../../../src/librsi/sessions/rounds.py#L640)
+**Implementation** — [`Policy.preview`](../../../src/librsi/sessions/policies.py#L162), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L273), [`Investigation.preview_attempts`](../../../src/librsi/sessions/rounds.py#L659)
 
 **Assertions** — [`test_ext_020_preview`](../../../tests/test_return_forecasts.py#L193), [`test_ext_028_resume`](../../../tests/test_improvement_rounds.py#L113)
 
@@ -3506,7 +3506,7 @@ Under simultaneous caps, halt before the next unaffordable action, return the be
 
 Simultaneous token, evaluation, compute, memory, call and dollar limits stop before another trial. Reconciliation returns unused holds and retains the qualified result. An empty menu reports search exhaustion.
 
-**Implementation** — [`Investigation._options`](../../../src/librsi/sessions/rounds.py#L110), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`hold`](../../../src/librsi/sessions/_account.py#L160), [`invoice`](../../../src/librsi/sessions/_account.py#L214)
+**Implementation** — [`Investigation._options`](../../../src/librsi/sessions/rounds.py#L125), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L280), [`hold`](../../../src/librsi/sessions/_account.py#L160), [`invoice`](../../../src/librsi/sessions/_account.py#L214)
 
 **Assertions** — [`test_ext_021_fixed`](../../../tests/test_spending_policies.py#L49), [`test_session_discovery_and_caps_cover_every_stage`](../../../tests/test_session_routes.py#L158)
 
@@ -3520,7 +3520,7 @@ On the same trace, one policy stops at the first confirmed +10% and the other pu
 
 An apparent 11% gain falls short on direct measurement. The stop policy exits at confirmed 10% while continuation retains 13%. Exhausting the menu reports the stop reason separately from target attainment.
 
-**Implementation** — [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`Investigation._record`](../../../src/librsi/sessions/rounds.py#L847), [`trajectory`](../../../src/librsi/sessions/forecast.py#L112)
+**Implementation** — [`Policy.decide`](../../../src/librsi/sessions/policies.py#L280), [`Investigation._record`](../../../src/librsi/sessions/rounds.py#L866), [`trajectory`](../../../src/librsi/sessions/forecast.py#L112)
 
 **Assertions** — [`test_ext_022_target`](../../../tests/test_spending_policies.py#L120), [`test_unmet_target_is_distinct_from_search_exhaustion`](../../../tests/test_improvement_sessions.py#L321)
 
@@ -3532,13 +3532,13 @@ An apparent 11% gain falls short on direct measurement. The stop policy exits at
 
 A controlled cheap route reaches the same independently confirmed target for less total spend than a predetermined costly route. Include failed trials and confirmation. Show counterexamples where the heuristic loses.
 
-The cheaper route reaches the same audited 0.88 for $9 versus $21, including the failed confirmation. Incorrect probability estimates make the policy fixture spend $29 versus $20 through qualification.
+The cheaper route reaches the same audited 0.88 for $9 versus $21, including the failed confirmation. Incorrect probability estimates make the policy fixture spend $29 versus $20 through qualification. The price per success is ranked before converting to a display value. A cheaper confirmation wins even when both stage totals print identically. Equal decimal quotients retain stable ordering.
 
-**Implementation** — [`Policy._estimate`](../../../src/librsi/sessions/policies.py#L206), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`Investigation._attempt`](../../../src/librsi/sessions/rounds.py#L92)
+**Implementation** — [`Policy._estimate`](../../../src/librsi/sessions/policies.py#L200), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L280), [`Investigation._attempt`](../../../src/librsi/sessions/rounds.py#L107), [`Investigation._options`](../../../src/librsi/sessions/rounds.py#L125)
 
-**Assertions** — [`test_ext_023_least_cost`](../../../tests/test_spending_policies.py#L154), [`test_session_least_cost_counts_failed_direct_evidence`](../../../tests/test_session_routes.py#L80)
+**Assertions** — [`test_ext_023_least_cost`](../../../tests/test_spending_policies.py#L154), [`test_session_least_cost_counts_failed_direct_evidence`](../../../tests/test_session_routes.py#L80), [`test_rank_exact_cost_per_success_before_stable_ties`](../../../tests/test_session_value_precision.py#L63), [`test_session_least_cost_distinguishes_small_confirmation_prices`](../../../tests/test_session_value_precision.py#L127)
 
-[Historical records](graph.html#EXT-023) · 2 of 2 checks recorded · 0 with matching files
+[Historical records](graph.html#EXT-023) · 2 of 4 checks recorded · 0 with matching files
 
 ### EXT-024
 
@@ -3546,13 +3546,13 @@ The cheaper route reaches the same audited 0.88 for $9 versus $21, including the
 
 A $12 expected incremental benefit justifies a $9 round and fails a $15 round at zero margin. Missing conversion rates return insufficient information. Recursive gains are valued once downstream.
 
-Two periods of 30 uses value a 0.10 gain at $12. The policy buys $9 and rejects $15, requires traffic and conversion rates, and discounts a single downstream benefit including operating savings.
+Two periods of 30 uses value a 0.10 gain at $12. The policy buys $9 and rejects $15, requires traffic and conversion rates, and discounts a single downstream benefit including operating savings. The controller now keeps separate stage costs through ordinary decisions. A session formerly paying four receipts for a tie now issues none, including after reopening. Estimates retain the ratios behind rounded net values.
 
-**Implementation** — [`Policy._value`](../../../src/librsi/sessions/policies.py#L123), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`plan`](../../../src/librsi/sessions/planning.py#L687)
+**Implementation** — [`Policy._value`](../../../src/librsi/sessions/policies.py#L139), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L280), [`plan`](../../../src/librsi/sessions/planning.py#L687), [`Policy._estimate`](../../../src/librsi/sessions/policies.py#L200), [`Investigation._options`](../../../src/librsi/sessions/rounds.py#L125), [`total`](../../../src/librsi/sessions/host.py#L46)
 
-**Assertions** — [`test_ext_024_value`](../../../tests/test_spending_policies.py#L196), [`test_session_economics_include_confirmation_and_verification`](../../../tests/test_session_routes.py#L106)
+**Assertions** — [`test_ext_024_value`](../../../tests/test_spending_policies.py#L196), [`test_session_economics_include_confirmation_and_verification`](../../../tests/test_session_routes.py#L106), [`test_large_integer_traffic_gain_and_margin_ties_never_buy`](../../../tests/test_session_value_precision.py#L18), [`test_exact_net_order_and_strict_margin_survive_equal_display_values`](../../../tests/test_session_value_precision.py#L32), [`test_underflowing_surplus_requests_no_further_intervention`](../../../tests/test_session_value_precision.py#L53), [`test_risk_retains_adverse_costs_and_all_invoice_components`](../../../tests/test_session_value_precision.py#L77), [`test_session_rejects_full_obligation_before_dispatch_and_on_reopen`](../../../tests/test_session_value_precision.py#L100)
 
-[Historical records](graph.html#EXT-024) · 2 of 2 checks recorded · 0 with matching files
+[Historical records](graph.html#EXT-024) · 2 of 7 checks recorded · 0 with matching files
 
 ### EXT-025
 
@@ -3576,7 +3576,7 @@ Show the full path from 80% to a confirmed 88%, then 90% and a plateau. Preserve
 
 The routing study progresses from 80% to verified 88% and audited 90% before pausing. A plateau at 86% misses the goal. An exhausted cap takes priority over supported low returns and preserves the best result.
 
-**Implementation** — [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`_select`](../../../src/librsi/sessions/rounds.py#L42), [`Investigation._finish`](../../../src/librsi/sessions/rounds.py#L992), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L273), [`Investigation._publish_best`](../../../src/librsi/sessions/rounds.py#L978)
+**Implementation** — [`Policy.decide`](../../../src/librsi/sessions/policies.py#L280), [`_select`](../../../src/librsi/sessions/rounds.py#L54), [`Investigation._finish`](../../../src/librsi/sessions/rounds.py#L1011), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L273), [`Investigation._publish_best`](../../../src/librsi/sessions/rounds.py#L997)
 
 **Assertions** — [`test_ext_026_compose`](../../../tests/test_spending_policies.py#L240), [`test_session_caps_take_precedence_over_a_supported_plateau`](../../../tests/test_session_routes.py#L201), [`test_accuracy_target_is_a_milestone_before_review`](../../../tests/test_autonomy_acceptance.py#L155)
 
@@ -3698,7 +3698,7 @@ No ordinary trial consumes the earmark early. Actual spend including failed prob
 
 At $26 a second ordinary route would consume the $10 probe allowance. The corrected policy stops after $11 including audit, while $36 funds both routes. Dispatch rechecks the hold, failed probes count against it and $3 setup can precede a fully funded probe.
 
-**Implementation** — [`Exploration.plan`](../../../src/librsi/sessions/exploration.py#L124), [`Exploration.usage`](../../../src/librsi/sessions/exploration.py#L82), [`Actions._reserve`](../../../src/librsi/sessions/execution.py#L222), [`hold`](../../../src/librsi/sessions/_account.py#L160), [`Investigation._decide`](../../../src/librsi/sessions/rounds.py#L288)
+**Implementation** — [`Exploration.plan`](../../../src/librsi/sessions/exploration.py#L124), [`Exploration.usage`](../../../src/librsi/sessions/exploration.py#L82), [`Actions._reserve`](../../../src/librsi/sessions/execution.py#L222), [`hold`](../../../src/librsi/sessions/_account.py#L160), [`Investigation._decide`](../../../src/librsi/sessions/rounds.py#L307)
 
 **Assertions** — [`test_exploration_reserve`](../../../tests/test_exploration_policy.py#L174), [`test_exploration_probe_reconciliation`](../../../tests/test_exploration_sessions.py#L231), [`test_exploration_rechecks_the_hold_at_dispatch`](../../../tests/test_exploration_sessions.py#L529), [`test_ordinary_routes_preserve_unspent_probe_dollars`](../../../tests/test_audit_sessions.py#L70), [`test_paid_setup_can_precede_a_probe_with_no_ordinary_budget`](../../../tests/test_audit_sessions.py#L99), [`test_low_precision_does_not_change_probe_or_approval_limits`](../../../tests/test_audit_sessions.py#L45)
 
@@ -3712,7 +3712,7 @@ Distinguish evidence of past jumps from untested possibilities. Abstain with ins
 
 The forecast matches earlier quiet intervals at the current age and treats the open interval as censored. Three matched gaps yield a 2/3 recovery estimate. Sparse, shifted, incomplete, dependent and flat histories abstain.
 
-**Implementation** — [`_delayed`](../../../src/librsi/sessions/forecast.py#L432), [`_smooth_forecast`](../../../src/librsi/sessions/forecast.py#L313), [`Policy.preview`](../../../src/librsi/sessions/policies.py#L170)
+**Implementation** — [`_delayed`](../../../src/librsi/sessions/forecast.py#L432), [`_smooth_forecast`](../../../src/librsi/sessions/forecast.py#L313), [`Policy.preview`](../../../src/librsi/sessions/policies.py#L162)
 
 **Assertions** — [`test_delayed_forecast`](../../../tests/test_exploration_policy.py#L62), [`test_exploration_delayed_gain_summary`](../../../tests/test_exploration_sessions.py#L554)
 
@@ -3740,7 +3740,7 @@ Exercise flat, sparse and delayed trajectories, alternatives within a method, gr
 
 Flat, sparse and delayed trajectories change patience and strategy choice. Tests distinguish distant alternatives within one method and verify that cancellation, meter exhaustion, insufficient evidence and a negative value calculation prevent another probe.
 
-**Implementation** — [`Exploration.plan`](../../../src/librsi/sessions/exploration.py#L124), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278)
+**Implementation** — [`Exploration.plan`](../../../src/librsi/sessions/exploration.py#L124), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L280)
 
 **Assertions** — [`test_adaptive_patience`](../../../tests/test_exploration_policy.py#L149), [`test_exploration_precedence`](../../../tests/test_exploration_policy.py#L223), [`test_delayed_forecast`](../../../tests/test_exploration_policy.py#L62), [`test_exploration_hard_meters_and_evidence`](../../../tests/test_exploration_sessions.py#L176)
 
@@ -3828,7 +3828,7 @@ Exercise configured routes, implicit options and missing evidence. Preserve orig
 
 Configured routes and generated grid or adaptive offers enter the same funding check. Missing evidence prevents a probe. Tests pin the historical policy digest and verify that opt-in exploration changes the contract.
 
-**Implementation** — [`Investigation._options`](../../../src/librsi/sessions/rounds.py#L110), [`alternatives`](../../../src/librsi/sessions/opportunities.py#L87), [`_estimate`](../../../src/librsi/sessions/planning.py#L344), [`Policy.to_dict`](../../../src/librsi/sessions/policies.py#L86)
+**Implementation** — [`Investigation._options`](../../../src/librsi/sessions/rounds.py#L125), [`alternatives`](../../../src/librsi/sessions/opportunities.py#L87), [`_estimate`](../../../src/librsi/sessions/planning.py#L344), [`Policy.to_dict`](../../../src/librsi/sessions/policies.py#L102)
 
 **Assertions** — [`test_exploration_implicit_search`](../../../tests/test_exploration_sessions.py#L308), [`test_exploration_admission`](../../../tests/test_exploration_sessions.py#L57), [`test_exploration_hard_meters_and_evidence`](../../../tests/test_exploration_sessions.py#L176), [`test_exploration_contract`](../../../tests/test_exploration_policy.py#L33)
 
@@ -4252,7 +4252,7 @@ In a pipeline with a distractor, substituting the faulty stage fixes the expecte
 
 Substituting the signal recovers cases while the distractor fixes none. A label-assisted alternative cannot register as deployable. The integrated session charges only search and retains the original serving state without qualification.
 
-**Implementation** — [`_contrast`](../../../src/librsi/discovery/diagnosis.py#L260), [`DiscoverySpec.__post_init__`](../../../src/librsi/discovery/contracts.py#L151), [`Investigation._advance`](../../../src/librsi/sessions/rounds.py#L743)
+**Implementation** — [`_contrast`](../../../src/librsi/discovery/diagnosis.py#L260), [`DiscoverySpec.__post_init__`](../../../src/librsi/discovery/contracts.py#L151), [`Investigation._advance`](../../../src/librsi/sessions/rounds.py#L762)
 
 **Assertions** — [`test_dsc_019_probes`](../../../tests/test_dsc_diagnosis.py#L135), [`test_label_assisted_probe_cannot_reach_an_independent_gate`](../../../tests/test_audit_discovery.py#L101)
 
@@ -4670,7 +4670,7 @@ The same controller chooses different actions on data-limited, architecture-limi
 
 The same session evaluates two development probes on three score profiles. Reversing their gains switches the funded choice between acquisition and architecture. With no gains it exhausts search without a final look. All three preserve the serving baseline.
 
-**Implementation** — [`Investigation._choose`](../../../src/librsi/sessions/rounds.py#L317), [`decide`](../../../src/librsi/discovery/decisions.py#L115), [`diagnose`](../../../src/librsi/discovery/diagnosis.py#L452)
+**Implementation** — [`Investigation._choose`](../../../src/librsi/sessions/rounds.py#L336), [`decide`](../../../src/librsi/discovery/decisions.py#L115), [`diagnose`](../../../src/librsi/discovery/diagnosis.py#L452)
 
 **Assertions** — [`test_dsc_048_integrate`](../../../tests/test_dsc_controller.py#L294)
 
@@ -4684,7 +4684,7 @@ A late better development score fails an independent gate. The prior qualified r
 
 A better development result passes confirmation and fails verification. The earlier 0.89 result keeps its milestone and final audit. Restart reproduces the report, while a fresh session cannot claim the consumed cohorts.
 
-**Implementation** — [`Investigation._record`](../../../src/librsi/sessions/rounds.py#L847), [`Investigation._audit`](../../../src/librsi/sessions/rounds.py#L953), [`SessionStore.can_claim`](../../../src/librsi/sessions/store.py#L457)
+**Implementation** — [`Investigation._record`](../../../src/librsi/sessions/rounds.py#L866), [`Investigation._audit`](../../../src/librsi/sessions/rounds.py#L972), [`SessionStore.can_claim`](../../../src/librsi/sessions/store.py#L457)
 
 **Assertions** — [`test_dsc_049_gates`](../../../tests/test_dsc_controller.py#L397)
 
@@ -4698,7 +4698,7 @@ Exercise all modes, a combined milestone-plus-review request and a no-feasible-a
 
 The controller exercises target stopping, least cost, economic limits, continued spending, scheduled work and review. An underfunded request creates no account. A delayed alternative consumes the authorized probe reserve and then pauses.
 
-**Implementation** — [`Investigation._decide`](../../../src/librsi/sessions/rounds.py#L288), [`rank`](../../../src/librsi/discovery/economics.py#L234), [`Sessions.run_due`](../../../src/librsi/sessions/controller.py#L727)
+**Implementation** — [`Investigation._decide`](../../../src/librsi/sessions/rounds.py#L307), [`rank`](../../../src/librsi/discovery/economics.py#L234), [`Sessions.run_due`](../../../src/librsi/sessions/controller.py#L727)
 
 **Assertions** — [`test_dsc_050_spending`](../../../tests/test_dsc_controller.py#L435)
 
@@ -5088,7 +5088,7 @@ From 80% require at least 88%. A prompt-only path plateaus. A measured retrieval
 
 In the offline simulation two prompt trials stall at 80%. A retrieval intervention reaches 88%, later verification and audit reach 90% and continued work pauses at a reconciled 67-dollar bill. The test checks priced alternatives, no implicit deployment and explicit rollback.
 
-**Implementation** — [`investigate`](../../../examples/discovery_support.py#L401), [`exercise`](../../../examples/discovery_support.py#L411), [`Investigation._audit`](../../../src/librsi/sessions/rounds.py#L953)
+**Implementation** — [`investigate`](../../../examples/discovery_support.py#L401), [`exercise`](../../../examples/discovery_support.py#L411), [`Investigation._audit`](../../../src/librsi/sessions/rounds.py#L972)
 
 **Assertions** — [`test_dsc_077_support`](../../../tests/test_dsc_scenarios.py#L25)
 

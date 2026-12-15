@@ -5,23 +5,35 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from decimal import Decimal, localcontext
+from fractions import Fraction
 
 from ..identity import digest
 from ..resources import Budget, BudgetExceeded, Ledger
+from ..resources.allocation import _price
 from ..resources.ledger import _ACCOUNTING
 from ..search import SearchSession
 from .execution import Actions, Data, InadequateEvidence, UncertainCharge
-from .host import Config, Cost, Host, Route, final_reserve, period_need, total
+from .host import Config, Cost, Host, Route, _closing_prices, final_reserve, period_need, total
 from .metrics import progress, select
 from .opportunities import alternatives, approved_room, review_room, space_size
 from .planning import Plan
+from .policies import _Offer
 from .store import SessionStore
 
 type _Claims = dict[tuple[str, int, int | None], bool]
 
 
-def _funded(quote: Cost, available: Cost) -> bool:
-    return all(quote.get(k, 0) <= limit for k, limit in available.items())
+def _amount_due(*stages: Cost) -> Fraction:
+    return sum((_price(row.get("dollars", 0)) for row in stages), Fraction())
+
+
+def _funded(quote: Cost, available: Cost, dollars: Fraction | None = None) -> bool:
+    return all(
+        dollars <= _price(limit)
+        if k == "dollars" and dollars is not None
+        else quote.get(k, 0) <= limit
+        for k, limit in available.items()
+    )
 
 
 def _dollars(data: Data) -> float:
@@ -84,10 +96,13 @@ class Investigation(Actions):
             return row["confirmation_cost"]
         return self.host.costs[stage]
 
-    def _checks(self, row: Data) -> Cost:
+    def _check_prices(self, row: Data) -> tuple[Cost, ...]:
         if self.host.exploratory or row.get("diagnostic"):
-            return {}
-        return total(self._price(row, "confirmation"), self._price(row, "verification"))
+            return ()
+        return self._price(row, "confirmation"), self._price(row, "verification")
+
+    def _checks(self, row: Data) -> Cost:
+        return total(*self._check_prices(row))
 
     def _attempt(self, option: Data) -> Cost:
         return total(option["search_cost"], option.get("acquisition", {}), self._checks(option))
@@ -175,6 +190,14 @@ class Investigation(Actions):
         options = []
         available = []
         setup = self.host.costs["preparation"] if state["phase"] == "prepare" else {}
+        priced = self.plan.policy.economic or self.plan.policy.least_cost
+        overhead = token["mandatory"].get("dollars", 0) if priced and not _best(state) else 0
+        exact = priced and not self.host.discovery
+        closing_cost = _price(overhead)
+        if exact and overhead:
+            closing = _closing_prices(self.host, self.plan.mode)
+            if total(*closing) == token["mandatory"]:
+                closing_cost = _amount_due(*closing)
         completed: set[str] = set()
         pending: dict[int, Data] = {}
         linked = bool(
@@ -223,38 +246,34 @@ class Investigation(Actions):
                         features["diagnostic"] = True
                 if route.development_groups is not None or route.confirmation_groups is not None:
                     features["route_index"] = i
-                attempt = total(search, features.get("acquisition", {}), self._checks(features))
+                checks = self._check_prices(features)
+                attempt = total(search, features.get("acquisition", {}), total(*checks))
                 quote = total(attempt, setup)
-                funded = _funded(quote, token["available"])
+                # Preserve stage prices through both funding and ranking. A
+                # displayed sum can lose a small charge beside a large one.
+                trial_cost = _amount_due(search, *checks) if exact else None
+                due = trial_cost + _amount_due(setup) if trial_cost is not None else None
+                funded = _funded(quote, token["available"], due)
                 if not funded and setup and token["renews_at"]:
                     funded = (
                         _funded(setup, token["available"])
-                        and _funded(attempt, token["renewed_available"])
-                        and quote.get("dollars", 0) <= approved_room(token)
+                        and _funded(attempt, token["renewed_available"], trial_cost)
+                        and (due if due is not None else _price(quote.get("dollars", 0)))
+                        <= _price(approved_room(token))
                         and _funded(
                             total(quote, token["mandatory"]),
                             review_room(token, dollars_only=True, include_period=False),
+                            due + _amount_due(token["mandatory"]) if due is not None else None,
                         )
                     )
-                overhead = (
-                    token["mandatory"].get("dollars", 0)
-                    if not _best(state)
-                    and (self.plan.policy.economic or self.plan.policy.least_cost)
-                    else 0
-                )
-                options.append(
-                    {
-                        **features,
-                        "search_cost": dict(search),
-                        "cost": total(quote, {"dollars": overhead})["dollars"],
-                        "funded": funded,
-                        **(
-                            {"config": config, "quote": quote}
-                            if exploration is not None or self.host.discovery
-                            else {}
-                        ),
-                    }
-                )
+                option = {**features, "search_cost": dict(search), "funded": funded}
+                if exploration is not None or self.host.discovery:
+                    option.update(config=config, quote=quote)
+                if due is not None:
+                    option = _Offer(option, due, closing_cost)
+                else:
+                    option["cost"] = total(quote, {"dollars": overhead})["dollars"]
+                options.append(option)
                 available.append(config)
                 if linked:
                     pending[i] = options[-1]

@@ -444,17 +444,24 @@
       "src/librsi/sessions/policies.py::Policy.decide",
       "src/librsi/resources/allocation.py::AllocationPolicy._estimate",
       "src/librsi/resources/allocation.py::AllocationPolicy.choose",
-      "src/librsi/resources/allocation.py::_discount"
+      "src/librsi/resources/allocation.py::_discount",
+      "src/librsi/sessions/policies.py::Policy._estimate",
+      "src/librsi/sessions/rounds.py::Investigation._options",
+      "src/librsi/sessions/host.py::total"
     ],
     "tests": [
       "tests/test_spending_policies.py::test_ext_024_value",
       "tests/test_spending_policies.py::test_economic_risk_discount_does_not_reduce_losses",
       "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work",
       "tests/test_allocation_precision.py::test_zero_and_decimal_margins_hold_at_exact_break_even",
-      "tests/test_allocation_precision.py::test_depth_discounts_only_gains_and_never_known_costs"
+      "tests/test_allocation_precision.py::test_depth_discounts_only_gains_and_never_known_costs",
+      "tests/test_session_value_precision.py::test_large_integer_traffic_gain_and_margin_ties_never_buy",
+      "tests/test_session_value_precision.py::test_underflowing_surplus_requests_no_further_intervention",
+      "tests/test_session_value_precision.py::test_risk_retains_adverse_costs_and_all_invoice_components",
+      "tests/test_session_value_precision.py::test_session_rejects_full_obligation_before_dispatch_and_on_reopen"
     ],
     "verdict": "covered",
-    "finding": "The policy prices future improvement and operating savings against the next investigation cost. Tests check a benefit of 12 and net value of 3, reject break-even purchases, retain projected losses and avoid rebilling historical work when planning from a resumed ledger. The standalone allocator no longer funds a tied decimal purchase or discounts a known additional expense along with a potential gain.",
+    "finding": "The policy prices future improvement and operating savings against the next investigation cost. Tests check a benefit of 12 and net value of 3, reject break-even purchases, retain projected losses and avoid rebilling historical work when planning from a resumed ledger. The standalone allocator no longer funds a tied decimal purchase or discounts a known additional expense along with a potential gain. Two end-to-end sessions stop before dispatch when the exact stage obligations consume the benefit or margin. Forecast reports retain ratios where amounts round for display.",
     "gap": ""
   },
   "ECO-006": {
@@ -499,7 +506,11 @@
       "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
       "src/librsi/resources/ledger.py::Ledger.remaining_cost_usd",
       "src/librsi/resources/allocation.py::AllocationPolicy._estimate",
-      "src/librsi/resources/allocation.py::_discount"
+      "src/librsi/resources/allocation.py::_discount",
+      "src/librsi/sessions/policies.py::Policy._estimate",
+      "src/librsi/sessions/policies.py::Policy.decide",
+      "src/librsi/sessions/rounds.py::Investigation._options",
+      "src/librsi/sessions/host.py::total"
     ],
     "tests": [
       "tests/test_resources.py::test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search",
@@ -507,10 +518,14 @@
       "tests/test_spending_policies.py::test_dollar_balance_can_only_narrow_funded_actions",
       "tests/test_allocation_precision.py::test_zero_and_decimal_margins_hold_at_exact_break_even",
       "tests/test_allocation_precision.py::test_integer_volumes_and_history_keep_the_last_spendable_unit",
-      "tests/test_allocation_precision.py::test_choose_uses_exact_returns_and_costs_before_display_rounding"
+      "tests/test_allocation_precision.py::test_choose_uses_exact_returns_and_costs_before_display_rounding",
+      "tests/test_session_value_precision.py::test_exact_net_order_and_strict_margin_survive_equal_display_values",
+      "tests/test_session_value_precision.py::test_rank_exact_cost_per_success_before_stable_ties",
+      "tests/test_session_value_precision.py::test_session_least_cost_distinguishes_small_confirmation_prices",
+      "tests/test_session_value_precision.py::test_unaffordable_fractional_charge_cannot_displace_a_funded_route"
     ],
     "verdict": "covered",
-    "finding": "The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance. Selection now uses the unrounded figures for affordability, comparison with the minimum net, and ranking. Tests distinguish a tied amount from the next unit even above 2**53.",
+    "finding": "The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance. Selection now uses the unrounded figures for affordability, comparison with the minimum net, and ranking. Tests distinguish a tied amount from the next unit even above 2**53. A route that exceeds the remaining allowance by a small confirmation fee no longer displaces an affordable one. The funded route reaches qualification.",
     "gap": ""
   },
   "ECO-009": {
