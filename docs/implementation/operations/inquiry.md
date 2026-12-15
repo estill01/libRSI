@@ -64,3 +64,45 @@ The second has one settled trial and the same dispute count. Run
 `python -m pytest -q tests/test_observe_inquiry.py tests/test_dsc_information.py::test_dsc_034_acquire`
 to check late answers, overlapping protected cases, interrupted parallel
 trials, modified records and compatibility with legacy receipts.
+
+## Which development tests actually helped?
+
+`evidence.decision.diagnosis` describes the most recent set of probes run
+against one common baseline. It can survive a later change of method. The
+round number links each probe to its measured trial. The reader shows up to
+six probes, retaining an earlier diagnostic recommendation when necessary.
+
+* `gain` is the mean signed change across matched groups. Positive favors
+  the probe. A census describes only that finite panel. Paired intervals
+  use independent group means and adjust for multiple comparisons.
+* `fixed` and `broken` count individual failures repaired or introduced.
+  `distinct_fixes` counts the union of repairs by feasible probes, so a line
+  recovered twice counts once. `unknown_loss` counts baseline failures
+  still uncovered. When the metric supplies no case-level failure labels,
+  these counts stay unknown.
+* `diagnostic` indicates a trial that cannot qualify a replacement. Its
+  measured effect can still identify a useful next test. `recommended_round`
+  refers to that suggestion. The separate `decision.recommendation_round`
+  identifies a qualified candidate. Check the closing audit in either case.
+* `cost_dollars` is the recorded development comparison charge, including
+  both arms. Information requests and later checks have their own receipts.
+  The session invoice already includes all of these charges.
+
+An unexpected effect in a negative control flags confounding and suppresses
+the suggestion. A 95th-percentile objective requires a distributional
+comparison. It gets no invented per-case effects. Exhausting the registered
+menu cannot prove an optimum. Full ceiling analysis still requires the
+registered application, its available options and its price assumptions.
+
+The [reader](../../../src/librsi/observatory/_native_diagnosis.py) rechecks
+the original measurement bindings and recomputes the matched contrasts
+from the charged development observations. It runs no experiment and
+publishes no individual outcomes, labels, case identifiers, features or
+application-specific stage names. A withheld member hides the matched panel.
+
+In the [catalog example](discovery-demo.md), two probes repair six and two
+different invoice lines. The diagnostic suggestion points to round one.
+Only round three reaches the direct checks. A new mix removes the entire
+gain in the closing audit. Run `python -m pytest -q tests/test_observe_diagnosis.py`
+to verify that case, the three DSC-048 choices, a confounded control, hidden
+evidence, paired parallel work and altered summaries.

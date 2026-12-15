@@ -486,9 +486,12 @@ def _decision(account: Document, receipts: list[Document]) -> Document:
     )
     if "discovery_schema" in state:
         from ..discovery.reporting import public
+        from ._native_diagnosis import diagnosis
         from ._native_inquiry import inquiry
 
         report = public(retained, "read")
+        if matched := diagnosis(account, receipts, _MENU):
+            choices["diagnosis"] = matched
         if question := inquiry(account, receipts):
             choices["inquiry"] = question
         workflow = "discovery"
@@ -590,6 +593,18 @@ def finish(
         baseline = f"Development {trial['baseline']:.6g}"
         observed = f"Round {selected['round']} measured {trial['candidate']:.6g}"
         lines.append(f"{baseline} → {trial['candidate']:.6g} on the primary measure.")
+    if matched := decision.get("diagnosis"):
+        if matched["status"] == "requires_distributional_contrast":
+            lines.append("Comparing this quantile requires a distributional test.")
+        elif matched["status"] == "confounded":
+            lines.append("A negative control shifted the result. The probe effects are confounded.")
+        else:
+            probes, cases = matched["probe_count"], matched["cases"]
+            lines.append(
+                f"{probes} matched probe{'s' if probes != 1 else ''} covered "
+                f"{cases} development case{'s' if cases != 1 else ''}. "
+                "These comparisons cannot establish an optimal solution."
+            )
     if question := decision.get("inquiry"):
         grant = "operational" if question["scope"] == "operational" else "development only"
         lines.append(
