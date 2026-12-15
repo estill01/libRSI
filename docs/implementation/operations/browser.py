@@ -30,7 +30,7 @@ def visit(page: Page, url: str, route: str = "overview") -> None:
 
 
 @contextmanager
-def consumer(cli: Path, home: Path):
+def consumer(cli: Path, home: Path, task: str | None = None):
     python = cli.with_name("python")
     folder = home / "app"
     env = {
@@ -40,7 +40,12 @@ def consumer(cli: Path, home: Path):
         "OPENBLAS_NUM_THREADS": "1",
     }
     with subprocess.Popen(
-        [str(python), "-IB", str(Path(__file__).with_name("workspace_host.py")), str(folder)],
+        [
+            str(python),
+            "-IB",
+            str(Path(__file__).with_name("workspace_host.py")),
+            task or str(folder),
+        ],
         cwd=home,
         env=env,
         stdin=subprocess.PIPE,
@@ -56,6 +61,10 @@ def consumer(cli: Path, home: Path):
 
         try:
             yield next_state
+            if task:
+                import signal
+
+                proc.send_signal(signal.SIGINT)
             assert proc.wait(timeout=10) == 0
         finally:
             if proc.poll() is None:
@@ -1167,6 +1176,114 @@ def accounts(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def mapping(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    project = home / "inventory"
+    project.mkdir()
+    captions = home / "captions.json"
+    captions.write_text(
+        json.dumps(
+            {
+                "orders:match": "Match order records",
+                "orders:first": "Choose the earliest match",
+                "orders:run": "Order lookup",
+                "node:.:script:bench": "Batch benchmark",
+            }
+        )
+    )
+    code = project / "orders.py"
+    code.write_text("""from pathlib import Path
+Path(__file__).with_name("executed").touch()
+raise RuntimeError("No imports")
+def match(keys, records):
+    return [row for key in keys for row in records if row == key]
+def first(values):
+    return sorted(values)[0]
+def run(keys, records):
+    return first(match(keys, records))
+""")
+    (project / "package.json").write_text(
+        '{"name":"hidden-name","scripts":{"bench":"node private.js"}}'
+    )
+    (project / "pyproject.toml").write_text('[project.scripts]\norders="orders:run"')
+    (project / "test_orders.py").write_text(
+        "from orders import run\ndef test_order(): assert run([34125],[34125])==34125\n"
+    )
+    before = snapshot(project)
+    calls = []
+    page.on("request", lambda req: calls.append(req))
+    options = ("--workspace", str(home / "store"), "--read-only")
+    with serve(binary, home, *options) as url:
+        visit(page, url, "map")
+        expect(page.locator("main")).to_contain_text("No application map attached")
+        expect(page.locator("#pages a[href='#map']")).to_have_count(0)
+        assert not any("application-map" in r.url for r in calls)
+    with serve(
+        binary, home, *options, "--map-project", str(project), "--map-labels", str(captions)
+    ) as url:
+        visit(page, url)
+        expect(page.locator("main")).to_contain_text("Your application map is ready")
+        assert not any("application-map" in r.url for r in calls)
+        click(page, "Open application map", link=True)
+        main = page.locator("main")
+        expect(main).to_contain_text("Match order records")
+        expect(main).to_contain_text("Full sort for one item")
+        expect(main.locator(".mapEntry")).to_have_count(3)
+        expect(main).not_to_contain_text("34125")
+        expect(main.locator("[data-act=new]")).to_have_count(0)
+        shot(page, folder, "application-map")
+        target = page.get_by_role("link", name="Export map JSON")
+        saved = page.request.get(target.evaluate("el=>el.href")).json()
+        assert not saved["execution_authorized"] and saved["measured"] is None
+        assert saved["counts"] == dict(
+            components=4, entries=1, leads=3, manifests=1, benchmarks=1, tests=1
+        )
+        assert "private.js" not in json.dumps(saved)
+        tab = page.get_by_role("button", name="Observed demand")
+        tab.focus()
+        page.keyboard.press("Enter")
+        expect(tab).to_be_focused()
+        expect(main).to_contain_text("No activity window supplied")
+        click(page, "Components")
+        expect(main.locator(".mapEntry")).to_have_count(4)
+        expect(main).to_contain_text("Batch benchmark")
+        (project / "new.py").write_text("def later(rows): return sorted(rows)[-1]")
+        page.reload()
+        expect(main).to_contain_text("Match order records")
+        assert page.request.get(url + "api/application-map").json() == saved
+        assert len([r for r in calls if "api/application-map" in r.url]) == 2
+        resize(page, 360)
+        page.get_by_text("Limits and provenance").click()
+        shot(page, folder, "application-map-mobile")
+        assert not page.request.get(url + "api/runs").json()["runs"]
+    with consumer(binary, home, "counters") as source:
+        url = source()["url"]
+        visit(page, url, "map")
+        expect(main.locator(".mapEntry")).to_have_count(4)
+        click(page, "Observed demand")
+        expect(main.locator(".mapEntry")).to_have_count(2)
+        for value in ("60% of elapsed time", "60% of work", "dropped 9 calls", "3 outer calls"):
+            expect(main).to_contain_text(value)
+        main.locator(".mapEntry summary").last.click()
+        expect(main.locator(".mapEntry").last).to_contain_text(
+            "All recorded calls5", use_inner_text=False
+        )
+        shot(page, folder, "application-demand")
+        resize(page, 1360)
+        shot(page, folder, "application-counters")
+    empty = home / "empty"
+    empty.mkdir()
+    with serve(binary, home, *options, "--map-project", str(empty)) as url:
+        visit(page, url, "map")
+        expect(main).to_contain_text("No recognized functions")
+        click(page, "Measurement leads")
+        expect(main).to_contain_text("no supported patterns")
+    assert {k: v for k, v in snapshot(project).items() if k != "new.py"} == before
+    assert all(r.method == "GET" for r in calls)
+    print(
+        "Checked static leads, distinct activity denominators, empty and absent maps without invocation"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -1186,6 +1303,7 @@ def main() -> None:
             "branches",
             "trials",
             "followup",
+            "mapping",
         ],
     )
     args = parser.parse_args()
@@ -1208,6 +1326,7 @@ def main() -> None:
                 branches,
                 trials,
                 followup,
+                mapping,
             ):
                 if not args.only or check.__name__ == args.only:
                     check(page, args.cli.absolute(), Path(directory), args.output)

@@ -102,5 +102,43 @@ def populated(folder: Path) -> None:
         )
 
 
+def counters(home: Path) -> None:
+    """Host-supplied aggregates on an isolated server, using only the installed reader."""
+    import socket
+
+    import uvicorn
+
+    from librsi.observatory.application_map import ProjectMap
+    from librsi.observatory.server import create_app
+    from librsi.observatory.service import Service
+    from librsi.tuning import Activity
+
+    window = Activity(limit=4)
+    window.record_total("orders:first", calls=5, recursive_calls=2, elapsed_ns=5, work=60)
+    window.record_total("orders:match", calls=6, elapsed_ns=60, work=20)
+    window.record_total("orders:run", calls=2, elapsed_ns=5, work=10)
+    window.record_total("unknown", calls=3, elapsed_ns=30, work=10)
+    assert not window.record_total("outside", calls=9, elapsed_ns=10)
+    approved = json.loads((home / "captions.json").read_bytes())
+    mapped = ProjectMap(home / "inventory", labels=approved, activity=window)
+    with Observatory(home / "store", readonly=True) as station, socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        port = listener.getsockname()[1]
+        service = Service(station, application_map=mapped)
+        site = create_app(service, port=port)
+        server = uvicorn.Server(uvicorn.Config(site, access_log=False, log_level="warning"))
+        print(json.dumps({"url": f"http://127.0.0.1:{port}/"}), flush=True)
+        try:
+            server.run(sockets=[listener])
+        except KeyboardInterrupt:
+            # Uvicorn re-raises SIGINT on exit after graceful shutdown.
+            if not server.started or not server.should_exit:
+                raise
+
+
 if __name__ == "__main__":
-    populated(Path(sys.argv[1]))
+    if sys.argv[1] == "counters":
+        counters(Path.cwd())
+    else:
+        populated(Path(sys.argv[1]))

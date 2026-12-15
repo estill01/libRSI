@@ -144,3 +144,20 @@ using a server-enabled development installation.
 ```sh
 python -IB -m pytest -q -p no:cacheprovider tests/test_observe_application_map.py
 ```
+
+## How to read the map
+
+Use **Application map** on the workspace rail. The link appears only
+when the owner has selected a project. **Measurement leads** suggests a
+test and what to count. **Observed demand** is the host-supplied window,
+when available. **Components** lets you look up the same number and
+inspect links in the other direction. An empty inspection, a host without
+counters and a supplied window with too few calls have distinct explanations.
+Review **Limits and provenance** before downloading the aggregate.
+
+The [browser check](../browser.py) with `--only mapping` exercises both
+the CLI and an [embedded host](../workspace_host.py). It checks that
+opening the map and reloading it after a project edit reads the original
+snapshot. A module that would write a marker on import is left untouched.
+The counter fixture includes nine dropped calls, two recursive entries and
+a pair of operations with the same 60% share in different units.

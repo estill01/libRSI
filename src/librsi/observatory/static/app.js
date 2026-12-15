@@ -11,6 +11,7 @@ const icons = {
   overview: "M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z",
   runs: "M8 3h8M10 3v7L4 19a1.4 1.4 0 0 0 1.3 2h13.4a1.4 1.4 0 0 0 1.3-2l-6-9V3M7.5 14h9",
   findings: "M8 16c0-3-3-3.5-3-7.2a7 7 0 1 1 14 0C19 12.5 16 13 16 16ZM9 19h6m-5 3h4",
+  map: "M4 4h7v6H4zM14 14h7v6h-7zM7.5 10v7H14M15 7h4m-2-2v4",
   network: "M9 2.5h6v6H9zM2 15.5h6v6H2zM16 15.5h6v6h-6zM12 8.5V12M5 15.5V12h14v3.5",
   demos: "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 9l5 3.5-5 3.5z",
   connections: "M8 3v6m8-6v6M5 9h14M6 9v3a6 6 0 0 0 12 0V9M12 18v4",
@@ -195,6 +196,7 @@ const tabs = (action, pairs, current, name) =>
 
 const pages = {
   overview: "Overview",
+  map: "Application map",
   runs: "Investigations",
   findings: "Findings",
   network: "Network",
@@ -339,7 +341,12 @@ function shell() {
     (route === "run" && (offline || ["demo", "example"].includes(run?.mode)));
   const current = examples ? "demos" : route === "run" ? "runs" : route;
   $("#pages").innerHTML = Object.entries(pages)
-    .filter(([k]) => (offline ? k === "demos" : k !== "connections" || info.features.connections))
+    .filter(([k]) =>
+      offline
+        ? k === "demos"
+        : (k !== "connections" || info.features.connections) &&
+          (k !== "map" || info.features.application_map),
+    )
     .map(
       ([key, title]) =>
         `${key === "overview" ? '<div class="eyebrow">Workspace</div>' : key === "demos" ? '<div class="eyebrow">Learn</div>' : ""}
@@ -1303,6 +1310,7 @@ async function navigate() {
     fault();
     shell();
     if (route === "overview") return await workspace.page();
+    if (route === "map") return await projectMap.page(version);
     if (route === "run") {
       const query = new URLSearchParams(params);
       const at = query.get("at");
@@ -1466,6 +1474,8 @@ async function action(name, value) {
         `<p>${plotState.points.length} plotted observations. Select one to see its source.</p>
       <div class="list">${plotState.points.map((p) => `<button data-act="event" data-v="${p.event.seq}" class="listItem"><span class="grow">#${p.event.seq} · ${esc(p.caption)}</span><b>${esc(p.text)}</b>${ico("right")}</button>`).join("")}</div>`,
       );
+    case "project":
+      return projectMap.select(value);
     case "trace":
       return trace.choose(value);
     case "mode":

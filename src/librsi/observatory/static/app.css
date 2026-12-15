@@ -1851,3 +1851,26 @@ dialog:has(.reviewFoot) {
 @media(max-width:500px){.trialEntry .traceLine>.grow{flex:1 1 100%}.trialEntry .traceLine>.row{justify-content:space-between;width:100%}.trialPair .traceSplitMetrics{gap:15px}.trialProjection {gap:10px}}
 
 .tracePage{flex-wrap:wrap;gap:8px;color:var(--sub);font-size:13px}.tracePage select{max-width:100%;width:auto;font-size:13px}
+
+.mapEntry{padding:18px 0;gap:9px}
+.mapEntry:first-child{padding-top:0}
+.mapEntry:last-child{padding-bottom:0}
+.mapEntry .between{flex-wrap:wrap}
+.mapEntry .between .stack{min-width:0;flex:1 1 55%}
+.mapEntry .traceLine {padding:0}
+.mapEntry b{font-size:14px}
+.mapEntry .tag{max-width:100%;white-space:normal}
+.mapEntry small {font-size:12.5px;line-height:1.55;color:var(--sub)}
+.mapEntry .bar{width:100%;margin:4px 0}
+.mapNone{display:flex;align-items:flex-start;gap:10px;padding:14px;border-radius:12px;background:#f4f5fc}
+.mapNone .ico{flex:none;margin-top:3px}
+.projectMap details p,.projectMap details li,.projectMap details code{font-size:13px;line-height:1.6;margin:7px 0}
+.projectMap code{overflow-wrap:anywhere;display:block}
+.projectMap .card .stack h4{font-size:13.5px}
+.projectMap .stat{min-width:0;overflow-wrap:anywhere}
+.projectMap .traceCard h2{min-width:0}
+.projectMap .traceCard>.between{flex-wrap:wrap}
+.projectMap .traceCard .btn{white-space:normal;text-align:center;height:auto}
+@media(max-width:520px){.mapEntry .between .stack{flex:1 1 100%}.projectMap .stat .pair{white-space:normal}}
+
+.projectMap .stats {margin-bottom:0}

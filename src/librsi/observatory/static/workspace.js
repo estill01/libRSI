@@ -25,8 +25,11 @@ const workspace = (() => {
       <div class="stack tight"><h3>${ico("eye")} Watch an existing profile</h3>
       <p>Choose the directory your application already writes to. Passes, sessions and other investigations stay under the application’s control.</p>
       <pre tabindex="0">librsi observe --watch /path/to/profile --read-only</pre></div>
-      <div class="stack tight"><h3>${ico("target")} Inspect a project</h3>
-      <p>Look for places worth measuring in a project you control. Inspecting files runs no application code. Review the supported targets before authorizing an experiment.</p>
+      <div class="stack tight"><h3>${ico("map")} Map an application</h3>
+      <p>Inspect an approved Python, Node, Cargo or Go project once for places to measure. A read-only map cannot execute the application. Keep the history folder outside the project.</p>
+      <pre tabindex="0">librsi observe --read-only --map-project /path/to/project --workspace /path/to/history</pre></div>
+      <div class="stack tight"><h3>${ico("target")} Register a Python selector</h3>
+      <p>Allow the built-in adapter to preview and run a supported Python selector comparison. Review the proposed checks before starting.</p>
       <pre tabindex="0">librsi observe --project /path/to/project</pre></div>
       <div class="stack tight"><h3>${ico("runs")} Register an application target</h3>
       <p>Supply a trusted Python factory with a baseline, allowed changes, a scorer and separate check cases. This imports your module at launch.</p>
@@ -124,6 +127,7 @@ const workspace = (() => {
             `<div class="listItem">${ico(icon)}<div class="grow"><b>${esc(name)}</b><small>${esc(value)}</small></div></div>`,
         )
         .join("")}</div>
+      ${info.features.application_map ? go("map", "Inspect startup map", "map", "link") : ""}
       <small class="line">${
         watched
           ? "Journals show saved activity. Only the host knows which workers are running now."
@@ -132,6 +136,13 @@ const workspace = (() => {
   }
 
   function first(inventory) {
+    if (info.features.application_map && !hasTarget())
+      return `<div class="opGrid"><section class="card stack firstVisit">
+        ${glyph("map", "large")}<h2>Your application map is ready</h2>
+        <p>Explore the structure the host found and decide where to collect measurements. The inspection grants no permission to run code.</p>
+        <div class="actions">${go("map", "Open application map", "arrow", "btn primary")}${btn("connect", "Connect live activity", "guide", "link")}</div>
+        <small>${info.features.native ? "Waiting for a saved investigation in the watched profile." : "No investigations have been recorded in this workspace yet."}</small>
+      </section>${sourcePanel(inventory)}</div>`;
     const watched = info.features.native;
     const title = hasTarget()
       ? "Ready to investigate"

@@ -863,11 +863,13 @@
       ],
       "acceptance": "Expose bounded inferred leads through the existing workspace map under explicit startup consent. Keep measured activity, registered targets and authority separate. Never trigger application code or new scans from the browser.",
       "verify": "Check mixed languages, a project with no leads, label review, omitted paths, measured counters, read-only access, limits, no automatic scans and mobile usability.",
-      "state": "active",
-      "effect": "Read-only startup and seven map-specific checks passed. Browser use and navigation pending.",
+      "state": "checked",
+      "effect": "Inspected a mixed Python and Node folder without importing it. Refresh retained the approved snapshot after source changes. Two 60% shares had distinct time and work denominators. Nine dropped and two recursive calls stayed visible. First 32 rows per list only.",
       "evidence": [
         "docs/implementation/operations/applications/map.md",
-        "tests/test_observe_application_map.py"
+        "tests/test_observe_application_map.py",
+        "docs/implementation/operations/browser.py",
+        "docs/implementation/operations/workspace_host.py"
       ]
     },
     {
