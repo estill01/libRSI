@@ -100,8 +100,10 @@ class Observatory:
             raise KeyError("Unknown investigation")
         return self._journals[run_id.split("-")[0]]
 
-    def read(self, run_id: str, *, through: int | None = None) -> Document:
-        return self._journal(run_id).read(run_id, through=through)
+    def read(
+        self, run_id: str, *, through: int | None = None, include_count: bool = False
+    ) -> Document:
+        return self._journal(run_id).read(run_id, through=through, include_count=include_count)
 
     def history(
         self, *, mode: str | None = None, before: int | None = None, limit: int = 100

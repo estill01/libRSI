@@ -120,8 +120,8 @@ const statusTag = (state) => tag(cap(state), tone(state), state === "completed" 
 const modeName = (mode) =>
   obj(
     {
-      example: "Recorded demo",
-      demo: "Local demo",
+      example: "Recorded example",
+      demo: "Demonstration",
       live: "Application",
       native: "Observed workspace",
     },
@@ -132,6 +132,9 @@ const demoIcon = (key) =>
   obj(
     {
       archive: "box",
+      adaptive: "activity",
+      cartons: "layers",
+      reuse: "coin",
       context: "layers",
       network: "network",
       discovery: "target",
@@ -340,6 +343,12 @@ function shell() {
    missing measurements and no decision threshold or eligibility logic here. */
 const resources = {
   cost_usd: "Cost (USD)",
+  scenario_usd: "Illustrative cost (USD)",
+  prepaid_usd: "Prepaid (USD)",
+  fixture_calls: "Simulated calls",
+  fixture_tokens: "Simulated tokens",
+  sqlite_commits: "SQLite commits",
+  proposer_calls: "Proposer calls",
   adapter_calls: "Adapter calls",
   application_calls: "Application calls",
   dollars: "Dollars",
@@ -351,7 +360,7 @@ const resources = {
   memory_mb: "Memory (MB)",
 };
 const labelFor = (k) => obj(resources, k, cap(k));
-const valueFor = (k, v) => (v == null ? "Unknown" : k === "cost_usd" ? money(v) : fmt(v, 5));
+const valueFor = (k, v) => (v == null ? "Unknown" : k.endsWith("_usd") ? money(v) : fmt(v, 5));
 const isFinding = (e) => ["finding", "decision", "result"].includes(e.kind);
 const isTrial = (e) => e.kind === "experiment" || e.sample;
 const findings = (events) =>
@@ -414,7 +423,7 @@ function stats(r) {
           elapsed(r.updated, r.started) + " elapsed",
         )
       : stat("runs", "Experiments", fmt(r.events.filter(isTrial).length), "", "Observed so far");
-  const qual = r.plan.key === "archive" && out?.evidence?.qualification;
+  const qual = r.plan.key === "archive" && teaching.lesson(r) && out?.evidence?.qualification;
   let metrics;
   if (r.mode === "native") {
     const event = r.events.at(-1),
@@ -458,7 +467,7 @@ function stats(r) {
       ) +
       stat(
         "trend",
-        "Size reduction",
+        pct >= 0 ? "Size reduction" : "Size increase",
         ico(pct >= 0 ? "down" : "up") + fmt(Math.abs(pct), 1) + "%",
         "",
         fmt(Math.abs(scores.mean) / 1000, 2) + " kB " + (pct >= 0 ? "saved" : "added") + " per file",
@@ -498,7 +507,7 @@ function stats(r) {
 }
 function chart(r) {
   const samples = measurements(r),
-    archive = r.plan.key === "archive",
+    archive = r.plan.key === "archive" && !!teaching.lesson(r),
     metrics = [
       ...new Set(
         samples.map((e) => JSON.stringify([e.sample.metric, e.sample.unit, e.sample.direction])),
@@ -605,7 +614,7 @@ function chart(r) {
       ? cap(m.metric) + (m.unit ? " (" + (archive ? "kB" : m.unit) + ")" : "")
       : "Measurements";
     footer = archive
-      ? "10 development files per level · Lower is better"
+      ? "Mean of 10 development files per level. Lower is better. The dashed line is level 1."
       : m
         ? (m.direction === "min" ? "Lower" : "Higher") + " is better · Observations in recorded order"
         : "Recorded observations";
@@ -633,7 +642,7 @@ function chart(r) {
           : "",
       );
   plotState = { points, baseline, subtitle, invoice, benefit, archive, selected };
-  return `<section class="card chart" aria-label="Investigation plot"><div class="cardTitle"><h2>${invoice ? "Resource use" : benefit ? "Gain by cost" : "Experiment results"}</h2>${tabs("chart", modes, chartTab, "Chart view")}</div>${phase}</section>`;
+  return `<section class="card chart" aria-label="Investigation plot"><div class="cardTitle"><h2>${invoice ? "Resource use" : benefit ? "Gain by cost" : archive ? "Development results" : "Experiment results"}</h2>${tabs("chart", modes, chartTab, "Chart view")}</div>${phase}</section>`;
 }
 let plotState;
 function comparisons({ points }, target) {
@@ -800,7 +809,7 @@ function budget(r) {
     <progress class="bar" aria-label="${esc(labelFor(k))}" ${value != null ? `value="${value}"` : ""} max="${limit}"></progress>`;
     })
     .join("");
-  return `<section class="card budget"><div class="cardTitle"><h2>Resource budget</h2>${btn("plan", "View plan", "", "link")}</div>
+  return `<section class="card budget"><div class="cardTitle"><h2>Resource budget</h2>${btn("plan", "Method", "", "link")}</div>
   ${bars}
   ${dl(
     [...new Set([...positive.slice(3), "model_calls", "tokens", "cost_usd"])]
@@ -919,20 +928,21 @@ function activity(r) {
 }
 function playbar() {
   const end = latest.seq;
-  return `<section class="controls" aria-label="Replay controls"><div class="pair">
+  return `<div class="playNote">Viewing saved steps. Moving through them runs no experiments or models.</div><section class="controls" aria-label="Saved steps"><div class="pair">
     ${iconBtn("prev", "prev", "Previous event", playback <= 1)}
     ${iconBtn("play", timer ? "pause" : "play", timer ? "Pause playback" : "Play recording")}
     ${iconBtn("next", "next", "Next event", playback >= end)}</div>
     <input aria-label="Event position" type="range" id="scrub" min="1" max="${end}" value="${playback}">
     <span class="note pos">${playback} of ${end}</span>
     <select id="speed" aria-label="Playback speed">${[0.5, 1, 2, 4, 8].map((s) => `<option value="${s}" ${s === speed ? "selected" : ""}>${s}×</option>`).join("")}</select>
-    ${btn("end", "Exit replay", "close", "sm")}</section>`;
+    ${btn("end", "Show latest step", "close", "sm")}</section>`;
 }
 function runButtons(r) {
-  if (playback != null) return btn("plan", "Plan", "target") + btn("export", "Export", "save");
+  if (playback != null)
+    return btn("plan", "Method", "target") + btn("export", "Export through step " + r.seq, "save");
   const closed = terminal(r.state);
-  let buttons = closed && r.seq > 1 ? btn("replay", "Replay", "replay") : "";
-  if (closed) buttons += btn("export", "Export", "save");
+  let buttons = closed && r.seq > 1 ? btn("replay", "Review saved steps", "replay") : "";
+  buttons += btn("export", "Export evidence", "save");
   const fromDemo =
     info.demos.some((d) => d.key === r.plan.key) && ["example", "demo"].includes(r.mode);
   if (!info.readonly && r.mode !== "native") {
@@ -944,14 +954,7 @@ function runButtons(r) {
             : btn("resume", "Resume", "play", "primary");
       }
       if (r.state !== "cancelling") buttons += btn("cancel", "Cancel", "stop", "danger");
-    } else if (fromDemo)
-      buttons += btn(
-        "demo",
-        r.mode === "example" ? "Run demo" : "Run again",
-        "play",
-        "primary",
-        r.plan.key,
-      );
+    } else if (fromDemo) buttons += btn("demo", "Review a new run", "play", "primary", r.plan.key);
   }
   return buttons;
 }
@@ -979,7 +982,7 @@ function present() {
   const r = run;
   const snapshot = playback != null;
   const scope = snapshot
-    ? tag("Replay", "violet", "replay")
+    ? tag("Saved step " + r.seq, "violet", "replay")
     : tag(
         modeName(r.mode),
         r.mode === "live" ? "green" : "violet",
@@ -1007,13 +1010,14 @@ function present() {
     runButtons(r),
     `<div class="row">${scope}${badge}</div>`,
   );
-  const plan = `<div class="between line"><div class="pair note">${ico("layers")}${esc(r.plan.workload)}</div>
-    <div class="row">${btn("plan", "Plan & limits", "target", "link")}${btn("export", "Report", "save", "link")}</div></div>`;
+  const plan = `<div class="between line"><div class="pair note">${ico("layers")}${esc(teaching.lesson(r) ? "Demonstration history · " + (r.recorded_run || r.id) : r.plan.workload)}</div>
+    <div class="row">${btn("plan", "Method & permissions", "target", "link")}</div></div>`;
   preserve(
     summary +
       (snapshot ? playbar() : "") +
       observed +
       note +
+      teaching.summary(r) +
       stats(r) +
       networkView.trace(r) +
       `<div class="dashboard">
@@ -1073,57 +1077,13 @@ function inspect(n) {
     <div class="actions foot">${terminal(run.state) || playback != null ? btn("asOf", "View at this point", "clock", "link", n) : ""}${btn("event", "Previous", "back", "", Number(n) - 1, Number(n) <= 1)}${btn("event", "Next event", "right", "", Number(n) + 1, Number(n) >= run.seq)}</div>`;
   show(e.title, summary);
 }
-function viewPlan(p, launch = false) {
-  show(
-    p.title,
-    `<div class="row">${tag(p.capability, "violet")}</div>${sub("Objective", p.objective)}${sub("Workload", p.workload)}
-    ${sub("Method", p.method)}<div><h4>Constraints</h4>${list(p.constraints)}</div>
-    <h4>Resource ceilings</h4>${dl(
-      Object.entries(p.limits).map(([k, v]) => [labelFor(k), valueFor(k, v)]),
-      "compact",
-    )}
-    ${
-      launch
-        ? `<section class="stack tight"><h4>Run from a terminal</h4><pre>librsi demo ${esc(p.key)}</pre>
-      <p>Stop the browser service first or choose another workspace. Each new launch clears its temporary files and keeps a local report for replay.</p></section>`
-        : ""
-    }
-    ${p.requires?.length ? sub("Prerequisites", p.requires.join(", ") + (p.setup ? " · " + p.setup : " · Available when recorded or checked")) : launch ? sub("Prerequisites", "Base installation. No accounts, downloaded data or external services.") : ""}
-    ${launch && !info.readonly ? `<div class="actions foot">${btn("demo", "Run demo", "play", "primary", p.key, !p.available)}</div>` : ""}`,
-  );
-}
-
-function catalog() {
-  const tile = (d) => {
-    const saved = historyRows.find((r) => r.plan?.key === d.key && r.outcome && r.mode === "demo");
-    return `<article class="card tile"><div class="between">${glyph(demoIcon(d.key), "large")}${tag(d.capability)}</div>
-      <h2>${esc(d.title)}</h2><p>${esc(d.summary)}</p>
-      <small>${esc(d.workload)}</small>
-      <div class="row note">${ico("runs")}Up to ${fmt(d.limits.evaluations)} evaluations${d.requires.length ? " · Server extra" : ""}</div>
-      ${d.available ? "" : `<div class="notice">${esc(d.setup)}</div>`}
-      <div class="actions">
-      ${!info.readonly ? btn("demo", "Run demo", "play", "primary", d.key, !d.available) : ""}
-      ${saved ? go(urlFor(saved.id), offline ? "Open recording" : "Last run", "replay") : ""}
-      ${btn("detail", "Details", "", "link", d.key)}</div></article>`;
-  };
-  doc.innerHTML =
-    heading(
-      "Demo catalog",
-      offline
-        ? "Explore recorded runs. Replay makes no network requests."
-        : "Each launch starts with clean local state. No accounts or paid model calls.",
-      go("demo-history", "Demonstration history", "clock") + btn("tour", "Quick tour", "guide"),
-    ) +
-    `<div class="actions exampleActions">${go(urlFor(info.recording), "Watch the archive recording", "replay")}
-    ${!info.readonly && info.features.goals ? btn("demoGoal", "Try an example goal", "target") : ""}</div><div class="tiles">${info.demos.map(tile).join("")}</div>`;
-}
 function tour() {
   const step = (title, minutes, details, id) => {
     const demo = info.demos.find((d) => d.key === id);
     const recent = historyRows.find((r) => r.plan?.key === id && r.outcome && r.mode === "demo");
     const action =
       !info.readonly && demo && id !== "archive"
-        ? btn("demo", "Run " + id, "play", "link", demo.key, !demo.available)
+        ? btn("demo", "Review " + id, "play", "link", demo.key, !demo.available)
         : "";
     const link =
       id === "archive"
@@ -1272,25 +1232,37 @@ async function navigate() {
     shell();
     if (route === "overview") return await workspace.page();
     if (route === "run") {
-      const rid = id;
-      const full = await getRun(rid);
-      if (version !== generation) return;
-      latest = run = full;
+      const query = new URLSearchParams(params);
+      const at = query.get("at");
+      if (at != null) {
+        // A shared step URL may be opened before anyone has seen the result.
+        const seq = Number(at);
+        if (!Number.isSafeInteger(seq) || seq < 1) throw new ApiError("Choose a valid saved step.");
+        const snapshot = offline
+          ? recording(id, seq)
+          : await api(dataPath(id) + "?through=" + seq + "&include_count=true");
+        if (version !== generation) return;
+        const { event_count, ...view } = snapshot;
+        if (view.seq !== seq) throw new ApiError("This step is unavailable.");
+        latest = { id, seq: offline ? recording(id).seq : event_count, revision: view.revision };
+        run = view;
+        playback = seq;
+      } else {
+        const current = await getRun(id);
+        if (version !== generation) return;
+        latest = run = current;
+      }
       shell();
       lastFinding = findings(run.events).length;
-      const seq = Number(new URLSearchParams(params).get("at"));
-      if (Number.isInteger(seq) && seq >= 1 && seq <= run.seq) await seek(seq);
-      else {
-        present();
-        const event = Number(new URLSearchParams(params).get("inspect"));
-        if (Number.isInteger(event) && event >= 1 && event <= run.seq) inspect(event);
-        schedule(version);
-      }
+      present();
+      const event = Number(query.get("inspect"));
+      if (Number.isInteger(event) && event >= 1 && event <= run.seq) inspect(event);
+      schedule(version);
       return;
     }
     if (["runs", "findings", "demo-history"].includes(route))
       library.page(new URLSearchParams(params));
-    if (route === "demos") catalog();
+    if (route === "demos") teaching.catalog();
     if (route === "network") await networkView.read(version);
     if (route === "connections") {
       if (info.features.connections) await modelView.refresh(version);
@@ -1375,15 +1347,16 @@ async function action(name, value) {
       return menu();
     case "close":
       return dialog.close();
+    case "launchDemo":
+      return teaching.start(value);
     case "demo":
-      return submit({ demo: value });
     case "detail":
-      return viewPlan(
+      return teaching.showPlan(
         info.demos.find((d) => d.key === value),
         true,
       );
     case "plan":
-      return viewPlan(run.plan);
+      return teaching.showPlan(run.plan);
     case "bill":
       return show(
         "Resource use",
@@ -1431,7 +1404,7 @@ async function action(name, value) {
     case "replay":
       $("#toast").hidden = true;
       clearTimeout(poll);
-      return seek(1, true);
+      return seek(1);
     case "asOf":
       dialog.close();
       clearTimeout(poll);

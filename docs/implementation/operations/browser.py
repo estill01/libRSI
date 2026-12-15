@@ -222,11 +222,120 @@ def workspace(page: Page, binary: Path, home: Path, folder: Path) -> None:
     print("Offline recording opened without HTTP")
 
 
+def lessons(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    """Fresh runs must have their own approvals and opaque job IDs."""
+    resize(page, 1360)
+    source = home / "source"
+    source.mkdir()
+    (source / "sample.py").write_text("raise RuntimeError('must never execute')\n")
+    observed = []
+
+    def capture(req):
+        observed.append((req.method, req.url, req.post_data))
+
+    page.on("request", capture)
+    with serve(binary, home, "--workspace", str(home / "lessons"), "--project", str(source)) as url:
+        visit(page, url)
+        click(page, "New investigation")
+        expect(page.locator("#target option")).to_have_count(1)
+        expect(page.locator("#target")).to_have_value("project")
+        page.keyboard.press("Escape")
+        visit(page, url, "demos")
+        expect(page.locator("article[data-demo]")).to_have_count(11)
+        shot(page, folder, "catalog")
+        for tile in page.locator("article[data-demo]").all():
+            tile.locator("[data-act=detail]").click()
+            dialog = page.locator("dialog")
+            for title in (
+                "Set by the host",
+                "What libRSI can decide",
+                "What to inspect",
+                "Scope",
+                "Maximum authorized",
+                "No model calls",
+            ):
+                expect(dialog).to_contain_text(title)
+            expect(dialog.locator("[data-act=launchDemo]")).to_be_visible()
+            page.keyboard.press("Escape")
+        click(page, "Try an example goal")
+        expect(page.locator("#target option")).to_have_count(1)
+        expect(page.locator("#target option").first).to_contain_text("Message classification")
+        page.keyboard.press("Escape")
+        clicked = page.locator("a[href='#run/example-archive']").first
+        clicked.click()
+        expect(page.locator("main")).to_contain_text("18 files of 8,000")
+        expect(page.locator(".point")).to_have_count(9)
+        expect(page.locator("main")).not_to_contain_text("Generated access logs")
+        shot(page, folder, "compression")
+        click(page, "Review saved steps")
+        expect(page.locator("#scrub")).to_have_value("1")
+        expect(page.locator(".point")).to_have_count(0)
+        expect(page.locator("main")).not_to_contain_text("33.3%")
+        click(page, "Next event")
+        expect(page.locator("#scrub")).to_have_value("2")
+        observed_steps = len(observed)
+        visit(page, url, "run/example-archive?at=6")
+        expect(page.locator("#scrub")).to_have_value("6")
+        expect(page.locator(".point")).to_have_count(2)
+        assert [
+            u.split("?")[-1]
+            for _, u, _ in observed[observed_steps:]
+            if "/api/runs/example-archive" in u
+        ] == ["through=6&include_count=true"]
+        click(page, "Export through step 6")
+        href = page.get_by_role("link", name="JSON snapshot").get_attribute("href")
+        assert href and "through=6&revision=" in href
+        snapshot_at = page.request.get(url.rstrip("/") + href).json()
+        assert len(snapshot_at["events"]) == 6 and not snapshot_at["outcome"]
+        page.keyboard.press("Escape")
+        resize(page, 375)
+        shot(page, folder, "saved-steps-mobile")
+        click(page, "Show latest step")
+        expect(page.locator(".point")).to_have_count(9)
+        click(page, "Review a new run")
+        expect(page.locator("dialog")).to_contain_text("18 files of 8,000")
+        assert all(method == "GET" and u.startswith(url) for method, u, _ in observed)
+        shot(page, folder, "consent-mobile")
+        ids = set()
+        for i in range(2):
+            if i:
+                click(page, "Review a new run")
+            with page.expect_response(
+                lambda r: r.url == url + "api/runs" and r.request.method == "POST", timeout=7000
+            ) as sent:
+                click(page, "Start new demonstration")
+            receipt = sent.value
+            assert receipt.ok, receipt.text()
+            page.wait_for_url(url + "#run/" + receipt.json()["id"], timeout=5000)
+            expect(page.locator("h1")).to_have_text("Shrink log archives")
+            expect(page.locator(".decision")).to_contain_text("Qualified", timeout=25000)
+            current = page.url.split("#run/")[-1]
+            assert current.startswith("demo-") and current not in ids
+            ids.add(current)
+            assert (
+                page.request.get(url + "api/runs/" + current).json()["usage"]["compute_units"]
+                == 106
+            )
+        assert len(ids) == 2
+        posts = [json.loads(body) for method, _, body in observed if method == "POST"]
+        assert len(posts) == 2 and all(p["demo"] == "archive" for p in posts)
+        assert len({p["submission"] for p in posts}) == 2
+        visit(page, url)
+        expect(page.locator("main")).not_to_contain_text("Shrink log archives")
+        visit(page, url, "demo-history")
+        expect(page.locator("#results a")).to_have_count(2)
+    page.remove_listener("request", capture)
+    print(
+        "Verified 11 guided methods, separate targets, step URL, pinned JSON and two explicit launches"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
     parser.add_argument("--browser")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--only", choices=["workspace", "lessons"])
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as directory, sync_playwright() as pw:
@@ -235,7 +344,9 @@ def main() -> None:
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         try:
-            workspace(page, args.cli.absolute(), Path(directory), args.output)
+            for check in (workspace, lessons):
+                if not args.only or check.__name__ == args.only:
+                    check(page, args.cli.absolute(), Path(directory), args.output)
             assert not errors, errors
         finally:
             if errors:

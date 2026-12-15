@@ -56,8 +56,7 @@ to the next demonstration. The minutes below include time for discussion.
    Under **Activity → Findings**, inspect the unsuccessful one-query case.
    It costs more to build the index than to look up one item. The answer
    changes at 32 queries. An untested batch size remains uncertain.
-3. **Follow the evidence, three minutes.** Select **Network → Run network
-   demo**. Under **B · Dispatch**, choose the trial gain, then **View at
+3. **Follow the evidence, three minutes.** Select **Demonstrations → Share a discovery between two applications**. Under **B · Dispatch**, choose the trial gain, then **View at
    this point**. Play forward to the new order mix. Step through the
    counterexample and withdrawal. **Exchange activity** shows what left the
    application. Neither a publication nor a favorable trial deploys a change.
@@ -91,12 +90,13 @@ temporary work directory and durable record. With the same workspace,
 command and request ID a retry returns the original run. A new ID creates a
 fresh isolated study. Use `librsi demo --report RUN_ID` for a text report or
 append `--json` for the event snapshot. Replace `RUN_ID` with the printed ID.
-Read the **Details** for local limits. Evaluation units are defined by each
+Select **Review before running** to see local limits. Evaluation units are defined by each
 demo, so counts alone cannot compare the cost of different workloads.
 
 ## Pick a workspace and an authority
 
-- Use **New investigation** to try a goal. **Message classification** includes
+- Use **New investigation** with a registered application. To practice with
+  a sample, select **Demonstrations → Try an example goal**. The classifier includes
   a baseline, two alternative procedures and independent messages. Preview
   asks for clarification when the host cannot protect the requested outcome.
   If the plan fits, **Start investigation** authorizes the bounded comparison.
@@ -106,12 +106,13 @@ demo, so counts alone cannot compare the cost of different workloads.
   runtime, session and investigation stores. Without `--watch` the launcher
   looks in the ordinary `.librsi` data directory, if present. Select
   **Investigations** to open a journal. A native record has no control buttons.
-- **Connections** is optional. Review [credential sources, costs and disclosure](observatory-models.md)
+- **Models** is optional. Review [credential sources, costs and disclosure](observatory-models.md)
   before adding a model. Pass `--no-models` to disable that integration for the
   entire process. The [routing study](observatory-routing.md) remains available.
-- **Network** lets you see two instances exchange a packing strategy on the
-  same machine. Participating in a real registry [requires a startup registration](observatory-network.md)
-  and an explicit connection. The demo never uses those credentials.
+- **Network** opens the operator's configured Exchange adapter. Participating
+  in a registry [requires a startup registration](observatory-network.md)
+  and an explicit connection. The local transfer example is in **Demonstrations**.
+  It never uses registry credentials from this adapter.
 
 The default workspace is `$XDG_DATA_HOME/librsi/observatory` when
 `XDG_DATA_HOME` is absolute, otherwise `~/.local/share/librsi/observatory`.
@@ -141,10 +142,16 @@ remove only that dedicated workspace.
 3. **Inspect evidence** separates the observed candidate, independent result,
    approval and active setting. A qualified alternative can stay unused.
    A hold or a counterexample can save an unnecessary rollout.
-4. **Replay** steps through recorded events. Use the slider, speed selector
-   and step controls to inspect an earlier decision. **Export** while paused
-   limits the text or JSON to that point. Reporting the past never reissues
-   an action. Review the content before sharing it.
+4. **Review saved steps** opens the first step, paused. Use the slider,
+   speed selector and arrow buttons to advance. **Export through step…**
+   limits the text and JSON evidence to that step. For direct links with
+   `?at=N`, the online reader requests only that prefix and its event
+   count. An offline copy contains the whole recording. **Show latest step**
+   returns to the current record. These controls start no work.
+5. **Review a new run** opens the current method and its resource ceilings.
+   Only **Start new demonstration** or **Recalculate from saved data** starts
+   work. A new run has its own ID. If a receipt was lost, a retry in this
+   tab uses the same submission ID to avoid charging twice.
 
 **Pause** and **Cancel** act at cooperative boundaries. An operation already
 under way can finish and be charged. **Resume** continues a paused run in

@@ -2,7 +2,7 @@
 
 Can an application do less work and still read every total to the cent?
 Run the offline investigation with `librsi demo routing`. Add `--json`
-for machine-readable output, or run `librsi observe` and select **Demo catalog →
+for machine-readable output, or run `librsi observe` and select **Demonstrations →
 Choose how to read a receipt**.
 
 No account, model download or external inference is needed. The demo runs

@@ -34,6 +34,8 @@ OBSERVATORY_ASSETS = (
     "static/network.js",
     "static/models.js",
     "static/workspace.js",
+    "static/reuse.json",
+    "static/lessons.js",
     "static/history.js",
     "static/goals.js",
     "static/app.css",

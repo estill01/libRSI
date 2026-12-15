@@ -1692,3 +1692,18 @@ dialog:has(.reviewFoot) {
  .opRow .tag {max-width:32%}
  .opRow {gap:7px}
 }
+
+/* Method notes and saved steps */
+.playNote {color:var(--purple);font-size:13px;font-weight:600;margin:0 0 8px}
+.savedPanel,.lessonPanel{display:flex;flex-direction:column;gap:16px; margin-bottom:var(--gap)}
+.savedPanel {background:linear-gradient(105deg,#fff,#f0eeff);border-color:#dcd7ff;margin-bottom:3px}
+.savedPanel h2,.lessonPanel h2 {display:flex;align-items:center;gap:9px}
+.lessonPanel h2 {font-size:16px}
+.lessonPanel small.line {margin-top:0;padding-top:12px}
+.lessonParts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.2vw,36px)}
+.lessonParts h4,.guideText h4 {font-size:13px}
+.lessonParts p {font-size:13px;line-height:1.6}
+#popup .guideText {gap:16px}
+.tile > .between .tag {white-space:normal; text-align:right; overflow-wrap:anywhere}
+@media (max-width:970px){.lessonParts{grid-template-columns:1fr;gap:11px}}
+@media (max-width:540px){.lessonPanel .between {align-items:flex-start;flex-direction:column}.tile .actions {row-gap:8px}}

@@ -101,6 +101,10 @@ def test_verified_receipts_match_all_phases_without_writes_or_early_disclosure(
         assert decision["reasoning_calls"] == 1 and decision["provider_attempts"] == 0
         assert "no model receipt" in run["limitation"] and "repeated 2 shadow" in report(run)
         assert run["usage"] == {"adapter_calls": 18}
+        direct = service.read(key, through=1, include_count=True)
+        assert direct.pop("event_count") == run["seq"]
+        assert direct == service.read(key, through=1)
+        assert direct["outcome"] is None and decision["result_root"] not in _public(direct)
         assert "no-supported-revision" not in body
         events = run["events"]
         checks = [e["evidence"] for e in events if "threshold" in e["evidence"]]

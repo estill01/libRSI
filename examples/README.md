@@ -11,14 +11,14 @@ librsi demo archive
 
 The installed command lists the available demos and any missing prerequisites.
 Use `librsi demo --list --json` to inspect the budgets before running one.
-After the terminal demo exits, run `librsi observe` and open **Demo catalog** for the same investigations in a local
+After the terminal demo exits, run `librsi observe` and open **Demonstrations** for the same investigations in a local
 browser. The browser and the loopback network demo need the `server` extra.
 From a checkout, install it with `python -m pip install '.[server]'`. The
 other terminal demos run with the base installation.
 
 ## Present the work
 
-Use **Quick tour** in the sidebar for a [seven-minute walkthrough](../docs/observatory.md#give-a-seven-minute-tour) of compression, transfer and research value. To show recovery in a terminal instead, follow these steps.
+Use **Demonstrations → Quick tour** for a [seven-minute walkthrough](../docs/observatory.md#give-a-seven-minute-tour) of compression, transfer and research value. To show recovery in a terminal instead, follow these steps.
 
 1. **Try `archive`.** Compare the smallest archive seen during search with
    the result on eight unseen days. Check the decoding evidence.
@@ -32,11 +32,14 @@ Use **Quick tour** in the sidebar for a [seven-minute walkthrough](../docs/obser
 
 ## Installed demos
 
-Each run uses bounded local work and generated inputs. The network example
+Each run uses bounded local work and generated or archived inputs. The network example
 starts a temporary HTTP service on this machine. None calls a live AI provider.
 
 | Command | What to inspect |
 | --- | --- |
+| `librsi demo adaptive` | [AdaptiveLoop on a database writer](../docs/implementation/operations/adaptive-demo.md) derives a timer after failure, then reopens the scratch profile and checks a fresh stream. |
+| `librsi demo cartons` | [Four construction methods](../docs/implementation/operations/invention.md) compete on identical orders. Count rejected attempts and verification costs. |
+| `librsi demo reuse` | [Learning how to search](../docs/implementation/operations/recursion/demo.md) recomputes paired gains from archived cache observations with cheaper controls and a change in price. |
 | `librsi demo archive` | [Log compression](../src/librsi/observatory/_archive_demo.py) compares nine levels and checks size, decoding and encoding time. |
 | `librsi demo discovery` | [Inbox classification](../src/librsi/observatory/goals.py) tests competing ideas for reducing rule lookups while keeping at least 98% accuracy on the supplied messages. |
 | `librsi demo context` | [Membership tests](../docs/exchange-conditions.md) show why constructing an index helps a large batch and wastes work on one query. |

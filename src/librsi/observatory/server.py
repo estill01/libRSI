@@ -24,6 +24,8 @@ ASSETS = {
     "network.js": "text/javascript",
     "models.js": "text/javascript",
     "workspace.js": "text/javascript",
+    "reuse.json": "application/json",
+    "lessons.js": "text/javascript",
     "history.js": "text/javascript",
     "goals.js": "text/javascript",
     "index.html": "text/html",
@@ -161,8 +163,13 @@ def create_app(service: Service, *, port: int, origin: str | None = None) -> Fas
         return {"runs": service.supervisor.history(mode=mode, before=before, limit=limit)}
 
     @app.get("/api/runs/{run_id}")
-    def read(run_id: str, through: int | None = None, revision: str | None = None) -> Document:
-        return service.read(run_id, through=through, revision=revision)
+    def read(
+        run_id: str,
+        through: int | None = None,
+        revision: str | None = None,
+        include_count: bool = False,
+    ) -> Document:
+        return service.read(run_id, through=through, revision=revision, include_count=include_count)
 
     @app.get("/api/runs/{run_id}/report")
     def export(

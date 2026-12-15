@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import json
 import re
 from importlib.resources import files
 from pathlib import Path
@@ -17,6 +18,7 @@ from tempfile import TemporaryDirectory
 from librsi.observatory import Observatory
 from librsi.observatory.catalog import demos
 from librsi.observatory.contracts import Document, canonical
+from librsi.observatory.lessons import guidance
 from librsi.observatory.reports import report
 
 
@@ -43,11 +45,13 @@ def _hash(body: str) -> str:
 
 def render(records: list[Document]) -> str:
     """Include only local assets and the serialized demo snapshots."""
+    keys = {json.loads(record["frames"][0])["plan"]["key"] for record in records}
     info = dict(
         workspace="Offline replay",
         readonly=True,
         recording=records[0]["id"],
-        demos=[entry.describe() for entry in demos()],
+        demos=[entry.describe() for entry in demos() if entry.key in keys],
+        guidance=guidance(),
         features=dict(goals=False, native=False, connections=False, network=False),
     )
     data = canonical(dict(info=info, runs=records)).decode().replace("<", r"\u003c")

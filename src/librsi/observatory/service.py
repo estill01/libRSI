@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from .catalog import demo, demos
 from .contracts import Demo, Document
 from .journal import SCHEMA, Conflict
+from .lessons import guidance
 from .reports import RECORDING, recording
 from .supervisor import Observatory
 
@@ -131,6 +132,7 @@ class Service:
             workspace=self.name,
             readonly=self.supervisor.readonly,
             demos=[entry.describe() for entry in demos()],
+            guidance=guidance(),
             recording=RECORDING,
             features={
                 "goals": self.goals is not None,
@@ -141,19 +143,30 @@ class Service:
         )
 
     def read(
-        self, run_id: str, *, through: int | None = None, revision: str | None = None
+        self,
+        run_id: str,
+        *,
+        through: int | None = None,
+        revision: str | None = None,
+        include_count: bool = False,
     ) -> Document:
+        """Optionally expose the extent of the same journal without sending later results."""
         if run_id == RECORDING:
             view = recording(through)
+            if include_count:
+                view["event_count"] = recording()["seq"]
         elif run_id.startswith("native-") and self.native:
             try:
-                view = _projection(self.native.read(run_id, through=through))
+                native = self.native.read(run_id, through=through)
+                view = _projection(native)
+                if include_count:
+                    view["event_count"] = native["steps"]
             except ValueError:
                 raise Conflict(
                     "This journal is busy or unavailable. Refresh Investigations after the host commits."
                 ) from None
         else:
-            view = self.supervisor.read(run_id, through=through)
+            view = self.supervisor.read(run_id, through=through, include_count=include_count)
         if revision is not None and view["revision"] != revision:
             raise Conflict("This snapshot changed. Open it again to inspect current evidence.")
         return view

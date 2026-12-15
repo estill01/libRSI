@@ -157,9 +157,13 @@
       ],
       "acceptance": "Name read-only playback and new execution separately. Show method, disclosure, limits and approval at the decision that needs them.",
       "verify": "Prove playback has no calls or future leakage. Launch a distinct job only after explicit user action.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Opening a direct step URL fetched its prefix plus event count only. Pinned step-six JSON omitted every later result. Two approved launches had different submissions and IDs. No write during inspection.",
+      "evidence": [
+        "tests/test_observe_playback.py",
+        "tests/test_observe_adaptive.py::test_verified_receipts_match_all_phases_without_writes_or_early_disclosure",
+        "docs/implementation/operations/browser.py"
+      ]
     },
     {
       "id": "B4",
@@ -426,12 +430,14 @@
       ],
       "acceptance": "Demonstrate governed generation and measured use through an established host contract. Keep planning pure. Settlement must survive retries and denial.",
       "verify": "Verify model-backed work and the direct control against actual receipts. Reopen without another send and withhold if the grant changes.",
-      "state": "checked",
-      "effect": "A host opt-in to ledger metering paid for one 128-token fixture. Both it and the cheaper direct control reached 45/50. All grants rechecked, no effect delegated.",
+      "state": "measured",
+      "effect": "A host opt-in to ledger metering paid for one 128-token fixture. Both it and the cheaper direct control reached 45/50. All grants rechecked, no effect delegated. Three real local attempts cost 464 tokens and supplied no usable integer. Direct depth 2 violated six escalation requirements. No additional replay sends.",
       "evidence": [
         "tests/test_session_generation.py",
         "examples/session_generation.py",
-        "docs/implementation/operations/provider.md"
+        "docs/implementation/operations/provider.md",
+        "docs/implementation/operations/generation/README.md",
+        "tests/test_model_proposals.py"
       ]
     },
     {
@@ -540,9 +546,13 @@
       ],
       "acceptance": "Keep useful guidance on inputs, fixed choices, autonomous steps, model roles and evidence independently of stored outcomes. Preserve old recording identity.",
       "verify": "Check all catalog entries and historical exports. Guidance must not claim an unobserved, cancelled or failed step occurred.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Checked host choices, decision scope, evidence and boundaries for eleven first-party methods. The original archive remains byte-pinned. Three new examples reuse the native owners.",
+      "evidence": [
+        "src/librsi/observatory/lessons.py",
+        "tests/test_observe_playback.py",
+        "docs/implementation/operations/browser.py"
+      ]
     },
     {
       "id": "F2",
@@ -606,8 +616,12 @@
       "acceptance": "Relate the recursive and multi-instance examples to the relevant local controls, actual bills and later reversals. Keep negative findings visible.",
       "verify": "Reconcile the displayed selector and recipient example with original journals. Show the cheaper control and the final active state.",
       "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "The local cache reanalysis reproduces 40 contrasts on archived streams. Both fallback and withdrawal are exercised. Browser evidence pending.",
+      "evidence": [
+        "docs/implementation/operations/recursion/demo.md",
+        "tests/test_observe_reuse.py",
+        "tests/test_observe_network_demo.py"
+      ]
     },
     {
       "id": "G1",

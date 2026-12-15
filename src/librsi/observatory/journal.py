@@ -432,7 +432,9 @@ class Journal:
                     )
         return result
 
-    def read(self, run_id: str, *, through: int | None = None) -> Document:
+    def read(
+        self, run_id: str, *, through: int | None = None, include_count: bool = False
+    ) -> Document:
         """Return one consistent snapshot. A prefix carries no later decision or totals."""
         with self._db() as db:
             row = _get(db, run_id)
@@ -456,4 +458,5 @@ class Journal:
                 events=events,
                 outcome=last.get("outcome"),
                 **account.fields(),
+                **({"event_count": row["seq"]} if include_count else {}),
             )
