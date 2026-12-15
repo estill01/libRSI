@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1512 distinct tests across the reviews and work register, including 586 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1514 distinct tests across the reviews and work register, including 586 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1180 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1182 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-39, E-40
+**Locally actionable** · E-39
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-39, E-40, X-03, X-04
+1. E-39, X-03, X-04
 2. R-24, X-05
 3. R-02
 4. R-03
@@ -247,7 +247,7 @@ Wave | Task | Needs | State | Effect
 26 | [H-82](#h-82) Price all measured pilot work in later evaluations | H-81, D-20 | checked | not applicable
 27 | [H-60](#h-60) Keep advice and actual dispatch identical for type-sensitive settings | D-20, H-59 | checked | not applicable
 27 | [H-91](#h-91) Settle direct and recursive probe differences before display rounding | E-38, H-75 | checked | not applicable
-28 | [E-40](#e-40) Check whether additional search can recover its cost on lossless release delivery | H-91, E-37 | planned | not applicable
+28 | [E-40](#e-40) Check whether additional search can recover its cost on lossless release delivery | H-91, E-37 | measured | adverse
 28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
 28 | [H-84](#h-84) Compare observable Python answers and defaults consistently | H-60, D-14 | checked | not applicable
 29 | [D-26](#d-26) Collect and price several approved operations in one fresh workflow | D-12, D-21, D-22, H-84, H-85, D-28 | checked | not applicable
@@ -4365,3 +4365,11 @@ Replay actual encode, verify and read work against direct controls. Bound the ga
 A development bound on measured full probes cannot establish a population effect, applicability to cheaper probes or performance under a different delivery model.
 
 Related work includes E2E-009, ECO-007, ECO-008.
+
+- [`README.md`](../../../docs/implementation/audit/compression/README.md)
+- [`collect.py`](../../../docs/implementation/audit/compression/collect.py)
+- [`verify.py`](../../../docs/implementation/audit/compression/verify.py)
+- [`observations.json.gz`](../../../docs/implementation/audit/compression/observations.json.gz)
+- [`test_audit_compression.py`](../../../tests/test_audit_compression.py)
+- [`test_cost_bounds_control_losses_and_clock_exception`](../../../tests/test_audit_compression.py#L8)
+- [`test_replay_rejects_a_substituted_trial_or_forgiven_probe`](../../../tests/test_audit_compression.py#L25)

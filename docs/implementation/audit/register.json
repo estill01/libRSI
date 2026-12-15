@@ -6029,7 +6029,7 @@
         "H-91",
         "E-37"
       ],
-      "state": "planned",
+      "state": "measured",
       "links": [
         "E2E-009",
         "ECO-007",
@@ -6037,8 +6037,16 @@
       ],
       "acceptance": "Replay actual encode, verify and read work against direct controls. Bound the gain of perfect one-, two- and three-probe selectors under declared delivery conditions. Stop before a terminal test if even the strongest adaptive policy is uneconomic.",
       "limit": "A development bound on measured full probes cannot establish a population effect, applicability to cheaper probes or performance under a different delivery model.",
-      "refs": [],
-      "effect": "not applicable"
+      "refs": [
+        "docs/implementation/audit/compression/README.md",
+        "docs/implementation/audit/compression/collect.py",
+        "docs/implementation/audit/compression/verify.py",
+        "docs/implementation/audit/compression/observations.json.gz",
+        "tests/test_audit_compression.py",
+        "tests/test_audit_compression.py::test_cost_bounds_control_losses_and_clock_exception",
+        "tests/test_audit_compression.py::test_replay_rejects_a_substituted_trial_or_forgiven_probe"
+      ],
+      "effect": "adverse"
     }
   }
 }
