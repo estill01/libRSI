@@ -75,6 +75,8 @@ For a workflow with several operations, run `python -I examples/freight/run.py`.
 The [shipping example](examples/freight/run.py) collects two functions in one replay
 and funds at most one comparison. See how [prior trial costs](docs/tuning-scout.md#estimate-the-next-investigation-from-completed-runs)
 changed the decision and [when the lookup cost erased the gain](docs/implementation/audit/freight/results.md).
+If one setting can serve a whole job, [compare it with direct alternatives](docs/tuning-followup.md#verify-a-single-job-setting)
+using `python -I examples/freight_job.py --control function`.
 
 For functions without tuning parameters, the [digit search example](examples/digit_search/lookup.py)
 finds two implementations with matching project tests and compares them

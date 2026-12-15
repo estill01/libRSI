@@ -6170,9 +6170,10 @@
       "title": "Check the same fixed option with and without a direct comparator",
       "needs": [
         "D-30",
+        "D-31",
         "E-39"
       ],
-      "state": "planned",
+      "state": "active",
       "links": [
         "ECO-007",
         "ECO-008",
@@ -6181,7 +6182,11 @@
       ],
       "acceptance": "Exercise both fixed job reviews, one against the incumbent and one against a matching direct control, on fresh inputs. Verify answer correctness, measured work, pricing and refusal when extra lookup provides no value.",
       "limit": "A controlled local application can illustrate the cost of verification. A setting needs new evaluation in a different deployment.",
-      "refs": [],
+      "refs": [
+        "examples/freight_job.py",
+        "docs/implementation/audit/freight/fixed.py",
+        "docs/implementation/audit/freight/fixed-plan.md"
+      ],
       "effect": "not applicable"
     },
     "H-96": {

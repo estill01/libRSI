@@ -266,7 +266,7 @@ Wave | Task | Needs | State | Effect
 32 | [D-30](#d-30) Independently qualify a fixed setting for a versioned job | E-39, H-84, H-82 | checked | not applicable
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
-33 | [E-41](#e-41) Check the same fixed option with and without a direct comparator | D-30, E-39 | planned | not applicable
+33 | [E-41](#e-41) Check the same fixed option with and without a direct comparator | D-30, D-31, E-39 | active | not applicable
 33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, D-22, E-34 | checked | not applicable
 34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, H-77, R-22 | checked | not applicable
 35 | [R-25](#r-25) Check installed utility artifacts against approved digests | R-23 | checked | not applicable
@@ -4475,6 +4475,10 @@ Exercise both fixed job reviews, one against the incumbent and one against a mat
 A controlled local application can illustrate the cost of verification. A setting needs new evaluation in a different deployment.
 
 Related work includes ECO-007, ECO-008, B36, B46.
+
+- [`freight_job.py`](../../../examples/freight_job.py)
+- [`fixed.py`](../../../docs/implementation/audit/freight/fixed.py)
+- [`fixed-plan.md`](../../../docs/implementation/audit/freight/fixed-plan.md)
 
 ### H-96
 

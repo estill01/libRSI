@@ -156,6 +156,19 @@ before and during use. Recheck or revert if the job changes. Include
 installation costs once and ongoing charges separately. Use the same
 time accounting as for any other measured path.
 
+Try the [shipping job](../examples/freight_job.py) from an installed checkout.
+The example uses fresh synthetic invoices and an independent SQL answer for
+each case. Select the comparison that matches what your application knows.
+
+```sh
+python -I examples/freight_job.py --control baseline  # only the incumbent
+python -I examples/freight_job.py --control setting   # direct setting already available
+python -I examples/freight_job.py --control function  # separate implementation
+```
+
+The three commands authorize separate trials. Keep every known alternative
+in a real review. A hold at an earlier stage can preclude the comparison.
+
 ## Read the later evidence
 
 Every group faces every path. A deterministic rotation varies the starting
