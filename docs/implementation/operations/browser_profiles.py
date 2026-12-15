@@ -131,8 +131,26 @@ def branches(path: Path) -> None:
             persist_transitions(saved, (*start.transitions, *done.transitions))
 
 
+def trials(path: Path) -> None:
+    from tests.test_observe_opportunities import (
+        test_bounded_evidence_pages_cover_all_registered_trials_and_fresh_comparisons as segmented,
+    )
+    from tests.test_observe_opportunities import (
+        test_pilot_costs_stay_visible_and_separate_from_main_trial as pilot,
+    )
+    from tests.test_observe_opportunities import (
+        test_unreturned_receipt_keeps_actual_dispatch_count_and_unknown_charges as interrupted,
+    )
+
+    segmented(path / "pages")
+    pilot(path / "prior", "failed")
+    interrupted(path / "unknown", "failure")
+
+
 if __name__ == "__main__":
     name, directory = sys.argv[1:]
     path = Path(directory)
     path.mkdir()
-    {"reasoning": reasoning, "controllers": controllers, "branches": branches}[name](path)
+    {"reasoning": reasoning, "controllers": controllers, "branches": branches, "trials": trials}[
+        name
+    ](path)

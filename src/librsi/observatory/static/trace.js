@@ -175,6 +175,7 @@ const trace = (() => {
       </div>`;
   }
   function read(r) {
+    if (r.mode === "live" && r.plan.key === "application-opportunity") return trialView.read(r);
     if (r.mode === "live" && r.plan.key === "network-verification" && networkView.verification)
       return networkView.verification(r);
     if (r.plan.key === "matching" && teaching.lesson(r)) return controllerView.matches(r);
@@ -209,6 +210,33 @@ const trace = (() => {
         : "")
     );
   }
+  // Keep large, already disclosed tables bounded even when a snapshot spans many events.
+  const pages = new Map();
+  function table(name, data, display, render = rows, focus = null) {
+    const size = 8;
+    if (data.length <= size) return render(data.map(display));
+    const preferred = Math.floor(Math.max(0, data.indexOf(focus)) / size);
+    const n = Math.ceil(data.length / size);
+    const index = Math.min(n - 1, pages.get(name) ?? preferred);
+    const start = index * size;
+    const id = "trace-table-" + name.replaceAll(" ", "-");
+    const options = Array.from(
+      { length: n },
+      (_, i) =>
+        `<option value="${i}" ${i === index ? "selected" : ""}>${num(i * size + 1)}–${num(Math.min(data.length, (i + 1) * size))}${i === preferred && focus ? " · highlighted" : ""}</option>`,
+    ).join("");
+    return (
+      `<label class="between tracePage"><span>${count(data.length, name)}</span><select id="${esc(id)}" aria-label="${esc(cap(name))} range" data-page-group="${esc(name)}">${options}</select></label>` +
+      render(data.slice(start, start + size).map((row, i) => display(row, start + i)))
+    );
+  }
+  function changePage(el) {
+    const index = Number(el.value);
+    if (Number.isInteger(index) && index >= 0) {
+      pages.set(el.dataset.pageGroup, index);
+      present();
+    }
+  }
   function choose(name) {
     section = name;
     present();
@@ -233,8 +261,11 @@ const trace = (() => {
     layout,
     decisionFacts,
     detail,
+    table,
+    changePage,
     choose,
     reset: () => {
+      pages.clear();
       section = "decision";
     },
   };

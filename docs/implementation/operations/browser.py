@@ -164,6 +164,55 @@ def workspace(page: Page, binary: Path, home: Path, folder: Path) -> None:
         expect(page.locator("main")).to_contain_text("Keep the current counter")
         expect(page.locator("main")).not_to_contain_text("Shrink log archives")
 
+        # Each submission was independently reconciled with the private host
+        # by the consumer. Inspect the app's records ahead of the paging case.
+        for i, (run_id, receipt) in enumerate(state["trials"]):
+            resize(page, (1360, 360, 850)[i])
+            visit(page, url, "run/" + run_id)
+            hero = page.locator(".traceHero")
+            evidence = page.locator("#traceDetail")
+            expect(hero).to_contain_text("No deployment")
+            expect(evidence).to_contain_text("How the target was chosen")
+            expect(evidence.locator(".trialEntry")).to_have_count(len(receipt["candidates"]))
+            expect(evidence).not_to_contain_text("uploads")
+            assert receipt["result"] is None if i == 2 else receipt["application_calls"] == 54
+            if i == 2:
+                expect(evidence.locator(".trialEntry.selected")).to_have_count(0)
+                expect(evidence.locator(".trialEntry .tag").first).to_have_text("No grant")
+                expect(hero).to_contain_text("No main trial")
+                expect(hero).to_contain_text("Unreported")
+            else:
+                expect(evidence.locator(".trialEntry.selected")).to_contain_text(
+                    f"Operation {receipt['selected']}"
+                )
+                expect(hero).to_contain_text(("Autonomous", "Explicit target")[i])
+                expect(hero).to_contain_text(("+3,818", "-732")[i])
+                expect(evidence).to_contain_text("307 uses")
+            shot(page, folder, f"opportunity-{i}")
+            click(page, "Measurements")
+            expect(evidence).to_contain_text(receipt["decision_root"])
+            if i == 2:
+                expect(evidence).to_contain_text("No main comparison")
+                expect(evidence.locator(".trialPair")).to_have_count(0)
+            else:
+                expect(evidence.locator(".trialPair")).to_have_count(3)
+                expect(evidence).to_contain_text(("600 uses", "250 uses")[i])
+                expect(evidence).to_contain_text("3982")
+                if i:
+                    expect(evidence).to_contain_text("Net return too low")
+            shot(page, folder, f"opportunity-gates-{i}")
+            data, text = exports(page)
+            assert data["outcome"]["evidence"]["decision"] == receipt
+            assert receipt["decision_root"] in text
+            if i == 0:
+                visit(page, url, "run/" + run_id + "?at=3")
+                expect(hero).to_contain_text("Usage unconfirmed")
+                expect(page.locator("main")).not_to_contain_text("3,818")
+                prefix, before_result = exports(page, "Export through step 3")
+                assert not prefix.get("outcome")
+                assert receipt["result"]["result_root"] not in before_result
+
+        resize(page, 1360)
         ids = next_state("history")["ids"]
         assert len(ids) == 103 and recorded not in ids
         visit(page, url, "runs")
@@ -888,6 +937,66 @@ def branches(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def trials(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    path = profiles(home, "trials")
+    before = snapshot(path)
+    for name in ("pages", "prior", "unknown"):
+        with serve(binary, home, "--workspace", str(path / name), "--read-only") as url:
+            runs = page.request.get(url + "api/runs?mode=live").json()["runs"]
+            assert len(runs) == 1
+            route = "run/" + runs[0]["id"]
+            visit(page, url, route)
+            expect(page.locator("main")).not_to_contain_text("private-")
+            hero = page.locator(".traceHero")
+            content = page.locator("#traceDetail")
+            if name == "pages":
+                expect(hero).to_contain_text("Operation 28")
+                expect(content.locator(".trialEntry.selected")).to_contain_text("Operation 28")
+                expect(content).to_contain_text("28 operations")
+                resize(page, 360)
+                options = page.get_by_label("Operation range")
+                options.focus()
+                page.keyboard.press("Home")
+                expect(options).to_have_value("0")
+                expect(options).to_be_focused()
+                expect(content.locator(".trialEntry")).to_have_count(8)
+                shot(page, folder, "ranking-mobile")
+                click(page, "Measurements")
+                expect(content).to_contain_text("40 comparisons")
+                ranges = page.get_by_label("Comparison range")
+                ranges.select_option("4")
+                expect(content).to_contain_text("Panel 20 · Control 1")
+                expect(content.locator(".trialPair")).to_have_count(9)
+                shot(page, folder, "comparison-mobile")
+                data, report = exports(page)
+                assert data["outcome"]["evidence"]["page_counts"] == dict(
+                    comparisons=40, candidates=28
+                )
+                assert "Panel 20 against control 1" in report and "private-" not in report
+                visit(page, url, route + "?at=3")
+                expect(content).to_contain_text("Showing 4 of 28")
+                expect(content.locator(".trialEntry.selected")).to_contain_text("Operation 28")
+                expect(content).not_to_contain_text("40 comparisons")
+                resize(page, 1360)
+            else:
+                expect(hero).to_contain_text(
+                    "Usage unconfirmed" if name == "unknown" else "No main trial"
+                )
+                click(page, "Costs & models")
+                if name == "unknown":
+                    expect(content).to_contain_text("Unconfirmed")
+                    expect(
+                        content.locator("dt", has_text="Application callbacks").locator("..")
+                    ).to_contain_text("1")
+                else:
+                    expect(content).to_contain_text("Earlier pilot outside the supervised trial")
+                shot(page, folder, "trial-" + name)
+    assert snapshot(path) == before
+    print(
+        "Checked 28 operations, 40 comparisons, incomplete pages, earlier pilot and unknown invoice"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -904,6 +1013,7 @@ def main() -> None:
             "controllers",
             "intelligence",
             "branches",
+            "trials",
         ],
     )
     args = parser.parse_args()
@@ -923,6 +1033,7 @@ def main() -> None:
                 controllers,
                 intelligence,
                 branches,
+                trials,
             ):
                 if not args.only or check.__name__ == args.only:
                     check(page, args.cli.absolute(), Path(directory), args.output)

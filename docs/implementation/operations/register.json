@@ -787,11 +787,13 @@
       ],
       "acceptance": "Let an authorized user or agent inspect observed demand, alternatives, ranking evidence, cost, fresh comparison and scope of adoption in the same interface.",
       "verify": "Compare explicit and autonomous starts on fresh inputs. Confirm a denied grant has no experimental effect and host reports match the operator view.",
-      "state": "active",
-      "effect": "Host adapter checked on live, denied and held work including interrupted calls and segmented evidence. Browser integration pending.",
+      "state": "checked",
+      "effect": "Two-window selection yielded a conditional +3,818 work units against a cheaper control. The specified target passed qualification but projected −732. An excluded request had no trial. Browser and export checks covered 28 operations, 40 controls, an earlier pilot and an unreturned invoice.",
       "evidence": [
         "docs/implementation/operations/applications/observer.md",
-        "tests/test_observe_opportunities.py"
+        "tests/test_observe_opportunities.py",
+        "docs/implementation/operations/browser.py",
+        "docs/implementation/operations/workspace_host.py"
       ]
     },
     {
@@ -855,6 +857,23 @@
       ],
       "acceptance": "Link a served follow-up to an exact authorized recommendation and its estimate. Distinguish paired evidence, horizon projections, actual uses, charges and unknown operational benefit. Publish only authorized aggregates.",
       "verify": "Check an independent application answer and accounting, original decision and later controls, failure and grant withdrawal, stale or mismatched sources, bounded reporting, no double charging and effect-free reopen.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
+      "id": "G7",
+      "title": "Expose registered intake to independent clients",
+      "needs": [
+        "G1",
+        "A1"
+      ],
+      "capabilities": [
+        "K26",
+        "K53"
+      ],
+      "acceptance": "Advertise supported intake operations through the existing service capability record only when configured. Document each interface, its evidence owner and remaining authority checks.",
+      "verify": "Exercise enabled and disabled registrations from Python and available transports. Run an external agent against a separate installation and reconcile its outcome and action roots in a watched profile.",
       "state": "active",
       "effect": "unmeasured",
       "evidence": []
@@ -1027,7 +1046,8 @@
         "G6",
         "C9",
         "D5",
-        "D6"
+        "D6",
+        "G7"
       ],
       "capabilities": [
         "K40",

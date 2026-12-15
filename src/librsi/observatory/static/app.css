@@ -1830,3 +1830,24 @@ dialog:has(.reviewFoot) {
 .controllerMore .traceCard{background:#f7f8ff;box-shadow:none;border:none;padding:14px}
 @media(max-width:1050px){.batchGrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.traceRows .traceItem{flex-wrap:wrap;gap:8px}.traceRows .traceItem .grow{flex:1 1 65%}.traceRows .traceItem .tag{margin-left:34px}.traceRows .traceItem>.ico:last-child{margin-left:auto}}
+
+.trialEntry {padding:11px 14px;border:1px solid var(--line);border-radius:11px}
+.trialEntry.selected{background:#f0f9f6;border-color:#b8dcd3}
+.trialEntry .traceLine{padding-bottom:0}
+.trialEntry p {margin-top:8px;font-variant-numeric:tabular-nums;font-size:13px}
+.trialEntry .row{flex-wrap:wrap}
+.trialEntry details, .trialPair details {margin-top:6px}
+.trialEntry details summary,.trialPair details summary{color:var(--sub)}
+.trialNet small {margin-top:0}
+.trialNet,.trialProjection{font-variant-numeric:tabular-nums}
+.trialPair{padding:16px 0}
+.trialPair:first-child{padding-top:0}
+.trialPair:last-child{padding-bottom:0}
+.trialPair .traceLine{padding-bottom:2px}
+.trialPair .traceSplitMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.trialProjection{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px;background:#f6f7fd;border-radius:9px}
+.trialProjection .traceFact{flex:1 1 30%}
+.trialProjection .traceFact b,.trialPair .traceFact b{font-size:16px}
+@media(max-width:500px){.trialEntry .traceLine>.grow{flex:1 1 100%}.trialEntry .traceLine>.row{justify-content:space-between;width:100%}.trialPair .traceSplitMetrics{gap:15px}.trialProjection {gap:10px}}
+
+.tracePage{flex-wrap:wrap;gap:8px;color:var(--sub);font-size:13px}.tracePage select{max-width:100%;width:auto;font-size:13px}

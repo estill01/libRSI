@@ -97,3 +97,37 @@ The [example](../../../../examples/observatory_opportunities.py) runs
 generated workloads **only in a temporary workspace**. It checks the
 automatically selected comparison, an explicit target that fails against
 a cheaper control, and a declined grant. Your actual history stays separate.
+
+## Check a recommendation in the operator view
+
+Run `librsi observe --read-only --workspace PATH` beside the owner. In
+**Investigations**, open **Application opportunity**. The Decision path
+lists each operation by register number. Inspect the disclosure under a
+candidate for its grant, traffic measures, cost and scope. Choose a range
+to inspect a longer register. It opens on the range containing the
+selected operation. Measurements opens on the range with the lowest
+projected bound. A partial preview at an earlier step is marked explicitly.
+
+In the generated application above, operation 2 has 32 recent calls but
+only five in the reference window. The private host register supplies
+prices. At 50 periods the forecasts use 1,600 and 250 uses. Its ranking
+uses the smaller net, 5,143 work units. The autonomous screen selects
+operation 1 with 12 calls in each window and a ranking estimate of 17,918.
+
+Under **Measurements**, compare qualification with the fresh measurements.
+The finalist needs six work units against 73 for the baseline and 19 for
+the cheaper control. In this generated example the paired differences are
+constant, so each interval has zero width. At the host’s rates the limiting
+gain per use is 13. The trial cost of 3,982 is 54 × 73 plus 40 setup.
+At least 307 uses are needed to clear the minimum net of zero. At 600 uses
+the first comparison projects +3,818. The explicit request for operation 2
+projects −732 at 250 uses. It passes qualification and is held. Neither
+outcome measures realized savings. A third, unauthorized decision has no
+main experiment or native invoice.
+
+Use **Costs & models** to distinguish a dispatch from the cumulative native
+account. Export the host report and compare the summary root against the
+JSON. The [browser checks](../browser.py) exercise the three application
+paths with `--only workspace`. Use `--only trials` for the large register,
+a paid pilot that found no improvement and a failed callback with an
+unconfirmed invoice.

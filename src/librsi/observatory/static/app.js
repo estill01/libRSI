@@ -1543,6 +1543,7 @@ document.addEventListener("change", (e) => {
   if (route === "connections") modelView.field(e.target);
   const el = e.target;
   if (el.id === "comparison" && route === "retrieval") study.compare(el.value);
+  if (el.dataset.pageGroup) return trace.changePage(el);
   if (el.id === "metric") {
     metric = el.value;
     present();
