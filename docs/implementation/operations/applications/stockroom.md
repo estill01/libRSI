@@ -78,6 +78,8 @@ calls. The remaining time includes transport, instrumentation, interpreter
 and framework costs. A single run cannot attribute the remainder to one
 component. Preparation, checking and dispatch overhead matter when the
 underlying application runs in microseconds.
+The [subsequent operation check comparison](check-cost.md) investigates
+one of these costs on a separate fixture.
 
 With the host clock, mixed orders need at least 33,085 uses to pass against
 scan alone. The weakest lower net remained negative at every scheduled

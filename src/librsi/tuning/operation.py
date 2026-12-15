@@ -100,15 +100,15 @@ def _space(space: Space | Mapping[str, Any]) -> Space:
     return domain
 
 
-def _stamp(fn: Callable[..., Any]) -> str:
+def _stamp(fn: Callable[..., Any]) -> _Stamp:
     method = fn if inspect.isroutine(fn) else type(fn).__call__
-    return digest(
-        [
-            getattr(method, "__module__", None),
-            getattr(method, "__qualname__", None),
-            _fingerprint(method),
-        ]
-    )
+    module = getattr(method, "__module__", None)
+    name = getattr(method, "__qualname__", None)
+    parts = (module, name, _fingerprint(method))
+    # Retain only immutable, exact built-ins for direct comparison. Preserve
+    # the canonical digest path for unusual or mutable callback metadata.
+    ordinary = (type(module) is str or module is None) and (type(name) is str or name is None)
+    return parts if ordinary else digest(parts)
 
 
 def prepare_operation(
@@ -162,25 +162,25 @@ def prepare_operation(
     protocol = dict(**spec, response_schema=_RESPONSE, max_bytes=_LIMIT)
 
     # Bind visible callbacks in addition to the version for opaque dependencies.
-    def revision() -> str:
-        parts = [protocol, root, _stamp(invoke), _stamp(measure) if measure is not None else None]
-        if sources:
-            try:
-                parts.append({key: _stamp(source.propose) for key, source in sources.items()})
-            except AttributeError:
-                raise TypeError("a strategy needs a synchronous propose(context) method") from None
-        if current_version is not None:
-            parts.extend(("local-version/v1", _stamp(current_version)))
-        return digest(parts)
+    def callbacks() -> _Callbacks:
+        transport = _stamp(invoke)
+        score = _stamp(measure) if measure is not None else None
+        try:
+            proposals = {key: _stamp(source.propose) for key, source in sources.items()}
+        except AttributeError:
+            raise TypeError("a strategy needs a synchronous propose(context) method") from None
+        guard = _stamp(current_version) if current_version is not None else None
+        return transport, score, proposals, guard
 
-    stamp = revision()
+    original = callbacks()
+    stamp = _commit_callbacks(protocol, root, *original)
 
     def dispatch(value: Any, /, **config: Any) -> Any:
         request = _encode(dict(**spec, config=config, input=value))
         return _output(invoke(request), request)
 
     def current() -> None:
-        if revision() != stamp:
+        if callbacks() != original:
             raise ValueError("operation implementation changed after planning")
         if current_version is not None:
             observed = current_version()
@@ -236,3 +236,28 @@ def prepare_operation(
         _encode(row.value, _LIMIT // 2, depth=1)
 
     return replace(trial, plan=plan, _source=replace(trial._source, validate=validate))
+
+
+type _Stamp = tuple[str | None, str | None, str] | str
+type _Callbacks = tuple[_Stamp, _Stamp | None, dict[str, _Stamp], _Stamp | None]
+
+
+def _commit_callbacks(
+    protocol: Mapping[str, Any],
+    root: str | None,
+    transport: _Stamp,
+    score: _Stamp | None,
+    proposals: dict[str, _Stamp],
+    guard: _Stamp | None,
+) -> str:
+    """Retain the v1 operation identity without re-encoding it at each boundary."""
+
+    def sealed(value: _Stamp | None) -> str | None:
+        return digest(value) if isinstance(value, tuple) else value
+
+    parts: list[Any] = [protocol, root, sealed(transport), sealed(score)]
+    if proposals:
+        parts.append({key: sealed(value) for key, value in proposals.items()})
+    if guard is not None:
+        parts.extend(("local-version/v1", sealed(guard)))
+    return digest(parts)

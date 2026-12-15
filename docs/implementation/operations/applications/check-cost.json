@@ -1,0 +1,187 @@
+{
+  "before": "cf49a6d34a0ed4b2d75979bdc51c22acf1769be20c84a863adac38e0996c4396",
+  "after": "b670f68da286ac7153ce4dcfe3a324a285ef9e19ba48c40725a2424e379e8c5c",
+  "script": "b175d5556de9829efd8444721a6ca803e8a10faec9677515c9e4e4525804931e",
+  "python": "3.12.14",
+  "units": "ns",
+  "checks_per_batch": 2048,
+  "operation_calls_per_run": 84,
+  "rows": [
+    {
+      "revised": {
+        "reads": 255,
+        "check_wall": 24013991,
+        "check_cpu": 24015461,
+        "run_wall": 103263680,
+        "run_cpu": 87138388
+      },
+      "previous": {
+        "reads": 255,
+        "check_wall": 81300297,
+        "check_cpu": 81304723,
+        "run_wall": 119324142,
+        "run_cpu": 103231204
+      }
+    },
+    {
+      "previous": {
+        "reads": 255,
+        "check_wall": 58074343,
+        "check_cpu": 58077914,
+        "run_wall": 121203953,
+        "run_cpu": 105064114
+      },
+      "revised": {
+        "reads": 255,
+        "check_wall": 34440001,
+        "check_cpu": 34442559,
+        "run_wall": 141247672,
+        "run_cpu": 121792005
+      }
+    },
+    {
+      "revised": {
+        "reads": 255,
+        "check_wall": 36603500,
+        "check_cpu": 36605895,
+        "run_wall": 141714966,
+        "run_cpu": 118231340
+      },
+      "previous": {
+        "reads": 255,
+        "check_wall": 58473501,
+        "check_cpu": 58466944,
+        "run_wall": 122330669,
+        "run_cpu": 103515810
+      }
+    },
+    {
+      "previous": {
+        "reads": 255,
+        "check_wall": 60064166,
+        "check_cpu": 59947400,
+        "run_wall": 146076891,
+        "run_cpu": 114737121
+      },
+      "revised": {
+        "reads": 255,
+        "check_wall": 24496203,
+        "check_cpu": 24362178,
+        "run_wall": 134993526,
+        "run_cpu": 116993611
+      }
+    },
+    {
+      "revised": {
+        "reads": 255,
+        "check_wall": 28142353,
+        "check_cpu": 27714934,
+        "run_wall": 329599508,
+        "run_cpu": 304425787
+      },
+      "previous": {
+        "reads": 255,
+        "check_wall": 69201036,
+        "check_cpu": 69205576,
+        "run_wall": 144015162,
+        "run_cpu": 123723796
+      }
+    },
+    {
+      "previous": {
+        "reads": 255,
+        "check_wall": 86236830,
+        "check_cpu": 85923265,
+        "run_wall": 170292735,
+        "run_cpu": 150124283
+      },
+      "revised": {
+        "reads": 255,
+        "check_wall": 36703398,
+        "check_cpu": 36705193,
+        "run_wall": 131274809,
+        "run_cpu": 112810528
+      }
+    },
+    {
+      "revised": {
+        "reads": 255,
+        "check_wall": 24649898,
+        "check_cpu": 24651319,
+        "run_wall": 130718940,
+        "run_cpu": 112114262
+      },
+      "previous": {
+        "reads": 255,
+        "check_wall": 79009345,
+        "check_cpu": 79013551,
+        "run_wall": 141663890,
+        "run_cpu": 123984619
+      }
+    },
+    {
+      "previous": {
+        "reads": 255,
+        "check_wall": 58285774,
+        "check_cpu": 58290561,
+        "run_wall": 106467043,
+        "run_cpu": 90529557
+      },
+      "revised": {
+        "reads": 255,
+        "check_wall": 22977804,
+        "check_cpu": 22978395,
+        "run_wall": 104062427,
+        "run_cpu": 86783929
+      }
+    },
+    {
+      "revised": {
+        "reads": 255,
+        "check_wall": 22560468,
+        "check_cpu": 22562084,
+        "run_wall": 103854701,
+        "run_cpu": 86771928
+      },
+      "previous": {
+        "reads": 255,
+        "check_wall": 57598401,
+        "check_cpu": 57601203,
+        "run_wall": 106697587,
+        "run_cpu": 90497345
+      }
+    }
+  ],
+  "medians": {
+    "reads": {
+      "previous": 255,
+      "revised": 255,
+      "paired_ratio": 1.0,
+      "wins": 0
+    },
+    "check_wall": {
+      "previous": 60064166,
+      "revised": 24649898,
+      "paired_ratio": 0.4066753133580254,
+      "wins": 9
+    },
+    "check_cpu": {
+      "previous": 59947400,
+      "revised": 24651319,
+      "paired_ratio": 0.4004725572979842,
+      "wins": 9
+    },
+    "run_wall": {
+      "previous": 122330669,
+      "revised": 131274809,
+      "paired_ratio": 0.9733556673591878,
+      "wins": 6
+    },
+    "run_cpu": {
+      "previous": 105064114,
+      "revised": 112810528,
+      "paired_ratio": 0.9588339635820256,
+      "wins": 5
+    }
+  }
+}
