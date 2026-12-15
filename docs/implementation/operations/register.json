@@ -557,8 +557,12 @@
       "acceptance": "Run an explicitly bounded local structured generation on synthetic observations. Use the existing validator, experiments and independent checks. Report a rejected proposal if the provider fails. Preserve earlier unstructured failures.",
       "verify": "Predeclare domain, permission, accounting, direct comparator and stop. Check model, proposal, training and verification receipts and confirm replay does no extra work.",
       "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "One structured local call on frozen 9304eb4 used 2,701 tokens and produced two settings measured in training. Neither cleared the minimum lower bound of 0.5. Model fallback loss was 240 on both external mixes vs 86 and 149 for the direct rule. Independent recount pending.",
+      "evidence": [
+        "docs/implementation/operations/generation/typed-protocol.md",
+        "docs/implementation/operations/generation/typed-result.json",
+        "tests/test_typed_study.py"
+      ]
     },
     {
       "id": "E1",
@@ -751,6 +755,28 @@
         "tests/test_observe_reuse.py",
         "tests/test_observe_network_demo.py"
       ]
+    },
+    {
+      "id": "F5",
+      "title": "Inspect an actual model proposal from feedback to final decision",
+      "needs": [
+        "F1",
+        "D6",
+        "C2",
+        "D3"
+      ],
+      "capabilities": [
+        "K02",
+        "K04",
+        "K32",
+        "K49",
+        "K51"
+      ],
+      "acceptance": "Give a reader a replayable public record of model-chosen configuration values, economic and evaluation controls, independent external measurements, and the status of any resulting application. Clearly mark constrained fields and prevent dispatch.",
+      "verify": "Against the frozen synthetic study, verify registered design, issued tokens, unchanged records, native gates, case-level losses and active strategy for both controls at two widths. Reject changed evidence and prove zero calls during inspection.",
+      "state": "planned",
+      "effect": "unmeasured",
+      "evidence": []
     },
     {
       "id": "G1",
@@ -1087,7 +1113,8 @@
         "D5",
         "D6",
         "G7",
-        "C10"
+        "C10",
+        "F5"
       ],
       "capabilities": [
         "K40",
