@@ -24,6 +24,14 @@ def replay(first=2, count=3):
 def nested():
     return sum(sum(i for i in row) for row in [[1, 2], [3, 4, 5]])
 
+def movable(operation):
+    return operation(sum(i for i in row) for row in [[1, 2], [3, 4, 5]])
+
+def mixed():
+    original = movable(list)
+    escaped = movable(iter)
+    assert original == list(escaped)
+
 def scaled(scale):
     return sum(scale(i) for i in range(7))
 
@@ -154,6 +162,16 @@ def test_only_supported_direct_sites_can_authorize_expression_time(
         report = profile_workload(tmp_path, fn, inline_generators=True)
         assert report.unmapped_calls > 0
         assert not any(r.generator_segments or r.generator_self_ns for r in report.functions)
+
+
+def test_earlier_direct_use_cannot_authorize_a_later_escaped_generator(
+    tmp_path: Path, host: ModuleType
+) -> None:
+    report = profile_workload(tmp_path, host.mixed, inline_generators=True)
+    row = next(r for r in report.functions if r.component == "fees:movable")
+    assert row.calls == 2 and row.generator_segments == 10
+    assert report.matched_segments == 13 and report.unmapped_calls == 10
+    assert report.call_coverage == 13 / 23
 
 
 def test_missing_instruction_positions_leave_the_work_unmapped(

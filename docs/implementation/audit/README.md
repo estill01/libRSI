@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1450 distinct tests across the reviews and work register, including 569 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1451 distinct tests across the reviews and work register, including 569 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -4052,13 +4052,14 @@ Related work includes B36, B46.
 - [`profiling.py`](../../../src/librsi/tuning/profiling.py)
 - [`test_tuning_inline_generators.py`](../../../tests/test_tuning_inline_generators.py)
 - [`tuning-profile.md`](../../../docs/tuning-profile.md)
-- [`test_scout_counts_expression_segments_for_coverage_only`](../../../tests/test_tuning_inline_generators.py#L82)
-- [`test_nested_segments_exclude_external_calls_and_caught_unwinds`](../../../tests/test_tuning_inline_generators.py#L123)
-- [`test_only_supported_direct_sites_can_authorize_expression_time`](../../../tests/test_tuning_inline_generators.py#L145)
-- [`test_missing_instruction_positions_leave_the_work_unmapped`](../../../tests/test_tuning_inline_generators.py#L159)
-- [`test_generator_suspension_does_not_run_the_expression_clock`](../../../tests/test_tuning_inline_generators.py#L173)
-- [`test_expression_evidence_is_checked_and_binds_the_accounting_mode`](../../../tests/test_tuning_inline_generators.py#L204)
-- [`test_failed_and_interrupted_profiles_restore_local_calls`](../../../tests/test_tuning_inline_generators.py#L230)
+- [`test_scout_counts_expression_segments_for_coverage_only`](../../../tests/test_tuning_inline_generators.py#L90)
+- [`test_nested_segments_exclude_external_calls_and_caught_unwinds`](../../../tests/test_tuning_inline_generators.py#L131)
+- [`test_only_supported_direct_sites_can_authorize_expression_time`](../../../tests/test_tuning_inline_generators.py#L153)
+- [`test_missing_instruction_positions_leave_the_work_unmapped`](../../../tests/test_tuning_inline_generators.py#L177)
+- [`test_generator_suspension_does_not_run_the_expression_clock`](../../../tests/test_tuning_inline_generators.py#L191)
+- [`test_expression_evidence_is_checked_and_binds_the_accounting_mode`](../../../tests/test_tuning_inline_generators.py#L222)
+- [`test_failed_and_interrupted_profiles_restore_local_calls`](../../../tests/test_tuning_inline_generators.py#L248)
+- [`test_earlier_direct_use_cannot_authorize_a_later_escaped_generator`](../../../tests/test_tuning_inline_generators.py#L167)
 
 ### X-12
 

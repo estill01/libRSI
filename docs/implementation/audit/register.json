@@ -5634,7 +5634,8 @@
         "tests/test_tuning_inline_generators.py::test_missing_instruction_positions_leave_the_work_unmapped",
         "tests/test_tuning_inline_generators.py::test_generator_suspension_does_not_run_the_expression_clock",
         "tests/test_tuning_inline_generators.py::test_expression_evidence_is_checked_and_binds_the_accounting_mode",
-        "tests/test_tuning_inline_generators.py::test_failed_and_interrupted_profiles_restore_local_calls"
+        "tests/test_tuning_inline_generators.py::test_failed_and_interrupted_profiles_restore_local_calls",
+        "tests/test_tuning_inline_generators.py::test_earlier_direct_use_cannot_authorize_a_later_escaped_generator"
       ],
       "effect": "not applicable"
     },

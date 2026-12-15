@@ -393,9 +393,20 @@ class _Window:
                 row.generator_self_ns += elapsed
             self.active_ns += elapsed
 
+    def _mapped_caller(self, code: CodeType) -> bool:
+        # A local mask belongs to a code object. The very same generator
+        # code can later execute outside its original consumer. Its nested
+        # sites are eligible only while this activation is itself mapped.
+        return (
+            get_ident() == self.thread
+            and bool(self.stack)
+            and self.stack[-1][0] is code
+            and self.stack[-1][1] is not self.other
+        )
+
     def _call(self, code: CodeType, offset: int, target: object, ignored: object) -> None:
         # Never inspect or retain the argument supplied by sys.monitoring.
-        if get_ident() != self.thread or not self.stack or self.stack[-1][0] is not code:
+        if not self._mapped_caller(code):
             return
         self._charge()
         child = self.sites.get(id(code), {}).get(offset)
@@ -407,7 +418,7 @@ class _Window:
         self.last = perf_counter_ns()
 
     def _consumed(self, code: CodeType, offset: int, target: object, ignored: object) -> None:
-        if get_ident() != self.thread or not self.stack or self.stack[-1][0] is not code:
+        if not self._mapped_caller(code):
             return
         self._charge()
         depth = len(self.stack)
