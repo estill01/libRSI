@@ -705,15 +705,22 @@
       "needs": [
         "A-01"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "DSC-012",
         "DSC-013",
         "B37"
       ],
       "acceptance": "Accept explicit metrics or prioritize measured bottlenecks automatically, with bounded private observation and clear provenance.",
-      "limit": "No inference from unobserved or insufficient inputs.",
-      "refs": [],
+      "limit": "Labels and aggregates may be sensitive. Shares are leads within the observed window. They do not predict gains. Tail estimates require individual observations.",
+      "refs": [
+        "docs/activity.md",
+        "src/librsi/tuning/activity.py::Activity.rank",
+        "tests/test_tuning_activity.py::test_observed_bottlenecks_support_automatic_and_targeted_discovery",
+        "tests/test_tuning_activity.py::test_decorators_count_awaited_time_and_propagate_the_original_private_failure",
+        "tests/test_tuning_activity.py::test_rotation_concurrency_and_tail_rank_are_bounded",
+        "tests/test_tuning_activity.py::test_failed_clock_cannot_replace_an_application_failure_or_contaminate_rankings"
+      ],
       "effect": "not applicable"
     },
     "D-03": {
@@ -723,7 +730,7 @@
         "H-02",
         "H-03"
       ],
-      "state": "planned",
+      "state": "active",
       "links": [
         "B4",
         "B17",

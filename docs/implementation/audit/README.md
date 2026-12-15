@@ -25,12 +25,11 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. D-02, X-03, X-04
-2. D-03, X-05
-3. D-04, D-05
-4. E-05, R-01
-5. R-02
-6. R-03
+1. D-03, X-03, X-04
+2. D-04, D-05, X-05
+3. E-05, R-01
+4. R-02
+5. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -40,7 +39,7 @@ Wave | Task | Needs | State | Effect
 2 | [A-04](#a-04) Audit Exchange | A-01 | reviewed | not applicable
 2 | [A-05](#a-05) Audit transfer | A-01 | reviewed | not applicable
 2 | [D-01](#d-01) Understand an existing project | A-01 | checked | not applicable
-2 | [D-02](#d-02) Observe and set objectives | A-01 | active | not applicable
+2 | [D-02](#d-02) Observe and set objectives | A-01 | checked | not applicable
 2 | [E-01](#e-01) Recompute recursive results | A-01 | measured | inconclusive
 2 | [E-02](#e-02) Recompute discovery results | A-01 | measured | mixed
 2 | [H-01](#h-01) Stop measurement on revocation | A-01 | checked | not applicable
@@ -52,7 +51,7 @@ Wave | Task | Needs | State | Effect
 2 | [H-07](#h-07) Reconcile invoices from receipts | A-01 | checked | not applicable
 2 | [H-08](#h-08) Recover interrupted application | A-01 | checked | not applicable
 2 | [H-10](#h-10) Incremental durable reads | A-01 | measured | benefit
-3 | [D-03](#d-03) Run an independent comparison | D-02, H-02, H-03 | planned | not applicable
+3 | [D-03](#d-03) Run an independent comparison | D-02, H-02, H-03 | active | not applicable
 3 | [E-03](#e-03) Freeze recursion comparison | E-01 | reviewed | not applicable
 3 | [E-06](#e-06) Repeat the contextual routing study | H-01, A-05 | measured | adverse
 3 | [H-09](#h-09) Settle late native invoices | H-02 | checked | not applicable
@@ -349,9 +348,16 @@ Related work includes B36, DSC-012.
 
 Accept explicit metrics or prioritize measured bottlenecks automatically, with bounded private observation and clear provenance.
 
-No inference from unobserved or insufficient inputs.
+Labels and aggregates may be sensitive. Shares are leads within the observed window. They do not predict gains. Tail estimates require individual observations.
 
 Related work includes DSC-012, DSC-013, B37.
+
+- [`activity.md`](../../../docs/activity.md)
+- [`Activity.rank`](../../../src/librsi/tuning/activity.py#L205)
+- [`test_observed_bottlenecks_support_automatic_and_targeted_discovery`](../../../tests/test_tuning_activity.py#L12)
+- [`test_decorators_count_awaited_time_and_propagate_the_original_private_failure`](../../../tests/test_tuning_activity.py#L38)
+- [`test_rotation_concurrency_and_tail_rank_are_bounded`](../../../tests/test_tuning_activity.py#L69)
+- [`test_failed_clock_cannot_replace_an_application_failure_or_contaminate_rankings`](../../../tests/test_tuning_activity.py#L89)
 
 ### D-03
 
