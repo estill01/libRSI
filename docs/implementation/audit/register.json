@@ -5189,6 +5189,7 @@
         "D-25",
         "D-26",
         "D-27",
+        "D-28",
         "E-38",
         "H-78",
         "H-79",
@@ -5200,10 +5201,16 @@
         "H-85",
         "H-86",
         "H-87",
+        "H-88",
+        "H-89",
         "R-23",
+        "R-25",
         "X-09",
         "X-10",
-        "X-11"
+        "X-11",
+        "X-12",
+        "X-13",
+        "X-14"
       ],
       "state": "planned",
       "links": [
@@ -5338,7 +5345,7 @@
       "needs": [
         "H-75"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "EXP-004",
         "EXP-005",
@@ -5353,7 +5360,21 @@
       ],
       "acceptance": "Compare cumulative costs before rounding. Check concurrent dispatch and protect controlled observations, grouped replication and mixture inputs from mutation.",
       "limit": "These checks establish local protocol integrity. They cannot prove causal identification in a new application.",
-      "refs": [],
+      "refs": [
+        "src/librsi/experimental/design.py",
+        "tests/test_experiment_integrity.py",
+        "docs/experimental-design.md",
+        "tests/test_experiment_integrity.py::test_local_allowance_matches_exact_probe_invoices",
+        "tests/test_experiment_integrity.py::test_equal_information_prefers_lower_cost_even_when_float_ratios_tie",
+        "tests/test_experiment_integrity.py::test_only_dispatched_attempts_consume_a_family_even_on_failure",
+        "tests/test_experiment_integrity.py::test_concurrent_and_reentrant_writers_cannot_duplicate_probe_work",
+        "tests/test_experiment_integrity.py::test_one_executor_cannot_add_a_replica_during_measurement",
+        "tests/test_experiment_integrity.py::test_later_executor_cannot_become_an_alias_of_the_first_at_dispatch",
+        "tests/test_experiment_integrity.py::test_callbacks_cannot_drop_an_unfavorable_cell_or_change_the_reference_population",
+        "tests/test_experiment_integrity.py::test_equal_gain_does_not_clear_the_counterfactual_threshold",
+        "tests/test_experiment_integrity.py::test_finite_population_mean_equal_to_the_gate_is_not_a_robust_gain",
+        "tests/test_experiment_integrity.py::test_population_comparison_requires_labels_and_normalizes_roundoff"
+      ],
       "effect": "not applicable"
     },
     "H-87": {
@@ -5411,7 +5432,8 @@
         "D-21",
         "D-22",
         "H-84",
-        "H-85"
+        "H-85",
+        "D-28"
       ],
       "state": "planned",
       "links": [
@@ -5515,6 +5537,115 @@
       ],
       "acceptance": "Use the installed package to evaluate field sample sizes against the planned costs, uncertainty, multiplicity and family limits. Check parity with the original audit tool.",
       "limit": "Feasibility calculations supply no recipient consent or field evidence.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-88": {
+      "title": "Bind maintenance evidence to current component dependencies",
+      "needs": [
+        "H-66",
+        "H-67"
+      ],
+      "state": "planned",
+      "links": [
+        "LIF-002",
+        "LIF-010",
+        "LIF-012",
+        "E2E-011"
+      ],
+      "acceptance": "Refuse stale and in-flight changes before the next call and recheck dependencies at publication, including advisories, retries and reactivation.",
+      "limit": "An executing host callback can finish. A matching current implementation still needs independent measurements.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-89": {
+      "title": "Resolve same-context source observations during replication review",
+      "needs": [
+        "H-71"
+      ],
+      "state": "planned",
+      "links": [
+        "KNW-009"
+      ],
+      "acceptance": "Trace support to the declared local raw inputs across restart, count shared support once and propagate withdrawals to affected uses only.",
+      "limit": "Undisclosed and foreign ancestors cannot be treated as independently audited local evidence.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-28": {
+      "title": "Optionally attribute immediately consumed generator expressions",
+      "needs": [
+        "H-85",
+        "D-21"
+      ],
+      "state": "planned",
+      "links": [
+        "B36",
+        "B46"
+      ],
+      "acceptance": "Attribute measured self time only while an eligible expression runs in its known synchronous parent. Test suspension gaps, escaped iterators, code identity, unsupported sites and workload failures.",
+      "limit": "This is an opt-in observation mode. The observer changes timings and cannot infer the cost of arbitrary iterators.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "X-12": {
+      "title": "Reduce matched, priced observations from a field host",
+      "needs": [
+        "X-09",
+        "X-10"
+      ],
+      "state": "planned",
+      "links": [
+        "T-13",
+        "T-15"
+      ],
+      "acceptance": "Bind the approved roster and common panel before reducing paired, explicitly priced local and transfer outcomes. Preserve failures, adverse results and family weighting.",
+      "limit": "Recorded values and cost assumptions still need independently trusted, authorized producers.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "X-13": {
+      "title": "Keep prior screen cohorts out of new recipient trials",
+      "needs": [
+        "H-83"
+      ],
+      "state": "planned",
+      "links": [
+        "EX-5",
+        "T-08",
+        "T-09"
+      ],
+      "acceptance": "Check local strata and competing release observations, including after restart and concurrent screening. Refuse to reauthorize a legacy decision with incomplete exposure records.",
+      "limit": "Exact disclosed group commitments can catch reuse of the same cohort. They cannot establish the absence of private partial overlap.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "X-14": {
+      "title": "Check consistency of local stratum evidence",
+      "needs": [
+        "X-13"
+      ],
+      "state": "planned",
+      "links": [
+        "T-08",
+        "T-09"
+      ],
+      "acceptance": "Reject duplicate disjoint cohorts and impossible reconciliations between a local estimate and its protected subsets. Permit honest roundoff and partial disclosure.",
+      "limit": "Consistency does not prove the quality or independence of the underlying measurements.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "R-25": {
+      "title": "Check installed utility artifacts against approved digests",
+      "needs": [
+        "R-23"
+      ],
+      "state": "planned",
+      "links": [
+        "AUD-007"
+      ],
+      "acceptance": "Reconstruct the three pinned artifacts locally, compare full archive digests and installed record hashes and document missing rebuild inputs.",
+      "limit": "This supplies no CI result or attestation of the source checkout.",
       "refs": [],
       "effect": "not applicable"
     }

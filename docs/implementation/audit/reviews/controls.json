@@ -77,10 +77,12 @@
       "src/librsi/experimental/design.py::BayesianDesign.observe"
     ],
     "tests": [
-      "tests/test_experimental.py::test_bayesian_information_cost_chooses_fidelities_and_reallocates"
+      "tests/test_experimental.py::test_bayesian_information_cost_chooses_fidelities_and_reallocates",
+      "tests/test_experiment_integrity.py::test_local_allowance_matches_exact_probe_invoices",
+      "tests/test_experiment_integrity.py::test_equal_information_prefers_lower_cost_even_when_float_ratios_tie"
     ],
     "verdict": "covered",
-    "finding": "Each fidelity has a cost, likelihoods and an evidence family. The test selects the inexpensive pilot before the high-fidelity reference, refuses a second probe on the exposed family and charges 11 compute units for the two outcomes.",
+    "finding": "Each fidelity has a cost, likelihoods and an evidence family. The test selects the inexpensive pilot before the high-fidelity reference, refuses a second probe on the exposed family and charges 11 compute units for the two outcomes. Probe prices are compared in decimal units even when their floating-point quotients tie.",
     "gap": ""
   },
   "EXP-007": {
@@ -90,10 +92,14 @@
     ],
     "tests": [
       "tests/test_experimental.py::test_bayesian_information_cost_chooses_fidelities_and_reallocates",
-      "tests/test_audit_controls.py::test_final_bayesian_probe_cannot_update_the_posterior_after_cancellation"
+      "tests/test_audit_controls.py::test_final_bayesian_probe_cannot_update_the_posterior_after_cancellation",
+      "tests/test_experiment_integrity.py::test_local_allowance_matches_exact_probe_invoices",
+      "tests/test_experiment_integrity.py::test_equal_information_prefers_lower_cost_even_when_float_ratios_tie",
+      "tests/test_experiment_integrity.py::test_only_dispatched_attempts_consume_a_family_even_on_failure",
+      "tests/test_experiment_integrity.py::test_concurrent_and_reentrant_writers_cannot_duplicate_probe_work"
     ],
     "verdict": "covered",
-    "finding": "The investigation selects an affordable, informative probe by expected bits per compute unit and reconsiders after each observation. Tests cover insufficient funds, switching probes, exhaustion of useful evidence and a paid cancellation before posterior update.",
+    "finding": "The investigation selects an affordable, informative probe by expected bits per compute unit and reconsiders after each observation. Tests cover insufficient funds, switching probes, exhaustion of useful evidence and a paid cancellation before posterior update. Only dispatched, charged probes consume a family. Concurrent and reentrant calls cannot repeat that spend.",
     "gap": ""
   },
   "EXP-008": {
@@ -119,10 +125,13 @@
       "src/librsi/experimental/design.py::counterfactual"
     ],
     "tests": [
-      "tests/test_experimental.py::test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift"
+      "tests/test_experimental.py::test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift",
+      "tests/test_experiment_integrity.py::test_one_executor_cannot_add_a_replica_during_measurement",
+      "tests/test_experiment_integrity.py::test_later_executor_cannot_become_an_alias_of_the_first_at_dispatch",
+      "tests/test_experiment_integrity.py::test_callbacks_cannot_drop_an_unfavorable_cell_or_change_the_reference_population"
     ],
     "verdict": "covered",
-    "finding": "An intervention binds a hypothesis, frozen controls and a change to declared settings. The test checks the reported intervention digest, matched score direction and rejection of unknown or unchanged settings.",
+    "finding": "An intervention binds a hypothesis, frozen controls and a change to declared settings. The test checks the reported intervention digest, matched score direction and rejection of unknown or unchanged settings. Cases, interventions and comparisons are fixed before callbacks can remove an unfavorable comparison.",
     "gap": ""
   },
   "EXP-010": {
@@ -191,10 +200,11 @@
       "src/librsi/experimental/design.py::sample_balance"
     ],
     "tests": [
-      "tests/test_experimental.py::test_sample_shift_and_missing_strata"
+      "tests/test_experimental.py::test_sample_shift_and_missing_strata",
+      "tests/test_experiment_integrity.py::test_population_comparison_requires_labels_and_normalizes_roundoff"
     ],
     "verdict": "covered",
-    "finding": "Observed strata are compared with a declared target mixture. The test detects the missing large stratum and an unexpected category, checks total variation of 0.5 and rejects an invalid target mixture.",
+    "finding": "Observed strata are compared with a declared target mixture. The test detects the missing large stratum and an unexpected category, checks total variation of 0.5 and rejects an invalid target mixture. Population labels are checked before comparing the normalized weights.",
     "gap": ""
   },
   "EXP-015": {
@@ -203,10 +213,15 @@
       "src/librsi/experimental/statistics.py::paired_effect"
     ],
     "tests": [
-      "tests/test_experimental.py::test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift"
+      "tests/test_experimental.py::test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift",
+      "tests/test_experiment_integrity.py::test_one_executor_cannot_add_a_replica_during_measurement",
+      "tests/test_experiment_integrity.py::test_later_executor_cannot_become_an_alias_of_the_first_at_dispatch",
+      "tests/test_experiment_integrity.py::test_callbacks_cannot_drop_an_unfavorable_cell_or_change_the_reference_population",
+      "tests/test_experiment_integrity.py::test_equal_gain_does_not_clear_the_counterfactual_threshold",
+      "tests/test_experiment_integrity.py::test_finite_population_mean_equal_to_the_gate_is_not_a_robust_gain"
     ],
     "verdict": "covered",
-    "finding": "The robustness decision requires every environment and executor to clear its adjusted lower bound. The test checks an alpha allocation of 0.05 over four comparisons and a loss of robustness when one environment reverses the sign.",
+    "finding": "The robustness decision requires every environment and executor to clear its adjusted lower bound. The test checks an alpha allocation of 0.05 over four comparisons and a loss of robustness when one environment reverses the sign. Aliased executors and post-approval additions cannot establish replication. The equally weighted family mean must genuinely exceed the threshold, even when type conversion would round to a win.",
     "gap": ""
   },
   "EXP-016": {

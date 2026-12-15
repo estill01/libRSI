@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1404 distinct tests across the reviews and work register, including 542 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1414 distinct tests across the reviews and work register, including 552 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 30 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 31 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,20 +37,21 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1078 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1088 distinct named checks, 468 appear in those reports. For 194 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-26, H-86, H-87, X-11
+**Locally actionable** · D-28, H-87, H-88, H-89, R-25, X-11, X-12, X-13
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-26, H-86, H-87, X-03, X-04, X-11
-2. R-24, X-05
-3. R-02
-4. R-03
+1. D-28, H-87, H-88, H-89, R-25, X-03, X-04, X-11, X-12, X-13
+2. D-26, X-05, X-14
+3. R-24
+4. R-02
+5. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -139,6 +140,7 @@ Wave | Task | Needs | State | Effect
 5 | [H-34](#h-34) Account for dispatch before abrupt process failure | H-33, H-02 | checked | not applicable
 5 | [H-41](#h-41) Count independent support across knowledge records | H-24 | checked | not applicable
 5 | [H-64](#h-64) Reconcile pending work and retries against native limits | H-63 | checked | not applicable
+5 | [H-89](#h-89) Resolve same-context source observations during replication review | H-71 | planned | not applicable
 5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
 5 | [X-07](#x-07) Test whether the desired field effect is even possible | X-01, H-18 | checked | not applicable
@@ -163,18 +165,20 @@ Wave | Task | Needs | State | Effect
 7 | [H-69](#h-69) Resume a learning pass across the change to retry accounting | H-65 | checked | not applicable
 7 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [X-11](#x-11) Let an installed recipient assess field feasibility locally | X-07, X-09, X-10 | planned | not applicable
+7 | [X-12](#x-12) Reduce matched, priced observations from a field host | X-09, X-10 | planned | not applicable
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
 8 | [D-25](#d-25) Use a host-supplied search policy for external operations | D-05, D-10 | checked | not applicable
 8 | [E-14](#e-14) Screen the best possible return before spending | E-13, H-35 | checked | not applicable
 8 | [H-56](#h-56) Reprice the final independent evidence with the original invoice | D-08, H-35 | checked | not applicable
 8 | [H-70](#h-70) Order measured opportunities before rounding display shares | D-11, D-09 | checked | not applicable
 8 | [H-75](#h-75) Compare expected value and costs before rounding | H-35, H-63 | checked | not applicable
+8 | [H-88](#h-88) Bind maintenance evidence to current component dependencies | H-66, H-67 | planned | not applicable
 9 | [D-22](#d-22) Choose an affordable trial by its expected incremental value | H-70, H-75, D-11 | checked | not applicable
 9 | [E-15](#e-15) Specify order-aware direct controls for the 512-use result | E-01, E-14 | reviewed | not applicable
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
 9 | [H-49](#h-49) Use the review population and exact values to freeze finalists | D-12, H-19 | checked | not applicable
 9 | [H-76](#h-76) Preserve actual stage costs and exact session decisions | H-75 | checked | not applicable
-9 | [H-86](#h-86) Honor exact probe prices and preserve intervention evidence | H-75 | planned | not applicable
+9 | [H-86](#h-86) Honor exact probe prices and preserve intervention evidence | H-75 | checked | not applicable
 10 | [D-13](#d-13) Find substitutes for functions without tuning parameters | H-45, D-12, D-09 | checked | not applicable
 10 | [D-14](#d-14) Account for repeated requests in local recommendations | H-49, D-12 | checked | not applicable
 10 | [E-16](#e-16) Test whether the long-horizon result beats simpler policies | E-15 | measured | mixed
@@ -198,6 +202,7 @@ Wave | Task | Needs | State | Effect
 13 | [H-85](#h-85) Use outer requests when projecting repeated work | D-22, D-23, H-70 | checked | not applicable
 13 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | checked | not applicable
 13 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | checked | not applicable
+14 | [D-28](#d-28) Optionally attribute immediately consumed generator expressions | H-85, D-21 | planned | not applicable
 14 | [E-17](#e-17) Reconstruct the recursive workload's missing prediction labels | E-12 | checked | not applicable
 14 | [H-47](#h-47) Reduce retry work on completed sessions | R-06, R-01, H-29 | measured | benefit
 14 | [H-48](#h-48) Support write-ahead logging on local investigation journals | R-06, R-01, H-39, H-40 | measured | benefit
@@ -212,9 +217,11 @@ Wave | Task | Needs | State | Effect
 16 | [H-80](#h-80) Isolate project regression families throughout a measured study | D-17, H-57 | checked | not applicable
 16 | [R-15](#r-15) Separate Discovery replay latency from retry costs | R-14 | measured | mixed
 16 | [R-16](#r-16) Identify the candidate after the independent application review | R-14, H-49, D-14, H-50 | checked | not applicable
+16 | [X-13](#x-13) Keep prior screen cohorts out of new recipient trials | H-83 | planned | not applicable
 17 | [A-09](#a-09) Resolve each acceptance review to executed cases and accountable inputs | A-06, A-07, A-08 | checked | not applicable
 17 | [E-20](#e-20) Check a new application mix and include host preparation in repayment | D-14, R-14, R-16 | measured | mixed
 17 | [E-24](#e-24) Check conditional decisions under realistic serving costs | D-18, R-16 | reviewed | not applicable
+17 | [X-14](#x-14) Check consistency of local stratum evidence | X-13 | planned | not applicable
 18 | [E-21](#e-21) Freeze a test of a learned two-probe search on larger schedules | E-06, E-20 | reviewed | not applicable
 18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
@@ -237,7 +244,7 @@ Wave | Task | Needs | State | Effect
 27 | [H-60](#h-60) Keep advice and actual dispatch identical for type-sensitive settings | D-20, H-59 | checked | not applicable
 28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
 28 | [H-84](#h-84) Compare observable Python answers and defaults consistently | H-60, D-14 | checked | not applicable
-29 | [D-26](#d-26) Collect and price several approved operations in one fresh workflow | D-12, D-21, D-22, H-84, H-85 | planned | not applicable
+29 | [D-26](#d-26) Collect and price several approved operations in one fresh workflow | D-12, D-21, D-22, H-84, H-85, D-28 | planned | not applicable
 29 | [D-27](#d-27) Handle local integer-indexed records with stable evidence identities | H-84 | checked | not applicable
 29 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, H-58, H-59, H-60, H-61, D-20, E-30, R-19 | checked | not applicable
 30 | [E-27](#e-27) Measure lookup costs on the same data in isolated builds | E-26, R-20 | measured | mixed
@@ -248,9 +255,10 @@ Wave | Task | Needs | State | Effect
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
 33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, D-22, E-34 | checked | not applicable
 34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, H-77, R-22 | checked | not applicable
-35 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | D-24, D-25, D-26, D-27, E-38, H-78, H-79, H-80, H-81, H-82, H-83, H-84, H-85, H-86, H-87, R-23, X-09, X-10, X-11 | planned | not applicable
-36 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
-37 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+35 | [R-25](#r-25) Check installed utility artifacts against approved digests | R-23 | planned | not applicable
+36 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | D-24, D-25, D-26, D-27, D-28, E-38, H-78, H-79, H-80, H-81, H-82, H-83, H-84, H-85, H-86, H-87, H-88, H-89, R-23, R-25, X-09, X-10, X-11, X-12, X-13, X-14 | planned | not applicable
+37 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+38 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -1581,7 +1589,7 @@ Code identity is insufficient to establish independent evidence.
 
 Related work includes EXP-016.
 
-- [`_executor_key`](../../../src/librsi/experimental/design.py#L219)
+- [`_executor_key`](../../../src/librsi/experimental/design.py#L273)
 - [`test_replication_rejects_transparent_aliases_but_accepts_different_runners`](../../../tests/test_fitter_and_replication.py#L165)
 - [`experimental-design.md`](../../../docs/experimental-design.md)
 
@@ -3854,6 +3862,20 @@ These checks establish local protocol integrity. They cannot prove causal identi
 
 Related work includes EXP-004, EXP-005, EXP-006, EXP-007, EXP-009, EXP-010, EXP-011, EXP-014, EXP-015, EXP-016.
 
+- [`design.py`](../../../src/librsi/experimental/design.py)
+- [`test_experiment_integrity.py`](../../../tests/test_experiment_integrity.py)
+- [`experimental-design.md`](../../../docs/experimental-design.md)
+- [`test_local_allowance_matches_exact_probe_invoices`](../../../tests/test_experiment_integrity.py#L42)
+- [`test_equal_information_prefers_lower_cost_even_when_float_ratios_tie`](../../../tests/test_experiment_integrity.py#L65)
+- [`test_only_dispatched_attempts_consume_a_family_even_on_failure`](../../../tests/test_experiment_integrity.py#L76)
+- [`test_concurrent_and_reentrant_writers_cannot_duplicate_probe_work`](../../../tests/test_experiment_integrity.py#L113)
+- [`test_one_executor_cannot_add_a_replica_during_measurement`](../../../tests/test_experiment_integrity.py#L145)
+- [`test_later_executor_cannot_become_an_alias_of_the_first_at_dispatch`](../../../tests/test_experiment_integrity.py#L160)
+- [`test_callbacks_cannot_drop_an_unfavorable_cell_or_change_the_reference_population`](../../../tests/test_experiment_integrity.py#L176)
+- [`test_equal_gain_does_not_clear_the_counterfactual_threshold`](../../../tests/test_experiment_integrity.py#L214)
+- [`test_finite_population_mean_equal_to_the_gate_is_not_a_robust_gain`](../../../tests/test_experiment_integrity.py#L232)
+- [`test_population_comparison_requires_labels_and_normalizes_roundoff`](../../../tests/test_experiment_integrity.py#L250)
+
 ### H-87
 
 **Reconcile exact meter totals across worker settlement**
@@ -3962,3 +3984,73 @@ Use the installed package to evaluate field sample sizes against the planned cos
 Feasibility calculations supply no recipient consent or field evidence.
 
 Related work includes T-13, T-15.
+
+### H-88
+
+**Bind maintenance evidence to current component dependencies**
+
+Refuse stale and in-flight changes before the next call and recheck dependencies at publication, including advisories, retries and reactivation.
+
+An executing host callback can finish. A matching current implementation still needs independent measurements.
+
+Related work includes LIF-002, LIF-010, LIF-012, E2E-011.
+
+### H-89
+
+**Resolve same-context source observations during replication review**
+
+Trace support to the declared local raw inputs across restart, count shared support once and propagate withdrawals to affected uses only.
+
+Undisclosed and foreign ancestors cannot be treated as independently audited local evidence.
+
+Related work includes KNW-009.
+
+### D-28
+
+**Optionally attribute immediately consumed generator expressions**
+
+Attribute measured self time only while an eligible expression runs in its known synchronous parent. Test suspension gaps, escaped iterators, code identity, unsupported sites and workload failures.
+
+This is an opt-in observation mode. The observer changes timings and cannot infer the cost of arbitrary iterators.
+
+Related work includes B36, B46.
+
+### X-12
+
+**Reduce matched, priced observations from a field host**
+
+Bind the approved roster and common panel before reducing paired, explicitly priced local and transfer outcomes. Preserve failures, adverse results and family weighting.
+
+Recorded values and cost assumptions still need independently trusted, authorized producers.
+
+Related work includes T-13, T-15.
+
+### X-13
+
+**Keep prior screen cohorts out of new recipient trials**
+
+Check local strata and competing release observations, including after restart and concurrent screening. Refuse to reauthorize a legacy decision with incomplete exposure records.
+
+Exact disclosed group commitments can catch reuse of the same cohort. They cannot establish the absence of private partial overlap.
+
+Related work includes EX-5, T-08, T-09.
+
+### X-14
+
+**Check consistency of local stratum evidence**
+
+Reject duplicate disjoint cohorts and impossible reconciliations between a local estimate and its protected subsets. Permit honest roundoff and partial disclosure.
+
+Consistency does not prove the quality or independence of the underlying measurements.
+
+Related work includes T-08, T-09.
+
+### R-25
+
+**Check installed utility artifacts against approved digests**
+
+Reconstruct the three pinned artifacts locally, compare full archive digests and installed record hashes and document missing rebuild inputs.
+
+This supplies no CI result or attestation of the source checkout.
+
+Related work includes AUD-007.

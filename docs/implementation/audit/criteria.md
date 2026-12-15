@@ -88,7 +88,7 @@ Audit existing custom computational implementations against mature alternatives.
 
 The computation review selects SciPy while retaining the earlier Student interval for historical replay. Tests compare lower bounds for two sample sizes, round-trip the legacy assessment and exercise SciPy, Z3 and Optuna on bounded problems. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. The computational review maps ten dependencies and the alternatives to retained algorithms. NetworkX verifies graph order, Optuna confirms Pareto ties, and NumPy and SciPy check p95, standard errors, information gain and the saturation fit. Standard-library topological ordering preserves the search grid. The MIT-audited 15e7674 wheel passed five isolated Linux dependency configurations, including the ten direct minima on all three Python minors and two additional resolutions on 3.12. This evidence covers the tested versions only.
 
-**Implementation** — [`dependencies.md`](../../../docs/dependencies.md), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`_legacy_multiplier`](../../../src/librsi/comparison/paired.py#L34), [`Quadratic.propose`](../../../src/librsi/search/strategies.py#L190), [`Bayesian.propose`](../../../src/librsi/search/strategies.py#L142), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`computation-review.md`](../../../docs/computation-review.md), [`Space.__init__`](../../../src/librsi/search/space.py#L172), [`pareto`](../../../src/librsi/search/records.py#L78), [`BayesianDesign.information_gain`](../../../src/librsi/experimental/design.py#L85), [`_fit`](../../../src/librsi/sessions/forecast.py#L210), [`Estimator.estimate`](../../../src/librsi/sessions/_estimation.py#L94), [`main`](../../../docs/implementation/audit/ranges/check_ranges.py#L70), [`ranges-15e7674.json`](../../../docs/implementation/audit/evidence/ranges-15e7674.json), [`check_ranges`](../../../docs/implementation/audit/installed_results.py#L28)
+**Implementation** — [`dependencies.md`](../../../docs/dependencies.md), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`_legacy_multiplier`](../../../src/librsi/comparison/paired.py#L34), [`Quadratic.propose`](../../../src/librsi/search/strategies.py#L190), [`Bayesian.propose`](../../../src/librsi/search/strategies.py#L142), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`computation-review.md`](../../../docs/computation-review.md), [`Space.__init__`](../../../src/librsi/search/space.py#L172), [`pareto`](../../../src/librsi/search/records.py#L78), [`BayesianDesign.information_gain`](../../../src/librsi/experimental/design.py#L107), [`_fit`](../../../src/librsi/sessions/forecast.py#L210), [`Estimator.estimate`](../../../src/librsi/sessions/_estimation.py#L94), [`main`](../../../docs/implementation/audit/ranges/check_ranges.py#L70), [`ranges-15e7674.json`](../../../docs/implementation/audit/evidence/ranges-15e7674.json), [`check_ranges`](../../../docs/implementation/audit/installed_results.py#L28)
 
 **Assertions** — [`test_student_v1_preserves_old_bytes_while_scipy_has_matching_inference`](../../../tests/test_paired_comparison.py#L344), [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_space_order_matches_networkx_generations_and_preserves_condition_checks`](../../../tests/test_audit_computation.py#L46), [`test_information_gain_matches_scipy_entropy_with_dependent_probes`](../../../tests/test_audit_computation.py#L71), [`test_pareto_front_keeps_equal_scores_like_optuna`](../../../tests/test_audit_computation.py#L301), [`test_session_saturation_amplitude_and_next_increment_match_scipy_nnls`](../../../tests/test_audit_computation.py#L318), [`test_independent_sem_and_cluster_quantile_match_mature_point_references`](../../../tests/test_audit_computation.py#L337), [`test_lower_bounds_check_every_backend_and_keep_distinct_resolutions`](../../../tests/test_audit_installed_results.py#L14)
 
@@ -1284,7 +1284,7 @@ Support Bayesian experimental design. Test statistical coverage assumptions, inv
 
 The designer normalizes the prior and revises it with binary likelihoods. The pilot moves one hypothesis to 0.9 and the reference moves the other to 1. Impossible observations and a cancelled final callback leave the recorded history empty.
 
-**Implementation** — [`BayesianDesign.__init__`](../../../src/librsi/experimental/design.py#L64), [`BayesianDesign.observe`](../../../src/librsi/experimental/design.py#L108)
+**Implementation** — [`BayesianDesign.__init__`](../../../src/librsi/experimental/design.py#L73), [`BayesianDesign.observe`](../../../src/librsi/experimental/design.py#L132)
 
 **Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174), [`test_discovery_preconditions_and_impossible_results`](../../../tests/test_experimental.py#L197), [`test_final_bayesian_probe_cannot_update_the_posterior_after_cancellation`](../../../tests/test_audit_controls.py#L289)
 
@@ -1298,7 +1298,7 @@ Implement expected-information-gain calculations where applicable. Test statisti
 
 Predictive entropy minus expected conditional entropy yields one bit for a perfect binary discriminator and about 0.531 bits for the noisy pilot. The test checks lower remaining information after the pilot and no further choice after certainty.
 
-**Implementation** — [`BayesianDesign.information_gain`](../../../src/librsi/experimental/design.py#L85), [`_entropy`](../../../src/librsi/experimental/design.py#L45)
+**Implementation** — [`BayesianDesign.information_gain`](../../../src/librsi/experimental/design.py#L107), [`_entropy`](../../../src/librsi/experimental/design.py#L47)
 
 **Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174)
 
@@ -1310,13 +1310,13 @@ Predictive entropy minus expected conditional entropy yields one bit for a perfe
 
 Support multi-fidelity experimentation. Test statistical coverage assumptions, invalid evidence and review disagreements
 
-Each fidelity has a cost, likelihoods and an evidence family. The test selects the inexpensive pilot before the high-fidelity reference, refuses a second probe on the exposed family and charges 11 compute units for the two outcomes.
+Each fidelity has a cost, likelihoods and an evidence family. The test selects the inexpensive pilot before the high-fidelity reference, refuses a second probe on the exposed family and charges 11 compute units for the two outcomes. Probe prices are compared in decimal units even when their floating-point quotients tie.
 
-**Implementation** — [`Probe`](../../../src/librsi/experimental/design.py#L21), [`BayesianDesign.choose`](../../../src/librsi/experimental/design.py#L92), [`BayesianDesign.observe`](../../../src/librsi/experimental/design.py#L108)
+**Implementation** — [`Probe`](../../../src/librsi/experimental/design.py#L23), [`BayesianDesign.choose`](../../../src/librsi/experimental/design.py#L115), [`BayesianDesign.observe`](../../../src/librsi/experimental/design.py#L132)
 
-**Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174)
+**Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174), [`test_local_allowance_matches_exact_probe_invoices`](../../../tests/test_experiment_integrity.py#L42), [`test_equal_information_prefers_lower_cost_even_when_float_ratios_tie`](../../../tests/test_experiment_integrity.py#L65)
 
-[Historical records](graph.html#EXP-006) · 1 of 1 checks recorded · 0 with matching files
+[Historical records](graph.html#EXP-006) · 1 of 3 checks recorded · 0 with matching files
 
 ### EXP-007
 
@@ -1324,13 +1324,13 @@ Each fidelity has a cost, likelihoods and an evidence family. The test selects t
 
 Develop autonomous selection of discriminating experiments. Test statistical coverage assumptions, invalid evidence and review disagreements
 
-The investigation selects an affordable, informative probe by expected bits per compute unit and reconsiders after each observation. Tests cover insufficient funds, switching probes, exhaustion of useful evidence and a paid cancellation before posterior update.
+The investigation selects an affordable, informative probe by expected bits per compute unit and reconsiders after each observation. Tests cover insufficient funds, switching probes, exhaustion of useful evidence and a paid cancellation before posterior update. Only dispatched, charged probes consume a family. Concurrent and reentrant calls cannot repeat that spend.
 
-**Implementation** — [`BayesianDesign.choose`](../../../src/librsi/experimental/design.py#L92), [`BayesianDesign.investigate`](../../../src/librsi/experimental/design.py#L124)
+**Implementation** — [`BayesianDesign.choose`](../../../src/librsi/experimental/design.py#L115), [`BayesianDesign.investigate`](../../../src/librsi/experimental/design.py#L156)
 
-**Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174), [`test_final_bayesian_probe_cannot_update_the_posterior_after_cancellation`](../../../tests/test_audit_controls.py#L289)
+**Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174), [`test_final_bayesian_probe_cannot_update_the_posterior_after_cancellation`](../../../tests/test_audit_controls.py#L289), [`test_local_allowance_matches_exact_probe_invoices`](../../../tests/test_experiment_integrity.py#L42), [`test_equal_information_prefers_lower_cost_even_when_float_ratios_tie`](../../../tests/test_experiment_integrity.py#L65), [`test_only_dispatched_attempts_consume_a_family_even_on_failure`](../../../tests/test_experiment_integrity.py#L76), [`test_concurrent_and_reentrant_writers_cannot_duplicate_probe_work`](../../../tests/test_experiment_integrity.py#L113)
 
-[Historical records](graph.html#EXP-007) · 1 of 2 checks recorded · 0 with matching files
+[Historical records](graph.html#EXP-007) · 1 of 6 checks recorded · 0 with matching files
 
 ### EXP-008
 
@@ -1352,13 +1352,13 @@ Paired deletions expose interactions and condition-specific harm even when the m
 
 Implement causal hypothesis and intervention representations. Test statistical coverage assumptions, invalid evidence and review disagreements
 
-An intervention binds a hypothesis, frozen controls and a change to declared settings. The test checks the reported intervention digest, matched score direction and rejection of unknown or unchanged settings.
+An intervention binds a hypothesis, frozen controls and a change to declared settings. The test checks the reported intervention digest, matched score direction and rejection of unknown or unchanged settings. Cases, interventions and comparisons are fixed before callbacks can remove an unfavorable comparison.
 
-**Implementation** — [`Intervention.__post_init__`](../../../src/librsi/experimental/design.py#L147), [`Intervention.treatment`](../../../src/librsi/experimental/design.py#L157), [`counterfactual`](../../../src/librsi/experimental/design.py#L240)
+**Implementation** — [`Intervention.__post_init__`](../../../src/librsi/experimental/design.py#L197), [`Intervention.treatment`](../../../src/librsi/experimental/design.py#L207), [`counterfactual`](../../../src/librsi/experimental/design.py#L294)
 
-**Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218)
+**Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218), [`test_one_executor_cannot_add_a_replica_during_measurement`](../../../tests/test_experiment_integrity.py#L145), [`test_later_executor_cannot_become_an_alias_of_the_first_at_dispatch`](../../../tests/test_experiment_integrity.py#L160), [`test_callbacks_cannot_drop_an_unfavorable_cell_or_change_the_reference_population`](../../../tests/test_experiment_integrity.py#L176)
 
-[Historical records](graph.html#EXP-009) · 1 of 1 checks recorded · 0 with matching files
+[Historical records](graph.html#EXP-009) · 1 of 4 checks recorded · 0 with matching files
 
 ### EXP-010
 
@@ -1368,7 +1368,7 @@ Support controlled counterfactual investigations. Test statistical coverage assu
 
 Counterfactual execution uses the same input, environment and seed for each control and treatment and alternates order. Tests check the first four calls, observed signed effects, total evaluations and rejection when the last measurement misses its deadline.
 
-**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L240), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
+**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L294), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
 
 **Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218), [`test_final_counterfactual_measurement_cannot_claim_replication_after_deadline`](../../../tests/test_audit_controls.py#L306)
 
@@ -1382,7 +1382,7 @@ Track experimental dependencies, repeated measurements and correlated observatio
 
 Matched observations collapse repeats within a pair and then pairs within an independent cluster. Four measurements produce two independent units with mean gain 2 and the corresponding Student bound. Missing-arm and minimum-cluster checks can withhold a conclusion.
 
-**Implementation** — [`_observations`](../../../src/librsi/comparison/paired.py#L106), [`paired_intervals`](../../../src/librsi/comparison/paired.py#L149), [`counterfactual`](../../../src/librsi/experimental/design.py#L240)
+**Implementation** — [`_observations`](../../../src/librsi/comparison/paired.py#L106), [`paired_intervals`](../../../src/librsi/comparison/paired.py#L149), [`counterfactual`](../../../src/librsi/experimental/design.py#L294)
 
 **Assertions** — [`test_repeated_samples_and_related_pairs_do_not_inflate_precision_or_weight`](../../../tests/test_paired_comparison.py#L168), [`test_only_complete_pairs_contribute_even_with_one_invalid_arm`](../../../tests/test_paired_comparison.py#L186), [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218)
 
@@ -1422,13 +1422,13 @@ The comparison policy divides alpha across criteria, candidates and looks. Tests
 
 Detect biased or unrepresentative experimental samples. Test statistical coverage assumptions, invalid evidence and review disagreements
 
-Observed strata are compared with a declared target mixture. The test detects the missing large stratum and an unexpected category, checks total variation of 0.5 and rejects an invalid target mixture.
+Observed strata are compared with a declared target mixture. The test detects the missing large stratum and an unexpected category, checks total variation of 0.5 and rejects an invalid target mixture. Population labels are checked before comparing the normalized weights.
 
-**Implementation** — [`sample_balance`](../../../src/librsi/experimental/design.py#L172)
+**Implementation** — [`sample_balance`](../../../src/librsi/experimental/design.py#L227)
 
-**Assertions** — [`test_sample_shift_and_missing_strata`](../../../tests/test_experimental.py#L272)
+**Assertions** — [`test_sample_shift_and_missing_strata`](../../../tests/test_experimental.py#L272), [`test_population_comparison_requires_labels_and_normalizes_roundoff`](../../../tests/test_experiment_integrity.py#L250)
 
-[Historical records](graph.html#EXP-014) · 1 of 1 checks recorded · 0 with matching files
+[Historical records](graph.html#EXP-014) · 1 of 2 checks recorded · 0 with matching files
 
 ### EXP-015
 
@@ -1436,13 +1436,13 @@ Observed strata are compared with a declared target mixture. The test detects th
 
 Test robustness across environments and operating conditions. Test statistical coverage assumptions, invalid evidence and review disagreements
 
-The robustness decision requires every environment and executor to clear its adjusted lower bound. The test checks an alpha allocation of 0.05 over four comparisons and a loss of robustness when one environment reverses the sign.
+The robustness decision requires every environment and executor to clear its adjusted lower bound. The test checks an alpha allocation of 0.05 over four comparisons and a loss of robustness when one environment reverses the sign. Aliased executors and post-approval additions cannot establish replication. The equally weighted family mean must genuinely exceed the threshold, even when type conversion would round to a win.
 
-**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L240), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
+**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L294), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
 
-**Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218)
+**Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218), [`test_one_executor_cannot_add_a_replica_during_measurement`](../../../tests/test_experiment_integrity.py#L145), [`test_later_executor_cannot_become_an_alias_of_the_first_at_dispatch`](../../../tests/test_experiment_integrity.py#L160), [`test_callbacks_cannot_drop_an_unfavorable_cell_or_change_the_reference_population`](../../../tests/test_experiment_integrity.py#L176), [`test_equal_gain_does_not_clear_the_counterfactual_threshold`](../../../tests/test_experiment_integrity.py#L214), [`test_finite_population_mean_equal_to_the_gate_is_not_a_robust_gain`](../../../tests/test_experiment_integrity.py#L232)
 
-[Historical records](graph.html#EXP-015) · 1 of 1 checks recorded · 0 with matching files
+[Historical records](graph.html#EXP-015) · 1 of 6 checks recorded · 0 with matching files
 
 ### EXP-016
 
@@ -1452,7 +1452,7 @@ Support replication of consequential findings through independent execution. Tes
 
 The host supplies separate executors and the report requires robust effects across them. Tests accept independent runner instances, reject both a repeated function and two references to the same instance method before spending, and prevent an expired final callback from establishing replication. Direct and partial aliases of a single callable cannot count as independent replication. Distinct runners still require host evidence of independence.
 
-**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L240), [`_executor_key`](../../../src/librsi/experimental/design.py#L219)
+**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L294), [`_executor_key`](../../../src/librsi/experimental/design.py#L273)
 
 **Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218), [`test_aliases_of_one_bound_executor_do_not_establish_independent_replication`](../../../tests/test_audit_controls.py#L165), [`test_final_counterfactual_measurement_cannot_claim_replication_after_deadline`](../../../tests/test_audit_controls.py#L306), [`test_replication_rejects_transparent_aliases_but_accepts_different_runners`](../../../tests/test_fitter_and_replication.py#L165)
 

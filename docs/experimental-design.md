@@ -59,6 +59,16 @@ assert design.posterior["noise"] == 1
 A test outcome outside the support of every hypothesis calls for new hypotheses.
 The posterior is conditional on the supplied model.
 
+`available` limits a single call to `investigate`. Probe costs use the same
+decimal units as the ledger, which also enforces its own limits across calls.
+Once the ledger accepts a charge, the designer includes that family in
+`design.exposed_families`, even if the callback raises, returns an invalid
+outcome or is cancelled. The charge remains, and only accepted observations
+enter `design.history`. A refused charge leaves the family available.
+An overlapping `investigate` or `observe` on this design raises `RuntimeError`.
+The exposure record lives in memory for the lifetime of the design. Hosts
+must track exposure across restarts and separate designs.
+
 ## Plan precision and stop on schedule
 
 `sample_size` finds the smallest fixed sample meeting the specified power for
@@ -113,10 +123,16 @@ balance = sample_balance(["normal", "normal"], {"normal": .5, "loaded": .5})
 assert balance.missing == ("loaded",)
 ```
 
-Executors receive frozen settings, the same input and seed for each pair and a
-declared environment. Run order alternates. The report retains raw paired results
-and requires favorable simultaneous lower bounds across all environments and
-executors. Renaming a runner, accessing the same bound method twice or
+The comparison snapshots the cases, families, executor registrations and
+environments before the first callback. Each pair uses frozen settings, a
+common input and seed, and alternating run order. The report retains raw
+scores. Every planned combination of executor and environment must clear
+the threshold on both the simultaneous lower bound and the mean gain.
+Statistical intervals use floating point. The mean gate uses the stated
+decimal scores and weights each independent family equally so a rounded
+tie cannot qualify. Keep the original plan alongside the report for replay.
+
+Renaming a runner, accessing the same bound method twice or
 registering equivalent `functools.partial` wrappers does not supply a second
 runner. The host must still arrange independent execution and isolate effects.
 Different callables or settings can share a defect. Total variation measures population
