@@ -88,51 +88,17 @@ class _RecordCodec:
         return cached[1]
 
 
-class SQLiteRuntimeStore:
-    """Replay-checked runtime storage with one transaction at a time per handle.
+class _RuntimeReader:
+    """Read one existing transaction without opening a writer or running migrations."""
 
-    Threads may share a handle. Independent handles use SQLite's transaction
-    isolation, so a reader sees one committed prefix throughout its replay.
-    """
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        self._connection = connection
 
-    SCHEMA_VERSION = RUNTIME_SCHEMA_VERSION
-
-    def __init__(self, path: str | Path = ":memory:", *, compress: bool = False) -> None:
-        if type(compress) is not bool:
-            raise TypeError("compress must be a boolean")
-        self._compress = compress
-        if not isinstance(path, (str, Path)):
-            raise TypeError("SQLite runtime path must be text or a Path")
-        self._lock = RLock()
-        self._connection = sqlite3.connect(str(path), check_same_thread=False)
-        self._connection.row_factory = sqlite3.Row
-        self._closed = False
-        self._connection.execute("PRAGMA foreign_keys = ON")
-        try:
-            migrate_runtime_schema(self._connection)
-        except Exception:
-            self._connection.close()
-            self._closed = True
-            raise
-
-    @property
-    def schema_version(self) -> int:
-        with self._lock:
-            self._ensure_open()
-            row = self._connection.execute(
-                "SELECT version FROM runtime_schema WHERE component = ?",
-                (RUNTIME_SCHEMA_COMPONENT,),
-            ).fetchone()
-            if row is None:
-                raise ValueError("SQLite runtime schema metadata is missing")
-            return int(row[0])
-
-    def _ensure_open(self) -> None:
-        if self._closed:
-            raise RuntimeError("SQLite runtime store is closed")
-
-    def _encode(self, serialized: str) -> str:
-        return encode_text(serialized) if self._compress else serialized
+    def _read_snapshot(self, run_id: str) -> _RuntimeHistory | None:
+        if not self._connection.in_transaction or self._connection.row_factory is not sqlite3.Row:
+            raise RuntimeError("runtime reads require a SQLite row snapshot")
+        validate_runtime_schema(self._connection)
+        return self._history_locked(run_id)
 
     def _run_locked(self, run_id: str, codec: _RecordCodec) -> Run | None:
         row = self._connection.execute(
@@ -283,6 +249,53 @@ class SQLiteRuntimeStore:
             raise ValueError("stored runtime current-state projection is incomplete")
 
         return _RuntimeHistory(run, events, states, transitions)
+
+
+class SQLiteRuntimeStore(_RuntimeReader):
+    """Replay-checked runtime storage with one transaction at a time per handle.
+
+    Threads may share a handle. Independent handles use SQLite's transaction
+    isolation, so a reader sees one committed prefix throughout its replay.
+    """
+
+    SCHEMA_VERSION = RUNTIME_SCHEMA_VERSION
+
+    def __init__(self, path: str | Path = ":memory:", *, compress: bool = False) -> None:
+        if type(compress) is not bool:
+            raise TypeError("compress must be a boolean")
+        self._compress = compress
+        if not isinstance(path, (str, Path)):
+            raise TypeError("SQLite runtime path must be text or a Path")
+        self._lock = RLock()
+        super().__init__(sqlite3.connect(str(path), check_same_thread=False))
+        self._connection.row_factory = sqlite3.Row
+        self._closed = False
+        self._connection.execute("PRAGMA foreign_keys = ON")
+        try:
+            migrate_runtime_schema(self._connection)
+        except Exception:
+            self._connection.close()
+            self._closed = True
+            raise
+
+    @property
+    def schema_version(self) -> int:
+        with self._lock:
+            self._ensure_open()
+            row = self._connection.execute(
+                "SELECT version FROM runtime_schema WHERE component = ?",
+                (RUNTIME_SCHEMA_COMPONENT,),
+            ).fetchone()
+            if row is None:
+                raise ValueError("SQLite runtime schema metadata is missing")
+            return int(row[0])
+
+    def _ensure_open(self) -> None:
+        if self._closed:
+            raise RuntimeError("SQLite runtime store is closed")
+
+    def _encode(self, serialized: str) -> str:
+        return encode_text(serialized) if self._compress else serialized
 
     @property
     def supports_atomic_updates(self) -> bool:
@@ -455,8 +468,7 @@ class SQLiteRuntimeStore:
             run_id = _require_run_id(run_id)
             self._connection.execute("BEGIN")
             try:
-                validate_runtime_schema(self._connection)
-                history = self._history_locked(run_id)
+                history = self._read_snapshot(run_id)
                 self._connection.commit()
                 return history
             except BaseException:

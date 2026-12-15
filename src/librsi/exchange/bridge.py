@@ -14,7 +14,7 @@ import sqlite3
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import closing, contextmanager
 from dataclasses import dataclass, replace
-from typing import Any
+from typing import Any, Literal
 
 from ..discovery._journal import Journal
 from ..discovery.contracts import MethodAdvice
@@ -63,6 +63,7 @@ class Observation(Record):
 
 
 type Measure = Callable[[Mapping[str, Any], Case], Observation]
+type TrialCheckpoint = Callable[[Literal["reserve", "measure"]], None]
 
 
 @dataclass(frozen=True, slots=True)
@@ -281,6 +282,7 @@ def _measure(
     order_seed: str,
     basis: str,
     on_pair: Callable[[Case, float], None] | None = None,
+    checkpoint: TrialCheckpoint | None = None,
 ) -> Evidence:
     assert host.goal is not None
     metric = host.goal.primary
@@ -294,6 +296,10 @@ def _measure(
     for index, case in zip(first, panel.cases, strict=True):
         pair: dict[int, Observation] = {}
         for arm in (index, 1 - index):
+            # A host may block here. Revalidate the budget, lifetime and
+            # committed local revocations *after* it returns, before dispatch.
+            if checkpoint is not None:
+                checkpoint("measure")
             ledger.check()
             check_time()
             try:
@@ -465,6 +471,7 @@ class Recipient(Journal):
         ledger: Ledger,
         on_pair: Callable[[Case, float], None] | None = None,
         valid_until: int | None = None,
+        checkpoint: TrialCheckpoint | None = None,
     ) -> Evidence:
         """Prepay a bounded local test with one fresh case per independent group.
 
@@ -472,6 +479,9 @@ class Recipient(Journal):
         calls. An interrupted trial remains spent and cannot become evidence.
         A local on_pair reducer sees each new complete pair's signed gain once,
         never on replay. A host can further limit the dispatch lifetime.
+        A checkpoint can pause or raise outside the write lock before a
+        reservation ("reserve") and before each prepaid arm ("measure").
+        Permissions are rechecked locally after returning from a pause.
         """
         symbol(trial_id)
         fingerprint(root)
@@ -500,6 +510,8 @@ class Recipient(Journal):
         cohorts = _fresh_panel(host, profile, release, panel)
         ids = research_marks(panel)
         comparison = _comparison(host, profile, method, configs)
+        if checkpoint is not None:
+            checkpoint("reserve")
         with self._db(write=True) as db:
             existing = self._rows(db, "exchange_trials")
             if trial_id in existing:
@@ -565,6 +577,7 @@ class Recipient(Journal):
                 order_seed,
                 basis,
                 on_pair,
+                checkpoint,
             )
         result.check(profile.workload)
         with self._db(write=True) as db:

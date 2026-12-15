@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from http.client import HTTPConnection, HTTPException, HTTPSConnection
 from typing import Any
 from urllib.parse import urlencode, urlsplit
@@ -39,6 +40,9 @@ class Client:
 
     The first successful identity lookup pins this client when a destination
     wasn't supplied at construction. Reuse persisted pins across processes.
+    A host may supply before_request to check local authority before each
+    HTTP request, including nested identity lookups. Raise to stop dispatch.
+    Requests already in progress can still finish.
     """
 
     def __init__(
@@ -48,6 +52,7 @@ class Client:
         token: str | None = None,
         destination: str | None = None,
         timeout: float = 5.0,
+        before_request: Callable[[], None] | None = None,
     ) -> None:
         parsed = urlsplit(origin)
         if (
@@ -66,6 +71,9 @@ class Client:
             raise ValueError("invalid exchange credential")
         if destination is not None:
             self._check_pin(destination)
+        if before_request is not None and not callable(before_request):
+            raise TypeError("expected a request guard")
+        self._before_request = before_request
         self._endpoint = parsed
         self._token = token
         self._destination = destination
@@ -99,6 +107,8 @@ class Client:
         if data is not None:
             headers["Content-Type"] = "application/json"
             body = canonical_json(data).encode()
+        if self._before_request is not None:
+            self._before_request()
         connection = transport(base.hostname, base.port, timeout=self._timeout)
         try:
             connection.request(

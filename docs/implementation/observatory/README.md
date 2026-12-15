@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-06, O-09, O-10, O-11, O-12, O-25, O-26, O-28, O-30
+**Frontier** O-06, O-09, O-10, O-11, O-25, O-26, O-28, O-30
 
 ```mermaid
 flowchart TD
@@ -132,7 +132,7 @@ Wave | Work | Owner | Needs | Status
 2 | [O-35](#o-35) Obtain independent transfer outcomes | Evidence | O-01 | external
 3 | [O-03](#o-03) Keep a durable local history | Runtime | O-02 | checked
 3 | [O-04](#o-04) Run one real offline comparison | Demos | O-02 | measured
-3 | [O-12](#o-12) Observe an existing workspace | Integration | O-02 | active
+3 | [O-12](#o-12) Observe an existing workspace | Integration | O-02 | checked
 3 | [O-13](#o-13) Ground a goal before spending | Integration | O-02 | checked
 3 | [O-16](#o-16) Reopen experience after change | Demos | O-02 | measured
 3 | [O-17](#o-17) Test applicability and exceptions | Demos | O-02 | checked
@@ -212,6 +212,11 @@ Connect only to approved registries. Discover, review, evaluate, share authorize
 
 Live network access is opt-in.
 
+- [`network.py`](../../../src/librsi/observatory/network.py)
+- [`test_disconnect_stops_future_callbacks_and_invalidates_queued_plan`](../../../tests/test_observe_network.py)
+- [`test_revoke_during_pause_stops_even_the_first_prepaid_callback`](../../../tests/test_observe_network.py)
+- [`test_no_publication_after_loss_of_grant_during_identity_check`](../../../tests/test_observe_network.py)
+
 ### O-35
 
 T-13 and T-14 require consenting independent projects and a separate source reviewer before any T-15 scope decision.
@@ -251,6 +256,12 @@ Expose a documented adapter for existing libRSI work and discover compatible loc
 **Verification** · Observe an independent producer, restart and verify zero additional evaluation calls.
 
 No whole-disk scan or arbitrary code discovery.
+
+- [`native.py`](../../../src/librsi/observatory/native.py)
+- [`test_observe_real_investigation_during_measurement_then_restart_without_calls`](../../../tests/test_observe_native.py)
+- [`test_wal_sidecars_never_read_a_stale_commit_or_create_new_files`](../../../tests/test_observe_native.py)
+- [`test_verified_policy_activation_and_nested_runtime_have_distinct_evidence`](../../../tests/test_observe_native.py)
+- [`observatory-native.md`](../../observatory-native.md)
 
 ### O-13
 

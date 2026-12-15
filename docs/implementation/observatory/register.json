@@ -193,11 +193,17 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Expose a documented adapter for existing libRSI work and discover compatible local state within the selected scope. Allow external agents to report real progress.",
       "verify": "Observe an independent producer, restart and verify zero additional evaluation calls.",
       "limit": "No whole-disk scan or arbitrary code discovery.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/native.py",
+        "tests/test_observe_native.py::test_observe_real_investigation_during_measurement_then_restart_without_calls",
+        "tests/test_observe_native.py::test_wal_sidecars_never_read_a_stale_commit_or_create_new_files",
+        "tests/test_observe_native.py::test_verified_policy_activation_and_nested_runtime_have_distinct_evidence",
+        "docs/observatory-native.md"
+      ]
     },
     {
       "id": "O-13",
@@ -430,7 +436,12 @@
       "acceptance": "Connect only to approved registries. Discover, review, evaluate, share authorized information, inspect changes and disconnect.",
       "verify": "Check denied operations, explicit refresh and independent local authority with the public registry contract.",
       "limit": "Live network access is opt-in.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/network.py",
+        "tests/test_observe_network.py::test_disconnect_stops_future_callbacks_and_invalidates_queued_plan",
+        "tests/test_observe_network.py::test_revoke_during_pause_stops_even_the_first_prepaid_callback",
+        "tests/test_observe_network.py::test_no_publication_after_loss_of_grant_during_identity_check"
+      ]
     },
     {
       "id": "O-26",
