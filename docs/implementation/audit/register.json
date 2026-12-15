@@ -1922,15 +1922,25 @@
         "D-04",
         "E-05"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "B46",
         "B47",
         "B48"
       ],
       "acceptance": "Verify the frozen winner against fixed alternatives, charge the entire measured invoice, test adverse scenarios and prevent a rejected change from becoming the recommendation.",
-      "limit": "Local projections stay conditional on stated usage, prices and independent sampling.",
-      "refs": [],
+      "limit": "Prices are operator inputs. The final simultaneous intervals use independent group means and a fixed number of comparisons. A passing decision cannot deploy a setting.",
+      "refs": [
+        "src/librsi/autonomous/impact.py::ImpactPolicy",
+        "src/librsi/autonomous/impact.py::verify_impact",
+        "docs/tuning-impact.md",
+        "tests/test_tuning_impact.py::test_frozen_winner_must_beat_all_controls_after_paying_for_all_three_phases",
+        "tests/test_tuning_impact.py::test_qualification_survives_but_shift_or_a_stronger_local_option_blocks_use",
+        "tests/test_tuning_impact.py::test_exact_price_tie_and_case_loss_veto_even_economically_positive_mean",
+        "tests/test_tuning_impact.py::test_changed_prices_are_new_requests_and_held_out_groups_stay_protected",
+        "tests/test_tuning_impact.py::test_native_reopens_paid_review_without_repeating_completed_measurements",
+        "tests/test_tuning_impact.py::test_cancellation_during_verification_stops_future_measurements"
+      ],
       "effect": "not applicable"
     },
     "D-09": {

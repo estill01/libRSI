@@ -69,8 +69,11 @@ Optional rates multiply that estimate. Planning flags a shortfall if the
 minimum exceeds the declared call or price allowance at those rates. Unknown
 calls or charges remain `None`. Actual costs vary with early stopping, retries
 and nested work. Check `verification_scheduled` to see whether the application
-gate will run if the challenger qualifies. In recommendation mode the
-verification cases remain reserved and unused.
+gate will run if the challenger qualifies. By default in recommendation mode the
+verification cases remain reserved and unused. Add an
+[impact policy](tuning-impact.md) to measure the frozen choice against
+declared controls on those cases and require a positive net lower bound.
+This extra comparison cannot deploy the change.
 
 An implementation or evaluator that declares the keyword `ledger` receives
 the shared account. This includes `Target.function` adapters when that name

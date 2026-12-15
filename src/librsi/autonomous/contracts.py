@@ -15,6 +15,7 @@ from ..representations import Environment, Procedure
 from ..resources import Budget, Ledger
 from ..search import Space
 from .adaptation import ContextualPolicy
+from .impact import ImpactPolicy
 
 type Evaluator = Callable[..., Any]
 type Config = Mapping[str, Any]
@@ -182,6 +183,7 @@ class Request:
     calibration: str | None = None
     evidence: EvidenceLedger = field(default_factory=EvidenceLedger, compare=False)
     contextual: ContextualPolicy | None = None
+    impact: ImpactPolicy | None = None
 
     @property
     def automatic(self) -> bool:
@@ -238,11 +240,21 @@ class Request:
             if len(cases) < 2 or (groups and len(set(groups)) < 2):
                 raise ValueError(f"{stage} needs at least two independent cases")
             self.evidence.reserve(stage, cases, families=groups or None)
+        if self.impact is not None:
+            if not isinstance(self.impact, ImpactPolicy):
+                raise TypeError("supply an ImpactPolicy")
+            if self.automatic:
+                raise ValueError("impact comparison requires recommendation-only adoption")
+            bound = self.impact.bind(
+                self.target.domain, len(self.verification), self.groups(self.verification)
+            )
+            object.__setattr__(self, "impact", bound)
 
     @property
     def identity(self) -> dict[str, Any]:
         return dict(
             **({"contextual": self.contextual.to_dict()} if self.contextual else {}),
+            **({"impact": self.impact.to_dict()} if self.impact is not None else {}),
             target=self.target.root,
             strategy_ids=self.strategy_ids,
             calibration=self.calibration,
@@ -266,6 +278,8 @@ class Request:
     def assessment_units(self) -> int:
         """Built-in sample costs beyond the development baseline and search."""
         units = 2 * (len(self.validation) + len(self.qualification))
+        if self.impact is not None:
+            units += self.impact.arms * len(self.verification)
         if self.automatic:
             units += 5 * len(self.development) + 2 * len(self.verification or self.qualification)
         return units
@@ -274,6 +288,8 @@ class Request:
         # Count one evaluation per configuration/cohort and account for
         # individual case executions separately as compute units.
         reserve = 1 + (2 if self.validation else 0) + (9 if self.automatic else 2)
+        if self.impact is not None:
+            reserve += self.impact.arms
         free = max(0, self.budget.evaluations - reserve)
         size = len(self.development)
         independent = len(set(self.groups(self.development))) if self.group_key else size
@@ -329,7 +345,8 @@ class Request:
             cost_usd=None,
             model_calls=None,
             verification="independent" if self.verification else "repeat",
-            verification_scheduled=self.automatic,
+            verification_scheduled=self.automatic or self.impact is not None,
+            **({"impact": self.impact.to_dict()} if self.impact is not None else {}),
             splits={
                 s: len(getattr(self, s))
                 for s in ("development", "validation", "qualification", "verification")

@@ -31,10 +31,9 @@ Of 773 distinct named checks, 468 appear in those reports. For 227 of 394 criter
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. D-08, D-11, E-12, R-01, X-03, X-04
-2. D-09, D-10, X-05
-3. R-02
-4. R-03
+1. D-09, D-10, D-11, E-12, R-01, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -107,7 +106,7 @@ Wave | Task | Needs | State | Effect
 5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [D-08](#d-08) Challenge recommendations on fresh workload and cost panels | D-04, E-05 | active | not applicable
+6 | [D-08](#d-08) Challenge recommendations on fresh workload and cost panels | D-04, E-05 | checked | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | active | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | active | not applicable
@@ -393,7 +392,7 @@ Only registered, trusted pure callables. Cancellation fences later dispatch. Res
 Related work includes B4, B17, B19, B22.
 
 - [`tuning.md`](../../../docs/tuning.md)
-- [`prepare`](../../../src/librsi/tuning/study.py#L251)
+- [`prepare`](../../../src/librsi/tuning/study.py#L259)
 - [`test_plan_discovers_literal_choices_then_tests_only_a_frozen_winner_on_unseen_groups`](../../../tests/test_tuning_study.py#L16)
 - [`test_held_out_failure_retains_priced_incumbent_and_cannot_trigger_reranking`](../../../tests/test_tuning_study.py#L51)
 - [`test_defaults_time_exact_answers_on_copies_and_never_accept_a_fast_boolean`](../../../tests/test_tuning_study.py#L73)
@@ -1168,7 +1167,7 @@ Use a fresh study and independent cases for changed callable conventions. Host d
 Related work includes B36, B46.
 
 - [`validate_calls`](../../../src/librsi/tuning/_binding.py#L175)
-- [`Recommendation.net_lower`](../../../src/librsi/tuning/study.py#L145)
+- [`Recommendation.net_lower`](../../../src/librsi/tuning/study.py#L153)
 - [`test_pricing_preserves_exact_decimal_break_even_and_refuses_overflow`](../../../tests/test_tuning_study.py#L259)
 - [`test_case_representation_and_shared_containers_cannot_replay_old_scores`](../../../tests/test_tuning_study.py#L299)
 - [`test_registration_refuses_lossy_baselines_and_invalid_proposers_before_any_calls`](../../../tests/test_tuning_study.py#L332)
@@ -1231,9 +1230,19 @@ Related work includes DSC-090, REV-4, ADP-020.
 
 Verify the frozen winner against fixed alternatives, charge the entire measured invoice, test adverse scenarios and prevent a rejected change from becoming the recommendation.
 
-Local projections stay conditional on stated usage, prices and independent sampling.
+Prices are operator inputs. The final simultaneous intervals use independent group means and a fixed number of comparisons. A passing decision cannot deploy a setting.
 
 Related work includes B46, B47, B48.
+
+- [`ImpactPolicy`](../../../src/librsi/autonomous/impact.py#L41)
+- [`verify_impact`](../../../src/librsi/autonomous/impact.py#L151)
+- [`tuning-impact.md`](../../../docs/tuning-impact.md)
+- [`test_frozen_winner_must_beat_all_controls_after_paying_for_all_three_phases`](../../../tests/test_tuning_impact.py#L36)
+- [`test_qualification_survives_but_shift_or_a_stronger_local_option_blocks_use`](../../../tests/test_tuning_impact.py#L68)
+- [`test_exact_price_tie_and_case_loss_veto_even_economically_positive_mean`](../../../tests/test_tuning_impact.py#L92)
+- [`test_changed_prices_are_new_requests_and_held_out_groups_stay_protected`](../../../tests/test_tuning_impact.py#L180)
+- [`test_native_reopens_paid_review_without_repeating_completed_measurements`](../../../tests/test_tuning_impact.py#L323)
+- [`test_cancellation_during_verification_stops_future_measurements`](../../../tests/test_tuning_impact.py#L218)
 
 ### D-09
 

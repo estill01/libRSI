@@ -17,6 +17,7 @@ from ..search import Grid, Proposal, SearchContext, Strategy, Trial, characteriz
 from . import adaptation
 from .calibration import CalibratedEvaluator
 from .contracts import Config, Result
+from .impact import verify_impact
 from .journal import Journal
 from .qualification import Survey, govern
 
@@ -502,6 +503,11 @@ def run(
         else:
             comparisons["qualification"] = survey.compare(best, "qualification")
             reason = "qualified" if comparisons["qualification"]["accepted"] else "rejected"
+            if reason == "qualified" and request.impact is not None:
+                verification = verify_impact(survey, best, request.impact)
+                if not verification["accepted"]:
+                    reason = "impact-hold"
+                    uncertain.append("The candidate did not clear every independent impact check")
     independent = comparisons.get("qualification")
     gain = None
     if independent:

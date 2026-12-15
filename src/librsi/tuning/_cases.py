@@ -147,6 +147,7 @@ def _commit(key: bytes, role: str, value: Any) -> str:
 class Roster:
     development: tuple[FrozenMap, ...] = field(repr=False)
     qualification: tuple[FrozenMap, ...] = field(repr=False)
+    verification: tuple[FrozenMap, ...] = field(repr=False)
     cases: Mapping[str, Case] = field(repr=False)
     labeled: bool
     groups: int
@@ -165,6 +166,7 @@ def bind(
     names: Sequence[str],
     regressions: tuple[Case, ...],
     key: bytes,
+    verification: Sequence[Case] = (),
 ) -> Roster:
     """Validate aliases, freeze arguments and assign whole families to final review."""
     if (
@@ -173,14 +175,16 @@ def bind(
         and not isinstance(qualification, Sequence)
     ):
         raise TypeError("supply finite sequences of cases")
-    count = len(cases) + (len(qualification) if qualification is not None else 0)
+    count = (
+        len(cases) + (len(qualification) if qualification is not None else 0) + len(verification)
+    )
     if not 4 <= count <= 4096:
         raise ValueError("supply 4 to 4096 cases and at least four independent groups")
     values: dict[str, Case] = {}
     rows = []
     seen = set()
     allowance = [64 * 1024 * 1024]
-    for index, row in enumerate((*cases, *(qualification or ()), *regressions)):
+    for index, row in enumerate((*cases, *(qualification or ()), *verification, *regressions)):
         if type(row) is not Case:
             raise TypeError("use Case(value, expected) or Case.call")
         args, kwargs = row.arguments()
@@ -214,7 +218,12 @@ def bind(
     labeled = {case.labeled for case in values.values()}
     if len(labeled) != 1:
         raise ValueError("provide reference answers for all cases or none")
+    split = len(rows) - len(verification)
+    extra = tuple(rows[split:])
+    rows = rows[:split]
     groups = list(dict.fromkeys(r["group"] for r in rows))
+    if set(groups).intersection(r["group"] for r in extra):
+        raise ValueError("verification needs fresh disjoint groups")
     if len(groups) < 4:
         raise ValueError("need at least four independent groups")
     if qualification is None:
@@ -229,4 +238,12 @@ def bind(
     last = {r["group"] for r in final}
     if first & last or min(len(first), len(last)) < 2:
         raise ValueError("each split needs two disjoint independent groups")
-    return Roster(dev, final, values, labeled.pop(), len(groups), regressions)
+    return Roster(
+        dev,
+        final,
+        extra,
+        values,
+        labeled.pop(),
+        len(groups) + len({r["group"] for r in extra}),
+        regressions,
+    )

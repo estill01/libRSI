@@ -103,6 +103,9 @@ application is changed.
   stops later dispatch and cannot terminate arbitrary in-flight Python.
   A failed callback interrupts the experiment. Do not retry side effects
   as though they were pure measurements.
+* For a fresh final comparison against fixed alternatives, register an
+  [impact policy](tuning-impact.md) with separate verification inputs.
+  Its cost and case-loss checks can veto a qualified setting.
 * `report.net_lower(uses=100, value_per_unit=0.01, investigation_cost=20,
   per_use_cost=0.3)` prices the lower limit on the primary improvement.
   Include unsuccessful work and independent verification in investigation

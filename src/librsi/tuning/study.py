@@ -16,7 +16,7 @@ from statistics import median
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from ..autonomous import RSI, Budget, Objective, Result, Target
+from ..autonomous import RSI, Budget, ImpactPolicy, Objective, Result, Target
 from ..experimental.evidence import _name
 from ..experimental.statistics import _number
 from ..identity import FrozenMap, digest
@@ -75,13 +75,15 @@ def _same(expected: Any, value: Any) -> bool:
 def _measure(
     binding: Binding, roster: Roster, judge: Measure | None, repeats: int, check: Check
 ) -> Callable[..., dict[str, float]]:
+    stage_starts = (roster.development[0], roster.qualification[0], *roster.verification[:1])
+
     def evaluate(configuration: FrozenMap, token: FrozenMap, *, ledger: Ledger) -> dict[str, float]:
         fn, knobs = binding.select(configuration)
         samples = []
         matched = True
         # One paid regression pass per arm and stage. The ordinary native
         # receipt for the first row carries the veto, never a score bonus.
-        if roster.regressions and token in (roster.development[0], roster.qualification[0]):
+        if roster.regressions and token in stage_starts:
             for example in roster.regressions:
                 check()
                 ledger.charge(compute_units=1)
@@ -141,6 +143,12 @@ class Recommendation:
     @property
     def fallback(self) -> FrozenMap:
         return self.result.active
+
+    @property
+    def impact(self) -> FrozenMap | None:
+        """The final paid review if a qualified candidate reached it."""
+        review = self.result.verification
+        return review if review.get("schema") == "librsi.impact-result/v1" else None
 
     def net_lower(
         self,
@@ -253,6 +261,8 @@ def prepare(
     cases: Sequence[Case],
     *,
     qualification: Sequence[Case] | None = None,
+    verification: Mapping[str, Sequence[Case]] | Sequence[Case] | None = None,
+    impact: ImpactPolicy | None = None,
     alternatives: Mapping[str, Fn] | None = None,
     space: Space | Mapping[str, Any] | None = None,
     initial: Mapping[str, Any] | None = None,
@@ -312,9 +322,29 @@ def prepare(
             raise ValueError("registered name differs from the inspected component")
         name = inspected
         source_root = project.application.root
+    if (impact is None) != (verification is None):
+        raise ValueError("supply an impact policy and fresh verification cases together")
+    if impact is not None and not isinstance(impact, ImpactPolicy):
+        raise TypeError("supply an ImpactPolicy")
+    additional: Sequence[Case] = ()
+    if isinstance(verification, Mapping) and impact is not None:
+        if any(not isinstance(rows, Sequence) for rows in verification.values()):
+            raise TypeError("supply a sequence of cases for each impact panel")
+        panels = tuple((label, len(rows)) for label, rows in verification.items())
+        if impact.panels and impact.panels != panels:
+            raise ValueError("the declared panels differ from the verification cases")
+        if sum(size for _, size in panels) > 4096:
+            raise ValueError("too many verification cases")
+        impact = replace(impact, panels=panels)
+        additional = tuple(case for rows in verification.values() for case in rows)
+    elif isinstance(verification, Sequence):
+        additional = verification
+    elif verification is not None:
+        raise TypeError("supply a sequence or mapping of verification cases")
     roster = bind(
         cases,
         qualification,
+        verification=additional,
         signature=signature(function),
         knobs={} if binding.options else binding.initial,
         names=() if binding.options else tuple(binding.domain),
@@ -334,19 +364,20 @@ def prepare(
         trials = sum(1 for _ in islice(binding.domain.grid(), trials + 1)) - 1
         if trials <= 0:
             raise ValueError("the registered search space has no challenger")
+    review_arms = 0 if impact is None else impact.arms
+    reserve = 3 + review_arms
     if budget is None:
-        budget = Budget(evaluations=trials + 3, model_calls=0, tokens=0, max_cost_usd=0)
+        budget = Budget(evaluations=trials + reserve, model_calls=0, tokens=0, max_cost_usd=0)
     if not isinstance(budget, Budget):
         raise TypeError("use a native Budget")
-    cap = min(budget.evaluations, trials + 3)
+    cap = min(budget.evaluations, trials + reserve)
+    first = len(roster.development) * repeats + len(regressions)
+    final = 2 * (len(roster.qualification) * repeats + len(regressions))
+    final += review_arms * (len(roster.verification) * repeats + len(regressions))
     if budget.compute_units is not None:
-        affordable = (
-            int(budget.compute_units) - 2 * (len(roster.qualification) * repeats + len(regressions))
-        ) // (len(roster.development) * repeats + len(regressions))
-        cap = min(cap, max(0, affordable) + 2)
-    maximum = (1 + max(0, cap - 3)) * (len(roster.development) * repeats + len(regressions)) + 2 * (
-        len(roster.qualification) * repeats + len(regressions)
-    )
+        affordable = (int(budget.compute_units) - final) // first
+        cap = min(cap, max(0, affordable) + reserve - 1)
+    maximum = (1 + max(0, cap - reserve)) * first + final
     if budget.compute_units is None:
         budget = replace(budget, compute_units=maximum)
     budget = replace(budget, evaluations=cap)
@@ -370,6 +401,8 @@ def prepare(
         evaluator=_scores,
         development_cases=roster.development,
         qualification_cases=roster.qualification,
+        verification_cases=roster.verification,
+        impact=impact,
         group_key="group",
         scorer_id=digest(
             [
@@ -393,7 +426,7 @@ def prepare(
     preview = (profile or RSI.open(".")).plan(**kwargs)
     if budget.compute_units is not None and budget.compute_units < repeats * preview[
         "minimum_samples"
-    ] + 4 * len(regressions):
+    ] + (4 + review_arms) * len(regressions):
         preview["blockers"].append("insufficient-measurement-budget")
     preview.update(
         ready=not preview["blockers"],
@@ -411,7 +444,13 @@ def prepare(
         seed=seed,
         strategy_names=tuple(sorted(strategies or ())),
         request_id=digest(run_id) if run_id is not None else None,
-        workload_root=digest([roster.development, roster.qualification]),
+        workload_root=digest(
+            [
+                roster.development,
+                roster.qualification,
+                *([roster.verification] if roster.verification else []),
+            ]
+        ),
         persistence=profile is not None,
     )
 

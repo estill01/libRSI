@@ -19,6 +19,7 @@ from . import engine, journal
 from .adaptation import ContextualPolicy, reconcile
 from .calibration import CalibratedEvaluator
 from .contracts import Config, Evaluator, Request, Result, Target, label
+from .impact import ImpactPolicy
 from .maintenance import MaintenancePolicy, monitor
 from .qualification import Survey
 
@@ -91,6 +92,7 @@ class RSI:
         contextual: ContextualPolicy | None = None,
         transfer: bool = True,
         strategies: Mapping[str, Strategy] | None = None,
+        impact: ImpactPolicy | None = None,
     ) -> Request:
         if isinstance(target, Procedure):
             target = Target.procedure(target)
@@ -116,6 +118,7 @@ class RSI:
             names,
             evaluator.root if isinstance(evaluator, CalibratedEvaluator) else None,
             contextual=contextual,
+            impact=impact,
         )
         if isinstance(evaluator, CalibratedEvaluator):
             evaluator.validate(request)
@@ -194,6 +197,7 @@ class RSI:
         transfer: bool = True,
         run_id: str | None = None,
         strategies: Mapping[str, Strategy] | None = None,
+        impact: ImpactPolicy | None = None,
         _expected_head: str | None = None,
     ) -> Result:
         from ..lifecycle import Lifecycle, RequalificationRequired
@@ -215,6 +219,7 @@ class RSI:
             group_key=group_key,
             recursion_policy=recursion_policy,
             contextual=contextual,
+            impact=impact,
             transfer=transfer,
             strategies=strategies,
         )

@@ -6,6 +6,7 @@ from .adaptation import ContextualPolicy, UnresolvedEvaluation
 from .calibration import CalibratedEvaluator
 from .client import RSI
 from .contracts import Result, Target
+from .impact import ImpactPolicy
 from .maintenance import MaintenancePolicy
 
 __all__ = [
@@ -18,4 +19,5 @@ __all__ = [
     "Budget",
     "Objective",
     "MaintenancePolicy",
+    "ImpactPolicy",
 ]
