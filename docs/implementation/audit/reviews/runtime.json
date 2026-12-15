@@ -588,16 +588,28 @@
     "source": [
       "benchmarks/study.py::Trial._develop",
       "benchmarks/study.py::_calibrate",
-      "benchmarks/qualification.py::summarize"
+      "benchmarks/qualification.py::summarize",
+      "benchmarks/ablations/study.py::run_arm",
+      "benchmarks/ablations/check.py::audit",
+      "benchmarks/ablations/check.py::summarize",
+      "docs/implementation/audit/recheck_ablations.py::reconcile",
+      "docs/implementation/audit/evidence/ablation-switches.json.gz",
+      "docs/ablation-results.md"
     ],
     "tests": [
       "tests/test_qualification_benchmark.py::test_full_arm_set_can_be_regenerated_and_is_hash_checked",
       "tests/test_qualification_benchmark.py::test_reuse_and_masked_control_pay_identical_discovery_costs",
-      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs"
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs",
+      "tests/test_audit_ablations.py::test_last_search_slot_is_replaceable_and_fully_priced",
+      "tests/test_audit_ablations.py::test_acquisition_cannot_leak_to_the_masked_decision",
+      "tests/test_audit_ablations.py::test_solver_veto_protects_against_an_unseen_failure_with_a_real_opportunity_cost",
+      "tests/test_audit_ablations.py::test_replay_rejects_false_scores_costs_exposures_decisions_and_proof_metadata",
+      "tests/test_audit_ablations.py::test_answer_change_cannot_disguise_repeated_inputs",
+      "tests/test_audit_ablations.py::test_small_archive_replays_and_cannot_be_overwritten"
     ],
-    "verdict": "partial",
-    "finding": "The 12-arm roster compares fixed and adaptive search, heuristic and model-backed proposers, reflection, recursion and masked history. Tests regenerate the arms, enforce roster completeness and compare the cost and content of masked versus transferred discovery.",
-    "gap": "The roster does not isolate every computational capability. A symbolic workload changes the objective, for example, without a paired switch that removes symbolic verification while keeping the search policy fixed."
+    "verdict": "covered",
+    "finding": "The 12-arm roster compares fixed and adaptive search, heuristic and model-backed proposers, reflection, recursion and masked history. Tests regenerate the arms, enforce roster completeness and compare the cost and content of masked versus transferred discovery. The supplement executes nine additional switches under the original capability scope. It records 240 off, enabled and acquired-but-masked arms and independently reconstructs 50,368 scores and 20 adjusted intervals. Proof prevented eight failures at a hidden pole but cost 0.02 points without that input. These bounded comparisons do not measure every estimator or combination.",
+    "gap": ""
   },
   "BEN-007": {
     "source": [

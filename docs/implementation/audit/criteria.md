@@ -2334,17 +2334,15 @@ The summary averages paired family differences within each repeated seed before 
 
 ### BEN-006
 
-**partial** · Earlier register verified · Evidence class B
+**covered** · Earlier register verified · Evidence class B
 
 Implement benchmark ablations for each computational capability. Recompute retained metrics, uncertainty and comparisons on isolated splits
 
-The 12-arm roster compares fixed and adaptive search, heuristic and model-backed proposers, reflection, recursion and masked history. Tests regenerate the arms, enforce roster completeness and compare the cost and content of masked versus transferred discovery.
+The 12-arm roster compares fixed and adaptive search, heuristic and model-backed proposers, reflection, recursion and masked history. Tests regenerate the arms, enforce roster completeness and compare the cost and content of masked versus transferred discovery. The supplement executes nine additional switches under the original capability scope. It records 240 off, enabled and acquired-but-masked arms and independently reconstructs 50,368 scores and 20 adjusted intervals. Proof prevented eight failures at a hidden pole but cost 0.02 points without that input. These bounded comparisons do not measure every estimator or combination.
 
-**Limit** — The roster does not isolate every computational capability. A symbolic workload changes the objective, for example, without a paired switch that removes symbolic verification while keeping the search policy fixed.
+**Implementation** — [`Trial._develop`](../../../benchmarks/study.py#L249), [`_calibrate`](../../../benchmarks/study.py#L78), [`summarize`](../../../benchmarks/qualification.py#L313), [`run_arm`](../../../benchmarks/ablations/study.py#L224), [`audit`](../../../benchmarks/ablations/check.py#L143), [`summarize`](../../../benchmarks/ablations/check.py#L230), [`reconcile`](../../../docs/implementation/audit/recheck_ablations.py#L308), [`ablation-switches.json.gz`](../../../docs/implementation/audit/evidence/ablation-switches.json.gz), [`ablation-results.md`](../../../docs/ablation-results.md)
 
-**Implementation** — [`Trial._develop`](../../../benchmarks/study.py#L249), [`_calibrate`](../../../benchmarks/study.py#L78), [`summarize`](../../../benchmarks/qualification.py#L313)
-
-**Assertions** — [`test_full_arm_set_can_be_regenerated_and_is_hash_checked`](../../../tests/test_qualification_benchmark.py#L117), [`test_reuse_and_masked_control_pay_identical_discovery_costs`](../../../tests/test_qualification_benchmark.py#L62), [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134)
+**Assertions** — [`test_full_arm_set_can_be_regenerated_and_is_hash_checked`](../../../tests/test_qualification_benchmark.py#L117), [`test_reuse_and_masked_control_pay_identical_discovery_costs`](../../../tests/test_qualification_benchmark.py#L62), [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_last_search_slot_is_replaceable_and_fully_priced`](../../../tests/test_audit_ablations.py#L30), [`test_acquisition_cannot_leak_to_the_masked_decision`](../../../tests/test_audit_ablations.py#L51), [`test_solver_veto_protects_against_an_unseen_failure_with_a_real_opportunity_cost`](../../../tests/test_audit_ablations.py#L73), [`test_replay_rejects_false_scores_costs_exposures_decisions_and_proof_metadata`](../../../tests/test_audit_ablations.py#L103), [`test_answer_change_cannot_disguise_repeated_inputs`](../../../tests/test_audit_ablations.py#L19), [`test_small_archive_replays_and_cannot_be_overwritten`](../../../tests/test_audit_ablations.py#L120)
 
 ### BEN-007
 

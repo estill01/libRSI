@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 371 | 192
-partial | 14 | 3
+covered | 372 | 192
+partial | 13 | 3
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -25,7 +25,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. E-11, R-01, X-03, X-04
+1. R-01, X-03, X-04
 2. R-02, X-05
 3. R-03
 
@@ -54,7 +54,7 @@ Wave | Task | Needs | State | Effect
 3 | [D-07](#d-07) Inspect mixed projects without running application code | D-01, D-02 | checked | not applicable
 3 | [E-03](#e-03) Freeze recursion comparison | E-01 | reviewed | not applicable
 3 | [E-06](#e-06) Repeat the contextual routing study | H-01, A-05 | measured | adverse
-3 | [E-11](#e-11) Measure the contribution of nine computational choices | E-01 | active | untested
+3 | [E-11](#e-11) Measure the contribution of nine computational choices | E-01 | measured | mixed
 3 | [H-09](#h-09) Settle late native invoices | H-02 | checked | not applicable
 3 | [H-11](#h-11) Reject reused cohorts and conflicting reports | A-04 | checked | not applicable
 3 | [H-12](#h-12) Limit exported inputs to approved content | A-03 | checked | not applicable
@@ -1106,13 +1106,22 @@ Related work includes B47, B48.
 
 Turn each mechanism on and off and separately pay for it without using it. Record protected outcomes after verification and compare matched costs, including under shift.
 
-A small synthetic panel cannot isolate the production effect of every composition.
+Eight matched seeds per setting. Exact adjusted sign probabilities cannot reach 5%. The rare pole and operation costs are constructed. The changed reduction workload regressed in every arm.
 
 Related work includes BEN-006, B16.
 
 - [`ablation-protocol.md`](../../../docs/ablation-protocol.md)
 - [`study.py`](../../../benchmarks/ablations/study.py)
 - [`check.py`](../../../benchmarks/ablations/check.py)
+- [`run_arm`](../../../benchmarks/ablations/study.py#L224)
+- [`audit`](../../../benchmarks/ablations/check.py#L143)
+- [`summarize`](../../../benchmarks/ablations/check.py#L230)
+- [`reconcile`](../../../docs/implementation/audit/recheck_ablations.py#L308)
+- [`ablation-switches.json.gz`](../../../docs/implementation/audit/evidence/ablation-switches.json.gz)
+- [`ablation-results.md`](../../../docs/ablation-results.md)
+- [`test_acquisition_cannot_leak_to_the_masked_decision`](../../../tests/test_audit_ablations.py#L51)
+- [`test_solver_veto_protects_against_an_unseen_failure_with_a_real_opportunity_cost`](../../../tests/test_audit_ablations.py#L73)
+- [`test_replay_rejects_false_scores_costs_exposures_decisions_and_proof_metadata`](../../../tests/test_audit_ablations.py#L103)
 
 ### H-31
 

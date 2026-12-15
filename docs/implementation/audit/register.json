@@ -1766,19 +1766,28 @@
       "needs": [
         "E-01"
       ],
-      "state": "active",
+      "state": "measured",
       "links": [
         "BEN-006",
         "B16"
       ],
       "acceptance": "Turn each mechanism on and off and separately pay for it without using it. Record protected outcomes after verification and compare matched costs, including under shift.",
-      "limit": "A small synthetic panel cannot isolate the production effect of every composition.",
+      "limit": "Eight matched seeds per setting. Exact adjusted sign probabilities cannot reach 5%. The rare pole and operation costs are constructed. The changed reduction workload regressed in every arm.",
       "refs": [
         "docs/ablation-protocol.md",
         "benchmarks/ablations/study.py",
-        "benchmarks/ablations/check.py"
+        "benchmarks/ablations/check.py",
+        "benchmarks/ablations/study.py::run_arm",
+        "benchmarks/ablations/check.py::audit",
+        "benchmarks/ablations/check.py::summarize",
+        "docs/implementation/audit/recheck_ablations.py::reconcile",
+        "docs/implementation/audit/evidence/ablation-switches.json.gz",
+        "docs/ablation-results.md",
+        "tests/test_audit_ablations.py::test_acquisition_cannot_leak_to_the_masked_decision",
+        "tests/test_audit_ablations.py::test_solver_veto_protects_against_an_unseen_failure_with_a_real_opportunity_cost",
+        "tests/test_audit_ablations.py::test_replay_rejects_false_scores_costs_exposures_decisions_and_proof_metadata"
       ],
-      "effect": "untested"
+      "effect": "mixed"
     },
     "H-31": {
       "title": "Keep screened advice bound to its owner",
