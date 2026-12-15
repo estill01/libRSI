@@ -37,7 +37,7 @@ class Development:
         key = digest(config)
         self.exact[key] = rank
         counts = self.survey.request.frequencies
-        if counts and config != self.survey.journal.baseline:
+        if counts and key != digest(self.survey.journal.baseline):
             self.mix[key] = goal._request_mix(
                 self.initial, rows, counts["development"], development=True
             )

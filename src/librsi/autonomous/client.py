@@ -279,7 +279,7 @@ class RSI:
             history = lifecycle.history(target.name)
             if _expected_head is not None and not _current(history, _expected_head, key):
                 raise ValueError("maintenance handoff is stale")
-            if history[-1]["state"]["active"] != baseline:
+            if digest(history[-1]["state"]["active"]) != digest(baseline):
                 raise ValueError("lifecycle changed during admission")
             selector = self.search_selector
             journal.bind(self.directory, selector)

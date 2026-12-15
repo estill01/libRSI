@@ -128,6 +128,12 @@ earlier time never establishes that it is still active. Read
   alternative wins this development comparison. Every individual call must
   still satisfy the constraints. More groups are usually needed to resolve
   small or noisy effects.
+- A setting like `False` can mean “disable the limit” while `0` means
+  “queue no requests”. Supply distinct domain entries if that distinction
+  matters. libRSI binds the paid samples and validation decision to the
+  typed configuration. Keep the same distinction in the host evaluator,
+  including its cache keys. A Python dictionary keyed by `False` and `0`
+  will combine the entries.
 - Search algorithms receive floating-point scores. Before opening a fresh
   panel, the native finalist and frontier use the exact group means of
   recorded measurements, even for a one-unit gain above `2**53`. If the
@@ -279,6 +285,15 @@ A retry uses stored work and resumes unfinished measurements. A changed
 request cannot reuse that ID. The host must make callbacks safe to repeat.
 An unknown effect, failed rollback or integrity error requires reconciliation
 against the actual system. Do not discard the profile to clear a pending effect.
+
+When upgrading a profile whose domain contains distinct choices that compare
+equal in Python, review prior decisions against the original observations.
+Earlier versions could attribute a baseline's constraint result or another
+finalist's validation to a different choice. A retry now checks saved
+verification observations before publication and can raise
+`RequalificationRequired`. It will not rerun a sealed panel. Completed
+adoptions and reports are historical. Requalify affected revisions on fresh
+cases before relying on them.
 
 ## Executable examples
 

@@ -8,6 +8,7 @@ from typing import Any
 
 from ..discovery import Discovery, DiscoveryLibrary
 from ..discovery.retrieval import consolidate
+from ..errors import MeasurementStorageError
 from ..identity import FrozenMap, digest
 from ..lifecycle import Lifecycle, RequalificationRequired
 from ..recursion import SelectorProblem, _TargetSearch, optimize_selector
@@ -275,7 +276,7 @@ def _development(
                 features=characterize(target.domain),
                 dependencies=dependencies,
             ):
-                if entry.procedure == journal.baseline:
+                if digest(entry.procedure) == digest(journal.baseline):
                     continue
                 summary = None
                 if "consolidation_v1" in state:
@@ -403,6 +404,61 @@ def _retained(selector: dict[str, Any]) -> dict[str, Any]:
     return selector
 
 
+def _recover_mix(survey: Survey, trials: tuple[Trial, ...]) -> tuple[Trial, ...]:
+    """Finish interrupted frequency checks using only paid development samples."""
+    journal = survey.journal
+    state = journal.state
+    losses = journal.secondary_losses
+    if losses is None:
+        raise MeasurementStorageError("missing development loss register")
+    restored = list(trials)
+    scoring = None
+    for index, (trial, row) in enumerate(zip(trials, state["trials"], strict=True)):
+        # Older runs could omit the comparison for choices equal under Python
+        # but distinct in the search space. They stopped before qualification.
+        if "request_mix" not in row:
+            if scoring is None:
+                initial = []
+                for case in survey.request.development:
+                    sample = journal.measurement(digest(["development", journal.baseline, case]))
+                    if sample is None:
+                        raise MeasurementStorageError("missing development baseline observation")
+                    initial.append(sample)
+                scoring = Development(survey, initial)
+            rebuilt = scoring.record(trial)
+            if "request_mix" not in rebuilt:
+                raise MeasurementStorageError("missing development request mix")
+            row["request_mix"] = rebuilt["request_mix"]
+        if row["request_mix"]["accepted"]:
+            continue
+        key = digest(trial.config)
+        if key not in losses:
+            # An older search checkpoint may already have rewarded this loss.
+            # Retain that observation but deny it finalist and transfer credit.
+            losses[key] = list(trial.scores)
+            row["prior_search_reward"] = trial.reward
+            row["reward"] = 0.0
+            restored[index] = replace(trial, reward=0.0)
+            for field in ("history", "programs"):
+                state["selector"][field] = state["starting_selector"].get(field, {})
+    return tuple(restored)
+
+
+def _check_verification(survey: Survey, candidate: Config) -> None:
+    """Recheck raw evidence before publishing a possibly resumed native decision."""
+    request = survey.request
+    if not request.objective.constraints:
+        return
+    # Earlier native reports could assign the baseline's zero violations to
+    # a distinct candidate. Read the actual rows without calling the host.
+    for case in request.verification or request.qualification:
+        row = survey.journal.measurement(digest(["verification", candidate, case]))
+        if row is None:
+            raise MeasurementStorageError("missing sealed verification measurement")
+        if request.objective.violations(row):
+            raise RequalificationRequired("saved verification violates a protected constraint")
+
+
 def _finalists(survey: Survey, trials: Sequence[Trial]) -> tuple[list[Trial], FrozenMap | None]:
     """Keep the development frontier separate from direct adjudication."""
     request = survey.request
@@ -453,6 +509,8 @@ def run(
         dependencies["frequency"] = "request-mix-v1"
     trials = _development(survey, library, lifecycle, strategies, selector, dependencies)
     _check_transfer(journal, library, lifecycle)
+    if request.frequencies:
+        trials = _recover_mix(survey, trials)
     ranked, best = _finalists(
         survey, ordinal(trials, journal.state["trials"], constrained=bool(goal.constraints))
     )
@@ -466,6 +524,8 @@ def run(
         uncertain.append("The request mix guard only describes the supplied frequency counts")
         if any(not r["request_mix"]["accepted"] for r in journal.state["trials"]):
             uncertain.append("A candidate harmed the observed development request mix")
+        if any("prior_search_reward" in r for r in journal.state["trials"]):
+            uncertain.append("A recovered request mix loss invalidated this run's selector update")
     if journal.state.get("consolidation_v1", {}).get("withheld"):
         uncertain.append("A transfer proposal lacked consistent consolidated donor evidence")
     if best is not None:
@@ -499,9 +559,10 @@ def run(
                     )
             if native.adopted:
                 # The isolated native store is never a serving pointer.
-                if request.validation and assessed != best:
+                if request.validation and digest(assessed) != digest(best):
                     reason = "unvalidated-alternate"
                 else:
+                    _check_verification(survey, assessed)
                     guard = journal.state.get("consolidation_v1")
                     if guard is not None and journal.state.get("source"):
                         # Pin the independently verified decision before publication.
@@ -558,10 +619,11 @@ def run(
         )
         discoveries.append(entry.root)
     source = journal.state.get("source")
+    assessed_root = digest(assessed)
     if source:
         discoveries.append(source["root"])
         transferred = trials[0]
-        if transferred.config != assessed:
+        if digest(transferred.config) != assessed_root:
             # A losing transfer is still new evidence. Do not keep proposing
             # a harmful configuration simply because a different method won.
             # After commit an archived source may provide lineage for the
@@ -600,7 +662,7 @@ def run(
         tuple(
             t.config
             for t in trials
-            if t.config != assessed or reason not in ("verified", "qualified")
+            if digest(t.config) != assessed_root or reason not in ("verified", "qualified")
         ),
         FrozenMap(verification),
         tuple(uncertain),

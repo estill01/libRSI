@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1241 distinct tests across the reviews and work register, including 436 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1246 distinct tests across the reviews and work register, including 441 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 16 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 20 candidate inputs have changed. 3 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,20 +37,19 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 960 distinct named checks, 468 appear in those reports. For 206 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 965 distinct named checks, 468 appear in those reports. For 205 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · H-68
+**Locally actionable** · R-22
 
 **Awaiting independent input** · X-03, X-04
 
-1. H-68, X-03, X-04
-2. R-22, X-05
-3. R-02
-4. R-03
+1. R-22, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -177,7 +176,7 @@ Wave | Task | Needs | State | Effect
 14 | [E-17](#e-17) Reconstruct the recursive workload's missing prediction labels | E-12 | checked | not applicable
 14 | [H-47](#h-47) Reduce retry work on completed sessions | R-06, R-01, H-29 | measured | benefit
 14 | [H-48](#h-48) Support write-ahead logging on local investigation journals | R-06, R-01, H-39, H-40 | measured | benefit
-14 | [H-68](#h-68) Check guardrails on the exact typed candidate | H-53 | active | untested
+14 | [H-68](#h-68) Check guardrails on the exact typed candidate | H-53 | checked | not applicable
 15 | [E-19](#e-19) Verify measured release differences and price cache warming | E-17 | measured | mixed
 15 | [H-57](#h-57) Reserve follow-up exposures before starting host measurements | H-34, H-40, H-48 | checked | not applicable
 15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | checked | not applicable
@@ -1642,7 +1641,7 @@ Related work includes ECO-001, ADP-014.
 - [`RSI.reconcile_monitoring`](../../../src/librsi/autonomous/client.py#L349)
 - [`MonitoringJournal.reconcile`](../../../src/librsi/autonomous/monitoring_journal.py#L54)
 - [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L381)
-- [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
+- [`_selector`](../../../src/librsi/autonomous/engine.py#L48)
 - [`test_hard_exit_blocks_unpaid_retries_across_native_callbacks`](../../../tests/test_callback_issuance.py#L120)
 - [`test_monitoring_receipt_retains_charge_and_permits_funded_retry`](../../../tests/test_callback_issuance.py#L162)
 - [`test_legacy_contextual_receipt_includes_unknown_native_charge`](../../../tests/test_callback_issuance.py#L186)
@@ -3160,3 +3159,15 @@ Avoid treating False, zero and other numerically equal but distinct settings as 
 Preserving typed identities cannot establish that an external evaluator was correct or that its cases were independent.
 
 Related work includes EVA-012, LIF-008.
+
+- [`_check_verification`](../../../src/librsi/autonomous/engine.py#L447)
+- [`_recover_mix`](../../../src/librsi/autonomous/engine.py#L407)
+- [`Survey.evaluate_stage`](../../../src/librsi/autonomous/qualification.py#L114)
+- [`Development.score`](../../../src/librsi/autonomous/ranking.py#L32)
+- [`RSI.improve`](../../../src/librsi/autonomous/client.py#L200)
+- [`autonomous.md`](../../../docs/autonomous.md)
+- [`test_typed_change_between_serving_reads_stops_before_evaluation`](../../../tests/test_autonomous_config_identity.py#L23)
+- [`test_boolean_candidate_cannot_inherit_integer_baselines_guardrail`](../../../tests/test_autonomous_config_identity.py#L47)
+- [`test_validation_of_noisy_integer_winner_does_not_cover_steady_boolean`](../../../tests/test_autonomous_config_identity.py#L113)
+- [`test_transfer_and_rejection_history_separate_typed_choices`](../../../tests/test_autonomous_config_identity.py#L150)
+- [`test_frequency_veto_and_recovery_use_paid_typed_measurements`](../../../tests/test_autonomous_config_identity.py#L190)

@@ -4451,15 +4451,27 @@
       "needs": [
         "H-53"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "EVA-012",
         "LIF-008"
       ],
       "acceptance": "Avoid treating False, zero and other numerically equal but distinct settings as a shared baseline. Verify that a challenger violating a constraint on fresh observations cannot become active.",
       "limit": "Preserving typed identities cannot establish that an external evaluator was correct or that its cases were independent.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "src/librsi/autonomous/engine.py::_check_verification",
+        "src/librsi/autonomous/engine.py::_recover_mix",
+        "src/librsi/autonomous/qualification.py::Survey.evaluate_stage",
+        "src/librsi/autonomous/ranking.py::Development.score",
+        "src/librsi/autonomous/client.py::RSI.improve",
+        "docs/autonomous.md",
+        "tests/test_autonomous_config_identity.py::test_typed_change_between_serving_reads_stops_before_evaluation",
+        "tests/test_autonomous_config_identity.py::test_boolean_candidate_cannot_inherit_integer_baselines_guardrail",
+        "tests/test_autonomous_config_identity.py::test_validation_of_noisy_integer_winner_does_not_cover_steady_boolean",
+        "tests/test_autonomous_config_identity.py::test_transfer_and_rejection_history_separate_typed_choices",
+        "tests/test_autonomous_config_identity.py::test_frequency_veto_and_recovery_use_paid_typed_measurements"
+      ],
+      "effect": "not applicable"
     }
   }
 }

@@ -119,9 +119,12 @@ class Survey:
         scores = {name: row[name] for name in goal.priorities}
         # An unmet absolute threshold can never be traded for a better mean.
         # A zero reference makes even one failing candidate case a regression.
+        # Python mappings equate distinct search choices such as False and 0.
         if goal.constraints:
             scores[_PROTECTED] = (
-                0 if configuration == self.journal.baseline else int(bool(goal.violations(row)))
+                0
+                if digest(configuration) == digest(self.journal.baseline)
+                else int(bool(goal.violations(row)))
             )
         return TaskMeasurement(row, next(iter(scores.values())) if len(scores) == 1 else scores)
 
