@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1468 distinct tests across the reviews and work register, including 576 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1475 distinct tests across the reviews and work register, including 576 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 43 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 44 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1136 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1143 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-29, H-90, H-91, H-92, R-25, X-11, X-12
+**Locally actionable** · D-29, H-90, H-91, H-92, R-25, X-11
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-29, H-90, H-91, H-92, R-25, X-03, X-04, X-11, X-12
+1. D-29, H-90, H-91, H-92, R-25, X-03, X-04, X-11
 2. E-39, X-05
 3. R-24
 4. R-02
@@ -165,7 +165,7 @@ Wave | Task | Needs | State | Effect
 7 | [H-69](#h-69) Resume a learning pass across the change to retry accounting | H-65 | checked | not applicable
 7 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [X-11](#x-11) Let an installed recipient assess field feasibility locally | X-07, X-09, X-10 | planned | not applicable
-7 | [X-12](#x-12) Reduce matched, priced observations from a field host | X-09, X-10 | planned | not applicable
+7 | [X-12](#x-12) Reduce matched, priced observations from a field host | X-09, X-10 | checked | not applicable
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
 8 | [D-25](#d-25) Use a host-supplied search policy for external operations | D-05, D-10 | checked | not applicable
 8 | [E-14](#e-14) Screen the best possible return before spending | E-13, H-35 | checked | not applicable
@@ -4097,6 +4097,18 @@ Bind the approved roster and common panel before reducing paired, explicitly pri
 Recorded values and cost assumptions still need independently trusted, authorized producers.
 
 Related work includes T-13, T-15.
+
+- [`__init__.py`](../../../src/librsi/exchange/field/__init__.py)
+- [`comparison.py`](../../../src/librsi/exchange/field/comparison.py)
+- [`test_field_comparison.py`](../../../tests/test_field_comparison.py)
+- [`exchange-field.md`](../../../docs/exchange-field.md)
+- [`test_each_family_contributes_once_against_the_best_measured_control`](../../../tests/test_field_comparison.py#L69)
+- [`test_receipt_fixes_raw_assignments_even_when_the_net_result_is_equal`](../../../tests/test_field_comparison.py#L108)
+- [`test_convert_once_over_the_measured_horizon_or_compare_costs_alone`](../../../tests/test_field_comparison.py#L132)
+- [`test_failures_keep_full_charges_partial_results_and_unique_group_counts`](../../../tests/test_field_comparison.py#L149)
+- [`test_different_units_missing_or_overlapping_panels_and_changed_lineage_are_rejected`](../../../tests/test_field_comparison.py#L173)
+- [`test_only_exactly_matched_whole_panels_can_be_reduced`](../../../tests/test_field_comparison.py#L205)
+- [`test_minimization_has_the_opposite_sign_and_unchanged_is_always_available`](../../../tests/test_field_comparison.py#L235)
 
 ### X-13
 

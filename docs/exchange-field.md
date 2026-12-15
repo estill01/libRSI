@@ -62,6 +62,57 @@ Existing hosts that copied the complete registered mapping into an outcome
 can keep doing so when it fits the three-fact limit. Their original
 registration and report digests remain replayable.
 
+## Compare the same groups under each method
+
+An optional reducer converts paired host measurements into one observation
+per independent family. Before registration, define one panel for each family.
+These examples assume a reviewed design, integer valuation and host-owned
+opaque group IDs.
+
+```python
+from librsi.exchange.field import Arm, Family, PairedComparison, PairedPanel
+
+panel = PairedPanel(
+    groups=opaque_ids, workload=release.package.workload,
+    valuation=plan.valuation, horizon=design.horizon,
+    value_per_unit=100, basis="recorded",
+)
+family = Family(panel=panel.cohort, lineage=(*ancestors, panel.root), **enrollment)
+```
+
+Here one unit of metric improvement in one group is worth 100 units of the
+valuation. Use zero for a comparison of operating costs alone. Register the
+full roster before accessing outcomes. Construct `comparison =
+PairedComparison(study, panels)` once. Within an authorized measurement
+callback reduce the observations already made.
+
+```python
+arms = [
+    Arm(method=method, pairs=readings[method],
+        cost=costs[method], breaches=breaches[method])
+    for method in measured_methods
+]
+observation = comparison.reduce(
+    screen, arms, started_at=start, measured_at=end, study_cost=additional_cost,
+)
+```
+
+Supply the incumbent, transfer and **every** feasible local alternative,
+even on a hold. Each arm needs the exact same opaque IDs. Record each
+`(group, value)` once and use `None` for a failed measurement. Keep the costs.
+The reducer signs the difference according to the metric direction, sums
+over the observed horizon, credits avoided incumbent expense once and
+deducts the method's expense. A fractional total requires a finer unit.
+A family with 200 pairs still contributes one independent observation.
+
+Keep counterfactual operating costs separate from the amount spent on the
+study. The ledger charges the transfer arm, additional study cost and
+prespecified screening cost. Include actual extra research expenses such
+as running the local controls in `study_cost`, without duplicating the
+other two charges. Retain arm records privately for audit. A group
+commitment cannot identify hidden partial overlap with earlier studies
+or verify host measurements. This reducer grants no permission to sample.
+
 ## Host obligations
 
 `ledger.run(study.root, authorize=check, observe=measure)` asks the trusted host

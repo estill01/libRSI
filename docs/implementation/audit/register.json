@@ -5671,14 +5671,26 @@
         "X-09",
         "X-10"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "T-13",
         "T-15"
       ],
       "acceptance": "Bind the approved roster and common panel before reducing paired, explicitly priced local and transfer outcomes. Preserve failures, adverse results and family weighting.",
       "limit": "Recorded values and cost assumptions still need independently trusted, authorized producers.",
-      "refs": [],
+      "refs": [
+        "src/librsi/exchange/field/__init__.py",
+        "src/librsi/exchange/field/comparison.py",
+        "tests/test_field_comparison.py",
+        "docs/exchange-field.md",
+        "tests/test_field_comparison.py::test_each_family_contributes_once_against_the_best_measured_control",
+        "tests/test_field_comparison.py::test_receipt_fixes_raw_assignments_even_when_the_net_result_is_equal",
+        "tests/test_field_comparison.py::test_convert_once_over_the_measured_horizon_or_compare_costs_alone",
+        "tests/test_field_comparison.py::test_failures_keep_full_charges_partial_results_and_unique_group_counts",
+        "tests/test_field_comparison.py::test_different_units_missing_or_overlapping_panels_and_changed_lineage_are_rejected",
+        "tests/test_field_comparison.py::test_only_exactly_matched_whole_panels_can_be_reduced",
+        "tests/test_field_comparison.py::test_minimization_has_the_opposite_sign_and_unchanged_is_always_available"
+      ],
       "effect": "not applicable"
     },
     "X-13": {
