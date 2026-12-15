@@ -57,7 +57,8 @@
       "evidence": [
         "src/librsi/observatory/journal.py",
         "tests/test_observe_workspace.py::test_duplicate_concurrent_submission_restart_and_edit",
-        "tests/test_observe_workspace.py::test_interrupted_without_dispatch_or_mutating_read"
+        "tests/test_observe_workspace.py::test_interrupted_without_dispatch_or_mutating_read",
+        "tests/test_observe_workspace.py::test_inconsistent_invoice_stops_and_preserves_high_water"
       ]
     },
     {
@@ -143,7 +144,8 @@
         "src/librsi/observatory/supervisor.py",
         "tests/test_observe_workspace.py::test_pause_stop_and_retained_charges",
         "tests/test_observe_workspace.py::test_inflight_final_bill_and_failure_privacy",
-        "tests/test_observe_workspace.py::test_interrupted_without_dispatch_or_mutating_read"
+        "tests/test_observe_workspace.py::test_full_queue_retries_and_immediate_cancellation",
+        "tests/test_observe_workspace.py::test_cooperative_host_stop_and_missing_workspace"
       ]
     },
     {

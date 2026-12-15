@@ -8,17 +8,21 @@ import sqlite3
 import threading
 import time
 from collections.abc import Mapping
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import suppress
 from pathlib import Path
 from typing import Any, Self
 
-from .contracts import Context, Demo, Document, Outcome, digest, require
+from .contracts import Context, Demo, Document, Outcome, amounts, digest, require
 from .journal import TERMINAL, Conflict, Journal
 
 
 class Cancelled(BaseException):
     """Cooperative stop. A broad except Exception in a runner cannot swallow it."""
+
+
+class _UsageError(BaseException):
+    """Stop when a trusted host reports an overrun or inconsistent invoice."""
 
 
 def _status(title: str, detail: str = "") -> Document:
@@ -58,6 +62,7 @@ class Observatory:
         self._gate = threading.Condition()
         self._closed = False
         self._active: dict[str, threading.Event] = {}
+        self._jobs: dict[str, Future[None]] = {}
         self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="libRSI")
         self._lease: sqlite3.Connection | None = None
         if not readonly:
@@ -115,6 +120,13 @@ class Observatory:
         if self.readonly or self._closed:
             raise PermissionError("Supervisor is closed or read-only")
 
+    def submitted(
+        self, *, mode: str, submission: str, binding: Mapping[str, Any] | None = None
+    ) -> str | None:
+        """Find a previous submission bound to exactly this host request."""
+        require(mode in self._journals, "Choose demo or live history")
+        return self._journals[mode].submitted(submission, binding)
+
     def submit(
         self,
         job: Demo,
@@ -135,12 +147,24 @@ class Observatory:
             meta = job.describe()
             if not meta["available"]:
                 raise PermissionError(meta["setup"])
-            if len(self._active) >= 16:
-                raise Conflict("Local queue is full")
-            run_id, created = journal.submit(meta, submission, digest([meta, binding]))
+            run_id, created = journal.submit(
+                meta, submission, digest([meta, binding]), capacity=len(self._active) < 16
+            )
             if created:
                 signal = self._active[run_id] = threading.Event()
-                self._pool.submit(self._execute, journal, job, run_id, signal)
+                try:
+                    self._jobs[run_id] = self._pool.submit(
+                        self._execute, journal, job, run_id, signal, meta["limits"]
+                    )
+                except BaseException:
+                    self._active.pop(run_id, None)
+                    journal.append(
+                        run_id,
+                        _status("Dispatch unavailable"),
+                        state="interrupted",
+                        expected="queued",
+                    )
+                    raise
             return run_id
 
     def control(self, run_id: str, action: str) -> Document:
@@ -160,15 +184,37 @@ class Observatory:
             else:
                 raise Conflict("That operation is unavailable in the current state")
             journal.append(run_id, _status(note), state=state, expected=old)
+            if state == "cancelled" and run_id in self._jobs and self._jobs[run_id].cancel():
+                self._active.pop(run_id, None)
+                del self._jobs[run_id]
             if run_id in self._active:
                 self._active[run_id].set()
             self._gate.notify_all()
             return journal.read(run_id)
 
-    def _execute(self, journal: Journal, job: Demo, run_id: str, signal: threading.Event) -> None:
+    def _execute(
+        self, journal: Journal, job: Demo, run_id: str, signal: threading.Event, limits: Document
+    ) -> None:
         path = _scratch(journal, run_id)
+        charged: Document = {}
+        fault: Document = {}
+
+        def reconcile(value: Document) -> None:
+            # Native budgets make dispatch decisions. This second check keeps
+            # conflicting host totals from becoming a credible recommendation.
+            used = amounts(value.get("usage"))
+            lower = [k for k, v in used.items() if v < charged.get(k, 0)]
+            over = [k for k, v in used.items() if k in limits and v > limits[k]]
+            for key, quantity in used.items():
+                charged[key] = max(quantity, charged.get(key, 0))
+            if lower or over:
+                fault.update(decreased=lower, overrun=over, reported=used)
+            if fault:
+                raise _UsageError
 
         def checkpoint() -> None:
+            if fault:
+                raise _UsageError
             if not signal.is_set():
                 return
             with self._gate:
@@ -190,6 +236,7 @@ class Observatory:
 
         def publish(event: Document) -> None:
             with self._gate:
+                reconcile(event)
                 journal.append(run_id, event)
                 self._gate.notify_all()
 
@@ -217,6 +264,9 @@ class Observatory:
             result = job.run(context)
             require(isinstance(result, Outcome), "Expected a native decision projection")
             outcome = result.to_dict()
+            with self._gate:
+                reconcile(outcome)
+                outcome["usage"] = dict(charged)
             end = "completed"
             final = dict(
                 kind="result",
@@ -262,6 +312,16 @@ class Observatory:
                                 "No further operations will start. Calls already dispatched can still be charged.",
                             )
                             final["usage"] = charges
+                        if fault:
+                            if end != "cancelled":
+                                end = "failed"
+                                final = _status("Inconsistent resource usage")
+                            final["detail"] = (
+                                "Reported usage decreased or exceeded the authorized ceiling. Highest observed charges are retained. Check the native account."
+                            )
+                            final["evidence"] = fault
+                        if charged:
+                            final["usage"] = dict(charged)
                         if not cleanup:
                             final["cleanup"] = (
                                 "Temporary files could not be removed. Check the workspace."
@@ -269,6 +329,7 @@ class Observatory:
                         journal.append(run_id, final, state=end, expected=old)
                 finally:
                     self._active.pop(run_id, None)
+                    self._jobs.pop(run_id, None)
                     self._gate.notify_all()
 
     def wait(self, run_id: str, timeout: float | None = None) -> Document:
@@ -279,7 +340,12 @@ class Observatory:
                 if remain is not None and remain <= 0:
                     raise TimeoutError("Investigation is still active")
                 self._gate.wait(remain)
-            return self.read(run_id)
+            result = self.read(run_id)
+            if not self.readonly and result["state"] not in TERMINAL:
+                raise Conflict(
+                    "Worker stopped without a final receipt. Check local storage before reopening."
+                )
+            return result
 
     def close(self) -> None:
         with self._gate:

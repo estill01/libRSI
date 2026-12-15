@@ -2,22 +2,28 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sqlite3
 import uuid
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from .contracts import KINDS, Document, canonical, digest, require
 
 TERMINAL = frozenset(("completed", "failed", "interrupted", "cancelled"))
 STATE_CHANGES = {
     "queued": frozenset(("running", "cancelled", "interrupted")),
-    "running": frozenset(("pausing", "cancelling", "completed", "failed", "interrupted")),
-    "pausing": frozenset(("paused", "running", "cancelling", "completed", "failed", "interrupted")),
+    "running": frozenset(
+        ("pausing", "cancelling", "cancelled", "completed", "failed", "interrupted")
+    ),
+    "pausing": frozenset(
+        ("paused", "running", "cancelling", "cancelled", "completed", "failed", "interrupted")
+    ),
     "paused": frozenset(("running", "cancelling", "failed", "interrupted")),
     "cancelling": frozenset(("cancelled", "interrupted", "failed")),
 }
@@ -77,6 +83,45 @@ def _tail(db: sqlite3.Connection, row: sqlite3.Row) -> Document:
     return item
 
 
+def _events(db: sqlite3.Connection, row: sqlite3.Row) -> Iterator[Document]:
+    """Check the entire chain in this transaction, including hidden events.
+
+    Heads alone cannot vouch for older observations. A streaming reader
+    avoids retaining every experiment when listing many investigations.
+    """
+    previous = row["root"]
+    old = "queued"
+    count = 0
+    _verify(0 < row["seq"] <= MAX_EVENTS + 2)
+    for r in db.execute("SELECT seq,body FROM events WHERE run=? ORDER BY seq", (row["id"],)):
+        count += 1
+        event = _load(r["body"])
+        _verify(
+            event.get("seq") == r["seq"] == count <= row["seq"]
+            and event.get("previous") == previous
+        )
+        state = event.get("state")
+        _verify(state == old or state in STATE_CHANGES.get(old, ()))
+        _verify((state == "completed") == ("outcome" in event))
+        previous = hashlib.sha256(r["body"]).hexdigest()
+        yield {**event, "revision": previous}
+        old = str(state)
+    _verify(count == row["seq"] and old == row["state"] and previous == row["tail"])
+
+
+def _submission(db: sqlite3.Connection, key: str) -> sqlite3.Row | None:
+    require(
+        type(key) is str and re.fullmatch("[a-zA-Z0-9._-]{1,120}", key),
+        "Supply a stable submission ID",
+    )
+    row = db.execute("SELECT * FROM runs WHERE key=?", (digest(key),)).fetchone()
+    if row is not None:
+        _header(row)
+        for _ in _events(db, row):
+            pass
+    return row
+
+
 def _get(db: sqlite3.Connection, run_id: str) -> sqlite3.Row:
     row = db.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone()
     if row is None:
@@ -120,6 +165,8 @@ class Journal:
             raise PermissionError("Read-only workspace")
         if self.folder.is_symlink() or self.file.is_symlink():
             raise PermissionError("Invalid journal location")
+        if self.readonly and not self.file.exists():
+            raise KeyError("Unknown investigation")
         uri = self.file.absolute().as_uri() + ("?mode=rwc" if write else "?mode=ro")
         db = sqlite3.connect(uri, uri=True, isolation_level=None, timeout=5)
         try:
@@ -132,19 +179,27 @@ class Journal:
         finally:
             db.close()
 
-    def submit(self, meta: Document, key: str, binding: str) -> tuple[str, bool]:
-        require(
-            type(key) is str and re.fullmatch("[a-zA-Z0-9._-]{1,120}", key),
-            "Supply a stable submission ID",
-        )
+    def submitted(self, key: str, binding: Mapping[str, Any] | None) -> str | None:
+        """Recover an exact retry even when host facts have since changed."""
+        with self._db() as db:
+            row = _submission(db, key)
+            if row is None:
+                return None
+            if row["binding"] != digest([_header(row)["plan"], binding]):
+                raise Conflict("This submission ID is already bound to a different request")
+            return str(row["id"])
+
+    def submit(
+        self, meta: Document, key: str, binding: str, *, capacity: bool = True
+    ) -> tuple[str, bool]:
         with self._db(write=True) as db:
-            previous = db.execute("SELECT * FROM runs WHERE key=?", (digest(key),)).fetchone()
+            previous = _submission(db, key)
             if previous is not None:
-                _header(previous)
-                _tail(db, previous)
                 if previous["binding"] != binding:
                     raise Conflict("This submission ID is already bound to a different request")
                 return previous["id"], False
+            if not capacity:
+                raise Conflict("Local queue is full")
             run_id = self.mode + "-" + uuid.uuid4().hex
             stamp = now()
             header = dict(id=run_id, mode=self.mode, schema=SCHEMA, started=stamp, plan=meta)
@@ -240,7 +295,22 @@ class Journal:
             for row in rows:
                 try:
                     head = _header(row)
-                    last = _tail(db, row)
+                    # A finding may be provisional, superseded or present even
+                    # when a later check failed. Preserve its event pointer.
+                    findings = []
+                    last = {}
+                    for last in _events(db, row):
+                        if last["kind"] in {"finding", "decision"}:
+                            findings.append(
+                                dict(
+                                    seq=last["seq"],
+                                    title=last["title"],
+                                    detail=last["detail"][:360],
+                                    at=last["at"],
+                                    disposition=last.get("disposition", ""),
+                                    actor=last.get("actor", ""),
+                                )
+                            )
                     result.append(
                         dict(
                             **head,
@@ -250,6 +320,8 @@ class Journal:
                             updated=last["at"],
                             latest=last["title"],
                             cursor=row["rowid"],
+                            findings=findings[-16:],
+                            finding_count=len(findings),
                             outcome=last.get("outcome"),
                         )
                     )
@@ -263,37 +335,16 @@ class Journal:
         """Return one consistent snapshot. A prefix carries no later decision or totals."""
         with self._db() as db:
             row = _get(db, run_id)
-            _tail(db, row)
             head = _header(row)
             n = row["seq"] if through is None else through
             require(type(n) is int and 0 < n <= row["seq"], "Invalid replay position")
             events = []
             usage = {}
-            previous = row["root"]
-            old = "queued"
-            for i, r in enumerate(
-                db.execute(
-                    "SELECT seq,body FROM events WHERE run=? AND seq<=? ORDER BY seq", (run_id, n)
-                ),
-                1,
-            ):
-                e = _load(r["body"])
-                _verify(e.get("seq") == r["seq"] == i and e.get("previous") == previous)
-                state = e.get("state")
-                _verify(state == old or state in STATE_CHANGES.get(old, ()))
-                _verify((state == "completed") == ("outcome" in e))
-                previous = digest(e)
-                usage.update(e.get("usage", {}))
-                events.append({**e, "revision": previous})
-                old = str(state)
-            _verify(len(events) == n)
-            if n == row["seq"]:
-                _verify(previous == row["tail"])
-            else:
-                link = db.execute(
-                    "SELECT body FROM events WHERE run=? AND seq=?", (run_id, n + 1)
-                ).fetchone()
-                _verify(link and _load(link["body"]).get("previous") == previous)
+            for event in _events(db, row):
+                if event["seq"] <= n:
+                    usage.update(event.get("usage", {}))
+                    events.append(event)
+            previous = events[-1]["revision"]
             last = events[-1]
             return dict(
                 **head,

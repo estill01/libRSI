@@ -104,7 +104,10 @@ def test_duplicate_concurrent_submission_restart_and_edit(tmp_path: Path) -> Non
             data = json.loads(db.execute("SELECT body FROM events WHERE seq=3").fetchone()[0])
             data["title"] = "Change the current setting"
             db.execute("UPDATE events SET body=? WHERE seq=3", (canonical(data),))
-        for end in (None, 3):
+        assert station.history()[0]["state"] == "unavailable"
+        with pytest.raises(CorruptHistory):
+            station.submit(test, submission="repeat")
+        for end in (None, 2, 3):
             with pytest.raises(CorruptHistory):
                 station.read(ids[0], through=end)
         with sqlite3.connect(tmp_path / "live/activity.sqlite3") as db:
@@ -202,3 +205,67 @@ def test_inflight_final_bill_and_failure_privacy(tmp_path: Path) -> None:
         bad = station.wait(station.submit(replace(DEMO, run=failed), submission="bad"))
         assert bad["state"] == "failed" and bad["usage"]["compute_units"] == 1
         assert "do-not-disclose" not in json.dumps(bad) + report(bad)
+
+
+def test_full_queue_retries_and_immediate_cancellation(tmp_path: Path) -> None:
+    start, release = threading.Event(), threading.Event()
+    entered = []
+
+    def work(ctx: Context) -> Outcome:
+        entered.append(ctx.run_id)
+        start.set()
+        assert release.wait(15)
+        return _DONE
+
+    job = replace(DEMO, run=work)
+    with Observatory(tmp_path) as station:
+        first = station.submit(job, submission="first")
+        try:
+            assert start.wait(5)
+            waiting = [station.submit(job, submission=str(i)) for i in range(15)]
+            assert station.submit(job, submission="first") == first
+            with pytest.raises(Conflict, match="full"):
+                station.submit(job, submission="new")
+            assert station.submitted(submission="new", mode="live") is None
+            for rid in waiting:
+                station.control(rid, "cancel")
+                assert station.wait(rid, timeout=0.25)["state"] == "cancelled"
+            latest = station.submit(job, submission="new")
+        finally:
+            release.set()
+        assert station.wait(latest, timeout=3)["state"] == "completed"
+        assert entered == [first, latest]
+
+
+@pytest.mark.parametrize("value", [1, 5])
+def test_inconsistent_invoice_stops_and_preserves_high_water(tmp_path: Path, value: int) -> None:
+    def work(ctx: Context) -> Outcome:
+        ctx.emit("stage", "First invoice", usage={"compute_units": 4})
+        return replace(_DONE, usage={"compute_units": value})
+
+    job = replace(DEMO, run=work, limits={"compute_units": 4})
+    with Observatory(tmp_path) as station:
+        run = station.wait(station.submit(job, submission="work"), timeout=5)
+        assert run["state"] == "failed" and run["outcome"] is None
+        assert run["usage"] == {"compute_units": max(4, value)}
+        reason = "decreased" if value == 1 else "overrun"
+        assert run["events"][-1]["evidence"][reason] == ["compute_units"]
+        assert "Highest observed charges" in report(run)
+        rid = station.submitted(mode="live", submission="work")
+        assert rid == run["id"]
+        with pytest.raises(Conflict):
+            station.submitted(mode="live", submission="work", binding={"other": True})
+
+
+def test_cooperative_host_stop_and_missing_workspace(tmp_path: Path) -> None:
+    from librsi.observatory.supervisor import Cancelled
+
+    def job(ctx: Context) -> Outcome:
+        ctx.emit("stage", "First invoice", usage={"evaluations": 1})
+        raise Cancelled
+
+    with Observatory(tmp_path, readonly=True) as watch, pytest.raises(KeyError):
+        watch.read("live-" + "0" * 32)
+    with Observatory(tmp_path) as station:
+        run = station.wait(station.submit(replace(DEMO, run=job), submission="stop"), timeout=5)
+        assert run["state"] == "cancelled" and run["usage"] == {"evaluations": 1}
