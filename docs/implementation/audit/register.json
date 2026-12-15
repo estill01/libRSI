@@ -4868,14 +4868,18 @@
       "needs": [
         "E-35"
       ],
-      "state": "planned",
+      "state": "reviewed",
       "links": [
         "ECO-008",
         "AUD-009"
       ],
       "acceptance": "Use new groups and a changed mix. Compare against doing nothing, the original forecast and simple direct alternatives under explicit prices.",
       "limit": "The first comparison informed this design. It cannot supply new evaluation data.",
-      "refs": [],
+      "refs": [
+        "docs/implementation/audit/pilot-protocol.md",
+        "docs/implementation/audit/runtime-results.md",
+        "examples/tune_runtime.py"
+      ],
       "effect": "untested"
     },
     "E-37": {

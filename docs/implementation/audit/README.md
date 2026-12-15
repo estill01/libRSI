@@ -43,11 +43,11 @@ Of 1014 distinct named checks, 468 appear in those reports. For 198 of 394 crite
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-23, E-36
+**Locally actionable** · D-23
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-23, E-36, X-03, X-04
+1. D-23, X-03, X-04
 2. E-37, R-23, X-05
 3. R-02
 4. R-03
@@ -180,7 +180,7 @@ Wave | Task | Needs | State | Effect
 12 | [D-18](#d-18) Resolve multiple requests with a shared source check | D-15 | checked | not applicable
 12 | [D-21](#d-21) Find settings in existing functions with an explicit menu | D-12, D-17 | checked | not applicable
 12 | [D-23](#d-23) Price a small paired pilot before choosing a larger trial | D-22, E-35 | active | not applicable
-12 | [E-36](#e-36) Freeze a comparison of pilot pricing and simpler direct policies | E-35 | planned | untested
+12 | [E-36](#e-36) Freeze a comparison of pilot pricing and simpler direct policies | E-35 | reviewed | untested
 12 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, H-46, R-10, R-11 | checked | not applicable
 13 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | measured | mixed
 13 | [E-37](#e-37) Measure where a priced pilot helps and where its cost dominates | D-23, E-36 | planned | untested
@@ -3485,6 +3485,10 @@ Use new groups and a changed mix. Compare against doing nothing, the original fo
 The first comparison informed this design. It cannot supply new evaluation data.
 
 Related work includes ECO-008, AUD-009.
+
+- [`pilot-protocol.md`](../../../docs/implementation/audit/pilot-protocol.md)
+- [`runtime-results.md`](../../../docs/implementation/audit/runtime-results.md)
+- [`tune_runtime.py`](../../../examples/tune_runtime.py)
 
 ### E-37
 
