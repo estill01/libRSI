@@ -137,7 +137,7 @@ class Scout:
         candidates = self.substitutes.get(component, ())
         alternatives = {name: self._functions[name] for name in candidates}
         if alternatives:
-            inventory = self._project._current()
+            inventory = self._project._binding_inventory(component, alternatives)
             for name in (component, *candidates):
                 fn = self._functions[name]
                 current, _ = self._project._match(fn, inventory)

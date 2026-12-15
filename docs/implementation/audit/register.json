@@ -6306,7 +6306,7 @@
         "D-31",
         "H-97"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "B36",
         "B46",
@@ -6315,7 +6315,19 @@
       ],
       "acceptance": "Return per-operation reasons when the busiest operation cannot be tested. Price supported siblings on one independent workflow. Preserve cancellation, invalid-policy and stale-source failures, and price no operations when none have evidence.",
       "limit": "Planning makes no application calls. The host still specifies trusted operations, group meaning and acceptable evaluation policy.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/collection.py",
+        "tests/test_tuning_batch_plan.py",
+        "docs/tuning-batch.md",
+        "docs/tuning-scout.md",
+        "README.md",
+        "tests/test_tuning_batch_plan.py::test_prepare_supported_five_percent_operation_and_explain_held_leaders",
+        "tests/test_tuning_batch_plan.py::test_all_held_plan_keeps_conflicts_missing_data_and_overrides",
+        "tests/test_tuning_batch_plan.py::test_checked_prices_and_sparse_evidence_do_not_expand_permission",
+        "tests/test_tuning_batch_plan.py::test_unavailable_plans_report_native_blockers_without_execution",
+        "tests/test_tuning_batch_plan.py::test_malformed_later_comparison_releases_earlier_plans",
+        "tests/test_tuning_batch_plan.py::test_change_during_final_plan_never_returns_a_partial_batch"
+      ],
       "effect": "not applicable"
     },
     "D-33": {
@@ -6324,14 +6336,32 @@
         "D-31",
         "D-32"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "DSC-016",
         "B36"
       ],
       "acceptance": "Count actual project reads for multiple operations. Reuse a checked inventory only in a bounded local phase. Detect changed applications at the end and before execution.",
       "limit": "The host must keep the application stationary during planning. A checked phase gives no durable freshness guarantee.",
-      "refs": [],
+      "refs": [
+        "src/librsi/discovery/understand/__init__.py",
+        "src/librsi/tuning/project.py",
+        "src/librsi/tuning/scouting.py",
+        "tests/test_tuning_phase.py",
+        "src/librsi/tuning/collection.py",
+        "docs/tuning-batch.md",
+        "tests/test_tuning_phase.py::test_one_static_analysis_and_one_module_compile_per_phase",
+        "tests/test_tuning_phase.py::test_opening_multiple_windows_shares_reads_but_never_across_replay",
+        "tests/test_tuning_phase.py::test_read_count_through_pricing_is_independent_of_the_number_of_operations",
+        "tests/test_tuning_phase.py::test_exit_drift_discards_every_prepared_trial",
+        "tests/test_tuning_phase.py::test_a_copied_context_cannot_reuse_any_panel_after_exit",
+        "tests/test_tuning_phase.py::test_binding_is_scoped_to_one_approved_component_and_one_project",
+        "tests/test_tuning_phase.py::test_thread_inheriting_the_context_cannot_use_the_parent_phase",
+        "tests/test_tuning_phase.py::test_child_task_cannot_use_the_parent_phase",
+        "tests/test_tuning_phase.py::test_only_verified_maps_and_unambiguous_selected_examples_are_usable",
+        "tests/test_tuning_phase.py::test_phase_rechecks_the_loaded_module_and_previously_bound_callable",
+        "tests/test_tuning_phase.py::test_substitutes_share_the_phase_and_must_still_be_the_original_implementation"
+      ],
       "effect": "not applicable"
     },
     "E-42": {

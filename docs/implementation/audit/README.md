@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1557 distinct tests across the reviews and work register, including 605 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1574 distinct tests across the reviews and work register, including 609 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 48 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 50 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,18 +37,18 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1219 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1231 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-32, H-99
+**Locally actionable** · H-99
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-32, H-99, X-03, X-04
-2. D-33, E-42, X-05
+1. H-99, X-03, X-04
+2. E-42, X-05
 3. R-24
 4. R-02
 5. R-03
@@ -266,11 +266,11 @@ Wave | Task | Needs | State | Effect
 30 | [E-31](#e-31) Exercise the cheaper policy and economic screen from an installed package | E-30, R-20 | checked | not applicable
 30 | [H-97](#h-97) Count comparable uses before pricing grouped work | D-26, H-85 | checked | not applicable
 30 | [H-98](#h-98) Recheck cancellation after the final host revision read | H-95, H-78 | checked | not applicable
-31 | [D-32](#d-32) Prepare usable comparisons and retain every hold in a collection | D-31, H-97 | planned | not applicable
+31 | [D-32](#d-32) Prepare usable comparisons and retain every hold in a collection | D-31, H-97 | checked | not applicable
 31 | [E-39](#e-39) Compare observed and estimated investigation costs on a shipping workflow | D-29, H-90 | measured | mixed
 31 | [H-62](#h-62) Settle a serving recommendation against the complete host clock | E-28, H-59, H-60, H-61 | checked | not applicable
 32 | [D-30](#d-30) Independently qualify a fixed setting for a versioned job | E-39, H-84, H-82 | checked | not applicable
-32 | [D-33](#d-33) Share a checked inventory during bulk planning | D-31, D-32 | planned | not applicable
+32 | [D-33](#d-33) Share a checked inventory during bulk planning | D-31, D-32 | checked | not applicable
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
 33 | [E-41](#e-41) Check the same fixed option with and without a direct comparator | D-30, D-31, E-39 | measured | mixed
@@ -530,8 +530,8 @@ Static costs are hypotheses. Resolve ambiguous evidence with the host.
 Related work includes B36, DSC-012.
 
 - [`understand.md`](../../../docs/understand.md)
-- [`understand`](../../../src/librsi/discovery/understand/__init__.py#L357)
-- [`literal_examples`](../../../src/librsi/discovery/understand/__init__.py#L362)
+- [`understand`](../../../src/librsi/discovery/understand/__init__.py#L361)
+- [`literal_examples`](../../../src/librsi/discovery/understand/__init__.py#L366)
 - [`test_multiple_scripts_aliases_graph_and_measurement_priorities`](../../../tests/test_understand.py#L95)
 - [`test_cli_offers_read_only_json_and_measurement_summary`](../../../tests/test_understand.py#L542)
 - [`test_untrusted_sources_never_execute_or_leak_values`](../../../tests/test_understand.py#L285)
@@ -585,7 +585,7 @@ Trusted plain functions and direct literal assertions only. The host owns global
 Related work includes B36, B46.
 
 - [`tuning-project.md`](../../../docs/tuning-project.md)
-- [`Project.bind`](../../../src/librsi/tuning/project.py#L139)
+- [`Project.bind`](../../../src/librsi/tuning/project.py#L220)
 - [`select`](../../../src/librsi/tuning/selection.py#L26)
 - [`test_a_faster_incompatible_method_is_not_efficacy_evidence`](../../../tests/test_tuning_project.py#L47)
 - [`test_contracts_cannot_become_holdouts_or_bypass_the_call_cap`](../../../tests/test_tuning_project.py#L125)
@@ -2646,7 +2646,7 @@ Assumes a trusted host and a stable project between checks. No cross-process cac
 Related work includes DSC-011, DSC-089.
 
 - [`_Screened.accepts`](../../../src/librsi/discovery/onboarding.py#L66)
-- [`Project._current`](../../../src/librsi/tuning/project.py#L84)
+- [`Project._current`](../../../src/librsi/tuning/project.py#L114)
 - [`tuning-project.md`](../../../docs/tuning-project.md)
 - [`test_choice_screen_reuse_keeps_fresh_reads_and_cancellation`](../../../tests/test_tuning_screen.py#L40)
 - [`test_constructed_or_replaced_projects_cannot_claim_a_previous_screen`](../../../tests/test_tuning_screen.py#L64)
@@ -4580,6 +4580,18 @@ Planning makes no application calls. The host still specifies trusted operations
 
 Related work includes B36, B46, DSC-016, ECO-008.
 
+- [`collection.py`](../../../src/librsi/tuning/collection.py)
+- [`test_tuning_batch_plan.py`](../../../tests/test_tuning_batch_plan.py)
+- [`tuning-batch.md`](../../../docs/tuning-batch.md)
+- [`tuning-scout.md`](../../../docs/tuning-scout.md)
+- [`README.md`](../../../README.md)
+- [`test_prepare_supported_five_percent_operation_and_explain_held_leaders`](../../../tests/test_tuning_batch_plan.py#L80)
+- [`test_all_held_plan_keeps_conflicts_missing_data_and_overrides`](../../../tests/test_tuning_batch_plan.py#L124)
+- [`test_checked_prices_and_sparse_evidence_do_not_expand_permission`](../../../tests/test_tuning_batch_plan.py#L152)
+- [`test_unavailable_plans_report_native_blockers_without_execution`](../../../tests/test_tuning_batch_plan.py#L191)
+- [`test_malformed_later_comparison_releases_earlier_plans`](../../../tests/test_tuning_batch_plan.py#L202)
+- [`test_change_during_final_plan_never_returns_a_partial_batch`](../../../tests/test_tuning_batch_plan.py#L221)
+
 ### D-33
 
 **Share a checked inventory during bulk planning**
@@ -4589,6 +4601,24 @@ Count actual project reads for multiple operations. Reuse a checked inventory on
 The host must keep the application stationary during planning. A checked phase gives no durable freshness guarantee.
 
 Related work includes DSC-016, B36.
+
+- [`__init__.py`](../../../src/librsi/discovery/understand/__init__.py)
+- [`project.py`](../../../src/librsi/tuning/project.py)
+- [`scouting.py`](../../../src/librsi/tuning/scouting.py)
+- [`test_tuning_phase.py`](../../../tests/test_tuning_phase.py)
+- [`collection.py`](../../../src/librsi/tuning/collection.py)
+- [`tuning-batch.md`](../../../docs/tuning-batch.md)
+- [`test_one_static_analysis_and_one_module_compile_per_phase`](../../../tests/test_tuning_phase.py#L63)
+- [`test_opening_multiple_windows_shares_reads_but_never_across_replay`](../../../tests/test_tuning_phase.py#L90)
+- [`test_read_count_through_pricing_is_independent_of_the_number_of_operations`](../../../tests/test_tuning_phase.py#L114)
+- [`test_exit_drift_discards_every_prepared_trial`](../../../tests/test_tuning_phase.py#L132)
+- [`test_a_copied_context_cannot_reuse_any_panel_after_exit`](../../../tests/test_tuning_phase.py#L158)
+- [`test_binding_is_scoped_to_one_approved_component_and_one_project`](../../../tests/test_tuning_phase.py#L184)
+- [`test_thread_inheriting_the_context_cannot_use_the_parent_phase`](../../../tests/test_tuning_phase.py#L207)
+- [`test_child_task_cannot_use_the_parent_phase`](../../../tests/test_tuning_phase.py#L220)
+- [`test_only_verified_maps_and_unambiguous_selected_examples_are_usable`](../../../tests/test_tuning_phase.py#L239)
+- [`test_phase_rechecks_the_loaded_module_and_previously_bound_callable`](../../../tests/test_tuning_phase.py#L255)
+- [`test_substitutes_share_the_phase_and_must_still_be_the_original_implementation`](../../../tests/test_tuning_phase.py#L270)
 
 ### E-42
 

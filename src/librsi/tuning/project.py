@@ -7,13 +7,23 @@ import hashlib
 import inspect
 import marshal
 import warnings
-from collections.abc import Sequence
+from asyncio import current_task
+from collections.abc import Collection, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path
+from threading import get_ident
 from types import CodeType
 
 from ..discovery.onboarding import _content_rules, _inventory, _Screened
-from ..discovery.understand import ApplicationMap, literal_examples, understand
+from ..discovery.understand import (
+    ApplicationMap,
+    Example,
+    _scan_entries,
+    literal_examples,
+    understand,
+)
 from ._binding import Fn
 from ._cases import Case
 
@@ -43,6 +53,26 @@ class _Inventory:
 
     files: dict[str, bytes]
     modules: dict[Path, _Module] = field(default_factory=dict, init=False)
+
+
+def _task() -> object:
+    try:
+        return current_task()
+    except RuntimeError:  # Ordinary synchronous callers have no running event loop.
+        return None
+
+
+@dataclass(slots=True, repr=False)
+class _Bindings:
+    owner: Project
+    inventory: _Inventory
+    panels: dict[str, tuple[Example, ...] | None]
+    thread: int = field(default_factory=get_ident)
+    task: object = field(default_factory=_task)
+    bound: dict[str, Fn] = field(default_factory=dict)
+
+
+_active: ContextVar[dict[int, _Bindings] | None] = ContextVar("project_bindings", default=None)
 
 
 def _defaults_match(args: ast.arguments, function: Fn) -> bool:
@@ -95,6 +125,57 @@ class Project:
         """Refuse a stale result on reopen or before a local decision."""
         self._current()
 
+    @contextmanager
+    def _binding_phase(self, names: Collection[str]) -> Iterator[None]:
+        """Share one analysis for a synchronous batch of approved bindings.
+
+        Never span an application replay or trial. An ordinary check always
+        reads from disk, including checks made inside this scope.
+        """
+        inventory = self._current()
+        application, cases = _scan_entries(inventory.files)
+        if application.root != self.application.root:
+            raise ValueError("application map changed since inspection")
+        panels = {
+            name: None if name in cases.conflicts else tuple(cases.examples.get(name, {}).values())
+            for name in names
+        }
+        del application, cases
+        phase = _Bindings(self, inventory, panels)
+        local = {id(self): phase}
+        token = _active.set(local)
+        try:
+            yield
+        finally:
+            # ContextVar.reset alone cannot disarm a copied context.
+            local.clear()
+            _active.reset(token)
+        # Only a successful phase can hand off windows or comparisons.
+        self.check()
+        for name, function in phase.bound.items():
+            if self._match(function, inventory)[0] != name:
+                raise ValueError("a selected implementation changed during binding")
+
+    def _bindings(self) -> _Bindings | None:
+        local = _active.get()
+        phase = local.get(id(self)) if local else None
+        if (
+            phase is not None
+            and phase.owner is self
+            and phase.thread == get_ident()
+            and phase.task is _task()
+        ):
+            return phase
+        return None
+
+    def _binding_inventory(self, name: str, substitutes: Mapping[str, Fn]) -> _Inventory:
+        """Verify substitutes against the same files as their selected incumbent."""
+        phase = self._bindings()
+        if phase is not None and name in phase.panels:
+            phase.bound.update(substitutes)
+            return phase.inventory
+        return self._current()
+
     def _match(self, function: Fn, entries: _Inventory) -> tuple[str, ast.arguments]:
         """Resolve a callable in a single inspected snapshot without reading test inputs."""
         if not inspect.isfunction(function):
@@ -138,6 +219,17 @@ class Project:
 
     def bind(self, function: Fn) -> tuple[str, tuple[Case, ...]]:
         """Match the supplied function, its source bytes and the independent inventory."""
+        phase = self._bindings()
+        if phase is not None:
+            name, _ = self._match(function, phase.inventory)
+            if name in phase.panels:
+                # Each selected component gets exactly one panel. Rebinding
+                # must never reuse mutable test data handed to a caller.
+                panel = phase.panels.pop(name)
+                if panel is None:
+                    raise ValueError("the same input has conflicting expected results")
+                phase.bound[name] = function
+                return name, tuple(Case.call(a, kw, expected=y) for a, kw, y in panel)
         name, _ = self._match(function, self._current())
         fixtures = literal_examples(
             self.directory, name, expected_root=self.application.root, exclude=self.exclude

@@ -131,7 +131,13 @@ else:
 Run the [freight example](../examples/freight/run.py) with
 `python -I examples/freight/run.py`. Its [measured results](implementation/audit/freight/results.md)
 include missed opportunities, the cost of serving a recommendation and
-a comparison with setting the option directly.
+a comparison with setting the option directly. If one setting can serve
+a whole job, [check it against the best available direct option](implementation/audit/freight/fixed-results.md).
+
+To try the [complete batch example](tuning-batch.md), approve a module
+for discovery and a set of eligible operations for one joint capture.
+Use `prepare_many` when a hold on the first operation should leave other
+supported comparisons visible.
 
 For a workflow that calls more than one promising function, collect
 separate examples in **one** new workflow. Choose the exact functions or

@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from math import ceil
 from threading import Lock
 from typing import TYPE_CHECKING, Any, SupportsIndex, TypedDict, Unpack
 
 from ..autonomous import Budget, ImpactPolicy, Objective
-from ..identity import FrozenMap
+from ..identity import FrozenMap, digest
 from ..resources import AllocationPolicy, Cancelled
 from ._binding import Fn
 from ._collection import collect_windows
@@ -28,7 +28,8 @@ if TYPE_CHECKING:
 _DEFAULT = AllocationPolicy()
 
 type Operation = str | Fn
-type Setting[T] = T | Mapping[str, T] | Mapping[Fn, T] | Mapping[Operation, T]
+type _PerOperation[T] = Mapping[str, T] | Mapping[Fn, T] | Mapping[Operation, T]
+type Setting[T] = T | _PerOperation[T]
 
 
 class _Options(TypedDict, total=False):
@@ -78,6 +79,22 @@ class _Prepared:
     groups: int
 
 
+def _hold(info: FrozenMap) -> str | None:
+    if info["state"] == "conflict":
+        return "conflicting-answers"
+    if info["state"] == "cancelled":
+        raise Cancelled("collection cancelled")
+    if info["state"] not in ("full", "collected") or info["pending"]:
+        raise RuntimeError("capture is no longer available")
+    if info["dropped"] or info["overrides"]:
+        return "incomplete-capture"
+    if not info["accepted"]:
+        return "no-observations"
+    if info["groups"] < 4:
+        return "insufficient-groups"
+    return None
+
+
 class CaptureSet:
     """Private windows with one observation scope and individually authorized trials.
 
@@ -108,16 +125,19 @@ class CaptureSet:
         capacities = _expand(ranking, names, capacity)
         limits = _expand(ranking, names, max_bytes)
         self._ranking = ranking
-        self._windows: dict[str, Capture[..., Any]] = {
-            name: ranking.capture(
-                component=name,
-                group=groups[name],
-                capacity=capacities[name],
-                max_bytes=limits[name],
-            )
-            for name in names
-        }
+        with ranking._project._binding_phase(names):
+            self._windows: dict[str, Capture[..., Any]] = {
+                name: ranking.capture(
+                    component=name,
+                    group=groups[name],
+                    capacity=capacities[name],
+                    max_bytes=limits[name],
+                )
+                for name in names
+            }
         self._plans: dict[str, _Prepared] = {}
+        self._planning: set[str] = set()
+        self._batch: FrozenMap | None = None
         self._lock = Lock()
         self._state = "open"
 
@@ -166,9 +186,11 @@ class CaptureSet:
             raise
         return self.summary()
 
-    def _check(self) -> None:
+    def _check(self, *, pricing: bool = False) -> None:
         if self._state == "cancelled":
             raise Cancelled("collection cancelled")
+        if pricing and self._state == "planned":
+            return
         if self._state != "collected":
             raise RuntimeError("complete one collection before planning")
 
@@ -179,15 +201,113 @@ class CaptureSet:
             self._check()
             if name not in self._windows:
                 raise ValueError("operation is outside this collection")
-        groups = self._windows[name].summary()["groups"]
-        trial = self._windows[name].prepare(**options)
-        structure = shape(trial)
+            if name in self._planning:
+                raise RuntimeError("operation already being prepared")
+            self._planning.add(name)
+        try:
+            groups = self._windows[name].summary()["groups"]
+            trial = self._windows[name].prepare(**options)
+            entry = _Prepared(trial, shape(trial), groups)
+            with self._lock:
+                if self._state == "cancelled":
+                    trial.cancel()
+                    raise Cancelled("collection cancelled")
+                self._plans[name] = entry
+            return trial
+        finally:
+            with self._lock:
+                self._planning.remove(name)
+
+    def prepare_many(
+        self,
+        *,
+        budget: Setting[Budget] | None = None,
+        verification: _PerOperation[_Verification] | None = None,
+        impact: Setting[ImpactPolicy] | None = None,
+        repeats: int = 3,
+        trials: int = 8,
+        seed: int = 0,
+    ) -> FrozenMap:
+        """Prepare elapsed-time comparisons for this entire collection, without dispatch.
+
+        Use this once instead of calling prepare for individual operations.
+        A missing sample, incomplete capture or insufficient groups holds only
+        its own operation. Invalid plans and changes during preparation fail
+        the entire batch. Call prioritize separately to price all the options.
+        """
+        if type(trials) is not int or not 1 <= trials <= 4096:
+            raise ValueError("supply a positive challenger count of at most 4096")
+        if type(repeats) is not int or not 1 <= repeats <= 101:
+            raise ValueError("use 1 to 101 repeats for timing")
+        if type(seed) is not int:
+            raise TypeError("supply an integer seed")
+        if (impact is None) != (verification is None):
+            raise ValueError("supply an impact policy and fresh verification cases together")
+        ranking, names = self._ranking, self.components
+        budgets = {} if budget is None else _expand(ranking, names, budget)
+        if any(not isinstance(v, Budget) for v in budgets.values()):
+            raise TypeError("supply a Budget for each operation")
+        policies = {} if impact is None else _expand(ranking, names, impact)
+        if any(not isinstance(v, ImpactPolicy) for v in policies.values()):
+            raise TypeError("supply an ImpactPolicy for each operation")
+        answers: dict[str, _Verification] = {}
+        if verification is not None:
+            if not isinstance(verification, Mapping):
+                raise TypeError("supply verification by operation")
+            answers = _expand(ranking, names, verification)
+            if any(
+                not isinstance(v, (Mapping, Sequence)) or isinstance(v, (str, bytes))
+                for v in answers.values()
+            ):
+                raise TypeError("supply a sequence or mapping of cases per operation")
         with self._lock:
-            if self._state == "cancelled":
-                trial.cancel()
-                raise Cancelled("collection cancelled")
-            self._plans[name] = _Prepared(trial, structure, groups)
-        return trial
+            self._check()
+            if self._plans or self._planning:
+                raise RuntimeError("choose either individual or batch preparation")
+            self._state = "batch-planning"
+
+        prepared: dict[str, _Prepared] = {}
+        results = {}
+        try:
+            with ranking._project._binding_phase(names):
+                for name, window in self._windows.items():
+                    with self._lock:
+                        if self._state == "cancelled":
+                            raise Cancelled("collection cancelled")
+                    info = window.summary()
+                    reason = _hold(info)
+                    blockers: tuple[str, ...] = ()
+                    if reason:
+                        window.cancel()
+                    else:
+                        trial = window.prepare(
+                            budget=budgets.get(name),
+                            verification=answers.get(name),
+                            impact=policies.get(name),
+                            trials=trials,
+                            repeats=repeats,
+                            seed=seed,
+                        )
+                        prepared[name] = _Prepared(trial, shape(trial), info["groups"])
+                        blockers = trial.plan["blockers"]
+                    results[name] = {
+                        "state": reason or ("blocked" if blockers else "prepared"),
+                        "blockers": blockers,
+                        "counts": info,
+                    }
+            report = FrozenMap(results)
+            with self._lock:
+                if self._state == "cancelled":
+                    raise Cancelled("collection cancelled")
+                self._plans = prepared
+                self._batch = report
+                self._state = "planned"
+            return report
+        except BaseException:
+            for entry in prepared.values():
+                entry.trial.cancel()
+            self.cancel()
+            raise
 
     def prioritize(
         self,
@@ -212,18 +332,19 @@ class CaptureSet:
         Use the explicit prioritize API for other objectives and price units.
         """
         with self._lock:
-            self._check()
+            self._check(pricing=True)
             plans = dict(self._plans)
-        if not plans:
+            batch = self._batch
+        if not plans and batch is None:
             raise ValueError("prepare at least one trial first")
         if not isinstance(policy, AllocationPolicy):
             raise TypeError("supply an allocation policy")
         timings = History(history, timing_scope, require_timing)
         ranking = self._ranking
         ranking._project.check()
-        names = tuple(plans)
-        floors = _expand(ranking, names, call_floor_ns)
-        overhead = _expand(ranking, names, overhead_ns)
+        names = tuple(plans) if batch is None else self.components
+        floors = {k: _ns(v) for k, v in _expand(ranking, names, call_floor_ns).items()}
+        overhead = {k: _ns(v) for k, v in _expand(ranking, names, overhead_ns).items()}
         profiles = {p.component: p for p in ranking.profile.functions}
         estimates = []
         prices = {}
@@ -296,7 +417,7 @@ class CaptureSet:
             # even the finite-float range accepted by TrialEstimate. Retain the
             # full price in the receipt and stop before forecasting this option.
             estimates.append(TrialEstimate(trial, next_cost=min(cost, 2**63)))
-        return _prioritize(
+        decision = _prioritize(
             ranking.profile,
             estimates,
             application=ranking.application,
@@ -307,3 +428,15 @@ class CaptureSet:
             minimum_time_coverage=ranking._minimum_time_coverage,
             prices=prices,
         )
+        if batch is not None:
+            body = decision.report.to_dict()
+            body.pop("root")
+            body["schema"] = "librsi.collection-decision/v1"
+            rows = body["trials"]
+            for name, capture in batch.items():
+                row = rows.setdefault(name, {"decision": capture["state"]})
+                row["capture"] = capture
+            decision = replace(decision, report=FrozenMap({**body, "root": digest(body)}))
+        with self._lock:
+            self._check(pricing=True)
+        return decision

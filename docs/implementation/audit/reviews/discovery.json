@@ -228,7 +228,10 @@
       "src/librsi/tuning/_modules.py::ModuleProject.check_members",
       "src/librsi/tuning/_modules.py::ModuleProject.guard_for",
       "src/librsi/tuning/pilot.py::PilotStudy._check",
-      "src/librsi/tuning/followup.py::FollowUp._check"
+      "src/librsi/tuning/followup.py::FollowUp._check",
+      "src/librsi/tuning/collection.py::CaptureSet.prepare_many",
+      "src/librsi/tuning/project.py::Project._binding_phase",
+      "src/librsi/tuning/project.py::Project.bind"
     ],
     "tests": [
       "tests/test_dsc_onboarding.py::test_dsc_016_baseline",
@@ -260,10 +263,22 @@
       "tests/test_tuning_owner_cancel.py::test_withdraw_another_pilot_member_during_the_dispatch_check",
       "tests/test_tuning_owner_cancel.py::test_cancel_during_final_pilot_decision_retains_all_confirmed_work",
       "tests/test_tuning_owner_cancel.py::test_cancel_followup_before_second_dispatch_retains_first_invoice",
-      "tests/test_tuning_owner_cancel.py::test_withdraw_followup_at_final_handoff_preserves_original_evidence"
+      "tests/test_tuning_owner_cancel.py::test_withdraw_followup_at_final_handoff_preserves_original_evidence",
+      "tests/test_tuning_batch_plan.py::test_prepare_supported_five_percent_operation_and_explain_held_leaders",
+      "tests/test_tuning_batch_plan.py::test_all_held_plan_keeps_conflicts_missing_data_and_overrides",
+      "tests/test_tuning_batch_plan.py::test_checked_prices_and_sparse_evidence_do_not_expand_permission",
+      "tests/test_tuning_batch_plan.py::test_unavailable_plans_report_native_blockers_without_execution",
+      "tests/test_tuning_batch_plan.py::test_malformed_later_comparison_releases_earlier_plans",
+      "tests/test_tuning_batch_plan.py::test_change_during_final_plan_never_returns_a_partial_batch",
+      "tests/test_tuning_phase.py::test_one_static_analysis_and_one_module_compile_per_phase",
+      "tests/test_tuning_phase.py::test_read_count_through_pricing_is_independent_of_the_number_of_operations",
+      "tests/test_tuning_phase.py::test_exit_drift_discards_every_prepared_trial",
+      "tests/test_tuning_phase.py::test_thread_inheriting_the_context_cannot_use_the_parent_phase",
+      "tests/test_tuning_phase.py::test_child_task_cannot_use_the_parent_phase",
+      "tests/test_tuning_phase.py::test_substitutes_share_the_phase_and_must_still_be_the_original_implementation"
     ],
     "verdict": "covered",
-    "finding": "Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target. A previously counted duplicate could alter the tie breaker under a substitute. Capture now drops the entire conflicting window. Qualification cannot project a gain on an unsupported live call form. A later serving comparison rejects old capture families, aliasing under a substitute function's defaults and underfunded panels before dispatch. A losing alternative can no longer veto a valid new keyword form. A direct control must bind every call it receives, and advice checks its code and defaults. Reopening completed work requires the original host time when priced. A changed series fails verification even under a new report digest. An explicit menu replaces automatic choices only for that function. Its project tests and typed defaults still have to match before a candidate can be compared. Optional profiling attributes only active segments of directly consumed generator expressions. The source site, consumer identity and synchronous caller must match. One economic use remains one outer invocation. An approved, already loaded Python module now supplies its own list of tunable definitions without imports or dynamic exports. Replacing the selected definition on callback five stops seven remaining calls. Collection, trial dispatch and use still require separate authority. Cancellation during the final revision read formerly admitted a later dispatch or selected setting. A coordinated two-thread check now stops pilot and follow-up handoff across all three modes while retaining issued work. Existing measurements can be inspected after cancellation.",
+    "finding": "Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target. A previously counted duplicate could alter the tie breaker under a substitute. Capture now drops the entire conflicting window. Qualification cannot project a gain on an unsupported live call form. A later serving comparison rejects old capture families, aliasing under a substitute function's defaults and underfunded panels before dispatch. A losing alternative can no longer veto a valid new keyword form. A direct control must bind every call it receives, and advice checks its code and defaults. Reopening completed work requires the original host time when priced. A changed series fails verification even under a new report digest. An explicit menu replaces automatic choices only for that function. Its project tests and typed defaults still have to match before a candidate can be compared. Optional profiling attributes only active segments of directly consumed generator expressions. The source site, consumer identity and synchronous caller must match. One economic use remains one outer invocation. An approved, already loaded Python module now supplies its own list of tunable definitions without imports or dynamic exports. Replacing the selected definition on callback five stops seven remaining calls. Collection, trial dispatch and use still require separate authority. Cancellation during the final revision read formerly admitted a later dispatch or selected setting. A coordinated two-thread check now stops pilot and follow-up handoff across all three modes while retaining issued work. Existing measurements can be inspected after cancellation. In a two-module check, the leader with 92% of measured time supplied only two groups, a second function returned unsupported values and the remaining function with 5% of the time was selected. The batch retained every omission, prepared no unusable trial and kept one callback allowance. Four planned operations used seven project reads per file, the same as one, with separate checks across workflow and pricing boundaries.",
     "gap": ""
   },
   "DSC-017": {

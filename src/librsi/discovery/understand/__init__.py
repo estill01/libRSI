@@ -342,7 +342,11 @@ def _scan(path: str | Path, exclude: Sequence[str]) -> tuple[ApplicationMap, Cas
     directory = Path(path).absolute()
     if any(ancestor.is_symlink() for ancestor in directory.parents):
         raise ValueError("supply a project path without symlinks")
-    entries = _inventory(directory, exclude)
+    return _scan_entries(_inventory(directory, exclude))
+
+
+def _scan_entries(entries: Mapping[str, bytes]) -> tuple[ApplicationMap, Cases]:
+    """Build the map and local examples from one screened inventory."""
     if any(not path.isprintable() or len(path.encode("utf-8")) > 512 for path in entries):
         raise ValueError("exclude files with unprintable or oversized relative paths")
     # Python can include a line of application source in a parser warning.
