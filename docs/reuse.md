@@ -8,7 +8,7 @@ and the cost of trying and declining a revision.
 
 A simple stationary calculation can screen out a poor investment. If
 the conservative incremental value of one future job after running costs
-is `g` and fixed setup costs `c`, the smallest profitable integer count
+is `g` and the additional setup cost `c` is nonnegative, the smallest profitable integer count
 is `floor(c / g) + 1` when `g > 0`. If `g ≤ 0` there is no break-even.
 Use `librsi.contextual.ReuseEconomics` for a discounted multi-period
 forecast. A prior or a forecast alone cannot establish a gain.
@@ -96,6 +96,68 @@ gain with a lower bound on its full setup cost. Define the best available
 direct options, their own setup bills, use horizon and what the selector
 can know at decision time. Ignoring a free alternative or letting a
 forecast see the realized future can reverse the answer.
+
+Call `screen_reuse` before invoking any evaluator. It needs only the
+host's stated bounds and never starts a search. Use one unit of value
+throughout. Each option's `setup_cost` is its entire one-time bill.
+`net_per_job` is recurring gain over doing nothing after operating costs,
+excluding setup. Include the strongest feasible alternatives, even when
+they have no training cost. Doing nothing is included automatically.
+
+For example, suppose a billing contract gives the following limits in
+points for the two-job pilot above. This fabricated calculation can be
+done before collecting the pilot data.
+
+```python
+from librsi.reuse import ReuseBounds, screen_reuse
+
+limit = screen_reuse(
+    scope="batch-layout/2026-v1",
+    jobs=2,
+    recursive=ReuseBounds(source="proposal-v1", setup_cost=(1, None), net_per_job=(None, 6)),
+    alternatives={
+        "original": ReuseBounds(source="current-v1", setup_cost=0, net_per_job=3),
+        "reinvest": ReuseBounds(source="direct-v1", setup_cost=0, net_per_job=(5.5, 6)),
+    },
+)
+assert limit.ruled_out and limit.blockers == ("reinvest",)
+assert limit.upper_per_job["reinvest"] == 0
+assert limit.first_possible == 3
+```
+
+At best, the extra half point per job exactly pays the one-point setup
+bill. Stop here for two jobs. Three jobs leave the question open if the
+same bounds still apply. A changed allocation of direct trials, cost
+schedule or workload mix requires a new calculation.
+
+* Supply exact amounts or inclusive `(low, high)` pairs. Use `None` for
+  an unbounded end, with zero as the lowest possible setup bill. The
+  calculation uses the cheapest setup and highest recurring gain for
+  recursion, and the most expensive setup and lowest gain for each
+  alternative. These four endpoints must be known. Identify the receipt
+  or assumption behind each option in `source`. A sample average or a
+  forecast alone supplies no hard bound.
+* Each `upper_per_job` entry is the maximum incremental net value per
+  job after spreading **both** setup bills across the requested jobs.
+  The limit must strictly exceed `minimum_net` per job against every
+  alternative. Values use exact fractions, reading floats as their
+  submitted decimal representations. Integers, `Decimal` and `Fraction`
+  are also accepted.
+* `first_possible` and `last_possible` describe the common integer range
+  across all alternatives. A cheaper setup with higher operating costs
+  can leave only a short window. If `first_possible` is `None`, the window
+  is empty. Otherwise a `None` end means no upper limit. An open window
+  makes no recommendation.
+
+To keep the check attached to a separately authorized matched pilot, pass
+`ceiling=limit` to `assess_reuse`. Use the same scope, horizon,
+`minimum_net` and direct arm names, including `original` and `reinvest`.
+The bounds must apply to each stream's nominal receipts. The pilot prices
+setup evaluations at the supplied tariff and allows any split of
+`other_cost` between setup and operation. It vetoes a receipt if no split
+fits. Stress prices and protected losses retain their own checks. The
+pilot evidence root includes the ceiling's `evidence_root`. Keep the
+underlying receipts and assumptions with it.
 
 In the [checkpoint study](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/checkpoint-results.md),
 even a perfect choice before future interruptions could save at most

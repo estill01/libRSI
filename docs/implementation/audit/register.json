@@ -1043,6 +1043,7 @@
         "E-11",
         "E-12",
         "E-13",
+        "E-14",
         "H-10",
         "H-11",
         "H-12",
@@ -2479,6 +2480,7 @@
         "D-12",
         "D-13",
         "E-13",
+        "E-14",
         "H-39",
         "H-42",
         "H-43",
@@ -2605,6 +2607,30 @@
         "tests/test_tuning_substitutes.py::test_reject_stale_substitute_and_project_inputs_in_fresh_panel",
         "tests/test_tuning_substitutes.py::test_explicit_alternative_capture_keeps_real_method_argument",
         "tests/test_tuning_substitutes.py::test_image_search_oracle_matches_every_request_and_breaks_ties_in_order"
+      ],
+      "effect": "not applicable"
+    },
+    "E-14": {
+      "title": "Screen the best possible return before spending",
+      "needs": [
+        "E-13",
+        "H-35"
+      ],
+      "state": "checked",
+      "links": [
+        "E2E-009"
+      ],
+      "acceptance": "Account for fixed and recurring costs and all direct controls including doing nothing. Derive the common interval of possible improvement with exact arithmetic. Permit a preflight to veto a matched pilot, never to establish benefit.",
+      "limit": "Only defensible stationary input bounds support an impossibility result. The checker reproduces all 32 checkpoint margins and 16 thresholds. An open window still requires a fresh matched experiment.",
+      "refs": [
+        "src/librsi/_reuse_ceiling.py::screen_reuse",
+        "src/librsi/reuse.py::assess_reuse",
+        "docs/reuse.md",
+        "tests/test_reuse_ceiling.py::test_checkpoint_receipts_reproduce_all_thresholds_and_net_bounds_without_a_workload",
+        "tests/test_reuse_ceiling.py::test_money_ties_large_integers_and_no_change_are_strict",
+        "tests/test_reuse_ceiling.py::test_all_alternatives_share_a_single_strict_integer_window",
+        "tests/test_reuse_ceiling.py::test_ceiling_vetoes_conflicts_but_never_upgrades_pilot_support",
+        "tests/test_reuse_ceiling.py::test_pilot_binding_rejects_unrelated_or_changed_preflight"
       ],
       "effect": "not applicable"
     }

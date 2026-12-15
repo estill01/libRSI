@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 945 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 950 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 818 distinct named checks, 468 appear in those reports. For 217 of 394 criteria, every named check has a record. For 77 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 820 distinct named checks, 468 appear in those reports. For 217 of 394 criteria, every named check has a record. For 77 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
@@ -133,13 +133,14 @@ Wave | Task | Needs | State | Effect
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
 7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | measured | mixed
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
+8 | [E-14](#e-14) Screen the best possible return before spending | E-13, H-35 | checked | not applicable
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
 10 | [D-13](#d-13) Find substitutes for functions without tuning parameters | H-45, D-12, D-09 | checked | not applicable
-11 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, H-39, H-42, H-43, H-44, H-45, R-10, R-11 | planned | not applicable
+11 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, H-39, H-42, H-43, H-44, H-45, R-10, R-11 | planned | not applicable
 12 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
 12 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
 12 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | implemented | not applicable
-13 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
+13 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
 14 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -1397,7 +1398,7 @@ Decision thresholds use decimal settlement and retained ratios when needed. Stud
 
 Related work includes E2E-009, AUD-011, B48.
 
-- [`assess_reuse`](../../../src/librsi/reuse.py#L117)
+- [`assess_reuse`](../../../src/librsi/reuse.py#L120)
 - [`analysis.py`](../../../benchmarks/recursion/analysis.py)
 - [`reuse.md`](../../../docs/reuse.md)
 - [`test_decimal_ties_cannot_clear_the_nominal_or_stress_margin`](../../../tests/test_reuse_decision.py#L109)
@@ -1764,3 +1765,22 @@ Related work includes DSC-089.
 - [`test_reject_stale_substitute_and_project_inputs_in_fresh_panel`](../../../tests/test_tuning_substitutes.py#L159)
 - [`test_explicit_alternative_capture_keeps_real_method_argument`](../../../tests/test_tuning_substitutes.py#L178)
 - [`test_image_search_oracle_matches_every_request_and_breaks_ties_in_order`](../../../tests/test_tuning_substitutes.py#L195)
+
+### E-14
+
+**Screen the best possible return before spending**
+
+Account for fixed and recurring costs and all direct controls including doing nothing. Derive the common interval of possible improvement with exact arithmetic. Permit a preflight to veto a matched pilot, never to establish benefit.
+
+Only defensible stationary input bounds support an impossibility result. The checker reproduces all 32 checkpoint margins and 16 thresholds. An open window still requires a fresh matched experiment.
+
+Related work includes E2E-009.
+
+- [`screen_reuse`](../../../src/librsi/_reuse_ceiling.py#L109)
+- [`assess_reuse`](../../../src/librsi/reuse.py#L120)
+- [`reuse.md`](../../../docs/reuse.md)
+- [`test_checkpoint_receipts_reproduce_all_thresholds_and_net_bounds_without_a_workload`](../../../tests/test_reuse_ceiling.py#L21)
+- [`test_money_ties_large_integers_and_no_change_are_strict`](../../../tests/test_reuse_ceiling.py#L53)
+- [`test_all_alternatives_share_a_single_strict_integer_window`](../../../tests/test_reuse_ceiling.py#L79)
+- [`test_ceiling_vetoes_conflicts_but_never_upgrades_pilot_support`](../../../tests/test_reuse_ceiling.py#L160)
+- [`test_pilot_binding_rejects_unrelated_or_changed_preflight`](../../../tests/test_reuse_ceiling.py#L184)

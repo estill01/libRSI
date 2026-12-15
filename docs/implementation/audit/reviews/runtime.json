@@ -898,7 +898,8 @@
       "benchmarks/recursion/ceiling.py::_summary",
       "docs/implementation/audit/recheck_ceiling.py::recheck",
       "docs/implementation/audit/evidence/checkpoint-ceiling.json.gz",
-      "docs/implementation/audit/evidence/checkpoint-report.json"
+      "docs/implementation/audit/evidence/checkpoint-report.json",
+      "src/librsi/_reuse_ceiling.py::screen_reuse"
     ],
     "tests": [
       "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs",
@@ -913,10 +914,12 @@
       "tests/test_audit_reuse.py::test_v1_reporting_is_limited_to_the_exact_archive",
       "tests/test_recursion_ceiling.py::test_closed_form_matches_every_practice_fault_draw_and_its_exact_probability",
       "tests/test_recursion_ceiling.py::test_incremental_cost_floor_and_strict_crossover",
-      "tests/test_recursion_ceiling.py::test_practice_archive_rechecks_without_running_the_processor"
+      "tests/test_recursion_ceiling.py::test_practice_archive_rechecks_without_running_the_processor",
+      "tests/test_reuse_ceiling.py::test_checkpoint_receipts_reproduce_all_thresholds_and_net_bounds_without_a_workload",
+      "tests/test_reuse_ceiling.py::test_ceiling_vetoes_conflicts_but_never_upgrades_pilot_support"
     ],
     "verdict": "inconclusive",
-    "finding": "The original 1,344-row study averages 14 synthetic families within eight paired seeds. Recalculation gives a recursive minus adaptive mean of −0.00127 and an adjusted interval of [−0.00635, 0.00381]. No candidate selector qualified. The registered fresh comparison tested 36 independent streams, two horizons, two generations and shifted inputs. No revision cleared qualification. Against the original, gross effects were zero. The 5,904 setup units made all eight net upper bounds negative at the registered price. Repricing paired gains and charges using the submitted decimal amounts prevented false positives at break-even. Rechecking all 32 original comparisons changed no decision. An independent checker reconstructs 2,240 measured checkpoint calls. Even perfect interval choices before faults could not repay the specified selector comparison at 2,048 ordinary uses. The frequent-fault bound leaves that horizon unresolved.",
+    "finding": "The original 1,344-row study averages 14 synthetic families within eight paired seeds. Recalculation gives a recursive minus adaptive mean of −0.00127 and an adjusted interval of [−0.00635, 0.00381]. No candidate selector qualified. The registered fresh comparison tested 36 independent streams, two horizons, two generations and shifted inputs. No revision cleared qualification. Against the original, gross effects were zero. The 5,904 setup units made all eight net upper bounds negative at the registered price. Repricing paired gains and charges using the submitted decimal amounts prevented false positives at break-even. Rechecking all 32 original comparisons changed no decision. An independent checker reconstructs 2,240 measured checkpoint calls. Even perfect interval choices before faults could not repay the specified selector comparison at 2,048 ordinary uses. The frequent-fault bound leaves that horizon unresolved. A preflight now reproduces the checkpoint study's 32 optimistic net bounds and 16 thresholds. It can rule out an investment, but cannot infer a positive effect from a possible window.",
     "gap": "The decision to try recursion lost value under these conditions. The incremental effect of an actually qualified revision is unidentified on this panel. There is no evidence for general transfer."
   },
   "E2E-010": {

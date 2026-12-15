@@ -12,6 +12,9 @@ from fractions import Fraction
 from statistics import mean
 from typing import Any
 
+from ._reuse_ceiling import ReuseBounds as ReuseBounds
+from ._reuse_ceiling import ReuseCeiling as ReuseCeiling
+from ._reuse_ceiling import screen_reuse as screen_reuse
 from .experimental import paired_effect
 from .experimental.evidence import _name
 from .experimental.statistics import _number
@@ -124,6 +127,7 @@ def assess_reuse(
     settings: int = 1,
     alpha: float = 0.05,
     minimum_net: float = 0.0,
+    ceiling: ReuseCeiling | None = None,
 ) -> ReuseDecision:
     """Compare to ordinary search, equal-effort reinvestment and doing nothing.
 
@@ -134,6 +138,8 @@ def assess_reuse(
     Integer receipts and the decimal representations of floats determine the
     bills, paired differences and means. Student intervals use floating point.
     Both the exact means and the reported bounds must clear the required margin.
+    An optional preflight ceiling must describe this plan and bound each
+    stream's nominal receipts. It can veto a pilot, never waive any check.
     """
     _name(scope)
     if (
@@ -164,6 +170,20 @@ def assess_reuse(
     horizons = {len(jobs) for jobs in roster.values()}
     if len(horizons) != 1:
         raise ValueError("a decision requires one common use horizon")
+    horizon = horizons.pop()
+    if ceiling is not None:
+        if not isinstance(ceiling, ReuseCeiling) or set(ceiling.alternatives) != set(arms[1:]):
+            raise ValueError("ceiling must cover the same direct controls as the pilot")
+        checked = screen_reuse(
+            scope=scope,
+            jobs=horizon,
+            recursive=ceiling.recursive,
+            alternatives=ceiling.alternatives,
+            minimum_net=minimum_net,
+        )
+        if ceiling != checked:
+            raise ValueError("changed ceiling or mismatched pilot scope, horizon or minimum")
+        ceiling = checked
 
     panel: dict[str, dict[str, ReuseOutcome]] = {s: {} for s in sorted(roster)}
     for outcome in outcomes:
@@ -202,6 +222,16 @@ def assess_reuse(
         {k: (row._net(tariff), row._stress()) for k, row in matched.items()}
         for matched in panel.values()
     ]
+    if ceiling is not None:
+        reasons.extend("ceiling/" + k for k in ceiling.blockers)
+        for k, bounds in {"recursive": ceiling.recursive, **ceiling.alternatives}.items():
+            for matched, bill in zip(panel.values(), invoices, strict=True):
+                receipt = matched[k]
+                if not bounds._fits(
+                    horizon, bill[k][0], tariff * receipt.setup, _amount(receipt.other_cost)
+                ):
+                    reasons.append("outside-bounds/" + k)
+                    break
     for control in (*arms[1:], "unchanged"):
         differences, adverse = [], []
         for bill in invoices:
@@ -237,8 +267,9 @@ def assess_reuse(
             minimum_net=minimum_net,
             arms=arms,
             outcomes=[m[k]._record() for m in panel.values() for k in arms],
+            **({"ceiling": ceiling.evidence_root} if ceiling is not None else {}),
         )
     )
     return ReuseDecision(
-        scope, horizons.pop(), len(panel), root, FrozenMap(effects), violations, tuple(reasons)
+        scope, horizon, len(panel), root, FrozenMap(effects), violations, tuple(reasons)
     )
