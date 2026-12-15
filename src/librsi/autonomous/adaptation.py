@@ -13,6 +13,7 @@ from ..identity import FrozenMap, canonical_json, digest
 from ..recursion import SelectorProblem, _controls, _TargetSearch
 from ..resources import Budget, BudgetExceeded, Ledger
 from ..search import Space
+from .preflight import SelectorPreflight
 
 if TYPE_CHECKING:
     from ..contextual import ReuseEconomics
@@ -39,6 +40,7 @@ class ContextualPolicy:
     panel_size: int = 2
     alpha: float = 0.05
     direct_controls: Sequence[str] = ()
+    preflight: SelectorPreflight | None = None
 
     def __post_init__(self) -> None:
         from ..contextual import ReuseEconomics
@@ -66,10 +68,16 @@ class ContextualPolicy:
             raise ValueError("declare finite numeric features before observing any outcomes")
         object.__setattr__(self, "features", FrozenMap(self.features))
         object.__setattr__(self, "direct_controls", _controls(self.direct_controls))
+        if self.preflight is not None:
+            if not isinstance(self.preflight, SelectorPreflight):
+                raise TypeError("supply a selector preflight")
+            if not set(self.direct_controls) <= self.preflight.alternatives.keys():
+                raise ValueError("supply bounds for every direct control in the comparison")
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "schema": 2 if self.direct_controls else 1,
+            "schema": 3 if self.preflight else (2 if self.direct_controls else 1),
+            **({"preflight": self.preflight.to_dict()} if self.preflight else {}),
             **({"direct_controls": list(self.direct_controls)} if self.direct_controls else {}),
             "pool": self.pool,
             "features": dict(self.features),
@@ -147,7 +155,9 @@ def pin(db: sqlite3.Connection, request: Request, scope: str) -> list[tuple[str,
         "scope TEXT NOT NULL, run TEXT PRIMARY KEY, context TEXT NOT NULL)"
     )
     db.execute("CREATE INDEX IF NOT EXISTS by_scope_v1 ON strategy_sources_v1(scope)")
-    if not request.recursive:
+    if not request.recursive or (
+        settings.preflight is not None and not request.plan()["recursion"]["ready"]
+    ):
         return []
     target = _context(request, scope, request.recursion_policy.downstream_trials)
     records = []
@@ -236,6 +246,11 @@ def select(
         "sources": len(state["records"]),
         "qualified": False,
     }
+    limit = request.recursion_policy.trials
+    if settings.preflight is not None:
+        quote = request.plan()["recursion"]["preflight"]
+        result["preflight"] = quote
+        limit = quote["candidate_limit"]
     if state.get("pending"):
         # No external invoice can be inferred from a missing local response.
         raise UnresolvedEvaluation(
@@ -251,6 +266,8 @@ def select(
         if "settlement" in state:
             result["settlement"] = state["settlement"]
         return result
+    if not limit:
+        return dict(result, stop_reason="preflight-hold")
     if len(examples) < 2 * size + 2:
         return dict(result, stop_reason="insufficient-independent-tasks")
     if not state["records"]:
@@ -323,7 +340,7 @@ def select(
     proposals = _history(journal, request).propose(
         tasks[0],
         initial=initial,
-        limit=request.recursion_policy.trials,
+        limit=limit,
         **context,
     )
     if not proposals:

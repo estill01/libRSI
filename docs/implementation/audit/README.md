@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1232 distinct tests across the reviews and work register, including 436 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1241 distinct tests across the reviews and work register, including 436 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 14 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 16 candidate inputs have changed. 3 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 956 distinct named checks, 468 appear in those reports. For 206 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 960 distinct named checks, 468 appear in those reports. For 206 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-33, H-68
+**Locally actionable** · H-68
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-33, H-68, X-03, X-04
+1. H-68, X-03, X-04
 2. R-22, X-05
 3. R-02
 4. R-03
@@ -202,7 +202,7 @@ Wave | Task | Needs | State | Effect
 24 | [E-26](#e-26) Specify a fresh matched cost check for project screening | H-54, E-25 | reviewed | not applicable
 24 | [E-30](#e-30) Offer a bounded, cost-aware screen against cheaper two-call policies | E-29, H-58 | checked | not applicable
 25 | [D-20](#d-20) Measure the recommended path under real serving and monitoring costs | D-19, H-56, H-57 | checked | not applicable
-25 | [E-33](#e-33) Compare forecast and funded searches before studying a selector | E-04, E-14, E-16, E-30 | active | untested
+25 | [E-33](#e-33) Compare forecast and funded searches before studying a selector | E-04, E-14, E-16, E-30 | checked | not applicable
 26 | [H-59](#h-59) Reconcile a later decision from the prior result, frozen plan and retained observations | D-20, H-57 | checked | not applicable
 27 | [H-60](#h-60) Keep advice and actual dispatch identical for type-sensitive settings | D-20, H-59 | checked | not applicable
 28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
@@ -1641,7 +1641,7 @@ Related work includes ECO-001, ADP-014.
 
 - [`RSI.reconcile_monitoring`](../../../src/librsi/autonomous/client.py#L349)
 - [`MonitoringJournal.reconcile`](../../../src/librsi/autonomous/monitoring_journal.py#L54)
-- [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L364)
+- [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L381)
 - [`_selector`](../../../src/librsi/autonomous/engine.py#L47)
 - [`test_hard_exit_blocks_unpaid_retries_across_native_callbacks`](../../../tests/test_callback_issuance.py#L120)
 - [`test_monitoring_receipt_retains_charge_and_permits_funded_retry`](../../../tests/test_callback_issuance.py#L162)
@@ -1946,7 +1946,7 @@ Related work includes E2E-009.
 - [`evaluate_direct`](../../../src/librsi/recursion.py#L224)
 - [`optimize_contextual`](../../../src/librsi/contextual.py#L441)
 - [`OrderedProbe`](../../../src/librsi/search/strategies.py#L35)
-- [`ContextualPolicy`](../../../src/librsi/autonomous/adaptation.py#L26)
+- [`ContextualPolicy`](../../../src/librsi/autonomous/adaptation.py#L27)
 - [`test_ordered_probe_follows_the_stronger_end_without_reading_hidden_options`](../../../tests/test_contextual_controls.py#L22)
 - [`test_direct_control_stops_after_development_without_reopening_the_panel`](../../../tests/test_contextual_controls.py#L45)
 - [`test_protected_control_can_veto_a_positive_incumbent_contrast`](../../../tests/test_contextual_controls.py#L74)
@@ -2642,7 +2642,7 @@ These are conditional estimates at the original measured effects.
 Related work includes EVA-011, DSC-089, B48.
 
 - [`reprice_impact`](../../../src/librsi/autonomous/scenario.py#L276)
-- [`Result.reprice_impact`](../../../src/librsi/autonomous/contracts.py#L448)
+- [`Result.reprice_impact`](../../../src/librsi/autonomous/contracts.py#L458)
 - [`Recommendation.reprice_impact`](../../../src/librsi/tuning/study.py#L167)
 - [`tuning-impact.md`](../../../docs/tuning-impact.md)
 - [`test_short_horizon_reverses_the_verification_projection_without_another_call`](../../../tests/test_impact_scenarios.py#L24)
@@ -3135,6 +3135,21 @@ Report the break-even count and preflight a proposed selector study against fund
 An application call is not necessarily a search. The host must identify genuinely comparable future work. A plausible investment does not establish transfer.
 
 Related work includes E2E-009, DSC-084.
+
+- [`SelectorPreflight._screen`](../../../src/librsi/autonomous/preflight.py#L79)
+- [`select`](../../../src/librsi/autonomous/adaptation.py#L225)
+- [`Request.plan`](../../../src/librsi/autonomous/contracts.py#L317)
+- [`adaptive-search.md`](../../../docs/adaptive-search.md)
+- [`selector_preflight.py`](../../../examples/selector_preflight.py)
+- [`test_profile_cannot_supply_the_assumed_searches_or_count_target_calls`](../../../tests/test_selector_preflight.py#L43)
+- [`test_depth_workload_and_real_compute_limits_veto_a_good_forecast`](../../../tests/test_selector_preflight.py#L74)
+- [`test_immutable_bounds_require_all_direct_options_and_finite_amounts`](../../../tests/test_selector_preflight.py#L99)
+- [`test_price_risk_discount_and_independent_direct_invoices_apply_before_history`](../../../tests/test_selector_preflight.py#L122)
+- [`test_discount_roundoff_cannot_fund_a_tie_against_a_direct_alternative`](../../../tests/test_selector_preflight.py#L145)
+- [`test_paid_comparison_respects_the_affordable_candidate_limit_and_replays`](../../../tests/test_selector_preflight.py#L161)
+- [`test_strong_direct_option_holds_selector_only_and_ordinary_search_still_runs`](../../../tests/test_selector_preflight.py#L188)
+- [`test_plausible_forecast_cannot_bypass_an_observed_direct_veto`](../../../tests/test_selector_preflight.py#L203)
+- [`test_example_keeps_an_open_question_separate_from_funded_evidence`](../../../tests/test_selector_preflight.py#L220)
 
 ### H-68
 

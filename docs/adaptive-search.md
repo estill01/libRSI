@@ -129,6 +129,91 @@ A caller cannot supply new training data or override the economics by
 changing the run ID. A successful selector is local to the investigation.
 Separate approval is required to change a serving selector.
 
+### Check funded reuse before comparing selectors
+
+A use means one **future search**. A call to the selected application
+does not count. This profile tests a selector on one representative
+case per development group with a fixed
+`downstream_trials` cap. It uses the chosen selector in one search over
+the entire development cohort, with whatever trial allowance remains.
+It schedules no further automatic uses. If you have no separately funded
+plan for comparable searches, set `funded_searches=0`.
+
+To check a proposal before reading history, attach a `SelectorPreflight`
+to your `ContextualPolicy`. For example, extend the policy above with
+illustrative bounds for a binary score and prepaid operating probes.
+
+```python
+from dataclasses import replace
+from librsi.autonomous import SelectorPreflight
+from librsi.reuse import ReuseBounds
+
+fallback = ReuseBounds(source="retain incumbent", setup_cost=0, net_per_job=(0, 1))
+guard = SelectorPreflight(
+    source="authorized three-probe workload",
+    funded_searches=1,
+    trials_per_search=3,
+    cases_per_search=1,
+    maximum_gain=1,
+    alternatives={"original": fallback, "reinvest": fallback, "grid": fallback},
+)
+guarded = replace(policy, preflight=guard, direct_controls=("grid",))
+```
+
+Pass `contextual=guarded` with `recursive=True` to `RSI.plan` and
+`RSI.improve`. Inspect `plan["recursion"]["preflight"]`. A hold sets
+`recursive_evaluations` to zero, bypasses selector history and leaves
+the allowance available for ordinary search. Check top-level `ready`
+separately. A funded comparison still needs compatible history, a
+credible forecast, sufficient live budget and fresh qualification.
+The profile records the quote under `result.recursion["preflight"]`.
+Its actual selector charge is `result.recursion["cost"]` evaluations.
+Changing the declaration requires a fresh request and evidence.
+
+* Declare an upper limit on the proposed search's recurring **utility**
+  over doing nothing in `maximum_gain`. Include downstream operating
+  costs such as `RecursionPolicy.cost_weight`. The screen converts this
+  limit using `value_per_unit`. For each alternative supply its setup
+  ceiling and recurring net floor in **value units**, including its own
+  costs. Include `original`, `reinvest` and each measured direct method.
+  Doing nothing enters automatically at zero cost and value. Extra
+  bounds can veto spending without adding measured arms.
+* The quote prices whole candidates at `cost_per_evaluation`, plus
+  `fixed_cost` once. Include prospective acquisition and other fees in
+  those prices. The screen reduces positive differences by `risk` and
+  uses the forecast's discounted timing mix. It limits the number of
+  candidates to those whose full comparison could strictly repay that
+  quote against every alternative, within the delegated budget. On a
+  financial veto it shows the one-candidate quote. Early stops can cost
+  less. With measured direct controls the comparison must also beat no
+  change by more than `minimum_gain`. These assumptions cannot establish
+  actual profitability.
+* `first_possible` and `last_possible` use the [reuse ceiling](reuse.md#check-the-most-a-new-selector-could-save)
+  for that quote with the same average discount per search. The
+  discounted counts use the forecast's floating annuity. A margin within
+  a few rounding units of break-even can still block spending. A missing
+  first count means no common profitable window. Each control shows
+  `one_search_net` at the end of period one, `forecast_net` for the
+  declared forecast and `funded_net` for its covered portion at the
+  same timing mix. A shorter funded horizon holds the selector study
+  until you revise the forecast. A depth or case-count mismatch gets
+  zero credit. The host must verify funding, independence and that the
+  workload, scorer and price assumptions actually match.
+
+For the earlier dispatch example, a 54-evaluation quote at one unit each
+needs at least 55 comparable searches if the best possible incremental
+value is one unit per search. One funded use leaves a shortfall of at
+least 53 against doing nothing. The profile's own eight-case search
+could receive 23 trials after that quote, a different task from the
+three-probe selector tests. A direct rule already guaranteed to reach
+the utility ceiling for free precludes a gain at any volume.
+
+Run `python examples/selector_preflight.py` for three planning scenarios
+including a measured grid arm in the quote. With 400 funded searches
+and an uncertain direct method the 78-evaluation quote leaves room
+for a gain. The example runs no jobs and supplies no effectiveness
+evidence.
+
 ### Economics and interruption
 
 Supply costs in the same unit as the value of gains. Count prospective

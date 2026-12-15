@@ -403,7 +403,11 @@ class Request:
                 "minimum_evaluations": price,
                 "ready": not blockers and extra >= price,
             }
-        elif self.recursive and self.contextual and self.contextual.direct_controls:
+        elif (
+            self.recursive
+            and self.contextual
+            and (self.contextual.direct_controls or self.contextual.preflight)
+        ):
             # This is an ex ante quote, not a decision to open the panels.
             width = max(independent, minimum)
             training = width - 2 * self.contextual.panel_size
@@ -418,6 +422,12 @@ class Request:
                 "maximum_quote": one + (self.recursion_policy.trials - 1) * training * trials,
                 "ready": not blockers and independent >= minimum and extra >= one,
             }
+            if self.contextual.preflight is not None:
+                quote = self.contextual.preflight._screen(self, plan, step=training * trials)
+                plan["recursion"].update(preflight=quote, ready=quote["ready"])
+                plan["recursive_evaluations"] = quote["quote_evaluations"] if quote["ready"] else 0
+                field = "trials_after_quote" if quote["ready"] else "trials_if_held"
+                plan["search_evaluations"] = quote["current_search"][field]
         return plan
 
 

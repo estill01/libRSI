@@ -9,10 +9,12 @@ from .contracts import Result, Target
 from .impact import ImpactPolicy
 from .journal import UnresolvedMeasurement, UnresolvedMonitoring
 from .maintenance import MaintenancePolicy
+from .preflight import SelectorPreflight
 
 __all__ = [
     "RSI",
     "ContextualPolicy",
+    "SelectorPreflight",
     "CalibratedEvaluator",
     "Target",
     "UnresolvedEvaluation",

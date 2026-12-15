@@ -4421,15 +4421,30 @@
         "E-16",
         "E-30"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "E2E-009",
         "DSC-084"
       ],
       "acceptance": "Report the break-even count and preflight a proposed selector study against funded comparable searches. Check case granularity, probe depth, price and direct alternatives without giving unearned credit for adoption.",
       "limit": "An application call is not necessarily a search. The host must identify genuinely comparable future work. A plausible investment does not establish transfer.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "src/librsi/autonomous/preflight.py::SelectorPreflight._screen",
+        "src/librsi/autonomous/adaptation.py::select",
+        "src/librsi/autonomous/contracts.py::Request.plan",
+        "docs/adaptive-search.md",
+        "examples/selector_preflight.py",
+        "tests/test_selector_preflight.py::test_profile_cannot_supply_the_assumed_searches_or_count_target_calls",
+        "tests/test_selector_preflight.py::test_depth_workload_and_real_compute_limits_veto_a_good_forecast",
+        "tests/test_selector_preflight.py::test_immutable_bounds_require_all_direct_options_and_finite_amounts",
+        "tests/test_selector_preflight.py::test_price_risk_discount_and_independent_direct_invoices_apply_before_history",
+        "tests/test_selector_preflight.py::test_discount_roundoff_cannot_fund_a_tie_against_a_direct_alternative",
+        "tests/test_selector_preflight.py::test_paid_comparison_respects_the_affordable_candidate_limit_and_replays",
+        "tests/test_selector_preflight.py::test_strong_direct_option_holds_selector_only_and_ordinary_search_still_runs",
+        "tests/test_selector_preflight.py::test_plausible_forecast_cannot_bypass_an_observed_direct_veto",
+        "tests/test_selector_preflight.py::test_example_keeps_an_open_question_separate_from_funded_evidence"
+      ],
+      "effect": "not applicable"
     },
     "H-68": {
       "title": "Check guardrails on the exact typed candidate",
