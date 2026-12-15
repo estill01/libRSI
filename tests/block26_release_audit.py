@@ -40,6 +40,7 @@ OBSERVATORY_ASSETS = (
     "static/studies.js",
     "static/trace.js",
     "static/learning.js",
+    "static/controllers.js",
     "static/history.js",
     "static/goals.js",
     "static/app.css",

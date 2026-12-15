@@ -12,6 +12,43 @@ const trace = (() => {
       : "Unknown";
   const count = (n, name, plural = name + "s") => num(n) + " " + (n === 1 ? name : plural);
   const signed = (value) => (Number.isFinite(value) && value > 0 ? "+" : "") + num(value);
+  // Display values stay factual. Callers escape any HTML inserted in the right column.
+  const meters = (usage, missing = "Unknown") => {
+    if (!usage || typeof usage !== "object") return missing;
+    const entries = Object.entries(usage);
+    return entries.map(([k, v]) => labelFor(k) + " " + valueFor(k, v)).join(" · ") || missing;
+  };
+  const state = (value, absent = "Unknown") =>
+    value === true
+      ? "Yes"
+      : value === false
+        ? "No"
+        : value == null || value === ""
+          ? absent
+          : typeof value === "number"
+            ? num(value)
+            : cap(value);
+  const pairs = (entries) =>
+    `<dl class="tracePairs">${entries
+      .filter(Boolean)
+      .map(([label, html]) => `<div><dt>${esc(label)}</dt><dd>${html}</dd></div>`)
+      .join("")}</dl>`;
+  const rows = (items) => `<div class="traceRows">${items.filter(Boolean).join("")}</div>`;
+  const line = (title, note = "", extra = "") => `<div class="between traceLine">
+    <span class="grow"><b>${esc(title)}</b>${note ? `<small>${esc(note)}</small>` : ""}</span>${extra}</div>`;
+  // Use this only for known, bounded counts on a common denominator.
+  function bar(label, value, maximum, kind = "") {
+    if (
+      !Number.isFinite(value) ||
+      !Number.isFinite(maximum) ||
+      maximum <= 0 ||
+      value < 0 ||
+      value > maximum
+    )
+      return "";
+    const description = label + " · " + num(value) + " of " + num(maximum);
+    return `<div class="traceBar ${kind}"><span>${esc(label)}</span><progress aria-label="${esc(description)}" value="${value}" max="${maximum}"></progress><b>${num(value)} / ${num(maximum)}</b></div>`;
+  }
   const link = (id, title) =>
     typeof id === "string" && /^native-[a-f0-9]{32}$/.test(id)
       ? go(urlFor(id), title, "arrow", "link")
@@ -116,7 +153,7 @@ const trace = (() => {
     const pane = () => {
       if (section === "activity") return activity(r);
       if (section === "cost")
-        return `<div class="traceSplit">${modelPanel(r) || card("Model activity", "cpu", "<p>No model receipts in the selected evidence.</p>")}<div class="stack loose">${budget(r)}${notes(r)}</div></div>`;
+        return `<div class="traceSplit"><div class="stack loose">${context.cost || ""}${modelPanel(r) || card("Model activity", "cpu", "<p>No model receipts in the selected evidence.</p>")}</div><div class="stack loose">${budget(r)}${notes(r)}</div></div>`;
       if (section === "source")
         return `<div class="traceSplit">${origin(r)}<div class="stack loose">${notes(r)}${decisionFacts(r)}</div></div>`;
       if (section === "measure")
@@ -138,6 +175,10 @@ const trace = (() => {
       </div>`;
   }
   function read(r) {
+    if (r.mode === "live" && r.plan.key === "network-verification" && networkView.verification)
+      return networkView.verification(r);
+    if (r.plan.key === "matching" && teaching.lesson(r)) return controllerView.matches(r);
+    if (r.mode === "native" && r.plan.key === "native-session") return controllerView.read(r);
     const adaptive = r.mode === "native" && r.plan.key === "native-learning";
     if (adaptive || (r.plan.key === "adaptive" && teaching.lesson(r))) return learningView.read(r);
     return null;
@@ -159,6 +200,7 @@ const trace = (() => {
         : "";
     return (
       labels +
+      (owner && r.plan.key === "native-session" ? controllerView.detail(e) : "") +
       (evidence.stage && evidence.threshold != null ? learningView.details(e, r) : "") +
       (child || prior
         ? `<div class="actions">${prior || ""}${child || ""}</div><small>Linked by the recorded identity. Child usage can already be included in the parent.</small>`
@@ -174,6 +216,12 @@ const trace = (() => {
     count,
     num,
     signed,
+    meters,
+    bar,
+    state,
+    pairs,
+    line,
+    rows,
     link,
     open,
     fact,
@@ -181,6 +229,7 @@ const trace = (() => {
     item,
     read,
     layout,
+    decisionFacts,
     detail,
     choose,
     reset: () => {

@@ -96,6 +96,14 @@ def test_writer_learns_from_failures_without_conflating_review_and_effect(
         for d in stage("training")
         if d["pass_number"] == 1 and d["role"] == "guardrail"
     ] == ["failed", "failed"]
+    opening, retried = stage("investigation")
+    assert [item["support"] for item in opening["hypotheses"]] == [2, 2]
+    retired, supported = retried["hypotheses"]
+    assert retired["status"] == "retired" and retired["retired_reason"] == "experiment-budget"
+    assert retired["policy_score"] == pytest.approx(0.7)
+    assert (retired["neutral"], retired["support"], retired["counterexamples"]) == (1, 1, 0)
+    assert supported["status"] == "supported" and supported["observations"] == 2
+    assert supported["policy_score"] == pytest.approx(0.9)
     assert stage("selection")[0]["selected"] == []
     assert stage("selection")[0]["basis"] == "none-accepted"
     assert all(
@@ -204,3 +212,5 @@ def test_demo_playback_cannot_change_an_application_or_repeat_work(
         assert "Approval root" not in initial and "Approval root" in latest
         assert "Screen  basis sole-leader" in latest and "Pass  sequence 2" in latest
         assert "active changed no" in initial and "active changed yes" in latest
+        assert "retired reason experiment-budget" not in initial
+        assert "retired reason experiment-budget · policy score 0.7" in latest

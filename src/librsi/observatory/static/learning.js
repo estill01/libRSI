@@ -150,6 +150,39 @@ const learningView = (() => {
         `<small>Mean over successful measurements. A proposal can improve one score and still miss another requirement. Open a row for the source and strategy reference.</small>`,
     );
   }
+  function investigation(pass) {
+    const e = pass.investigation;
+    if (!e) return "";
+    const { card, open, num, count, rows, line, state } = trace;
+    const hypotheses = e.evidence.hypotheses || [];
+    const body = rows(
+      hypotheses.map((h) => {
+        const score = pass.scores.find((x) => x.evidence.ordinal === h.ordinal);
+        const label = "Candidate " + num(h.ordinal);
+        const notes = [
+          score && title(pass, score.evidence) !== label ? title(pass, score.evidence) : "",
+          h.observations != null ? count(h.support, "supporting comparison") : "",
+          h.counterexamples != null ? count(h.counterexamples, "counterexample") : "",
+          h.neutral ? num(h.neutral) + " neutral" : "",
+          h.policy_score != null ? "Policy score " + num(h.policy_score) : "",
+          h.retired_reason ? "Retirement reason · " + cap(h.retired_reason) : "",
+        ];
+        return line(
+          label,
+          notes.filter(Boolean).join(" · "),
+          tag(state(h.status, "No verdict"), h.status === "supported" ? "violet" : ""),
+        );
+      }),
+    );
+    return card(
+      "Which hypotheses reached screening?",
+      "findings",
+      `<p>A gain on any objective can support a hypothesis. Only supported hypotheses can advance to the joint check of all objectives and guardrails.</p>${body}
+      <small>Policy scores summarize recorded evidence. Retirement stops a branch and can reflect a limit on further experiments. Neither support nor retirement authorizes a change.</small>`,
+      open(e, "Evidence"),
+      "learnSignals",
+    );
+  }
   function ranking(pass) {
     const e = pass.selection;
     if (!e) return "";
@@ -395,7 +428,7 @@ const learningView = (() => {
         (p) => `<section class="stack loose">
       ${intro(p, r)}
       <div class="traceSplit">
-        <div class="stack loose">${reasoning(p)}${scores(p)}${ranking(p)}${checks(p, false)}
+        <div class="stack loose">${reasoning(p)}${scores(p)}${investigation(p)}${ranking(p)}${checks(p, false)}
         ${p.end ? trace.card(p.end.title, "shield", `<p>${esc(p.end.detail)}</p>`, trace.open(p.end)) : ""}</div>
         <div class="stack loose">${path(r, p)}
         ${

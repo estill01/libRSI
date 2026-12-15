@@ -4,6 +4,7 @@
 const teaching = (() => {
   const intro = [
     "adaptive",
+    "matching",
     "cartons",
     "network",
     "recursion",

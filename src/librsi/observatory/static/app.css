@@ -1796,3 +1796,37 @@ dialog:has(.reviewFoot) {
 
 .rankLine {padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
 .rankLine>span small:last-child {display:block;margin-top:3px}
+
+
+.tracePairs {margin:0;display:grid;gap:10px;font-size:13px}
+.tracePairs>div {display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 16px;align-items:baseline}
+.tracePairs dt{color:var(--sub)}
+.tracePairs dd {margin:0;font-weight:600;font-variant-numeric:tabular-nums;min-width:0}
+.traceRows>*+* {border-top:1px solid var(--line)}
+.traceLine {display:flex;flex-wrap:wrap;padding:13px 0;font-size:13.5px}
+.traceLine:first-child{padding-top:0}
+.traceLine:last-child{padding-bottom:0}
+.traceLine>.grow {min-width:0;flex:1 1 53%}
+.traceLine small {display:block;margin-top:4px;color:var(--sub);line-height:1.5;font-size:12.5px}
+.traceLine>.actions{max-width:100%;flex-wrap:wrap}
+@media(max-width:540px){.traceLine>.grow{flex:1 0 65%}.traceLine{font-size:13px}}
+
+.traceSplitMetrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:12px;padding-block:4px}
+.trace .traceCard details>summary{cursor:pointer;padding:8px 0;font-size:13.5px;font-weight:600}
+.trace .traceCard details[open]>summary{margin-bottom:8px}
+
+
+.batchGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);align-items:start}
+.traceBar {font-size:12.5px;display:grid;grid-template-columns:minmax(84px,28%) minmax(60px,1fr) minmax(47px,max-content);gap:10px;align-items:center}
+.traceBar b{text-align:right;font-variant-numeric:tabular-nums}
+.traceBar progress{--meter:#6755df;appearance:none;display:block;width:100%;height:11px;color:var(--meter);border:none;border-radius:5px;background:#eceef7;overflow:hidden}
+.traceBar.base progress{--meter:#949fbd}
+.traceBar.win progress{--meter:#0b967c}
+.traceBar.hold progress{--meter:#c6782c}
+.traceBar progress::-webkit-progress-bar{background:#eceef7}
+.traceBar progress::-webkit-progress-value{background:var(--meter);border-radius:4px}
+.traceBar progress::-moz-progress-bar{background:var(--meter)}
+.controllerMore summary{color:var(--purple)}
+.controllerMore .traceCard{background:#f7f8ff;box-shadow:none;border:none;padding:14px}
+@media(max-width:1050px){.batchGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.traceRows .traceItem{flex-wrap:wrap;gap:8px}.traceRows .traceItem .grow{flex:1 1 65%}.traceRows .traceItem .tag{margin-left:34px}.traceRows .traceItem>.ico:last-child{margin-left:auto}}

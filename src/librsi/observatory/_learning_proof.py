@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable
 
 from ..comparison import CandidateAssessment, SelectionDecision
@@ -59,6 +60,7 @@ class Proof:
             else None
         )
         self.status: dict[str, str] = {}
+        self.signals: dict[str, Document] = {}
         if self.investigation is not None:
             self._branches(self.investigation)
         self.measurements: dict[str, set[str]] = {}
@@ -100,6 +102,7 @@ class Proof:
                 "Branch lacks a proposal",
             )
             self.status[snapshot.root] = branch.status
+            signals: Counter[str] = Counter()
             for evidence in branch.evidence:
                 # An investigation may stop on a failed measurement. For each
                 # completed evidence pair, check the exact before and after.
@@ -114,6 +117,15 @@ class Proof:
                     and (right := self.training.get((snapshot.root, case.ref)))
                 )
                 require(bound, "Investigation evidence differs from saved measurements")
+                signals[evidence.evidence_type] += 1
+            self.signals[snapshot.root] = dict(
+                retired_reason=branch.retired_reason,
+                policy_score=branch.belief.confidence,
+                support=signals["support"],
+                counterexamples=signals["counterexample"],
+                neutral=signals["null"],
+                observations=len(branch.evidence),
+            )
 
     def values(self, row: Observation) -> dict[str, float]:
         return dict(TaskMeasurement(row.value["output"], row.value["value"]).scores(self.ids))

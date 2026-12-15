@@ -133,6 +133,7 @@ const demoIcon = (key) =>
     {
       archive: "box",
       adaptive: "activity",
+      matching: "findings",
       cartons: "layers",
       reuse: "coin",
       context: "layers",
@@ -1011,7 +1012,8 @@ function present() {
         : "";
   const last = r.events.at(-1);
   const note = [
-    ["interrupted", "failed", "cancelled"].includes(r.state) &&
+    !rich &&
+      ["interrupted", "failed", "cancelled"].includes(r.state) &&
       (last.detail || "Usage can be incomplete."),
     last.cleanup,
   ]

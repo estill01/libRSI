@@ -135,3 +135,25 @@ The method named reformulate registers an **architecture** change. A private
 method label cannot justify claiming a problem reformulation. These figures
 are synthetic test invoices. They show that measured inputs alter a governed
 choice. They do not establish the value of an acquisition in a new application.
+
+## Inspect the operator view
+
+From a watched session, open **Decision path** for the eligible choices,
+proposal source, predictions and gates. Use **Measurements** for the latest
+available development comparison and retained rounds. Open **Costs & models**
+for individual action receipts, their ceilings, pending charges and inclusive
+totals. The decision and quotes become visible only at the account checkpoint.
+An earlier view contains the latest retained action receipts in reservation
+order. There is no saved wall-clock playback.
+
+The [browser check](browser.py) with `--only controllers` follows three fresh
+DSC-048 profiles. Two diagnostics informed either an acquisition or invention.
+The first session quoted 15 for the chosen action, settled 3 for the
+acquisition itself, reached the target at 29 and closed at 30 host dollars.
+The second closed at 27. The third exhausted its menu at 16 without a
+recommendation. A separate cancelled session retained a reservation of 8.
+The browser matched the original service snapshot and report. No profile
+changed while it was watched.
+
+For an executable explanation of why a controller might choose one method,
+another or neither, follow [the lookup demonstration](discovery-demo.md).

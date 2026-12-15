@@ -273,10 +273,11 @@
       ],
       "acceptance": "Use the same evidence for human, agent and downloaded views. Show why each stage mattered and what changed. Keep native work read-only.",
       "verify": "Verify the UI, service and reports agree on an adaptive pass and session. A prefix cannot display later findings.",
-      "state": "active",
-      "effect": "Browser, text and JSON agree for a labeled 16-step AdaptiveLoop pass with 18 adapter calls. Prefixes exclude later ranking and approval. Session UI check pending.",
+      "state": "checked",
+      "effect": "Watched, keyboard-accessible views matched text and JSON for a labeled 16-step AdaptiveLoop pass, three Discovery choices and an unsettled session. Earlier steps withheld ranking, approval and controller outcomes.",
       "evidence": [
         "docs/implementation/operations/reports.md",
+        "docs/implementation/operations/sessions.md",
         "docs/implementation/operations/browser.py",
         "tests/test_observe_decision_reports.py",
         "tests/test_adaptive_strategy_labels.py"
@@ -355,6 +356,25 @@
         "docs/implementation/operations/invention.md",
         "tests/test_observe_invention.py"
       ]
+    },
+    {
+      "id": "C8",
+      "title": "Explain competing native hypotheses",
+      "needs": [
+        "C4",
+        "E4"
+      ],
+      "capabilities": [
+        "K01",
+        "K04",
+        "K32",
+        "K49"
+      ],
+      "acceptance": "Follow each recorded investigation branch from proposal through tests and redesign to support, rejection or retirement. Keep partial and unobserved knowledge distinct. Preserve ordinary runtime behavior.",
+      "verify": "Reconcile recorded thresholds and relationship counts against a real investigation in the browser, the report and native journal. Withhold later scores, handle missing evidence, retry and cancellation, reject substituted results and cap large rosters.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
     },
     {
       "id": "D1",
@@ -555,7 +575,7 @@
       "acceptance": "Keep useful guidance on inputs, fixed choices, autonomous steps, model roles and evidence independently of stored outcomes. Preserve old recording identity.",
       "verify": "Check all catalog entries and historical exports. Guidance must not claim an unobserved, cancelled or failed step occurred.",
       "state": "checked",
-      "effect": "Checked host choices, decision scope, evidence and boundaries for eleven first-party methods. The original archive remains byte-pinned. Three new examples reuse the native owners.",
+      "effect": "Checked host choices, decision scope, evidence and boundaries for twelve first-party methods. The original archive remains byte-pinned. New demonstrations reuse the native workflows.",
       "evidence": [
         "src/librsi/observatory/lessons.py",
         "tests/test_observe_playback.py",
@@ -604,11 +624,14 @@
       ],
       "acceptance": "Give demonstrations the same decision reading path as hosts. Contrast a failed learning pass with a measured follow-up, and a controller changing action with new evidence.",
       "verify": "Exercise explicit demo access, recorded playback without effects and a newly executed native journey. Mark fixture inference and immutable historical results.",
-      "state": "active",
-      "effect": "Measured SQLite retry reopened at 3 commits vs 10, no late rows on one generated stream. Sparse verification restored the baseline. Browser checks in progress.",
+      "state": "checked",
+      "effect": "A failed SQLite pass informed a retry at 3 vs 10 commits on one fresh stream. A sparse stream caused rollback. In four matching workloads, two choices held up, one stopped, one missed its closing target. 480 evaluations, four simulated dollars. Browser tested fresh starts, prefixes and read-only reopen.",
       "evidence": [
         "docs/implementation/operations/adaptive-demo.md",
-        "tests/test_observe_adaptive_demo.py"
+        "docs/implementation/operations/discovery-demo.md",
+        "docs/implementation/operations/browser.py",
+        "tests/test_observe_adaptive_demo.py",
+        "tests/test_observe_matching.py"
       ]
     },
     {
@@ -892,7 +915,8 @@
         "G4",
         "H2",
         "I1",
-        "C7"
+        "C7",
+        "C8"
       ],
       "capabilities": [
         "K40",

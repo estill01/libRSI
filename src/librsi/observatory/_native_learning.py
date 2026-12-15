@@ -378,7 +378,8 @@ class _Pass:
                 child=self.child("investigate"),
                 supported=sum(v == "supported" for v in p.status.values()),
                 hypotheses=[
-                    dict(ordinal=i, status=p.status.get(root)) for root, i in p.groups.items()
+                    dict(ordinal=i, status=p.status.get(root), **p.signals.get(root, {}))
+                    for root, i in p.groups.items()
                 ],
             ),
         )

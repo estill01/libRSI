@@ -20,6 +20,13 @@ class Lesson(NamedTuple):
 
 
 LESSONS = {
+    "matching": Lesson(
+        "Choosing a remedy from evidence",
+        "The host generates invoice lines, an exact catalog lookup, a supplier table and a formatting rule. Only one follow-up trial fits each session.",
+        "Run both development probes. Offer only methods that help, rank by measured gain, then check the chosen lookup on new invoice lines.",
+        "Compare which probe recovered more prices, when a full supplier table was acquired, and whether the closing count supports the earlier result.",
+        "The alias table is local and charges are simulated. No language model or external transaction. Exact lookup stays active.",
+    ),
     "adaptive": Lesson(
         "Learning from feedback",
         "An in-memory SQLite writer, generated arrival times, a 6 ms deadline and one permitted retry. A local rule proposes settings and a separate rule reviews them.",

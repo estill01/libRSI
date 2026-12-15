@@ -82,7 +82,12 @@ def _learn_stage(lines: list[str], row: Document) -> None:
             lines.append(f"Candidate {i} root  {root}")
     elif stage == "investigation":
         for item in row.get("hypotheses", []):
-            _row(lines, "Hypothesis", item, "ordinal status")
+            _row(
+                lines,
+                "Hypothesis",
+                item,
+                "ordinal status retired_reason policy_score observations support counterexamples neutral",
+            )
     elif stage == "selection":
         _row(lines, "Screen", row, "basis winner")
         if order := row.get("objective_order"):
@@ -393,6 +398,28 @@ def event(run: Document, item: Document) -> list[str]:
         decision_row = row.get("decision")
         if isinstance(decision_row, dict) and decision_row.get("workflow") == "learning":
             _learning(lines, decision_row)
+    elif (
+        run["mode"] in {"demo", "example"}
+        and key == "matching"
+        and item.get("source") == "Sessions.replay · Discovery · invoice recount"
+        and "mix" in row
+        and "decision" in row
+    ):
+        _row(
+            lines,
+            "Batch",
+            row,
+            "mix method cases baseline_correct evaluations probe_evaluations scenario_usd adopted",
+        )
+        lines.append(
+            "All dollar amounts in this example are simulated. Stage charges are included."
+        )
+        for name, probe in row["probes"].items():
+            _row(lines, "Development probe · " + name, probe, "correct gain")
+        _row(lines, "Acquired index", row.get("acquisition"), "entries checked")
+        _session(lines, row["decision"])
+        _row(lines, "Closing recount", row.get("audit"), "baseline correct cases supported")
+        _roots(lines, row["provenance"], "plan menu invoice development closing")
     elif native and key == "native-investigation":
         _investigation_stage(lines, row)
     elif native and key == "native-session" and "maximum" in row:

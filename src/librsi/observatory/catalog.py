@@ -20,6 +20,7 @@ MODULES = (
     "_reuse_demo",
     "_adaptive_demo",
     "_invention_demo",
+    "_matching_demo",
 )
 
 

@@ -252,7 +252,10 @@ def lessons(page: Page, binary: Path, home: Path, folder: Path) -> None:
         expect(page.locator("#target")).to_have_value("project")
         page.keyboard.press("Escape")
         visit(page, url, "demos")
-        expect(page.locator("article[data-demo]")).to_have_count(11)
+        expect(page.locator("article[data-demo]")).to_have_count(12)
+        expect(page.locator("article[data-demo=matching]")).to_contain_text(
+            "Recover unmatched catalog entries"
+        )
         shot(page, folder, "catalog")
         for tile in page.locator("article[data-demo]").all():
             tile.locator("[data-act=detail]").click()
@@ -337,7 +340,7 @@ def lessons(page: Page, binary: Path, home: Path, folder: Path) -> None:
         expect(page.locator("#results a")).to_have_count(2)
     page.remove_listener("request", capture)
     print(
-        "Verified 11 guided methods, separate targets, step URL, pinned JSON and two explicit launches"
+        "Verified 12 guided methods, separate targets, step URL, pinned JSON and two explicit launches"
     )
 
 
@@ -626,13 +629,193 @@ def reasoning(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def controllers(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    source = profiles(home, "controllers")
+    before = snapshot(source)
+    resize(page, 1360)
+    for index, kind, charge in [
+        ("0", "Acquisition", 30),
+        ("1", "Invention", 27),
+        ("2", "Probe", 16),
+    ]:
+        with serve(binary, home, "--read-only", "--watch", str(source / index)) as url:
+            view = journal(page, url, "session")
+            route = "run/" + view["id"]
+            visit(page, url, route)
+            expect(page.locator(".traceHero")).to_contain_text("2 diagnostic")
+            expect(page.locator(".traceHero")).to_contain_text(f"${charge}.00")
+            choice = page.locator(".traceLine").first
+            expect(choice).to_contain_text(kind)
+            detail = page.locator("#traceDetail")
+            if index == "2":
+                expect(page.locator(".traceHero")).to_contain_text("None recorded")
+                expect(detail).to_contain_text("No recommendation")
+                expect(detail).to_contain_text("no further spend")
+            else:
+                expect(choice).to_contain_text("+0.14")
+                expect(page.locator(".traceLine").nth(1)).to_contain_text("+0.09")
+                expect(detail).to_contain_text("Target supported")
+                expect(detail).to_contain_text("Matched development probes")
+                expect(detail).to_contain_text("Saved active")
+                expect(detail).to_contain_text("Baseline")
+                expect(detail).to_contain_text("Too little comparable evidence")
+            if index == "0":
+                expect(choice).to_contain_text("$15.00 quoted")
+                shot(page, folder, "discovery")
+                click(page, "Costs & models")
+                expect(detail).to_contain_text("Dollars 29")
+                expect(detail).to_contain_text("Dollars 30")
+                row = page.locator(".traceItem").filter(has_text="Acquire information")
+                expect(row).to_contain_text("Dollars 3")
+                row.click()
+                expect(page.locator("dialog")).to_contain_text("Charge for this action")
+                page.keyboard.press("Escape")
+                downloaded, text = exports(page)
+                assert view == downloaded and "quoted dollars 15" in text
+                assert "At first target hit  dollars 29" in text and "audit supported yes" in text
+                click(page, "Measurements")
+                expect(detail).to_contain_text("0.94")
+                resize(page, 360)
+                shot(page, folder, "discovery-mobile")
+                visit(page, url, route + "?at=" + str(view["seq"] - 1))
+                expect(page.locator("#scrub")).to_have_value(str(view["seq"] - 1))
+                expect(detail).not_to_contain_text("Choice at round")
+                expect(page.locator("main")).not_to_contain_text("0.94")
+                expect(page.locator("main")).not_to_contain_text("Target supported")
+                expect(page.locator(".traceItem")).to_have_count(view["seq"] - 1)
+                resize(page, 1360)
+    with serve(binary, home, "--read-only", "--watch", str(source / "pending")) as url:
+        view = journal(page, url, "session")
+        visit(page, url, "run/" + view["id"])
+        expect(page.locator(".traceHero")).to_contain_text("Cancelled")
+        expect(page.locator(".traceHero")).to_contain_text("still unsettled")
+        click(page, "Costs & models")
+        expect(page.locator("#traceDetail")).to_contain_text("Awaiting charge")
+        expect(page.locator("#traceDetail")).to_contain_text("Still reserved")
+        expect(page.locator("#traceDetail")).to_contain_text("Dollars 8")
+        _, text = exports(page)
+        assert "Still reserved  dollars 8" in text
+        shot(page, folder, "dispatched")
+    assert before == snapshot(source)
+    print(
+        "Verified proposal sources, changing controller outputs, price vs spend, direct gates, protected prefix and cancelled reservation"
+    )
+
+
+def demonstration(page: Page, url: str, key: str) -> dict:
+    visit(page, url, "demos")
+    tile = page.locator(f"article[data-demo={key}]")
+    tile.locator("[data-act=detail]").click()
+    dialog = page.locator("dialog")
+    expect(dialog).to_contain_text("What libRSI can decide")
+    with page.expect_response(
+        lambda r: r.url == url + "api/runs" and r.request.method == "POST"
+    ) as received:
+        click(page, "Recalculate from saved data" if key == "reuse" else "Start new demonstration")
+    receipt = received.value
+    assert receipt.ok, receipt.text()
+    handle = receipt.json()["id"]
+    assert handle.startswith("demo-")
+    page.wait_for_url(url + "#run/" + handle)
+    expect(page.locator("main .traceHero")).to_contain_text("Recorded decision", timeout=95000)
+    payload, report = exports(page)
+    assert payload["id"] == handle and payload["state"] == "completed" and payload["mode"] == "demo"
+    assert payload["revision"] in report and payload["usage"]["model_calls"] == 0
+    return payload
+
+
+def intelligence(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    resize(page, 1360)
+    jobs = home / "learning-examples"
+    with serve(binary, home, "--workspace", str(jobs)) as url:
+        payload = demonstration(page, url, "adaptive")
+        assert payload["usage"]["evaluations"] == 28 and payload["usage"]["sqlite_commits"] == 182
+        expect(page.locator(".traceHero")).to_contain_text("10 → 3")
+        expect(page.locator(".traceHero")).to_contain_text("0 late rows")
+        expect(page.locator(".passTitle")).to_have_count(2)
+        expect(page.locator(".passTitle").first).to_contain_text("No useful improvement")
+        expect(page.locator(".passTitle").last).to_contain_text("Verified")
+        expect(page.locator("main")).to_contain_text("4 training runs missed")
+        expect(page.locator("main")).to_contain_text("Try a timer")
+        # Four candidates across the passes, but only three reached the screen.
+        expect(page.locator(".learnSignals .traceLine")).to_have_count(4)
+        retired = page.locator(".learnSignals .traceLine").nth(2)
+        expect(retired).to_contain_text("Policy score 0.7")
+        expect(retired).to_contain_text("1 neutral")
+        expect(retired).to_contain_text("Experiment budget")
+        expect(page.locator(".rankLine")).to_have_count(3)
+        page.locator(".passTitle").last.evaluate("e=>e.scrollIntoView({block:'start'})")
+        shot(page, folder, "sqlite-follow-up")
+        first = next(e for e in payload["events"] if e["kind"] == "decision")
+        visit(page, url, "run/" + payload["id"] + "?at=" + str(first["seq"]))
+        expect(page.locator(".passTitle")).to_have_count(1)
+        expect(page.locator(".traceHero")).to_contain_text("No candidate cleared selection")
+        expect(page.locator("#traceDetail")).not_to_contain_text("4 training runs missed")
+        saved, text = exports(page, f"Export through step {first['seq']}")
+        assert not saved.get("outcome") and saved["usage"]["evaluations"] == 8
+        assert "Approval root" not in text
+        batches = demonstration(page, url, "matching")
+        assert batches["usage"] == dict(evaluations=480, model_calls=0, cost_usd=0, scenario_usd=4)
+        expect(page.locator(".traceHero")).to_contain_text("2 of 4 batches passed")
+        expect(page.locator(".matchingBatch")).to_have_count(4)
+        shot(page, folder, "matched")
+        click(page, "Measurements")
+        panels = page.locator(".matchingBatch")
+        for i, expected in enumerate(
+            [[4, 10, 6, 4, 10], [4, 6, 10, 4, 10], [4, 4, 4], [4, 10, 6, 4, 4]]
+        ):
+            bars = panels.nth(i).locator("progress")
+            assert bars.evaluate_all("els=>els.map(e=>e.value)") == expected
+            assert bars.evaluate_all(
+                "els=>els.every(e=>e.max===12 && e.getAttribute('aria-label'))"
+            )
+        expect(panels.nth(2)).to_contain_text("No closing cases")
+        expect(panels.last).to_contain_text("Missed target")
+        panels.last.evaluate("e=>e.scrollIntoView({block:'center'})")
+        shot(page, folder, "audit-reversal")
+        resize(page, 360)
+        panels.last.locator("summary").click()
+        expect(panels.last).to_contain_text("Matched development probes")
+        shot(page, folder, "batch-mobile")
+        click(page, "Costs & models")
+        expect(page.locator("#traceDetail")).to_contain_text("$3.00 quoted for the index")
+        expect(page.locator("#traceDetail")).to_contain_text("$2.00 simulated charge")
+        resize(page, 1360)
+        one = next(e for e in batches["events"] if e["kind"] == "finding")
+        visit(page, url, "run/" + batches["id"] + "?at=" + str(one["seq"]))
+        expect(page.locator(".matchingBatch")).to_have_count(1)
+        expect(page.locator("#traceDetail")).not_to_contain_text("Missed target")
+        visit(page, url)
+        expect(page.locator("main")).to_contain_text("Connect your first application")
+        assert not page.request.get(url + "api/runs?mode=live").json()["runs"]
+    before = snapshot(jobs)
+    with serve(binary, home, "--workspace", str(jobs), "--read-only") as url:
+        for record in (payload, batches):
+            visit(page, url, "run/" + record["id"])
+            expect(page.locator(".traceHero")).to_contain_text("Recorded decision")
+            assert exports(page)[0] == record
+    assert before == snapshot(jobs)
+    print(
+        "Verified fresh learning and discovery, early hold, changing choices, final reversal, measured bars and read-only restart"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
     parser.add_argument("--browser")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
-        "--only", choices=["workspace", "lessons", "retrieval", "learning", "reasoning"]
+        "--only",
+        choices=[
+            "workspace",
+            "lessons",
+            "retrieval",
+            "learning",
+            "reasoning",
+            "controllers",
+            "intelligence",
+        ],
     )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -642,7 +825,15 @@ def main() -> None:
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         try:
-            for check in (workspace, lessons, retrieval, learning, reasoning):
+            for check in (
+                workspace,
+                lessons,
+                retrieval,
+                learning,
+                reasoning,
+                controllers,
+                intelligence,
+            ):
                 if not args.only or check.__name__ == args.only:
                     check(page, args.cli.absolute(), Path(directory), args.output)
             assert not errors, errors
