@@ -6600,7 +6600,10 @@
       ],
       "acceptance": "Use matched local runs, compare decisions, charges and public artifacts, and exercise a recovered application with prior evidence against an installed reader.",
       "limit": "Local cost measurements do not qualify production deployment.",
-      "refs": [],
+      "refs": [
+        "docs/implementation/audit/activation-protocol.md",
+        "docs/implementation/audit/evidence/build-b28c087.json"
+      ],
       "effect": "not applicable"
     },
     "H-103": {

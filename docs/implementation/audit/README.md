@@ -4811,6 +4811,9 @@ Local cost measurements do not qualify production deployment.
 
 Related work includes AUD-009, E2E-007, E2E-011.
 
+- [`activation-protocol.md`](../../../docs/implementation/audit/activation-protocol.md)
+- [`build-b28c087.json`](../../../docs/implementation/audit/evidence/build-b28c087.json)
+
 ### H-103
 
 **Reject ambiguous records and distinguish exact metadata during decode**
