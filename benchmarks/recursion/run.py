@@ -41,11 +41,15 @@ def _elapsed(start: tuple[int, int]) -> dict[str, int]:
     return {"wall_ns": wall - start[0], "cpu_ns": cpu - start[1]}
 
 
-def _problem(domain: str, name: str) -> SelectorProblem:
+def _problem(domain: str, name: str, calls: dict[str, int]) -> SelectorProblem:
     score = sample(domain, name, "development")
-    return SelectorProblem(
-        name, SPACE, lambda x: (score(x)[0],), (0.0,), TRIALS, seed(name, "search")
-    )
+    calls[name] = 0
+
+    def evaluate(config: Mapping[str, float]) -> tuple[float]:
+        calls[name] += 1
+        return (score(config)[0],)
+
+    return SelectorProblem(name, SPACE, evaluate, (0.0,), TRIALS, seed(name, "search"))
 
 
 def learn(domain: str, stream: str) -> list[Row]:
@@ -55,8 +59,9 @@ def learn(domain: str, stream: str) -> list[Row]:
         start = _clock()
         account = Ledger(Budget(evaluations=MAX_SETUP))
         key = f"{stream}/source/{generation}"
-        train = [_problem(domain, f"{key}/develop/{i}") for i in range(2)]
-        hold = [_problem(domain, f"{key}/qualify/{i}") for i in range(3)]
+        calls: dict[str, int] = {}
+        train = [_problem(domain, f"{key}/develop/{i}", calls) for i in range(2)]
+        hold = [_problem(domain, f"{key}/qualify/{i}", calls) for i in range(3)]
         decision = optimize_selector(
             train,
             hold,
@@ -67,9 +72,12 @@ def learn(domain: str, stream: str) -> list[Row]:
         )
         prior = decision.selector.to_dict()
         elapsed = _elapsed(start)
+        if sum(calls.values()) + 2 != account.usage["evaluations"]:
+            raise ValueError("source ledger disagrees with observed work")
         snapshots.append(
             dict(
                 generation=generation,
+                calls=calls,
                 selector=prior,
                 reason=decision.stop_reason,
                 level=decision.levels[0].to_dict(),
@@ -86,20 +94,35 @@ def job(
     start = _clock()
     ledger = Ledger(Budget(evaluations=trials + 4))
     develop = sample(domain, task, STAGES[0], regime)
-    experiment = search(
-        SPACE,
-        lambda x: (develop(x)[0],),
-        selector=selector,
-        baseline=(0.0,),
-        seed=seed(task, "search"),
-        ledger=ledger,
-        max_trials=trials,
-    )
-    best = experiment.best
-    if best is None or len(experiment.trials) != trials or ledger.usage["evaluations"] != trials:
+    seen: list[Mapping[str, Any]] = []
+    segments: list[int] = []
+    best = None
+    state = dict(selector)
+    while len(seen) < trials:
+        experiment = search(
+            SPACE,
+            lambda x: (develop(x)[0],),
+            selector=state,
+            exclude=seen,
+            baseline=best.scores if best else (0.0,),
+            seed=seed(task, "restart", len(segments)) if segments else seed(task, "search"),
+            ledger=ledger,
+            max_trials=trials - len(seen),
+        )
+        winner = experiment.best
+        if winner is None:
+            raise ValueError(f"empty segment on {task}")
+        if best is None or winner.scores > best.scores:
+            best = winner
+        state = experiment.selector
+        segments.append(len(experiment.trials))
+        seen.extend(t.config for t in experiment.trials)
+        if len(seen) < trials and experiment.stop_reason != "stagnation":
+            raise ValueError(f"unexpected {experiment.stop_reason} on {task}")
+    if best is None or len(seen) != trials or ledger.usage["evaluations"] != trials:
         raise ValueError(f"unmatched search on {task}")
     config = best.config.to_dict()
-    result: Row = dict(trials=trials, winner=config, quality=best.scores[0])
+    result: Row = dict(trials=trials, winner=config, quality=best.scores[0], segments=segments)
     for stage in STAGES[1:]:
         score = sample(domain, task, stage, regime)
         ledger.charge(evaluations=2)
@@ -111,7 +134,6 @@ def job(
         else:
             reference, proposed = result[stage]
             result["rollback"] = result["switch"] and proposed[1] < reference[1]
-    state = experiment.selector
     result.update(_elapsed(start))
     result.update(
         task=task,

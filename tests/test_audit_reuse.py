@@ -40,7 +40,8 @@ def test_reuse_payments_match_and_memory_flows_from_development_only(domain):
     assert set(first["level"]["training"]).isdisjoint(second["level"]["training"])
     for row in (first, second):
         assert row["setup"] == row["level"]["cost"]["evaluations"]
-        assert row["setup"] == (122 if "baseline" in row["level"] else 62)
+        assert row["setup"] == sum(row["calls"].values()) + 2
+        assert row["setup"] <= (122 if "baseline" in row["level"] else 62)
     # Exercise remainder allocation without running a registered panel.
     panels = {arm: panel(domain, stream, "ordinary", 3, arm, second, 8) for arm in ARMS}
     assert {arm: s["invoice"] for arm, s in panels.items()} == {
@@ -64,3 +65,25 @@ def test_reuse_payments_match_and_memory_flows_from_development_only(domain):
         assert row["rollback"] == (
             row["switch"] and row["monitoring"][1][1] < row["monitoring"][0][1]
         )
+
+
+def test_stalled_search_reinvests_exact_remainder_without_repeated_configurations(monkeypatch):
+    from benchmarks.recursion import run
+
+    seen: set[tuple] = set()
+
+    def score(x):
+        choice = tuple(sorted(x.items()))
+        assert choice not in seen
+        seen.add(choice)
+        return 0.75, 0.3
+
+    def stationary(domain, task, stage, regime):
+        return score if stage == "development" else lambda x: (0.75, 0.3)
+
+    monkeypatch.setattr(run, "sample", stationary)
+    row, _ = run.job("dispatch", "smoke/stagnation", "ordinary", 41, selector_defaults())
+    assert row["segments"] == [17, 16, 8]
+    assert len(seen) == 41
+    assert row["count"] == 45
+    assert not row["switch"]

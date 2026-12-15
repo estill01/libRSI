@@ -817,7 +817,9 @@
       "acceptance": "Specify independent tasks, caps, net utility, direct controls, reuse horizons, adverse shift and the avoidance rule before evaluation.",
       "limit": "An analytic break-even is conditional on future workload volume.",
       "refs": [
-        "docs/implementation/audit/recursion-protocol.md"
+        "docs/implementation/audit/recursion-protocol.md",
+        "docs/implementation/audit/recursion-amendment.md",
+        "tests/test_audit_reuse.py::test_stalled_search_reinvests_exact_remainder_without_repeated_configurations"
       ],
       "effect": "not applicable"
     },

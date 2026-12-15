@@ -410,6 +410,8 @@ An analytic break-even is conditional on future workload volume.
 Related work includes E2E-009, B11.
 
 - [`recursion-protocol.md`](../../../docs/implementation/audit/recursion-protocol.md)
+- [`recursion-amendment.md`](../../../docs/implementation/audit/recursion-amendment.md)
+- [`test_stalled_search_reinvests_exact_remainder_without_repeated_configurations`](../../../tests/test_audit_reuse.py#L70)
 
 ### E-04
 
@@ -421,7 +423,7 @@ A result may support a narrow setting while leaving the general question open.
 
 Related work includes E2E-009, RSI-013, RSI-014, AUD-011.
 
-- [`execute`](../../../benchmarks/recursion/run.py#L156)
+- [`execute`](../../../benchmarks/recursion/run.py#L178)
 - [`test_protocol_has_no_repeated_sample_seeds_across_partitions`](../../../tests/test_audit_reuse.py#L13)
 - [`test_reuse_payments_match_and_memory_flows_from_development_only`](../../../tests/test_audit_reuse.py#L34)
 
