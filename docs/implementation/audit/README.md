@@ -43,12 +43,13 @@ Of 853 distinct named checks, 468 appear in those reports. For 211 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-02
+**Locally actionable** · R-18
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-02, X-03, X-04
-2. R-03, X-05
+1. R-18, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -173,13 +174,15 @@ Wave | Task | Needs | State | Effect
 16 | [R-16](#r-16) Identify the candidate after the independent application review | R-14, H-49, D-14, H-50 | checked | not applicable
 17 | [A-09](#a-09) Resolve each acceptance review to executed cases and accountable inputs | A-06, A-07, A-08 | checked | not applicable
 17 | [E-20](#e-20) Check a new application mix and include host preparation in repayment | D-14, R-14, R-16 | measured | mixed
+17 | [E-24](#e-24) Check conditional decisions under realistic serving costs | D-18, R-16 | reviewed | not applicable
 18 | [E-21](#e-21) Freeze a test of a learned two-probe search on larger schedules | E-06, E-20 | reviewed | not applicable
 18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
 21 | [H-52](#h-52) Preserve large counts from proposal comparison through history replay | H-49, E-23 | checked | not applicable
-22 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
-23 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+22 | [R-18](#r-18) Rebuild the public candidate after the field, search and application changes | R-16, H-51, H-52, D-16, D-17, E-24 | planned | not applicable
+23 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+24 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -2462,3 +2465,31 @@ Related work includes EVA-012, DSC-089.
 - [`tuning-route.md`](../../../docs/tuning-route.md)
 - [`test_batch_uses_the_same_frozen_advice_with_two_inventory_checks`](../../../tests/test_tuning_batch.py#L48)
 - [`test_no_partial_advice_on_cancellation_or_source_change`](../../../tests/test_tuning_batch.py#L75)
+
+### E-24
+
+**Check conditional decisions under realistic serving costs**
+
+Freeze new stores, comparison arms, group units, horizons, cost definitions and adverse traffic before collecting. Measure a direct rule, static controls and three ways of using the local recommendation.
+
+Generated stores with independently calculated answers on one host. Interpreters share cases and repeats. This protocol cannot establish value on another distribution.
+
+Related work includes EVA-011, EVA-012, DSC-089.
+
+- [`routed`](../../../examples/stockroom/run.py#L141)
+- [`protocol.md`](../../../docs/implementation/audit/routing/protocol.md)
+- [`collect.py`](../../../docs/implementation/audit/routing/collect.py)
+- [`test_stockroom_oracle_checks_multiplicity_absence_and_order`](../../../tests/test_tuning_scout.py#L436)
+
+### R-18
+
+**Rebuild the public candidate after the field, search and application changes**
+
+Pin source and distributions, reconcile every shipped member, verify clean installations and replay the scheduling comparator. Keep all earlier evidence on its own revision.
+
+Local qualification only. No registry publication, CI run, comprehensive suite or production readiness is implied.
+
+Related work includes DEP-004, REV-4.
+
+- [`candidate.py`](../../../docs/implementation/audit/candidate.py)
+- [`history.py`](../../../docs/implementation/audit/scheduling/history.py)

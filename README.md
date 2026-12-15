@@ -18,6 +18,8 @@ the result and how much to spend. You can work entirely offline.
 | A project directory | [Inspect the workspace](docs/tuning-workspace.md) without importing the application. |
 | A trusted Python workflow and a few replayable functions | [Measure where time goes and find tunable settings](docs/tuning-scout.md). |
 | An explicit objective, examples and a correctness check | [Tune a function](docs/tuning.md) or [call an operation in another language](docs/tuning-operation.md). |
+| An improvement that helps only some requests | [Test bounded settings by request size](docs/tuning-route.md). |
+| Several complete searches on the same small menu | [Reuse the strongest configurations](docs/search-history.md) while retaining a local fallback. |
 | A request in natural language | [Bind it to a registered target and metric](docs/grounded-intake.md). |
 | A proposal from another project | [Check the definitions and local evidence](docs/exchange-recipient.md) before trying it. |
 
@@ -56,6 +58,12 @@ and collects a separate sample for comparison. SQLite independently checks
 answers for eight new stores. The budget allows up to 120 trial calls.
 Compare `suggested` to `active` in the output. The service keeps its
 original method. Timings depend on the machine.
+
+Use `--include-small` to require a separate win on single-item orders.
+Use `--route` in a fresh run to try indexing only within a learned size
+range. This estimates an effect on a specific mix. Inspect the costs of
+[resolving recommendations](docs/tuning-route.md#resolve-a-batch) in your
+actual serving path before acting on the result.
 
 For functions without tuning parameters, the [digit search example](examples/digit_search/lookup.py)
 finds two implementations with matching project tests and compares them

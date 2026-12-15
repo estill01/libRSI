@@ -14,8 +14,21 @@ older clients reject. The native [compact checkpoint](docs/journal.md) is
 opt-in. Old interruptions can lack an operation ID. Check external records
 before restarting. An unresolved charge must never be counted as a free retry.
 
+[Search](docs/search.md) preserves built-in integer counts at and above
+the exact float boundary. A change from rounded observations to exact
+counts requires a fresh checkpoint and a versioned problem. Prior
+observations can only replay at the precision originally stored.
+
 ### Added
 
+- [Request routing](docs/tuning-route.md) can retain the original setting
+  for small or unfamiliar inputs. Resolve advice for a single call or a
+  batch. Test its cost separately from the tuned operation.
+- [Local search history](docs/search-history.md) ranks a fixed menu from
+  complete development groups. Its proposals still require fresh scoring.
+- [Field collection](docs/exchange-field.md) can recheck authorization
+  around each family and stop future measurements on withdrawal. Hosts
+  must account for unresolved work before completing a stopped study.
 - [Local tuning](docs/tuning.md) can start from a single function, an observed
   workflow or an explicit objective. [Workspace inspection](docs/tuning-workspace.md)
   includes Python, Node, Cargo and Go declarations. [Scouting](docs/tuning-scout.md)

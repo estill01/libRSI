@@ -1077,6 +1077,7 @@
         "E-21",
         "E-22",
         "E-23",
+        "E-24",
         "H-10",
         "H-11",
         "H-12",
@@ -1135,6 +1136,7 @@
         "R-15",
         "R-16",
         "R-17",
+        "R-18",
         "X-01",
         "X-02",
         "X-06",
@@ -3509,6 +3511,51 @@
         "docs/tuning-route.md",
         "tests/test_tuning_batch.py::test_batch_uses_the_same_frozen_advice_with_two_inventory_checks",
         "tests/test_tuning_batch.py::test_no_partial_advice_on_cancellation_or_source_change"
+      ],
+      "effect": "not applicable"
+    },
+    "E-24": {
+      "title": "Check conditional decisions under realistic serving costs",
+      "needs": [
+        "D-18",
+        "R-16"
+      ],
+      "state": "reviewed",
+      "links": [
+        "EVA-011",
+        "EVA-012",
+        "DSC-089"
+      ],
+      "acceptance": "Freeze new stores, comparison arms, group units, horizons, cost definitions and adverse traffic before collecting. Measure a direct rule, static controls and three ways of using the local recommendation.",
+      "limit": "Generated stores with independently calculated answers on one host. Interpreters share cases and repeats. This protocol cannot establish value on another distribution.",
+      "refs": [
+        "examples/stockroom/run.py::routed",
+        "docs/implementation/audit/routing/protocol.md",
+        "docs/implementation/audit/routing/collect.py",
+        "tests/test_tuning_scout.py::test_stockroom_oracle_checks_multiplicity_absence_and_order"
+      ],
+      "effect": "not applicable"
+    },
+    "R-18": {
+      "title": "Rebuild the public candidate after the field, search and application changes",
+      "needs": [
+        "R-16",
+        "H-51",
+        "H-52",
+        "D-16",
+        "D-17",
+        "E-24"
+      ],
+      "state": "planned",
+      "links": [
+        "DEP-004",
+        "REV-4"
+      ],
+      "acceptance": "Pin source and distributions, reconcile every shipped member, verify clean installations and replay the scheduling comparator. Keep all earlier evidence on its own revision.",
+      "limit": "Local qualification only. No registry publication, CI run, comprehensive suite or production readiness is implied.",
+      "refs": [
+        "docs/implementation/audit/candidate.py",
+        "docs/implementation/audit/scheduling/history.py"
       ],
       "effect": "not applicable"
     }

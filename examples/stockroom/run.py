@@ -12,7 +12,7 @@ from time import perf_counter_ns
 from typing import Any, Literal
 
 from librsi.autonomous import Budget, ImpactPolicy
-from librsi.tuning import Case, scout
+from librsi.tuning import Case, Route, Trial, scout
 
 type Request = tuple[int, list[tuple[int, int]], list[int]]
 
@@ -129,11 +129,70 @@ def main(*, include_small: bool = False) -> dict[str, Any]:
     return summary
 
 
+def mixed(first: int, count: int) -> list[Request]:
+    """Each store submits one small, one medium and one bulk order."""
+    return [
+        (store, rows, keys[:size])
+        for store, rows, keys in workload(first, count)
+        for size in (1, 8, 72)
+    ]
+
+
+def routed() -> tuple[Trial | None, dict[str, Any]]:
+    """Discover a bounded switch on new stores and leave the original unchanged."""
+    start = perf_counter_ns()
+    traffic = mixed(5000, 6)
+    ranking = scout(
+        Path(__file__).resolve().parent, lambda: dispatch(traffic), allow=[availability]
+    )
+    if not ranking.lead:
+        return None, dict(decision="hold", reasons=ranking.skipped.to_dict())
+    samples = mixed(5100, 12)
+    window = ranking.capture(capacity=len(samples), group="store", max_bytes=8 << 20)
+    observed = window.collect(lambda: dispatch(samples))
+    trial = window.prepare(
+        route=Route("wanted"),
+        budget=Budget(compute_units=432),
+        verification={"mixed": [witness(request) for request in mixed(5200, 8)]},
+        impact=ImpactPolicy(
+            uses=50_000, value_per_unit=1e-9, cost_per_second=1, compute_unit_cost=0
+        ),
+    )
+    if not trial.available:
+        return None, dict(decision="hold", reasons=list(trial.plan["blockers"]))
+    prepared = perf_counter_ns()
+    result = trial.run()
+    choice = trial.choice()
+    finished = perf_counter_ns()
+    return trial, dict(
+        component=ranking.lead.component,
+        elapsed_ns=dict(
+            preparation=prepared - start, trial=finished - prepared, total=finished - start
+        ),
+        profile_calls=len(traffic),
+        replay_examples=observed["accepted"],
+        routing=trial.plan["routing"].to_dict(),
+        maximum_calls=trial.plan["maximum_calls"],
+        calls=result.result.resource_usage["compute_units"],
+        qualification=result.result.improvements.to_dict().get("qualification"),
+        decision=result.result.disposition,
+        suggested=choice.to_dict(),
+        active=result.fallback.to_dict(),
+        impact=result.impact.to_dict() if result.impact else None,
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    methods = parser.add_mutually_exclusive_group()
+    methods.add_argument(
+        "--route", action="store_true", help="try conditional settings on a fresh mix of orders"
+    )
+    methods.add_argument(
         "--include-small",
         action="store_true",
         help="require independent wins on bulk and single-item requests",
     )
-    print(json.dumps(main(include_small=parser.parse_args().include_small), sort_keys=True))
+    args = parser.parse_args()
+    summary = routed()[1] if args.route else main(include_small=args.include_small)
+    print(json.dumps(summary, sort_keys=True))
