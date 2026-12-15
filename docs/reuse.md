@@ -13,6 +13,17 @@ is `floor(c / g) + 1` when `g > 0`. If `g ≤ 0` there is no break-even.
 Use `librsi.contextual.ReuseEconomics` for a discounted multi-period
 forecast. A prior or a forecast alone cannot establish a gain.
 
+## Check a strong direct rule first
+
+The [512-use experiment](contextual-study.md) found that a learned selector
+beat default adaptive search on a stably ranked synthetic catalog. In a
+[secondary comparison](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/direct-results.md),
+simply testing the first two options beat the learned procedure in every
+stable stream. When ordering reversed, checking both ends and following
+the stronger one did better. Domain knowledge can change the comparison
+substantially. Include a cheap policy that uses the same information as
+the proposed optimizer whenever feasible.
+
 ## Decide from a matched pilot
 
 Freeze the scope, stream roster, controls, independent job sets, prices,

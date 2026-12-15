@@ -226,6 +226,9 @@ charged 5,904 additional evaluations for selector training. Every revision
 was declined. Start with direct search. Use a [matched pilot](docs/reuse.md)
 before paying for another layer of optimization. Compare against spending
 the same effort on the underlying tasks, a fixed rule and doing nothing.
+In [a 512-use comparison](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/direct-results.md)
+the trained selector beat adaptive search on stable synthetic rankings.
+Trying just the first two options beat it in every stable stream.
 
 A separate [scheduling study](docs/native-sequence-benchmark.md) measured
 retained programs over 512 unseen synthetic workloads. Ordinary optimization

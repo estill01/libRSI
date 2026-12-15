@@ -1,0 +1,528 @@
+{
+  "alpha": 0.05,
+  "block_sha256": "e0bd0d2dc4874ae78f306f2ea1fabbf0850a42dc36567c893bea0de3bfeaf303",
+  "blocks": 256,
+  "contrasts": 32,
+  "inputs": {
+    "direct-controls.md": "43099138e8031c8d0222002c49087f0d2b900086efbb28afc01e987ab7f60253",
+    "protocol.json": "05156dbe9cbf8b8335d381324def1dbcddb3aa1bdc3f7f775a794583dacd47e1",
+    "runs.jsonl.gz": "6bc22718d05ca4231f1ff32169d50d84b541ee2582e779189934b9b61754c54d"
+  },
+  "observed_target_probes": 923136,
+  "results": [
+    {
+      "arms": {
+        "adaptive": {
+          "failed": 151.2890625,
+          "net": 0.9967414855957031,
+          "setup": 0.0,
+          "target_calls": 1752.0
+        },
+        "contextual": {
+          "failed": 152.8203125,
+          "net": 1.9012408447265625,
+          "setup": 186.75,
+          "target_calls": 1565.25
+        },
+        "economic": {
+          "failed": 151.609375,
+          "net": 0.9815428161621094,
+          "setup": 48.09375,
+          "target_calls": 1703.90625
+        },
+        "ends": {
+          "failed": 153.53125,
+          "net": 2.8962580871582033,
+          "setup": 0.0,
+          "target_calls": 1752.0
+        },
+        "prefix": {
+          "failed": 155.25,
+          "net": 4.363649139404297,
+          "setup": 0.0,
+          "target_calls": 1752.0
+        },
+        "responsive": {
+          "failed": 153.71875,
+          "net": 3.3803436279296877,
+          "setup": 0.0,
+          "target_calls": 1752.0
+        },
+        "short": {
+          "failed": 89.890625,
+          "net": 4.318133087158203,
+          "setup": 0.0,
+          "target_calls": 1024.0
+        },
+        "transfer": {
+          "failed": 153.9375,
+          "net": 3.9899452209472654,
+          "setup": 36.0,
+          "target_calls": 1716.0
+        },
+        "unchanged": {
+          "failed": 0.0,
+          "net": 0.0,
+          "setup": 0.0,
+          "target_calls": 0.0
+        }
+      },
+      "budget": "matched-cap",
+      "effects": {
+        "adaptive": {
+          "losses": 69,
+          "lower": 0.41059296419478386,
+          "mean": 0.9044993591308593,
+          "ties": 0,
+          "upper": 1.3984057540669348,
+          "wins": 59
+        },
+        "economic": {
+          "losses": 66,
+          "lower": 0.44167705516863265,
+          "mean": 0.9196980285644532,
+          "ties": 9,
+          "upper": 1.3977190019602737,
+          "wins": 53
+        },
+        "ends": {
+          "losses": 72,
+          "lower": -1.4979204654427578,
+          "mean": -0.9950172424316406,
+          "ties": 0,
+          "upper": -0.49211401942052324,
+          "wins": 56
+        },
+        "prefix": {
+          "losses": 128,
+          "lower": -2.9635069781321968,
+          "mean": -2.462408294677734,
+          "ties": 0,
+          "upper": -1.9613096112232715,
+          "wins": 0
+        },
+        "responsive": {
+          "losses": 77,
+          "lower": -1.9819620388927108,
+          "mean": -1.479102783203125,
+          "ties": 0,
+          "upper": -0.976243527513539,
+          "wins": 51
+        },
+        "short": {
+          "losses": 128,
+          "lower": -2.9197954654427583,
+          "mean": -2.416892242431641,
+          "ties": 0,
+          "upper": -1.9139890194205234,
+          "wins": 0
+        },
+        "transfer": {
+          "losses": 128,
+          "lower": -2.5747350567507294,
+          "mean": -2.088704376220703,
+          "ties": 0,
+          "upper": -1.6026736956906764,
+          "wins": 0
+        },
+        "unchanged": {
+          "losses": 9,
+          "lower": 1.4028386708638811,
+          "mean": 1.9012408447265625,
+          "ties": 0,
+          "upper": 2.399643018589244,
+          "wins": 119
+        }
+      },
+      "lower_total": -1517.3155728036847,
+      "setting": "ranked",
+      "supported": false
+    },
+    {
+      "arms": {
+        "adaptive": {
+          "failed": 132.1484375,
+          "net": 0.51746337890625,
+          "setup": 0.0,
+          "target_calls": 1536.0
+        },
+        "contextual": {
+          "failed": 150.296875,
+          "net": 1.8306935119628907,
+          "setup": 186.75,
+          "target_calls": 1536.0
+        },
+        "economic": {
+          "failed": 136.65625,
+          "net": 0.6053712463378906,
+          "setup": 48.09375,
+          "target_calls": 1536.0
+        },
+        "ends": {
+          "failed": 134.640625,
+          "net": 3.3181330871582033,
+          "setup": 0.0,
+          "target_calls": 1536.0
+        },
+        "prefix": {
+          "failed": 135.9296875,
+          "net": 4.463900756835938,
+          "setup": 0.0,
+          "target_calls": 1536.0
+        },
+        "responsive": {
+          "failed": 134.640625,
+          "net": 3.3181330871582033,
+          "setup": 0.0,
+          "target_calls": 1536.0
+        },
+        "short": {
+          "failed": 89.890625,
+          "net": 4.318133087158203,
+          "setup": 0.0,
+          "target_calls": 1024.0
+        },
+        "transfer": {
+          "failed": 137.8828125,
+          "net": 4.082500610351563,
+          "setup": 36.0,
+          "target_calls": 1536.0
+        },
+        "unchanged": {
+          "failed": 0.0,
+          "net": 0.0,
+          "setup": 0.0,
+          "target_calls": 0.0
+        }
+      },
+      "budget": "matched-depth",
+      "effects": {
+        "adaptive": {
+          "losses": 69,
+          "lower": 0.8019767603041835,
+          "mean": 1.3132301330566407,
+          "ties": 0,
+          "upper": 1.824483505809098,
+          "wins": 59
+        },
+        "economic": {
+          "losses": 66,
+          "lower": 0.7282307254369226,
+          "mean": 1.225322265625,
+          "ties": 9,
+          "upper": 1.7224138058130776,
+          "wins": 53
+        },
+        "ends": {
+          "losses": 76,
+          "lower": -2.007654960653989,
+          "mean": -1.4874395751953124,
+          "ties": 0,
+          "upper": -0.9672241897366359,
+          "wins": 52
+        },
+        "prefix": {
+          "losses": 128,
+          "lower": -3.15199665518251,
+          "mean": -2.633207244873047,
+          "ties": 0,
+          "upper": -2.1144178345635836,
+          "wins": 0
+        },
+        "responsive": {
+          "losses": 76,
+          "lower": -2.007654960653989,
+          "mean": -1.4874395751953124,
+          "ties": 0,
+          "upper": -0.9672241897366359,
+          "wins": 52
+        },
+        "short": {
+          "losses": 128,
+          "lower": -3.007654960653989,
+          "mean": -2.4874395751953124,
+          "ties": 0,
+          "upper": -1.967224189736636,
+          "wins": 0
+        },
+        "transfer": {
+          "losses": 128,
+          "lower": -2.754600129826467,
+          "mean": -2.2518070983886718,
+          "ties": 0,
+          "upper": -1.7490140669508767,
+          "wins": 0
+        },
+        "unchanged": {
+          "losses": 13,
+          "lower": 1.3150301526722585,
+          "mean": 1.8306935119628907,
+          "ties": 0,
+          "upper": 2.3463568712535228,
+          "wins": 115
+        }
+      },
+      "lower_total": -1613.8222874534451,
+      "setting": "ranked",
+      "supported": false
+    },
+    {
+      "arms": {
+        "adaptive": {
+          "failed": 153.0390625,
+          "net": 0.15922393798828124,
+          "setup": 0.0,
+          "target_calls": 1752.0
+        },
+        "contextual": {
+          "failed": 153.96875,
+          "net": -0.6518234252929688,
+          "setup": 189.0,
+          "target_calls": 1563.0
+        },
+        "economic": {
+          "failed": 153.4140625,
+          "net": 0.13719894409179687,
+          "setup": 41.34375,
+          "target_calls": 1710.65625
+        },
+        "ends": {
+          "failed": 152.6015625,
+          "net": 1.9796076965332032,
+          "setup": 0.0,
+          "target_calls": 1752.0
+        },
+        "prefix": {
+          "failed": 152.8515625,
+          "net": -3.421875,
+          "setup": 0.0,
+          "target_calls": 1752.0
+        },
+        "responsive": {
+          "failed": 151.8359375,
+          "net": 2.7091033935546873,
+          "setup": 0.0,
+          "target_calls": 1752.0
+        },
+        "short": {
+          "failed": 89.0625,
+          "net": -2.0,
+          "setup": 0.0,
+          "target_calls": 1024.0
+        },
+        "transfer": {
+          "failed": 153.7890625,
+          "net": -1.5911167907714843,
+          "setup": 36.0,
+          "target_calls": 1716.0
+        },
+        "unchanged": {
+          "failed": 0.0,
+          "net": 0.0,
+          "setup": 0.0,
+          "target_calls": 0.0
+        }
+      },
+      "budget": "matched-cap",
+      "effects": {
+        "adaptive": {
+          "losses": 128,
+          "lower": -1.0915670607142685,
+          "mean": -0.81104736328125,
+          "ties": 0,
+          "upper": -0.5305276658482316,
+          "wins": 0
+        },
+        "economic": {
+          "losses": 123,
+          "lower": -1.0700064257901376,
+          "mean": -0.7890223693847657,
+          "ties": 5,
+          "upper": -0.5080383129793937,
+          "wins": 0
+        },
+        "ends": {
+          "losses": 128,
+          "lower": -2.919966165781793,
+          "mean": -2.631431121826172,
+          "ties": 0,
+          "upper": -2.342896077870551,
+          "wins": 0
+        },
+        "prefix": {
+          "losses": 0,
+          "lower": 2.487841041785246,
+          "mean": 2.7700515747070313,
+          "ties": 2,
+          "upper": 3.052262107628817,
+          "wins": 126
+        },
+        "responsive": {
+          "losses": 128,
+          "lower": -3.649626818849469,
+          "mean": -3.3609268188476564,
+          "ties": 0,
+          "upper": -3.0722268188458437,
+          "wins": 0
+        },
+        "short": {
+          "losses": 12,
+          "lower": 1.065966041785246,
+          "mean": 1.3481765747070313,
+          "ties": 0,
+          "upper": 1.6303871076288168,
+          "wins": 116
+        },
+        "transfer": {
+          "losses": 41,
+          "lower": 0.6447970016404538,
+          "mean": 0.9392933654785156,
+          "ties": 6,
+          "upper": 1.2337897293165774,
+          "wins": 81
+        },
+        "unchanged": {
+          "losses": 74,
+          "lower": -0.9340339582147541,
+          "mean": -0.6518234252929688,
+          "ties": 0,
+          "upper": -0.3696128923711834,
+          "wins": 54
+        }
+      },
+      "lower_total": -1868.6089312509282,
+      "setting": "late-reversal",
+      "supported": false
+    },
+    {
+      "arms": {
+        "adaptive": {
+          "failed": 134.15625,
+          "net": 0.49850372314453123,
+          "setup": 0.0,
+          "target_calls": 1536.0
+        },
+        "contextual": {
+          "failed": 151.6328125,
+          "net": -0.6097708129882813,
+          "setup": 189.0,
+          "target_calls": 1536.0
+        },
+        "economic": {
+          "failed": 138.0859375,
+          "net": 0.4110566711425781,
+          "setup": 41.34375,
+          "target_calls": 1536.0
+        },
+        "ends": {
+          "failed": 133.3125,
+          "net": 1.73327392578125,
+          "setup": 0.0,
+          "target_calls": 1536.0
+        },
+        "prefix": {
+          "failed": 133.6953125,
+          "net": -3.0,
+          "setup": 0.0,
+          "target_calls": 1536.0
+        },
+        "responsive": {
+          "failed": 132.6015625,
+          "net": 2.8021774291992188,
+          "setup": 0.0,
+          "target_calls": 1536.0
+        },
+        "short": {
+          "failed": 89.0625,
+          "net": -2.0,
+          "setup": 0.0,
+          "target_calls": 1024.0
+        },
+        "transfer": {
+          "failed": 137.75,
+          "net": -1.5005270385742187,
+          "setup": 36.0,
+          "target_calls": 1536.0
+        },
+        "unchanged": {
+          "failed": 0.0,
+          "net": 0.0,
+          "setup": 0.0,
+          "target_calls": 0.0
+        }
+      },
+      "budget": "matched-depth",
+      "effects": {
+        "adaptive": {
+          "losses": 128,
+          "lower": -1.3971067397234664,
+          "mean": -1.1082745361328126,
+          "ties": 0,
+          "upper": -0.8194423325421587,
+          "wins": 0
+        },
+        "economic": {
+          "losses": 123,
+          "lower": -1.3127557625038353,
+          "mean": -1.0208274841308593,
+          "ties": 5,
+          "upper": -0.7288992057578834,
+          "wins": 0
+        },
+        "ends": {
+          "losses": 128,
+          "lower": -2.642037436963367,
+          "mean": -2.3430447387695312,
+          "ties": 0,
+          "upper": -2.0440520405756955,
+          "wins": 0
+        },
+        "prefix": {
+          "losses": 2,
+          "lower": 2.0979803753164865,
+          "mean": 2.3902291870117187,
+          "ties": 0,
+          "upper": 2.682477998706951,
+          "wins": 126
+        },
+        "responsive": {
+          "losses": 128,
+          "lower": -3.7105717999464747,
+          "mean": -3.4119482421875,
+          "ties": 0,
+          "upper": -3.1133246844285254,
+          "wins": 0
+        },
+        "short": {
+          "losses": 12,
+          "lower": 1.0979803753164865,
+          "mean": 1.3902291870117187,
+          "ties": 0,
+          "upper": 1.682477998706951,
+          "wins": 116
+        },
+        "transfer": {
+          "losses": 47,
+          "lower": 0.5741605060406699,
+          "mean": 0.8907562255859375,
+          "ties": 0,
+          "upper": 1.207351945131205,
+          "wins": 81
+        },
+        "unchanged": {
+          "losses": 67,
+          "lower": -0.9020196246835135,
+          "mean": -0.6097708129882813,
+          "ties": 0,
+          "upper": -0.3175220012930491,
+          "wins": 61
+        }
+      },
+      "lower_total": -1899.812761572595,
+      "setting": "late-reversal",
+      "supported": false
+    }
+  ],
+  "robust": [],
+  "targets": 131072
+}

@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 950 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 954 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,21 +27,20 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 820 distinct named checks, 468 appear in those reports. For 217 of 394 criteria, every named check has a record. For 77 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 824 distinct named checks, 468 appear in those reports. For 217 of 394 criteria, every named check has a record. For 77 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-16
+**Locally actionable** · R-13
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-16, X-03, X-04
-2. R-13, X-05
-3. E-12, R-01, R-12
-4. R-02
-5. R-03
+1. R-13, X-03, X-04
+2. E-12, R-01, R-12, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -138,7 +137,7 @@ Wave | Task | Needs | State | Effect
 9 | [E-15](#e-15) Specify order-aware direct controls for the 512-use result | E-01, E-14 | reviewed | not applicable
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
 10 | [D-13](#d-13) Find substitutes for functions without tuning parameters | H-45, D-12, D-09 | checked | not applicable
-10 | [E-16](#e-16) Test whether the long-horizon result beats simpler policies | E-15 | planned | untested
+10 | [E-16](#e-16) Test whether the long-horizon result beats simpler policies | E-15 | measured | mixed
 11 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, R-10, R-11 | planned | not applicable
 12 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
 12 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
@@ -1806,6 +1805,15 @@ Related work includes E2E-009.
 
 Verify every recorded target action and charge, price the four frozen controls, retain 32 effects and require simultaneous support over every alternative.
 
-Synthetic potential outcomes and historical streams. Cannot establish independent replication.
+Reconstructed controls on 256 historical streams. The positive result against adaptive search failed to hold against simple ordering rules. No new population, hardware price or independent replication.
 
 Related work includes E2E-009.
+
+- [`direct-results.md`](../../../docs/implementation/audit/direct-results.md)
+- [`block`](../../../docs/implementation/audit/direct_controls.py#L177)
+- [`direct-controls.json`](../../../docs/implementation/audit/evidence/direct-controls.json)
+- [`direct-controls.json.gz`](../../../docs/implementation/audit/evidence/direct-controls.json.gz)
+- [`test_responsive_policy_only_needs_observed_probes_and_stops_at_its_budget`](../../../tests/test_audit_direct_controls.py#L18)
+- [`test_observed_action_failure_budget_and_stage_receipts_cannot_be_substituted`](../../../tests/test_audit_direct_controls.py#L28)
+- [`test_every_paired_effect_and_volume_uses_an_independent_stream`](../../../tests/test_audit_direct_controls.py#L48)
+- [`test_new_actions_agree_with_the_original_task_implementation_for_all_streams`](../../../tests/test_audit_direct_controls.py#L92)

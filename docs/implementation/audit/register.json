@@ -2660,14 +2660,23 @@
       "needs": [
         "E-15"
       ],
-      "state": "planned",
+      "state": "measured",
       "links": [
         "E2E-009"
       ],
       "acceptance": "Verify every recorded target action and charge, price the four frozen controls, retain 32 effects and require simultaneous support over every alternative.",
-      "limit": "Synthetic potential outcomes and historical streams. Cannot establish independent replication.",
-      "refs": [],
-      "effect": "untested"
+      "limit": "Reconstructed controls on 256 historical streams. The positive result against adaptive search failed to hold against simple ordering rules. No new population, hardware price or independent replication.",
+      "refs": [
+        "docs/implementation/audit/direct-results.md",
+        "docs/implementation/audit/direct_controls.py::block",
+        "docs/implementation/audit/evidence/direct-controls.json",
+        "docs/implementation/audit/evidence/direct-controls.json.gz",
+        "tests/test_audit_direct_controls.py::test_responsive_policy_only_needs_observed_probes_and_stops_at_its_budget",
+        "tests/test_audit_direct_controls.py::test_observed_action_failure_budget_and_stage_receipts_cannot_be_substituted",
+        "tests/test_audit_direct_controls.py::test_every_paired_effect_and_volume_uses_an_independent_stream",
+        "tests/test_audit_direct_controls.py::test_new_actions_agree_with_the_original_task_implementation_for_all_streams"
+      ],
+      "effect": "mixed"
     }
   }
 }
