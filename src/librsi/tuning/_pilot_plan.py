@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import secrets
+import hmac
 from collections import Counter
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import KW_ONLY, asdict, dataclass, field
+from dataclasses import KW_ONLY, asdict, dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
 from itertools import islice
@@ -18,7 +18,7 @@ from ..resources.allocation import _discount, _display, _price
 from ..resources.ledger import _number, _text
 from ..search import Choice, Integer, Real, Space
 from ._binding import Fn, distinct_calls, signature
-from ._cases import Case, Roster, _canonical, _commit, _safe
+from ._cases import Case, Roster, _canonical, _commit, _encoded, _safe
 from ._follow_plan import Source, _inputs
 from .activity import Activity, _Application
 from .activity import Opportunity as Lead
@@ -69,6 +69,7 @@ class Item:
     lead: Lead | None
     upper: Fraction
     record: FrozenMap
+    markers: tuple[str, ...] = field(default=(), repr=False)
 
 
 def ratio(amount: Fraction) -> list[int]:
@@ -152,6 +153,39 @@ def _identity(
     return {
         _commit(key, role, value) for role, value in _identity_parts(cases, source, knobs=knobs)
     }
+
+
+def _protect(items: list[Item]) -> list[Item]:
+    """Commit the complete family separately under each host's private case key.
+
+    Also record the ordinary input and group commitments. Those are the
+    identities native trials will reserve even without the original pilot.
+    Additional call forms protect later panels on the chosen component.
+    """
+    keys: dict[bytes, set[str]] = {i.trial._source.key: set() for i in items}
+    for item in items:
+        for role, value in _identity_parts(
+            tuple(item.roster.cases.values()), item.trial._source, knobs=item.record["shared_knobs"]
+        ):
+            message = _encoded(role, value)
+            for key, markers in keys.items():
+                markers.add(hmac.digest(key, message, "sha256").hex())
+                # Bound the expanded set of per-component reservations before
+                # allocating journals. One case can bind many alternatives.
+                if len(markers) * len(items) > 131072:
+                    raise ValueError(
+                        "reduce the number of pilot inputs or participating substitutes"
+                    )
+    labels = {key: tuple(sorted(values)) for key, values in keys.items()}
+    roots = {key: digest(tuple(map(digest, values))) for key, values in labels.items()}
+    return [
+        replace(
+            i,
+            record=FrozenMap({**i.record, "family_root": roots[i.trial._source.key]}),
+            markers=labels[i.trial._source.key],
+        )
+        for i in items
+    ]
 
 
 def _grid_rank(trial: Trial, setting: FrozenMap) -> int | None:
@@ -352,9 +386,10 @@ def design(
         minimum_time_coverage=minimum_time_coverage,
     )
     ranked = {lead.component: lead for lead in leads}
-    probes = set()
+    # Reuse the first participant's commitment below. No fingerprints
+    # of the other studies' protected inputs are retained.
     protected = set()
-    key = secrets.token_bytes(32)
+    key = trials[0]._source.key
     items = []
     reasons = []
     shared = _shared_knobs(tuple(t._source for t in trials))
@@ -381,9 +416,9 @@ def design(
                 knobs=knobs,
             )
         )
-        probes.update(_identity(tuple(item.roster.cases.values()), source, key, knobs=knobs))
         items.append(item)
-    if probes & protected:
+    items = _protect(items)
+    if not protected.isdisjoint(items[0].markers):
         raise ValueError("a pilot overlaps a protected input or group in another study")
     # Preserve activity order as the last tie-breaker. Never drop a member
     # and run a smaller, unreviewed family of comparisons.

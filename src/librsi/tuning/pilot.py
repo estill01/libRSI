@@ -154,6 +154,13 @@ class PilotStudy:
             for item in self._items:
                 with item.trial._attempt.gate:
                     item.trial._attempt.pilot = item.roster
+                    item.trial._attempt.pilot_family = FrozenMap(
+                        dict(
+                            plan=self.plan["root"],
+                            ids=tuple(map(digest, item.markers)),
+                            shared_knobs=item.record["shared_knobs"],
+                        )
+                    )
             if isinstance(slot, FrozenMap):
                 report, order = assess(self.plan, slot["observations"], slot["resource_usage"])
             else:

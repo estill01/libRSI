@@ -147,8 +147,12 @@ def _references(value: Any) -> tuple[tuple[int, int], ...]:
     return tuple(aliases)
 
 
+def _encoded(role: str, value: Any) -> bytes:
+    return repr((role, value)).encode("utf8", "surrogatepass")
+
+
 def _commit(key: bytes, role: str, value: Any) -> str:
-    return hmac.digest(key, repr((role, value)).encode("utf8", "surrogatepass"), "sha256").hex()
+    return hmac.digest(key, _encoded(role, value), "sha256").hex()
 
 
 @dataclass(frozen=True, slots=True)

@@ -274,7 +274,10 @@
       "src/librsi/autonomous/ranking.py::Development.score",
       "src/librsi/autonomous/client.py::RSI.improve",
       "src/librsi/tuning/_cases.py::grouped",
-      "src/librsi/tuning/_cases.py::freeze_calls"
+      "src/librsi/tuning/_cases.py::freeze_calls",
+      "src/librsi/tuning/_pilot_plan.py::_protect",
+      "src/librsi/tuning/_pilot_journal.py::fresh_panel",
+      "src/librsi/tuning/_follow_journal.py::_Source.verify"
     ],
     "tests": [
       "tests/test_exchange_lifecycle.py::test_secondary_loss_never_earns_recursive_or_transfer_credit",
@@ -298,10 +301,16 @@
       "tests/test_tuning_project_families.py::test_pilot_and_later_panels_cannot_reuse_related_project_checks",
       "tests/test_tuning_project_families.py::test_explicit_grouping_applies_to_keywords_defaults_and_caller_labels",
       "tests/test_tuning_project_families.py::test_default_argument_and_textual_alias_share_a_project_family",
-      "tests/test_tuning_project_families.py::test_matching_labels_dont_make_two_grouping_rules_interchangeable"
+      "tests/test_tuning_project_families.py::test_matching_labels_dont_make_two_grouping_rules_interchangeable",
+      "tests/test_tuning_pilot_family.py::test_sibling_requests_and_groups_never_become_confirmation",
+      "tests/test_tuning_pilot_family.py::test_unselected_sibling_reservations_survive_a_new_native_id",
+      "tests/test_tuning_pilot_family.py::test_early_abort_still_protects_the_whole_registered_family",
+      "tests/test_tuning_pilot_family.py::test_missing_peer_reservation_after_planning_stops_dispatch",
+      "tests/test_tuning_pilot_family.py::test_other_method_default_cannot_return_disguised_as_a_new_input",
+      "tests/test_tuning_pilot_family.py::test_deleted_claim_cannot_silently_erase_the_attached_history"
     ],
     "verdict": "covered",
-    "finding": "Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes. As a complementary local check, a setting that violates the supplied application contract can be rejected even if it would win on measured work. Later incorrect answers or a failing direct method block a favorable serving comparison. Project checks are paid without increasing the number of independent observations. The verifier checks adverse panels and the original comparison family even after an internal hash has been recomputed. Reject billing the same direct function twice, including when one registration supplies default settings explicitly. Looking up the same setting through an advisory path remains a valid comparison. Inclusive repricing cannot restore held advice or deduct past expenditure. Typed identities now distinguish opposing transfer findings and request mix decisions even for False and zero. Interrupted rankings use the original paid observations and suppress an invalid selector update. Direct input preparation and automatic capture now protect all requests in the declared project test families throughout the measurement stages. An explicit label cannot disguise a match. Changing the grouping argument invalidates replay even when the original inputs yield the same labels.",
+    "finding": "Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes. As a complementary local check, a setting that violates the supplied application contract can be rejected even if it would win on measured work. Later incorrect answers or a failing direct method block a favorable serving comparison. Project checks are paid without increasing the number of independent observations. The verifier checks adverse panels and the original comparison family even after an internal hash has been recomputed. Reject billing the same direct function twice, including when one registration supplies default settings explicitly. Looking up the same setting through an advisory path remains a valid comparison. Inclusive repricing cannot restore held advice or deduct past expenditure. Typed identities now distinguish opposing transfer findings and request mix decisions even for False and zero. Interrupted rankings use the original paid observations and suppress an invalid selector update. Direct input preparation and automatic capture now protect all requests in the declared project test families throughout the measurement stages. An explicit label cannot disguise a match. Changing the grouping argument invalidates replay even when the original inputs yield the same labels. A participant cannot confirm a sibling pilot’s exposed requests or groups. Each target also reserves sibling input and group identities for future ordinary runs. The original host window and a later process reopening one trial enforce the same exclusions.",
     "gap": ""
   },
   "EVA-013": {

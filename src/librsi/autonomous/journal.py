@@ -338,6 +338,8 @@ class Journal:
                 # search must finish under its original row-weighted rule.
                 "development_v2": True,
             }
+            if pilot is not None:
+                self.state["pilot_plan"] = pilot
             if request.transfer and request.contextual is None:
                 # Keep earlier writers' frozen source and forecast formats intact.
                 self.state["consolidation_v1"] = {"withheld": 0}
@@ -367,6 +369,8 @@ class Journal:
         else:
             db.commit()
             self.state = _checked(*existing)
+            if self.state.get("pilot_plan") != pilot:
+                raise ValueError("missing or changed pilot claim for this investigation")
             if self.state["identity"] != identity or self.state["run_id"] != run_id:
                 raise ValueError("run id already names a different objective, workload or policy")
             stored = self.state["evidence"]

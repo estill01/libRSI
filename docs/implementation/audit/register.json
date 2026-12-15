@@ -1165,6 +1165,7 @@
         "H-76",
         "H-77",
         "H-82",
+        "H-83",
         "R-01",
         "R-04",
         "R-05",
@@ -5120,7 +5121,7 @@
         "H-77",
         "H-79"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "DSC-016",
         "EVA-012",
@@ -5128,7 +5129,19 @@
       ],
       "acceptance": "A shared challenger cannot reuse the other pilots’ measurements or group labels as fresh follow-up evidence, including after reopen.",
       "limit": "A local pilot knows only explicit groups, bound case identities and the candidates in its family.",
-      "refs": [],
+      "refs": [
+        "tests/test_tuning_pilot_family.py::test_sibling_requests_and_groups_never_become_confirmation",
+        "tests/test_tuning_pilot_family.py::test_unselected_sibling_reservations_survive_a_new_native_id",
+        "tests/test_tuning_pilot_family.py::test_early_abort_still_protects_the_whole_registered_family",
+        "tests/test_tuning_pilot_family.py::test_missing_peer_reservation_after_planning_stops_dispatch",
+        "tests/test_tuning_pilot_family.py::test_other_method_default_cannot_return_disguised_as_a_new_input",
+        "tests/test_tuning_pilot_family.py::test_deleted_claim_cannot_silently_erase_the_attached_history",
+        "src/librsi/tuning/_pilot_plan.py::_protect",
+        "src/librsi/tuning/_pilot_journal.py::fresh_panel",
+        "src/librsi/tuning/_follow_journal.py::_Source.verify",
+        "docs/tuning-pilot.md",
+        "docs/tuning-followup.md"
+      ],
       "effect": "not applicable"
     },
     "E-38": {
@@ -5178,6 +5191,8 @@
         "H-79",
         "H-80",
         "H-81",
+        "H-82",
+        "H-83",
         "E-38"
       ],
       "state": "planned",
@@ -5205,6 +5220,22 @@
       ],
       "acceptance": "Account for every sampled component once at the actual follow-up prices, including restart and a hold after all costs. Do not substitute a forecast for measured usage.",
       "limit": "An external cash or clock price still needs host evidence.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-83": {
+      "title": "Bound the cost of checking large local evidence reservations",
+      "needs": [
+        "H-81",
+        "H-72"
+      ],
+      "state": "planned",
+      "links": [
+        "AUD-009",
+        "EVA-012"
+      ],
+      "acceptance": "Verify existing and new fingerprints in bounded batches with unchanged overlap, rollback and replay behavior. Record SQLite work at two sizes.",
+      "limit": "Statement counts describe specific local paths and cannot guarantee a deployment latency.",
       "refs": [],
       "effect": "not applicable"
     }

@@ -298,13 +298,9 @@ def design(
         raise ValueError("use each or batch for advisory lookup")
     policy, paid, origin = _rates(report, impact, extra_cost, host_seconds)
     panels, cases, tokens = _inputs(data, source)
-    # Pilot exposure counts even if execution later failed. Its measurements
-    # can never be independent confirmation for a chosen study.
-    pilot = trial._attempt.pilot
-    if pilot is not None:
-        groups_seen = {token["group"] for token in pilot.development}
-        if any(t["case_id"] in pilot.cases or t["group"] in groups_seen for t in tokens):
-            raise ValueError("follow-up cannot reuse a pilot input or group")
+    from ._pilot_journal import fresh_panel
+
+    pilot_plan = fresh_panel(trial, cases)
     if policy.panels and panels != policy.panels:
         raise ValueError("follow-up panels differ from the declared policy")
     groups = tuple(digest(t["group"]) for t in tokens)
@@ -362,6 +358,8 @@ def design(
         workload_root=digest(tokens),
         deployment_authorized=False,
     )
+    if pilot_plan is not None:
+        body["pilot_plan"] = pilot_plan
     if _units(body["prior_cost"]) != paid:
         body["prior_ratio"] = [paid.numerator, paid.denominator]
     evidence.seal(

@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ..autonomous import RSI, journal
 from ..autonomous.contracts import label
@@ -15,8 +15,12 @@ from ..experimental import EvidenceLedger
 from ..identity import FrozenMap, canonical_json, digest
 from ._follow_journal import _checked, _reader, _reserved
 from ._pilot_plan import _SCHEMA as _PLAN_SCHEMA
-from ._pilot_plan import Item, Row
+from ._pilot_plan import Item, Row, _identity
 from ._pilot_review import verify_pilot
+
+if TYPE_CHECKING:
+    from ._cases import Case
+    from .study import Trial
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS tuning_pilots_v1(
@@ -38,6 +42,16 @@ def _ledger(tokens: tuple[FrozenMap, ...], stage: str = "pilot") -> EvidenceLedg
     evidence = EvidenceLedger()
     evidence.reserve(stage, tokens, families=tuple(digest(t["group"]) for t in tokens))
     return evidence
+
+
+def _family(item: Item) -> EvidenceLedger:
+    # This is a reservation of exposed identities, not a count of calls.
+    # A label marker also reserves the matching native family. This keeps
+    # ordinary new runs from reusing a sibling pilot as fresh evidence.
+    tokens = tuple(
+        FrozenMap(dict(case_id=marker, payload=marker, group=marker)) for marker in item.markers
+    )
+    return _ledger(tokens)
 
 
 def _decode(raw: str) -> FrozenMap:
@@ -62,7 +76,7 @@ def _schedule(plan: FrozenMap) -> Iterator[tuple[str, int, str, int]]:
                 yield name, index, arm, calls
 
 
-def _read(db: sqlite3.Connection, key: str) -> FrozenMap:
+def _read(db: sqlite3.Connection, key: str, *, member: str | None = None) -> FrozenMap:
     row = db.execute(
         "SELECT header,progress,seal FROM tuning_pilots_v1 WHERE id=?", (key,)
     ).fetchone()
@@ -79,9 +93,23 @@ def _read(db: sqlite3.Connection, key: str) -> FrozenMap:
     }
     if claims != {r["request_id"] for r in plan["trials"].values()}:
         raise ValueError("missing pilot claim")
+    private: Row = {}
     for name in plan["order"]:
         data = header["evidence"][name]
         EvidenceLedger.from_dict(data)
+        offer = plan["trials"][name]
+        if "family_root" in offer:
+            split = data["splits"]["pilot"]
+            ids = split["ids"]
+            if (
+                digest(ids) != offer["family_root"]
+                or split["payloads"] != ids
+                or split["families"] != tuple(map(digest, ids))
+                or split["protected"] is not True
+            ):
+                raise ValueError("pilot family reservations differ from the original plan")
+            if name == member:
+                private["family"] = dict(plan=key, ids=ids, shared_knobs=offer["shared_knobs"])
         _reserved(db, name, data)
     schedule = iter(_schedule(plan))
     head = stamp
@@ -135,6 +163,7 @@ def _read(db: sqlite3.Connection, key: str) -> FrozenMap:
             issued=issued,
             confirmed=confirmed,
             unresolved=issued - confirmed,
+            **private,
         )
     )
 
@@ -142,6 +171,8 @@ def _read(db: sqlite3.Connection, key: str) -> FrozenMap:
 def _review(db: sqlite3.Connection, plan: FrozenMap, run_id: str) -> tuple[str, ...]:
     """Check the queried run's compatibility without changing historical evidence."""
     holds = [] if plan["schema"] == _PLAN_SCHEMA else ["legacy-pilot-plan"]
+    if not holds and any("family_root" not in r for r in plan["trials"].values()):
+        holds.append("unbound-pilot-family")
     prior = db.execute("SELECT name,body,root FROM runs WHERE id=?", (run_id,)).fetchone()
     if prior is not None:
         offer = plan["trials"].get(prior[0])
@@ -188,6 +219,38 @@ def check_main(
         or report["selected"] != name
     ):
         raise ValueError("different or incomplete selected pilot receipt")
+
+
+def check_followup(db: sqlite3.Connection, key: str, run_id: str, name: str) -> FrozenMap:
+    """Recheck the original family under the same database snapshot as the main run."""
+    entry = _read(db, key, member=name)
+    plan = entry["plan"]
+    require_current(_review(db, plan, run_id))
+    if "family" not in entry or plan["trials"][name]["request_id"] != digest(run_id):
+        raise ValueError("missing pilot membership")
+    return entry["family"]
+
+
+def fresh_panel(trial: Trial, cases: Sequence[Case]) -> str | None:
+    """Reject aliases even when the caller reopened only the selected trial."""
+    source = trial._source
+    family = trial._attempt.pilot_family
+    if source.directory is not None and source.run_id is not None:
+        path = source.directory / "investigations.sqlite"
+        if not path.is_file():
+            raise ValueError("missing source investigation")
+        with _reader(path) as db:
+            key = journal.pilot_key(db, source.run_id)
+            if family is not None and family["plan"] != key:
+                raise ValueError("changed pilot membership")
+            if key is not None:
+                family = check_followup(db, key, source.run_id, source.native.name)
+    if family is None:
+        return None
+    markers = _identity(cases, source, source.key, knobs=family["shared_knobs"])
+    if not set(family["ids"]).isdisjoint(map(digest, markers)):
+        raise ValueError("follow-up cannot reuse a pilot input or group from any component")
+    return str(family["plan"])
 
 
 def pilot_record(profile: RSI, run_id: str) -> FrozenMap | None:
@@ -269,7 +332,7 @@ def _open(
     db: sqlite3.Connection, plan: FrozenMap, items: tuple[Item, ...], admit: Callable[[], None]
 ) -> Slot | FrozenMap:
     key = plan["root"]
-    rosters = {i.trial.plan["component"]: _ledger(i.roster.development) for i in items}
+    rosters = {i.trial.plan["component"]: _family(i) for i in items}
     header = FrozenMap(dict(plan=plan, evidence={k: v.to_dict() for k, v in rosters.items()}))
     stamp = digest(header)
     directory = items[0].trial._source.directory

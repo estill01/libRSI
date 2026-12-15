@@ -89,7 +89,10 @@ example cover one tenth of a unit per future use.
   project regression or group is refused. If the original trial used
   explicit groups, keep declaring them on every new case. Both `capture` and `prepare` with
   `group=` derive the group from the same input argument, including
-  previously identified project test families. Use fresh observations
+  previously identified project test families.
+  The [pilot](tuning-pilot.md) also excludes cases and groups across
+  the entire pilot family. This applies if only the selected trial is
+  reconstructed after restarting. Use fresh observations
   instead of frequency weights. The host establishes independence.
 * The default `mode="each"` uses `trial.choice_for` for each request. With
   `mode="batch"` an independent group is a ready batch. The timed lookup

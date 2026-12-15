@@ -46,7 +46,7 @@ class _Source:
     def key(self) -> tuple[str, str]:
         return label(self.component), label(self.run_id)
 
-    def verify(self, db: sqlite3.Connection) -> str:
+    def verify(self, db: sqlite3.Connection, plan: FrozenMap | None = None) -> str:
         row = db.execute("SELECT body,root FROM runs WHERE name=? AND id=?", self.key).fetchone()
         if row is None:
             raise ValueError("missing source investigation")
@@ -69,6 +69,15 @@ class _Source:
                 )
             ):
                 raise ValueError("source investigation changed")
+            pilot = journal.pilot_key(db, self.run_id)
+            if state.get("pilot_plan") != pilot or (
+                plan is not None and plan.get("pilot_plan") != pilot
+            ):
+                raise ValueError("missing or changed pilot family")
+            if pilot is not None:
+                from ._pilot_journal import check_followup
+
+                check_followup(db, pilot, self.run_id, self.component)
             EvidenceLedger.from_dict(state["evidence"])
             _reserved(db, self.component, state["evidence"])
         except (KeyError, TypeError, AttributeError) as error:
@@ -266,11 +275,11 @@ def open_followup(
     if not path.is_file():
         raise ValueError("missing source investigation")
     with _reader(path) as reader:
-        parent = source.verify(reader)
+        parent = source.verify(reader, plan)
     with journal.owner(directory, component) as db:
         with db:
             db.execute("BEGIN IMMEDIATE")
-            if source.verify(db) != parent:
+            if source.verify(db, plan) != parent:
                 raise ValueError("source investigation changed before follow-up")
             db.execute(_SCHEMA)
             entry = _read(db, source, parent)

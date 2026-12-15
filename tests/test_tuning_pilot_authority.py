@@ -195,7 +195,8 @@ def test_legacy_receipts_are_verifiable_but_cannot_fund_new_work(tmp_path: Path)
     fields = study.plan.to_dict()
     fields.pop("root")
     fields["schema"] = "librsi.pilot-plan/v1"
-    fields["trials"]["stock"].pop("native_request")
+    for field in ("native_request", "grid_rank", "shared_knobs", "family_root"):
+        fields["trials"]["stock"].pop(field)
     old = FrozenMap({**fields, "root": digest(fields)})
     prior = replace(study, plan=old, _state=replace(study._state, plan=old))
     report = prior.run().report

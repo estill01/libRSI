@@ -108,7 +108,7 @@ def test_v1_verifies_the_original_group_only_decision() -> None:
     # Reconstruct the earlier receipt on the same raw observations. The
     # earlier writer multiplied the grouped lower bound by the request count.
     plan["schema"] = "librsi.pilot-plan/v1"
-    for field in ("native_request", "grid_rank", "shared_knobs"):
+    for field in ("native_request", "grid_rank", "shared_knobs", "family_root"):
         del plan["trials"]["service"][field]
     _seal(plan)
     row = report["trials"]["service"]

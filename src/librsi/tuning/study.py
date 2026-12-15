@@ -236,6 +236,7 @@ class _Attempt:
     result: Recommendation | None = None
     followup: FrozenMap | None = None
     pilot: Roster | None = None
+    pilot_family: FrozenMap | None = None
     sampling: bool = False
 
     def check(self) -> None:

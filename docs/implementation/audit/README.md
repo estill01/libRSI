@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1360 distinct tests across the reviews and work register, including 512 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1366 distinct tests across the reviews and work register, including 518 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 16 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 17 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,18 +37,18 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1043 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1049 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · H-81
+**Locally actionable** · H-82, H-83
 
 **Awaiting independent input** · X-03, X-04
 
-1. H-81, X-03, X-04
-2. H-82, R-24, X-05
+1. H-82, H-83, X-03, X-04
+2. R-24, X-05
 3. R-02
 4. R-03
 
@@ -196,9 +196,10 @@ Wave | Task | Needs | State | Effect
 14 | [H-48](#h-48) Support write-ahead logging on local investigation journals | R-06, R-01, H-39, H-40 | measured | benefit
 14 | [H-68](#h-68) Check guardrails on the exact typed candidate | H-53 | checked | not applicable
 14 | [H-78](#h-78) Bind a paid pilot to the same profile and request through handover | H-77 | checked | not applicable
-14 | [H-81](#h-81) Retain exposure to related pilots when confirming future outcomes | H-77, H-79 | planned | not applicable
+14 | [H-81](#h-81) Retain exposure to related pilots when confirming future outcomes | H-77, H-79 | checked | not applicable
 15 | [E-19](#e-19) Verify measured release differences and price cache warming | E-17 | measured | mixed
 15 | [H-57](#h-57) Reserve follow-up exposures before starting host measurements | H-34, H-40, H-48 | checked | not applicable
+15 | [H-83](#h-83) Bound the cost of checking large local evidence reservations | H-81, H-72 | planned | not applicable
 15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | checked | not applicable
 16 | [A-08](#a-08) Resolve an installed case for every transfer criterion | A-05, R-14 | checked | not applicable
 16 | [H-80](#h-80) Isolate project regression families throughout a measured study | D-17, H-57 | checked | not applicable
@@ -237,8 +238,8 @@ Wave | Task | Needs | State | Effect
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
 33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, D-22, E-34 | checked | not applicable
 34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, H-77, R-22 | checked | not applicable
-35 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | R-23, D-24, H-78, H-79, H-80, H-81, E-38 | planned | not applicable
-36 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+35 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | R-23, D-24, H-78, H-79, H-80, H-81, H-82, H-83, E-38 | planned | not applicable
+36 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 37 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -525,7 +526,7 @@ Only registered, trusted pure callables. Cancellation fences later dispatch. Res
 Related work includes B4, B17, B19, B22.
 
 - [`tuning.md`](../../../docs/tuning.md)
-- [`prepare`](../../../src/librsi/tuning/study.py#L398)
+- [`prepare`](../../../src/librsi/tuning/study.py#L399)
 - [`test_plan_discovers_literal_choices_then_tests_only_a_frozen_winner_on_unseen_groups`](../../../tests/test_tuning_study.py#L16)
 - [`test_held_out_failure_retains_priced_incumbent_and_cannot_trigger_reranking`](../../../tests/test_tuning_study.py#L51)
 - [`test_defaults_time_exact_answers_on_copies_and_never_accept_a_fast_boolean`](../../../tests/test_tuning_study.py#L73)
@@ -1482,7 +1483,7 @@ Two order-reversed pairs at 300 cases per split averaged 2,488 to 992 ms CPU wit
 
 Related work includes AUD-009, ADP-014.
 
-- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L390)
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L394)
 - [`EvidenceLedger._checkpoint_revision`](../../../src/librsi/experimental/evidence.py#L68)
 - [`journal.py`](../../../benchmarks/journal.py)
 - [`journal.md`](../../../docs/journal.md)
@@ -1502,7 +1503,7 @@ A trusted host must recover missing invoices. An upgrade cannot reconstruct earl
 
 Related work includes ECO-001, ADP-014.
 
-- [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L579)
+- [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L583)
 - [`RSI.reconcile_measurement`](../../../src/librsi/autonomous/client.py#L370)
 - [`test_hard_exit_requires_exact_receipt_and_new_paid_attempt`](../../../tests/test_measurement_issuance.py#L89)
 - [`test_hard_exit_cannot_renew_exhausted_compute`](../../../tests/test_measurement_issuance.py#L136)
@@ -1600,7 +1601,7 @@ For 300 cases per split, compact mode reduced committed body bytes from 299.62 t
 
 Related work includes ADP-014, AUD-009.
 
-- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L390)
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L394)
 - [`RSI.open`](../../../src/librsi/autonomous/client.py#L73)
 - [`test_mixed_checkpoint_writers_verify_each_root_and_publish_full_evidence`](../../../tests/test_compact_checkpoints.py#L46)
 - [`test_compact_checkpoint_rejects_inconsistent_evidence_before_more_work`](../../../tests/test_compact_checkpoints.py#L86)
@@ -2031,7 +2032,7 @@ Related work includes REV-3.
 
 - [`journal.md`](../../../docs/journal.md)
 - [`RSI.configure_journal`](../../../src/librsi/autonomous/client.py#L84)
-- [`_connection`](../../../src/librsi/autonomous/journal.py#L662)
+- [`_connection`](../../../src/librsi/autonomous/journal.py#L666)
 - [`test_mode_is_explicit_persistent_and_limited_to_the_investigation_db`](../../../tests/test_journal_wal.py#L25)
 - [`test_mode_changes_reject_active_owners_and_sqlite_transactions`](../../../tests/test_journal_wal.py#L56)
 - [`test_wal_snapshot_stays_consistent_during_an_independent_commit`](../../../tests/test_journal_wal.py#L80)
@@ -2385,7 +2386,7 @@ One explicit argument and a finite settings menu. A threshold interpolates betwe
 Related work includes EVA-011, EVA-012, DSC-089.
 
 - [`bind_route`](../../../src/librsi/tuning/routing.py#L296)
-- [`Trial.choice_for`](../../../src/librsi/tuning/study.py#L356)
+- [`Trial.choice_for`](../../../src/librsi/tuning/study.py#L357)
 - [`tuning-route.md`](../../../docs/tuning-route.md)
 - [`test_cutoffs_only_from_development_and_charge_every_call_including_holds`](../../../tests/test_tuning_routing.py#L39)
 - [`test_changed_traffic_vetoes_qualified_route_and_default_is_preserved`](../../../tests/test_tuning_routing.py#L96)
@@ -2518,7 +2519,7 @@ A host must keep the snapshot and inputs stable. Advice does not confer executio
 
 Related work includes EVA-012, DSC-089.
 
-- [`Trial.choices_for`](../../../src/librsi/tuning/study.py#L361)
+- [`Trial.choices_for`](../../../src/librsi/tuning/study.py#L362)
 - [`tuning-route.md`](../../../docs/tuning-route.md)
 - [`test_batch_uses_the_same_frozen_advice_with_two_inventory_checks`](../../../tests/test_tuning_batch.py#L48)
 - [`test_no_partial_advice_on_cancellation_or_source_change`](../../../tests/test_tuning_batch.py#L75)
@@ -2688,9 +2689,9 @@ The host must reconcile actual work in progress at a hard exit.
 
 Related work includes DSC-010, DSC-016, B46.
 
-- [`open_followup`](../../../src/librsi/tuning/_follow_journal.py#L252)
-- [`Slot.finish`](../../../src/librsi/tuning/_follow_journal.py#L220)
-- [`record`](../../../src/librsi/tuning/_follow_journal.py#L189)
+- [`open_followup`](../../../src/librsi/tuning/_follow_journal.py#L261)
+- [`Slot.finish`](../../../src/librsi/tuning/_follow_journal.py#L229)
+- [`record`](../../../src/librsi/tuning/_follow_journal.py#L198)
 - [`test_one_atomic_claim_and_exact_completed_replay`](../../../tests/test_tuning_follow_journal.py#L116)
 - [`test_parent_family_overlap_rolls_back_plan_and_every_new_case`](../../../tests/test_tuning_follow_journal.py#L157)
 - [`test_component_lease_excludes_writers_without_blocking_accounting`](../../../tests/test_tuning_follow_journal.py#L175)
@@ -2716,7 +2717,7 @@ Related work includes DSC-016, EVA-011, EVA-012.
 
 - [`tuning-followup.md`](../../../docs/tuning-followup.md)
 - [`design`](../../../src/librsi/tuning/_follow_plan.py#L276)
-- [`Trial.prepare_followup`](../../../src/librsi/tuning/study.py#L293)
+- [`Trial.prepare_followup`](../../../src/librsi/tuning/study.py#L294)
 - [`distinct_calls`](../../../src/librsi/tuning/_binding.py#L208)
 - [`test_refuse_reused_inputs_families_or_insufficient_authority_before_measurement`](../../../tests/test_tuning_followup.py#L168)
 - [`test_prior_hold_cannot_be_overridden_by_a_new_review`](../../../tests/test_tuning_followup.py#L201)
@@ -2888,7 +2889,7 @@ Related work includes DSC-016, EVA-012.
 - [`_applicable`](../../../src/librsi/tuning/_follow_plan.py#L162)
 - [`_direct_key`](../../../src/librsi/tuning/_follow_plan.py#L199)
 - [`FollowUp._batch`](../../../src/librsi/tuning/followup.py#L136)
-- [`prepare`](../../../src/librsi/tuning/study.py#L398)
+- [`prepare`](../../../src/librsi/tuning/study.py#L399)
 - [`test_only_validate_substitutes_on_new_calls_they_would_receive`](../../../tests/test_tuning_followup.py#L642)
 - [`test_one_direct_path_cannot_be_billed_twice_as_callback_and_as_setting`](../../../tests/test_tuning_followup.py#L698)
 - [`test_cannot_register_the_incumbent_twice_in_the_original_pricing`](../../../tests/test_tuning_followup.py#L729)
@@ -3298,8 +3299,8 @@ Related work includes DSP-008, EVA-010.
 - [`_gepa_inputs`](../../../src/librsi/autonomous/client.py#L31)
 - [`Request.development_evidence`](../../../src/librsi/autonomous/contracts.py#L228)
 - [`Request.gepa_payloads`](../../../src/librsi/autonomous/contracts.py#L243)
-- [`_fingerprints`](../../../src/librsi/autonomous/journal.py#L711)
-- [`prepare`](../../../src/librsi/tuning/study.py#L398)
+- [`_fingerprints`](../../../src/librsi/autonomous/journal.py#L715)
+- [`prepare`](../../../src/librsi/tuning/study.py#L399)
 - [`test_reflection_overlap_stops_before_dispatch`](../../../tests/test_gepa_evidence.py#L92)
 - [`test_stage_tags_cannot_hide_identical_untagged_inputs`](../../../tests/test_gepa_evidence.py#L109)
 - [`test_tagged_private_examples_cannot_cross_runs_in_either_direction`](../../../tests/test_gepa_evidence.py#L122)
@@ -3500,8 +3501,8 @@ Related work includes ECO-008, AUD-009, EVA-012.
 - [`test_repeated_timing_paid_once_per_dispatch_and_groups_collapse`](../../../tests/test_tuning_pilot_hosts.py#L142)
 - [`test_dropped_window_or_one_ineligible_member_holds_the_entire_family`](../../../tests/test_tuning_pilot_hosts.py#L164)
 - [`tuning-pilot.md`](../../../docs/tuning-pilot.md)
-- [`design`](../../../src/librsi/tuning/_pilot_plan.py#L309)
-- [`PilotStudy.run`](../../../src/librsi/tuning/pilot.py#L190)
+- [`design`](../../../src/librsi/tuning/_pilot_plan.py#L343)
+- [`PilotStudy.run`](../../../src/librsi/tuning/pilot.py#L197)
 - [`assess`](../../../src/librsi/tuning/_pilot_review.py#L47)
 - [`verify_pilot`](../../../src/librsi/tuning/_pilot_review.py#L117)
 
@@ -3580,9 +3581,9 @@ One trusted local profile at a time. A process cannot force an arbitrary externa
 
 Related work includes ECO-008, AUD-009, REP-006, EVA-012.
 
-- [`_open`](../../../src/librsi/tuning/_pilot_journal.py#L268)
-- [`pilot_record`](../../../src/librsi/tuning/_pilot_journal.py#L193)
-- [`resume_pilot`](../../../src/librsi/tuning/pilot.py#L268)
+- [`_open`](../../../src/librsi/tuning/_pilot_journal.py#L331)
+- [`pilot_record`](../../../src/librsi/tuning/_pilot_journal.py#L256)
+- [`resume_pilot`](../../../src/librsi/tuning/pilot.py#L275)
 - [`bind_all`](../../../src/librsi/autonomous/journal.py#L50)
 - [`tuning-pilot.md`](../../../docs/tuning-pilot.md)
 - [`test_atomic_family_recovers_once_without_spending_again`](../../../tests/test_tuning_pilot_journal.py#L76)
@@ -3623,8 +3624,8 @@ Coordination requires the original local profile. Replicated files are outside i
 Related work includes ECO-008, REP-006, AUD-009.
 
 - [`check_pilot`](../../../src/librsi/autonomous/journal.py#L258)
-- [`check_main`](../../../src/librsi/tuning/_pilot_journal.py#L170)
-- [`resume_pilot`](../../../src/librsi/tuning/pilot.py#L268)
+- [`check_main`](../../../src/librsi/tuning/_pilot_journal.py#L201)
+- [`resume_pilot`](../../../src/librsi/tuning/pilot.py#L275)
 - [`tuning-pilot.md`](../../../docs/tuning-pilot.md)
 - [`test_selected_main_requires_its_profile_at_dispatch`](../../../tests/test_tuning_pilot_authority.py#L23)
 - [`test_profile_object_cannot_redirect_sampling_or_handoff`](../../../tests/test_tuning_pilot_authority.py#L48)
@@ -3633,7 +3634,7 @@ Related work includes ECO-008, REP-006, AUD-009.
 - [`test_claim_arriving_between_preflight_and_reservation_wins`](../../../tests/test_tuning_pilot_authority.py#L132)
 - [`test_aborted_retry_cannot_claim_old_charges_or_grant_main_authority`](../../../tests/test_tuning_pilot_authority.py#L160)
 - [`test_legacy_receipts_are_verifiable_but_cannot_fund_new_work`](../../../tests/test_tuning_pilot_authority.py#L190)
-- [`test_prior_native_collision_flags_review_without_changing_the_receipt`](../../../tests/test_tuning_pilot_authority.py#L214)
+- [`test_prior_native_collision_flags_review_without_changing_the_receipt`](../../../tests/test_tuning_pilot_authority.py#L215)
 
 ### H-79
 
@@ -3645,9 +3646,9 @@ An adaptive search can decide to try a different setting. The pilot never grants
 
 Related work includes ECO-008, EVA-012, AUD-009.
 
-- [`_roster`](../../../src/librsi/tuning/_pilot_plan.py#L190)
-- [`_identity_parts`](../../../src/librsi/tuning/_pilot_plan.py#L110)
-- [`_grid_rank`](../../../src/librsi/tuning/_pilot_plan.py#L157)
+- [`_roster`](../../../src/librsi/tuning/_pilot_plan.py#L224)
+- [`_identity_parts`](../../../src/librsi/tuning/_pilot_plan.py#L111)
+- [`_grid_rank`](../../../src/librsi/tuning/_pilot_plan.py#L191)
 - [`assess`](../../../src/librsi/tuning/_pilot_review.py#L47)
 - [`tuning-pilot.md`](../../../docs/tuning-pilot.md)
 - [`test_request_losses_veto_a_positive_group_estimate`](../../../tests/test_tuning_pilot_review.py#L72)
@@ -3670,8 +3671,8 @@ A declared input argument connects project tests and requests. Arbitrary host la
 
 Related work includes EVA-012, DSC-016, DSC-089.
 
-- [`grouped`](../../../src/librsi/tuning/_cases.py#L190)
-- [`freeze_calls`](../../../src/librsi/tuning/_cases.py#L273)
+- [`grouped`](../../../src/librsi/tuning/_cases.py#L194)
+- [`freeze_calls`](../../../src/librsi/tuning/_cases.py#L277)
 - [`test_capture_keeps_project_families_out_of_each_split`](../../../tests/test_tuning_project_families.py#L63)
 - [`test_pilot_and_later_panels_cannot_reuse_related_project_checks`](../../../tests/test_tuning_project_families.py#L82)
 - [`test_explicit_grouping_applies_to_keywords_defaults_and_caller_labels`](../../../tests/test_tuning_project_families.py#L118)
@@ -3690,6 +3691,18 @@ A shared challenger cannot reuse the other pilots’ measurements or group label
 A local pilot knows only explicit groups, bound case identities and the candidates in its family.
 
 Related work includes DSC-016, EVA-012, AUD-009.
+
+- [`test_sibling_requests_and_groups_never_become_confirmation`](../../../tests/test_tuning_pilot_family.py#L92)
+- [`test_unselected_sibling_reservations_survive_a_new_native_id`](../../../tests/test_tuning_pilot_family.py#L112)
+- [`test_early_abort_still_protects_the_whole_registered_family`](../../../tests/test_tuning_pilot_family.py#L122)
+- [`test_missing_peer_reservation_after_planning_stops_dispatch`](../../../tests/test_tuning_pilot_family.py#L137)
+- [`test_other_method_default_cannot_return_disguised_as_a_new_input`](../../../tests/test_tuning_pilot_family.py#L151)
+- [`test_deleted_claim_cannot_silently_erase_the_attached_history`](../../../tests/test_tuning_pilot_family.py#L191)
+- [`_protect`](../../../src/librsi/tuning/_pilot_plan.py#L158)
+- [`fresh_panel`](../../../src/librsi/tuning/_pilot_journal.py#L234)
+- [`_Source.verify`](../../../src/librsi/tuning/_follow_journal.py#L49)
+- [`tuning-pilot.md`](../../../docs/tuning-pilot.md)
+- [`tuning-followup.md`](../../../docs/tuning-followup.md)
 
 ### E-38
 
@@ -3742,3 +3755,13 @@ Account for every sampled component once at the actual follow-up prices, includi
 An external cash or clock price still needs host evidence.
 
 Related work includes ECO-008, EVA-011, AUD-009.
+
+### H-83
+
+**Bound the cost of checking large local evidence reservations**
+
+Verify existing and new fingerprints in bounded batches with unchanged overlap, rollback and replay behavior. Record SQLite work at two sizes.
+
+Statement counts describe specific local paths and cannot guarantee a deployment latency.
+
+Related work includes AUD-009, EVA-012.

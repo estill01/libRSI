@@ -131,7 +131,9 @@ own cost sometimes outweighed the information gained.
   cancellation leaves `pilot.report` with the partial observations and
   charges. An interruption cannot be retried on that object. Keep the
   input and group boundaries intact even on failure. Reusing pilot cases
-  for a later confirmation on the same trial is rejected.
+  for later confirmation on **any** trial in the comparison is rejected.
+  This includes options the planner eventually declined and the full
+  registered family on an early abort.
 - Keep `pilot.plan.to_dict()` and `decision.report.to_dict()` locally.
   They include settings, group numbers, paired metrics and hashes. Store
   the original decision root independently. `verify_pilot(plan, report,
@@ -193,14 +195,23 @@ trial on its own terms. A hold or interrupted pilot grants no such authority.
 requested run ID alongside the stored evidence. Version 1 receipts
 remain verifiable under the original group-only rule. These earlier
 plans do not bind enough information for a new dispatch. They carry
-`legacy-pilot-plan`. A conflicting existing run adds `conflicting-main-run`.
+`legacy-pilot-plan`. An earlier version 2 proposal lacking the family
+commitment carries `unbound-pilot-family`. A conflicting existing run adds `conflicting-main-run`.
 Preserve these results. Use fresh evidence and a separate run ID for
 a subsequent investigation.
 
 The journal takes all target leases in stable order, checks existing
 bindings and refuses already-exposed inputs or families. It reserves all
-pilot observations before the first application call. The pilot's input
-fingerprints are protected from later ordinary studies on each target.
+pilot observations before the first application call. Each target
+reserves the registered inputs and groups from every participant under
+its own case key. This also covers a later ordinary study with a new
+run ID on the same target. The additional commitments cover call forms
+and applicable bound defaults when checking a follow-up. Matching
+input forms or explicit group labels conservatively count as overlap,
+including between different functions. Use consistent independent
+families. The whole registration is limited to 131,072 expanded
+commitments after accounting for the number of targets. These internal
+rows are reservations, not measured requests.
 The database contains settings, keyed case identities, metrics, quotes
 and receipt metadata. Keep the whole profile private. No cross-profile
 reuse detector or automatic field authorization is implied.
