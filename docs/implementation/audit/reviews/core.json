@@ -554,16 +554,21 @@
     "source": [
       "src/librsi/reasoning/dspy/optimization.py::_Adapter.propose_new_texts",
       "src/librsi/reasoning/dspy/optimization.py::_Adapter.evaluate",
-      "src/librsi/reasoning/dspy/optimization.py::optimize"
+      "src/librsi/reasoning/dspy/optimization.py::optimize",
+      "src/librsi/reasoning/dspy/optimization.py::replay_failure"
     ],
     "tests": [
       "tests/test_audit_core.py::test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage",
       "tests/test_dspy.py::test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry",
-      "tests/test_dspy.py::test_reject_exposed_data_invalid_mutations_and_scores"
+      "tests/test_dspy.py::test_reject_exposed_data_invalid_mutations_and_scores",
+      "tests/test_audit_search_paths.py::test_gepa_failed_second_edit_replays_exact_lineage_and_charges_once",
+      "tests/test_audit_search_paths.py::test_gepa_proposer_preserves_host_failures_without_replaying_callbacks",
+      "tests/test_audit_search_paths.py::test_gepa_trace_sink_error_cannot_replace_or_disclose_a_paid_failure",
+      "tests/test_audit_search_paths.py::test_propagate_first_evaluation_failure_without_private_trace"
     ],
-    "verdict": "partial",
-    "finding": "Successful optimization records include versioned candidates, parent relationships, measured scores and reflection inputs. Tests reconstruct the recorded winning revision, reconcile observations and verify that a malformed mutation consumes only one reflection call.",
-    "gap": "An invalid mutation raises before the attempt is appended or an optimization trace is returned. The failure has a ledger charge but no equivalent replayable attempt record."
+    "verdict": "covered",
+    "finding": "Successful optimization records include versioned candidates, parent relationships, measured scores and reflection inputs. Tests reconstruct the recorded winning revision, reconcile observations and verify that a malformed mutation consumes only one reflection call. An opt-in local sink captures failed lineage, attempts, usage and feedback order. Replaying a malformed edit rebuilds its parent and reproduces the rejection without calling a model. A host error remains a reported event. The trace contains private development data.",
+    "gap": ""
   },
   "DSP-008": {
     "source": [

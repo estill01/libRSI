@@ -1097,6 +1097,31 @@
         "tests/test_audit_live.py::test_weighted_gain_cannot_certify_a_flat_survey"
       ],
       "effect": "not applicable"
+    },
+    "H-15": {
+      "title": "Protect cold starts and failed searches",
+      "needs": [
+        "A-02",
+        "H-03"
+      ],
+      "state": "checked",
+      "links": [
+        "MAS-005",
+        "MAS-013",
+        "DSP-007"
+      ],
+      "acceptance": "Isolate the exploration term, reproduce a full cold schedule in a new family and reconstruct invalid proposal lineage without an extra paid call.",
+      "limit": "Failure trace capture is explicit and private. Provider failure cannot be independently reproduced from a recorded error alone.",
+      "refs": [
+        "tests/test_audit_search_paths.py::test_exploration_pays_for_untried_methods_at_equal_development_cost",
+        "tests/test_audit_search_paths.py::test_changed_family_matches_the_entire_cold_schedule_including_reinvented_methods",
+        "tests/test_audit_search_paths.py::test_legacy_catalog_prefix_replays_strictly_without_recharging_the_pending_ticket",
+        "tests/test_audit_search_paths.py::test_gepa_failed_second_edit_replays_exact_lineage_and_charges_once",
+        "tests/test_audit_search_paths.py::test_gepa_proposer_preserves_host_failures_without_replaying_callbacks",
+        "tests/test_audit_search_paths.py::test_gepa_trace_sink_error_cannot_replace_or_disclose_a_paid_failure",
+        "tests/test_audit_search_paths.py::test_propagate_first_evaluation_failure_without_private_trace"
+      ],
+      "effect": "not applicable"
     }
   }
 }

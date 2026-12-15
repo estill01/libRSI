@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 322 | 171
-partial | 45 | 23
+covered | 325 | 174
+partial | 42 | 20
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 4 | 2
@@ -59,6 +59,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-12](#h-12) Limit exported inputs to approved content | A-03 | checked | not applicable
 3 | [H-13](#h-13) Test transitions and direct reinvestment | A-03 | checked | not applicable
 3 | [H-14](#h-14) Authenticate measured service outcomes | A-03, H-08 | checked | not applicable
+3 | [H-15](#h-15) Protect cold starts and failed searches | A-02, H-03 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -588,3 +589,21 @@ Related work includes EXT-027, EXT-029.
 - [`test_receipt_replay_cannot_cross_profiles_with_identical_sessions`](../../../tests/test_audit_live.py#L202)
 - [`test_host_must_pin_an_independent_fresh_survey`](../../../tests/test_audit_live.py#L222)
 - [`test_weighted_gain_cannot_certify_a_flat_survey`](../../../tests/test_audit_live.py#L213)
+
+### H-15
+
+**Protect cold starts and failed searches**
+
+Isolate the exploration term, reproduce a full cold schedule in a new family and reconstruct invalid proposal lineage without an extra paid call.
+
+Failure trace capture is explicit and private. Provider failure cannot be independently reproduced from a recorded error alone.
+
+Related work includes MAS-005, MAS-013, DSP-007.
+
+- [`test_exploration_pays_for_untried_methods_at_equal_development_cost`](../../../tests/test_audit_search_paths.py#L14)
+- [`test_changed_family_matches_the_entire_cold_schedule_including_reinvented_methods`](../../../tests/test_audit_search_paths.py#L53)
+- [`test_legacy_catalog_prefix_replays_strictly_without_recharging_the_pending_ticket`](../../../tests/test_audit_search_paths.py#L90)
+- [`test_gepa_failed_second_edit_replays_exact_lineage_and_charges_once`](../../../tests/test_audit_search_paths.py#L161)
+- [`test_gepa_proposer_preserves_host_failures_without_replaying_callbacks`](../../../tests/test_audit_search_paths.py#L241)
+- [`test_gepa_trace_sink_error_cannot_replace_or_disclose_a_paid_failure`](../../../tests/test_audit_search_paths.py#L291)
+- [`test_propagate_first_evaluation_failure_without_private_trace`](../../../tests/test_audit_search_paths.py#L313)

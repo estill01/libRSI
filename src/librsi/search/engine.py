@@ -125,6 +125,7 @@ class SearchSession:
         self._queue: list[Ticket] = []
         self._answers: dict[str, tuple[float, ...]] = {}
         self._resume_end = 0
+        self._legacy_catalog_trials = 0
         self._best = scores(baseline) if baseline is not None else None
         self._stop = "paused"
         self._path = Path(checkpoint) if checkpoint is not None else None
@@ -168,6 +169,13 @@ class SearchSession:
         ):
             raise ValueError("checkpoint has unavailable search methods")
         completed = data["trials"]
+        # Old checkpoints suppressed rediscovered trees from any family.
+        # Validate every previously issued ticket under its original rule,
+        # including paid work still outstanding. New asks use today's rule.
+        count = len(completed) + len(data["outstanding"])
+        legacy = data.get("legacy_catalog_trials", count)
+        if type(legacy) is not int or not 0 <= legacy <= count:
+            raise ValueError("invalid legacy catalog trial count")
         issued: list[Ticket] = []
         operations: set[str] = set()
 
@@ -189,7 +197,12 @@ class SearchSession:
             pending = issued[len(self._trials) :]
             rng = Random(f"{self._seed}:{index}")
             rankings = dict(
-                policy.ranking(self._trials, rng.getrandbits(32), [t.strategy for t in pending])
+                policy.ranking(
+                    self._trials,
+                    rng.getrandbits(32),
+                    [t.strategy for t in pending],
+                    legacy_catalog=index < legacy,
+                )
             )
             expanded = self._expand(_decode_dimensions(ticket.dimensions))
             if (
@@ -219,6 +232,7 @@ class SearchSession:
         advance(len(completed))
         if policy.names != methods or digest(policy.config) != digest(data["selector"]):
             raise ValueError("selector state differs from recorded search observations")
+        self._legacy_catalog_trials = legacy
         self._queue = issued[len(completed) :]
         self._resume_end = len(issued)
 
@@ -242,6 +256,7 @@ class SearchSession:
             "outstanding": [self._outstanding(ticket) for ticket in (*self._pending, *self._queue)],
             "selector": self._portfolio.config,
             "methods": self._portfolio.names,
+            "legacy_catalog_trials": self._legacy_catalog_trials,
         }
         self._path.parent.mkdir(parents=True, exist_ok=True)
         with NamedTemporaryFile(

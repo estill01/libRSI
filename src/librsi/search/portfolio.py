@@ -246,7 +246,12 @@ class Portfolio:
         del samples[:-128]
 
     def ranking(
-        self, trials: Sequence[Trial], seed: int, pending: Sequence[str]
+        self,
+        trials: Sequence[Trial],
+        seed: int,
+        pending: Sequence[str],
+        *,
+        legacy_catalog: bool = False,
     ) -> list[tuple[str, FrozenMap]]:
         counts = Counter([t.strategy for t in trials] + list(pending))
         if (
@@ -261,6 +266,10 @@ class Portfolio:
                 self.available[program.name] = program
                 self.programs[program.name] = program
                 self.config["programs"][program.name] = program.to_dict()
+                self.names.append(program.name)
+            # The catalog spans families. A method independently rediscovered
+            # here must compete even if another family already stored its tree.
+            elif not legacy_catalog and program.name not in self.names:
                 self.names.append(program.name)
         # Inventions compete for a single exploratory slot. Adding unproven
         # syntax trees must not by itself buy additional budget for their family.

@@ -661,11 +661,12 @@
       "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
       "tests/test_audit_controls.py::test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule",
       "tests/test_autonomous.py::test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate",
-      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms",
+      "tests/test_audit_search_paths.py::test_exploration_pays_for_untried_methods_at_equal_development_cost"
     ],
-    "verdict": "partial",
-    "finding": "The contextual upper-confidence rule combines observed rewards, a discounted family prior and a count-dependent exploration term. Tests check positive prior weight in a compatible context, zero weight after a family change and a changed allocation when outcomes differ. The held-out comparison includes both cold and transferred selectors.",
-    "gap": "The controlled method-switch test sets the exploration coefficient to zero. The held-out comparison measures the complete policy and does not isolate the upper-confidence exploration term or assert its response to unequal sample counts."
+    "verdict": "covered",
+    "finding": "The contextual upper-confidence rule combines observed rewards, a discounted family prior and a count-dependent exploration term. Tests check positive prior weight in a compatible context, zero weight after a family change and a changed allocation when outcomes differ. The held-out comparison includes both cold and transferred selectors. Holding development cost fixed while changing exploration from zero to one to two changes the selected method at the predicted exploration bonus. A pending ticket lowers priority without adding a fictitious observation.",
+    "gap": ""
   },
   "MAS-006": {
     "source": [
@@ -774,17 +775,20 @@
       "src/librsi/search/portfolio.py::Portfolio.ranking",
       "src/librsi/_strategy_evidence.py::TaskContext.relatedness",
       "src/librsi/strategy_memory.py::StrategyMemory.propose",
-      "examples/search_portfolio.py::compare"
+      "examples/search_portfolio.py::compare",
+      "src/librsi/search/engine.py::SearchSession._restore"
     ],
     "tests": [
       "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
       "tests/test_audit_controls.py::test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule",
       "tests/test_strategy_memory.py::test_unrelated_work_and_holdouts_are_rejected",
-      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms",
+      "tests/test_audit_search_paths.py::test_changed_family_matches_the_entire_cold_schedule_including_reinvented_methods",
+      "tests/test_audit_search_paths.py::test_legacy_catalog_prefix_replays_strictly_without_recharging_the_pending_ticket"
     ],
-    "verdict": "partial",
-    "finding": "Unfamiliar families start without transferred weight and untried methods retain positive uncertainty. Tests reject incompatible versions, features and allowances, verify zero prior weight after a context change and check greater uncertainty for an untried method. The cold arm shares the held-out comparison budget.",
-    "gap": "The changed-family assertion checks that prior weight resets. Positive uncertainty is checked for compatible transfers and newly tried methods, leaving the first posterior under an unfamiliar family without a direct check against an equal-budget cold start."
+    "verdict": "covered",
+    "finding": "Unfamiliar families start without transferred weight and untried methods retain positive uncertainty. Tests reject incompatible versions, features and allowances, verify zero prior weight after a context change and check greater uncertainty for an untried method. The cold arm shares the held-out comparison budget. An earlier catalog could suppress a method independently discovered in a new family. The corrected policy matches a cold start through all nine trials including a rediscovery. Old issued tickets still replay with their exact earlier forecasts and invoices.",
+    "gap": ""
   },
   "MAS-015": {
     "source": [
