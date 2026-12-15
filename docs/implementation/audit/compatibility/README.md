@@ -126,3 +126,29 @@ code. The input export regenerates every original document. The private trace
 falls outside the wire result. The reference calculation assumes already decoded
 panel inputs and covers the named challenges only. The public reader remains
 responsible for parsing and validating arbitrary wire documents.
+
+## Review the standalone subgroup graph
+
+This second packet covers [T-04](../../transfer/README.md#t-04) in the
+portable graph format. The [scoped exercise](#hand-off-a-blind-challenge)
+above covers a separate ordered expression profile. Ask for both before
+assessing T-14. Neither by itself covers a new recipient's particular
+measurement contract or the live release used in a field study.
+
+```sh
+python -B -S -m docs.implementation.audit.compatibility.subgroup --export "$work/subgroup-review.zip"
+python -B -S -m docs.implementation.audit.compatibility.subgroup --answers "$work/graph-reply.json" > "$work/graph-review.json"
+```
+
+Send only the ZIP and its digest. It includes [reader instructions](subgroup-review.md),
+the original graph and the sources for 23 cases. The five original panels
+retain their exact revision strings, which can suggest an expected
+answer. The ten original edits retain both before and after projections.
+Eight more cases challenge changed scope, timing, unavailability, type,
+forecasts and denominator errors. Case keys hide additional labels.
+Withhold the [enumerator](subgroup.py) and tests until replies are frozen.
+The local enumerator solves the fixed aggregate problem by enumerating
+allocations and computing binding hashes. It is specialized to this graph.
+The packet compares whole receipt objects, receipt IDs, forecast status,
+the ability to replay the prior receipt and the changed bindings and
+findings. Record reviewer-proposed examples separately.

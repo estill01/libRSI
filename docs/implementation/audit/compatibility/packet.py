@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import NoReturn
 
@@ -60,6 +61,11 @@ def packet() -> bytes:
         "inputs.json": canonical(inputs) + b"\n",
         "LICENSE": (ROOT / "LICENSE").read_bytes(),
     }
+    return bundle(files)
+
+
+def bundle(files: dict[str, bytes]) -> bytes:
+    files = files.copy()
     files["SHA256SUMS"] = "".join(
         f"{digest(data)}  {name}\n" for name, data in sorted(files.items())
     ).encode("ascii")
@@ -77,7 +83,7 @@ def invalid_number(value: str) -> NoReturn:
     raise ValueError(f"Unsupported number {value[:32]}")
 
 
-def review(raw: bytes) -> Row:
+def decode(raw: bytes, current: str) -> Row:
     if len(raw) > MAX_REPLY:
         raise ValueError("Response exceeds 4 MiB")
     reply = json.loads(
@@ -92,9 +98,14 @@ def review(raw: bytes) -> Row:
         or not isinstance(reply["answers"], dict)
     ):
         raise ValueError("Supply a packet_sha256 and an answers object")
-    current = digest(packet())
     if reply["packet_sha256"] != current:
         raise ValueError("Different packet. Compare against the revision actually sent")
+    return reply
+
+
+def review(raw: bytes) -> Row:
+    current = digest(packet())
+    reply = decode(raw, current)
     inputs = panel()
     answers = reference_answers(inputs)
     expected = {pin(value): answers[name] for name, value in inputs.items()}
@@ -109,21 +120,23 @@ def review(raw: bytes) -> Row:
     )
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+def run(
+    description: str | None, export: Callable[[], bytes], score: Callable[[bytes], Row]
+) -> None:
+    parser = argparse.ArgumentParser(description=description)
     actions = parser.add_mutually_exclusive_group(required=True)
     actions.add_argument("--export", type=Path, help="Write a new self-contained ZIP")
     actions.add_argument("--answers", type=Path, help="Read the frozen reviewer response")
     args = parser.parse_args()
     try:
         if args.export:
-            data = packet()
+            data = export()
             with args.export.open("xb") as stream:
                 stream.write(data)
             print(f"{digest(data)}  {args.export.name}")
             return
         with args.answers.open("rb") as stream:
-            report = review(stream.read(MAX_REPLY + 1))
+            report = score(stream.read(MAX_REPLY + 1))
         print(json.dumps(report, sort_keys=True, allow_nan=False, indent=2))
         if report["comparison"]["differences"]:
             raise SystemExit(1)
@@ -132,4 +145,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run(__doc__, packet, review)
