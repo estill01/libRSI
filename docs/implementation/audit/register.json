@@ -1017,6 +1017,7 @@
         "E-05",
         "E-06",
         "E-07",
+        "E-11",
         "H-10",
         "H-11",
         "H-12",
@@ -1739,6 +1740,25 @@
       "refs": [
         "docs/artifact-application.md",
         "benchmarks/applications/artifacts.py"
+      ],
+      "effect": "untested"
+    },
+    "E-11": {
+      "title": "Measure the contribution of nine computational choices",
+      "needs": [
+        "E-01"
+      ],
+      "state": "active",
+      "links": [
+        "BEN-006",
+        "B16"
+      ],
+      "acceptance": "Turn each mechanism on and off and separately pay for it without using it. Record protected outcomes after verification and compare matched costs, including under shift.",
+      "limit": "A small synthetic panel cannot isolate the production effect of every composition.",
+      "refs": [
+        "docs/ablation-protocol.md",
+        "benchmarks/ablations/study.py",
+        "benchmarks/ablations/check.py"
       ],
       "effect": "untested"
     }
