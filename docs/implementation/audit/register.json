@@ -1087,6 +1087,7 @@
         "E-29",
         "E-30",
         "E-31",
+        "E-32",
         "H-10",
         "H-11",
         "H-12",
@@ -1139,6 +1140,7 @@
         "H-59",
         "H-60",
         "H-61",
+        "H-62",
         "R-01",
         "R-04",
         "R-05",
@@ -1157,6 +1159,7 @@
         "R-18",
         "R-19",
         "R-20",
+        "R-21",
         "X-01",
         "X-02",
         "X-06",
@@ -3872,15 +3875,22 @@
         "E-26",
         "R-20"
       ],
-      "state": "planned",
+      "state": "measured",
       "links": [
         "DSC-011",
         "DSC-089"
       ],
       "acceptance": "Keep deployment semantics fixed while checking policy choices and answer equivalence and measuring overhead against direct implementations.",
-      "limit": "Host timers, workload and storage are specific to this experiment.",
-      "refs": [],
-      "effect": "untested"
+      "limit": "All 12 simultaneous intervals supported lower overhead. No implementation of the rule cleared all direct controls. The complete builds differ in more than one code change.",
+      "refs": [
+        "docs/implementation/audit/routing/serving-results.md",
+        "docs/implementation/audit/evidence/serving-bab6fae.json.gz",
+        "docs/implementation/audit/routing/review_serving.py::verify",
+        "docs/implementation/audit/routing/pack_overhead.py::pack",
+        "tests/test_audit_review_serving.py::test_same_answers_less_overhead_and_no_complete_win_against_direct_controls",
+        "tests/test_audit_review_serving.py::test_wrong_branch_unmatched_work_and_missing_measurement_cannot_keep_the_result"
+      ],
+      "effect": "mixed"
     },
     "E-28": {
       "title": "Check the value of a frozen recommendation on a fresh application panel",
@@ -3891,16 +3901,23 @@
         "E-26",
         "R-20"
       ],
-      "state": "planned",
+      "state": "measured",
       "links": [
         "DSC-089",
         "EVA-011",
         "EVA-012"
       ],
       "acceptance": "Preserve all control results including holds and measure the complete cost of verifying advice alongside its value to a consumer.",
-      "limit": "A scenario gives no general result across workloads or deployment environments.",
-      "refs": [],
-      "effect": "untested"
+      "limit": "All three installations held. Under changed traffic even the original scan won on every store. On one interpreter, planning and final review costs reversed an apparent gain against the ordinary scan.",
+      "refs": [
+        "docs/implementation/audit/routing/serving-results.md",
+        "docs/implementation/audit/evidence/serving-bab6fae.json.gz",
+        "docs/implementation/audit/routing/review_serving.py::verify",
+        "docs/implementation/audit/routing/review_serving.py::reconcile",
+        "tests/test_audit_review_serving.py::test_same_answers_less_overhead_and_no_complete_win_against_direct_controls",
+        "tests/test_audit_review_serving.py::test_paid_groups_loss_and_exact_fraction_survive_the_reconstruction"
+      ],
+      "effect": "adverse"
     },
     "R-20": {
       "title": "Rebuild and consume the public API after field and monitoring corrections",
@@ -4096,7 +4113,7 @@
         "E-30",
         "R-20"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "E2E-009",
         "DSC-084",
@@ -4106,8 +4123,64 @@
       "limit": "Uses only the development outcomes and registered costs. No target reanalysis or credit for hypothetical deployment.",
       "refs": [
         "docs/implementation/audit/scheduling/pair_consumer.py::review",
-        "tests/test_audit_pair_consumer.py::test_paid_pair_has_equal_quality_at_higher_cost_without_calling_a_target"
+        "tests/test_audit_pair_consumer.py::test_paid_pair_has_equal_quality_at_higher_cost_without_calling_a_target",
+        "docs/implementation/audit/routing/serving-results.md",
+        "docs/implementation/audit/evidence/serving-bab6fae.json.gz",
+        "docs/implementation/audit/routing/review_serving.py::verify",
+        "tests/test_audit_review_serving.py::test_equal_quality_pair_cannot_charge_fewer_or_more_calls_than_declared"
       ],
+      "effect": "not applicable"
+    },
+    "H-62": {
+      "title": "Settle a serving recommendation against the complete host clock",
+      "needs": [
+        "E-28",
+        "H-59",
+        "H-60",
+        "H-61"
+      ],
+      "state": "planned",
+      "links": [
+        "EVA-011",
+        "EVA-012",
+        "DSC-016"
+      ],
+      "acceptance": "Reconcile a later receipt with all elapsed time and explicit incremental costs. Never subtract previously recorded spend or reverse a hold. Make revised advice available locally and from saved evidence without dispatching the application.",
+      "limit": "The host has to bound all unknown implementation costs and disclose which interval includes data preparation. Causal attribution remains outside this local comparison.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "E-32": {
+      "title": "Reconcile the three observed follow-up invoices with inclusive elapsed time",
+      "needs": [
+        "R-21",
+        "E-28"
+      ],
+      "state": "planned",
+      "links": [
+        "EVA-011",
+        "DSC-089"
+      ],
+      "acceptance": "Use installed code and the frozen measurements. Match the independent host-only reversal on Python 3.12 without changing the statistical interval. Preserve every original hold.",
+      "limit": "Uses the existing receipts. No new application observations, field qualification or claims of realized benefit.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "R-21": {
+      "title": "Verify the host accounting interface in an isolated install",
+      "needs": [
+        "R-20",
+        "H-62"
+      ],
+      "state": "planned",
+      "links": [
+        "DEP-004",
+        "REV-4",
+        "DSC-089"
+      ],
+      "acceptance": "Reproduce the public wheel and source distribution and exercise the new interface outside the checkout. Keep the earlier wheel and measurements independently traceable.",
+      "limit": "Focused local installation checks leave integrated coverage, CI, distribution to a registry and deployment open.",
+      "refs": [],
       "effect": "untested"
     }
   }
