@@ -23,6 +23,8 @@ from ..identity import FrozenMap, canonical_json, digest
 from ..resources import BudgetExceeded, Cancelled, Ledger
 from ..sessions.host import Host
 from ..sessions.inputs import Case, Cohort
+from ._progress import MeasurementProgress, observe_window
+from ._progress import MeasurementStatus as MeasurementStatus
 from .contracts import (
     BASES,
     Evidence,
@@ -283,6 +285,7 @@ def _measure(
     basis: str,
     on_pair: Callable[[Case, float], None] | None = None,
     checkpoint: TrialCheckpoint | None = None,
+    progress: MeasurementProgress | None = None,
 ) -> Evidence:
     assert host.goal is not None
     metric = host.goal.primary
@@ -302,6 +305,8 @@ def _measure(
                 checkpoint("measure")
             ledger.check()
             check_time()
+            if progress is not None:
+                progress._enter()
             try:
                 result = measure(arms[arm], case)
                 if not isinstance(result, Observation):
@@ -313,6 +318,9 @@ def _measure(
             except Exception:
                 # One broken arm invalidates this pair, never the cost of trying.
                 continue
+            finally:
+                if progress is not None:
+                    progress._returned(arm in pair)
         breaches += int(any(reading.breach for reading in pair.values()))
         if len(pair) == 2:
             gains.append(metric.sign * (pair[1].value - pair[0].value))
@@ -367,6 +375,13 @@ class Recipient(Journal):
         for library in (spec.catalog, spec.memory):
             if library and (not library.path or library.path.resolve() != self.path.resolve()):
                 raise PermissionError("share a profile journal for training and assessment")
+
+    def _withdrawn(self, trial_id: str) -> bool | None:
+        """An observation for progress only. The dispatch guard remains authoritative."""
+        with self._db() as db:
+            if trial_id not in self._rows(db, "exchange_trials"):
+                return None
+            return trial_id in self._rows(db, "exchange_revocations")
 
     def _still_open(self, db: sqlite3.Connection | None, trial_id: str) -> None:
         if trial_id in self._rows(db, "exchange_revocations"):
@@ -483,6 +498,7 @@ class Recipient(Journal):
         on_pair: Callable[[Case, float], None] | None = None,
         valid_until: int | None = None,
         checkpoint: TrialCheckpoint | None = None,
+        progress: MeasurementProgress | None = None,
     ) -> Evidence:
         """Prepay a bounded local test with one fresh case per independent group.
 
@@ -493,7 +509,10 @@ class Recipient(Journal):
         A checkpoint can pause or raise outside the write lock before a
         reservation ("reserve") and before each prepaid arm ("measure").
         Permissions are rechecked locally after returning from a pause.
+        An optional progress handle tracks this invocation's prepaid callbacks.
         """
+        if progress is not None:
+            progress._claim()
         symbol(trial_id)
         fingerprint(root)
         self._binding(host)
@@ -573,7 +592,15 @@ class Recipient(Journal):
             )
             self._append(db, "exchange_trials", trial_id, row)
 
-        with self._dispatch_guard(trial_id, check_time) as permitted:
+        with (
+            observe_window(
+                progress,
+                2 * len(panel.cases),
+                profile.trial_cost,
+                lambda: self._withdrawn(trial_id),
+            ),
+            self._dispatch_guard(trial_id, check_time) as permitted,
+        ):
             result = _measure(
                 host,
                 panel,
@@ -587,6 +614,7 @@ class Recipient(Journal):
                 basis,
                 on_pair,
                 checkpoint,
+                progress,
             )
         result.check(profile.workload)
         with self._db(write=True) as db:

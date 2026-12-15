@@ -461,9 +461,13 @@
       ],
       "acceptance": "Report admission, withdrawal, outstanding calls, suppression and settlement separately. Preserve prepaid cost and censored losses.",
       "verify": "Exercise a blocked live measurement across two handles and a field collection with revoked consent. Assert no next dispatch and no fictitious termination.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Two handles withdrew a prepaid study during one blocked callback. One returned and 511 were suppressed. After all 512 returned, withdrawal still withheld publication.",
+      "evidence": [
+        "docs/implementation/operations/transfer/measurement.md",
+        "tests/test_exchange_progress.py::test_withdrawn_study_still_has_an_outstanding_callback",
+        "tests/test_exchange_progress.py::test_final_observer_withdrawal_blocks_publication_after_all_calls_return"
+      ]
     },
     {
       "id": "E4",

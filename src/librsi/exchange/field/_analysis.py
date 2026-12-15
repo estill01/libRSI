@@ -174,6 +174,22 @@ class Report(Record):
     def root(self) -> str:
         return digest(["librsi.exchange.field.report.v1", self.to_dict()])
 
+    def settlement(self) -> dict[str, int | bool]:
+        """Summarize a closed panel without exposing identities, observations or censor text.
+
+        Count each family once, regardless of protected strata. Censoring
+        alone cannot establish whether a callback started or was interrupted.
+        """
+        return {
+            "assignments": len(self.cases),
+            "held": sum(not case.screen.selected for case in self.cases),
+            "losses": sum(case.loss for case in self.cases),
+            "missed": sum(case.missed for case in self.cases),
+            "censored": sum(case.increment is None for case in self.cases),
+            "charge": self.charge,
+            "authorization_lost": "authorization_lost" in self.reasons,
+        }
+
 
 def _case(study: Registration, screen: Screen, obs: Observation) -> Case:
     design, plan, family, row = study.design, study.plan, screen.family, obs.outcome

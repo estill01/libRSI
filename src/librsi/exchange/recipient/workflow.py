@@ -15,6 +15,7 @@ from ...identity import digest, thaw
 from ...resources import Ledger
 from ...sessions.host import Host
 from ...sessions.inputs import Cohort
+from .._progress import MeasurementProgress, observe_window
 from ..bridge import (
     Measure,
     Recipient,
@@ -671,6 +672,7 @@ class Agent(Journal):
         panel: Cohort,
         measure: Measure,
         ledger: Ledger,
+        progress: MeasurementProgress | None = None,
     ) -> Impact:
         """Authorize a single fresh v1 trial, without granting any advice."""
         study = self._open(source, host, profile, study_id, candidate, grant, "trial", panel)
@@ -703,6 +705,7 @@ class Agent(Journal):
             ledger=ledger,
             on_pair=pairs.add,
             valid_until=study.until,
+            progress=progress,
         )
         return self._finish(study, host, profile, key, sample, pairs, ledger)
 
@@ -894,8 +897,11 @@ class Agent(Journal):
         panel: Cohort,
         measure: Measure,
         ledger: Ledger,
+        progress: MeasurementProgress | None = None,
     ) -> Impact:
         """Recheck on a fresh paired window. Pending and adverse results suspend advice."""
+        if progress is not None:
+            progress._claim()
         study = self._open(source, host, profile, study_id, candidate, grant, "monitor", panel)
         key = digest(["exchange.monitor.v1", study.trial_id, symbol(window_id)])
         request = digest([key, grant.to_dict()])
@@ -957,7 +963,13 @@ class Agent(Journal):
                     evaluations=n,
                 ),
             )
-        with _StudyRecipient(self, study)._dispatch_guard(study.trial_id, check_time) as permitted:
+        recipient = _StudyRecipient(self, study)
+        with (
+            observe_window(
+                progress, n, policy.monitor_cost_usd, lambda: recipient._withdrawn(study.trial_id)
+            ),
+            recipient._dispatch_guard(study.trial_id, check_time) as permitted,
+        ):
             sample = _measure(
                 host,
                 panel,
@@ -970,6 +982,7 @@ class Agent(Journal):
                 order,
                 grant.basis,
                 pairs.add,
+                progress=progress,
             )
         return self._finish(
             study, host, profile, key, sample, pairs, ledger, monitoring=(trial, approval)
