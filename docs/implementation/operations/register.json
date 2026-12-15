@@ -628,11 +628,14 @@
       ],
       "acceptance": "Preregister a comparison on recurring tasks with materially different best actions. Bound prospective value against a strong cheap alternative before new measurement.",
       "verify": "Freeze the source panel, permitted data, prices, direct and memory controls, independent unit and stopping rule. Report hold if headroom is implausible.",
-      "state": "active",
-      "effect": "Design and executable frozen before the screen. No new results at registration.",
+      "state": "measured",
+      "effect": "The preregistered screen passed on 283061d. Different proposals on 36/96 jobs, 5.2811 points of oracle headroom on this finite mix. No inference of benefit.",
       "evidence": [
         "docs/implementation/operations/recursion/protocol.md",
-        "docs/implementation/operations/recursion/cache_screen.py"
+        "docs/implementation/operations/recursion/screen.md",
+        "docs/implementation/operations/recursion/screen.json.gz",
+        "docs/implementation/operations/recursion/cache_screen.py",
+        "tests/test_operations_cache_study.py"
       ]
     },
     {
@@ -650,7 +653,7 @@
       ],
       "acceptance": "Where viable, run a bounded matched comparison. Include failed proposals, reinvestment, training, qualification, reuse, drift and monitoring. Retain all attempts.",
       "verify": "Replay paired decisions from retained observations. Report adoption, decision disagreements and net uncertainty separately. Do not condition the main effect on winners.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
