@@ -882,7 +882,8 @@
         "D-04",
         "D-05",
         "E-08",
-        "E-09"
+        "E-09",
+        "E-10"
       ],
       "state": "planned",
       "links": [
@@ -1722,6 +1723,24 @@
         "tests/test_tuning_workspace.py::test_cli_mixed_and_metadata_only_projections_do_not_expose_or_execute_scripts"
       ],
       "effect": "not applicable"
+    },
+    "E-10": {
+      "title": "Price repeated downloads on real source packages",
+      "needs": [
+        "D-03"
+      ],
+      "state": "active",
+      "links": [
+        "B47",
+        "B48"
+      ],
+      "acceptance": "Group 81 pinned source files by package. Verify each decoded packet, include measurement overhead, compare fixed controls and vary download mix and bandwidth.",
+      "limit": "One codebase, serial hypothetical transfers and one measurement host.",
+      "refs": [
+        "docs/artifact-application.md",
+        "benchmarks/applications/artifacts.py"
+      ],
+      "effect": "untested"
     }
   }
 }
