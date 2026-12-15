@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1323 distinct tests across the reviews and work register, including 499 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1325 distinct tests across the reviews and work register, including 501 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -31,23 +31,23 @@ The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
-[Candidate and hashes](build-pilot.md) · [Application measurements](application-results.md) · [Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · [Selection and rejected attempts](observations.md)
+[Candidate and hashes](build-pilot.md) · [Application measurements](application-results.md) · [Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · [Pilot outcomes](pilot-results.md) · [Selection and rejected attempts](observations.md)
 
 ## Historical test records
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1025 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1027 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-24, E-37, E-38, H-78, H-79, H-80
+**Locally actionable** · D-24, E-38, H-78, H-79, H-80
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-24, E-37, E-38, H-78, H-79, H-80, X-03, X-04
+1. D-24, E-38, H-78, H-79, H-80, X-03, X-04
 2. H-81, X-05
 3. R-24
 4. R-02
@@ -185,7 +185,7 @@ Wave | Task | Needs | State | Effect
 12 | [E-36](#e-36) Freeze a comparison of pilot pricing and simpler direct policies | E-35 | reviewed | untested
 12 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, H-46, R-10, R-11 | checked | not applicable
 13 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | measured | mixed
-13 | [E-37](#e-37) Measure where a priced pilot helps and where its cost dominates | D-23, E-36 | active | untested
+13 | [E-37](#e-37) Measure where a priced pilot helps and where its cost dominates | D-23, E-36 | measured | mixed
 13 | [H-53](#h-53) Match every charged request to the behavior the host would serve | D-14, D-15, D-18 | checked | not applicable
 13 | [H-54](#h-54) Avoid scanning unchanged project content on every advisory lookup | H-45, D-18 | checked | not applicable
 13 | [H-77](#h-77) Keep pilot authorization and exposure boundaries after restart | D-23, H-72 | checked | not applicable
@@ -3525,12 +3525,17 @@ Related work includes ECO-008, AUD-009.
 
 Measure all policies as registered, including pilot overhead and any negative results. Report conditions where a direct option is preferable.
 
-Local tasks can test the ranking logic and accounting. They cannot prove general field effectiveness.
+The pilot beat the ordinary forecast in one of four scenarios. It lost to the better direct rule in three. No estimate of frequency in the field.
 
 Related work includes ECO-008, AUD-009.
 
 - [`pilot_observe.py`](../../../docs/implementation/audit/pilot_observe.py)
 - [`pilot-protocol.md`](../../../docs/implementation/audit/pilot-protocol.md)
+- [`pilot-results.md`](../../../docs/implementation/audit/pilot-results.md)
+- [`review_pilot.py`](../../../docs/implementation/audit/review_pilot.py)
+- [`pilot-61d6206.json.gz`](../../../docs/implementation/audit/evidence/pilot-61d6206.json.gz)
+- [`test_priced_screen_can_earn_its_cost_or_decline_at_a_loss`](../../../tests/test_audit_pilot_results.py#L11)
+- [`test_reordering_omission_or_optimistic_repricing_cannot_pass_review`](../../../tests/test_audit_pilot_results.py#L49)
 
 ### R-23
 

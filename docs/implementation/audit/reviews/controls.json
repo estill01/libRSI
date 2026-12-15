@@ -528,7 +528,8 @@
       "docs/tuning-pilot.md",
       "src/librsi/tuning/_pilot_plan.py::design",
       "src/librsi/tuning/pilot.py::PilotStudy.run",
-      "src/librsi/tuning/_pilot_review.py::assess"
+      "src/librsi/tuning/_pilot_review.py::assess",
+      "docs/implementation/audit/review_pilot.py::forecasts"
     ],
     "tests": [
       "tests/test_resources.py::test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search",
@@ -551,10 +552,12 @@
       "tests/test_tuning_pilot.py::test_prices_all_pilots_then_runs_only_one_fresh_comparison",
       "tests/test_tuning_pilot.py::test_call_and_cost_caps_are_inclusive_and_apply_before_sampling",
       "tests/test_tuning_pilot.py::test_ceiling_tie_and_historical_failures_leave_the_pilot_unstarted",
-      "tests/test_tuning_pilot.py::test_per_use_price_and_measured_work_keep_exact_large_unit"
+      "tests/test_tuning_pilot.py::test_per_use_price_and_measured_work_keep_exact_large_unit",
+      "tests/test_audit_pilot_results.py::test_priced_screen_can_earn_its_cost_or_decline_at_a_loss",
+      "tests/test_audit_pilot_results.py::test_reordering_omission_or_optimistic_repricing_cannot_pass_review"
     ],
     "verdict": "covered",
-    "finding": "The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance. Selection now uses the unrounded figures for affordability, comparison with the minimum net, and ranking. Tests distinguish a tied amount from the next unit even above 2**53. A route that exceeds the remaining allowance by a small confirmation fee no longer displaces an affordable one. The funded route reaches qualification. A measured workload with two candidate trials selects the smaller workload because its expected net benefit is higher. A call cap, missing coverage, dropped observations, prior stagnation, or a failed qualification prevents further calls outside the approved trial. The decision correctly maximized its own forecast in a real database exercise but missed the better return by 53.65 MB in projected file volume. The independent review charges each plan for all 57 files it used. A separate paired pilot now charges all exploratory options before ranking an independent main trial. It cannot let a displayed tie or protected error through.",
+    "finding": "The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance. Selection now uses the unrounded figures for affordability, comparison with the minimum net, and ranking. Tests distinguish a tied amount from the next unit even above 2**53. A route that exceeds the remaining allowance by a small confirmation fee no longer displaces an affordable one. The funded route reaches qualification. A measured workload with two candidate trials selects the smaller workload because its expected net benefit is higher. A call cap, missing coverage, dropped observations, prior stagnation, or a failed qualification prevents further calls outside the approved trial. The decision correctly maximized its own forecast in a real database exercise but missed the better return by 53.65 MB in projected file volume. The independent review charges each plan for all 57 files it used. A separate paired pilot now charges all exploratory options before ranking an independent main trial. It cannot let a displayed tie or protected error through. On fresh generated file panels, paying for the pilot gained 49.65 MB over the ordinary forecast in one scenario. It lost to the better fixed rule in three. One held pilot still paid 4.73 MB.",
     "gap": ""
   },
   "ECO-009": {

@@ -4910,18 +4910,23 @@
         "D-23",
         "E-36"
       ],
-      "state": "active",
+      "state": "measured",
       "links": [
         "ECO-008",
         "AUD-009"
       ],
       "acceptance": "Measure all policies as registered, including pilot overhead and any negative results. Report conditions where a direct option is preferable.",
-      "limit": "Local tasks can test the ranking logic and accounting. They cannot prove general field effectiveness.",
+      "limit": "The pilot beat the ordinary forecast in one of four scenarios. It lost to the better direct rule in three. No estimate of frequency in the field.",
       "refs": [
         "docs/implementation/audit/pilot_observe.py",
-        "docs/implementation/audit/pilot-protocol.md"
+        "docs/implementation/audit/pilot-protocol.md",
+        "docs/implementation/audit/pilot-results.md",
+        "docs/implementation/audit/review_pilot.py",
+        "docs/implementation/audit/evidence/pilot-61d6206.json.gz",
+        "tests/test_audit_pilot_results.py::test_priced_screen_can_earn_its_cost_or_decline_at_a_loss",
+        "tests/test_audit_pilot_results.py::test_reordering_omission_or_optimistic_repricing_cannot_pass_review"
       ],
-      "effect": "untested"
+      "effect": "mixed"
     },
     "R-23": {
       "title": "Rebuild and verify latest opportunity selection from a clean consumer",

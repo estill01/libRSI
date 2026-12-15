@@ -483,7 +483,7 @@ def markdown(data: Row) -> str:
         "",
         "[Candidate and hashes](build-pilot.md) · [Application measurements](application-results.md) · "
         "[Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · "
-        "[Selection and rejected attempts](observations.md)",
+        "[Pilot outcomes](pilot-results.md) · [Selection and rejected attempts](observations.md)",
         "",
         "## Historical test records",
         "",
