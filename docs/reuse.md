@@ -88,3 +88,18 @@ doing nothing to the host.
 The [three-domain experiment](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/recursion-results.md)
 shows why to account for failed attempts even when every proposed revision
 is declined.
+
+## Check the most a new selector could save
+
+Before starting research, compare an optimistic upper bound on attainable
+gain with a lower bound on its full setup cost. Define the best available
+direct options, their own setup bills, use horizon and what the selector
+can know at decision time. Ignoring a free alternative or letting a
+forecast see the realized future can reverse the answer.
+
+In the [checkpoint study](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/checkpoint-results.md),
+even a perfect choice before future interruptions could save at most
+26.51 logical bytes per ordinary log over a free fixed interval of 32.
+At least 12,400 uses were needed just to leave room for a gain on the
+specified comparison. Under frequent interruptions, the bound left a
+gain possible after 246 uses. Neither count estimates an actual return.

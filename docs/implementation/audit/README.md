@@ -25,17 +25,17 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 802 distinct named checks, 468 appear in those reports. For 219 of 394 criteria, every named check has a record. For 77 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 805 distinct named checks, 468 appear in those reports. For 219 of 394 criteria, every named check has a record. For 77 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-12, E-13, H-39, H-42, R-10
+**Locally actionable** · D-12, H-39, H-42, H-43, R-10
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-12, E-13, H-39, H-42, R-10, X-03, X-04
+1. D-12, H-39, H-42, H-43, R-10, X-03, X-04
 2. R-13, X-05
 3. E-12, R-01, R-12
 4. R-02
@@ -121,19 +121,20 @@ Wave | Task | Needs | State | Effect
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
 6 | [D-08](#d-08) Challenge recommendations on fresh workload and cost panels | D-04, E-05 | checked | not applicable
-6 | [E-13](#e-13) Bound the value of selector research for checkpoint recovery | H-27, E-09 | active | untested
+6 | [E-13](#e-13) Bound the value of selector research for checkpoint recovery | H-27, E-09 | measured | mixed
 6 | [H-40](#h-40) Settle interrupted monitoring and selector spending | H-34 | checked | not applicable
+6 | [H-43](#h-43) Reserve independent local transfer work across writers | H-41 | active | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
 7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | active | not applicable
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | active | not applicable
-9 | [R-13](#r-13) Freeze the candidate and compare independent builds | H-39, H-41, H-42, D-10, D-12, R-10, R-11, E-13 | planned | not applicable
+9 | [R-13](#r-13) Freeze the candidate and compare independent builds | H-39, H-42, H-43, D-10, D-12, R-10, R-11, E-13 | planned | not applicable
 10 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
 10 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
 10 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | planned | not applicable
-11 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, D-12, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
+11 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, D-12, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
 12 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -1473,7 +1474,7 @@ Related work includes ADP-014, AUD-009.
 
 Price a minimum research invoice against an optimistic ceiling available from all legal intervals. Compare frozen direct choices with fair reinvestment under normal and adverse faults.
 
-A ceiling can rule out a pilot in scope. It cannot establish that a practical learned policy works.
+Across 2,240 invocations, the optimistic bound rules out a strict expected advantage over fixed 32 before 12,400 ordinary uses. Frequent interruptions leave 2,048 uses unresolved. No learner gain follows.
 
 Related work includes E2E-009.
 
@@ -1482,6 +1483,11 @@ Related work includes E2E-009.
 - [`test_closed_form_matches_every_practice_fault_draw_and_its_exact_probability`](../../../tests/test_recursion_ceiling.py#L20)
 - [`test_incremental_cost_floor_and_strict_crossover`](../../../tests/test_recursion_ceiling.py#L50)
 - [`test_practice_archive_rechecks_without_running_the_processor`](../../../tests/test_recursion_ceiling.py#L72)
+- [`checkpoint-results.md`](../../../docs/implementation/audit/checkpoint-results.md)
+- [`_summary`](../../../benchmarks/recursion/ceiling.py#L187)
+- [`recheck`](../../../docs/implementation/audit/recheck_ceiling.py#L219)
+- [`checkpoint-ceiling.json.gz`](../../../docs/implementation/audit/evidence/checkpoint-ceiling.json.gz)
+- [`checkpoint-report.json`](../../../docs/implementation/audit/evidence/checkpoint-report.json)
 
 ### R-09
 
@@ -1608,3 +1614,13 @@ Bind a clean public Git tree to repeatable source and wheel digests before runni
 Changes to implementation, shipped guides or included benchmarks require another build.
 
 Related work includes REV-4, DSC-089.
+
+### H-43
+
+**Reserve independent local transfer work across writers**
+
+Prevent two SQLite-backed reviewers of the same procedure and context from paying simultaneously for overlapping local cases. Release on failure without holding the state store during callbacks.
+
+External work and stores without native leases remain the host's responsibility.
+
+Related work includes KNW-014.

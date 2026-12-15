@@ -1074,6 +1074,7 @@
         "H-40",
         "H-41",
         "H-42",
+        "H-43",
         "R-01",
         "R-04",
         "R-05",
@@ -2226,20 +2227,25 @@
         "H-27",
         "E-09"
       ],
-      "state": "active",
+      "state": "measured",
       "links": [
         "E2E-009"
       ],
       "acceptance": "Price a minimum research invoice against an optimistic ceiling available from all legal intervals. Compare frozen direct choices with fair reinvestment under normal and adverse faults.",
-      "limit": "A ceiling can rule out a pilot in scope. It cannot establish that a practical learned policy works.",
+      "limit": "Across 2,240 invocations, the optimistic bound rules out a strict expected advantage over fixed 32 before 12,400 ordinary uses. Frequent interruptions leave 2,048 uses unresolved. No learner gain follows.",
       "refs": [
         "docs/implementation/audit/checkpoint-ceiling.md",
         "benchmarks/recursion/ceiling.py",
         "tests/test_recursion_ceiling.py::test_closed_form_matches_every_practice_fault_draw_and_its_exact_probability",
         "tests/test_recursion_ceiling.py::test_incremental_cost_floor_and_strict_crossover",
-        "tests/test_recursion_ceiling.py::test_practice_archive_rechecks_without_running_the_processor"
+        "tests/test_recursion_ceiling.py::test_practice_archive_rechecks_without_running_the_processor",
+        "docs/implementation/audit/checkpoint-results.md",
+        "benchmarks/recursion/ceiling.py::_summary",
+        "docs/implementation/audit/recheck_ceiling.py::recheck",
+        "docs/implementation/audit/evidence/checkpoint-ceiling.json.gz",
+        "docs/implementation/audit/evidence/checkpoint-report.json"
       ],
-      "effect": "untested"
+      "effect": "mixed"
     },
     "R-09": {
       "title": "Recover the adaptive implementation and package history",
@@ -2409,8 +2415,8 @@
       "title": "Freeze the candidate and compare independent builds",
       "needs": [
         "H-39",
-        "H-41",
         "H-42",
+        "H-43",
         "D-10",
         "D-12",
         "R-10",
@@ -2424,6 +2430,20 @@
       ],
       "acceptance": "Bind a clean public Git tree to repeatable source and wheel digests before running independent experiments, registrations and smoke tests. Verify public package boundaries.",
       "limit": "Changes to implementation, shipped guides or included benchmarks require another build.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-43": {
+      "title": "Reserve independent local transfer work across writers",
+      "needs": [
+        "H-41"
+      ],
+      "state": "active",
+      "links": [
+        "KNW-014"
+      ],
+      "acceptance": "Prevent two SQLite-backed reviewers of the same procedure and context from paying simultaneously for overlapping local cases. Release on failure without holding the state store during callbacks.",
+      "limit": "External work and stores without native leases remain the host's responsibility.",
       "refs": [],
       "effect": "not applicable"
     }
