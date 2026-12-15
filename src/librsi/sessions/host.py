@@ -11,6 +11,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Protocol
 
 from ..identity import FrozenMap, digest
+from ._account import accounting
 from .inputs import Cohort, Cohorts, Scope
 from .metrics import Goal, Metric
 from .policies import Policy
@@ -40,6 +41,7 @@ def amounts(values: Cost) -> FrozenMap:
     return FrozenMap(values)
 
 
+@accounting
 def total(*values: Cost) -> dict[str, float]:
     """Combine quotes without introducing fractional-cent authorization errors."""
     keys = {key for row in values for key in row}

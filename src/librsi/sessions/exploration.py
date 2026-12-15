@@ -9,6 +9,7 @@ from typing import Any
 
 from ..identity import digest
 from ..resources.ledger import _number
+from ._account import accounting
 from .forecast import Records, Report, _amount, _label
 
 
@@ -77,6 +78,7 @@ class Exploration:
     def to_dict(self) -> Report:
         return asdict(self)
 
+    @accounting
     def usage(self, rounds: Records) -> Report:
         """Rebuild lifetime debit from settled receipts, including failed probes."""
         costs = [
@@ -118,6 +120,7 @@ class Exploration:
             "dimensions": {k: len(v) for k, v in sorted(dimensions.items())},
         }
 
+    @accounting
     def plan(
         self,
         rounds: Records,
@@ -147,15 +150,22 @@ class Exploration:
         def ordinary(choices: list[int]) -> tuple[Report, str, int | None]:
             if low:
                 return report, "diminishing_returns", None
+            if not choices:
+                report["status"] = "exhausted"
+                return report, "exploration_exhausted", None
+            if not after_review:
+                report["held"] = float(budget)
             return report, "continue", choices[0]
 
         if available is None or usage["spent"] is None:
             report["status"] = "unreconciled"
             return report, "insufficient_information", None
+        left = Decimal(str(usage["remaining"]))
+        room = Decimal(str(available))
+        budget = min(left, room)
         if after_review:
             report["status"] = "user_authorized"
             return ordinary(eligible)
-        left = Decimal(str(usage["remaining"]))
         if (
             not left
             or not usage["remaining_probes"]
@@ -164,8 +174,9 @@ class Exploration:
         ):
             report["status"] = "exhausted"
             return report, "exploration_exhausted", None
-        room = Decimal(str(available))
-        budget = min(left, room)
+        # An empty probe menu does not reassign its earmark to ordinary work.
+        # The same limit applies when a physical bound or coverage ends probing.
+        safe = [i for i in eligible if quote(options[i]) <= room - budget]
         seen = _configs(rounds)
         candidates = _configs([options[i] for i in eligible if quote(options[i]) <= budget])
         spans = _ranges([*seen.values(), *candidates.values()])
@@ -192,7 +203,7 @@ class Exploration:
             )
         if not offers:
             report["status"] = "no_candidate"
-            return ordinary(eligible)
+            return ordinary(safe)
 
         minimum = plateau["minimum"]
         if (
@@ -203,7 +214,7 @@ class Exploration:
             < minimum
         ):
             report["status"] = "physical_limit"
-            return ordinary(eligible)
+            return ordinary(safe)
         delayed = prediction["delayed"]
         fraction = coverage["fraction"]
         if fraction is None:
@@ -230,13 +241,12 @@ class Exploration:
             previous = 0
         if not patience or previous >= patience:
             report["status"] = "checks_complete"
-            return ordinary(eligible)
+            return ordinary(safe)
 
         # Hold the reserve inside existing approval. Prefer ordinary candidates
         # that leave it intact. When only protected money fits, use probe rules.
-        safe = [i for i in eligible if quote(options[i]) <= room - budget]
         if safe and not low and not previous:
-            report.update(status="protected", held=float(budget))
+            report["status"] = "protected"
             return ordinary(safe)
 
         # Keep the largest affordable number of distinct tests before maximizing

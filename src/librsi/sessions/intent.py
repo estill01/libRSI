@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from decimal import Decimal
 
 from ..intake.records import IntakeNeedsInformation, IntakeRequest
 from .metrics import Criterion, Goal, Metric
@@ -115,7 +114,8 @@ def _criterion(
                 kind = "relative"
             elif item["relative"] or metric.unit not in ("fraction", "probability", "rate"):
                 raise IntakeNeedsInformation("Which absolute unit should the gain use?")
-            target = float(Decimal(item["value"]) / 100)
+            # Apply the percent scale before rounding once to a binary float.
+            target = float(f"{item['value']}e-2")
         else:
             units.append(token)
     if any(_unit(token) != _unit(metric.unit.lower()) for token in units):

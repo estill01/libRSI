@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Self
 
 from ..identity import canonical_json, digest
+from ..resources.ledger import _ACCOUNTING
 from ._account import Record, advance, decode, encode, label, refund
 
 _SCHEMA = """
@@ -182,7 +183,7 @@ class SessionDatabase:
 
     @contextmanager
     def _db(self, *, create: bool = False, read: bool = False) -> Iterator[sqlite3.Connection]:
-        with self._lock, localcontext(prec=700):
+        with self._lock, localcontext(_ACCOUNTING):
             if self.path is None:
                 if self._memory is None:
                     if not create:

@@ -11,6 +11,7 @@ from typing import Any
 from ..experimental import EvidenceLedger
 from ..identity import FrozenMap, digest
 from ..resources import Budget, BudgetExceeded, Ledger
+from ._account import accounting
 from .host import Batch, Config, Cost, Host, amounts, total
 from .inputs import Cohort
 from .metrics import Goal, assess, look_alpha, measure, progress, thresholds
@@ -99,6 +100,7 @@ class _Invoices:
         self.fixed = False
         self.pending = False
 
+    @accounting
     def begin(self, account: Ledger, key: str) -> Ledger:
         # A provider's external charges may exceed its local ledger entries.
         # Limit each subsequent arm to what remains of the shared quote.

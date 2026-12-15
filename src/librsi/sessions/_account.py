@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
-from decimal import Decimal
+from collections.abc import Callable, Mapping
+from decimal import Decimal, localcontext
+from functools import wraps
 from typing import Any
 
 from ..identity import FrozenMap
 from ..resources import BudgetExceeded, Cancelled
+from ..resources.ledger import _ACCOUNTING
 
 type Cost = Mapping[str, float]
 type Record = dict[str, Any]
@@ -16,6 +18,17 @@ type Meters = dict[str, Decimal]
 _COUNTERS = ("caps", "allowance", "mandatory", "spent", "reserved", "period_caps", "period_spent")
 _PEAK = "memory_mb"
 _ZERO = Decimal(0)
+
+
+def accounting[**P, R](operation: Callable[P, R]) -> Callable[P, R]:
+    """Calculate quotes and balances with the same precision as the ledger."""
+
+    @wraps(operation)
+    def calculate(*args: P.args, **kwargs: P.kwargs) -> R:
+        with localcontext(_ACCOUNTING):
+            return operation(*args, **kwargs)
+
+    return calculate
 
 
 def label(value: str) -> str:

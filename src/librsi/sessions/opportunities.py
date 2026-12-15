@@ -10,12 +10,14 @@ from typing import Any
 
 from ..identity import FrozenMap, digest
 from ..search import Choice, Integer, Real, Space
+from ._account import accounting
 from .exploration import Exploration
 from .host import Config, total
 
 type Data = dict[str, Any]
 
 
+@accounting
 def approved_room(token: Data) -> float:
     """Lifetime approval less incurred bills, open holds and required final checks.
 
@@ -28,6 +30,7 @@ def approved_room(token: Data) -> float:
     return max(0.0, float(available))
 
 
+@accounting
 def review_room(
     token: Data, *, dollars_only: bool = False, include_period: bool = True
 ) -> dict[str, float]:
@@ -115,6 +118,7 @@ def alternatives(
     return result
 
 
+@accounting
 def report(token: Data, receipts: Sequence[Data], domain: Space, exploration: Exploration) -> Data:
     """Reconcile historical rows and in-flight probe receipts at one snapshot."""
     state = token["state"]

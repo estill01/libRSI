@@ -14,6 +14,7 @@ from typing import Any
 
 from ..resources import AllocationPolicy, Opportunity
 from ..resources.ledger import _number
+from ._account import accounting
 from .exploration import Exploration
 from .exploration import quote as action_quote
 from .forecast import Records, Report, _finite, _flag, _label, forecast, trajectory
@@ -118,6 +119,7 @@ class Policy:
             result["proxy"] = True
         return result
 
+    @accounting
     def _value(
         self, *, method: str, cost: float, gain: float | None, savings: float = 0.0, depth: int = 0
     ) -> Report:
@@ -233,6 +235,7 @@ class Policy:
             savings_per_use=savings,
         )
 
+    @accounting
     def _checks(self, rounds: Records, prediction: Report, after_review: int) -> Report:
         """Check the predeclared spend horizon at disjoint recent checkpoints."""
         if self.min_gain is None or self.increment is None:

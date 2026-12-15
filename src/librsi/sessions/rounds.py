@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from decimal import Decimal
+from dataclasses import replace
+from decimal import Decimal, localcontext
 
 from ..identity import digest
 from ..resources import Budget, BudgetExceeded, Ledger
+from ..resources.ledger import _ACCOUNTING
 from ..search import SearchSession
 from .execution import Actions, Data, InadequateEvidence, UncertainCharge
 from .host import Config, Cost, Host, Route, final_reserve, period_need, total
@@ -285,7 +287,13 @@ class Investigation(Actions):
 
     def _decide(self, token: Data, options: list[Data]) -> Data:
         state = token["state"]
-        policy = self.plan.policy
+        plan = self.plan
+        if state["phase"] == "prepare" and plan.policy.exploration is not None:
+            # The opening quotes include setup. Check their full economic and
+            # resource costs here, but choose probes only after the setup bill
+            # is paid. Actions._reserve protects the entire earmark at setup.
+            plan = replace(plan, policy=replace(plan.policy, exploration=None))
+        policy = plan.policy
         context: Data = {}
         if policy.exploration is not None:
             context = dict(
@@ -301,7 +309,7 @@ class Investigation(Actions):
         if self.host.discovery:
             from ..discovery.decisions import decide
 
-            return decide(self.host, self.plan, token, options, **context)
+            return decide(self.host, plan, token, options, **context)
         return policy.decide(
             state["rounds"], options, after_review=state["after_review"], **context
         )
@@ -459,8 +467,9 @@ class Investigation(Actions):
             for step in steps[1:]:
                 if tick <= now:
                     start = Decimal(str(tick))
-                    periods = 1 + (Decimal(str(now)) - start) // cadence
-                    tick = future_tick(now, start + periods * cadence)
+                    with localcontext(_ACCOUNTING):
+                        periods = 1 + (Decimal(str(now)) - start) // cadence
+                        tick = future_tick(now, start + periods * cadence)
                 grant = spec.inquiries.get(step["method"])
                 if (
                     tick is None
@@ -596,7 +605,8 @@ class Investigation(Actions):
             room = review_room(token)
             for key, value in closing.items():
                 if key in room and key != "memory_mb":
-                    less = Decimal(str(room[key])) - Decimal(str(value))
+                    with localcontext(_ACCOUNTING):
+                        less = Decimal(str(room[key])) - Decimal(str(value))
                     room[key] = max(0.0, float(less))
             view = dict(
                 token,
@@ -861,7 +871,8 @@ class Investigation(Actions):
             measured = progress(self.goal, search) if weighted else search["gain"]
             if measured is not None:
                 gain = max(prior, measured)
-        cost = float(Decimal(str(_dollars(token))) - Decimal(str(state["accounted"])))
+        with localcontext(_ACCOUNTING):
+            cost = float(Decimal(str(_dollars(token))) - Decimal(str(state["accounted"])))
         state["accounted"] = _dollars(token)
         # Only demand a short-term forecast when there is a calibrated
         # uncertainty estimate, or a deterministic complete population.
@@ -964,13 +975,8 @@ class Investigation(Actions):
         state["phase"] = "finish"
         self.save(token)
 
-    def _finish(self, token: Data) -> None:
+    def _publish_best(self, token: Data) -> None:
         state = token["state"]
-        pause = state["reason"] in (
-            "diminishing_returns",
-            "tradeoff_review",
-            "exploration_exhausted",
-        )
         best = _best(state)
         if (
             self.automatic
@@ -982,6 +988,15 @@ class Investigation(Actions):
             from .publication import publish
 
             publish(self, token, best)
+
+    def _finish(self, token: Data) -> None:
+        state = token["state"]
+        pause = state["reason"] in (
+            "diminishing_returns",
+            "tradeoff_review",
+            "exploration_exhausted",
+        )
+        self._publish_best(token)
         # Exhaustion of a review increment is distinct from exhausting the
         # lifetime grant. An additional purchase needs another explicit decision.
         if (
@@ -1006,6 +1021,15 @@ class Investigation(Actions):
             state["cycle_complete"] = True
         self.save(token, status="paused" if pause else "completed", mandatory={})
 
+    def finish_expired(self, token: Data) -> None:
+        """Recover a prior local dispatch without starting any new work."""
+        state = token["state"]
+        if not token["expired"] or token["status"] != "running":
+            return
+        if state["phase"] == "finish":
+            self._publish_best(token)
+        self.store._finish_expired(self.session_id, token["revision"], state)
+
     def run(self) -> None:
         while True:
             token = self.load()
@@ -1020,8 +1044,7 @@ class Investigation(Actions):
             if token["status"] != "running":
                 return
             if token["expired"]:
-                state.update(reason="expired", phase="stopped")
-                self.save(token, status="completed", mandatory={})
+                self.finish_expired(token)
                 return
             try:
                 phase = state["phase"]
@@ -1103,10 +1126,11 @@ class Investigation(Actions):
                     return
                 if not isinstance(exc, BudgetExceeded):
                     raise
-                if self.lease and not fresh["expired"]:
+                if fresh["expired"]:
+                    self.finish_expired(fresh)
+                    return
+                if self.lease:
                     raise
-                fresh["state"].update(
-                    reason="expired" if fresh["expired"] else "budget_exhausted", phase="stopped"
-                )
+                fresh["state"].update(reason="budget_exhausted", phase="stopped")
                 self.save(fresh, status="completed", mandatory={})
                 return

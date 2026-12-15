@@ -263,16 +263,26 @@ def publish(run: Investigation, token: Data, best: Data) -> None:
     quote = run.host.costs.get("adoption", {})
     action = "adoption:" + key
     store = run.store
-    receipt = store.reserve(
-        sid,
-        action,
-        quote,
-        stage="adoption",
-        request={"pass_id": key},
-        final=True,
-        revision=token["revision"],
-        lease=run.lease,
-    )
+    if token["expired"]:
+        # A local commit and the receipt live in separate databases. Recovery
+        # after expiry may only finish accounting for a dispatch that already
+        # took place. Never reserve, dispatch or start another native review.
+        receipt = store.receipt(sid, action)
+        if receipt is None or receipt["status"] in ("reserved", "released"):
+            return
+        if receipt["stage"] != "adoption" or receipt["request"] != {"pass_id": key}:
+            raise ValueError("adoption receipt belongs to a different operation")
+    else:
+        receipt = store.reserve(
+            sid,
+            action,
+            quote,
+            stage="adoption",
+            request={"pass_id": key},
+            final=True,
+            revision=token["revision"],
+            lease=run.lease,
+        )
     if receipt["status"] == "failed":
         state["publication"] = {"pass_id": key, "status": "failed"}
         return
@@ -298,6 +308,12 @@ def publish(run: Investigation, token: Data, best: Data) -> None:
         else:
             if state["head"] != prior["root"]:
                 raise ValueError("stale publication")
+            if token["expired"]:
+                # The authoritative journal still points at the original head.
+                # This fixed-price local attempt ended without activation.
+                state["publication"] = {"pass_id": key, "status": "failed"}
+                store.settle(sid, action, quote, result=state["publication"], failed=True)
+                return
             result = _Review(run, state, best).govern(key)
             if result and result.adopted:
                 if run.host.discovery:

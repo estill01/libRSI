@@ -15,6 +15,7 @@ from statistics import median
 from typing import Any
 
 from ..resources.ledger import _number
+from ._account import accounting
 
 type Records = Sequence[Mapping[str, Any]]
 type Report = dict[str, Any]
@@ -107,6 +108,7 @@ def _points(rounds: Records) -> list[_Point]:
     return points
 
 
+@accounting
 def trajectory(rounds: Records, *, window: int = 1) -> Report:
     """Summarize all costs, local changes and currently valid milestones.
 
@@ -503,6 +505,7 @@ def _delayed(rounds: Records, smooth: Report, minimum: float) -> Report:
     )
 
 
+@accounting
 def forecast(
     rounds: Records,
     *,

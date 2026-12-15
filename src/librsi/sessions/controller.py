@@ -686,6 +686,14 @@ class Sessions:
         """Run at most one scheduled slot, using fresh evidence at every invocation."""
         _, contract = self._open(session_id)
         lease = self.store.claim_due(session_id, worker=worker, ttl=ttl)
+        if not lease and contract.mode == "automatic_if_qualified":
+            # Expiry prevents a new lease. The interrupted worker may already
+            # have published, so recover its receipt under the target lock.
+            token = self.store.load(session_id)
+            if token["expired"] and token["state"]["phase"] == "finish":
+                with journal.owner(self.directory, self.host.target_id):
+                    runner = self._worker(session_id, contract)
+                    runner.finish_expired(runner.load())
         if lease:
             with journal.owner(self.directory, self.host.target_id):
                 runner = self._worker(session_id, contract, lease["token"])
@@ -726,9 +734,10 @@ class Sessions:
                         self._current(token)
                         runner.run()
                 latest = runner.load()
-                if not latest["open"] and latest["status"] not in (
-                    "paused",
-                    "cancelled",
+                if (
+                    not latest["expired"]
+                    and not latest["open"]
+                    and latest["status"] not in ("paused", "cancelled")
                 ):
                     self.store.finish(session_id, lease["token"])
         return self.report(session_id)

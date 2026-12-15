@@ -297,6 +297,21 @@ class SessionStore(Scheduler):
     def pause(self, session_id: str) -> Record:
         return self._stop(session_id, "paused")
 
+    def _finish_expired(self, session_id: str, revision: int, state: Record) -> None:
+        """Close an expired grant even when its last scheduling lease has expired."""
+        with self._change(session_id) as (db, account):
+            _revision(account, revision)
+            if not account["expired"] or account["status"] != "running":
+                raise ValueError("only an expired running session can be closed")
+            current = account["state"]
+            if current["phase"] == "finish" and "publication" in state:
+                current.update({key: state[key] for key in ("publication", "head", "active")})
+            current.update(reason="expired", phase="stopped")
+            stop_worker(db, account)
+            _status(db, account, "completed")
+            account["mandatory"] = {}
+            account["revision"] += 1
+
     def cancel(self, session_id: str) -> Record:
         return self._stop(session_id, "cancelled")
 
