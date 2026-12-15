@@ -1,6 +1,7 @@
 """Boundaries at the local HTTP service and terminal entry points."""
 
 import json
+import os
 import socket
 from pathlib import Path
 from typing import Any
@@ -113,6 +114,23 @@ def test_busy_port_falls_back_to_loopback() -> None:
         taken = busy.getsockname()[1]
         chosen = _bind(service, taken)
         assert chosen != taken and service.getsockname() == ("127.0.0.1", chosen)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX listener restart semantics")
+def test_restart_reclaims_its_port_after_a_recent_http_connection() -> None:
+    with socket.socket() as listener:
+        port = _bind(listener, 0)
+        with (
+            socket.create_connection(("127.0.0.1", port), timeout=2) as browser,
+            listener.accept()[0] as server,
+        ):
+            server.shutdown(socket.SHUT_WR)
+            assert browser.recv(1) == b""
+        # An active listener with reuse enabled still owns its port.
+        with socket.socket() as other:
+            assert _bind(other, port) != port
+    with socket.socket() as restarted:
+        assert _bind(restarted, port) == port
 
 
 def test_cli_reports_are_read_only_and_idempotent(

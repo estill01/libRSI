@@ -286,6 +286,7 @@ A prompt alone cannot grant permission or supply an evaluator.
 - [`test_percentage_constraints_preserve_registered_floor_and_direction`](../../../tests/test_observe_goals_intake.py)
 - [`test_static_map_never_executes_unknown_code_or_returns_private_names`](../../../tests/test_observe_goals_project.py)
 - [`test_preview_keeps_a_small_effect_and_a_precise_constraint`](../../../tests/test_observe_goals.py)
+- [`test_example_explains_the_actual_unit_before_approving_work`](../../../tests/test_observe_goals.py)
 
 ### O-16
 
@@ -381,6 +382,7 @@ No public multi-user control plane.
 - [`test_busy_port_falls_back_to_loopback`](../../../tests/test_observe_http.py)
 - [`test_cli_reports_are_read_only_and_idempotent`](../../../tests/test_observe_http.py)
 - [`first-run.md`](first-run.md)
+- [`test_restart_reclaims_its_port_after_a_recent_http_connection`](../../../tests/test_observe_http.py)
 
 ### O-08
 

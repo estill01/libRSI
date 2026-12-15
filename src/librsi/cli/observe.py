@@ -149,6 +149,11 @@ def _demonstrate(path: Path, args: argparse.Namespace) -> int:
 
 
 def _bind(listener: socket.socket, port: int) -> int:
+    # A recently closed HTTP connection can still own the local port in
+    # TIME_WAIT. On POSIX a previous Observatory listener may be restarted
+    # immediately. Windows gives SO_REUSEADDR different ownership semantics.
+    if os.name == "posix":
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     try:
         listener.bind(("127.0.0.1", port))
     except OSError as exc:
@@ -156,6 +161,8 @@ def _bind(listener: socket.socket, port: int) -> int:
             raise
         print(f"Port {port} is busy. Choosing a free local port.", file=sys.stderr)
         listener.bind(("127.0.0.1", 0))
+    # Reserve the port for this server before loading any trusted factories.
+    listener.listen()
     return int(listener.getsockname()[1])
 
 

@@ -60,6 +60,19 @@ def test_demo_uses_native_screen_and_sealed_pairs(tmp_path):
     assert "restock" not in json.dumps([result, events])
 
 
+def test_example_explains_the_actual_unit_before_approving_work(tmp_path):
+    host = Goals(tmp_path)
+    unclear = host.preview(dict(goal="Make my app better."))
+    assert not unclear["ready"] and "rule lookups" in unclear["questions"][0]
+    assert "metric_id" not in str(unclear)
+    stronger = host.preview(dict(goal=DEMO.objective.replace("98%", "99%")))
+    assert not stronger["ready"] and "98%" in stronger["questions"][0]
+    ready = host.preview(dict(goal=DEMO.objective))
+    assert ready["measurements"] == ["8 rule lookups per message", "100% accuracy at baseline"]
+    assert len([c for c in ready["constraints"] if "98%" in c]) == 1
+    assert not list(tmp_path.iterdir())
+
+
 def test_preview_keeps_a_small_effect_and_a_precise_constraint(tmp_path):
     target = register()
     ctx = target.observe()

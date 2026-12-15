@@ -176,14 +176,23 @@ class Prepared:
             f"{self.metric.direction.capitalize()} {name} by at least {change}{unit} "
             "against the current setting on fresh cases. Preserve every listed constraint."
         )
+        constraints = _rule_text(observed)
         if self.target.id == "classifier":
+            # The registered example describes its single guardrail in full.
+            # Present it once and translate the scoring units for first use.
+            constraints = [observed.constraints[0].statement, constraints[-1]]
+            baseline = eligible.baseline.measurements
+            text = [
+                f"{_quantity(baseline['cost'])} rule lookups per message",
+                f"{_quantity(baseline['accuracy'] * 100)}% accuracy at baseline",
+            ]
             objective = (
-                f"Use at least {change} fewer rule lookup{'s' if change != '1' else ''} per message. "
+                f"Save at least {change} rule lookup{'s' if change != '1' else ''} per message. "
                 "Check accuracy against the current classifier on fresh messages."
             )
         return dict(
             objective=objective,
-            constraints=_rule_text(observed),
+            constraints=constraints,
             alternatives=list(observed.alternatives),
             measurements=text,
             strategy=(
@@ -256,7 +265,23 @@ def prepare(target: GoalTarget, goal: str, limit: int) -> Prepared:
     finally:
         agent.close()
     if "prepared" not in receipt:
-        raise IntakeNeedsInformation(*receipt["result"]["questions"])
+        questions = []
+        for question in receipt["result"]["questions"]:
+            if target.id == "classifier" and "metric_id" in question:
+                question = (
+                    "Should this example reduce cost by making fewer rule lookups per message "
+                    "while keeping at least 98% accuracy? Use the suggested goal or register a "
+                    "different measurement."
+                )
+            elif target.id == "classifier" and "registered percentage guardrail" in question:
+                question = (
+                    "This example enforces 98% accuracy. Can the host register a stronger check "
+                    "for the requested threshold?"
+                )
+            questions.append(
+                question.replace("metric_id", "measurement").replace("adapter_id", "target")
+            )
+        raise IntakeNeedsInformation(*questions)
     workflow = record_from_dict(receipt["prepared"]["request"])
     if not isinstance(workflow, ImprovementRequest):
         raise ValueError("Expected an improvement proposal")
