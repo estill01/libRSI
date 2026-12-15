@@ -4556,16 +4556,29 @@
       "needs": [
         "H-64"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "ECO-001",
         "ECO-002",
         "ECO-004"
       ],
       "acceptance": "Replay prior large amounts and terminal retry refusals with exact identity. Reconcile mixed large integer totals and later fractional charges without granting extra work.",
-      "limit": "Overdrawn histories require reconciliation. Displayed totals alone cannot support another admission.",
-      "refs": [],
-      "effect": "untested"
+      "limit": "Event-only replay can derive today's integer summary from ambiguous old events. Use the verified store to recover a historical state identity. Overdrawn histories require reconciliation.",
+      "refs": [
+        "src/librsi/runtime/engine.py::RuntimeEngine._original_refusal",
+        "src/librsi/runtime/records.py::RunState._original_usage",
+        "src/librsi/runtime/sqlite.py::SQLiteRuntimeStore._check_projections",
+        "src/librsi/protocol/controller.py::_within_limits",
+        "src/librsi/improvement/workflow.py::ImprovementWorkflow.run_managed",
+        "tests/test_runtime_recovery.py::test_original_v1_prefix_resumes_exactly_and_accepts_a_current_append",
+        "tests/test_runtime_recovery.py::test_historical_binary_summary_never_grants_an_overrun_on_resume",
+        "tests/test_runtime_recovery.py::test_terminal_v1_rounding_refusal_can_only_replay_the_original_stop",
+        "tests/test_runtime_recovery.py::test_modern_mixed_invoices_preserve_exact_remainder_across_restart",
+        "tests/test_runtime_recovery.py::test_external_limits_compare_the_decimal_amount_of_an_existing_large_float",
+        "tests/test_runtime_recovery.py::test_large_float_result_cannot_round_down_to_the_providers_integer_cap",
+        "docs/resources.md"
+      ],
+      "effect": "not applicable"
     },
     "H-73": {
       "title": "Serialize transactions on a shared runtime store",

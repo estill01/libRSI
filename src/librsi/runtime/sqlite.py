@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from threading import RLock
 from typing import TypeVar
@@ -192,8 +192,8 @@ class SQLiteRuntimeStore:
         return tuple(events)
 
     def _check_projections(
-        self, run: Run, transitions: tuple[Transition, ...], codec: _RecordCodec
-    ) -> None:
+        self, run: Run, transitions: tuple[Transition, ...], codec: _RecordCodec, *, original: bool
+    ) -> tuple[Transition, ...]:
         """Compare each materialized copy to the canonical bytes derived by replay.
 
         The run and its events have already been decoded and validated. Decoding
@@ -215,12 +215,28 @@ class SQLiteRuntimeStore:
             """,
             (run.run_id,),
         )
+        checked: list[Transition] = []
         for sequence, transition in enumerate(transitions):
             state_row, row = states.fetchone(), rows.fetchone()
             if state_row is None or row is None:
                 raise ValueError("stored runtime history is incomplete")
             state = transition.next_state
-            prior = transition.prior_state
+            prior = checked[-1].next_state.ref if checked else None
+            # Old and new writers can have identical events but a float versus
+            # integer aggregate. Recompute both candidates from paid invoices,
+            # then require every persisted byte and predecessor to match.
+            if (
+                original
+                and state_row["state_root"] != state.root
+                and any(amount >= 2**53 for amount in state.exact_resource_usage.values())
+            ):
+                usage = state._original_usage()
+                if usage is not None:
+                    state = replace(state, resource_usage=usage)
+            if state is not transition.next_state or prior != transition.prior_state:
+                transition = replace(transition, prior_state=prior, next_state=state)
+            if original and any(type(value) is int for value in state.resource_usage.values()):
+                original = False
             if (
                 state_row["run_id"] != run.run_id
                 or state_row["sequence"] != sequence
@@ -238,8 +254,10 @@ class SQLiteRuntimeStore:
                 or decode_text(row["serialized"]) != codec.serialize(transition)
             ):
                 raise ValueError("stored runtime transition type/root or bytes diverge from replay")
+            checked.append(transition)
         if states.fetchone() is not None or rows.fetchone() is not None:
             raise ValueError("stored runtime projections exceed event history")
+        return tuple(checked)
 
     def _history_locked(
         self, run_id: str, codec: _RecordCodec | None = None
@@ -251,6 +269,7 @@ class SQLiteRuntimeStore:
         events = self._events_locked(run, codec)
         if not events:
             raise ValueError("stored runtime history is incomplete")
+        first_read = not codec._replay_trace
         transitions = codec.replay(run, events)
         # Equality of SemanticRecord excludes metadata. Check the event bytes too.
         if any(
@@ -258,7 +277,9 @@ class SQLiteRuntimeStore:
             for event, transition in zip(events, transitions, strict=True)
         ):
             raise ValueError("stored runtime transition chain is not exact")
-        self._check_projections(run, transitions, codec)
+        transitions = self._check_projections(run, transitions, codec, original=first_read)
+        # A subsequent append cites the exact verified durable predecessor.
+        codec._replay_trace = transitions
         states = tuple(transition.next_state for transition in transitions)
 
         current = self._connection.execute(

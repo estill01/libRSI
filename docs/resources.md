@@ -86,6 +86,18 @@ results during reconstruction. To preserve the digests of existing
 ordinary runs the v1 `resource_usage` summary can still show binary
 rounding, for example `0.30000000000000004` under a limit of 1.
 
+Large integer invoices retain every unit. Legacy float invoices retain
+their original JSON representation. The runtime uses the stated decimal
+amount for both. SQLite recovery checks old binary summaries against the
+ordered invoices and verifies the original state and transition bytes.
+Use `exact_resource_usage` for arithmetic, especially when a small
+fraction follows a large charge.
+
+If an earlier runtime refused a retry because binary addition put
+`0.1 + 0.2` above a `0.3` limit, that recorded failure stays terminal.
+Recovery reconstructs the original refusal and grants no new work.
+New submissions use the exact decimal comparison.
+
 If a host reports an actual bill that exceeds the remaining authorization,
 the proposed transition fails. Preserve the physical invoice separately
 and reconcile it with `ledger.account_result` even if the native result

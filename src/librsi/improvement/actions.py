@@ -35,7 +35,9 @@ def cycle_request_from_action(action: Action) -> ImprovementCycleRequest:
     if (
         action.run != record.improvement.canonical_run().ref
         or action.action_id != f"{record.improvement.request_id}:cycle:{record.directive.iteration}"
-        or action.budget_reservation != {"units": record.resource_units_per_attempt}
+        or set(action.budget_reservation) != {"units"}
+        or number(action.budget_reservation["units"], "cycle reservation")
+        != record.resource_units_per_attempt
     ):
         raise ValueError("improvement cycle action is not the canonical resource frontier")
     if action.attempt == 1 and action.lineage != (
@@ -66,7 +68,8 @@ def proposal_from_action_result(result: ActionResult) -> ImprovementCycleProposa
         raise ValueError("improvement proposal does not answer the exact action")
     if (
         set(result.resource_usage) - {"units"}
-        or result.resource_usage.get("units", 0.0) > request.resource_units_per_attempt
+        or number(result.resource_usage.get("units", 0.0), "resource units")
+        > request.resource_units_per_attempt
     ):
         raise ValueError("improvement result exceeds its authorized cycle resources")
     return record
@@ -134,7 +137,8 @@ def validate_cycle_action_result(result: ActionResult) -> None:
     request = cycle_request_from_action(result.action)
     if (
         set(result.resource_usage) - {"units"}
-        or result.resource_usage.get("units", 0.0) > request.resource_units_per_attempt
+        or number(result.resource_usage.get("units", 0.0), "resource units")
+        > request.resource_units_per_attempt
     ):
         raise ValueError("cycle result resources exceed the authorized per-attempt cap")
     if result.disposition == "succeeded":

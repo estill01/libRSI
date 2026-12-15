@@ -321,7 +321,10 @@
       "src/librsi/improvement/records.py::ImprovementBudget._allocation",
       "src/librsi/improvement/workflow.py::ImprovementWorkflow.run_managed",
       "src/librsi/improvement/replay.py::next_improvement_action",
-      "src/librsi/protocol/controller.py::_within_limits"
+      "src/librsi/protocol/controller.py::_within_limits",
+      "src/librsi/runtime/engine.py::RuntimeEngine._original_refusal",
+      "src/librsi/runtime/records.py::RunState._original_usage",
+      "src/librsi/runtime/sqlite.py::SQLiteRuntimeStore._check_projections"
     ],
     "tests": [
       "tests/test_resources.py::test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items",
@@ -347,10 +350,15 @@
       "tests/test_improvement_amounts.py::test_three_full_quotes_fit_and_survive_each_retry",
       "tests/test_improvement_amounts.py::test_managed_provider_cannot_round_its_claim_down_to_match_the_authorized_cap",
       "tests/test_improvement_amounts.py::test_controller_checks_distinct_large_amounts_before_creating_a_run",
-      "tests/test_improvement_amounts.py::test_decimal_exponent_does_not_grant_extra_units_at_admission"
+      "tests/test_improvement_amounts.py::test_decimal_exponent_does_not_grant_extra_units_at_admission",
+      "tests/test_runtime_recovery.py::test_historical_binary_summary_never_grants_an_overrun_on_resume",
+      "tests/test_runtime_recovery.py::test_terminal_v1_rounding_refusal_can_only_replay_the_original_stop",
+      "tests/test_runtime_recovery.py::test_modern_mixed_invoices_preserve_exact_remainder_across_restart",
+      "tests/test_runtime_recovery.py::test_external_limits_compare_the_decimal_amount_of_an_existing_large_float",
+      "tests/test_runtime_recovery.py::test_large_float_result_cannot_round_down_to_the_providers_integer_cap"
     ],
     "verdict": "covered",
-    "finding": "The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill. An abrupt process exit inside a native case leaves a paid, unresolved attempt. A matching host receipt can settle missing usage once. A repeated call consumes a fresh unit and cannot renew exhausted compute. Fresh selector and monitoring callbacks now retain precharges and halt after an unresolved hard exit. A one-unit overrun beyond 2^53 now survives a restart and keeps sibling work cancelled. Native admission and retries now sum result and pending amounts as decimals. Tests reject a charge of one beyond 2^53, allow concurrent reservations of 0.1 and 0.2 at a 0.3 cap, and charge a failed attempt before considering a retry. The improvement workflow rounds a quote down to fit every permitted retry. A one-unit change beyond the float integer range cannot pass a tighter target admission or provider check.",
+    "finding": "The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill. An abrupt process exit inside a native case leaves a paid, unresolved attempt. A matching host receipt can settle missing usage once. A repeated call consumes a fresh unit and cannot renew exhausted compute. Fresh selector and monitoring callbacks now retain precharges and halt after an unresolved hard exit. A one-unit overrun beyond 2^53 now survives a restart and keeps sibling work cancelled. Native admission and retries now sum result and pending amounts as decimals. Tests reject a charge of one beyond 2^53, allow concurrent reservations of 0.1 and 0.2 at a 0.3 cap, and charge a failed attempt before considering a retry. The improvement workflow rounds a quote down to fit every permitted retry. A one-unit change beyond the float integer range cannot pass a tighter target admission or provider check. A historical refusal due to binary rounding can only reproduce the same terminal receipt. Replaying an actual overrun still fails. Large legacy floats and current integers use decimal units at the protocol and improvement boundaries.",
     "gap": ""
   },
   "ECO-002": {
@@ -361,7 +369,10 @@
       "src/librsi/resources/ledger.py::Ledger.resume",
       "src/librsi/_metering.py::available",
       "src/librsi/runtime/records.py::_accumulate",
-      "src/librsi/runtime/records.py::RunState.exact_resource_usage"
+      "src/librsi/runtime/records.py::RunState.exact_resource_usage",
+      "src/librsi/runtime/engine.py::RuntimeEngine._original_refusal",
+      "src/librsi/runtime/records.py::RunState._original_usage",
+      "src/librsi/runtime/sqlite.py::SQLiteRuntimeStore._check_projections"
     ],
     "tests": [
       "tests/test_resources.py::test_provider_reservations_include_simultaneous_work_and_settle_once",
@@ -371,10 +382,13 @@
       "tests/test_audit_controls.py::test_model_settles_the_entire_invoice_before_reporting_failure",
       "tests/test_ledger_invoices.py::test_spendable_remainder_never_rounds_past_a_parent_limit",
       "tests/test_runtime_amounts.py::test_result_detail_survives_an_unchanged_v1_summary_and_governs_the_next_action",
-      "tests/test_runtime_amounts.py::test_exact_meter_appears_on_a_persisted_large_aggregate"
+      "tests/test_runtime_amounts.py::test_exact_meter_appears_on_a_persisted_large_aggregate",
+      "tests/test_runtime_recovery.py::test_original_v1_prefix_resumes_exactly_and_accepts_a_current_append",
+      "tests/test_runtime_recovery.py::test_historical_binary_summary_never_grants_an_overrun_on_resume",
+      "tests/test_runtime_recovery.py::test_modern_mixed_invoices_preserve_exact_remainder_across_restart"
     ],
     "verdict": "covered",
-    "finding": "The ledger sums calls, tokens, evaluations, compute and cost, tracks the largest reported working set and measures elapsed wall time once. Tests settle concurrent reservations, preserve all billed costs on a late reply and keep an expired fractional deadline closed after the clock origin changes. The amount offered for reservation no longer rounds upward beyond an ancestor’s remaining decimal limit. An exact settled view survives SQLite replay. Older display rounding stays in ordinary v1 record identities.",
+    "finding": "The ledger sums calls, tokens, evaluations, compute and cost, tracks the largest reported working set and measures elapsed wall time once. Tests settle concurrent reservations, preserve all billed costs on a late reply and keep an expired fractional deadline closed after the clock origin changes. The amount offered for reservation no longer rounds upward beyond an ancestor’s remaining decimal limit. An exact settled view survives SQLite replay. Older display rounding stays in ordinary v1 record identities. An older binary display is reproduced from its original inputs. New work uses the exact bill even after accumulating both large integer charges and subunit fees.",
     "gap": ""
   },
   "ECO-003": {
@@ -402,7 +416,10 @@
       "src/librsi/resources/ledger.py::Ledger.checkpoint",
       "src/librsi/resources/ledger.py::Ledger.resume",
       "src/librsi/search/engine.py::SearchSession._issue",
-      "src/librsi/_metering.py::display"
+      "src/librsi/_metering.py::display",
+      "src/librsi/runtime/engine.py::RuntimeEngine._original_refusal",
+      "src/librsi/runtime/records.py::RunState._original_usage",
+      "src/librsi/runtime/sqlite.py::SQLiteRuntimeStore._check_projections"
     ],
     "tests": [
       "tests/test_resources.py::test_nested_caps_rollback_and_durable_deduplication",
@@ -411,10 +428,13 @@
       "tests/test_audit_controls.py::test_interrupted_search_never_reissues_work_from_a_stopped_branch",
       "tests/test_ledger_invoices.py::test_named_charges_round_trip_without_hiding_a_unit_or_billing_twice",
       "tests/test_ledger_invoices.py::test_recovery_requires_every_meter_even_with_a_fresh_digest",
-      "tests/test_runtime_amounts.py::test_integer_native_bill_import_keeps_the_last_token_and_its_action_identity"
+      "tests/test_runtime_amounts.py::test_integer_native_bill_import_keeps_the_last_token_and_its_action_identity",
+      "tests/test_runtime_recovery.py::test_original_v1_prefix_resumes_exactly_and_accepts_a_current_append",
+      "tests/test_runtime_recovery.py::test_historical_binary_summary_never_grants_an_overrun_on_resume",
+      "tests/test_runtime_recovery.py::test_terminal_v1_rounding_refusal_can_only_replay_the_original_stop"
     ],
     "verdict": "covered",
-    "finding": "The first operation ID pays once across sibling accounts and conflicting duplicate amounts fail. Tests replay the invoice after restart, restore an interrupted ticket without another model charge and prevent a paid ticket from authorizing a new callback on a stopped branch. The original checkpoint rounded integer operation amounts above the exact float range. Tests restore named compute, cost and memory amounts intact across siblings and reject incomplete meter sets. The native action identity and owner bill retain a one-token overrun even above the float integer range.",
+    "finding": "The first operation ID pays once across sibling accounts and conflicting duplicate amounts fail. Tests replay the invoice after restart, restore an interrupted ticket without another model charge and prevent a paid ticket from authorizing a new callback on a stopped branch. The original checkpoint rounded integer operation amounts above the exact float range. Tests restore named compute, cost and memory amounts intact across siblings and reject incomplete meter sets. The native action identity and owner bill retain a one-token overrun even above the float integer range. The SQLite reader verifies historical state and transition bytes before extending an older prefix. Event-only replay may use a different display for a large aggregate.",
     "gap": ""
   },
   "ECO-005": {

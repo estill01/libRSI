@@ -89,7 +89,9 @@ def _amounts(value: Mapping[str, float], label: str) -> FrozenMap:
         name = _require_text(key, f"{label} key")
         if name in normalized:
             raise ValueError(f"duplicate {label} key")
-        normalized[name] = number(amount, f"{label} values")
+        # V1 serialized all meters as floats. A large JSON float and an
+        # exact integer can have different digests even at the same price.
+        normalized[name] = number(amount, f"{label} values", preserve_float=True)
     return FrozenMap(normalized)
 
 
@@ -432,6 +434,26 @@ class RunState(SemanticRecord):
         """Settled totals from the actual result records, excluding pending reservations."""
         return self._bill[0]
 
+    def _original_usage(self) -> dict[str, float] | None:
+        """Rebuild the original v1 binary summary only for all-float histories."""
+        limits = self.run.budget.resource_limits
+        if any(
+            type(amount) is not float
+            for row in (limits, *(action.budget_reservation for action in self.actions))
+            for amount in row.values()
+        ):
+            return None
+        usage: dict[str, float] = {}
+        for result in self.results:
+            for name, amount in result.resource_usage.items():
+                if type(amount) is not float:
+                    return None
+                combined = usage.get(name, 0.0) + amount
+                if name in limits and combined > limits[name]:
+                    return None
+                usage[name] = combined
+        return usage
+
     run: Run
     status: str
     sequence: int
@@ -509,7 +531,18 @@ class RunState(SemanticRecord):
             raise ValueError("state retry count must account for every retried action")
         object.__setattr__(self, "retry_count", retry_count)
         usage = _amounts(self.resource_usage, "state resource usage")
-        if usage != self._bill[1]:
+        # Binary float/int equality can hide a different stated decimal at
+        # large magnitudes. Accept the old display only if every original
+        # invoice reproduces it. It never supplies the next admission limit.
+        computed = self._bill[1]
+        matches = usage.keys() == computed.keys() and all(
+            Decimal(str(usage[name])) == Decimal(str(amount)) for name, amount in computed.items()
+        )
+        if not matches and not (
+            any(total >= 2**53 for total in self.exact_resource_usage.values())
+            and all(type(value) is float for value in usage.values())
+            and usage == self._original_usage()
+        ):
             raise ValueError("state resource usage disagrees with completed results")
         object.__setattr__(self, "resource_usage", usage)
         if status in TERMINAL_RUN_STATUSES:

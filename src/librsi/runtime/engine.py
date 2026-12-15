@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from ..errors import RSITransitionError
-from ..records import Outcome
+from ..records import Outcome, serialize_record
 from .records import (
     TERMINAL_RUN_STATUSES,
     Action,
@@ -111,7 +111,7 @@ class RuntimeEngine:
             failures=prior.failures if failures is None else failures,
             action_count=len(all_actions),
             retry_count=sum(item.attempt > 1 for item in all_actions),
-            resource_usage=(prior.resource_usage if resource_usage is None else resource_usage),
+            resource_usage=(prior._bill[1] if resource_usage is None else resource_usage),
             outcome=outcome,
         )
 
@@ -208,7 +208,7 @@ class RuntimeEngine:
             state.run.budget.resource_limits,
             (item.budget_reservation for item in (*state.pending_actions, action)),
             paid=state.exact_resource_usage,
-            summary=state.resource_usage,
+            summary=state._bill[1],
         )
         cls._assert_resource_budget(state.run, reserved)
         event = cls._event(
@@ -255,7 +255,7 @@ class RuntimeEngine:
             limits,
             (result.resource_usage,),
             paid=state.exact_resource_usage,
-            summary=state.resource_usage,
+            summary=state._bill[1],
         )
         cls._assert_resource_budget(state.run, paid)
         pending = tuple(item for item in state.pending_actions if item.ref != action.ref)
@@ -487,10 +487,65 @@ class RuntimeEngine:
         state: RunState | None = None
         trace: list[Transition] = []
         for event in history:
-            transition = cls._replay_event(run, state, event)
+            try:
+                transition = cls._replay_event(run, state, event)
+            except RSITransitionError:
+                # A previously refused retry is terminal even if today's
+                # arithmetic would authorize it. New appends stay strict.
+                historical = cls._original_refusal(state, event)
+                if historical is None:
+                    raise
+                transition = historical
             state = transition.next_state
             trace.append(transition)
         return tuple(trace)
+
+    @classmethod
+    def _original_refusal(cls, state: RunState | None, event: Event) -> Transition | None:
+        """Recognize the exact historical terminal, never a historical grant."""
+        if (
+            state is None
+            or event.kind != "action_failed"
+            or event.result is None
+            or event.failure is None
+            or event.failure.classification != "budget-exhausted"
+        ):
+            return None
+        proposed = cls.submit(state, event.result)
+        if proposed.transition is None or not proposed.transition.event.emitted_actions:
+            return None
+        # The current engine has verified the action, actual bill and remaining
+        # reservations. Reproduce the old ordered addition including its retry.
+        usage = proposed.state._original_usage()
+        if usage is None:
+            return None
+        reserved = dict(usage)
+        for action in proposed.state.pending_actions:
+            for key, amount in action.budget_reservation.items():
+                reserved[key] = reserved.get(key, 0.0) + amount
+        limits = state.run.budget.resource_limits
+        if not any(key in limits and amount > limits[key] for key, amount in reserved.items()):
+            return None
+        failure = cls._budget_failure(
+            "runtime resource budget prevents retry", {"reserved": reserved, "limits": limits}
+        )
+        outcome = cls._outcome(state.run, "failed", failure, result=event.result)
+        expected = cls._event(
+            state, "action_failed", result=event.result, outcome=outcome, failure=failure
+        )
+        if serialize_record(expected) != serialize_record(event):
+            return None
+        terminal = cls._state(
+            state,
+            expected,
+            status="failed",
+            pending_actions=(),
+            results=proposed.state.results,
+            failures=(*proposed.state.failures, failure),
+            resource_usage=usage,
+            outcome=outcome,
+        )
+        return Transition(prior_state=state.ref, event=expected, next_state=terminal)
 
     @classmethod
     def _replay_event(cls, run: Run, state: RunState | None, event: Event) -> Transition:

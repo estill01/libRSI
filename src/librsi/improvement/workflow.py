@@ -303,15 +303,16 @@ class ImprovementWorkflow:
             self._require_canonical(current)
             action = current.state.pending_actions[0]
             claim = provider.resource_claim(action)
+            allowance = number(action.budget_reservation.get("units", 0.0), "per-attempt cap")
             if (
                 isinstance(claim, bool)
                 or not isinstance(claim, (int, float))
                 or not math.isfinite(float(claim))
-                or number(claim, "resource claim") != action.budget_reservation.get("units", 0.0)
+                or number(claim, "resource claim") != allowance
             ):
                 raise ValueError("provider resource claim must equal the persisted per-attempt cap")
             result = provider.improve_cycle(action)
-            if result.resource_usage.get("units", 0.0) > action.budget_reservation["units"]:
+            if number(result.resource_usage.get("units", 0.0), "resource usage") > allowance:
                 raise ValueError("provider exceeded its declared resource claim")
             update = self.submit(
                 current,

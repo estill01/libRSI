@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, TypeAlias
 
+from .._metering import number
 from ..application import (
     APPLY_CANDIDATE_ACTION_KIND,
     ROLLBACK_APPLICATION_ACTION_KIND,
@@ -84,7 +85,7 @@ def _within_limits(budget: RunBudget, admission: TargetAdmission) -> None:
     }
     # A similarly named meter must not replace an action or retry limit.
     if any(
-        name not in limits or value > limits[name]
+        name not in limits or number(value, "runtime limit") > limits[name]
         for group in (values, budget.resource_limits)
         for name, value in group.items()
     ):

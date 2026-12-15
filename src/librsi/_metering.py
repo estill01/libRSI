@@ -10,7 +10,7 @@ from decimal import Context, Decimal
 ACCOUNTING = Context(prec=768)
 
 
-def number(value: float, label: str) -> float:
+def number(value: float, label: str, *, preserve_float: bool = False) -> float:
     """Canonicalize a nonnegative meter without rounding distinct integer inputs together."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TypeError(f"{label} must be numeric")
@@ -21,7 +21,7 @@ def number(value: float, label: str) -> float:
     if not math.isfinite(rounded) or value < 0:
         raise ValueError(f"{label} must be finite and nonnegative")
     # The original record format writes normal amounts as JSON floats.
-    if value > 2**53:
+    if value > 2**53 and (isinstance(value, int) or not preserve_float):
         # A large JSON float is already integral. int(float) would switch
         # to the binary approximation instead of its stated decimal amount.
         return int(value) if isinstance(value, int) else int(Decimal(str(rounded)))

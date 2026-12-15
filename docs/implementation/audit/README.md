@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1263 distinct tests across the reviews and work register, including 455 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1269 distinct tests across the reviews and work register, including 461 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 979 distinct named checks, 468 appear in those reports. For 202 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 985 distinct named checks, 468 appear in those reports. For 202 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-22, H-71, H-72, H-76
+**Locally actionable** · D-22, H-71, H-76
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-22, H-71, H-72, H-76, X-03, X-04
+1. D-22, H-71, H-76, X-03, X-04
 2. R-22, X-05
 3. R-02
 4. R-03
@@ -147,7 +147,7 @@ Wave | Task | Needs | State | Effect
 6 | [H-43](#h-43) Reserve independent local transfer work across writers | H-41 | checked | not applicable
 6 | [H-51](#h-51) Stop field measurements at a family boundary and reconcile the full roster | H-18, X-07 | checked | not applicable
 6 | [H-65](#h-65) Carry a remaining resource cap through the improvement workflow | H-64 | checked | not applicable
-6 | [H-72](#h-72) Honor historical terminal decisions and exact native accounting together | H-64 | active | untested
+6 | [H-72](#h-72) Honor historical terminal decisions and exact native accounting together | H-64 | checked | not applicable
 6 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18, X-07 | external | untested
 6 | [X-04](#x-04) Obtain independent review | X-02, X-06, X-08 | external | not applicable
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
@@ -3028,8 +3028,8 @@ An action with no reservation still needs an independent dispatch limit. Incurre
 
 Related work includes ECO-001, ECO-002, ECO-004.
 
-- [`_accumulate`](../../../src/librsi/runtime/records.py#L96)
-- [`RunState.exact_resource_usage`](../../../src/librsi/runtime/records.py#L431)
+- [`_accumulate`](../../../src/librsi/runtime/records.py#L98)
+- [`RunState.exact_resource_usage`](../../../src/librsi/runtime/records.py#L433)
 - [`RuntimeEngine.request`](../../../src/librsi/runtime/engine.py#L194)
 - [`RuntimeEngine.submit`](../../../src/librsi/runtime/engine.py#L230)
 - [`RuntimeEngine._assert_resource_budget`](../../../src/librsi/runtime/engine.py#L150)
@@ -3056,7 +3056,7 @@ Related work includes ECO-001, ECO-002, B20.
 - [`ImprovementBudget._allocation`](../../../src/librsi/improvement/records.py#L103)
 - [`ImprovementWorkflow.run_managed`](../../../src/librsi/improvement/workflow.py#L279)
 - [`next_improvement_action`](../../../src/librsi/improvement/replay.py#L21)
-- [`_within_limits`](../../../src/librsi/protocol/controller.py#L78)
+- [`_within_limits`](../../../src/librsi/protocol/controller.py#L79)
 - [`_limits`](../../../src/librsi/protocol/records.py#L152)
 - [`number`](../../../src/librsi/_metering.py#L13)
 - [`test_three_full_quotes_fit_and_survive_each_retry`](../../../tests/test_improvement_amounts.py#L32)
@@ -3231,9 +3231,22 @@ Related work includes DSP-008, EVA-010.
 
 Replay prior large amounts and terminal retry refusals with exact identity. Reconcile mixed large integer totals and later fractional charges without granting extra work.
 
-Overdrawn histories require reconciliation. Displayed totals alone cannot support another admission.
+Event-only replay can derive today's integer summary from ambiguous old events. Use the verified store to recover a historical state identity. Overdrawn histories require reconciliation.
 
 Related work includes ECO-001, ECO-002, ECO-004.
+
+- [`RuntimeEngine._original_refusal`](../../../src/librsi/runtime/engine.py#L504)
+- [`RunState._original_usage`](../../../src/librsi/runtime/records.py#L437)
+- [`SQLiteRuntimeStore._check_projections`](../../../src/librsi/runtime/sqlite.py#L194)
+- [`_within_limits`](../../../src/librsi/protocol/controller.py#L79)
+- [`ImprovementWorkflow.run_managed`](../../../src/librsi/improvement/workflow.py#L279)
+- [`test_original_v1_prefix_resumes_exactly_and_accepts_a_current_append`](../../../tests/test_runtime_recovery.py#L175)
+- [`test_historical_binary_summary_never_grants_an_overrun_on_resume`](../../../tests/test_runtime_recovery.py#L197)
+- [`test_terminal_v1_rounding_refusal_can_only_replay_the_original_stop`](../../../tests/test_runtime_recovery.py#L256)
+- [`test_modern_mixed_invoices_preserve_exact_remainder_across_restart`](../../../tests/test_runtime_recovery.py#L293)
+- [`test_external_limits_compare_the_decimal_amount_of_an_existing_large_float`](../../../tests/test_runtime_recovery.py#L329)
+- [`test_large_float_result_cannot_round_down_to_the_providers_integer_cap`](../../../tests/test_runtime_recovery.py#L361)
+- [`resources.md`](../../../docs/resources.md)
 
 ### H-73
 
@@ -3245,9 +3258,9 @@ SQLite contention and external side effects are still host responsibilities.
 
 Related work includes AUD-009, REV-3.
 
-- [`SQLiteRuntimeStore.append`](../../../src/librsi/runtime/sqlite.py#L281)
-- [`SQLiteRuntimeStore._read_history`](../../../src/librsi/runtime/sqlite.py#L434)
-- [`SQLiteRuntimeStore.close`](../../../src/librsi/runtime/sqlite.py#L467)
+- [`SQLiteRuntimeStore.append`](../../../src/librsi/runtime/sqlite.py#L302)
+- [`SQLiteRuntimeStore._read_history`](../../../src/librsi/runtime/sqlite.py#L455)
+- [`SQLiteRuntimeStore.close`](../../../src/librsi/runtime/sqlite.py#L488)
 - [`test_shared_connection_waits_for_the_complete_transaction`](../../../tests/test_runtime_concurrency.py#L76)
 - [`test_independent_handles_recover_an_interrupted_writer_and_serialize_competitors`](../../../tests/test_runtime_concurrency.py#L110)
 
