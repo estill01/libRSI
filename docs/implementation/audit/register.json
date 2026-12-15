@@ -1666,34 +1666,40 @@
       "needs": [
         "D-03"
       ],
-      "state": "active",
+      "state": "measured",
       "links": [
         "B47",
         "B48"
       ],
       "acceptance": "Use an independent oracle for query results and final state. Include index creation, updates, all development calls and a strong fixed control.",
-      "limit": "The measured unit is SQLite VM work in memory.",
+      "limit": "All 148 executions matched the oracle. The selected index lost on net at the registered horizon against both controls, including on read-heavy traffic. Synthetic in-memory VM steps only.",
       "refs": [
-        "docs/sqlite-application.md"
+        "docs/sqlite-application.md",
+        "benchmarks/applications/sqlite_workload.py",
+        "docs/implementation/audit/evidence/sqlite-application.json",
+        "tests/test_tuning_sqlite.py::test_archived_sq1_replays_every_python_answer_and_reconciles_qualification_and_net_decisions"
       ],
-      "effect": "untested"
+      "effect": "adverse"
     },
     "E-09": {
       "title": "Measure crash recovery and checkpoint frequency",
       "needs": [
         "D-03"
       ],
-      "state": "active",
+      "state": "measured",
       "links": [
         "B47",
         "B48"
       ],
       "acceptance": "Independently verify exact rollups and include all replay, checkpoint, investigation and verification bytes on unseen logs.",
-      "limit": "Projected reuse is conditional on the observed workload distribution.",
+      "limit": "A 32-record interval won on 24 ordinary tenants and lost on 20 of 24 with frequent interruptions. Projected savings paid for setup only at 2,048 ordinary streams. Synthetic byte costs.",
       "refs": [
-        "docs/batching-application.md"
+        "docs/batching-application.md",
+        "benchmarks/applications/batching.py",
+        "docs/implementation/audit/evidence/batching-application.json",
+        "tests/test_tuning_batching.py::test_registered_checkpoint_receipts_match_prefix_costs_and_decisions"
       ],
-      "effect": "untested"
+      "effect": "mixed"
     },
     "D-07": {
       "title": "Inspect mixed projects without running application code",

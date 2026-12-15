@@ -13,7 +13,7 @@ installed says little about where it runs.
 Choose the implementation per call or per investigation. A host supplies
 trusted code. It remains responsible for its execution environment and any
 additional external calls. The library controls how returned proposals enter
-the investigation. The [contract tests](../tests/test_audit_computation.py)
+the investigation. The [contract tests](https://github.com/estill01/libRSI/blob/main/tests/test_audit_computation.py)
 run offline.
 
 | Distribution | Uses in the reviewed source | Host choice and invariant |
@@ -138,8 +138,8 @@ for n in (32, 128, 512):
         print(n, depth, Space(dims).root[:12], round(median(samples) * 500, 3))
 ```
 
-The [focused tests](../tests/test_audit_computation.py) check substitution
-and reference calculations. The [paired interval regression](../tests/test_paired_comparison.py)
+The [focused tests](https://github.com/estill01/libRSI/blob/main/tests/test_audit_computation.py) check substitution
+and reference calculations. The [paired interval regression](https://github.com/estill01/libRSI/blob/main/tests/test_paired_comparison.py)
 separately checks historical Student replay. Run them against a checkout with
 the computational dependencies installed.
 

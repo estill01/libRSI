@@ -25,7 +25,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. D-04, E-08, E-09, X-03, X-04
+1. D-04, X-03, X-04
 2. E-05, R-01, X-05
 3. R-02
 4. R-03
@@ -80,8 +80,8 @@ Wave | Task | Needs | State | Effect
 4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | active | not applicable
 4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | checked | not applicable
 4 | [E-04](#e-04) Measure the value of recursion | E-03 | measured | adverse
-4 | [E-08](#e-08) Measure a ticket queue under a write surge | D-03 | active | untested
-4 | [E-09](#e-09) Measure crash recovery and checkpoint frequency | D-03 | active | untested
+4 | [E-08](#e-08) Measure a ticket queue under a write surge | D-03 | measured | adverse
+4 | [E-09](#e-09) Measure crash recovery and checkpoint frequency | D-03 | measured | mixed
 4 | [H-18](#h-18) Keep field evidence and authorization distinct | X-01 | checked | not applicable
 4 | [H-24](#h-24) Consolidate transfer evidence without hiding earlier losses | H-11 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
@@ -1028,11 +1028,14 @@ Related work includes DSC-012, DSC-013.
 
 Use an independent oracle for query results and final state. Include index creation, updates, all development calls and a strong fixed control.
 
-The measured unit is SQLite VM work in memory.
+All 148 executions matched the oracle. The selected index lost on net at the registered horizon against both controls, including on read-heavy traffic. Synthetic in-memory VM steps only.
 
 Related work includes B47, B48.
 
 - [`sqlite-application.md`](../../../docs/sqlite-application.md)
+- [`sqlite_workload.py`](../../../benchmarks/applications/sqlite_workload.py)
+- [`sqlite-application.json`](../../../docs/implementation/audit/evidence/sqlite-application.json)
+- [`test_archived_sq1_replays_every_python_answer_and_reconciles_qualification_and_net_decisions`](../../../tests/test_tuning_sqlite.py#L142)
 
 ### E-09
 
@@ -1040,11 +1043,14 @@ Related work includes B47, B48.
 
 Independently verify exact rollups and include all replay, checkpoint, investigation and verification bytes on unseen logs.
 
-Projected reuse is conditional on the observed workload distribution.
+A 32-record interval won on 24 ordinary tenants and lost on 20 of 24 with frequent interruptions. Projected savings paid for setup only at 2,048 ordinary streams. Synthetic byte costs.
 
 Related work includes B47, B48.
 
 - [`batching-application.md`](../../../docs/batching-application.md)
+- [`batching.py`](../../../benchmarks/applications/batching.py)
+- [`batching-application.json`](../../../docs/implementation/audit/evidence/batching-application.json)
+- [`test_registered_checkpoint_receipts_match_prefix_costs_and_decisions`](../../../tests/test_tuning_batching.py#L219)
 
 ### D-07
 

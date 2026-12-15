@@ -185,7 +185,7 @@ submission retains the native decision and measurements.
 
 ## Evidence and limits
 
-The [focused examples](../tests/test_grounded_intake.py) exercise the
+The [focused examples](https://github.com/estill01/libRSI/blob/main/tests/test_grounded_intake.py) exercise the
 service through a terminal native outcome. Two previously unseen support
 topics favored the lookup. Changing the independent reference answers
 prevented a positive handoff. A separate queue example reduced simulated

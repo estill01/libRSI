@@ -1,8 +1,13 @@
-"""Check mechanics on hand-built or practice data only. No registered study seeds."""
+"""Tune practice logs and independently reconcile the archived study receipts."""
 
 from __future__ import annotations
 
 import json
+from collections import Counter, defaultdict
+from hashlib import sha256
+from itertools import accumulate
+from pathlib import Path
+from random import Random
 from typing import Any
 
 import pytest
@@ -127,3 +132,142 @@ def test_failed_qualification_keeps_invoices_and_the_default():
     for panel in report["populations"].values():
         assert all(row["runs"]["selected"]["batch"] == 1 for row in panel["families"])
         assert all(h["decision"] == "hold" for h in panel["horizons"])
+
+
+# This check uses only the published protocol, the saved report and the standard
+# library. It does not ask the implementation that produced the report to verify it.
+_REGISTERED = "checkpoint-batching-v1"
+
+
+def _wire(value: Any) -> bytes:
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+
+
+def _pin(value: Any) -> str:
+    return sha256(_wire(value)).hexdigest()
+
+
+def _reconstruct(
+    split: str, index: int, intervals: tuple[int, ...]
+) -> tuple[str, dict[str, Any], dict[int, dict[str, Any]]]:
+    group = _pin([_REGISTERED, split, index])
+    rng = Random(int(group, 16))
+    n, meters = rng.randint(128, 192), rng.randint(6, 12)
+    lines = []
+    readings: dict[str, list[int]] = defaultdict(list)
+    sizes = [len(b"[0,{}]")]
+    for i in range(1, n + 1):
+        meter, value = f"{group[:8]}-{rng.randrange(meters):02}", rng.randint(-500, 500)
+        lines.append(_wire([meter, value]).decode() + "\n")
+        readings[meter].append(value)
+        # Compute every distinct prefix once by grouping its raw readings.
+        stats = {m: [len(xs), sum(xs), min(xs), max(xs)] for m, xs in readings.items()}
+        checkpoint = _wire([i, stats])
+        sizes.append(len(checkpoint))
+    if split == "interruptions":
+        faults = []
+        pos = 0
+        while (pos := pos + rng.randint(3, 9)) <= n:
+            faults.append(pos)
+    else:
+        faults = sorted(rng.sample(range(1, n + 1), rng.randint(1, 3)))
+
+    ends = list(accumulate((len(line.encode()) for line in lines), initial=0))
+    runs: dict[int, dict[str, Any]] = {}
+    for b in intervals:
+        # Each fault adds exactly the reads since the last strictly earlier
+        # checkpoint. No recovery state machine or SQL oracle is needed.
+        extra = [(f, b * ((f - 1) // b)) for f in faults]
+        reads = ends[-1] + sum(ends[f] - ends[start] for f, start in extra)
+        restores = sum(sizes[start] for _, start in extra)
+        writes = sum(sizes[::b]) + (sizes[-1] if n % b else 0)
+        runs[b] = dict(
+            group=group,
+            batch=b,
+            checkpoint_root=_pin(checkpoint.decode()),
+            replayed_rows=sum(f - start for f, start in extra),
+            reads=reads,
+            restores=restores,
+            writes=writes,
+            work=reads + restores + writes,
+            peak_uncommitted=min(b, n),
+            verification=ends[-1] + sizes[-1],
+            errors=0,
+        )
+    return group, {"lines": lines, "faults": faults}, runs
+
+
+def _check_projection(split: str, panel: dict[str, Any], gains: list[int], setup: int) -> None:
+    assert len(panel["families"]) == len(gains) == 24 and panel["valid"] is True
+    assert panel["wins"] == sum(g > 0 for g in gains)
+    assert panel["ties"] == gains.count(0)
+    assert panel["losses"] == sum(g < 0 for g in gains)
+    assert panel["mean_saved"] == sum(gains) / 24
+    rng = Random(int(_pin([_REGISTERED, "bootstrap", split]), 16))
+    totals = sorted(sum(gains[int(rng.random() * 24)] for _ in range(24)) for _ in range(4000))
+    for count, projection in zip((1, 2048), panel["horizons"], strict=True):
+        lower = count * totals[49] / 24 - setup
+        assert projection == dict(
+            streams=count,
+            net=count * sum(gains) / 24 - setup,
+            lower=lower,
+            upper=count * totals[-50] / 24 - setup,
+            decision="consider" if lower > 0 else "hold",
+        )
+
+
+def test_registered_checkpoint_receipts_match_prefix_costs_and_decisions():
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "docs/implementation/audit/evidence/batching-application.json"
+    )
+    report = json.loads(path.read_text(encoding="utf-8"))
+    assert report["study"] == _REGISTERED
+    assert report["qualified"] is True and report["disposition"] == "qualified"
+    assert report["selected"] == 32 and report["trials"] == 5 and report["evaluations"] == 8
+    attempts = {(r["group"], r["batch"]): r for r in report["attempts"]}
+    assert len(attempts) == len(report["attempts"]) == 48
+    panels = report["populations"]
+    assert set(panels) == {"ordinary", "interruptions"}
+    costs = Counter(install=2 * len(_wire({"batch": 32})))
+    seen: set[str] = set()
+    for split, count, intervals in (
+        ("development", 6, (1, 4, 8, 16, 32, 64)),
+        ("qualification", 6, (1, 32)),
+        ("ordinary", 24, (1, 8, 32)),
+        ("interruptions", 24, (1, 8, 32)),
+    ):
+        role = "measurement" if split in panels else "investigation"
+        gains = []
+        totals: Counter[int] = Counter()
+        for index in range(count):
+            group, trace, runs = _reconstruct(split, index, intervals)
+            pin = _pin(trace)
+            assert seen.isdisjoint((group[:8], pin))
+            seen.update((group[:8], pin))
+            costs["inputs"] += len(_wire(trace))
+            for b, run in runs.items():
+                costs[role] += run["work"]
+                costs[role + "_checks"] += run["verification"]
+                if split not in panels:
+                    totals[b] += run["work"]
+                    assert attempts.pop((group, b)) == dict(stage=split, input_root=pin, **run)
+            if split in panels:
+                gains.append(min(runs[1]["work"], runs[8]["work"]) - runs[32]["work"])
+                assert panels[split]["families"][index] == dict(
+                    group=group,
+                    input_root=pin,
+                    faults=len(trace["faults"]),
+                    valid=True,
+                    saved=gains[-1],
+                    runs=dict(default=runs[1], fixed=runs[8], selected=runs[32]),
+                )
+        if split in panels:
+            _check_projection(split, panels[split], gains, report["setup"])
+        else:
+            assert min((b for b in totals if b <= 32), key=totals.__getitem__) == 32
+            if split == "development":
+                assert (totals[64], totals[32]) == (32_554, 35_094)
+    assert not attempts
+    assert dict(costs) == report["payments"]
+    assert report["setup"] == costs.total() == 5_546_779

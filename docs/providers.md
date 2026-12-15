@@ -74,7 +74,7 @@ Substitute `recycling` to inspect the second program.
    throughout the run. Allow separately for proposal costs, retries and
    nested work. The example reserves one extra compute unit for its worker.
 
-[Consumer tests](../tests/test_audit_provider.py) start each transport on a
+[Consumer tests](https://github.com/estill01/libRSI/blob/main/tests/test_audit_provider.py) start each transport on a
 fresh profile, replay the other two and retest a transferred policy against a
 new contaminated batch. The tiny synthetic panels illustrate the evidence
 boundary. They cannot establish production effectiveness.

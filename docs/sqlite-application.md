@@ -87,3 +87,61 @@ and process CPU time for tuning and each panel. The timings include Python
 validation and orchestration. They are secondary measurements and carry
 no conversion into SQLite operations. No providers, network services or
 customer data are involved.
+
+## SQ1 results after registration
+
+**Keep the current layout at the tested horizon.** The tuner qualified
+`pending` locally. On the four qualification databases it saved an average
+of 48,249.25 callbacks relative to `none`. The lower end of the paired 95%
+Student interval was 27,333.54, above the one-callback threshold. This
+qualified a recommendation only. The later decision required the savings
+on twelve fresh databases to cover the entire investigation. None of the
+four comparisons met that rule.
+
+The [archived run](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/evidence/sqlite-application.json)
+used Python 3.12.14 and SQLite 3.53.1 from a clean export of `f4c27da`
+after the protocol freeze at `5086fd8`. All 148 executions across 32 groups
+matched the independent Python answers and final state. The largest database
+used ten pages. The five layouts had the following total callback counts.
+
+| Twelve fresh databases | `none` | `tenant` | `tenant_state` | `queue` | `pending` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ordinary | 706,377 | 508,023 | 366,939 | 148,849 | **138,075** |
+| Write-heavy | 314,740 | **289,819** | 321,716 | 345,396 | 325,983 |
+
+The cheapest fixed layout in each row is shown in bold. Selection finished
+before either row was measured. The tuner used seven cohort evaluations and
+28 full database executions, totaling 889,264 callbacks. Each comparison
+below deducts that cost once. Positive savings mean fewer callbacks.
+
+| Panel | Comparator | Wins | Losses | Worst group savings | Gross savings | Net savings | Decision |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Ordinary | `none` | 12 | 0 | 35,239 | 568,302 | −320,962 | Hold |
+| Ordinary | `queue` | 12 | 0 | 823 | 10,774 | −878,490 | Hold |
+| Write-heavy | `none` | 0 | 12 | −1,484 | −11,243 | −900,507 | Hold |
+| Write-heavy | `queue` | 12 | 0 | 1,453 | 19,413 | −869,851 | Hold |
+
+The six skewed groups on each panel showed the same direction as their
+panel. Against `none` they saved 350,462 callbacks in ordinary use and lost
+2,957 during the write surge. Against `queue` they saved 5,364 and 9,632
+respectively. Across all twelve write-heavy databases, `pending` saved
+82,960 read callbacks relative to `none`. Its index build cost 20,428
+callbacks, writes cost an extra 73,739 and checks added 36. Those costs
+explain the loss even before charging for tuning.
+
+| Measured phase | Callbacks | Wall seconds | Process CPU seconds |
+| --- | ---: | ---: | ---: |
+| Tuning | 889,264 | 0.508 | 1.040 |
+| Ordinary, all five layouts | 1,868,263 | 0.341 | 0.341 |
+| Write-heavy, all five layouts | 1,597,654 | 0.448 | 0.445 |
+
+The full study used 4,355,181 callbacks. These synthetic, in-memory
+measurements do not establish performance for a production database or a
+longer reuse horizon. There were no protocol amendments or repeat runs.
+
+From the repository root, reproduce the workload with
+`python -m benchmarks.applications.sqlite_workload > sq1.json`. To check the
+archived decisions independently, run
+`python -m pytest -q tests/test_tuning_sqlite.py -k archived_sq1`. That
+check regenerates the Python answers and reconciles the recorded counts
+without executing the registered SQL workload again.

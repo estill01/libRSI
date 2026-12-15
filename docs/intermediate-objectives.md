@@ -70,7 +70,7 @@ order within both groups. All candidates remain in the queue. Keep the original
 direct checks for qualification, review and application. Recheck predictive
 value on fresh groups as the population or measurement process changes.
 
-The [offline support example](../tests/test_audit_intermediate.py) exercises
+The [offline support example](https://github.com/estill01/libRSI/blob/main/tests/test_audit_intermediate.py) exercises
 intake, native trial comparison and ordering. An increase of 35 percentage points in
 guide coverage predicts the measured goal in one synthetic population. A faster
 reply predicts success in the pilot and validation sets but fails every final

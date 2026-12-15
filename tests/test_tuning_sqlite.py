@@ -1,6 +1,10 @@
-"""Practice cases only. The registered SQ1 panels stay outside these regressions."""
+"""Use practice databases for live tests. Recheck the SQ1 archive without rerunning SQLite."""
 
+import hashlib
+import json
 from dataclasses import replace
+from pathlib import Path
+from statistics import fmean, stdev
 
 import pytest
 
@@ -15,6 +19,7 @@ from benchmarks.applications.sqlite_workload import (
     serve,
     workload,
 )
+from librsi.identity import digest
 
 LAYOUTS = ["none", "tenant", "tenant_state", "queue", "pending"]
 
@@ -132,3 +137,96 @@ def test_single_skewed_loss_vetoes_positive_total_and_abstention_keeps_the_invoi
     effect = compare(rows, groups, selected="pending", setup=1)["comparisons"]["none"]
     assert effect["net_savings"] > 0 and effect["skewed"]["losses"] == 1
     assert effect["worst_group"] == groups[1] and effect["decision"] == "hold"
+
+
+def test_archived_sq1_replays_every_python_answer_and_reconciles_qualification_and_net_decisions():
+    archive = (
+        Path(__file__).parents[1] / "docs/implementation/audit/evidence/sqlite-application.json"
+    )
+    report = json.loads(archive.read_text(encoding="utf-8"))
+    assert report["protocol"] == "SQ1"
+    assert (report["python"], report["sqlite"]) == ("3.12.14", "3.53.1")
+    study = report["tuning"]
+    panels = report["panels"]
+    assert set(panels) == {"ordinary", "write_heavy"}
+    rows = [
+        *study["executions"],
+        *panels["ordinary"]["executions"],
+        *panels["write_heavy"]["executions"],
+    ]
+    assert len(rows) == 148
+
+    # Reconstruct seeds from the protocol, without calling the study's roster,
+    # query executor, optimizer, metrics or comparison implementation.
+    answers = {}
+    for row in rows:
+        group = row["group"]
+        _, stage, i = group.split("/")
+        skewed = bool(int(i) % 2)
+        assert row["skewed"] is skewed
+        if group not in answers:
+            seed = int(hashlib.sha256(group.encode("utf-8")).hexdigest(), 16)
+            value = {"seed": seed, "skewed": skewed, "write_heavy": stage == "write_heavy"}
+            answers[group] = digest(reference(value))
+        assert answers[group] == row["answer_root"]
+        assert row["errors"] == 0 and 0 < row["pages"] <= 32
+        assert row["plan"]
+        assert set(row["phases"]) == {"setup", "load", "build", "writes", "reads", "audit"}
+        assert (row["phases"]["build"] == 0) == (row["index"] == "none")
+        assert all(type(v) is int and v >= 0 for v in row["phases"].values())
+        assert sum(row["phases"].values()) == row["work"]
+    assert len(answers) == 32
+    assert sum(r["work"] for r in rows) == report["all_study_work"] == 4_355_181
+
+    source = [f"SQ1/development/{i}" for i in range(4)]
+    qualification = [f"SQ1/qualification/{i}" for i in range(4)]
+    costs = {(r["group"], r["index"]): r["work"] for r in study["executions"]}
+    assert len(costs) == len(study["executions"]) == study["usage"]["compute_units"] == 28
+    assert study["usage"]["evaluations"] == 7 and study["search_order"] == LAYOUTS[1:]
+    assert study["fallback"] == "none"
+    winner = min(LAYOUTS[1:], key=lambda name: sum(costs[g, name] for g in source))
+    assert winner == study["candidate"] == study["selected"] == "pending"
+    assert set(costs) == {(g, k) for g in source for k in LAYOUTS} | {
+        (g, k) for g in qualification for k in ("none", winner)
+    }
+    setup = sum(costs.values())
+    assert setup == study["work"] == 889_264
+    saved = [costs[g, "none"] - costs[g, winner] for g in qualification]
+    metric = study["improvements"]["qualification"]["metrics"]["work"]
+    # Two-sided 95% Student interval with three degrees of freedom.
+    lower = fmean(saved) - 3.1824463053 * stdev(saved) / 2
+    assert saved == metric["deltas"] and fmean(saved) == metric["mean"]
+    assert metric["lower"] == pytest.approx(lower) and lower > metric["threshold"] == 1
+    assert study["disposition"] == "qualified"
+
+    for stage, best, expected_net in (
+        ("ordinary", "pending", {"none": -320_962, "queue": -878_490}),
+        ("write_heavy", "tenant", {"none": -900_507, "queue": -869_851}),
+    ):
+        cohort = panels[stage]
+        assert cohort["chosen"] == winner and cohort["tuning_work"] == setup
+        assert not cohort["infeasible"]
+        groups = [f"SQ1/{stage}/{i}" for i in range(12)]
+        records = cohort["executions"]
+        assert [(r["group"], r["index"]) for r in records] == [
+            (g, LAYOUTS[(i + j) % 5]) for i, g in enumerate(groups) for j in range(5)
+        ]
+        prices = {(r["group"], r["index"]): r["work"] for r in records}
+        totals = {k: sum(prices[g, k] for g in groups) for k in LAYOUTS}
+        assert totals == cohort["work_by_layout"]
+        assert sum(totals.values()) == cohort["full_panel_work"]
+        assert min(totals, key=lambda k: totals[k]) == cohort["best_fixed_in_hindsight"] == best
+        for control, net in expected_net.items():
+            effect = cohort["comparisons"][control]
+            deltas = {g: prices[g, control] - prices[g, winner] for g in groups}
+            assert effect["by_group"] == deltas
+            for summary, subset in ((effect, groups), (effect["skewed"], groups[1::2])):
+                worst = min(subset, key=lambda g: deltas[g])
+                assert summary["worst_group"] == worst
+                assert summary["worst_savings"] == deltas[worst]
+                assert summary["gross_savings"] == sum(deltas[g] for g in subset)
+                assert summary["wins"] == sum(deltas[g] > 0 for g in subset)
+                assert summary["losses"] == sum(deltas[g] < 0 for g in subset)
+                assert summary["ties"] == sum(deltas[g] == 0 for g in subset)
+            assert sum(deltas.values()) - setup == effect["net_savings"] == net < 0
+            assert effect["decision"] == "hold"

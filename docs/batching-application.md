@@ -97,3 +97,38 @@ is strictly positive. Any investigation correctness error blocks a positive
 decision. Otherwise report `hold`. These are conditional projections for
 future streams, with no retuning, selection on the final panels or automatic
 deployment.
+
+## Results from the registered revision `f4c27da`
+
+One run from a clean export on CPython 3.12.14 qualified **32 records per
+checkpoint**. All 48 investigation calls across eight evaluations and all
+144 independent measurement calls matched the SQL reference. Interval 64
+used fewer bytes in development than interval 32 (32,554 versus 35,094).
+All six calls at interval 64 exceeded the uncommitted record limit and
+remained on the bill.
+
+Setup cost **5,546,779 bytes**. Preparing the inputs took 258,822 bytes,
+investigation and its checks took 900,740 and 171,024, installing the setting
+took 24, and measurement and its checks took 3,703,880 and 512,289.
+
+The selected interval saved 93,273 bytes across all 24 ordinary tenants,
+beating both controls for every tenant. With frequent interruptions it
+replayed 10,590 records compared with 2,902 at interval 8. It won on four
+tenants and lost on 20, spending 39,485 additional bytes overall.
+
+Projected net savings after the full setup charge, rounded to the nearest byte,
+support considering the change only for 2,048 future ordinary streams.
+
+| Population | Future streams | Net bytes saved | Approximate 97.5% interval | Decision |
+| --- | ---: | ---: | ---: | --- |
+| Ordinary | 1 | −5,542,893 | −5,543,395 to −5,542,398 | Hold |
+| Ordinary | 2,048 | 2,412,517 | 1,383,909 to 3,425,594 | Consider |
+| Frequent interruptions | 1 | −5,548,424 | −5,548,959 to −5,547,876 | Hold |
+| Frequent interruptions | 2,048 | −8,916,166 | −10,011,334 to −7,793,776 | Hold |
+
+The [saved receipts](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/evidence/batching-application.json)
+include every per-tenant comparison. A [post-run check](https://github.com/estill01/libRSI/blob/main/tests/test_tuning_batching.py)
+reconstructs prefix sizes, replay costs, checkpoint digests and projections
+without running the tuner. These findings apply to the synthetic logs and the
+specified byte costs. A deployment with a different interruption pattern
+needs its own measurement.
