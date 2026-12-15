@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-33
+**Frontier** O-34
 
 ```mermaid
 flowchart TD
@@ -156,10 +156,10 @@ Wave | Work | Owner | Needs | Status
 6 | [O-26](#o-26) Launch from a stated goal | Interface | O-07, O-14, O-15 | checked
 6 | [O-28](#o-28) Configure models with explicit scope | Interface | O-07, O-20, O-21, O-23 | checked
 6 | [O-29](#o-29) See what crosses the network | Interface | O-07, O-24, O-25 | measured
-6 | [O-33](#o-33) Rebuild and verify the installed experience | Release | O-30, O-31 | active
+6 | [O-33](#o-33) Rebuild and verify the installed experience | Release | O-30, O-31 | checked
 7 | [O-27](#o-27) Make findings discoverable | Interface | O-09, O-10, O-11 | checked
 8 | [O-32](#o-32) Check usability at two widths | Release | O-26, O-27, O-28, O-29, O-30 | checked
-9 | [O-34](#o-34) Assess maintenance readiness | Release | O-06, O-08, O-12, O-32, O-33 | planned
+9 | [O-34](#o-34) Assess maintenance readiness | Release | O-06, O-08, O-12, O-32, O-33 | active
 10 | [O-36](#o-36) Qualify production deployment | Evidence | O-34 | external
 
 ## Acceptance and limits
@@ -598,6 +598,14 @@ Build the package, verify distributed assets, launch from the source and wheel i
 **Verification** · Record artifacts, interpreter versions, precise commands, outcomes and limits.
 
 No CI or broad regression run.
+
+- [`installation.md`](installation.md)
+- [`receipt.json`](receipt.json)
+- [`build`](replay.py)
+- [`check_events`](verify_replay.py)
+- [`retry`](browser.py)
+- [`reproducible_sdist.py`](../../../tools/reproducible_sdist.py)
+- [`block26_release_audit.py`](../../../tests/block26_release_audit.py)
 
 ### O-27
 

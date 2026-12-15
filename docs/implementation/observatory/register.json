@@ -656,11 +656,19 @@
         "O-30",
         "O-31"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Build the package, verify distributed assets, launch from the source and wheel in isolated environments and run with and without optional support.",
       "verify": "Record artifacts, interpreter versions, precise commands, outcomes and limits.",
       "limit": "No CI or broad regression run.",
-      "evidence": []
+      "evidence": [
+        "docs/implementation/observatory/installation.md",
+        "docs/implementation/observatory/receipt.json",
+        "docs/implementation/observatory/replay.py::build",
+        "docs/implementation/observatory/verify_replay.py::check_events",
+        "docs/implementation/observatory/browser.py::retry",
+        "tools/reproducible_sdist.py",
+        "tests/block26_release_audit.py"
+      ]
     },
     {
       "id": "O-34",
@@ -673,7 +681,7 @@
         "O-32",
         "O-33"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Recheck actionable audit findings and document remaining production, field and scientific questions with the handoff.",
       "verify": "Compare acceptance evidence to the saved baseline and independent observations.",
       "limit": "A local demonstration alone does not authorize release or production use.",
