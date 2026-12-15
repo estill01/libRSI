@@ -318,11 +318,18 @@
       "depends_on": [
         "O-01"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Use named credential sources, fixed destinations and host extensions. Explicitly check availability, discover models, support manual entries and disable or remove connections.",
       "verify": "Run deterministic provider fixtures and check pinning, status transitions, failures and privacy.",
       "limit": "No hosted inference or live provider qualification without separate authority.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/providers/connections.py",
+        "src/librsi/providers/_model_sources.py",
+        "tests/test_observe_connections.py::test_catalog_never_discovers_or_calls_models_during_reads_and_no_raw_credentials",
+        "tests/test_observe_connections.py::test_local_openai_compatible_endpoint_and_redirect_refusal",
+        "tests/test_observe_connections.py::test_discovery_cannot_undo_concurrent_revocation",
+        "docs/observatory-models.md"
+      ]
     },
     {
       "id": "O-21",
@@ -331,11 +338,19 @@
       "depends_on": [
         "O-20"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Use the existing router for automatic choices. Preserve no-model and manual modes, budgets, role and effort pins, disclosure and measured or unknown usage.",
       "verify": "Exercise single and multiple choices, policy drift, restricted scope, failure and escalation against fixtures.",
       "limit": "Discovery is insufficient evidence of model suitability or quota.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/providers/_model_runtime.py",
+        "tests/test_observe_connections_routing.py::test_automatic_selection_multiple_accounts_capability_preference_and_role_pin",
+        "tests/test_observe_connections_routing.py::test_authorized_escalation_only_on_confirmed_inadequate_proposal",
+        "tests/test_observe_connections_routing.py::test_revoke_before_or_during_dispatch_and_overruns_keep_actual_bill",
+        "tests/test_observe_connections_routing.py::test_concurrent_sessions_share_one_budget_and_checkpoints_precede_calls",
+        "tests/test_observe_connections_routing.py::test_http_nonanswers_retain_reported_usage_and_never_escalate",
+        "tests/test_observe_connections_routing.py::test_native_qualified_router_overrides_auto_prior_and_suspension_restores_incumbent"
+      ]
     },
     {
       "id": "O-22",
@@ -345,11 +360,17 @@
         "O-02",
         "O-21"
       ],
-      "status": "active",
+      "status": "measured",
       "acceptance": "Learn a selection rule against fixed and simple options, include acquisition and selection costs, assess fresh cases and monitor a change.",
       "verify": "Recheck the incumbent, independent cases, simulated charges and recovery state.",
       "limit": "Fixture costs are illustrative.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/_routing_demo.py",
+        "tests/test_observe_routing.py::test_fresh_paired_routes_and_independent_receipt_totals",
+        "tests/test_observe_routing.py::test_all_invoices_include_dispatch_check_and_learning",
+        "tests/test_observe_routing.py::test_drift_restores_only_the_prequalified_fallback_after_restart",
+        "docs/observatory-routing.md"
+      ]
     },
     {
       "id": "O-23",

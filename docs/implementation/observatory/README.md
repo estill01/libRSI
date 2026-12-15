@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-06, O-09, O-10, O-11, O-12, O-13, O-20, O-25
+**Frontier** O-06, O-09, O-10, O-11, O-12, O-13, O-25
 
 ```mermaid
 flowchart TD
@@ -127,7 +127,7 @@ Wave | Work | Owner | Needs | Status
 --- | --- | --- | --- | ---
 1 | [O-01](#o-01) Preserve the previous assessment | Review | – | checked
 2 | [O-02](#o-02) Define a public observation contract | Runtime | O-01 | checked
-2 | [O-20](#o-20) Register optional connections | Models | O-01 | active
+2 | [O-20](#o-20) Register optional connections | Models | O-01 | checked
 2 | [O-25](#o-25) Opt in to a compatible registry | Network | O-01 | active
 2 | [O-35](#o-35) Obtain independent transfer outcomes | Evidence | O-01 | external
 3 | [O-03](#o-03) Keep a durable local history | Runtime | O-02 | checked
@@ -138,14 +138,14 @@ Wave | Work | Owner | Needs | Status
 3 | [O-17](#o-17) Test applicability and exceptions | Demos | O-02 | checked
 3 | [O-18](#o-18) Price further research | Demos | O-02 | checked
 3 | [O-19](#o-19) Investigate the search procedure | Demos | O-02 | measured
-3 | [O-21](#o-21) Route authorized reasoning | Models | O-20 | active
+3 | [O-21](#o-21) Route authorized reasoning | Models | O-20 | checked
 3 | [O-24](#o-24) Demonstrate two independent instances | Network | O-02 | checked
 4 | [O-05](#o-05) Launch and stop on loopback | Runtime | O-03, O-04 | checked
 4 | [O-08](#o-08) Pause, cancel and recover | Runtime | O-03 | checked
 4 | [O-11](#o-11) Publish scoped human and JSON reports | Runtime | O-03 | active
 4 | [O-14](#o-14) Run a bounded host investigation | Integration | O-13, O-03 | active
 4 | [O-15](#o-15) Show autonomous exploration | Demos | O-04, O-13 | active
-4 | [O-22](#o-22) Test learned routing and fallback | Models | O-02, O-21 | active
+4 | [O-22](#o-22) Test learned routing and fallback | Models | O-02, O-21 | measured
 5 | [O-06](#o-06) Separate observation from authority | Runtime | O-05 | active
 5 | [O-07](#o-07) Watch a first investigation | Interface | O-05 | checked
 5 | [O-23](#o-23) Use a provider in a real workflow | Models | O-14, O-21 | active
@@ -196,6 +196,13 @@ Use named credential sources, fixed destinations and host extensions. Explicitly
 **Verification** · Run deterministic provider fixtures and check pinning, status transitions, failures and privacy.
 
 No hosted inference or live provider qualification without separate authority.
+
+- [`connections.py`](../../../src/librsi/providers/connections.py)
+- [`_model_sources.py`](../../../src/librsi/providers/_model_sources.py)
+- [`test_catalog_never_discovers_or_calls_models_during_reads_and_no_raw_credentials`](../../../tests/test_observe_connections.py)
+- [`test_local_openai_compatible_endpoint_and_redirect_refusal`](../../../tests/test_observe_connections.py)
+- [`test_discovery_cannot_undo_concurrent_revocation`](../../../tests/test_observe_connections.py)
+- [`observatory-models.md`](../../observatory-models.md)
 
 ### O-25
 
@@ -312,6 +319,14 @@ Use the existing router for automatic choices. Preserve no-model and manual mode
 
 Discovery is insufficient evidence of model suitability or quota.
 
+- [`_model_runtime.py`](../../../src/librsi/providers/_model_runtime.py)
+- [`test_automatic_selection_multiple_accounts_capability_preference_and_role_pin`](../../../tests/test_observe_connections_routing.py)
+- [`test_authorized_escalation_only_on_confirmed_inadequate_proposal`](../../../tests/test_observe_connections_routing.py)
+- [`test_revoke_before_or_during_dispatch_and_overruns_keep_actual_bill`](../../../tests/test_observe_connections_routing.py)
+- [`test_concurrent_sessions_share_one_budget_and_checkpoints_precede_calls`](../../../tests/test_observe_connections_routing.py)
+- [`test_http_nonanswers_retain_reported_usage_and_never_escalate`](../../../tests/test_observe_connections_routing.py)
+- [`test_native_qualified_router_overrides_auto_prior_and_suspension_restores_incumbent`](../../../tests/test_observe_connections_routing.py)
+
 ### O-24
 
 Start separate journals and exchange an authorized measured finding over loopback. Independently check local value and contrasting conditions.
@@ -381,6 +396,12 @@ Learn a selection rule against fixed and simple options, include acquisition and
 **Verification** · Recheck the incumbent, independent cases, simulated charges and recovery state.
 
 Fixture costs are illustrative.
+
+- [`_routing_demo.py`](../../../src/librsi/observatory/_routing_demo.py)
+- [`test_fresh_paired_routes_and_independent_receipt_totals`](../../../tests/test_observe_routing.py)
+- [`test_all_invoices_include_dispatch_check_and_learning`](../../../tests/test_observe_routing.py)
+- [`test_drift_restores_only_the_prequalified_fallback_after_restart`](../../../tests/test_observe_routing.py)
+- [`observatory-routing.md`](../../observatory-routing.md)
 
 ### O-06
 

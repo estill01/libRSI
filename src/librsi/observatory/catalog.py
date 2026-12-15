@@ -15,6 +15,7 @@ MODULES = (
     "_network_demo",
     "_recursion_demo",
     "_recovery_demo",
+    "_routing_demo",
 )
 
 
