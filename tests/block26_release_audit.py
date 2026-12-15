@@ -29,6 +29,7 @@ PYTHON_RANGE = SpecifierSet(">=3.12,<3.15")
 HISTORY_SHA256 = "e2a61f8b18f9e95a7a7e767270230432f48ec822fbdc7350ce08ee87f15f71f0"
 DISCOVERY_SHA256 = "3090b8853a4042e9250e6371e56eee3de9aed065df00e1a19a5465ba1483d45d"
 EXCHANGE_ASSETS = ("static/index.html", "static/app.css", "static/app.js")
+OBSERVATORY_ASSETS = ("static/index.html", "static/app.css", "static/app.js", "static/example.json")
 BUILD_SYSTEM = {
     "requires": ["setuptools==84.2.1", "wheel==0.48.0"],
     "build-backend": "setuptools.build_meta",
@@ -54,6 +55,7 @@ REQUIRED_SOURCES = (
     "pyproject.toml",
     "src/librsi/py.typed",
     *(f"src/librsi/exchange/{path}" for path in EXCHANGE_ASSETS),
+    *(f"src/librsi/observatory/{path}" for path in OBSERVATORY_ASSETS),
     "tools/check_install.py",
     "tools/qualify_discovery.py",
     "tools/qualify_sessions.py",
@@ -221,6 +223,8 @@ def validate_project_document(document: dict[str, Any], license_choice: ReleaseL
     data = document.get("tool", {}).get("setuptools", {}).get("package-data", {})
     if data.get("librsi.exchange") != list(EXCHANGE_ASSETS):
         _fail("exchange package data must name the three reviewed browser assets")
+    if data.get("librsi.observatory") != list(OBSERVATORY_ASSETS):
+        _fail("observatory package data must name the reviewed assets and recording")
     project = document.get("project")
     if not isinstance(project, dict):
         _fail("pyproject has no project table")
@@ -399,6 +403,8 @@ def _validate_wheel(path: Path, license_choice: ReleaseLicense) -> None:
             "librsi/conformance/shared-utilities.json",
             "librsi/exchange/__init__.py",
             *(f"librsi/exchange/{name}" for name in EXCHANGE_ASSETS),
+            "librsi/observatory/__init__.py",
+            *(f"librsi/observatory/{name}" for name in OBSERVATORY_ASSETS),
             "librsi/providers/compatibility.json",
             "librsi/py.typed",
         }
@@ -517,10 +523,11 @@ def _public_sources(project: Path) -> dict[str, str]:
     # This is public distribution content. Never infer permission to ship a
     # local submission or a user's exchange records from its file extension.
     if any(
-        name.startswith("src/librsi/exchange/static/") and name not in REQUIRED_SOURCES
+        name.startswith(("src/librsi/exchange/static/", "src/librsi/observatory/static/"))
+        and name not in REQUIRED_SOURCES
         for name in files
     ):
-        _fail("unapproved source in exchange static assets")
+        _fail("unapproved source in static assets")
     files.discard("docs/tracker.md")
     recorded = {}
     history = project / "docs/implementation/discovery-history.sha256"

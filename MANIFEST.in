@@ -8,6 +8,9 @@ include src/librsi/exchange/static/index.html
 include src/librsi/exchange/static/app.css
 include src/librsi/exchange/static/app.js
 include src/librsi/observatory/static/example.json
+include src/librsi/observatory/static/index.html
+include src/librsi/observatory/static/app.css
+include src/librsi/observatory/static/app.js
 include tools/check_install.py
 include tools/qualify_sessions.py
 include tools/qualify_discovery.py

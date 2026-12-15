@@ -25,6 +25,9 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--data-dir", default=".librsi", help="durable local state directory")
     commands = parser.add_subparsers(dest="command", required=True)
 
+    from .observe import parsers
+
+    parsers(commands)
     inspect = commands.add_parser("inspect", help="Map a local application without running it")
     inspect.add_argument("directory", help="An authorized local project directory")
     inspect.add_argument("--exclude", action="append", default=[], help="Exclude a relative glob")
@@ -182,6 +185,10 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
 def main(argv: list[str] | None = None) -> int:
     try:
         args = _parser().parse_args(argv)
+        if args.command in ("demo", "observe"):
+            from .observe import execute
+
+            return execute(args)
         document = _run(args)
     except Exception as error:
         sys.stderr.write(serialize_response(error_document(error)) + "\n")

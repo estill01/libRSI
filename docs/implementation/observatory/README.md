@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-05, O-11, O-12, O-13, O-20, O-25
+**Frontier** O-06, O-09, O-10, O-11, O-12, O-13, O-20, O-25
 
 ```mermaid
 flowchart TD
@@ -138,21 +138,21 @@ Wave | Work | Owner | Needs | Status
 3 | [O-17](#o-17) Test applicability and exceptions | Demos | O-02 | checked
 3 | [O-18](#o-18) Price further research | Demos | O-02 | checked
 3 | [O-19](#o-19) Investigate the search procedure | Demos | O-02 | measured
-3 | [O-21](#o-21) Route authorized reasoning | Models | O-20 | planned
+3 | [O-21](#o-21) Route authorized reasoning | Models | O-20 | active
 3 | [O-24](#o-24) Demonstrate two independent instances | Network | O-02 | checked
-4 | [O-05](#o-05) Launch and stop on loopback | Runtime | O-03, O-04 | active
+4 | [O-05](#o-05) Launch and stop on loopback | Runtime | O-03, O-04 | checked
 4 | [O-08](#o-08) Pause, cancel and recover | Runtime | O-03 | checked
 4 | [O-11](#o-11) Publish scoped human and JSON reports | Runtime | O-03 | active
-4 | [O-14](#o-14) Run a bounded host investigation | Integration | O-13, O-03 | planned
-4 | [O-15](#o-15) Show autonomous exploration | Demos | O-04, O-13 | planned
-4 | [O-22](#o-22) Test learned routing and fallback | Models | O-02, O-21 | planned
+4 | [O-14](#o-14) Run a bounded host investigation | Integration | O-13, O-03 | active
+4 | [O-15](#o-15) Show autonomous exploration | Demos | O-04, O-13 | active
+4 | [O-22](#o-22) Test learned routing and fallback | Models | O-02, O-21 | active
 5 | [O-06](#o-06) Separate observation from authority | Runtime | O-05 | active
-5 | [O-07](#o-07) Watch a first investigation | Interface | O-05 | active
-5 | [O-23](#o-23) Use a provider in a real workflow | Models | O-14, O-21 | planned
-5 | [O-30](#o-30) Curate and present the catalog | Demos | O-04, O-15, O-16, O-17, O-18, O-19, O-22, O-24 | planned
-5 | [O-31](#o-31) Document first use and extension | Integration | O-05, O-12, O-14, O-25 | planned
-6 | [O-09](#o-09) Compare measurements and cost | Interface | O-07 | planned
-6 | [O-10](#o-10) Replay history without new work | Interface | O-07, O-08 | planned
+5 | [O-07](#o-07) Watch a first investigation | Interface | O-05 | checked
+5 | [O-23](#o-23) Use a provider in a real workflow | Models | O-14, O-21 | active
+5 | [O-30](#o-30) Curate and present the catalog | Demos | O-04, O-15, O-16, O-17, O-18, O-19, O-22, O-24 | active
+5 | [O-31](#o-31) Document first use and extension | Integration | O-05, O-12, O-14, O-25 | active
+6 | [O-09](#o-09) Compare measurements and cost | Interface | O-07 | active
+6 | [O-10](#o-10) Replay history without new work | Interface | O-07, O-08 | active
 6 | [O-26](#o-26) Launch from a stated goal | Interface | O-07, O-14, O-15 | planned
 6 | [O-28](#o-28) Configure models with explicit scope | Interface | O-07, O-20, O-21, O-23 | planned
 6 | [O-29](#o-29) See what crosses the network | Interface | O-07, O-24, O-25 | planned
@@ -332,6 +332,11 @@ Offer observe and demo commands, project preparation, local URL, optional browse
 
 No public multi-user control plane.
 
+- [`observe.py`](../../../src/librsi/cli/observe.py)
+- [`test_busy_port_falls_back_to_loopback`](../../../tests/test_observe_http.py)
+- [`test_cli_reports_are_read_only_and_idempotent`](../../../tests/test_observe_http.py)
+- [`first-run.md`](first-run.md)
+
 ### O-08
 
 Gate new work at safe points, retain prior charges and interrupted events, avoid orphan operations, and never retry ambiguous work silently.
@@ -385,6 +390,8 @@ Keep reads passive. Require explicit same-origin writes, scope projects at start
 
 Loopback does not isolate a compromised operating system.
 
+- [`test_passive_views_and_control_scope`](../../../tests/test_observe_http.py)
+
 ### O-07
 
 Show a useful first screen, a single launch, running activity, budget and an inspectable result without configuring a provider.
@@ -392,6 +399,10 @@ Show a useful first screen, a single launch, running activity, budget and an ins
 **Verification** · Operate an actual browser against the local server and inspect screenshots.
 
 A short investigation can finish before the next poll.
+
+- [`index.html`](../../../src/librsi/observatory/static/index.html)
+- [`app.js`](../../../src/librsi/observatory/static/app.js)
+- [`first-run.md`](first-run.md)
 
 ### O-23
 

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <title>libRSI Observatory</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' stroke='%235648db' stroke-width='3' fill='white'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%235648db'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/app.css">
+  <script defer src="/assets/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip navigation</a>
+  <aside id="rail" aria-label="Observatory">
+    <a href="#overview" class="brand" aria-label="libRSI Observatory home">
+      <svg viewBox="0 0 44 44" fill="none" width="42" height="42" aria-hidden="true">
+        <g stroke="currentColor" stroke-linecap="round" stroke-width="2.65">
+          <path d="M34 11a16 16 0 1 0 4 11"/>
+          <ellipse cx="22" cy="22" rx="22.6" ry="7.6" transform="rotate(-36 22 22)"/>
+        </g>
+        <circle fill="currentColor" cx="22" cy="22" r="6.1"/>
+        <circle fill="currentColor" cx="34.8" cy="11.2" r="3.5"/>
+      </svg>
+      <span>libRSI<small>Observatory</small></span>
+    </a>
+    <nav id="pages" aria-label="Primary"></nav>
+    <div class="railEnd" id="railEnd"></div>
+  </aside>
+  <button id="veil" hidden aria-label="Close navigation" data-act="menu"></button>
+  <div class="shell">
+    <header id="mast"></header>
+    <div id="fault" role="alert" hidden></div>
+    <main id="content" tabindex="-1">
+      <div role="status" class="loading">Reading local activity…</div>
+      <noscript>Enable JavaScript for Observatory or run <code>librsi demo</code> in your terminal.</noscript>
+    </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+</body>
+</html>

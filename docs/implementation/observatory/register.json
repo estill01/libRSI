@@ -85,11 +85,16 @@
         "O-03",
         "O-04"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Offer observe and demo commands, project preparation, local URL, optional browser, port fallback and clean shutdown using the server extra.",
       "verify": "Start on a busy port and a free one. Repeat from a clean environment and check help without optional dependencies.",
       "limit": "No public multi-user control plane.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/cli/observe.py",
+        "tests/test_observe_http.py::test_busy_port_falls_back_to_loopback",
+        "tests/test_observe_http.py::test_cli_reports_are_read_only_and_idempotent",
+        "docs/implementation/observatory/first-run.md"
+      ]
     },
     {
       "id": "O-06",
@@ -102,7 +107,9 @@
       "acceptance": "Keep reads passive. Require explicit same-origin writes, scope projects at startup, deny arbitrary paths and isolate live work from examples.",
       "verify": "Record journal, callback and provider state across read requests. Exercise invalid origins and revoked authority.",
       "limit": "Loopback does not isolate a compromised operating system.",
-      "evidence": []
+      "evidence": [
+        "tests/test_observe_http.py::test_passive_views_and_control_scope"
+      ]
     },
     {
       "id": "O-07",
@@ -111,11 +118,15 @@
       "depends_on": [
         "O-05"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Show a useful first screen, a single launch, running activity, budget and an inspectable result without configuring a provider.",
       "verify": "Operate an actual browser against the local server and inspect screenshots.",
       "limit": "A short investigation can finish before the next poll.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/static/index.html",
+        "src/librsi/observatory/static/app.js",
+        "docs/implementation/observatory/first-run.md"
+      ]
     },
     {
       "id": "O-08",
@@ -142,7 +153,7 @@
       "depends_on": [
         "O-07"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Connect an interactive experiment plot and evidence details to actual observations. Show outcomes, resource use, uncertainty, refusal and next step.",
       "verify": "Match browser values to the journal and exercise empty and rejected trials.",
       "limit": "Missing measurements remain unknown.",
@@ -156,7 +167,7 @@
         "O-07",
         "O-08"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Support seek, stepping, speed and return to live view. Reconstruct the visible state at a given sequence without future findings.",
       "verify": "Inspect a prefix before and after a refresh and compare run and cost counts.",
       "limit": "Playback timing can be compressed.",
@@ -212,7 +223,7 @@
         "O-13",
         "O-03"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Bind the preview and authorized budget. Drive native evaluation to a terminal recommendation on independent cases with the registered host.",
       "verify": "Use an external factory and an example target. Try altered bindings, insufficient budgets and a repeated request.",
       "limit": "No deployment by default.",
@@ -226,7 +237,7 @@
         "O-04",
         "O-13"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Generate and test competing hypotheses for a registered example, show reasons to continue or stop, and retain limitations.",
       "verify": "Inspect the sequence, rejected proposals and terminal evidence.",
       "limit": "The demonstrated search space is bounded.",
@@ -320,7 +331,7 @@
       "depends_on": [
         "O-20"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Use the existing router for automatic choices. Preserve no-model and manual modes, budgets, role and effort pins, disclosure and measured or unknown usage.",
       "verify": "Exercise single and multiple choices, policy drift, restricted scope, failure and escalation against fixtures.",
       "limit": "Discovery is insufficient evidence of model suitability or quota.",
@@ -334,7 +345,7 @@
         "O-02",
         "O-21"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Learn a selection rule against fixed and simple options, include acquisition and selection costs, assess fresh cases and monitor a change.",
       "verify": "Recheck the incumbent, independent cases, simulated charges and recovery state.",
       "limit": "Fixture costs are illustrative.",
@@ -348,7 +359,7 @@
         "O-14",
         "O-21"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Offer an explicitly authorized, scoped reasoning step. Bind selection and invoice and separate any model proposal from verified facts.",
       "verify": "Run a fixture-assisted goal, a denial, and the same investigation with no model.",
       "limit": "Inference cannot supply missing external evidence.",
@@ -459,7 +470,7 @@
         "O-22",
         "O-24"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Make each example available from CLI and UI, show prerequisites and limits, support repeatable isolated runs and provide a five to ten minute tour.",
       "verify": "Run every catalog item, reopen results, repeat and verify cleanup.",
       "limit": "Duration is a presentation estimate.",
@@ -475,7 +486,7 @@
         "O-14",
         "O-25"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Update the README, inventory existing examples, and document installation, application registration, provider configuration, agent access, network participation and local control.",
       "verify": "Follow the public commands outside the source tree and read a report.",
       "limit": "No claim of publication to an index.",

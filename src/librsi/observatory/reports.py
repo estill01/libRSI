@@ -105,7 +105,14 @@ def report(run: Document) -> str:
     if run["state"] != "completed":
         lines.append("Usage may be incomplete. Check outstanding operations before retrying.")
     for event in run["events"]:
-        if event["kind"] in {"finding", "decision", "experiment"}:
+        if event["kind"] in {
+            "finding",
+            "decision",
+            "experiment",
+            "network",
+            "routing",
+            "checkpoint",
+        }:
             lines.extend(["", f"{event['seq']}. {event['title']}", event["detail"]])
             for field in ("limitation", "next_step", "source"):
                 if event.get(field):

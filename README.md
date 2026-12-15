@@ -11,6 +11,26 @@ the result and how much to spend. You can work entirely offline.
 
 **Python 3.12–3.14 · Typed API · MIT** · [Dependencies and migration](docs/dependencies.md)
 
+## Open Observatory
+
+From a source checkout with [uv](https://docs.astral.sh/uv/), run
+
+```bash
+uv run --isolated --locked --no-dev --extra server librsi observe
+```
+
+Or install in a Python 3.12–3.14 virtual environment and run from any directory.
+
+```bash
+python -m pip install '.[server]'
+librsi observe
+```
+
+Open the printed loopback URL. **Run demo** measures nine compression settings
+and checks the winner on fresh files. **Replay** inspects the evidence without
+running anything. No account or model is needed. Press Ctrl+C to stop the server.
+To stay in the terminal, run `librsi demo --list` and `librsi demo archive`.
+
 ## Where to start
 
 | What you have | First step |
