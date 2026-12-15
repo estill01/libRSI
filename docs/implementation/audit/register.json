@@ -1089,6 +1089,7 @@
         "E-30",
         "E-31",
         "E-32",
+        "E-33",
         "H-10",
         "H-11",
         "H-12",
@@ -1145,6 +1146,8 @@
         "H-63",
         "H-64",
         "H-65",
+        "H-66",
+        "H-67",
         "R-01",
         "R-04",
         "R-05",
@@ -4241,8 +4244,8 @@
       "limit": "Older operation records that rounded their amount require the original bills. Totals in usage can round a fractional amount.",
       "refs": [
         "docs/resources.md",
-        "src/librsi/resources/ledger.py::_display",
-        "src/librsi/resources/ledger.py::_available",
+        "src/librsi/_metering.py::display",
+        "src/librsi/_metering.py::available",
         "tests/test_ledger_invoices.py::test_named_charges_round_trip_without_hiding_a_unit_or_billing_twice",
         "tests/test_ledger_invoices.py::test_metered_overrun_remains_stopped_and_deduplicated_after_owner_recovery",
         "tests/test_ledger_invoices.py::test_spendable_remainder_never_rounds_past_a_parent_limit",
@@ -4255,7 +4258,7 @@
       "needs": [
         "H-63"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "ECO-001",
         "ECO-002",
@@ -4263,8 +4266,22 @@
       ],
       "acceptance": "Check concurrent reservations, successful and failed results and retries at decimal and integer limits. Preserve exact invoices during native replay and owner import.",
       "limit": "An action with no reservation still needs an independent dispatch limit. Incurred overruns go to the owner even when a proposed transition is refused.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "src/librsi/runtime/records.py::_accumulate",
+        "src/librsi/runtime/records.py::RunState.exact_resource_usage",
+        "src/librsi/runtime/engine.py::RuntimeEngine.request",
+        "src/librsi/runtime/engine.py::RuntimeEngine.submit",
+        "src/librsi/runtime/engine.py::RuntimeEngine._assert_resource_budget",
+        "docs/resources.md",
+        "tests/test_runtime_amounts.py::test_parallel_charges_and_owner_restart_share_the_decimal_limit",
+        "tests/test_runtime_amounts.py::test_neither_pending_nor_reported_work_can_round_below_the_cap",
+        "tests/test_runtime_amounts.py::test_retry_is_issued_at_exact_limit_and_refused_one_increment_above",
+        "tests/test_runtime_amounts.py::test_result_detail_survives_an_unchanged_v1_summary_and_governs_the_next_action",
+        "tests/test_runtime_amounts.py::test_integer_native_bill_import_keeps_the_last_token_and_its_action_identity",
+        "tests/test_runtime_amounts.py::test_budget_and_bills_reject_colliding_normalized_names",
+        "tests/test_runtime_amounts.py::test_exact_meter_appears_on_a_persisted_large_aggregate"
+      ],
+      "effect": "not applicable"
     },
     "H-65": {
       "title": "Carry a remaining resource cap through the improvement workflow",
@@ -4304,7 +4321,10 @@
       "needs": [
         "R-21",
         "H-65",
-        "D-21"
+        "D-21",
+        "H-66",
+        "H-67",
+        "E-33"
       ],
       "state": "planned",
       "links": [
@@ -4315,6 +4335,54 @@
       ],
       "acceptance": "Build and reproduce the revised public distributions. Check the current workflow and recovery from an installed consumer and compare supported local dependency configurations.",
       "limit": "Observed Linux configurations and selected paths do not cover CI, all versions or field deployments.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "H-66": {
+      "title": "Bind the incumbent to the actual procedure the host serves",
+      "needs": [
+        "A-02"
+      ],
+      "state": "active",
+      "links": [
+        "REP-005",
+        "REP-006",
+        "REP-010"
+      ],
+      "acceptance": "Preserve the original implementation root for every unmodified call and a distinct version for a changed procedure. Reject ineligible changes before measurement.",
+      "limit": "A host must resolve the registered procedure and independently attest any implementation outside the stored definition.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "H-67": {
+      "title": "Carry adverse fallback evidence into an authorized rollback",
+      "needs": [
+        "H-40"
+      ],
+      "state": "active",
+      "links": [
+        "LIF-009"
+      ],
+      "acceptance": "Reopen a review that rejected both paths. Stop serving the failed fallback after enforcement and distinguish a fresh healthy measurement from an empty or unrelated observation.",
+      "limit": "Monitoring remains cooperative. Independently check which revision an external host actually serves.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "E-33": {
+      "title": "Compare forecast and funded searches before studying a selector",
+      "needs": [
+        "E-04",
+        "E-14",
+        "E-16",
+        "E-30"
+      ],
+      "state": "active",
+      "links": [
+        "E2E-009",
+        "DSC-084"
+      ],
+      "acceptance": "Report the break-even count and preflight a proposed selector study against funded comparable searches. Check case granularity, probe depth, price and direct alternatives without giving unearned credit for adoption.",
+      "limit": "An application call is not necessarily a search. The host must identify genuinely comparable future work. A plausible investment does not establish transfer.",
       "refs": [],
       "effect": "untested"
     }

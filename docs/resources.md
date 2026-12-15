@@ -70,6 +70,29 @@ assert restored.child("search").remaining_evaluations == 29
   Its inclusive report survives replay as `ActionResult.metadata["reasoning_usage"]`.
   Sum disjoint accounts only.
 
+## Check a native run
+
+Read `state.exact_resource_usage` for a read-only mapping of meter names
+to `Decimal` amounts settled by the native runtime. Use `str(amount)`
+to save one as exact text. This view excludes pending work. The next
+request must fit alongside every pending reservation. A retry also pays
+for the failure that made the retry necessary.
+
+For a limit of 0.3, two actions may reserve 0.1 and 0.2. After spending
+the full 0.3 even a tiny further charge needs a larger authorized budget.
+The runtime computes these decisions from the original amounts in each
+action result. It checks that the displayed summary agrees with the
+results during reconstruction. To preserve the digests of existing
+ordinary runs the v1 `resource_usage` summary can still show binary
+rounding, for example `0.30000000000000004` under a limit of 1.
+
+If a host reports an actual bill that exceeds the remaining authorization,
+the proposed transition fails. Preserve the physical invoice separately
+and reconcile it with `ledger.account_result` even if the native result
+is inadmissible. Do not retry work just because a transition was rejected.
+Old runs whose acceptance depended on rounding away an overrun may fail
+replay. Retain the original events and reconcile them before further work.
+
 ## Choose the next investigation or stop
 
 ```python

@@ -7,10 +7,12 @@ import time
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, fields
-from decimal import Context, Decimal, InvalidOperation, localcontext
+from decimal import Decimal, InvalidOperation, localcontext
 from threading import RLock
 from typing import Any
 
+from .._metering import ACCOUNTING as _ACCOUNTING
+from .._metering import available, display
 from ..identity import digest
 from ..runtime import ActionResult, RunBudget
 
@@ -39,11 +41,6 @@ def _text(name: str) -> str:
 _COUNTS = ("evaluations", "model_calls", "tokens")
 _ADDITIVE = (*_COUNTS, "cost_usd", "compute_units")
 _METERED = (*_ADDITIVE, "memory_mb")
-
-# Every finite binary64 input has a shortest decimal representation between
-# 5e-324 and 1.8e308. Preserve the full span when adding large and small bills,
-# independently of a host's decimal precision, rounding mode and traps.
-_ACCOUNTING = Context(prec=768)
 
 
 @dataclass(frozen=True)
@@ -109,27 +106,8 @@ def _amounts(
     return {k: Decimal(str(v)) for k, v in amounts.items()}
 
 
-def _display(value: Decimal) -> int | float:
-    """Keep ordinary JSON numbers stable, including a named invoice's exact amount."""
-    if value >= 2**53 and value == value.to_integral_value() and math.isfinite(float(value)):
-        return int(value)
-    return float(value)
-
-
-def _available(remaining: Decimal | None) -> float | None:
-    """A host must be able to spend this amount without overshooting by rounding."""
-    if remaining is None:
-        return None
-    if remaining <= 0:
-        return 0.0
-    answer = _display(remaining)
-    if isinstance(answer, float) and Decimal(str(answer)) > remaining:
-        return math.nextafter(answer, 0.0)
-    return answer
-
-
 def _report(amounts: Mapping[str, Decimal]) -> dict[str, int | float]:
-    return {k: int(v) if k in _COUNTS else _display(v) for k, v in amounts.items()}
+    return {k: int(v) if k in _COUNTS else display(v) for k, v in amounts.items()}
 
 
 class _Reservation:
@@ -249,11 +227,13 @@ class Ledger:
 
     @property
     def remaining_cost_usd(self) -> float | None:
-        return _available(self._remaining("cost_usd"))
+        remaining = self._remaining("cost_usd")
+        return None if remaining is None else available(remaining)
 
     @property
     def remaining_compute_units(self) -> float | None:
-        return _available(self._remaining("compute_units"))
+        remaining = self._remaining("compute_units")
+        return None if remaining is None else available(remaining)
 
     @property
     def remaining_seconds(self) -> float | None:
@@ -377,7 +357,7 @@ class Ledger:
                 continue
             if key not in _METERED or (key in _COUNTS and not value.is_integer()):
                 raise ValueError(f"unsupported resource usage for {key!r}")
-            amounts[key] = int(value) if key in _COUNTS else value
+            amounts[key] = int(Decimal(str(value))) if key in _COUNTS else value
         return self.account_usage(operation_id=result.action.root, **amounts)
 
     @contextmanager

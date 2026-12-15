@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1201 distinct tests across the reviews and work register, including 412 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1208 distinct tests across the reviews and work register, including 419 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 1 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 3 candidate inputs have changed. 3 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,21 +37,20 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 930 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 937 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-21, H-64
+**Locally actionable** · D-21, E-33, H-65, H-66, H-67
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-21, H-64, X-03, X-04
-2. H-65, X-05
-3. R-22
-4. R-02
-5. R-03
+1. D-21, E-33, H-65, H-66, H-67, X-03, X-04
+2. R-22, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -102,6 +101,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-37](#h-37) Prevent trivial aliases from counting as replication | A-02 | checked | not applicable
 3 | [H-38](#h-38) Decline a search observation after branch cancellation | H-02 | checked | not applicable
 3 | [H-44](#h-44) Stop catalog replication when authority ends | H-01 | checked | not applicable
+3 | [H-66](#h-66) Bind the incumbent to the actual procedure the host serves | A-02 | active | untested
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
 3 | [R-09](#r-09) Recover the adaptive implementation and package history | A-03 | checked | not applicable
@@ -133,7 +133,7 @@ Wave | Task | Needs | State | Effect
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [H-34](#h-34) Account for dispatch before abrupt process failure | H-33, H-02 | checked | not applicable
 5 | [H-41](#h-41) Count independent support across knowledge records | H-24 | checked | not applicable
-5 | [H-64](#h-64) Reconcile pending work and retries against native limits | H-63 | active | untested
+5 | [H-64](#h-64) Reconcile pending work and retries against native limits | H-63 | checked | not applicable
 5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
 5 | [X-07](#x-07) Test whether the desired field effect is even possible | X-01, H-18 | checked | not applicable
@@ -151,6 +151,7 @@ Wave | Task | Needs | State | Effect
 7 | [E-18](#e-18) Bound returns against the last known restore count | E-13 | measured | adverse
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
 7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | measured | mixed
+7 | [H-67](#h-67) Carry adverse fallback evidence into an authorized rollback | H-40 | active | untested
 7 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
 8 | [E-14](#e-14) Screen the best possible return before spending | E-13, H-35 | checked | not applicable
@@ -200,6 +201,7 @@ Wave | Task | Needs | State | Effect
 24 | [E-26](#e-26) Specify a fresh matched cost check for project screening | H-54, E-25 | reviewed | not applicable
 24 | [E-30](#e-30) Offer a bounded, cost-aware screen against cheaper two-call policies | E-29, H-58 | checked | not applicable
 25 | [D-20](#d-20) Measure the recommended path under real serving and monitoring costs | D-19, H-56, H-57 | checked | not applicable
+25 | [E-33](#e-33) Compare forecast and funded searches before studying a selector | E-04, E-14, E-16, E-30 | active | untested
 26 | [H-59](#h-59) Reconcile a later decision from the prior result, frozen plan and retained observations | D-20, H-57 | checked | not applicable
 27 | [H-60](#h-60) Keep advice and actual dispatch identical for type-sensitive settings | D-20, H-59 | checked | not applicable
 28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
@@ -210,8 +212,8 @@ Wave | Task | Needs | State | Effect
 31 | [H-62](#h-62) Settle a serving recommendation against the complete host clock | E-28, H-59, H-60, H-61 | checked | not applicable
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
-33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21 | planned | untested
-34 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, E-33 | planned | untested
+34 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 35 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -428,7 +430,7 @@ A local ledger needs the actual authoritative receipt.
 Related work includes ECO-001.
 
 - [`resources.md`](../../../docs/resources.md)
-- [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L342)
+- [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L322)
 - [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L301)
 - [`test_late_action_is_recorded_once_before_stopping`](../../../tests/test_audit_invoices.py#L31)
 - [`test_overrun_blocks_authority_without_losing_other_meters`](../../../tests/test_audit_invoices.py#L55)
@@ -1505,7 +1507,7 @@ Related work includes E2E-009, AUD-011, B48.
 - [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92)
 - [`Objective.compare`](../../../src/librsi/objectives.py#L276)
 - [`ImpactPolicy._project`](../../../src/librsi/autonomous/impact.py#L130)
-- [`Ledger._invoice_snapshot`](../../../src/librsi/resources/ledger.py#L220)
+- [`Ledger._invoice_snapshot`](../../../src/librsi/resources/ledger.py#L198)
 - [`test_true_group_difference_controls_the_net_decision_at_large_offsets`](../../../tests/test_impact_precision.py#L24)
 - [`test_single_unit_violation_survives_native_measurement_and_custom_scoring`](../../../tests/test_impact_precision.py#L53)
 - [`test_exact_break_even_cannot_be_rounded_into_a_positive_recommendation`](../../../tests/test_impact_precision.py#L86)
@@ -2999,8 +3001,8 @@ Older operation records that rounded their amount require the original bills. To
 Related work includes ECO-001, ECO-002, ECO-004, ECO-010.
 
 - [`resources.md`](../../../docs/resources.md)
-- [`_display`](../../../src/librsi/resources/ledger.py#L112)
-- [`_available`](../../../src/librsi/resources/ledger.py#L119)
+- [`display`](../../../src/librsi/_metering.py#L27)
+- [`available`](../../../src/librsi/_metering.py#L34)
 - [`test_named_charges_round_trip_without_hiding_a_unit_or_billing_twice`](../../../tests/test_ledger_invoices.py#L15)
 - [`test_metered_overrun_remains_stopped_and_deduplicated_after_owner_recovery`](../../../tests/test_ledger_invoices.py#L37)
 - [`test_spendable_remainder_never_rounds_past_a_parent_limit`](../../../tests/test_ledger_invoices.py#L49)
@@ -3015,6 +3017,20 @@ Check concurrent reservations, successful and failed results and retries at deci
 An action with no reservation still needs an independent dispatch limit. Incurred overruns go to the owner even when a proposed transition is refused.
 
 Related work includes ECO-001, ECO-002, ECO-004.
+
+- [`_accumulate`](../../../src/librsi/runtime/records.py#L96)
+- [`RunState.exact_resource_usage`](../../../src/librsi/runtime/records.py#L431)
+- [`RuntimeEngine.request`](../../../src/librsi/runtime/engine.py#L194)
+- [`RuntimeEngine.submit`](../../../src/librsi/runtime/engine.py#L230)
+- [`RuntimeEngine._assert_resource_budget`](../../../src/librsi/runtime/engine.py#L150)
+- [`resources.md`](../../../docs/resources.md)
+- [`test_parallel_charges_and_owner_restart_share_the_decimal_limit`](../../../tests/test_runtime_amounts.py#L57)
+- [`test_neither_pending_nor_reported_work_can_round_below_the_cap`](../../../tests/test_runtime_amounts.py#L87)
+- [`test_retry_is_issued_at_exact_limit_and_refused_one_increment_above`](../../../tests/test_runtime_amounts.py#L103)
+- [`test_result_detail_survives_an_unchanged_v1_summary_and_governs_the_next_action`](../../../tests/test_runtime_amounts.py#L123)
+- [`test_integer_native_bill_import_keeps_the_last_token_and_its_action_identity`](../../../tests/test_runtime_amounts.py#L148)
+- [`test_budget_and_bills_reject_colliding_normalized_names`](../../../tests/test_runtime_amounts.py#L171)
+- [`test_exact_meter_appears_on_a_persisted_large_aggregate`](../../../tests/test_runtime_amounts.py#L182)
 
 ### H-65
 
@@ -3045,3 +3061,33 @@ Build and reproduce the revised public distributions. Check the current workflow
 Observed Linux configurations and selected paths do not cover CI, all versions or field deployments.
 
 Related work includes DEP-004, REV-4, DSC-089, ECO-001.
+
+### H-66
+
+**Bind the incumbent to the actual procedure the host serves**
+
+Preserve the original implementation root for every unmodified call and a distinct version for a changed procedure. Reject ineligible changes before measurement.
+
+A host must resolve the registered procedure and independently attest any implementation outside the stored definition.
+
+Related work includes REP-005, REP-006, REP-010.
+
+### H-67
+
+**Carry adverse fallback evidence into an authorized rollback**
+
+Reopen a review that rejected both paths. Stop serving the failed fallback after enforcement and distinguish a fresh healthy measurement from an empty or unrelated observation.
+
+Monitoring remains cooperative. Independently check which revision an external host actually serves.
+
+Related work includes LIF-009.
+
+### E-33
+
+**Compare forecast and funded searches before studying a selector**
+
+Report the break-even count and preflight a proposed selector study against funded comparable searches. Check case granularity, probe depth, price and direct alternatives without giving unearned credit for adoption.
+
+An application call is not necessarily a search. The host must identify genuinely comparable future work. A plausible investment does not establish transfer.
+
+Related work includes E2E-009, DSC-084.

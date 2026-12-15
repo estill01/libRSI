@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 
 from ..errors import RSITransitionError
 from ..records import Outcome
@@ -16,6 +17,7 @@ from .records import (
     RunState,
     RuntimeFailure,
     Transition,
+    _accumulate,
 )
 
 
@@ -49,16 +51,6 @@ class RuntimeStep:
     @property
     def terminal(self) -> bool:
         return self.state.status in TERMINAL_RUN_STATUSES
-
-
-def _sum_amounts(
-    first: Mapping[str, float],
-    second: Mapping[str, float],
-) -> dict[str, float]:
-    result = {str(key): float(value) for key, value in first.items()}
-    for key, value in second.items():
-        result[str(key)] = result.get(str(key), 0.0) + float(value)
-    return result
 
 
 class RuntimeEngine:
@@ -155,11 +147,12 @@ class RuntimeEngine:
         )
 
     @staticmethod
-    def _assert_resource_budget(run: Run, usage: Mapping[str, float]) -> None:
+    def _assert_resource_budget(run: Run, usage: Mapping[str, Decimal]) -> None:
+        limits = run.budget.resource_limits
         exceeded = {
-            key: {"used": amount, "limit": run.budget.resource_limits[key]}
+            key
             for key, amount in usage.items()
-            if key in run.budget.resource_limits and amount > run.budget.resource_limits[key]
+            if key in limits and amount > Decimal(str(limits[key]))
         }
         if exceeded:
             raise RSITransitionError(
@@ -211,13 +204,13 @@ class RuntimeEngine:
         if state.action_count >= state.run.budget.max_actions:
             raise RSITransitionError("runtime action budget is exhausted")
 
-        reserved = dict(state.resource_usage)
-        for pending in state.pending_actions:
-            reserved = _sum_amounts(reserved, pending.budget_reservation)
-        cls._assert_resource_budget(
-            state.run,
-            _sum_amounts(reserved, action.budget_reservation),
+        reserved, _ = _accumulate(
+            state.run.budget.resource_limits,
+            (item.budget_reservation for item in (*state.pending_actions, action)),
+            paid=state.exact_resource_usage,
+            summary=state.resource_usage,
         )
+        cls._assert_resource_budget(state.run, reserved)
         event = cls._event(
             state,
             "action_requested",
@@ -257,19 +250,22 @@ class RuntimeEngine:
         if action != result.action:
             raise RSITransitionError("action result does not contain the exact pending action")
 
-        usage = _sum_amounts(state.resource_usage, result.resource_usage)
-        cls._assert_resource_budget(state.run, usage)
+        limits = state.run.budget.resource_limits
+        paid, usage = _accumulate(
+            limits,
+            (result.resource_usage,),
+            paid=state.exact_resource_usage,
+            summary=state.resource_usage,
+        )
+        cls._assert_resource_budget(state.run, paid)
         pending = tuple(item for item in state.pending_actions if item.ref != action.ref)
         results = (*state.results, result)
         failures = state.failures
 
         if result.disposition == "succeeded":
-            authorized = dict(usage)
-            for pending_action in pending:
-                authorized = _sum_amounts(
-                    authorized,
-                    pending_action.budget_reservation,
-                )
+            authorized, _ = _accumulate(
+                limits, (item.budget_reservation for item in pending), paid=paid, summary=usage
+            )
             cls._assert_resource_budget(state.run, authorized)
             event = cls._event(state, "action_succeeded", result=result)
             next_state = cls._state(
@@ -337,19 +333,24 @@ class RuntimeEngine:
                 lineage=(action.ref, result.ref),
                 metadata=action.metadata,
             )
-            reserved = dict(usage)
-            for item in pending:
-                reserved = _sum_amounts(reserved, item.budget_reservation)
-            retry_reservation = _sum_amounts(reserved, retry.budget_reservation)
+            reserved, retry_reservation = _accumulate(
+                limits,
+                (item.budget_reservation for item in (*pending, retry)),
+                paid=paid,
+                summary=usage,
+            )
             try:
-                cls._assert_resource_budget(state.run, retry_reservation)
+                cls._assert_resource_budget(state.run, reserved)
             except RSITransitionError:
+                details: dict[str, object] = {"reserved": retry_reservation, "limits": limits}
+                if not any(
+                    key in limits and amount > limits[key]
+                    for key, amount in retry_reservation.items()
+                ):
+                    # This refusal is new. No displayed meter explains it.
+                    details["exact_reserved"] = {k: str(v) for k, v in reserved.items()}
                 budget_failure = cls._budget_failure(
-                    "runtime resource budget prevents retry",
-                    {
-                        "reserved": retry_reservation,
-                        "limits": state.run.budget.resource_limits,
-                    },
+                    "runtime resource budget prevents retry", details
                 )
 
         if retry is not None and budget_failure is None:

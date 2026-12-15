@@ -314,7 +314,10 @@
       "src/librsi/autonomous/client.py::RSI.reconcile_monitoring",
       "src/librsi/autonomous/monitoring_journal.py::MonitoringJournal.reconcile",
       "src/librsi/autonomous/adaptation.py::reconcile",
-      "src/librsi/autonomous/engine.py::_selector"
+      "src/librsi/autonomous/engine.py::_selector",
+      "src/librsi/runtime/engine.py::RuntimeEngine.request",
+      "src/librsi/runtime/engine.py::RuntimeEngine.submit",
+      "src/librsi/runtime/engine.py::RuntimeEngine._assert_resource_budget"
     ],
     "tests": [
       "tests/test_resources.py::test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items",
@@ -332,10 +335,14 @@
       "tests/test_measurement_issuance.py::test_reconciliation_records_actual_overrun_and_revokes_authority",
       "tests/test_callback_issuance.py::test_hard_exit_blocks_unpaid_retries_across_native_callbacks",
       "tests/test_callback_issuance.py::test_monitoring_receipt_retains_charge_and_permits_funded_retry",
-      "tests/test_ledger_invoices.py::test_metered_overrun_remains_stopped_and_deduplicated_after_owner_recovery"
+      "tests/test_ledger_invoices.py::test_metered_overrun_remains_stopped_and_deduplicated_after_owner_recovery",
+      "tests/test_runtime_amounts.py::test_parallel_charges_and_owner_restart_share_the_decimal_limit",
+      "tests/test_runtime_amounts.py::test_neither_pending_nor_reported_work_can_round_below_the_cap",
+      "tests/test_runtime_amounts.py::test_retry_is_issued_at_exact_limit_and_refused_one_increment_above",
+      "tests/test_runtime_amounts.py::test_budget_and_bills_reject_colliding_normalized_names"
     ],
     "verdict": "covered",
-    "finding": "The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill. An abrupt process exit inside a native case leaves a paid, unresolved attempt. A matching host receipt can settle missing usage once. A repeated call consumes a fresh unit and cannot renew exhausted compute. Fresh selector and monitoring callbacks now retain precharges and halt after an unresolved hard exit. A one-unit overrun beyond 2^53 now survives a restart and keeps sibling work cancelled.",
+    "finding": "The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill. An abrupt process exit inside a native case leaves a paid, unresolved attempt. A matching host receipt can settle missing usage once. A repeated call consumes a fresh unit and cannot renew exhausted compute. Fresh selector and monitoring callbacks now retain precharges and halt after an unresolved hard exit. A one-unit overrun beyond 2^53 now survives a restart and keeps sibling work cancelled. Native admission and retries now sum result and pending amounts as decimals. Tests reject a charge of one beyond 2^53, allow concurrent reservations of 0.1 and 0.2 at a 0.3 cap, and charge a failed attempt before considering a retry.",
     "gap": ""
   },
   "ECO-002": {
@@ -344,7 +351,9 @@
       "src/librsi/resources/ledger.py::Ledger._duration",
       "src/librsi/resources/ledger.py::_Reservation.settle",
       "src/librsi/resources/ledger.py::Ledger.resume",
-      "src/librsi/resources/ledger.py::_available"
+      "src/librsi/_metering.py::available",
+      "src/librsi/runtime/records.py::_accumulate",
+      "src/librsi/runtime/records.py::RunState.exact_resource_usage"
     ],
     "tests": [
       "tests/test_resources.py::test_provider_reservations_include_simultaneous_work_and_settle_once",
@@ -352,10 +361,12 @@
       "tests/test_spending_policies.py::test_ext_021_fixed",
       "tests/test_audit_controls.py::test_resume_preserves_elapsed_interval_when_clock_origin_changes",
       "tests/test_audit_controls.py::test_model_settles_the_entire_invoice_before_reporting_failure",
-      "tests/test_ledger_invoices.py::test_spendable_remainder_never_rounds_past_a_parent_limit"
+      "tests/test_ledger_invoices.py::test_spendable_remainder_never_rounds_past_a_parent_limit",
+      "tests/test_runtime_amounts.py::test_result_detail_survives_an_unchanged_v1_summary_and_governs_the_next_action",
+      "tests/test_runtime_amounts.py::test_exact_meter_appears_on_a_persisted_large_aggregate"
     ],
     "verdict": "covered",
-    "finding": "The ledger sums calls, tokens, evaluations, compute and cost, tracks the largest reported working set and measures elapsed wall time once. Tests settle concurrent reservations, preserve all billed costs on a late reply and keep an expired fractional deadline closed after the clock origin changes. The amount offered for reservation no longer rounds upward beyond an ancestor’s remaining decimal limit.",
+    "finding": "The ledger sums calls, tokens, evaluations, compute and cost, tracks the largest reported working set and measures elapsed wall time once. Tests settle concurrent reservations, preserve all billed costs on a late reply and keep an expired fractional deadline closed after the clock origin changes. The amount offered for reservation no longer rounds upward beyond an ancestor’s remaining decimal limit. An exact settled view survives SQLite replay. Older display rounding stays in ordinary v1 record identities.",
     "gap": ""
   },
   "ECO-003": {
@@ -383,7 +394,7 @@
       "src/librsi/resources/ledger.py::Ledger.checkpoint",
       "src/librsi/resources/ledger.py::Ledger.resume",
       "src/librsi/search/engine.py::SearchSession._issue",
-      "src/librsi/resources/ledger.py::_display"
+      "src/librsi/_metering.py::display"
     ],
     "tests": [
       "tests/test_resources.py::test_nested_caps_rollback_and_durable_deduplication",
@@ -391,10 +402,11 @@
       "tests/test_search_engine.py::test_interrupt_pending_provider_restores_exact_ticket_and_last_charge",
       "tests/test_audit_controls.py::test_interrupted_search_never_reissues_work_from_a_stopped_branch",
       "tests/test_ledger_invoices.py::test_named_charges_round_trip_without_hiding_a_unit_or_billing_twice",
-      "tests/test_ledger_invoices.py::test_recovery_requires_every_meter_even_with_a_fresh_digest"
+      "tests/test_ledger_invoices.py::test_recovery_requires_every_meter_even_with_a_fresh_digest",
+      "tests/test_runtime_amounts.py::test_integer_native_bill_import_keeps_the_last_token_and_its_action_identity"
     ],
     "verdict": "covered",
-    "finding": "The first operation ID pays once across sibling accounts and conflicting duplicate amounts fail. Tests replay the invoice after restart, restore an interrupted ticket without another model charge and prevent a paid ticket from authorizing a new callback on a stopped branch. The original checkpoint rounded integer operation amounts above the exact float range. Tests restore named compute, cost and memory amounts intact across siblings and reject incomplete meter sets.",
+    "finding": "The first operation ID pays once across sibling accounts and conflicting duplicate amounts fail. Tests replay the invoice after restart, restore an interrupted ticket without another model charge and prevent a paid ticket from authorizing a new callback on a stopped branch. The original checkpoint rounded integer operation amounts above the exact float range. Tests restore named compute, cost and memory amounts intact across siblings and reject incomplete meter sets. The native action identity and owner bill retain a one-token overrun even above the float integer range.",
     "gap": ""
   },
   "ECO-005": {

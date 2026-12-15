@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
-import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from decimal import Decimal, localcontext
+from functools import cached_property
+from types import MappingProxyType
 from typing import Any, ClassVar
 
+from .._metering import ACCOUNTING, display, number
 from ..identity import FrozenMap
 from ..records import (
     Outcome,
@@ -84,13 +87,39 @@ def _amounts(value: Mapping[str, float], label: str) -> FrozenMap:
     normalized: dict[str, float] = {}
     for key, amount in value.items():
         name = _require_text(key, f"{label} key")
-        if isinstance(amount, bool) or not isinstance(amount, (int, float)):
-            raise TypeError(f"{label} values must be numbers")
-        number = float(amount)
-        if not math.isfinite(number) or number < 0.0:
-            raise ValueError(f"{label} values must be finite and nonnegative")
-        normalized[name] = number
+        if name in normalized:
+            raise ValueError(f"duplicate {label} key")
+        normalized[name] = number(amount, f"{label} values")
     return FrozenMap(normalized)
+
+
+def _accumulate(
+    limits: Mapping[str, float],
+    rows: Iterable[Mapping[str, float]],
+    *,
+    paid: Mapping[str, Decimal] | None = None,
+    summary: Mapping[str, float] | None = None,
+) -> tuple[dict[str, Decimal], dict[str, float]]:
+    """Only the first map authorizes work. The second preserves v1 display bytes.
+
+    Existing traces committed to binary cumulative sums such as 0.1 + 0.2
+    under a cap of 1. Retain them unless a total would report more than an
+    accepted limit or discard whole units outside the safe integer range.
+    """
+    exact = dict(paid or {})
+    visible = dict(summary or {})
+    with localcontext(ACCOUNTING):
+        for charges in rows:
+            for key, value in charges.items():
+                total = exact[key] = exact.get(key, Decimal(0)) + Decimal(str(value))
+                shown = visible.get(key, 0.0) + value
+                cap = limits.get(key)
+                if total >= 2**53 or (
+                    cap is not None and shown > cap and Decimal(str(cap)) >= total
+                ):
+                    shown = display(total)
+                visible[key] = shown
+    return exact, visible
 
 
 @register_record_type
@@ -391,6 +420,18 @@ class RunState(SemanticRecord):
 
     RECORD_TYPE: ClassVar[str] = "run_state"
 
+    @cached_property
+    def _bill(self) -> tuple[Mapping[str, Decimal], Mapping[str, float]]:
+        total, summary = _accumulate(
+            self.run.budget.resource_limits, (item.resource_usage for item in self.results)
+        )
+        return MappingProxyType(total), MappingProxyType(summary)
+
+    @property
+    def exact_resource_usage(self) -> Mapping[str, Decimal]:
+        """Settled totals from the actual result records, excluding pending reservations."""
+        return self._bill[0]
+
     run: Run
     status: str
     sequence: int
@@ -467,9 +508,10 @@ class RunState(SemanticRecord):
         if retry_count != sum(item.attempt > 1 for item in actions):
             raise ValueError("state retry count must account for every retried action")
         object.__setattr__(self, "retry_count", retry_count)
-        object.__setattr__(
-            self, "resource_usage", _amounts(self.resource_usage, "state resource usage")
-        )
+        usage = _amounts(self.resource_usage, "state resource usage")
+        if usage != self._bill[1]:
+            raise ValueError("state resource usage disagrees with completed results")
+        object.__setattr__(self, "resource_usage", usage)
         if status in TERMINAL_RUN_STATUSES:
             if pending or not isinstance(self.outcome, Outcome):
                 raise ValueError(
