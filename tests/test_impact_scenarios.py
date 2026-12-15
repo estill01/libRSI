@@ -145,6 +145,33 @@ def test_original_vetoes_survive_improving_prices() -> None:
     assert result.disposition == "impact-hold" and result.active == {"mode": 0}
 
 
+def test_rounded_worst_gain_cannot_rewrite_the_original_case_limit() -> None:
+    limit = 2**54 + 3
+
+    def work(item: int, *, mode: Literal[0, 1] = 0) -> float:
+        if item == 100:
+            return 0.01 if mode else limit
+        return mode * (100 * limit)
+
+    result = (
+        prepare(
+            work,
+            [Case(i) for i in range(10)],
+            verification=[Case(i) for i in range(100, 108)],
+            objective="maximize gain",
+            measure=score,
+            impact=ImpactPolicy(uses=1, value_per_unit=1, compute_unit_cost=0, max_case_loss=limit),
+        )
+        .run()
+        .result
+    )
+    pair = result.verification["panels"]["all"]["baseline"]
+    # Exact loss is limit - 0.01, displayed one unit above the limit.
+    assert result.verification["accepted"] and -pair["worst_gain"] > limit
+    scenario = result.reprice_impact()
+    assert scenario and scenario["accepted"]
+
+
 def test_exact_group_bound_and_extra_per_use_cost_preserve_strict_ties() -> None:
     def work(item: int, *, mode: Literal[0, 1] = 0) -> int:
         return (3 if item % 3 == 0 else 1) * mode

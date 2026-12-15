@@ -165,8 +165,11 @@ if scenario is not None:
   net value determines the reported break-even horizon.
 * `clears_net` answers the financial question. `accepted` also requires
   every original gate to have passed. Changing the price cannot clear a
-  previous hold. No new calls run, the reviewed evidence stays fixed and
-  the active configuration and deployment authority stay unchanged.
+  previous hold. Individual worst losses are displayed at finite precision.
+  The original recorded case-loss decision is authoritative. Comparing
+  the rounded value to its limit again can give the wrong result.
+  No new calls run, the reviewed evidence stays fixed and the active
+  configuration and deployment authority stay unchanged.
 
 ## Native profiles
 

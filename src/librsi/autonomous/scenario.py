@@ -179,6 +179,9 @@ def _scenario(
         for label, pair in controls.items():
             effect = _effect(pair, review["metric"], original, paid)
             comparison = pair["comparison"]
+            # V1 stores only a display value for worst_gain. Preserve the
+            # original case-loss decision even if that value rounded across
+            # the cap. Metric lower bounds have exact ratios for replay.
             _require(
                 not review["accepted"]
                 or (
@@ -188,10 +191,6 @@ def _scenario(
                     and all(
                         _bound(row, "lower") >= _units(row["threshold"])
                         for row in comparison["metrics"].values()
-                    )
-                    and (
-                        original.max_case_loss is None
-                        or -_units(pair["worst_gain"]) <= _amount(original.max_case_loss)
                     )
                     and not pair["control_violations"]
                     and pair["projection"]["clears_net"]

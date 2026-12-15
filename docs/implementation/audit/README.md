@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1124 distinct tests across the reviews and work register, including 380 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1125 distinct tests across the reviews and work register, including 380 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -2624,17 +2624,18 @@ These are conditional estimates at the original measured effects.
 
 Related work includes EVA-011, DSC-089, B48.
 
-- [`reprice_impact`](../../../src/librsi/autonomous/scenario.py#L267)
+- [`reprice_impact`](../../../src/librsi/autonomous/scenario.py#L266)
 - [`Result.reprice_impact`](../../../src/librsi/autonomous/contracts.py#L441)
 - [`Recommendation.reprice_impact`](../../../src/librsi/tuning/study.py#L163)
 - [`tuning-impact.md`](../../../docs/tuning-impact.md)
 - [`test_short_horizon_reverses_the_verification_projection_without_another_call`](../../../tests/test_impact_scenarios.py#L24)
 - [`test_inclusive_host_time_and_advice_cost_apply_once_to_every_panel`](../../../tests/test_impact_scenarios.py#L92)
 - [`test_original_vetoes_survive_improving_prices`](../../../tests/test_impact_scenarios.py#L123)
-- [`test_exact_group_bound_and_extra_per_use_cost_preserve_strict_ties`](../../../tests/test_impact_scenarios.py#L148)
-- [`test_exact_prior_bill_survives_round_trip_and_low_decimal_precision`](../../../tests/test_impact_scenarios.py#L185)
-- [`test_missing_paid_impact_is_distinct_from_a_bad_receipt`](../../../tests/test_impact_scenarios.py#L213)
-- [`test_nonsensical_or_nonfinite_scenarios_fail_closed`](../../../tests/test_impact_scenarios.py#L243)
+- [`test_exact_group_bound_and_extra_per_use_cost_preserve_strict_ties`](../../../tests/test_impact_scenarios.py#L175)
+- [`test_exact_prior_bill_survives_round_trip_and_low_decimal_precision`](../../../tests/test_impact_scenarios.py#L212)
+- [`test_missing_paid_impact_is_distinct_from_a_bad_receipt`](../../../tests/test_impact_scenarios.py#L240)
+- [`test_nonsensical_or_nonfinite_scenarios_fail_closed`](../../../tests/test_impact_scenarios.py#L270)
+- [`test_rounded_worst_gain_cannot_rewrite_the_original_case_limit`](../../../tests/test_impact_scenarios.py#L148)
 
 ### H-57
 

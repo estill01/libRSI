@@ -3738,7 +3738,8 @@
         "tests/test_impact_scenarios.py::test_exact_group_bound_and_extra_per_use_cost_preserve_strict_ties",
         "tests/test_impact_scenarios.py::test_exact_prior_bill_survives_round_trip_and_low_decimal_precision",
         "tests/test_impact_scenarios.py::test_missing_paid_impact_is_distinct_from_a_bad_receipt",
-        "tests/test_impact_scenarios.py::test_nonsensical_or_nonfinite_scenarios_fail_closed"
+        "tests/test_impact_scenarios.py::test_nonsensical_or_nonfinite_scenarios_fail_closed",
+        "tests/test_impact_scenarios.py::test_rounded_worst_gain_cannot_rewrite_the_original_case_limit"
       ],
       "effect": "not applicable"
     },
