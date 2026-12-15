@@ -1143,14 +1143,19 @@
       "benchmarks/discovery/archive.py::_recompute",
       "benchmarks/discovery/archive.py::check",
       "benchmarks/discovery/results.py::score",
-      "benchmarks/discovery/measurements.py::verify_observation"
+      "benchmarks/discovery/measurements.py::verify_observation",
+      "docs/implementation/audit/repeat_domains.py::measure",
+      "docs/implementation/audit/repeat_domains.py::reconcile",
+      "docs/implementation/audit/replay_study.py::labels"
     ],
     "tests": [
-      "tests/test_dsc_outcomes.py::test_dsc_082_run"
+      "tests/test_dsc_outcomes.py::test_dsc_082_run",
+      "tests/test_audit_replay_study.py::test_registered_arms_and_original_labels_reconcile",
+      "tests/test_audit_replay_study.py::test_missing_domain_or_rewritten_result_does_not_replay"
     ],
-    "verdict": "partial",
-    "finding": "Both historical archives independently reconcile 9,987 attempts each across seven workloads and 104 paired comparisons. The checker validates frozen locks, schedules, retained outcomes and censored counts. Tests reject missing arms and replay provenance.",
-    "gap": "No fresh run of the current candidate is established by the archives. A genuine recorded observation cannot be distinguished from one fabricated with valid-looking provenance solely by recomputing its score."
+    "verdict": "covered",
+    "finding": "Both historical archives independently reconcile 9,987 attempts each across seven workloads and 104 paired comparisons. The checker validates frozen locks, schedules, retained outcomes and censored counts. Tests reject missing arms and replay provenance. 22ee979 ran all seven frozen protocols with the exact prior wheel. All 9,987 records, 104 comparisons and 18 primary outcomes independently reconciled. The checker also rebuilt the digit predictions from images. Public regression material cannot establish an independent field effect or prove how an unobserved process ran.",
+    "gap": ""
   },
   "DSC-083": {
     "source": [
@@ -1176,13 +1181,16 @@
       "benchmarks/discovery/protocol.py::assignment",
       "benchmarks/discovery/protocol.py::stream_seed",
       "benchmarks/discovery/results.py::_panel",
-      "benchmarks/discovery/results.py::_contrast"
+      "benchmarks/discovery/results.py::_contrast",
+      "docs/implementation/audit/replay_study.py::outcomes"
     ],
     "tests": [
-      "tests/test_dsc_outcomes.py::test_dsc_084_replicate"
+      "tests/test_dsc_outcomes.py::test_dsc_084_replicate",
+      "tests/test_audit_replay_study.py::test_scalar_replay_requires_real_gate_and_retained_answer",
+      "tests/test_audit_replay_study.py::test_all_reconstructed_generation_records_have_observation_keys"
     ],
     "verdict": "inconclusive",
-    "finding": "The archived replication panel uses disjoint entities and separate seed streams. Paired intervals and break-even checks remain separate by regime. The declined learner matches adaptive quality in all six strata. No cumulative gain or finite break-even horizon is established.",
+    "finding": "The archived replication panel uses disjoint entities and separate seed streams. Paired intervals and break-even checks remain separate by regime. The declined learner matches adaptive quality in all six strata. No cumulative gain or finite break-even horizon is established. A separate scalar calculation on 22ee979 agrees over all 7,152 generations. The learner again declined and incurred 0.322 s more billed time overall.",
     "gap": "The retained result is inconclusive for benefit. No approved learner displaced adaptive search on these panels."
   },
   "DSC-085": {

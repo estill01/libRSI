@@ -5092,19 +5092,17 @@ Public workflow checks preserve the incumbent after missing evidence, baseline f
 
 ### DSC-082
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 An independent checker reconciles all seven domain manifests and recomputes every endpoint including misses. A missing domain, simulated replacement or unrun protocol prevents a complete evidence claim.
 
-Both historical archives independently reconcile 9,987 attempts each across seven workloads and 104 paired comparisons. The checker validates frozen locks, schedules, retained outcomes and censored counts. Tests reject missing arms and replay provenance.
+Both historical archives independently reconcile 9,987 attempts each across seven workloads and 104 paired comparisons. The checker validates frozen locks, schedules, retained outcomes and censored counts. Tests reject missing arms and replay provenance. 22ee979 ran all seven frozen protocols with the exact prior wheel. All 9,987 records, 104 comparisons and 18 primary outcomes independently reconciled. The checker also rebuilt the digit predictions from images. Public regression material cannot establish an independent field effect or prove how an unobserved process ran.
 
-**Limit** — No fresh run of the current candidate is established by the archives. A genuine recorded observation cannot be distinguished from one fabricated with valid-looking provenance solely by recomputing its score.
+**Implementation** — [`_recompute`](../../../benchmarks/discovery/archive.py#L398), [`check`](../../../benchmarks/discovery/archive.py#L496), [`score`](../../../benchmarks/discovery/results.py#L314), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L41), [`measure`](../../../docs/implementation/audit/repeat_domains.py#L487), [`reconcile`](../../../docs/implementation/audit/repeat_domains.py#L440), [`labels`](../../../docs/implementation/audit/replay_study.py#L197)
 
-**Implementation** — [`_recompute`](../../../benchmarks/discovery/archive.py#L398), [`check`](../../../benchmarks/discovery/archive.py#L496), [`score`](../../../benchmarks/discovery/results.py#L314), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L41)
+**Assertions** — [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55), [`test_registered_arms_and_original_labels_reconcile`](../../../tests/test_audit_replay_study.py#L14), [`test_missing_domain_or_rewritten_result_does_not_replay`](../../../tests/test_audit_replay_study.py#L40)
 
-**Assertions** — [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
-
-[Historical records](graph.html#DSC-082) · 1 of 1 checks recorded · 0 with matching files
+[Historical records](graph.html#DSC-082) · 1 of 3 checks recorded · 0 with matching files
 
 ### DSC-083
 
@@ -5126,15 +5124,15 @@ The scorecard pairs billed arms and checks retrieval ablations, a shuffled contr
 
 A new independent panel measures the primary effect. Recompute effect intervals and break-even horizons or report them unsupported. A reversal cannot be hidden in a pooled average. Preserve unfavorable and inconclusive results alongside positive ones.
 
-The archived replication panel uses disjoint entities and separate seed streams. Paired intervals and break-even checks remain separate by regime. The declined learner matches adaptive quality in all six strata. No cumulative gain or finite break-even horizon is established.
+The archived replication panel uses disjoint entities and separate seed streams. Paired intervals and break-even checks remain separate by regime. The declined learner matches adaptive quality in all six strata. No cumulative gain or finite break-even horizon is established. A separate scalar calculation on 22ee979 agrees over all 7,152 generations. The learner again declined and incurred 0.322 s more billed time overall.
 
 **Limit** — The retained result is inconclusive for benefit. No approved learner displaced adaptive search on these panels.
 
-**Implementation** — [`assignment`](../../../benchmarks/discovery/protocol.py#L202), [`stream_seed`](../../../benchmarks/discovery/protocol.py#L195), [`_panel`](../../../benchmarks/discovery/results.py#L193), [`_contrast`](../../../benchmarks/discovery/results.py#L153)
+**Implementation** — [`assignment`](../../../benchmarks/discovery/protocol.py#L202), [`stream_seed`](../../../benchmarks/discovery/protocol.py#L195), [`_panel`](../../../benchmarks/discovery/results.py#L193), [`_contrast`](../../../benchmarks/discovery/results.py#L153), [`outcomes`](../../../docs/implementation/audit/replay_study.py#L160)
 
-**Assertions** — [`test_dsc_084_replicate`](../../../tests/test_dsc_outcomes.py#L145)
+**Assertions** — [`test_dsc_084_replicate`](../../../tests/test_dsc_outcomes.py#L145), [`test_scalar_replay_requires_real_gate_and_retained_answer`](../../../tests/test_audit_replay_study.py#L59), [`test_all_reconstructed_generation_records_have_observation_keys`](../../../tests/test_audit_replay_study.py#L86)
 
-[Historical records](graph.html#DSC-084) · 1 of 1 checks recorded · 0 with matching files
+[Historical records](graph.html#DSC-084) · 1 of 3 checks recorded · 0 with matching files
 
 ### DSC-085
 

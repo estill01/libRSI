@@ -1046,6 +1046,7 @@
         "E-14",
         "E-15",
         "E-16",
+        "E-17",
         "H-10",
         "H-11",
         "H-12",
@@ -2052,15 +2053,24 @@
         "E-02",
         "R-13"
       ],
-      "state": "active",
+      "state": "measured",
       "links": [
         "DSC-082",
         "DSC-084"
       ],
       "acceptance": "Compare the candidate against the exact prior distribution and independently reconcile all receipts, endpoints, misses, recovery and native effects.",
-      "limit": "The panels are public regression material. New field effects require genuinely independent inputs.",
-      "refs": [],
-      "effect": "untested"
+      "limit": "All 9,987 attempts on 22ee979 reconciled. Four primary benefits, six practically equivalent results and eight inconclusive results. The same public input panels support regression checks only.",
+      "refs": [
+        "docs/implementation/audit/repeat-domains.md",
+        "docs/implementation/audit/evidence/domains-22ee979.zip",
+        "docs/implementation/audit/evidence/domains-22ee979.json",
+        "docs/implementation/audit/repeat_domains.py::measure",
+        "docs/implementation/audit/repeat_domains.py::reconcile",
+        "docs/implementation/audit/replay_study.py::reconcile",
+        "tests/test_audit_replay_study.py::test_registered_arms_and_original_labels_reconcile",
+        "tests/test_audit_replay_study.py::test_missing_domain_or_rewritten_result_does_not_replay"
+      ],
+      "effect": "mixed"
     },
     "H-33": {
       "title": "Avoid repeated serialization of unchanged evidence",
@@ -2714,6 +2724,28 @@
         "tests/test_contextual_controls.py::test_direct_veto_and_committed_invoice_survive_profile_reopen",
         "tests/test_contextual_controls.py::test_interrupted_direct_attempt_is_billed_without_opening_later_stages",
         "tests/test_contextual_controls.py::test_direct_method_respects_excluded_points_and_hard_constraints"
+      ],
+      "effect": "not applicable"
+    },
+    "E-17": {
+      "title": "Reconstruct the recursive workload's missing prediction labels",
+      "needs": [
+        "E-12"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-082",
+        "DSC-084",
+        "E2E-009"
+      ],
+      "acceptance": "Rebuild the UCI streams and independently check the two probes, proposed change, fallback and downstream digit in each generation. Keep original and recomputed labels separate.",
+      "limit": "Reconstruction agrees across 7,152 generations. These derived predictions do not independently establish which code ran or whether learning transfers.",
+      "refs": [
+        "docs/implementation/audit/replay_study.py::labels",
+        "docs/implementation/audit/replay_study.py::outcomes",
+        "docs/implementation/audit/evidence/digits-22ee979.json.gz",
+        "tests/test_audit_replay_study.py::test_scalar_replay_requires_real_gate_and_retained_answer",
+        "tests/test_audit_replay_study.py::test_all_reconstructed_generation_records_have_observation_keys"
       ],
       "effect": "not applicable"
     }

@@ -83,3 +83,76 @@ The first run on `7765e142ad96c84963b189b7b1c2576b760c251f` used a new archive a
 The measurements exclude environment setup, archive staging and the independent replay. The launcher samples Linux process group RSS at about 100 ms intervals. Short peaks can be missed and shared pages can be counted more than once. The output consumed about 2.6 MiB, the frozen environment about 695 MiB, and the Git archive about 69 MiB. Allow additional space for temporary files and the dependency cache.
 
 The rehearsal reconciled 9,987 receipts across 49 arms, including 7,664 held-out observations. Total billed arm time was 28.626 seconds. Four primary comparisons showed practical benefit, six practical equivalence and eight insufficient evidence. The registered regression rule flagged none. In all six stream strata the learner was declined, the retained quality matched adaptive search and no finite crossover was supported. These numbers describe this rehearsal only. A later candidate needs its own receipt.
+
+## Results on the integrated candidate
+
+The [source archive](build.md) at `22ee97920a222a16f22cd59336da5c565dc84d2d`
+was measured after the rehearsal. The rehearsal record has SHA-256
+`9892cd8c131571d122c956e3518748c5efc78416f8ea317d8fda3852cb009e04`.
+The [candidate archive](evidence/domains-22ee979.zip) contains all 30 files from the new run,
+including all seven arm logs, source and protocol snapshots, local inputs, checks, usage
+and empty error streams. The prior wheel is an arm in the recursive workload.
+The six application protocols have domain-specific comparators. The same public questions
+were used throughout. Repeating them can expose a regression. It adds no new population sample.
+
+Run just the independent reconciliation using the locked Linux study environment.
+
+~~~sh
+"$work/env/bin/python" -IB docs/implementation/audit/replay_study.py
+~~~
+
+The [replay](replay_study.py) checks the outer archive, `run.json`
+(`09a3340d5cb2274c2dcd9e340ea812a70942165969455a5479abf58570a6374f`), the source files,
+checksums, statement of resources, assignments, locks, timing charges, failures and exclusions.
+It repeats the [independent arithmetic](recheck_discovery.py), including the paired effects
+and censored recovery costs. The [scorecard](evidence/domains-22ee979.json) matched exactly.
+Across 49 arms there were 9,987 records with 7,664 held-out observations, no held-out
+technical failures and no exclusions. All 122 arm summaries and 104 comparisons reconcile.
+Arm time totaled 28.328 s. The run took 36.99 s elapsed and 34.93 child CPU seconds.
+The sampled process group peaked at about 433 MiB. Freeze and native check took a
+further 4.68 and 3.95 s respectively. These machine costs do not include deployment.
+
+### What the comparator changes
+
+The table gives target minus comparator in each workload's own score units. Intervals
+account for the 18 registered primary comparisons, with correlated seeds grouped by entity.
+The final column shows a separate **secondary** contrast on the same two panels against
+direct adaptive search. Scores are not comparable across workloads.
+
+Workload | Qualification vs designated comparator | Replication vs designated comparator | Finding on both | vs direct, qualification / replication
+--- | ---: | ---: | --- | ---:
+Local completion | −.025 [−.084, .034] | −.058 [−.165, .049] | Practical equivalence | 0 / 0
+Numerical kernels | −.00416 [−.00499, −.00332] | −.00413 [−.00492, −.00334] | Practical equivalence | −.00017 / −.00013
+Predictive models | .005 [−.106, .116] | −.060 [−.182, .061] | Insufficient | 0 / 0
+Job scheduling | .257 [.210, .304] | .270 [.222, .318] | Benefit | 0 / 0
+Retrieval | .055 [−.006, .117] | .027 [−.024, .079] | Practical equivalence | 0 / 0
+Software | .214 [.206, .221] | .210 [.205, .216] | Benefit | −.00482 / −.00515
+Recursive learner, each of three regimes | 0 [0, 0] | 0 [0, 0] | Insufficient | 0 / 0
+
+The four positive primary results reflect two workloads. The scheduler kept the incumbent.
+The software workload selected the same cache as direct search. The measured timing scores
+favored direct search on this run even though the choices matched. Direct search used less
+total billed time in every domain. No evidence here supports routinely adding a discovery
+or recursion pass when a competent, inexpensive method is available.
+
+The recursive arm spent 2.145 s against 1.823 s for adaptive search. Its historical work
+included 96 trials. It declined the revision and therefore matched adaptive correctness
+in all six held-out comparisons. A constant effect offers no information on variation in a
+different population. It does not estimate the value of a revision that passed the gates.
+
+### Independent check of the recursive scores
+
+[Reconstructed labels](evidence/digits-22ee979.json.gz) are a derived artifact. The recorded
+attempts contain aggregate probe scores and correctness flags. The replay reads the
+checksum-pinned UCI table in scikit-learn 1.10.0 as CSV. It recreates content groups,
+training order, calibration images, regime shifts and seeds. It uses scalar distances
+and first-neighbor tie breaking, with no imports from libRSI, the benchmark or the original
+classifier. It checks each attempted method on all six probes, the proposed method on a
+separate image, any fallback and the resulting method on the next image.
+
+All 2,384 observed streams agreed over 7,152 generations, including development and audit.
+Every reconstructed row carries the matching observation digest. `gate` and `downstream`
+store the predicted and expected digit in that order. These calculations support the
+recorded answers. They cannot establish how an unobserved process executed, reproduce
+timings or certify every external input. No additional trial was counted as an independent
+replication.
