@@ -1416,7 +1416,7 @@ Generalize the existing activation and rollback machinery across computational a
 
 The application workflow verifies the state actually returned by the host for software and physical process targets. Tests also adopt an executable expression, verify the exact prior snapshot after failed application and restore a served configuration on protected failure.
 
-**Implementation** — [`ApplicationWorkflow.submit`](../../../src/librsi/application/workflow.py#L227), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L211), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330)
+**Implementation** — [`ApplicationWorkflow.submit`](../../../src/librsi/application/workflow.py#L227), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L217), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500)
 
 **Assertions** — [`test_authorized_application_verifies_the_actual_host_state`](../../../tests/test_block16_application_lifecycle.py#L134), [`test_rejected_actual_state_rolls_back_to_exact_prior_snapshot`](../../../tests/test_block16_application_lifecycle.py#L171), [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30)
 
@@ -1428,7 +1428,7 @@ Integrate the newer longitudinal effectiveness policy with authorized applicatio
 
 A monitoring tick passes a bound observation, delegated authority and the sampled registry head to the effectiveness policy. Tests show that an unauthorized recommendation leaves the candidate serving, an authorized decision restores its fallback and a retry reconciles the commit.
 
-**Implementation** — [`_decision`](../../../src/librsi/autonomous/maintenance.py#L168), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
+**Implementation** — [`_decision`](../../../src/librsi/autonomous/maintenance.py#L168), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
 
 **Assertions** — [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30), [`test_reconcile_interruption_on_either_side_of_lifecycle_commit`](../../../tests/test_maintenance_recovery.py#L116)
 
@@ -1452,7 +1452,7 @@ Detect performance drift and changing operating conditions. Qualify, verify, rol
 
 Maintenance compares tracked and fallback measurements on the same cohort. Tests distinguish retention from a later protected regression and invalidate earlier approvals across a context change, including a same-tick approval and a return to prior conditions.
 
-**Implementation** — [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
+**Implementation** — [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_drift_is_a_barrier_even_if_the_prior_configuration_returns`](../../../tests/test_longitudinal.py#L53), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30)
 
@@ -1488,7 +1488,7 @@ Autonomously investigate opportunities for component consolidation. Qualify, ver
 
 The registry evaluates bounded component deletions and records proposed simplifications without publishing them. Tests charge all sixteen trials, find a neutral joint deletion that single deletions miss and refuse to record a study after intervening changes.
 
-**Implementation** — [`Lifecycle.investigate`](../../../src/librsi/lifecycle/controller.py#L453), [`investigate_components`](../../../src/librsi/lifecycle/components.py#L32), [`component_plan`](../../../src/librsi/components.py#L60)
+**Implementation** — [`Lifecycle.investigate`](../../../src/librsi/lifecycle/controller.py#L654), [`investigate_components`](../../../src/librsi/lifecycle/components.py#L32), [`component_plan`](../../../src/librsi/components.py#L60)
 
 **Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_component_experiment_requires_admissibility_and_stable_authority`](../../../tests/test_managed_lifecycle.py#L263), [`test_nonmonotonic_minima_need_more_than_failed_single_deletions`](../../../tests/test_components.py#L52)
 
@@ -1500,7 +1500,7 @@ Support automatic activation within explicitly delegated authority. Qualify, ver
 
 Automatic publication requires two competing finalists, native independent review, receipt-bound verification and explicit authority. Tests reject missing authority, a mismatched projection and insufficient competition, then serve the verified state on reopen without duplicating adoption.
 
-**Implementation** — [`run`](../../../src/librsi/autonomous/engine.py#L320), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`_native`](../../../src/librsi/lifecycle/controller.py#L37), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L211)
+**Implementation** — [`run`](../../../src/librsi/autonomous/engine.py#L320), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`_native`](../../../src/librsi/lifecycle/controller.py#L42), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L217)
 
 **Assertions** — [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30), [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260), [`test_abstention_and_infeasibility`](../../../tests/test_autonomous.py#L209)
 
@@ -1512,7 +1512,7 @@ Support automatic suspension and rollback following protected failures. Qualify,
 
 Authorized protective failure moves service to the prior safe configuration. Tests withdraw a harmful fallback, keep the service unavailable across an interrupted commit and reopen, and prevent a retired dependent from serving an obsolete fallback.
 
-**Implementation** — [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330), [`Lifecycle._cascade`](../../../src/librsi/lifecycle/controller.py#L133)
+**Implementation** — [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500), [`Lifecycle._cascade`](../../../src/librsi/lifecycle/controller.py#L139)
 
 **Assertions** — [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260), [`test_failing_fallback_is_withdrawn_before_serving_and_on_reopen`](../../../tests/test_exchange_lifecycle.py#L62), [`test_retiring_invalidated_dependent_never_restores_stale_fallback`](../../../tests/test_exchange_lifecycle.py#L122)
 
@@ -1524,23 +1524,21 @@ Support evidence-based retirement and reactivation. Qualify, verify, roll back, 
 
 Repeated failures retire a subject and fresh independent reviews can restore it. Tests reject transition-time approval, preserve both unexpired confirmations across restart after reactivation and deactivate when the first required confirmation expires.
 
-**Implementation** — [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
+**Implementation** — [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
 
 **Assertions** — [`test_drift_retires_without_fallback_and_only_new_confirmations_restore_it`](../../../tests/test_managed_lifecycle.py#L125), [`test_reactivation_keeps_all_required_reviews_until_expiry`](../../../tests/test_audit_lifecycle.py#L38), [`test_rejections_retire_until_enough_fresh_reviewed_measurements_accumulate`](../../../tests/test_longitudinal.py#L78)
 
 ### LIF-011
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Identify interactions between independently adopted improvements. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
 
-The controller measures a joint deletion in one tracked configuration. Tests show a nonzero interaction between two keys and opposite interaction effects under two conditions.
+The controller measures a joint deletion in one tracked configuration. Tests show a nonzero interaction between two keys and opposite interaction effects under two conditions. Two independent adoptions produce a matched interaction of −7 in eight measurements. Both histories replay the common report. A rollback requires explicit authority, joint protected harm, safe controls and both current heads. Partial observations consume budget and failure of the second write leaves both histories unchanged.
 
-**Limit** — There is no paired test linking the two measured components to separate verified adoptions and attributing the joint effect to those exact revisions.
+**Implementation** — [`Lifecycle.investigate`](../../../src/librsi/lifecycle/controller.py#L654), [`_analyze`](../../../src/librsi/components.py#L126), [`Lifecycle.investigate_adoptions`](../../../src/librsi/lifecycle/controller.py#L420), [`Lifecycle.interaction_result`](../../../src/librsi/lifecycle/controller.py#L415), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500), [`_interaction_report`](../../../src/librsi/lifecycle/components.py#L126)
 
-**Implementation** — [`Lifecycle.investigate`](../../../src/librsi/lifecycle/controller.py#L453), [`_analyze`](../../../src/librsi/components.py#L126)
-
-**Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions`](../../../tests/test_components.py#L36)
+**Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions`](../../../tests/test_components.py#L36), [`test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes`](../../../tests/test_audit_joint.py#L79), [`test_joint_study_refuses_unverified_stale_or_incomplete_inputs`](../../../tests/test_audit_joint.py#L141), [`test_negative_contrast_or_unsafe_control_cannot_authorize_joint_rollback`](../../../tests/test_audit_joint.py#L189), [`test_joint_comparison_rejects_a_transitive_dependency_before_spending`](../../../tests/test_audit_joint.py#L209), [`test_joint_commit_rolls_back_both_histories_on_second_append_failure`](../../../tests/test_audit_joint.py#L237)
 
 ### LIF-012
 
@@ -1550,7 +1548,7 @@ Requalify dependent components following material changes. Qualify, verify, roll
 
 Changing a parent invalidates descendants in the same registry transaction. Tests require current dependency digests and fresh approval, reject a changed graph and exclude reviews made before parent recovery even if the original digest returns.
 
-**Implementation** — [`Lifecycle._cascade`](../../../src/librsi/lifecycle/controller.py#L133), [`Lifecycle._dependencies`](../../../src/librsi/lifecycle/controller.py#L116), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330)
+**Implementation** — [`Lifecycle._cascade`](../../../src/librsi/lifecycle/controller.py#L139), [`Lifecycle._dependencies`](../../../src/librsi/lifecycle/controller.py#L121), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500)
 
 **Assertions** — [`test_dependency_invalidation_cascades_and_requalification_requires_live_pins`](../../../tests/test_managed_lifecycle.py#L168), [`test_dependency_recovery_invalidates_reviews_sampled_while_unavailable`](../../../tests/test_audit_lifecycle.py#L73), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30)
 
@@ -1562,7 +1560,7 @@ Maintain complete histories of adoption, modification and retirement. Qualify, v
 
 The per-component journal links decisions and proofs to successive state snapshots. Tests reconstruct the adopted result after restart, inspect the deactivate, retire and reactivate sequence, retain investigation details and reject missing proofs or altered events and heads.
 
-**Implementation** — [`Journal.append`](../../../src/librsi/lifecycle/journal.py#L87), [`Journal.read`](../../../src/librsi/lifecycle/journal.py#L61), [`Lifecycle.adoption_result`](../../../src/librsi/lifecycle/controller.py#L314)
+**Implementation** — [`Journal.append`](../../../src/librsi/lifecycle/journal.py#L87), [`Journal.read`](../../../src/librsi/lifecycle/journal.py#L61), [`Lifecycle.adoption_result`](../../../src/librsi/lifecycle/controller.py#L320)
 
 **Assertions** — [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30), [`test_history_is_hash_linked_and_validates_its_head`](../../../tests/test_managed_lifecycle.py#L291), [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225)
 
@@ -1574,7 +1572,7 @@ Evaluate simplification as an independent improvement objective. Qualify, verify
 
 Deletion candidates report quality gain separately from cost savings and must pass the declared tolerance and admissibility checks. Tests recover a saving of nine with zero quality change, reject inadmissible alternatives and leave the serving configuration unchanged.
 
-**Implementation** — [`investigate_components`](../../../src/librsi/lifecycle/components.py#L32), [`Lifecycle.investigate`](../../../src/librsi/lifecycle/controller.py#L453)
+**Implementation** — [`investigate_components`](../../../src/librsi/lifecycle/components.py#L32), [`Lifecycle.investigate`](../../../src/librsi/lifecycle/controller.py#L654)
 
 **Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_component_experiment_requires_admissibility_and_stable_authority`](../../../tests/test_managed_lifecycle.py#L263), [`test_tolerance_cannot_override_inadmissibility_or_unpaired_substitution`](../../../tests/test_components.py#L68)
 
@@ -1820,7 +1818,7 @@ Preserve rollback capability across recursive changes. Bounded downstream compet
 
 An unqualified selector leaves the prior parameters intact. After a self-change application, tests check the host and result both return to the exact baseline on failed verification and that rollback failure leaves authoritative state unknown.
 
-**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`SelfChangePolicy.result_fields`](../../../src/librsi/rsi/policy.py#L133), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L405), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330)
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`SelfChangePolicy.result_fields`](../../../src/librsi/rsi/policy.py#L133), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L405), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500)
 
 **Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_failed_post_activation_verification_rolls_back_exactly`](../../../tests/test_block17_self_change_governance.py#L162), [`test_failed_rollback_never_claims_an_authoritative_state`](../../../tests/test_block17_self_change_governance.py#L184)
 
@@ -1868,7 +1866,7 @@ Maintain independently enforced authorization and evaluation boundaries. Bounded
 
 The independent reviewer reads sealed measurements and governance binds the approved application. Tests reject the candidate author's review, run the gates with activation disabled, reject an unauthorized publication and check that verification cannot be downgraded.
 
-**Implementation** — [`SelfChangeReview.__post_init__`](../../../src/librsi/rsi/records.py#L501), [`SelfChangePolicy.approval`](../../../src/librsi/rsi/policy.py#L79), [`_IndependentReview.review`](../../../src/librsi/autonomous/qualification.py#L167), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L211)
+**Implementation** — [`SelfChangeReview.__post_init__`](../../../src/librsi/rsi/records.py#L501), [`SelfChangePolicy.approval`](../../../src/librsi/rsi/policy.py#L79), [`_IndependentReview.review`](../../../src/librsi/autonomous/qualification.py#L167), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L217)
 
 **Assertions** — [`test_same_actor_review_is_rejected_before_runtime_transition`](../../../tests/test_block17_self_change_governance.py#L356), [`test_activation_disabled_runs_every_gate_without_target_effect`](../../../tests/test_block17_self_change_governance.py#L104), [`test_accepted_self_change_uses_approval_bound_ordinary_application`](../../../tests/test_block17_self_change_governance.py#L131), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30)
 
@@ -4592,7 +4590,7 @@ The host respects local losses and independent claims, profiles survive restart 
 
 The earlier 0.3.0 integration receipts cover the host and session paths. The regression assertions give no recursive or transfer reward after a secondary loss, refuse a failed fallback after interruption and block reused trial groups in both directions. Scope approvals price setup and replacement separately, spend 13 dollars including audit and recheck funding after another session claims the evidence.
 
-**Implementation** — [`_development`](../../../src/librsi/autonomous/engine.py#L156), [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330), [`Journal._reserve_session`](../../../src/librsi/discovery/_journal.py#L236), [`static_paths`](../../../src/librsi/discovery/economics.py#L147), [`decide`](../../../src/librsi/discovery/decisions.py#L115), [`plan`](../../../src/librsi/sessions/planning.py#L687)
+**Implementation** — [`_development`](../../../src/librsi/autonomous/engine.py#L156), [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500), [`Journal._reserve_session`](../../../src/librsi/discovery/_journal.py#L236), [`static_paths`](../../../src/librsi/discovery/economics.py#L147), [`decide`](../../../src/librsi/discovery/decisions.py#L115), [`plan`](../../../src/librsi/sessions/planning.py#L687)
 
 **Assertions** — [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L425), [`test_failing_fallback_is_withdrawn_before_serving_and_on_reopen`](../../../tests/test_exchange_lifecycle.py#L62), [`test_exchange_and_session_panel_claims_are_reciprocal`](../../../tests/test_exchange_eligibility.py#L70), [`test_shared_prerequisite_paid_once_and_repriced_after_each_step`](../../../tests/test_discovery_paths.py#L367), [`test_each_leg_needs_independent_scope_consent`](../../../tests/test_discovery_paths.py#L327), [`test_one_preparation_and_one_audit_before_spending`](../../../tests/test_discovery_paths.py#L300), [`test_manual_pause_prices_match_approval_after_reopen`](../../../tests/test_exchange_sessions.py#L127), [`test_concurrent_review_does_not_buy_unusable_evidence`](../../../tests/test_exchange_scope.py#L29)
 

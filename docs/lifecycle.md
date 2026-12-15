@@ -82,6 +82,71 @@ collect independent fresh observations under the new conditions and pass
 `dependencies` with current digests to an authorized `monitor` call. Restore
 parents first. Reactivation cannot remove a dependency or change its name.
 
+## Check two independent adoptions together
+
+Use `investigate_adoptions` after both components have separately passed
+native verification and entered service. Supply each exact pass ID and an
+evaluator revision. The evaluator receives a frozen mapping of component names
+to configurations. Every case runs four times with both changes, each change
+alone and both original baselines. Keep the evaluator free of serving effects.
+
+For example, suppose two schedulers independently raised their worker counts
+from one to two. The host has capacity for three workers. The following
+function assumes both named passes have been published under the default
+context and that tick 12 follows publication.
+
+```python
+from librsi.longitudinal import EffectivenessPolicy
+from librsi.resources import Budget, Ledger
+
+def check_capacity(registry):
+    def evaluate(pair, sample):
+        total = pair["ingest"]["workers"] + pair["export"]["workers"]
+        return min(total, sample["capacity"]), total <= sample["capacity"]
+
+    study = registry.investigate_adoptions(
+        {"ingest": "ingest-pass-2", "export": "export-pass-3"},
+        study_id="shared-capacity-12",
+        evaluator_revision="worker-limit-v1",
+        cases=({"capacity": 3}, {"capacity": 4}),
+        evaluate=evaluate,
+        ledger=Ledger(Budget(evaluations=8)),
+        now=12,
+    )
+    (contrast,) = study["analysis"]["overall"]["interactions"]
+    assert contrast["effect"] == -0.5
+    assert len(study["protected_failures"]) == 1
+    return study["root"]
+
+def withdraw_export_with_approval(registry):
+    return registry.monitor(
+        "export",
+        interaction_id="shared-capacity-12",
+        policy=EffectivenessPolicy(max_age=10),
+        now=13,
+        authorized=True,
+    )
+```
+
+The interaction measures how much one change's effect differs when the
+other is present. It is descriptive. The example's negative contrast alone
+cannot justify a rollback. A protected failure must occur with both changes
+present, and all three control configurations must pass on every case.
+An authorized host chooses which component to suspend. The policy checks
+the original measurement time and records the study root as failure evidence.
+Any intervening decision on either component blocks that use of the study.
+Restoring the suspended component requires fresh independent review.
+
+The registry rejects dependent pairs, missing native proofs and unavailable
+baselines. It checks both serving histories during sampling and commits the
+complete report to both histories together. Repeating the same completed
+request returns the saved result without new measurements.
+`registry.interaction_result("ingest", study_id="shared-capacity-12")`
+checks both proofs and recomputes the contrast after restart or rollback.
+The journal retains case digests, measurements and admissibility flags.
+The host supplies independent cases and reconciles costs for interrupted
+work that did not commit.
+
 ## Develop a simpler replacement
 
 ```python

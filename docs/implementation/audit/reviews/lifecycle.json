@@ -593,15 +593,24 @@
   "LIF-011": {
     "source": [
       "src/librsi/lifecycle/controller.py::Lifecycle.investigate",
-      "src/librsi/components.py::_analyze"
+      "src/librsi/components.py::_analyze",
+      "src/librsi/lifecycle/controller.py::Lifecycle.investigate_adoptions",
+      "src/librsi/lifecycle/controller.py::Lifecycle.interaction_result",
+      "src/librsi/lifecycle/controller.py::Lifecycle.monitor",
+      "src/librsi/lifecycle/components.py::_interaction_report"
     ],
     "tests": [
       "tests/test_managed_lifecycle.py::test_complete_component_study_preserves_interactions_and_measures_cost_separately",
-      "tests/test_components.py::test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions"
+      "tests/test_components.py::test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions",
+      "tests/test_audit_joint.py::test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes",
+      "tests/test_audit_joint.py::test_joint_study_refuses_unverified_stale_or_incomplete_inputs",
+      "tests/test_audit_joint.py::test_negative_contrast_or_unsafe_control_cannot_authorize_joint_rollback",
+      "tests/test_audit_joint.py::test_joint_comparison_rejects_a_transitive_dependency_before_spending",
+      "tests/test_audit_joint.py::test_joint_commit_rolls_back_both_histories_on_second_append_failure"
     ],
-    "verdict": "partial",
-    "finding": "The controller measures a joint deletion in one tracked configuration. Tests show a nonzero interaction between two keys and opposite interaction effects under two conditions.",
-    "gap": "There is no paired test linking the two measured components to separate verified adoptions and attributing the joint effect to those exact revisions."
+    "verdict": "covered",
+    "finding": "The controller measures a joint deletion in one tracked configuration. Tests show a nonzero interaction between two keys and opposite interaction effects under two conditions. Two independent adoptions produce a matched interaction of −7 in eight measurements. Both histories replay the common report. A rollback requires explicit authority, joint protected harm, safe controls and both current heads. Partial observations consume budget and failure of the second write leaves both histories unchanged.",
+    "gap": ""
   },
   "LIF-012": {
     "source": [

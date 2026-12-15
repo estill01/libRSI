@@ -10,7 +10,7 @@ from typing import Any
 
 from ..components import ComponentObservation, Direction, analyze_components, component_plan
 from ..identity import FrozenMap, digest
-from ..resources import Ledger
+from ..resources import BudgetExceeded, Ledger
 
 
 @dataclass(frozen=True)
@@ -121,3 +121,68 @@ def investigate_components(
     )
     candidates.sort(key=lambda item: (-item["cost_saving"], -item["quality_gain"], item["removed"]))
     return Simplification(analysis, tuple(candidates), tuple(trials))
+
+
+def _interaction_report(
+    request: FrozenMap, bindings: FrozenMap, trials: Sequence[ComponentObservation]
+) -> FrozenMap:
+    """Derive the same complete paired comparison on first write and recovery."""
+    names = tuple(bindings)
+    cases = request["cases"]
+    if (
+        len(names) != 2
+        or names != tuple(request["adoptions"])
+        or len(cases) != len(set(cases))
+        or {row.sample_id for row in trials} != set(cases)
+    ):
+        raise ValueError("invalid adoption interaction design")
+    analysis = analyze_components(trials, components=names, direction=request["direction"])
+    # Rollback evidence is narrower than a negative interaction. Both originals
+    # and each independent change must be admissible on the entire matched panel.
+    failures = (
+        tuple(row.sample_id for row in trials if row.enabled == names and not row.admissible)
+        if all(row.admissible for row in trials if row.enabled != names)
+        else ()
+    )
+    body = {
+        "request": request,
+        "bindings": bindings,
+        "analysis": analysis,
+        "protected_failures": failures,
+        "trials": tuple(
+            dict(sample_id=r.sample_id, enabled=r.enabled, value=r.value, admissible=r.admissible)
+            for r in trials
+        ),
+    }
+    return FrozenMap({**body, "root": digest(["librsi.lifecycle.interaction.v1", body])})
+
+
+def _measure_interaction(
+    request: FrozenMap,
+    bindings: FrozenMap,
+    *,
+    samples: tuple[FrozenMap, ...],
+    evaluate: Callable[[FrozenMap, FrozenMap], tuple[float, bool]],
+    guard: Callable[[], None],
+    ledger: Ledger,
+) -> FrozenMap:
+    """Substitute the actual pre-adoption configurations in both control arms."""
+    design = component_plan(bindings, exhaustive=True)
+    account = ledger.child("adoption-interaction")
+    if account.remaining_evaluations < len(design) * len(samples):
+        raise BudgetExceeded("insufficient evaluations for a complete paired interaction")
+    trials = []
+    for enabled in design:
+        pair = FrozenMap(
+            {
+                name: pin["configuration" if name in enabled else "baseline"]
+                for name, pin in bindings.items()
+            }
+        )
+        for key, case in zip(request["cases"], samples, strict=True):
+            guard()
+            account.charge(evaluations=1)
+            value, admissible = evaluate(pair, case)
+            account.check()
+            trials.append(ComponentObservation(key, enabled, value, admissible))
+    return _interaction_report(request, bindings, trials)

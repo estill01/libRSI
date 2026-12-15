@@ -1122,6 +1122,31 @@
         "tests/test_audit_search_paths.py::test_propagate_first_evaluation_failure_without_private_trace"
       ],
       "effect": "not applicable"
+    },
+    "H-16": {
+      "title": "Measure interactions between adopted revisions",
+      "needs": [
+        "H-04"
+      ],
+      "state": "checked",
+      "links": [
+        "LIF-011"
+      ],
+      "acceptance": "Compare the two live revisions, each separately and neither on a paired panel. Bind the evidence atomically to both histories and require fresh authorization for rollback.",
+      "limit": "Host-supplied safety measurements need a meaningful rule. A negative interaction alone does not justify withdrawal.",
+      "refs": [
+        "docs/lifecycle.md",
+        "src/librsi/lifecycle/controller.py::Lifecycle.investigate_adoptions",
+        "src/librsi/lifecycle/controller.py::Lifecycle.interaction_result",
+        "src/librsi/lifecycle/controller.py::Lifecycle.monitor",
+        "src/librsi/lifecycle/components.py::_interaction_report",
+        "tests/test_audit_joint.py::test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes",
+        "tests/test_audit_joint.py::test_joint_study_refuses_unverified_stale_or_incomplete_inputs",
+        "tests/test_audit_joint.py::test_negative_contrast_or_unsafe_control_cannot_authorize_joint_rollback",
+        "tests/test_audit_joint.py::test_joint_comparison_rejects_a_transitive_dependency_before_spending",
+        "tests/test_audit_joint.py::test_joint_commit_rolls_back_both_histories_on_second_append_failure"
+      ],
+      "effect": "not applicable"
     }
   }
 }

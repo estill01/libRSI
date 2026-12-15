@@ -7,14 +7,19 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Self
 
-from ..components import Direction
+from ..components import ComponentObservation, Direction
 from ..facade.learning_results import LearningResult
 from ..identity import FrozenMap, digest
 from ..longitudinal import EffectivenessDecision, EffectivenessPolicy, Observation
 from ..records import deserialize_record, serialize_record
 from ..resources import Ledger
 from ..rsi import RSIResult
-from .components import Simplification, investigate_components
+from .components import (
+    Simplification,
+    _interaction_report,
+    _measure_interaction,
+    investigate_components,
+)
 from .journal import Journal
 
 
@@ -113,7 +118,7 @@ class Lifecycle:
         with self._journal.transaction():
             return self._history(name)[-1]["state"]["subject"]
 
-    def _dependencies(self, name: str, requested: Mapping[str, str]) -> None:
+    def _dependencies(self, name: str, requested: Mapping[str, str]) -> set[str]:
         if not isinstance(requested, Mapping):
             raise TypeError("dependencies must name configuration digests")
         pending = list(requested)
@@ -129,6 +134,7 @@ class Lifecycle:
         for component, version in requested.items():
             if digest(self._active(component)) != version:
                 raise RequalificationRequired(f"{component} dependency has changed")
+        return seen
 
     def _cascade(self, changed: str, now: int) -> None:
         """Suspend stale dependents within the same transaction as the change."""
@@ -327,6 +333,170 @@ class Lifecycle:
             raise ValueError("lifecycle proof belongs to another decision")
         return result
 
+    def _interaction_binding(self, history: list[dict[str, Any]], request: FrozenMap) -> FrozenMap:
+        """Resolve the serving revision and its control from a verified adoption."""
+        head = history[-1]
+        name, state = head["name"], head["state"]
+        event = history[state["epoch"]]
+        if (
+            event["kind"] != "adopted"
+            or event["pass_id"] != request["adoptions"][name]
+            or request["now"] < head["now"]
+            or state["context"] != request["context"]
+            or state["context"] != event["state"]["context"]
+            or state["status"] != "active"
+            or state["rebind"]
+            or digest(state["active"]) != digest(event["state"]["tracked"])
+            or digest(state["fallback"]) != digest(event["baseline"])
+            or state["dependencies"] != event["state"]["dependencies"]
+        ):
+            raise RequalificationRequired(f"{name} requires an active adoption and its baseline")
+        result = _native(
+            self._journal.proof(event),
+            name=name,
+            expected=state["fallback"],
+            configuration=state["active"],
+        )
+        if (
+            result.native.root != event["native_root"]
+            or result.pass_id != event["pass_id"]
+            or result.strategy_after.root != state["subject"]
+        ):
+            raise ValueError("interaction proof belongs to another adoption")
+        assert isinstance(result.native, RSIResult)
+        return FrozenMap(
+            dict(
+                head=head["root"],
+                adoption=event["root"],
+                native_root=event["native_root"],
+                subject=state["subject"],
+                baseline_root=result.native.request.declaration.target_snapshot.root,
+                baseline=state["fallback"],
+                configuration=state["active"],
+                dependencies=state["dependencies"],
+            )
+        )
+
+    def _interaction(self, name: str, study_id: str, *, current: bool) -> FrozenMap:
+        """Recompute both receipts and every contrast in the caller's transaction."""
+        history = self._history(name)
+        event = next((e for e in history if e.get("interaction_id") == study_id), None)
+        if event is None:
+            raise KeyError(study_id)
+        study = FrozenMap(event["study"])
+        request = study["request"]
+        if name not in request["adoptions"] or request["id"] != study_id:
+            raise ValueError("inconsistent interaction identity")
+        bindings = {}
+        for component in request["adoptions"]:
+            items = history if component == name else self._history(component)
+            other = next((e for e in items if e.get("interaction_id") == study_id), None)
+            if (
+                other is None
+                or other["kind"] != "interaction"
+                or other["now"] != request["now"]
+                or other["sequence"] == 0
+                or digest(other["state"]) != digest(items[other["sequence"] - 1]["state"])
+                or digest(other["study"]) != digest(study)
+            ):
+                raise ValueError("missing or inconsistent paired interaction")
+            if current and other["root"] != items[-1]["root"]:
+                raise ValueError("interaction belongs to superseded lifecycle heads")
+            bindings[component] = self._interaction_binding(items[: other["sequence"]], request)
+        recomputed = _interaction_report(
+            request,
+            FrozenMap(bindings),
+            tuple(ComponentObservation(**row) for row in study["trials"]),
+        )
+        if digest(recomputed) != digest(study):
+            raise ValueError("interaction evidence does not match the recorded analysis")
+        return recomputed
+
+    def interaction_result(self, name: str, *, study_id: str) -> FrozenMap:
+        """Replay an archived joint comparison even after either adoption is suspended."""
+        with self._journal.transaction():
+            return self._interaction(_name(name), _name(study_id), current=False)
+
+    def investigate_adoptions(
+        self,
+        adoptions: Mapping[str, str],
+        *,
+        study_id: str,
+        evaluator_revision: str,
+        cases: Sequence[Mapping[str, Any]],
+        evaluate: Callable[[FrozenMap, FrozenMap], tuple[float, bool]],
+        ledger: Ledger,
+        now: int,
+        context: str = "default",
+        direction: Direction = "increase",
+    ) -> FrozenMap:
+        """Measure two independent active adoption passes on a common panel.
+
+        The evaluator sees both component configurations in all four arms.
+        A complete study is committed to both histories without changing service.
+        """
+        if not isinstance(adoptions, Mapping) or len(adoptions) != 2:
+            raise ValueError("provide exactly two distinct components and adoption pass IDs")
+        names = {_name(name): _name(pass_id) for name, pass_id in adoptions.items()}
+        if type(now) is not int or now < 0 or direction not in ("increase", "decrease"):
+            raise ValueError("invalid interaction time or direction")
+        samples = tuple(FrozenMap(case) for case in cases)
+        keys = tuple(digest(case) for case in samples)
+        if not keys or len(set(keys)) != len(keys):
+            raise ValueError("interaction requires distinct cases")
+        request = FrozenMap(
+            dict(
+                id=_name(study_id),
+                evaluator_revision=_name(evaluator_revision),
+                adoptions=names,
+                context=_name(context),
+                direction=direction,
+                now=now,
+                cases=keys,
+            )
+        )
+        with self._journal.transaction():
+            histories = {name: self._history(name) for name in names}
+            for name, history in histories.items():
+                if any(e.get("interaction_id") == study_id for e in history):
+                    stored = self._interaction(name, study_id, current=False)
+                    if digest(stored["request"]) != digest(request):
+                        raise ValueError("interaction ID already refers to another study")
+                    return stored
+                if self._dependencies(name, history[-1]["state"]["dependencies"]) & names.keys():
+                    raise ValueError("the two adoptions must be independent")
+            bindings = FrozenMap(
+                {name: self._interaction_binding(rows, request) for name, rows in histories.items()}
+            )
+
+        def check_heads() -> None:
+            for component, pin in bindings.items():
+                if self._history(component)[-1]["root"] != pin["head"]:
+                    raise ValueError("revision changed during adoption interaction")
+
+        def guard() -> None:
+            with self._journal.transaction():
+                check_heads()
+
+        study = _measure_interaction(
+            request, bindings, samples=samples, evaluate=evaluate, ledger=ledger, guard=guard
+        )
+        with self._journal.transaction(write=True):
+            check_heads()
+            for name, history in histories.items():
+                prior = history[-1]
+                self._journal.proof(history[prior["state"]["epoch"]])
+                self._journal.append(
+                    name,
+                    prior,
+                    now=now,
+                    state=prior["state"],
+                    kind="interaction",
+                    interaction_id=study_id,
+                    study=study,
+                )
+        return study
+
     def monitor(
         self,
         name: str,
@@ -339,12 +509,15 @@ class Lifecycle:
         dependencies: Mapping[str, str] | None = None,
         expected_head: str | None = None,
         fallback_violations: Sequence[str] = (),
+        interaction_id: str | None = None,
     ) -> EffectivenessDecision:
         """Persist evidence, optionally requiring an unchanged head since sampling.
 
         A report of protected failures on the fallback identifies the exact
         sampled head. An authorized withdrawal also covers a serving fallback.
         The rejected revision remains available as a measurement reference.
+        An interaction ID requests a separate authorized rollback using the
+        paired evidence while both original lifecycle heads are still current.
         """
         if type(policy) is not EffectivenessPolicy or type(authorized) is not bool:
             raise TypeError(
@@ -359,6 +532,30 @@ class Lifecycle:
             if expected_head is not None and expected_head != prior["root"]:
                 raise ValueError("monitoring evidence was superseded before publication")
             state = prior["state"]
+            if interaction_id is not None:
+                if not authorized:
+                    raise PermissionError("interaction rollback requires explicit authority")
+                if observations or violations or dependencies is not None:
+                    raise ValueError("assess the paired interaction separately")
+                study = self._interaction(name, _name(interaction_id), current=True)
+                measured = study["request"]["now"]
+                if (
+                    not study["protected_failures"]
+                    or context != study["request"]["context"]
+                    or type(now) is not int
+                    or not 0 <= now - measured < policy.max_age
+                ):
+                    raise ValueError("a fresh joint protected failure is required")
+                observations = (
+                    Observation(
+                        study["root"],
+                        state["subject"],
+                        context,
+                        measured,
+                        "rejected",
+                        protected_failure=True,
+                    ),
+                )
             known = {
                 item["evidence_id"]: Observation(**item)
                 for event in history[state["epoch"] :]
@@ -395,6 +592,10 @@ class Lifecycle:
             previous = digest(state["active"])
             state["context"] = context
             details: dict[str, Any] = {}
+            if interaction_id is not None:
+                if study["root"] not in decision.failure_ids:
+                    raise ValueError("joint failure does not govern this decision")
+                details["interaction_review"] = interaction_id
             if violations:
                 if expected_head is None or state["fallback"] is None:
                     raise ValueError(

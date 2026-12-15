@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 325 | 174
-partial | 42 | 20
+covered | 326 | 175
+partial | 41 | 19
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 4 | 2
@@ -60,6 +60,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-13](#h-13) Test transitions and direct reinvestment | A-03 | checked | not applicable
 3 | [H-14](#h-14) Authenticate measured service outcomes | A-03, H-08 | checked | not applicable
 3 | [H-15](#h-15) Protect cold starts and failed searches | A-02, H-03 | checked | not applicable
+3 | [H-16](#h-16) Measure interactions between adopted revisions | H-04 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -607,3 +608,24 @@ Related work includes MAS-005, MAS-013, DSP-007.
 - [`test_gepa_proposer_preserves_host_failures_without_replaying_callbacks`](../../../tests/test_audit_search_paths.py#L241)
 - [`test_gepa_trace_sink_error_cannot_replace_or_disclose_a_paid_failure`](../../../tests/test_audit_search_paths.py#L291)
 - [`test_propagate_first_evaluation_failure_without_private_trace`](../../../tests/test_audit_search_paths.py#L313)
+
+### H-16
+
+**Measure interactions between adopted revisions**
+
+Compare the two live revisions, each separately and neither on a paired panel. Bind the evidence atomically to both histories and require fresh authorization for rollback.
+
+Host-supplied safety measurements need a meaningful rule. A negative interaction alone does not justify withdrawal.
+
+Related work includes LIF-011.
+
+- [`lifecycle.md`](../../../docs/lifecycle.md)
+- [`Lifecycle.investigate_adoptions`](../../../src/librsi/lifecycle/controller.py#L420)
+- [`Lifecycle.interaction_result`](../../../src/librsi/lifecycle/controller.py#L415)
+- [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500)
+- [`_interaction_report`](../../../src/librsi/lifecycle/components.py#L126)
+- [`test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes`](../../../tests/test_audit_joint.py#L79)
+- [`test_joint_study_refuses_unverified_stale_or_incomplete_inputs`](../../../tests/test_audit_joint.py#L141)
+- [`test_negative_contrast_or_unsafe_control_cannot_authorize_joint_rollback`](../../../tests/test_audit_joint.py#L189)
+- [`test_joint_comparison_rejects_a_transitive_dependency_before_spending`](../../../tests/test_audit_joint.py#L209)
+- [`test_joint_commit_rolls_back_both_histories_on_second_append_failure`](../../../tests/test_audit_joint.py#L237)
