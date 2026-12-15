@@ -20,6 +20,7 @@ from ._binding import bind_function, signature
 from ._cases import Case, _canonical, _commit
 from .activity import Activity, _label
 from .project import Project
+from .routing import Route
 from .study import Measure, Trial, _same
 from .study import prepare as _prepare
 
@@ -368,6 +369,7 @@ class Capture[**P, R]:
         measure: Measure | None = None,
         verification: _Verification | None = None,
         impact: ImpactPolicy | None = None,
+        route: Route | None = None,
         trials: int = 8,
         budget: Budget | None = None,
         repeats: int | None = None,
@@ -409,6 +411,7 @@ class Capture[**P, R]:
                 measure=measure,
                 verification=self._verification(verification),
                 impact=impact,
+                route=route,
                 trials=trials,
                 budget=budget,
                 repeats=repeats,

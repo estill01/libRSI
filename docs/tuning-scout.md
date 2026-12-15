@@ -45,6 +45,9 @@ and repayment on two independent sets of eight stores. One set asks for
 be wasteful on that second workload. The 168-call cap includes both panels.
 Read `impact.panels` and `impact.reasons` to see why a result was withheld.
 There is no automatic second try after observing a held-out panel.
+For applications with repeated evidence of a size effect, start a new
+[conditional trial](tuning-route.md) on fresh groups. The trial learns
+where to try a different setting and retains the original elsewhere.
 
 Both examples print the full `impact` receipt when reached. It includes
 the prices, measured bill, control comparisons and projected net. Compare

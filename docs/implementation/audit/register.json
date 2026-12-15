@@ -1055,6 +1055,7 @@
         "D-12",
         "D-13",
         "D-14",
+        "D-15",
         "E-02",
         "E-04",
         "E-05",
@@ -3313,6 +3314,34 @@
         "tests/test_audit_dispatch_checks.py::test_challenger_cannot_erase_a_better_control_or_an_adverse_stratum"
       ],
       "effect": "mixed"
+    },
+    "D-15": {
+      "title": "Learn bounded setting changes from request sizes",
+      "needs": [
+        "D-14",
+        "D-12"
+      ],
+      "state": "checked",
+      "links": [
+        "EVA-011",
+        "EVA-012",
+        "DSC-089"
+      ],
+      "acceptance": "Infer cutoffs using development requests alone. Check independent support per branch, charge routing and fallback calls, verify the fixed rule against fresh groups, and withhold the change on reversal or outside its measured range.",
+      "limit": "One explicit argument and a finite settings menu. A threshold interpolates between observations. Resolving a recommendation incurs separate host costs and conveys no deployment authority.",
+      "refs": [
+        "src/librsi/tuning/routing.py::bind_route",
+        "src/librsi/tuning/study.py::Trial.choice_for",
+        "docs/tuning-route.md",
+        "tests/test_tuning_routing.py::test_cutoffs_only_from_development_and_charge_every_call_including_holds",
+        "tests/test_tuning_routing.py::test_changed_traffic_vetoes_qualified_route_and_default_is_preserved",
+        "tests/test_tuning_routing.py::test_unsupported_groups_cannot_suggest_different_cuts_from_held_out_inputs",
+        "tests/test_tuning_routing.py::test_integer_route_can_reuse_a_prepared_alternative_with_explicit_maximum",
+        "tests/test_tuning_routing.py::test_capture_route_enforces_reference_on_active_branch",
+        "tests/test_tuning_routing.py::test_persistent_route_replay_binds_measurement_range_without_rebilling",
+        "tests/test_tuning_routing.py::test_support_formula_matches_group_enumeration_when_one_group_uses_both_routes"
+      ],
+      "effect": "not applicable"
     }
   }
 }
