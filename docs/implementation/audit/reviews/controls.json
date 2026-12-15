@@ -672,7 +672,8 @@
       "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
       "src/librsi/resources/allocation.py::AllocationPolicy._estimate",
       "src/librsi/resources/allocation.py::AllocationPolicy.choose",
-      "src/librsi/resources/allocation.py::_discount"
+      "src/librsi/resources/allocation.py::_discount",
+      "src/librsi/contextual.py::_forecast"
     ],
     "tests": [
       "tests/test_recursive_optimization.py::test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain",
@@ -681,10 +682,12 @@
       "tests/test_contextual_profile.py::test_contextual_profile",
       "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work",
       "tests/test_allocation_precision.py::test_depth_discounts_only_gains_and_never_known_costs",
-      "tests/test_allocation_precision.py::test_nonterminating_mean_and_discount_do_not_authorize_a_tie"
+      "tests/test_allocation_precision.py::test_nonterminating_mean_and_discount_do_not_authorize_a_tie",
+      "tests/test_probe_settlement.py::test_below_integer_cutoff_still_preserves_recurring_costs",
+      "tests/test_probe_settlement.py::test_exact_forecast_can_decline_before_opening_development"
     ],
     "verdict": "covered",
-    "finding": "Recursive evaluation subtracts nested work from utility, reserves the outer comparison and credits only the final downstream gain. Tests charge infeasible and lifted work, decline negative-value investigations and recover an economically justified selector choice with its prior invoice. Discounting the positive component preserves the full recurring expense. Very deep discount powers use bounded precision with downward rounding.",
+    "finding": "Recursive evaluation subtracts nested work from utility, reserves the outer comparison and credits only the final downstream gain. Tests charge infeasible and lifted work, decline negative-value investigations and recover an economically justified selector choice with its prior invoice. Discounting the positive component preserves the full recurring expense. Very deep discount powers use bounded precision with downward rounding. A short horizon can rule out a charged search before opening held-out work. Reported repayment now preserves sub-unit decimal tariffs even when the underlying scores are very large.",
     "gap": ""
   },
   "BEN-001": {

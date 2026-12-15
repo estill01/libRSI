@@ -156,7 +156,7 @@ def _forecast(
                 # contrast by dropping potentially adverse evidence.
                 return 0.0, 0.0, 0, 0.5
             exact |= (
-                "ratios" in item or max(gain, row.cost, row.context.cost_weight * row.cost) >= 2**53
+                "ratios" in item or bool(row.context.cost_weight) or max(gain, row.cost) >= 2**53
             )
 
     paired: list[_Amount] = []

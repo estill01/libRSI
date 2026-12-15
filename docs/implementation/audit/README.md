@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1482 distinct tests across the reviews and work register, including 576 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1486 distinct tests across the reviews and work register, including 578 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 44 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 46 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1150 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1154 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-29, H-90, H-91, H-93, R-25
+**Locally actionable** · D-29, H-90, H-93, R-25
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-29, H-90, H-91, H-93, R-25, X-03, X-04
+1. D-29, H-90, H-93, R-25, X-03, X-04
 2. E-39, X-05
 3. R-24
 4. R-02
@@ -246,7 +246,7 @@ Wave | Task | Needs | State | Effect
 26 | [H-59](#h-59) Reconcile a later decision from the prior result, frozen plan and retained observations | D-20, H-57 | checked | not applicable
 26 | [H-82](#h-82) Price all measured pilot work in later evaluations | H-81, D-20 | checked | not applicable
 27 | [H-60](#h-60) Keep advice and actual dispatch identical for type-sensitive settings | D-20, H-59 | checked | not applicable
-27 | [H-91](#h-91) Settle direct and recursive probe differences before display rounding | E-38, H-75 | planned | not applicable
+27 | [H-91](#h-91) Settle direct and recursive probe differences before display rounding | E-38, H-75 | checked | not applicable
 28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
 28 | [H-84](#h-84) Compare observable Python answers and defaults consistently | H-60, D-14 | checked | not applicable
 29 | [D-26](#d-26) Collect and price several approved operations in one fresh workflow | D-12, D-21, D-22, H-84, H-85, D-28 | checked | not applicable
@@ -1994,8 +1994,8 @@ The controls compare per-task caps. A full lifetime claim also requires includin
 Related work includes E2E-009.
 
 - [`contextual-recursion.md`](../../../docs/contextual-recursion.md)
-- [`evaluate_direct`](../../../src/librsi/recursion.py#L367)
-- [`optimize_contextual`](../../../src/librsi/contextual.py#L449)
+- [`evaluate_direct`](../../../src/librsi/recursion.py#L369)
+- [`optimize_contextual`](../../../src/librsi/contextual.py#L457)
 - [`OrderedProbe`](../../../src/librsi/search/strategies.py#L35)
 - [`ContextualPolicy`](../../../src/librsi/autonomous/adaptation.py#L35)
 - [`test_ordered_probe_follows_the_stronger_end_without_reading_hidden_options`](../../../tests/test_contextual_controls.py#L22)
@@ -2672,8 +2672,8 @@ A settled score cannot restore precision lost by an upstream evaluator.
 
 Related work includes SRC-010, EVA-012, E2E-009.
 
-- [`_measure_method`](../../../src/librsi/recursion.py#L386)
-- [`_Comparison.measure`](../../../src/librsi/contextual.py#L342)
+- [`_measure_method`](../../../src/librsi/recursion.py#L388)
+- [`_Comparison.measure`](../../../src/librsi/contextual.py#L343)
 - [`test_direct_and_adaptive_use_the_same_exact_score_difference_and_real_invoice`](../../../tests/test_recursion_counts.py#L31)
 - [`test_decimal_tariff_and_mixed_gain_retain_their_exact_fraction`](../../../tests/test_recursion_counts.py#L48)
 - [`test_unreportable_gain_fails_closed_after_the_actual_charge`](../../../tests/test_recursion_counts.py#L61)
@@ -3750,10 +3750,10 @@ Related work includes E2E-009, DSC-084, AUD-011.
 - [`test_failed_or_cancelled_fixed_probes_remain_charged`](../../../tests/test_fixed_probes.py#L259)
 - [`test_profile_preflight_prices_one_probe_and_holds_a_changed_or_excluded_list`](../../../tests/test_fixed_probes.py#L290)
 - [`test_profile_distinguishes_pinned_development_from_protected_and_ambiguous_sources`](../../../tests/test_fixed_probes.py#L352)
-- [`FixedProbes`](../../../src/librsi/recursion.py#L202)
-- [`evaluate_direct`](../../../src/librsi/recursion.py#L367)
-- [`_Comparison.measure`](../../../src/librsi/contextual.py#L342)
-- [`optimize_contextual`](../../../src/librsi/contextual.py#L449)
+- [`FixedProbes`](../../../src/librsi/recursion.py#L204)
+- [`evaluate_direct`](../../../src/librsi/recursion.py#L369)
+- [`_Comparison.measure`](../../../src/librsi/contextual.py#L343)
+- [`optimize_contextual`](../../../src/librsi/contextual.py#L457)
 - [`_probe_claims`](../../../src/librsi/autonomous/adaptation.py#L187)
 - [`select`](../../../src/librsi/autonomous/adaptation.py#L278)
 - [`Request.plan`](../../../src/librsi/autonomous/contracts.py#L403)
@@ -4238,7 +4238,18 @@ Reproduce and reject an exactly tied selector and an apparent gain masking a los
 
 Protecting the comparison does not establish any incremental value from recursion.
 
-Related work includes E2E-009, DSC-084.
+Related work includes E2E-009, ECO-012, MAS-006, RSI-006, RSI-007, RSI-009, ADP-012, ADP-013.
+
+- [`_strategy_evidence.py`](../../../src/librsi/_strategy_evidence.py)
+- [`contextual.py`](../../../src/librsi/contextual.py)
+- [`recursion.py`](../../../src/librsi/recursion.py)
+- [`strategy_memory.py`](../../../src/librsi/strategy_memory.py)
+- [`test_probe_settlement.py`](../../../tests/test_probe_settlement.py)
+- [`contextual-recursion.md`](../../../docs/contextual-recursion.md)
+- [`test_equal_net_value_stops_at_the_first_tied_gate`](../../../tests/test_probe_settlement.py#L93)
+- [`test_below_integer_cutoff_still_preserves_recurring_costs`](../../../tests/test_probe_settlement.py#L110)
+- [`test_exact_threshold_and_small_nonzero_reference_apply_to_both_rules`](../../../tests/test_probe_settlement.py#L131)
+- [`test_exact_forecast_can_decline_before_opening_development`](../../../tests/test_probe_settlement.py#L146)
 
 ### H-92
 

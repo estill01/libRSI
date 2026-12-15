@@ -5863,14 +5863,31 @@
         "E-38",
         "H-75"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "E2E-009",
-        "DSC-084"
+        "ECO-012",
+        "MAS-006",
+        "RSI-006",
+        "RSI-007",
+        "RSI-009",
+        "ADP-012",
+        "ADP-013"
       ],
       "acceptance": "Reproduce and reject an exactly tied selector and an apparent gain masking a loss after per-probe charges. Recheck implications for original measurements.",
       "limit": "Protecting the comparison does not establish any incremental value from recursion.",
-      "refs": [],
+      "refs": [
+        "src/librsi/_strategy_evidence.py",
+        "src/librsi/contextual.py",
+        "src/librsi/recursion.py",
+        "src/librsi/strategy_memory.py",
+        "tests/test_probe_settlement.py",
+        "docs/contextual-recursion.md",
+        "tests/test_probe_settlement.py::test_equal_net_value_stops_at_the_first_tied_gate",
+        "tests/test_probe_settlement.py::test_below_integer_cutoff_still_preserves_recurring_costs",
+        "tests/test_probe_settlement.py::test_exact_threshold_and_small_nonzero_reference_apply_to_both_rules",
+        "tests/test_probe_settlement.py::test_exact_forecast_can_decline_before_opening_development"
+      ],
       "effect": "not applicable"
     },
     "H-92": {

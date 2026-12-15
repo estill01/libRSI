@@ -104,7 +104,7 @@ class ReuseEconomics:
         return gross * (1 - _units(self.risk)) if gross > 0 else gross
 
     def effort(self, evaluations: int) -> float:
-        return _display(self._effort(evaluations))
+        return _display(self._effort(evaluations, exact=True))
 
     def _effort(self, evaluations: int, *, exact: bool = False) -> _Amount:
         if not exact:
@@ -246,11 +246,12 @@ def _forecast(
         if "forecast_ratios" in revision.evidence:
             estimate["ratios"] = revision.evidence["forecast_ratios"].to_dict()
         lower: _Amount | None = None
+        settle = bool(direct_cost or revision.context.cost_weight)
         if count >= 3:
             scale = _student_multiplier(count - 1, alpha / len(proposals), 2)
             spread = _bound(estimate, "variance") if "ratios" in estimate else revision.variance
             radius = scale * math.sqrt(spread / count)
-            if "ratios" in estimate or max(abs(revision.expected_gain), radius) >= 2**53:
+            if settle or "ratios" in estimate or max(abs(revision.expected_gain), radius) >= 2**53:
                 center = (
                     _bound(estimate, "expected_gain")
                     if "ratios" in estimate
@@ -262,7 +263,7 @@ def _forecast(
             _put(estimate, "lower", lower)
         gain = lower if economics.prior_gain is None else economics.prior_gain
         if gain is not None:
-            value = economics._benefit(gain)
+            value = economics._benefit(_exact(gain) if settle else gain)
             _put(estimate, "gain", gain)
             _put(estimate, "benefit", value)
             benefits[revision.root] = value
@@ -311,10 +312,10 @@ def _contrasts(
 ) -> dict[str, list[_Amount]]:
     """Every control faces the same frozen finalist on the same tasks."""
     changes = {
-        name: [_delta(a, b) for a, b in zip(rows[winner], rows[root], strict=True)]
+        name: [_delta(a, b, settle=True) for a, b in zip(rows[winner], rows[root], strict=True)]
         for root, name in direct.items()
     }
-    changes["unchanged"] = [_delta(a) for a in rows[winner]]
+    changes["unchanged"] = [_delta(a, settle=True) for a in rows[winner]]
     return changes
 
 
@@ -413,8 +414,15 @@ class _Comparison:
                 )
         report["cost"] = owner.usage["evaluations"]
         control = rows[digest(self.initial)]
+        # The original unpriced protocol has no direct control. When
+        # comparing paid searches or alternatives, the same decimal basis
+        # must cover every arm, including the incumbent and doing nothing.
+        settle = bool(direct) or any(task.cost_weight for task in tasks)
         deltas = {
-            revision.root: [_delta(b, a) for a, b in zip(control, rows[revision.root], strict=True)]
+            revision.root: [
+                _delta(b, a, settle=settle)
+                for a, b in zip(control, rows[revision.root], strict=True)
+            ]
             for revision in revisions
         }
         report["deltas"] = {k: list(map(_display, values)) for k, values in deltas.items()}
@@ -661,7 +669,7 @@ def optimize_contextual(
                     return finish(stage + "-failed")
             if controls:
                 floor = min(
-                    _lower(effect)
+                    _exact(_lower(effect))
                     for stage in ("qualification", "confirmation")
                     for effect in comparison.reports[stage]["effects"].values()
                 )

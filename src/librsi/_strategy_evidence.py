@@ -343,7 +343,7 @@ def observe(
         if eligible:
             best = max(best, value)
         sample: dict[str, Any] = dict(strategy=method, reward=improvement)
-        if eligible and max(abs(value), abs(baseline), abs(value - baseline)) >= 2**53:
+        if eligible and (baseline or abs(value) >= 2**53):
             _put(sample, "gain", max(Fraction(), _value(value) - _value(baseline)))
         else:
             sample["gain"] = finite(max(0.0, value - baseline)) if eligible else 0.0

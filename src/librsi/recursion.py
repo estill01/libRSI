@@ -83,9 +83,11 @@ def _mean(values: Sequence[_Amount]) -> _Amount:
     return fmean(values)
 
 
-def _delta(row: Mapping[str, Any], reference: Mapping[str, Any] | None = None) -> _Amount:
-    """Settle large invoices before differencing. Preserve ordinary float records."""
-    if any(
+def _delta(
+    row: Mapping[str, Any], reference: Mapping[str, Any] | None = None, *, settle: bool = False
+) -> _Amount:
+    """Compare settled amounts before rounding, including direct and priced controls."""
+    if settle or any(
         r is not None and ("ratios" in r or max(abs(r["gain"]), abs(r["utility"])) >= 2**53)
         for r in (row, reference)
     ):
@@ -384,7 +386,13 @@ def evaluate_direct(
 
 
 def _measure_method(
-    selector: Configuration, problem: SelectorProblem, ledger: Ledger, family: str, method: _Control
+    selector: Configuration,
+    problem: SelectorProblem,
+    ledger: Ledger,
+    family: str,
+    method: _Control,
+    *,
+    native_signal: bool = False,
 ) -> dict[str, Any]:
     if ledger.remaining_evaluations < _probe_limit(method, problem.maximum):
         from .resources import BudgetExceeded
@@ -409,8 +417,13 @@ def _measure_method(
     def evaluate(config: Configuration) -> Sequence[float]:
         if problem.child is None:
             return problem.evaluate(config)
-        score = evaluate_selector(
-            config, problem.child, ledger=ledger.child(problem.child.name), family=family
+        score = _measure_method(
+            config,
+            problem.child,
+            ledger.child(problem.child.name),
+            family,
+            "adaptive",
+            native_signal=native_signal,
         )
         if "gain" in score.get("ratios", {}):
             raise ValueError("rescale the downstream score before lifting an inexact gain")
@@ -449,14 +462,20 @@ def _measure_method(
         or tuple(digest(t.config) for t in experiment.trials) != method._order
     ):
         raise ValueError("incomplete or changed fixed probe comparison")
-    charge = cost * problem.cost_weight
-    if max(abs(base), abs(value), abs(value - base), charge) < 2**53:
+    if base == 0 and not problem.cost_weight and abs(value) < 2**53:
+        # No subtraction or charge. Preserve the original unpriced records.
         gain = max(0.0, value - base)
-        return {"gain": gain, "cost": float(cost), "utility": gain - charge}
+        return {"gain": gain, "cost": float(cost), "utility": gain}
 
-    # A zero floating tariff alone can round an integer gain by many units.
-    # Keep exact count differences and settle the published decimal tariff.
-    gross = max(Fraction(), _value(value) - _value(base))
+    # The native selector-on-selector protocol measures an ordinary binary
+    # score change. Preserve that signal for its nested searches. Direct
+    # comparisons settle the two supplied endpoints before differencing.
+    if native_signal and max(abs(base), abs(value), abs(value - base)) < 2**53:
+        gross = _units(max(0.0, value - base))
+    else:
+        gross = max(Fraction(), _value(value) - _value(base))
+    # Even a small decimal tariff can disappear well below the integer
+    # precision limit. Carry the exact amount into every comparison.
     net = gross - cost * _units(problem.cost_weight)
     receipt: dict[str, Any] = {"cost": float(cost)}
     _put(receipt, "gain", gross)
@@ -578,7 +597,12 @@ def optimize_selector(
             selector: Configuration, cases: Sequence[SelectorProblem]
         ) -> list[dict[str, Any]]:
             owner = account.child(digest(selector))
-            return [evaluate_selector(selector, p, ledger=owner.child(p.name)) for p in cases]
+            return [
+                _measure_method(
+                    selector, p, owner.child(p.name), "", "adaptive", native_signal=True
+                )
+                for p in cases
+            ]
 
         means: dict[str, _Amount] = {}
         ratios = {}

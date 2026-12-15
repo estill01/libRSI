@@ -125,6 +125,28 @@ gates compare the chosen methods at the same **per-task** cap. They cannot
 establish a gain over reinvesting the entire setup budget in direct search.
 For that question use a [matched lifetime pilot](reuse.md).
 
+### Check the cost of a shorter rule
+
+Suppose three probes improve the score by 0.55 and a one-probe control
+improves it by 0.35. At 0.10 per probe both net 0.25. The first such tie
+in a constant panel stops the comparison. A development tie leaves both
+held-out panels unopened. A tie in confirmation still costs the full bill.
+
+Direct comparisons use the submitted decimal amounts for charges, score
+changes, paired differences and repayment. Use the corresponding
+`ratios` entry when a display cannot represent an observation, effect
+or payment exactly. Each entry is a numerator and a denominator. Student
+quantiles and discount factors remain numerical estimates. Treat older
+reports as historical. When a decision depended on a narrow difference,
+check the original scores and invoices before relying on it.
+
+Price today's investigation separately. For example, two more probes
+worth two units at a running price of 0.74 each leave 0.52 per future use.
+With no discount, risk adjustment or fixed costs, a 56-evaluation comparison
+priced at 0.74 costs 41.44. At 60 uses the net is −10.24. At 80 uses it is
++0.16. This example assumes the 0.52 advantage survives both gates against
+every control and future usage matches the estimate.
+
 ## Test a fixed list of probes
 
 If an expert can name two good settings, include that exact alternative.
