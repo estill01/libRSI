@@ -244,7 +244,9 @@
       "src/librsi/exchange/field/_ledger.py::Ledger.register",
       "src/librsi/exchange/field/_ledger.py::Ledger.run",
       "docs/exchange-field.md",
-      "src/librsi/exchange/field/_ledger.py::_check_enrollment"
+      "src/librsi/exchange/field/_ledger.py::_check_enrollment",
+      "docs/implementation/audit/field-readiness.md",
+      "docs/implementation/audit/field_plan.py::assess"
     ],
     "tests": [
       "tests/test_exchange_field.py::test_pre_enrollment_projection_exposes_infeasible_mix_and_exact_power_threshold",
@@ -256,7 +258,7 @@
       "tests/test_audit_field_limits.py::test_preregistration_is_rechecked_after_authorization"
     ],
     "verdict": "external",
-    "finding": "The design projects simultaneous power and cost before registering disjoint, protected populations. The ledger reserves families and persists the first access. A generated lookup exercise clears the arithmetic bounds against both alternatives and still grants no positive scope. Separate identities are reserved for prior evidence, enrollment, clearance and measurement. Altering a reservation during the first authorization prevents access.",
+    "finding": "The design projects simultaneous power and cost before registering disjoint, protected populations. The ledger reserves families and persists the first access. A generated lookup exercise clears the arithmetic bounds against both alternatives and still grants no positive scope. Separate identities are reserved for prior evidence, enrollment, clearance and measurement. Altering a reservation during the first authorization prevents access. For the generated lookup protocol, the asymmetric contrast ceilings are 63 and 33 at the frozen mix. Its planned effect of 55 is unattainable. The prospective power assumption cannot support enrollment.",
     "gap": "No independently sampled, consenting host roster or recipient observations have been supplied. A new registration and host-confirmed scope, budgets, comparator coverage, lineage and costs are required."
   },
   "T-14": {

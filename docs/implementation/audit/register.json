@@ -958,7 +958,8 @@
       "title": "Obtain independent field outcomes",
       "needs": [
         "X-01",
-        "H-18"
+        "H-18",
+        "X-07"
       ],
       "state": "external",
       "links": [
@@ -966,7 +967,9 @@
       ],
       "acceptance": "Run the frozen study on new consenting project families and account for every assigned family.",
       "limit": "Requires independent projects and authorized measurements.",
-      "refs": [],
+      "refs": [
+        "docs/implementation/audit/field-readiness.md"
+      ],
       "effect": "untested"
     },
     "X-04": {
@@ -1122,7 +1125,8 @@
         "R-17",
         "X-01",
         "X-02",
-        "X-06"
+        "X-06",
+        "X-07"
       ],
       "state": "planned",
       "links": [
@@ -3209,6 +3213,29 @@
         "docs/implementation/audit/compatibility/packet.py",
         "tests/test_audit_packet.py::test_blind_archive_reproduces_every_input_without_case_names_or_answers",
         "tests/test_audit_packet.py::test_matching_all_cases_cannot_establish_independence_or_hide_disagreement"
+      ],
+      "effect": "not applicable"
+    },
+    "X-07": {
+      "title": "Test whether the desired field effect is even possible",
+      "needs": [
+        "X-01",
+        "H-18"
+      ],
+      "state": "checked",
+      "links": [
+        "T-13",
+        "T-15"
+      ],
+      "acceptance": "Check distinct favorable limits for selected and held families and unavoidable charges. Preserve the declared mix, power, censor count and every protected stratum. Recheck the projection before opening a panel.",
+      "limit": "The generated example's prospective effect of 55 exceeds the ceiling of 33 at its mix. Planning limits can reject a design. They cannot predict a benefit or establish independence.",
+      "refs": [
+        "docs/implementation/audit/field-readiness.md",
+        "docs/implementation/audit/field_plan.py",
+        "tests/test_audit_field_plan.py::test_generic_bound_misses_a_structurally_impossible_lookup_target",
+        "tests/test_audit_field_plan.py::test_exact_first_balanced_size_and_fixed_reservation",
+        "tests/test_audit_field_plan.py::test_no_aggregate_can_rescue_an_adverse_stratum_or_spend",
+        "tests/test_audit_field_plan.py::test_host_can_reject_infeasible_or_changed_registration_before_observation"
       ],
       "effect": "not applicable"
     }
