@@ -1,0 +1,42 @@
+{
+  "tests": [
+    "tests/test_distributed.py::test_claim_restart_stale_generation_and_exact_receipts",
+    "tests/test_distributed.py::test_parallel_coordinators_claim_same_identity_once",
+    "tests/test_audit_runtime.py::test_serving_continues_during_remote_evaluation_and_cancellation",
+    "tests/test_audit_runtime.py::test_remote_assignment_is_checked_against_capacity_and_authorized_scope",
+    "tests/test_managed_lifecycle.py::test_complete_component_study_preserves_interactions_and_measures_cost_separately",
+    "tests/test_managed_lifecycle.py::test_drift_retires_without_fallback_and_only_new_confirmations_restore_it",
+    "tests/test_autonomous.py::test_recommendation_budget_freeze_and_exact_replay",
+    "tests/test_autonomous.py::test_native_publication_recovery_monitoring_and_requalification",
+    "tests/test_goal_intake.py::test_broad_goal_becomes_measured_native_request_and_survives_restart",
+    "tests/test_goal_intake.py::test_rechecking_intake_ignores_volatile_facts_and_unselected_metric_changes",
+    "tests/test_discovery.py::test_relevance_structure_and_revision_filters",
+    "tests/test_discovery.py::test_transitive_invalidation_and_independent_requalification",
+    "tests/test_discovery.py::test_matched_transfer_charges_each_case_and_suppresses_negative_transfer",
+    "tests/test_discovery_library_reads.py::test_external_import_and_invalidation_follow_typed_evidence",
+    "tests/test_experimental.py::test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift",
+    "tests/test_experimental.py::test_bayesian_information_cost_chooses_fidelities_and_reallocates",
+    "tests/test_experimental.py::test_sequential_interim_spending_checkpoint_and_terminal_stop[1-superior]",
+    "tests/test_experimental.py::test_sequential_interim_spending_checkpoint_and_terminal_stop[-1-futile]",
+    "tests/test_experimental.py::test_sequential_interim_spending_checkpoint_and_terminal_stop[0-inconclusive]",
+    "tests/test_experimental.py::test_signed_differences_power_and_smallest_sample",
+    "tests/test_experimental.py::test_sample_shift_and_missing_strata",
+    "tests/test_experimental.py::test_split_families_binding_and_exposures_survive_restart_without_payloads",
+    "tests/test_components.py::test_tolerance_cannot_override_inadmissibility_or_unpaired_substitution",
+    "tests/test_learning_reliability.py::test_telemetry_changes_only_metadata_and_legacy_is_preserved",
+    "tests/test_learning_reliability.py::test_preflight_counts_before_truncation_and_group_protection",
+    "tests/test_concurrent_learning_durability.py::test_failed_profile_sync_must_be_repaired_before_feedback_is_returned"
+  ],
+  "fixtures": [
+    "pyproject.toml",
+    "tests/__init__.py",
+    "tests/block14_support.py",
+    "tests/block15_support.py",
+    "tests/block16_support.py",
+    "tests/conftest.py",
+    "tests/learning_store_support.py",
+    "tests/test_adaptive_loop.py",
+    "tests/test_block16_application_lifecycle.py",
+    "tests/test_concurrent_adaptive_loop.py"
+  ]
+}

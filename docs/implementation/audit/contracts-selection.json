@@ -1,0 +1,40 @@
+{
+  "tests": [
+    "tests/test_symbolic.py::test_algebraic_reduction_replays_and_executes_a_compatible_revision",
+    "tests/test_symbolic.py::test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality",
+    "tests/test_audit_symbolic_lean.py::test_lean_kernel_checks_export_and_independent_integer_specializations",
+    "tests/test_audit_symbolic_lean.py::test_lean_rejects_a_changed_coefficient_in_the_proof_itself",
+    "tests/test_procedures.py::test_typed_snapshots_changes_and_compatible_substitution",
+    "tests/test_procedures.py::test_registered_expression_competes_with_host_code_and_survives_adoption",
+    "tests/test_dspy.py::test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry",
+    "tests/test_dspy.py::test_dspy_uses_existing_typed_backend_and_preserves_native_lineage",
+    "tests/test_jaz.py::test_investigation_replay_and_independent_rejection",
+    "tests/test_jaz.py::test_closed_command_language_and_dspy_generation",
+    "tests/test_jaz.py::test_jaz_procedures_proposals_and_generated_strategy",
+    "tests/test_jaz.py::test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost",
+    "tests/test_audit_core.py::test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage",
+    "tests/test_audit_core.py::test_mcp_entrypoint_avoids_the_sdk_resource_warning",
+    "tests/test_search_bridges.py::test_search_output_remains_proposal_only",
+    "tests/test_search_engine.py::test_conditionals_structures_and_portable_identity",
+    "tests/test_search_engine.py::test_unlisted_dimensions_require_authorization_and_survive_restart",
+    "tests/test_search_engine.py::test_shared_nested_ledger_and_proposal_only_context",
+    "tests/test_search_engine.py::test_scipy_z3_and_optuna_receive_bounded_structured_assessments",
+    "tests/test_recursive_optimization.py::test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain",
+    "tests/test_recursive_optimization.py::test_stops_without_spending_protected_allowance_or_exposing_unseen_work",
+    "tests/test_block26_release_gate.py::test_project_audit_rejects_base_dependency_extra_and_version_drift",
+    "tests/test_block26_release_gate.py::test_release_gate_rejects_unpinned_builder_and_incomplete_lock",
+    "tests/test_block26_release_gate.py::test_release_gate_rejects_interpreter_and_dependency_range_drift",
+    "tests/test_block26_release_gate.py::test_optional_entrypoint_help_imports_without_optional_stacks"
+  ],
+  "fixtures": [
+    "pyproject.toml",
+    "tests/__init__.py",
+    "tests/block14_support.py",
+    "tests/block26_release_audit.py",
+    "tests/conftest.py",
+    "tests/learning_store_support.py",
+    "tests/test_adaptive_loop.py",
+    "tests/test_block9_reasoning_dispatch.py",
+    "uv.lock"
+  ]
+}

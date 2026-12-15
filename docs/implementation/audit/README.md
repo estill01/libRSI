@@ -43,12 +43,14 @@ Of 1282 distinct named checks, 469 appear in those reports. For 189 of 394 crite
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-02
+**Locally actionable** · R-29, R-30
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-02, X-03, X-04
-2. R-03, X-05
+1. R-29, R-30, X-03, X-04
+2. R-31, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -285,8 +287,11 @@ Wave | Task | Needs | State | Effect
 40 | [H-106](#h-106) Persist a workflow update in one checked runtime transaction | H-105 | checked | not applicable
 41 | [R-27](#r-27) Measure native adoption costs and check upgraded readers | H-101, H-102, H-103, H-104, H-105, H-106 | measured | benefit
 41 | [R-28](#r-28) Track repeated installed checks across independent builds | R-26, H-106 | checked | not applicable
-42 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, R-26, R-27, R-28, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
-43 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+42 | [R-29](#r-29) Exercise typed methods and backend limits from an installed wheel | A-02, R-28 | planned | not applicable
+42 | [R-30](#r-30) Follow installed experimental evidence through recovery and change | A-02, R-28 | planned | not applicable
+43 | [R-31](#r-31) Distinguish one observed citation from all recorded checks | R-29, R-30 | planned | not applicable
+44 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, R-26, R-27, R-28, R-31, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+45 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -4948,3 +4953,41 @@ Related work includes REV-4, DSC-090, T-08, E2E-011.
 - [`test_earlier_failures_and_current_external_status_survive_the_join`](../../../tests/test_audit_execution.py#L50)
 - [`test_removing_or_inventing_execution_evidence_fails`](../../../tests/test_audit_execution.py#L77)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
+
+### R-29
+
+**Exercise typed methods and backend limits from an installed wheel**
+
+Recheck typed substitution, authorization, replay, method pricing and dependency boundaries. Submit the public core polynomial statements to a proof kernel and ensure a changed coefficient fails.
+
+Only the checked statements and chosen backend versions are in scope. A package metadata test cannot certify automated infrastructure.
+
+Review [all 73 criteria](graph.html#R-29) in this group.
+
+- [`contracts-selection.json`](../../../docs/implementation/audit/contracts-selection.json)
+- [`module-protocol.md`](../../../docs/implementation/audit/module-protocol.md)
+
+### R-30
+
+**Follow installed experimental evidence through recovery and change**
+
+Track exact continuation, scope, drift, experiment validity and withdrawal across the affected original criteria. Inspect failure assertions and missing cases.
+
+A local stress case cannot demonstrate distributed production qualification or independent transfer.
+
+Review [all 63 criteria](graph.html#R-30) in this group.
+
+- [`operations-selection.json`](../../../docs/implementation/audit/operations-selection.json)
+- [`module-protocol.md`](../../../docs/implementation/audit/module-protocol.md)
+
+### R-31
+
+**Distinguish one observed citation from all recorded checks**
+
+Report remaining unobserved citations by requirement and differentiate candidate, prior installed and archived-only observations, especially for the 196 module-reference criteria.
+
+An observation can be relevant to multiple requirements. Repeated evidence must count once per test and build.
+
+Related work includes DSC-090, REV-4.
+
+- [`module-protocol.md`](../../../docs/implementation/audit/module-protocol.md)
