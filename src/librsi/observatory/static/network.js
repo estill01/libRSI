@@ -36,7 +36,7 @@ const networkView = (() => {
       ${station("B · Dispatch", "runs", "Verifies the rule locally and retests it after a change.", owned("B").at(-1), measured("B"))}
     </div>`;
   }
-  function trace(r) {
+  function demoTrace(r) {
     if (r.plan.key !== "network" || r.mode !== "demo") return "";
     const sent = r.events.filter((e) => e.kind === "network");
     return `<section class="card transfer">
@@ -74,23 +74,20 @@ const networkView = (() => {
           : "Disconnected";
     return `<section class="card stack">
       <div class="between"><h2>${esc(s.instance)}</h2>${tag(stage, s.stale ? "orange" : s.connected ? "green" : "", "dot")}</div>
-      ${dl(
-        [
-          ["Destination", s.destination],
-          s.connected && ["Registry", s.registry],
-          ["Family", s.family],
-          ["Identity", s.actor || "Anonymous"],
-          ["Role", cap(s.role)],
-          ["Local profile", s.profile ? "Registered" : "Inspect only"],
-          s.connected && ["Checked", fromUnix(s.updated_at)],
-        ],
-        "compact",
-      )}
+      ${trace.pairs([
+        ["Destination", esc(s.destination)],
+        s.connected && ["Registry", esc(s.registry)],
+        ["Family", esc(s.family)],
+        ["Identity", esc(s.actor || "Anonymous")],
+        s.role && ["Role", esc(cap(s.role))],
+        ["Local profile", s.profile ? "Registered" : "Inspect only"],
+        s.connected && ["Checked", esc(fromUnix(s.updated_at))],
+      ])}
       <div class="actions">
         ${
           s.connected
             ? btn("exchangeRefresh", "Refresh", "replay", "", "", s.busy || pending)
-            : btn("connect", "Connect", "network", "primary", "", s.busy || pending)
+            : btn("exchangeConnect", "Connect", "network", "primary", "", s.busy || pending)
         }
         ${s.connected || s.busy || pending ? btn("disconnect", "Disconnect", "", "link danger") : ""}
       </div>
@@ -105,6 +102,173 @@ const networkView = (() => {
       ${raw("Changed finding IDs", s.changes)}</section>`;
   }
 
+  // Only use this observation's aggregate counts. A prepaid evaluation may
+  // never start. An outstanding call may still return after withdrawal.
+  function measurements(m, intro, action) {
+    const counts = [
+      m.prepaid_evaluations,
+      m.entered,
+      m.returned,
+      m.failed,
+      m.outstanding,
+      m.suppressed,
+    ];
+    const remaining = m.prepaid_evaluations - m.entered - m.suppressed;
+    const consistent =
+      counts.every((n) => Number.isSafeInteger(n) && n >= 0) &&
+      m.entered === m.returned + m.failed + m.outstanding &&
+      remaining >= 0;
+    const withdrawn = m.withdrawn === true ? "Yes" : m.withdrawn === false ? "No" : "Unknown";
+    return trace.card(
+      "Measurement calls",
+      "activity",
+      intro +
+        trace.pairs([
+          ["Prepaid", fmt(m.prepaid_evaluations) + " calls · " + money(m.cost_usd)],
+          ["Entered", trace.num(m.entered)],
+          ["Valid returns", trace.num(m.returned)],
+          ["Failed or invalid", trace.num(m.failed)],
+          ["In flight", trace.num(m.outstanding)],
+          ["Suppressed", trace.num(m.suppressed)],
+          ["Unsettled", consistent ? fmt(remaining + m.outstanding) : "Unknown"],
+          ["Study withdrawn at last check", tag(withdrawn, m.withdrawn === true ? "orange" : "")],
+          m.stop_reason && ["Stop reason", esc(cap(m.stop_reason))],
+          m.observer_errors > 0 && ["Observer errors", fmt(m.observer_errors)],
+        ]) +
+        `<small>Unsettled calls include work in flight and calls still waiting to start. Suppressed calls never started. The prepayment remains charged.</small>
+         <small>Withdrawal stops future dispatches. A call already in flight can still return. ${m.withdrawn == null ? "This snapshot has no withdrawal check." : "A separate review determines eligibility."}</small>` +
+        action,
+      tag(cap(m.stage), m.stage === "stopped" ? "orange" : "violet", "dot"),
+    );
+  }
+
+  function localMeasurements(s) {
+    const t = s.verification;
+    const history = go("runs", "Inspect local history", "runs", "link");
+    if (!t?.measurement) {
+      if (!["reserved", "complete", "revoked"].includes(t?.state)) return "";
+      return trace.card(
+        "Local verification",
+        "activity",
+        "<p>The current snapshot has no callback counts. Inspect the investigation for any recorded measurements and charges.</p>" +
+          history,
+        statusTag(t.state),
+      );
+    }
+    const finding = s.findings.find((f) => f.root === t.root);
+    return measurements(
+      t.measurement,
+      trace.line(finding?.title || "Registered comparison", "Trial record · " + cap(t.state)),
+      history,
+    );
+  }
+
+  function verification(r) {
+    // Saved steps only see the prefix supplied by the journal. Never join a
+    // run to a newer Network snapshot, even if the package root matches.
+    const observations = r.events.filter(
+      (e) =>
+        ["Recipient.trial · MeasurementProgress", "Recipient.trial"].includes(e.source) &&
+        Object.hasOwn(e.evidence || {}, "measurement"),
+    );
+    const experiment = observations.find((e) => e.kind === "experiment");
+    const outcome = r.outcome?.evidence;
+    const final = Object.hasOwn(outcome || {}, "measurement");
+    const receipt = final ? r.events.at(-1) : observations.at(-1);
+    const m = final ? outcome.measurement : receipt?.evidence.measurement;
+    const replayed = experiment?.evidence.replayed === true;
+    const study = outcome?.study || experiment?.evidence.study;
+    const main = m
+      ? measurements(
+          m,
+          ["settled", "stopped"].includes(m.stage)
+            ? "<small>The host prepaid both methods. A complete pair needs one valid return from each method.</small>"
+            : "<small>Counts at this checkpoint. Host calls may finish between recorded steps.</small>",
+          trace.open(receipt, "Inspect receipt"),
+        )
+      : trace.card(
+          replayed ? "Saved comparison" : "No measurement receipt",
+          "activity",
+          replayed
+            ? "<p>The recipient reused a previous comparison. This request started no new measurements or charges.</p>" +
+                trace.open(experiment)
+            : "<p>No measurement receipt appears in these steps. The authorized limit alone cannot establish what ran or what was charged.</p>",
+        );
+    const comparison = study
+      ? trace.card(
+          "Local comparison",
+          "target",
+          dl(
+            [
+              ["Complete pairs", fmt(study.groups)],
+              ["Incomplete pairs", fmt(study.failures)],
+              ["Breaches", fmt(study.breaches)],
+              [
+                "Signed gain",
+                study.groups
+                  ? trace.signed(study.gain) + " " + (experiment?.sample?.unit || "")
+                  : "No complete pair",
+              ],
+              Number.isFinite(outcome?.lower) &&
+                Number.isFinite(outcome?.upper) && [
+                  "Gain bounds",
+                  trace.signed(outcome.lower) + " to " + trace.signed(outcome.upper),
+                ],
+              outcome?.reasons?.length && ["Review reasons", outcome.reasons.map(cap).join(" · ")],
+            ],
+            "compact",
+          ) + trace.open(experiment, "Inspect comparison"),
+        )
+      : trace.card(
+          "Scope",
+          "shield",
+          "<p>Local verification grants no permission to disclose scores, use the method or deploy a change.</p>",
+        );
+    const steps = observations.filter((e) => e.evidence.measurement);
+    const checkpoints = steps.length
+      ? trace.card(
+          "Measurement checkpoints",
+          "clock",
+          "<p>Each step reports totals since the comparison began. The host prepaid once.</p>" +
+            trace.rows(
+              steps.map((e) => {
+                const v = e.evidence.measurement;
+                return trace.item(
+                  e,
+                  e.title,
+                  fmt(v.entered) +
+                    " entered · " +
+                    fmt(v.returned) +
+                    " returned · " +
+                    fmt(v.suppressed) +
+                    " suppressed",
+                );
+              }),
+            ),
+        )
+      : main;
+    return {
+      caution:
+        m?.stop_reason === "withdrawn"
+          ? "Study withdrawal stopped further measurements. A call already in flight could still return."
+          : r.state === "cancelled" && m?.withdrawn === false
+            ? "This run was cancelled. No study withdrawal was recorded when measurement stopped."
+            : "",
+      facts: m
+        ? [
+            trace.fact("Measurement", cap(m.stage)),
+            trace.fact("Prepaid", money(m.cost_usd)),
+            trace.fact("Valid returns", fmt(m.returned) + " of " + fmt(m.prepaid_evaluations)),
+            trace.fact("Suppressed", fmt(m.suppressed)),
+          ].join("")
+        : "",
+      main,
+      side: comparison,
+      measure: `<div class="traceSplit">${checkpoints}${comparison}</div>`,
+      cost: main,
+    };
+  }
+
   function trial(f) {
     const t = snapshot.verification;
     if (!t || f.root !== t.root) return "";
@@ -113,12 +277,12 @@ const networkView = (() => {
       ${dl(
         [
           ["Evaluation limit", fmt(t.evaluations)],
-          ["Prepaid value", money(t.cost_usd)],
-          ["Approved until", fromUnix(t.valid_until)],
+          ["Prepayment on admission", money(t.cost_usd)],
+          ["Grant expiry", fromUnix(t.valid_until)],
         ],
         "compact",
       )}
-      <p>${t.state === "available" ? "Check current registry authority, then compare on the host’s private panel. No publication or activation." : "Only a current, unused host grant permits verification."}</p>
+      <p>${t.state === "available" ? "Check current registry authority, then compare on the host’s private panel. No publication or activation." : "Only a current, unused host grant permits verification. Check local history for recorded charges."}</p>
       ${t.state === "available" ? btn("verify", "Start local verification", "play", "primary", t.root, snapshot.busy) : go("runs", "Inspect local history", "runs", "link")}
     </div>`;
   }
@@ -254,11 +418,11 @@ const networkView = (() => {
       ? ""
       : s?.connected
         ? `<div class="dashboard">
-      <div class="stack loose">${updates(s)}${incoming(s)}${outbound(s)}</div>${registry()}</div>`
+      <div class="stack loose">${localMeasurements(s)}${updates(s)}${incoming(s)}${outbound(s)}</div>${registry()}</div>`
         : registry();
     preserve(
       heading("Network", "Follow a shared finding from its source to a local decision.") +
-        `<div class="stack loose">${registryPane}</div>`,
+        `<div class="stack loose" data-network>${registryPane}</div>`,
     );
   }
   function scheduleCheck(version) {
@@ -295,7 +459,7 @@ const networkView = (() => {
     snapshot = state;
     pending = 0;
     fault();
-    if (changed || !doc.querySelector(".flow")) render();
+    if (changed || !doc.querySelector("[data-network]")) render();
     scheduleCheck(version);
   }
   async function update(action, extra = {}) {
@@ -335,7 +499,8 @@ const networkView = (() => {
   }
   function command(action, value) {
     switch (action) {
-      case "connect":
+      case "exchangeConnect":
+        return update("connect");
       case "disconnect":
         return update(action);
       case "exchangeRefresh":
@@ -350,5 +515,5 @@ const networkView = (() => {
         return submit({ network: { action: "verify", root: value } });
     }
   }
-  return { read, command, exchanges, trace };
+  return { read, command, exchanges, trace: demoTrace, verification };
 })();

@@ -534,7 +534,8 @@
         "tests/test_exchange_progress.py::test_withdrawn_study_still_has_an_outstanding_callback",
         "tests/test_exchange_progress.py::test_final_observer_withdrawal_blocks_publication_after_all_calls_return",
         "tests/test_observe_network.py",
-        "tests/test_observe_demo_interruption.py"
+        "tests/test_observe_demo_interruption.py",
+        "docs/implementation/operations/transfer/measurement_browser.py"
       ]
     },
     {
