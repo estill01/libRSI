@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1197 distinct tests across the reviews and work register, including 408 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1201 distinct tests across the reviews and work register, including 412 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. The recorded candidate inputs match. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 1 candidate inputs have changed. 3 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,18 +37,21 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 926 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 930 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-02
+**Locally actionable** · D-21, H-64
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-02, X-03, X-04
-2. R-03, X-05
+1. D-21, H-64, X-03, X-04
+2. H-65, X-05
+3. R-22
+4. R-02
+5. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -118,6 +121,7 @@ Wave | Task | Needs | State | Effect
 4 | [H-33](#h-33) Avoid repeated serialization of unchanged evidence | H-10, H-29 | measured | benefit
 4 | [H-36](#h-36) Carry calibrated custom fits into native evaluation | H-30 | checked | not applicable
 4 | [H-42](#h-42) Recheck authority through the final Exchange refresh | H-31, H-01 | checked | not applicable
+4 | [H-63](#h-63) Keep exact named amounts across owner recovery | H-09 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [R-10](#r-10) Make current source releases repeatable | R-09 | checked | not applicable
@@ -129,6 +133,7 @@ Wave | Task | Needs | State | Effect
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [H-34](#h-34) Account for dispatch before abrupt process failure | H-33, H-02 | checked | not applicable
 5 | [H-41](#h-41) Count independent support across knowledge records | H-24 | checked | not applicable
+5 | [H-64](#h-64) Reconcile pending work and retries against native limits | H-63 | active | untested
 5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
 5 | [X-07](#x-07) Test whether the desired field effect is even possible | X-01, H-18 | checked | not applicable
@@ -138,6 +143,7 @@ Wave | Task | Needs | State | Effect
 6 | [H-40](#h-40) Settle interrupted monitoring and selector spending | H-34 | checked | not applicable
 6 | [H-43](#h-43) Reserve independent local transfer work across writers | H-41 | checked | not applicable
 6 | [H-51](#h-51) Stop field measurements at a family boundary and reconcile the full roster | H-18, X-07 | checked | not applicable
+6 | [H-65](#h-65) Carry a remaining resource cap through the improvement workflow | H-64 | planned | untested
 6 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18, X-07 | external | untested
 6 | [X-04](#x-04) Obtain independent review | X-02, X-06, X-08 | external | not applicable
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
@@ -160,6 +166,7 @@ Wave | Task | Needs | State | Effect
 11 | [H-46](#h-46) Challenge contextual proposals against direct policies before use | E-16, H-40 | checked | not applicable
 11 | [H-50](#h-50) Compare recursive investment to direct methods that stop early | E-14, E-16 | checked | not applicable
 12 | [D-18](#d-18) Resolve multiple requests with a shared source check | D-15 | checked | not applicable
+12 | [D-21](#d-21) Find settings in existing functions with an explicit menu | D-12, D-17 | active | untested
 12 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, H-46, R-10, R-11 | checked | not applicable
 13 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | measured | mixed
 13 | [H-53](#h-53) Match every charged request to the behavior the host would serve | D-14, D-15, D-18 | checked | not applicable
@@ -203,7 +210,8 @@ Wave | Task | Needs | State | Effect
 31 | [H-62](#h-62) Settle a serving recommendation against the complete host clock | E-28, H-59, H-60, H-61 | checked | not applicable
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
-34 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21 | planned | untested
+34 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 35 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -420,7 +428,7 @@ A local ledger needs the actual authoritative receipt.
 Related work includes ECO-001.
 
 - [`resources.md`](../../../docs/resources.md)
-- [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L325)
+- [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L342)
 - [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L301)
 - [`test_late_action_is_recorded_once_before_stopping`](../../../tests/test_audit_invoices.py#L31)
 - [`test_overrun_blocks_authority_without_losing_other_meters`](../../../tests/test_audit_invoices.py#L55)
@@ -1497,7 +1505,7 @@ Related work includes E2E-009, AUD-011, B48.
 - [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92)
 - [`Objective.compare`](../../../src/librsi/objectives.py#L276)
 - [`ImpactPolicy._project`](../../../src/librsi/autonomous/impact.py#L130)
-- [`Ledger._invoice_snapshot`](../../../src/librsi/resources/ledger.py#L201)
+- [`Ledger._invoice_snapshot`](../../../src/librsi/resources/ledger.py#L220)
 - [`test_true_group_difference_controls_the_net_decision_at_large_offsets`](../../../tests/test_impact_precision.py#L24)
 - [`test_single_unit_violation_survives_native_measurement_and_custom_scoring`](../../../tests/test_impact_precision.py#L53)
 - [`test_exact_break_even_cannot_be_rounded_into_a_positive_recommendation`](../../../tests/test_impact_precision.py#L86)
@@ -2979,3 +2987,61 @@ Related work includes DEP-004, REV-4, DSC-089.
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`build-3239f26.json`](../../../docs/implementation/audit/evidence/build-3239f26.json)
 - [`installed-3239f26.json`](../../../docs/implementation/audit/evidence/installed-3239f26.json)
+
+### H-63
+
+**Keep exact named amounts across owner recovery**
+
+Restore both neighboring whole amounts above 2^53, preserve a one-unit overrun and its cancellation, reject incomplete invoices, and leave the published remainder spendable.
+
+Older operation records that rounded their amount require the original bills. Totals in usage can round a fractional amount.
+
+Related work includes ECO-001, ECO-002, ECO-004, ECO-010.
+
+- [`resources.md`](../../../docs/resources.md)
+- [`_display`](../../../src/librsi/resources/ledger.py#L112)
+- [`_available`](../../../src/librsi/resources/ledger.py#L119)
+- [`test_named_charges_round_trip_without_hiding_a_unit_or_billing_twice`](../../../tests/test_ledger_invoices.py#L15)
+- [`test_metered_overrun_remains_stopped_and_deduplicated_after_owner_recovery`](../../../tests/test_ledger_invoices.py#L37)
+- [`test_spendable_remainder_never_rounds_past_a_parent_limit`](../../../tests/test_ledger_invoices.py#L49)
+- [`test_recovery_requires_every_meter_even_with_a_fresh_digest`](../../../tests/test_ledger_invoices.py#L65)
+
+### H-64
+
+**Reconcile pending work and retries against native limits**
+
+Check concurrent reservations, successful and failed results and retries at decimal and integer limits. Preserve exact invoices during native replay and owner import.
+
+An action with no reservation still needs an independent dispatch limit. Incurred overruns go to the owner even when a proposed transition is refused.
+
+Related work includes ECO-001, ECO-002, ECO-004.
+
+### H-65
+
+**Carry a remaining resource cap through the improvement workflow**
+
+Apply the same comparison at admission, when allocating attempts and when checking returned charges. Reconcile the final workflow bill through restart.
+
+A provider is responsible for limiting physical consumption and reporting actual costs.
+
+Related work includes ECO-001, ECO-002, B20.
+
+### D-21
+
+**Find settings in existing functions with an explicit menu**
+
+Accept a bounded menu of approved settings on a trusted function without a literal type annotation. Reject unapproved and unstable inputs before dispatch. Verify the chosen change against independent checks.
+
+Only fixed synchronous functions and approved defaulted keyword-only settings are eligible for automatic capture.
+
+Related work includes DSC-016, B36, B46.
+
+### R-22
+
+**Qualify the revised budget and onboarding paths in a fresh installation**
+
+Build and reproduce the revised public distributions. Check the current workflow and recovery from an installed consumer and compare supported local dependency configurations.
+
+Observed Linux configurations and selected paths do not cover CI, all versions or field deployments.
+
+Related work includes DEP-004, REV-4, DSC-089, ECO-001.

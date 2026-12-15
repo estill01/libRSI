@@ -109,8 +109,27 @@ def _amounts(
     return {k: Decimal(str(v)) for k, v in amounts.items()}
 
 
+def _display(value: Decimal) -> int | float:
+    """Keep ordinary JSON numbers stable, including a named invoice's exact amount."""
+    if value >= 2**53 and value == value.to_integral_value() and math.isfinite(float(value)):
+        return int(value)
+    return float(value)
+
+
+def _available(remaining: Decimal | None) -> float | None:
+    """A host must be able to spend this amount without overshooting by rounding."""
+    if remaining is None:
+        return None
+    if remaining <= 0:
+        return 0.0
+    answer = _display(remaining)
+    if isinstance(answer, float) and Decimal(str(answer)) > remaining:
+        return math.nextafter(answer, 0.0)
+    return answer
+
+
 def _report(amounts: Mapping[str, Decimal]) -> dict[str, int | float]:
-    return {k: int(v) if k in _COUNTS else float(v) for k, v in amounts.items()}
+    return {k: int(v) if k in _COUNTS else _display(v) for k, v in amounts.items()}
 
 
 class _Reservation:
@@ -230,13 +249,11 @@ class Ledger:
 
     @property
     def remaining_cost_usd(self) -> float | None:
-        remaining = self._remaining("cost_usd")
-        return None if remaining is None else max(0.0, float(remaining))
+        return _available(self._remaining("cost_usd"))
 
     @property
     def remaining_compute_units(self) -> float | None:
-        remaining = self._remaining("compute_units")
-        return None if remaining is None else max(0.0, float(remaining))
+        return _available(self._remaining("compute_units"))
 
     @property
     def remaining_seconds(self) -> float | None:
@@ -448,7 +465,11 @@ class Ledger:
                 _number("elapsed", row["elapsed"])
                 node._elapsed = row["elapsed"]
                 node._cancelled = row["cancelled"]
-                if type(node._cancelled) is not bool or set(row["usage"]) != set(_METERED):
+                if (
+                    type(node._cancelled) is not bool
+                    or set(row["usage"]) != set(_METERED)
+                    or any(type(raw) is not str for raw in row["usage"].values())
+                ):
                     raise ValueError("invalid ledger meters or state")
                 node._total = {key: Decimal(row["usage"][key]) for key in _METERED}
                 for key, amount in node._total.items():
@@ -469,7 +490,10 @@ class Ledger:
                     raise ValueError("uncancelled ledger exceeds its budget")
                 nodes.append(node)
             root = nodes[0]
-            root._seen = {_text(k): _amounts(**v) for k, v in body["operations"].items()}
+            for name, amounts in body["operations"].items():
+                if not isinstance(amounts, Mapping) or set(amounts) != set(_METERED):
+                    raise ValueError("incomplete operation invoice")
+                root._seen[_text(name)] = _amounts(**amounts)
             # An inclusive amount cannot be less than its children or than
             # its named invoices. Anonymous charges can account for the rest.
             for node in nodes:

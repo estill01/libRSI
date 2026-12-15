@@ -46,6 +46,15 @@ assert restored.child("search").remaining_evaluations == 29
   atomically with the matching progress, between operations. Resume a trusted
   snapshot with a single owner. Distributed execution has its own
   [transactional coordinator](distributed.md).
+- Preserve integer amounts as JSON integers in storage and transit.
+  A named bill of `2**53 + 1` compute units must still differ from a bill
+  of `2**53` after recovery. Older checkpoints that already rounded an
+  operation cannot recover the lost digit from the digest. Reconcile
+  those with the original invoices before resuming. Fractional meter
+  totals in `usage` are display numbers. The ledger checks the full
+  decimal totals, and rounds an unrepresentable remaining amount down
+  so it can be spent without exceeding the cap. Recheck on dispatch,
+  since other branches can spend concurrently.
 - `Budget.runtime_budget()` projects additive limits into a native RunBudget.
   `ledger.account_result(action_result)` imports an already incurred, fully
   metered native invoice once by action root. For another trusted receipt use

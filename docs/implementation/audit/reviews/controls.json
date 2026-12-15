@@ -331,10 +331,11 @@
       "tests/test_measurement_issuance.py::test_hard_exit_after_commit_replays_without_renewing_attempt",
       "tests/test_measurement_issuance.py::test_reconciliation_records_actual_overrun_and_revokes_authority",
       "tests/test_callback_issuance.py::test_hard_exit_blocks_unpaid_retries_across_native_callbacks",
-      "tests/test_callback_issuance.py::test_monitoring_receipt_retains_charge_and_permits_funded_retry"
+      "tests/test_callback_issuance.py::test_monitoring_receipt_retains_charge_and_permits_funded_retry",
+      "tests/test_ledger_invoices.py::test_metered_overrun_remains_stopped_and_deduplicated_after_owner_recovery"
     ],
     "verdict": "covered",
-    "finding": "The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill. An abrupt process exit inside a native case leaves a paid, unresolved attempt. A matching host receipt can settle missing usage once. A repeated call consumes a fresh unit and cannot renew exhausted compute. Fresh selector and monitoring callbacks now retain precharges and halt after an unresolved hard exit.",
+    "finding": "The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill. An abrupt process exit inside a native case leaves a paid, unresolved attempt. A matching host receipt can settle missing usage once. A repeated call consumes a fresh unit and cannot renew exhausted compute. Fresh selector and monitoring callbacks now retain precharges and halt after an unresolved hard exit. A one-unit overrun beyond 2^53 now survives a restart and keeps sibling work cancelled.",
     "gap": ""
   },
   "ECO-002": {
@@ -342,17 +343,19 @@
       "src/librsi/resources/ledger.py::Ledger._apply",
       "src/librsi/resources/ledger.py::Ledger._duration",
       "src/librsi/resources/ledger.py::_Reservation.settle",
-      "src/librsi/resources/ledger.py::Ledger.resume"
+      "src/librsi/resources/ledger.py::Ledger.resume",
+      "src/librsi/resources/ledger.py::_available"
     ],
     "tests": [
       "tests/test_resources.py::test_provider_reservations_include_simultaneous_work_and_settle_once",
       "tests/test_resources.py::test_ledger_clock_checkpoints_and_cancellation",
       "tests/test_spending_policies.py::test_ext_021_fixed",
       "tests/test_audit_controls.py::test_resume_preserves_elapsed_interval_when_clock_origin_changes",
-      "tests/test_audit_controls.py::test_model_settles_the_entire_invoice_before_reporting_failure"
+      "tests/test_audit_controls.py::test_model_settles_the_entire_invoice_before_reporting_failure",
+      "tests/test_ledger_invoices.py::test_spendable_remainder_never_rounds_past_a_parent_limit"
     ],
     "verdict": "covered",
-    "finding": "The ledger sums calls, tokens, evaluations, compute and cost, tracks the largest reported working set and measures elapsed wall time once. Tests settle concurrent reservations, preserve all billed costs on a late reply and keep an expired fractional deadline closed after the clock origin changes.",
+    "finding": "The ledger sums calls, tokens, evaluations, compute and cost, tracks the largest reported working set and measures elapsed wall time once. Tests settle concurrent reservations, preserve all billed costs on a late reply and keep an expired fractional deadline closed after the clock origin changes. The amount offered for reservation no longer rounds upward beyond an ancestor’s remaining decimal limit.",
     "gap": ""
   },
   "ECO-003": {
@@ -379,16 +382,19 @@
       "src/librsi/resources/ledger.py::Ledger.account_result",
       "src/librsi/resources/ledger.py::Ledger.checkpoint",
       "src/librsi/resources/ledger.py::Ledger.resume",
-      "src/librsi/search/engine.py::SearchSession._issue"
+      "src/librsi/search/engine.py::SearchSession._issue",
+      "src/librsi/resources/ledger.py::_display"
     ],
     "tests": [
       "tests/test_resources.py::test_nested_caps_rollback_and_durable_deduplication",
       "tests/test_resources.py::test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items",
       "tests/test_search_engine.py::test_interrupt_pending_provider_restores_exact_ticket_and_last_charge",
-      "tests/test_audit_controls.py::test_interrupted_search_never_reissues_work_from_a_stopped_branch"
+      "tests/test_audit_controls.py::test_interrupted_search_never_reissues_work_from_a_stopped_branch",
+      "tests/test_ledger_invoices.py::test_named_charges_round_trip_without_hiding_a_unit_or_billing_twice",
+      "tests/test_ledger_invoices.py::test_recovery_requires_every_meter_even_with_a_fresh_digest"
     ],
     "verdict": "covered",
-    "finding": "The first operation ID pays once across sibling accounts and conflicting duplicate amounts fail. Tests replay the invoice after restart, restore an interrupted ticket without another model charge and prevent a paid ticket from authorizing a new callback on a stopped branch.",
+    "finding": "The first operation ID pays once across sibling accounts and conflicting duplicate amounts fail. Tests replay the invoice after restart, restore an interrupted ticket without another model charge and prevent a paid ticket from authorizing a new callback on a stopped branch. The original checkpoint rounded integer operation amounts above the exact float range. Tests restore named compute, cost and memory amounts intact across siblings and reject incomplete meter sets.",
     "gap": ""
   },
   "ECO-005": {
@@ -482,7 +488,8 @@
       "tests/test_contextual_profile.py::test_contextual_profile",
       "tests/test_search_branch_completion.py::test_final_score_from_a_stopped_strategy_is_neither_applied_nor_saved",
       "tests/test_search_branch_completion.py::test_manual_tell_after_parent_cancellation_does_not_update_portfolio",
-      "tests/test_search_branch_completion.py::test_previously_saved_peer_answer_survives_later_branch_cancellation"
+      "tests/test_search_branch_completion.py::test_previously_saved_peer_answer_survives_later_branch_cancellation",
+      "tests/test_ledger_invoices.py::test_named_charges_round_trip_without_hiding_a_unit_or_billing_twice"
     ],
     "verdict": "covered",
     "finding": "Search recovery replays observations and restores pending tickets under the original invoices. Tests complete a partially observed parallel batch without new charges, reject work on stopped branches and resume a qualified selector decision from its saved digest with an exact evaluation count. Search now rejects a late score from a cancelled or expired branch while preserving the charge and a previously saved peer answer.",

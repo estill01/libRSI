@@ -1061,6 +1061,7 @@
         "D-18",
         "D-19",
         "D-20",
+        "D-21",
         "E-02",
         "E-04",
         "E-05",
@@ -1141,6 +1142,9 @@
         "H-60",
         "H-61",
         "H-62",
+        "H-63",
+        "H-64",
+        "H-65",
         "R-01",
         "R-04",
         "R-05",
@@ -1160,6 +1164,7 @@
         "R-19",
         "R-20",
         "R-21",
+        "R-22",
         "X-01",
         "X-02",
         "X-06",
@@ -4219,6 +4224,99 @@
         "docs/implementation/audit/evidence/installed-3239f26.json"
       ],
       "effect": "not applicable"
+    },
+    "H-63": {
+      "title": "Keep exact named amounts across owner recovery",
+      "needs": [
+        "H-09"
+      ],
+      "state": "checked",
+      "links": [
+        "ECO-001",
+        "ECO-002",
+        "ECO-004",
+        "ECO-010"
+      ],
+      "acceptance": "Restore both neighboring whole amounts above 2^53, preserve a one-unit overrun and its cancellation, reject incomplete invoices, and leave the published remainder spendable.",
+      "limit": "Older operation records that rounded their amount require the original bills. Totals in usage can round a fractional amount.",
+      "refs": [
+        "docs/resources.md",
+        "src/librsi/resources/ledger.py::_display",
+        "src/librsi/resources/ledger.py::_available",
+        "tests/test_ledger_invoices.py::test_named_charges_round_trip_without_hiding_a_unit_or_billing_twice",
+        "tests/test_ledger_invoices.py::test_metered_overrun_remains_stopped_and_deduplicated_after_owner_recovery",
+        "tests/test_ledger_invoices.py::test_spendable_remainder_never_rounds_past_a_parent_limit",
+        "tests/test_ledger_invoices.py::test_recovery_requires_every_meter_even_with_a_fresh_digest"
+      ],
+      "effect": "not applicable"
+    },
+    "H-64": {
+      "title": "Reconcile pending work and retries against native limits",
+      "needs": [
+        "H-63"
+      ],
+      "state": "active",
+      "links": [
+        "ECO-001",
+        "ECO-002",
+        "ECO-004"
+      ],
+      "acceptance": "Check concurrent reservations, successful and failed results and retries at decimal and integer limits. Preserve exact invoices during native replay and owner import.",
+      "limit": "An action with no reservation still needs an independent dispatch limit. Incurred overruns go to the owner even when a proposed transition is refused.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "H-65": {
+      "title": "Carry a remaining resource cap through the improvement workflow",
+      "needs": [
+        "H-64"
+      ],
+      "state": "planned",
+      "links": [
+        "ECO-001",
+        "ECO-002",
+        "B20"
+      ],
+      "acceptance": "Apply the same comparison at admission, when allocating attempts and when checking returned charges. Reconcile the final workflow bill through restart.",
+      "limit": "A provider is responsible for limiting physical consumption and reporting actual costs.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "D-21": {
+      "title": "Find settings in existing functions with an explicit menu",
+      "needs": [
+        "D-12",
+        "D-17"
+      ],
+      "state": "active",
+      "links": [
+        "DSC-016",
+        "B36",
+        "B46"
+      ],
+      "acceptance": "Accept a bounded menu of approved settings on a trusted function without a literal type annotation. Reject unapproved and unstable inputs before dispatch. Verify the chosen change against independent checks.",
+      "limit": "Only fixed synchronous functions and approved defaulted keyword-only settings are eligible for automatic capture.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "R-22": {
+      "title": "Qualify the revised budget and onboarding paths in a fresh installation",
+      "needs": [
+        "R-21",
+        "H-65",
+        "D-21"
+      ],
+      "state": "planned",
+      "links": [
+        "DEP-004",
+        "REV-4",
+        "DSC-089",
+        "ECO-001"
+      ],
+      "acceptance": "Build and reproduce the revised public distributions. Check the current workflow and recovery from an installed consumer and compare supported local dependency configurations.",
+      "limit": "Observed Linux configurations and selected paths do not cover CI, all versions or field deployments.",
+      "refs": [],
+      "effect": "untested"
     }
   }
 }
