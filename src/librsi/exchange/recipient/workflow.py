@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import secrets
 import sqlite3
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -89,33 +90,54 @@ def _published(source: Source, candidate: Candidate, release: Release, now: int)
     )
 
 
+@dataclass(slots=True)
+class _Refresh:
+    """Record one durable invalidation across nested validation and registry reads."""
+
+    invalidate: Callable[[], None]
+    failed: bool = False
+
+    @contextmanager
+    def guard(self) -> Iterator[None]:
+        try:
+            yield
+        except BaseException:
+            # Unexpected provider errors and cancellation still reach the caller.
+            if not self.failed:
+                self.failed = True
+                self.invalidate()
+            raise
+
+
 @dataclass(frozen=True, slots=True)
 class _Pinned:
     source: Source
     decision: Decision
     candidate: Candidate
     now: Callable[[], float]
-    invalidate: Callable[[], None]
+    refresh: _Refresh
 
     def get(self, root: str) -> Release:
-        try:
-            release = self.source.get(root)
-            if (
-                isinstance(release, Release)
-                and root == self.candidate.package
-                and release.root == root
-                and release.state == "published"
-                and digest(release.to_dict()) == self.decision.chosen.release
-                and (
-                    not self.candidate.registered
-                    or _published(self.source, self.candidate, release, int(self.now()))
-                )
-            ):
-                return release
-        except (ExchangeError, OSError, TypeError, ValueError):
-            pass
-        self.invalidate()
-        raise PermissionError("the screened release or knowledge publication is no longer current")
+        with self.refresh.guard():
+            try:
+                release = self.source.get(root)
+                if (
+                    isinstance(release, Release)
+                    and root == self.candidate.package
+                    and release.root == root
+                    and release.state == "published"
+                    and digest(release.to_dict()) == self.decision.chosen.release
+                    and (
+                        not self.candidate.registered
+                        or _published(self.source, self.candidate, release, int(self.now()))
+                    )
+                ):
+                    return release
+            except (ExchangeError, OSError, TypeError, ValueError, sqlite3.Error):
+                pass
+            raise PermissionError(
+                "the screened release or knowledge publication is no longer current"
+            )
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self.source, name)
@@ -461,7 +483,7 @@ class Agent(Journal):
         host: Host,
         profile: Profile,
         study_id: str,
-        candidate: Candidate,
+        candidate: Candidate | Callable[[], Candidate],
         grant: Grant,
         action: str,
         panel: Cohort | None = None,
@@ -481,7 +503,16 @@ class Agent(Journal):
             or grant.panel != (panel.root if panel else None)
             or panel
             and grant.basis not in profile.bases
-            or candidate.root != decision.chosen.candidate
+            or (
+                action == "advise" and (not callable(candidate) or isinstance(candidate, Candidate))
+            )
+            or (
+                action != "advise"
+                and (
+                    not isinstance(candidate, Candidate)
+                    or candidate.root != decision.chosen.candidate
+                )
+            )
             or grant.expires_at > policy.expires_at
         ):
             raise PermissionError("the proposed action, panel or binding differs from its grant")
@@ -494,7 +525,6 @@ class Agent(Journal):
             for o in decision.options
         ):
             raise PermissionError("historical screen lacks complete cohort commitments")
-        self._methods(host, profile, decision)
         if panel and cohort_root(panel.groups) in {
             o.evidence.cohort for o in decision.options if o.evidence
         }:
@@ -503,40 +533,58 @@ class Agent(Journal):
         def invalidate() -> None:
             # A failed refresh invalidates even a live local lease immediately.
             # After a transient outage a fresh successful bind can create a new one.
+            try:
+                at = int(self._now())
+            except Exception:
+                # A failed host clock must not keep older leases live.
+                at = None
             with self._db(write=True) as db:
                 self._append(
                     db,
                     "exchange_invalidations",
                     secrets.token_hex(16),
-                    dict(trial=_trial_id(decision), at=int(self._now())),
+                    dict(trial=_trial_id(decision), at=at),
                 )
 
-        pinned = _Pinned(source, decision, candidate, self._now, invalidate)
-        release = pinned.get(candidate.package)
-        now = int(self._now())
-        if (
-            now < decision.screened_at
-            or not _active(host, now, grant.expires_at)
-            or not _matches(candidate, decision, release, now)
-            or assess(release, profile, now=now).decision != "trial"
-        ):
-            raise PermissionError("expired grant or changed transfer conditions")
-        reports = [release.package.evidence, *(r.evidence for r in release.replications)]
-        reports.extend(
-            o.evidence
-            for o in decision.options
-            if o.evidence and _local_ceiling(profile, o) is not None
-        )
-        until = min(
-            grant.expires_at,
-            release.package.expires_at,
-            *(e.measured_at + profile.max_age_days * 86400 + 1 for e in reports),
-            *(r.expires_at for r in release.replications if r.expires_at),
-            *(f["expires_at"] for f in candidate.facts.values() if f.get("expires_at")),
-        )
-        if now >= until:
-            raise PermissionError("screened comparison expired")
-        return _Study(study_id, decision, policy, pinned, release, grant, until)
+        refresh = _Refresh(invalidate)
+        with refresh.guard():
+            # Read host context only after authenticating the study and grant.
+            if not isinstance(candidate, Candidate):
+                candidate = candidate()
+                if (
+                    not isinstance(candidate, Candidate)
+                    or candidate.root != decision.chosen.candidate
+                ):
+                    raise PermissionError("the current candidate differs from its grant")
+            self._methods(host, profile, decision)
+            if not _active(host, self._now(), grant.expires_at):
+                raise PermissionError("expired grant or changed transfer conditions")
+            pinned = _Pinned(source, decision, candidate, self._now, refresh)
+            release = pinned.get(candidate.package)
+            now = int(self._now())
+            if (
+                now < decision.screened_at
+                or not _active(host, now, grant.expires_at)
+                or not _matches(candidate, decision, release, now)
+                or assess(release, profile, now=now).decision != "trial"
+            ):
+                raise PermissionError("expired grant or changed transfer conditions")
+            reports = [release.package.evidence, *(r.evidence for r in release.replications)]
+            reports.extend(
+                o.evidence
+                for o in decision.options
+                if o.evidence and _local_ceiling(profile, o) is not None
+            )
+            until = min(
+                grant.expires_at,
+                release.package.expires_at,
+                *(e.measured_at + profile.max_age_days * 86400 + 1 for e in reports),
+                *(r.expires_at for r in release.replications if r.expires_at),
+                *(f["expires_at"] for f in candidate.facts.values() if f.get("expires_at")),
+            )
+            if now >= until:
+                raise PermissionError("screened comparison expired")
+            return _Study(study_id, decision, policy, pinned, release, grant, until)
 
     def trial(
         self,
@@ -704,24 +752,25 @@ class Agent(Journal):
     ) -> Host:
         """Approve and lease advice for an already funded local route. No deployment."""
         integer(lease_seconds, 1, 60)
-        study = self._open(source, host, profile, study_id, current(), grant, "advise")
-        key = study.trial_id
-        with self._db() as db:
-            self._eligible(db, study, profile, int(self._now()))
-            failures = self._invalidations(db, key)
-        v1 = _StudyRecipient(self, study)
-        approval = v1.approve(study.pinned, host, profile, trial_id=key, expires_at=study.until)
-        bound = v1.bind(
-            study.pinned,
-            host,
-            profile,
-            trial_id=key,
-            approval_id=approval,
-            lease_seconds=lease_seconds,
-        )
-        spec = bound.discovery
-        assert spec is not None and spec.advice is not None
-        advice = spec.advice
+        study = self._open(source, host, profile, study_id, current, grant, "advise")
+        with study.pinned.refresh.guard():
+            key = study.trial_id
+            with self._db() as db:
+                self._eligible(db, study, profile, int(self._now()))
+                failures = self._invalidations(db, key)
+            v1 = _StudyRecipient(self, study)
+            approval = v1.approve(study.pinned, host, profile, trial_id=key, expires_at=study.until)
+            bound = v1.bind(
+                study.pinned,
+                host,
+                profile,
+                trial_id=key,
+                approval_id=approval,
+                lease_seconds=lease_seconds,
+            )
+            spec = bound.discovery
+            assert spec is not None and spec.advice is not None
+            advice = spec.advice
 
         def permitted() -> bool:
             # Only local reads on the dispatch path. Registry state is rechecked on renewal.

@@ -5208,6 +5208,7 @@
         "H-90",
         "H-91",
         "H-92",
+        "H-93",
         "R-23",
         "R-25",
         "X-09",
@@ -5878,14 +5879,22 @@
         "X-15",
         "X-16"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "EX-5",
         "T-09"
       ],
       "acceptance": "Withdraw previously permitted use following a failed authority refresh, including independent registry errors and restart. Preserve unrelated lease scopes.",
       "limit": "A failed refresh is evidence of missing authority. The host controls availability and active remote callbacks.",
-      "refs": [],
+      "refs": [
+        "src/librsi/exchange/recipient/workflow.py",
+        "docs/exchange-recipient.md",
+        "tests/test_exchange_lease_refresh.py",
+        "tests/test_exchange_lease_refresh.py::test_registry_failure_disables_older_leases_until_a_successful_new_bind",
+        "tests/test_exchange_lease_refresh.py::test_local_refresh_failure_disables_the_lease_even_after_facts_recover",
+        "tests/test_exchange_lease_refresh.py::test_rejected_authority_cannot_read_context_or_invalidate_a_lease",
+        "tests/test_exchange_lease_refresh.py::test_database_failure_at_final_monitor_read_preserves_the_charged_result"
+      ],
       "effect": "not applicable"
     },
     "E-39": {
@@ -5904,6 +5913,22 @@
       ],
       "acceptance": "Run isolated cold and warm trials with separate training and independent checks on two operations. Measure all stage costs including holds, compare callback forecasts with observed costs and a simple direct implementation.",
       "limit": "One local Python example is not representative of all hosting conditions or applications.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-93": {
+      "title": "Propagate confirmed registry changes to matching recipient leases",
+      "needs": [
+        "H-92"
+      ],
+      "state": "planned",
+      "links": [
+        "EX-5",
+        "T-08",
+        "T-09"
+      ],
+      "acceptance": "Invalidate matching uses after an authenticated package or graph change, with positive controls for independent local graphs, unrelated scopes and transient source failures.",
+      "limit": "A snapshot from another source or an unverified failure is insufficient to change authority. Hosts are responsible for connecting the intended registry.",
       "refs": [],
       "effect": "not applicable"
     }
