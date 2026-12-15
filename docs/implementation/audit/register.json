@@ -984,6 +984,7 @@
         "H-18",
         "H-19",
         "H-20",
+        "H-21",
         "R-01",
         "R-04",
         "R-05",
@@ -1329,6 +1330,24 @@
         "tests/test_audit_watch.py::test_missing_release_cannot_be_retired_from_an_altered_snapshot",
         "tests/test_audit_watch.py::test_legacy_upgrade_resumes_original_cursor_and_preserves_retention",
         "tests/test_audit_watch.py::test_normal_reads_and_pruning_validate_only_requested_rows"
+      ],
+      "effect": "not applicable"
+    },
+    "H-21": {
+      "title": "Learn and independently test intermediate objectives",
+      "needs": [
+        "A-02"
+      ],
+      "state": "checked",
+      "links": [
+        "EVA-002"
+      ],
+      "acceptance": "Compare a frozen diagnostic rule against both constant predictions on unseen families. Preserve guardrails, direct evidence custody and the final gate.",
+      "limit": "The host supplies truthful observations, independently sampled families and durable evidence storage. No inference about deployed accuracy.",
+      "refs": [
+        "tests/test_audit_intermediate.py::test_intake_goal_infers_one_threshold_then_only_reorders_fresh_development",
+        "tests/test_audit_intermediate.py::test_fast_responses_overfit_then_fail_without_selecting_another_rule_on_holdout",
+        "tests/test_audit_intermediate.py::test_one_urgent_miss_vetoes_a_predictor_with_good_aggregate_skill"
       ],
       "effect": "not applicable"
     }

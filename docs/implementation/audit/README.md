@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 356 | 185
-partial | 29 | 10
+covered | 357 | 186
+partial | 28 | 9
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -65,6 +65,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-17](#h-17) Bind generated program review to application | H-04, A-02 | checked | not applicable
 3 | [H-19](#h-19) Protect final partitions and distinguish recovery from ordinary work | E-02 | checked | not applicable
 3 | [H-20](#h-20) Bind watch deliveries to stored events and a consistent observation time | A-05 | checked | not applicable
+3 | [H-21](#h-21) Learn and independently test intermediate objectives | A-02 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -78,7 +79,7 @@ Wave | Task | Needs | State | Effect
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05 | planned | untested
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -757,3 +758,17 @@ Related work includes T-18.
 - [`test_missing_release_cannot_be_retired_from_an_altered_snapshot`](../../../tests/test_audit_watch.py#L127)
 - [`test_legacy_upgrade_resumes_original_cursor_and_preserves_retention`](../../../tests/test_audit_watch.py#L244)
 - [`test_normal_reads_and_pruning_validate_only_requested_rows`](../../../tests/test_audit_watch.py#L302)
+
+### H-21
+
+**Learn and independently test intermediate objectives**
+
+Compare a frozen diagnostic rule against both constant predictions on unseen families. Preserve guardrails, direct evidence custody and the final gate.
+
+The host supplies truthful observations, independently sampled families and durable evidence storage. No inference about deployed accuracy.
+
+Related work includes EVA-002.
+
+- [`test_intake_goal_infers_one_threshold_then_only_reorders_fresh_development`](../../../tests/test_audit_intermediate.py#L232)
+- [`test_fast_responses_overfit_then_fail_without_selecting_another_rule_on_holdout`](../../../tests/test_audit_intermediate.py#L282)
+- [`test_one_urgent_miss_vetoes_a_predictor_with_good_aggregate_skill`](../../../tests/test_audit_intermediate.py#L319)

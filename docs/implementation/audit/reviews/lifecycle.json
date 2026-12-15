@@ -47,16 +47,27 @@
   "EVA-002": {
     "source": [
       "src/librsi/intake/agent.py::IntakeAgent.prepare",
-      "src/librsi/objectives.py::Objective.interpret"
+      "src/librsi/objectives.py::Objective.interpret",
+      "src/librsi/intermediate.py::study",
+      "src/librsi/intermediate.py::Reading.inputs",
+      "src/librsi/intermediate.py::_label",
+      "src/librsi/intermediate.py::_infer",
+      "src/librsi/intermediate.py::Report.prioritize"
     ],
     "tests": [
       "tests/test_goal_intake.py::test_broad_goal_becomes_measured_native_request_and_survives_restart",
       "tests/test_goal_intake.py::test_model_cannot_invent_metrics_or_weaken_host_floor",
-      "tests/test_autonomous.py::test_objectives_keep_primary_directions_absolute_constraints_and_valid_values"
+      "tests/test_autonomous.py::test_objectives_keep_primary_directions_absolute_constraints_and_valid_values",
+      "tests/test_audit_intermediate.py::test_intake_goal_infers_one_threshold_then_only_reorders_fresh_development",
+      "tests/test_audit_intermediate.py::test_fast_responses_overfit_then_fail_without_selecting_another_rule_on_holdout",
+      "tests/test_audit_intermediate.py::test_one_urgent_miss_vetoes_a_predictor_with_good_aggregate_skill",
+      "tests/test_audit_intermediate.py::test_cross_stage_overlap_is_rejected_before_direct_labels_are_read",
+      "tests/test_audit_intermediate.py::test_repeated_variants_in_two_groups_cannot_manufacture_predictive_confidence",
+      "tests/test_audit_intermediate.py::test_incomplete_goal_evidence_cannot_be_dropped_from_the_screen"
     ],
-    "verdict": "partial",
-    "finding": "Intake selects a registered metric and effect threshold, with tests checking two proposed hypotheses and rejection of invented metrics. Free text outside the recognized direction syntax maps to a host utility.",
-    "gap": "The test demonstrates translation to an available criterion. It does not derive and validate an intermediate objective as a predictor of the original goal."
+    "verdict": "covered",
+    "finding": "Intake selects a registered metric and effect threshold, with tests checking two proposed hypotheses and rejection of invented metrics. Free text outside the recognized direction syntax maps to a host utility. An opt-in study now learns a threshold and tests it against paired direct outcomes in separate groups. A tempting speed proxy failed its held-out screen. One protected miss vetoed an otherwise accurate predictor. Supported rules only prioritize new development work.",
+    "gap": ""
   },
   "EVA-003": {
     "source": [
