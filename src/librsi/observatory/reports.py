@@ -1,0 +1,114 @@
+"""Read-only event and report projections shared by the CLI, web app and agents."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from importlib.resources import files
+
+from .contracts import Document, digest
+from .journal import SCHEMA, CorruptHistory
+
+RECORDING = "example-archive"
+
+
+def recording(through: int | None = None) -> Document:
+    raw = files(__package__).joinpath("static", "example.json").read_bytes()
+    if (
+        hashlib.sha256(raw).hexdigest()
+        != "10bb7d3988a13c0b5d07c0f3343ad6164d8e00141d6c0b6b84513ec64af0d90a"
+    ):
+        raise CorruptHistory("Incomplete recording")
+    data = json.loads(raw)
+    events = data["events"]
+    if data["schema"] != SCHEMA or not events or data["mode"] != "demo":
+        raise CorruptHistory("Missing example")
+    for seq, event in enumerate(events, 1):
+        head = {k: v for k, v in event.items() if k != "revision"}
+        if (
+            seq != event["seq"]
+            or digest(head) != event["revision"]
+            or (seq > 1 and event["previous"] != events[seq - 2]["revision"])
+        ):
+            raise CorruptHistory("Invalid example")
+    n = len(events) if through is None else through
+    if type(n) is not int or not 1 <= n <= len(events):
+        raise ValueError("Invalid playback position")
+    visible = events[:n]
+    last = visible[-1]
+    usage = {}
+    for item in visible:
+        usage.update(item.get("usage", {}))
+    return dict(
+        schema=SCHEMA,
+        mode="example",
+        id=RECORDING,
+        recorded_run=data["id"],
+        started=data["started"],
+        plan=data["plan"],
+        seq=n,
+        updated=last["at"],
+        revision=last["revision"],
+        state=last["state"],
+        events=visible,
+        outcome=last.get("outcome"),
+        usage=usage,
+    )
+
+
+def report(run: Document) -> str:
+    meta = run["plan"]
+    scope = {
+        "example": "Recorded example",
+        "demo": "Local demonstration",
+        "live": "Registered investigation",
+    }[run["mode"]]
+    lines = [
+        meta["title"],
+        "=" * len(meta["title"]),
+        "",
+        f"{scope} · {run['id']} · {run['state']}",
+        run["started"],
+        "",
+        meta["objective"],
+        meta["workload"],
+        meta["method"],
+        " · ".join(meta["constraints"]),
+    ]
+    end = run.get("outcome")
+    if end:
+        lines.extend(["", "Decision", end["decision"], end["title"], end["summary"]])
+        for k, text in (
+            ("baseline", "Baseline"),
+            ("observed", "Best observed"),
+            ("verified", "Independent check"),
+            ("approved", "Approved"),
+            ("active", "In use"),
+        ):
+            lines.append(f"{text}  {end[k] or 'Not recorded'}")
+        lines.extend(["", "Limits", end["limitation"], "", "Next step", end["next_step"]])
+    else:
+        lines.extend(
+            [
+                "",
+                "No terminal decision in this snapshot.",
+                run["events"][-1]["title"],
+                run["events"][-1].get("detail", ""),
+            ]
+        )
+    lines.extend(["", "Usage and ceilings"])
+    for key in dict.fromkeys([*meta["limits"], *run["usage"]]):
+        units = run["usage"].get(key)
+        cap = meta["limits"].get(key)
+        used = "unknown" if units is None else f"{units:g}"
+        lines.append(f"{key}  {used}" + (f" of {cap:g}" if cap is not None else ""))
+    if run["state"] != "completed":
+        lines.append("Usage may be incomplete. Check outstanding operations before retrying.")
+    for event in run["events"]:
+        if event["kind"] in {"finding", "decision", "experiment"}:
+            lines.extend(["", f"{event['seq']}. {event['title']}", event["detail"]])
+            for field in ("limitation", "next_step", "source"):
+                if event.get(field):
+                    lines.append(event[field])
+    lines.extend(["", f"Snapshot {run['seq']} · {run['updated']}", run["revision"]])
+    return "\n".join(lines) + "\n"

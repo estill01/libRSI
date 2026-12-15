@@ -50,11 +50,15 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Store ordered observations per run in SQLite. Enforce exact submission replay, independent workspace identity, integrity checks and read-only snapshots.",
       "verify": "Race submissions, interrupt a worker, reopen a journal and change one event.",
       "limit": "A local disk and its operator are trusted.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/journal.py",
+        "tests/test_observe_workspace.py::test_duplicate_concurrent_submission_restart_and_edit",
+        "tests/test_observe_workspace.py::test_interrupted_without_dispatch_or_mutating_read"
+      ]
     },
     {
       "id": "O-04",
@@ -63,11 +67,15 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "active",
+      "status": "measured",
       "acceptance": "Package an objective, baselines, alternatives, protected answers and a separate qualification panel. Report an unchanged active default.",
       "verify": "Run the installed comparison twice and reconcile its observations with native results.",
       "limit": "Demonstration inputs do not measure production performance.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/_archive_demo.py",
+        "src/librsi/observatory/static/example.json",
+        "tests/test_observe_workspace.py::test_archive_matches_independent_panel_and_recording"
+      ]
     },
     {
       "id": "O-05",
@@ -77,7 +85,7 @@
         "O-03",
         "O-04"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Offer observe and demo commands, project preparation, local URL, optional browser, port fallback and clean shutdown using the server extra.",
       "verify": "Start on a busy port and a free one. Repeat from a clean environment and check help without optional dependencies.",
       "limit": "No public multi-user control plane.",
@@ -90,7 +98,7 @@
       "depends_on": [
         "O-05"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Keep reads passive. Require explicit same-origin writes, scope projects at startup, deny arbitrary paths and isolate live work from examples.",
       "verify": "Record journal, callback and provider state across read requests. Exercise invalid origins and revoked authority.",
       "limit": "Loopback does not isolate a compromised operating system.",
@@ -103,7 +111,7 @@
       "depends_on": [
         "O-05"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Show a useful first screen, a single launch, running activity, budget and an inspectable result without configuring a provider.",
       "verify": "Operate an actual browser against the local server and inspect screenshots.",
       "limit": "A short investigation can finish before the next poll.",
@@ -116,11 +124,16 @@
       "depends_on": [
         "O-03"
       ],
-      "status": "planned",
+      "status": "checked",
       "acceptance": "Gate new work at safe points, retain prior charges and interrupted events, avoid orphan operations, and never retry ambiguous work silently.",
       "verify": "Test pause, resume, stop, loss of ownership and concurrent controls.",
       "limit": "Already dispatched host operations can finish.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/supervisor.py",
+        "tests/test_observe_workspace.py::test_pause_stop_and_retained_charges",
+        "tests/test_observe_workspace.py::test_inflight_final_bill_and_failure_privacy",
+        "tests/test_observe_workspace.py::test_interrupted_without_dispatch_or_mutating_read"
+      ]
     },
     {
       "id": "O-09",
@@ -156,7 +169,7 @@
       "depends_on": [
         "O-03"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Index substantive findings with decisions, contexts, revisions, constraints and costs. Export a consistent snapshot with traceable sources.",
       "verify": "Read both reports and compare to the journal including negative and incomplete outcomes.",
       "limit": "The host decides which information may be shared.",
@@ -272,11 +285,15 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "active",
+      "status": "measured",
       "acceptance": "Exercise actual selector research, retain the direct competitor, overhead, refusal and any failed qualification.",
       "verify": "Recheck decisions and costs. Compare interpretation with E2E-009.",
       "limit": "No general recursive gain is assumed.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/_recursion_demo.py",
+        "tests/test_observe_learning.py::test_paid_selector_reuse_direct_control_and_failure_on_shift",
+        "tests/test_observe_learning.py::test_damaged_history_blocks_reuse"
+      ]
     },
     {
       "id": "O-20",

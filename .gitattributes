@@ -3,3 +3,4 @@ docs/benchmarks/native-sequence/** -text
 docs/benchmarks/setup-sequence/** -text
 docs/benchmarks/meta-diagnosis/** -text
 docs/assets/native-sequence-*.svg binary
+src/librsi/observatory/static/example.json -text

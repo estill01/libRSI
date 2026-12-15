@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-03, O-04, O-12, O-13, O-16, O-19, O-20, O-25
+**Frontier** O-05, O-11, O-12, O-13, O-16, O-20, O-25
 
 ```mermaid
 flowchart TD
@@ -130,24 +130,24 @@ Wave | Work | Owner | Needs | Status
 2 | [O-20](#o-20) Register optional connections | Models | O-01 | active
 2 | [O-25](#o-25) Opt in to a compatible registry | Network | O-01 | active
 2 | [O-35](#o-35) Obtain independent transfer outcomes | Evidence | O-01 | external
-3 | [O-03](#o-03) Keep a durable local history | Runtime | O-02 | active
-3 | [O-04](#o-04) Run one real offline comparison | Demos | O-02 | active
+3 | [O-03](#o-03) Keep a durable local history | Runtime | O-02 | checked
+3 | [O-04](#o-04) Run one real offline comparison | Demos | O-02 | measured
 3 | [O-12](#o-12) Observe an existing workspace | Integration | O-02 | active
 3 | [O-13](#o-13) Ground a goal before spending | Integration | O-02 | active
 3 | [O-16](#o-16) Reopen experience after change | Demos | O-02 | active
 3 | [O-17](#o-17) Test applicability and exceptions | Demos | O-02 | checked
 3 | [O-18](#o-18) Price further research | Demos | O-02 | checked
-3 | [O-19](#o-19) Investigate the search procedure | Demos | O-02 | active
+3 | [O-19](#o-19) Investigate the search procedure | Demos | O-02 | measured
 3 | [O-21](#o-21) Route authorized reasoning | Models | O-20 | planned
 3 | [O-24](#o-24) Demonstrate two independent instances | Network | O-02 | checked
-4 | [O-05](#o-05) Launch and stop on loopback | Runtime | O-03, O-04 | planned
-4 | [O-08](#o-08) Pause, cancel and recover | Runtime | O-03 | planned
-4 | [O-11](#o-11) Publish scoped human and JSON reports | Runtime | O-03 | planned
+4 | [O-05](#o-05) Launch and stop on loopback | Runtime | O-03, O-04 | active
+4 | [O-08](#o-08) Pause, cancel and recover | Runtime | O-03 | checked
+4 | [O-11](#o-11) Publish scoped human and JSON reports | Runtime | O-03 | active
 4 | [O-14](#o-14) Run a bounded host investigation | Integration | O-13, O-03 | planned
 4 | [O-15](#o-15) Show autonomous exploration | Demos | O-04, O-13 | planned
 4 | [O-22](#o-22) Test learned routing and fallback | Models | O-02, O-21 | planned
-5 | [O-06](#o-06) Separate observation from authority | Runtime | O-05 | planned
-5 | [O-07](#o-07) Watch a first investigation | Interface | O-05 | planned
+5 | [O-06](#o-06) Separate observation from authority | Runtime | O-05 | active
+5 | [O-07](#o-07) Watch a first investigation | Interface | O-05 | active
 5 | [O-23](#o-23) Use a provider in a real workflow | Models | O-14, O-21 | planned
 5 | [O-30](#o-30) Curate and present the catalog | Demos | O-04, O-15, O-16, O-17, O-18, O-19, O-22, O-24 | planned
 5 | [O-31](#o-31) Document first use and extension | Integration | O-05, O-12, O-14, O-25 | planned
@@ -221,6 +221,10 @@ Store ordered observations per run in SQLite. Enforce exact submission replay, i
 
 A local disk and its operator are trusted.
 
+- [`journal.py`](../../../src/librsi/observatory/journal.py)
+- [`test_duplicate_concurrent_submission_restart_and_edit`](../../../tests/test_observe_workspace.py)
+- [`test_interrupted_without_dispatch_or_mutating_read`](../../../tests/test_observe_workspace.py)
+
 ### O-04
 
 Package an objective, baselines, alternatives, protected answers and a separate qualification panel. Report an unchanged active default.
@@ -228,6 +232,10 @@ Package an objective, baselines, alternatives, protected answers and a separate 
 **Verification** · Run the installed comparison twice and reconcile its observations with native results.
 
 Demonstration inputs do not measure production performance.
+
+- [`_archive_demo.py`](../../../src/librsi/observatory/_archive_demo.py)
+- [`example.json`](../../../src/librsi/observatory/static/example.json)
+- [`test_archive_matches_independent_panel_and_recording`](../../../tests/test_observe_workspace.py)
 
 ### O-12
 
@@ -287,6 +295,10 @@ Exercise actual selector research, retain the direct competitor, overhead, refus
 
 No general recursive gain is assumed.
 
+- [`_recursion_demo.py`](../../../src/librsi/observatory/_recursion_demo.py)
+- [`test_paid_selector_reuse_direct_control_and_failure_on_shift`](../../../tests/test_observe_learning.py)
+- [`test_damaged_history_blocks_reuse`](../../../tests/test_observe_learning.py)
+
 ### O-21
 
 Use the existing router for automatic choices. Preserve no-model and manual modes, budgets, role and effort pins, disclosure and measured or unknown usage.
@@ -322,6 +334,11 @@ Gate new work at safe points, retain prior charges and interrupted events, avoid
 **Verification** · Test pause, resume, stop, loss of ownership and concurrent controls.
 
 Already dispatched host operations can finish.
+
+- [`supervisor.py`](../../../src/librsi/observatory/supervisor.py)
+- [`test_pause_stop_and_retained_charges`](../../../tests/test_observe_workspace.py)
+- [`test_inflight_final_bill_and_failure_privacy`](../../../tests/test_observe_workspace.py)
+- [`test_interrupted_without_dispatch_or_mutating_read`](../../../tests/test_observe_workspace.py)
 
 ### O-11
 

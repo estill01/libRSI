@@ -1,0 +1,1092 @@
+{
+  "id": "demo-31d468c9189048c2a99498e43591a974",
+  "mode": "demo",
+  "plan": {
+    "available": true,
+    "capability": "Optimization",
+    "constraints": [
+      "Exact decoding",
+      "No model calls",
+      "Recommendation only"
+    ],
+    "key": "archive",
+    "limits": {
+      "compute_units": 106,
+      "cost_usd": 0,
+      "evaluations": 11,
+      "model_calls": 0,
+      "tokens": 0
+    },
+    "method": "Search nine zlib levels, then compare the winner with level 1 on eight unseen days.",
+    "missing": [],
+    "objective": "Minimize average file size while preserving every log entry.",
+    "requires": [],
+    "setup": "",
+    "summary": "Find the smallest archive that preserves every byte of a day’s traffic.",
+    "title": "Shrink log archives",
+    "workload": "Generated access logs · measured compression"
+  },
+  "schema": "librsi.observatory/v1",
+  "started": "2026-12-15T17:15:08.803+00:00",
+  "state": "completed",
+  "updated": "2026-12-15T17:15:11.715+00:00",
+  "seq": 17,
+  "revision": "62c7dc65dc3a23153b116c00bee822da705c2e438869e103466cc22bc0397abd",
+  "events": [
+    {
+      "at": "2026-12-15T17:15:08.803+00:00",
+      "detail": "Minimize average file size while preserving every log entry.",
+      "kind": "status",
+      "previous": "d9580317724807a2af712d5ebf3bd8c4919a431d5ed2af9b99e1f5aea238a5d4",
+      "seq": 1,
+      "state": "queued",
+      "title": "Investigation queued",
+      "revision": "a4d88d2ae5375ef9914e832cc8c081385ab524f8f45ddbbc1c2ffd50e0d1f06b"
+    },
+    {
+      "at": "2026-12-15T17:15:08.805+00:00",
+      "detail": "Search nine zlib levels, then compare the winner with level 1 on eight unseen days.",
+      "kind": "status",
+      "previous": "a4d88d2ae5375ef9914e832cc8c081385ab524f8f45ddbbc1c2ffd50e0d1f06b",
+      "seq": 2,
+      "state": "running",
+      "title": "Investigation started",
+      "revision": "e70c30787af556749d924847ebf405e613f68bbd2237920ea7aab20d540d5cad"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:08.807+00:00",
+      "detail": "Test all nine compression levels on ten generated days of access logs. Hold eight more days back for the final comparison.",
+      "disposition": "",
+      "evidence": {
+        "fresh_groups": [
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ],
+        "seed_groups": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "zlib": "1.3.2"
+      },
+      "kind": "plan",
+      "limitation": "",
+      "next_step": "Use the current level as the baseline.",
+      "previous": "e70c30787af556749d924847ebf405e613f68bbd2237920ea7aab20d540d5cad",
+      "sample": null,
+      "seq": 3,
+      "source": "tuning.prepare",
+      "state": "running",
+      "title": "Can a different level shrink the archive?",
+      "usage": {},
+      "revision": "3a4867c641318f8240b8684c8017880e883750a246620864249d7ce619771970"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:08.986+00:00",
+      "detail": "Each compressed file must decode to the original bytes. Only the development winner can reach the fresh panel.",
+      "disposition": "",
+      "evidence": {
+        "initial": {
+          "level": 1
+        },
+        "maximum_calls": 106,
+        "splits": {
+          "development": 10,
+          "qualification": 8,
+          "validation": 0,
+          "verification": 0
+        }
+      },
+      "kind": "stage",
+      "limitation": "",
+      "next_step": "",
+      "previous": "3a4867c641318f8240b8684c8017880e883750a246620864249d7ce619771970",
+      "sample": null,
+      "seq": 4,
+      "source": "tuning.Trial.plan",
+      "state": "running",
+      "title": "Measure the incumbent, then eight alternatives",
+      "usage": {},
+      "revision": "d87a417a8f90b162bee18dbaf3a6bcd9a15db0c9e3bff4ae2304bec94ed757d6"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:09.194+00:00",
+      "detail": "93,744.7 bytes per file across 10 development days. Mean encoding time was 1.83 ms.",
+      "disposition": "observed",
+      "evidence": {
+        "bytes": [
+          93738,
+          93736,
+          93488,
+          93743,
+          93714,
+          93808,
+          93903,
+          93744,
+          93789,
+          93784
+        ],
+        "encode_ms": [
+          1.909024,
+          1.799624,
+          1.794106,
+          1.79068,
+          1.813384,
+          1.793114,
+          2.083592,
+          1.802427,
+          1.774957,
+          1.788207
+        ],
+        "level": 1,
+        "lossless_so_far": 10,
+        "mean_encode_ms": 1.8349115,
+        "panel": "development"
+      },
+      "kind": "experiment",
+      "limitation": "",
+      "next_step": "Continue the registered search.",
+      "previous": "d87a417a8f90b162bee18dbaf3a6bcd9a15db0c9e3bff4ae2304bec94ed757d6",
+      "sample": {
+        "direction": "min",
+        "label": "Level 1",
+        "metric": "Archive size",
+        "phase": "baseline",
+        "unit": "B",
+        "value": 93744.7
+      },
+      "seq": 5,
+      "source": "zlib.compress · tuning.prepare",
+      "state": "running",
+      "title": "Measure the current setting · Level 1",
+      "usage": {
+        "compute_units": 10,
+        "evaluations": 1
+      },
+      "revision": "f7d556e46dcad27420e38ec8829e3c6e690edca2d9d33c50e914474854eb3d0d"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:09.240+00:00",
+      "detail": "83,987.7 bytes per file across 10 development days. Mean encoding time was 2.50 ms.",
+      "disposition": "observed",
+      "evidence": {
+        "bytes": [
+          83908,
+          83965,
+          83969,
+          84177,
+          83837,
+          84001,
+          83983,
+          84014,
+          84081,
+          83942
+        ],
+        "encode_ms": [
+          2.403904,
+          2.415421,
+          2.422722,
+          2.724307,
+          2.541537,
+          2.492535,
+          2.456131,
+          2.619372,
+          2.483252,
+          2.42198
+        ],
+        "level": 2,
+        "lossless_so_far": 20,
+        "mean_encode_ms": 2.4981161,
+        "panel": "development"
+      },
+      "kind": "experiment",
+      "limitation": "",
+      "next_step": "Continue the registered search.",
+      "previous": "f7d556e46dcad27420e38ec8829e3c6e690edca2d9d33c50e914474854eb3d0d",
+      "sample": {
+        "direction": "min",
+        "label": "Level 2",
+        "metric": "Archive size",
+        "phase": "candidate",
+        "unit": "B",
+        "value": 83987.7
+      },
+      "seq": 6,
+      "source": "zlib.compress · tuning.prepare",
+      "state": "running",
+      "title": "Test another setting · Level 2",
+      "usage": {
+        "compute_units": 20,
+        "evaluations": 2
+      },
+      "revision": "be1d5451580dde32954f89c46626c78dea6ce7363c827daca9ffbaccd2f56682"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:09.296+00:00",
+      "detail": "78,970.8 bytes per file across 10 development days. Mean encoding time was 3.58 ms.",
+      "disposition": "observed",
+      "evidence": {
+        "bytes": [
+          78900,
+          78986,
+          78953,
+          79100,
+          78864,
+          78817,
+          79031,
+          78965,
+          79186,
+          78906
+        ],
+        "encode_ms": [
+          3.522573,
+          3.58108,
+          3.588851,
+          3.579648,
+          3.525157,
+          3.529253,
+          3.555582,
+          3.762037,
+          3.563824,
+          3.611966
+        ],
+        "level": 3,
+        "lossless_so_far": 30,
+        "mean_encode_ms": 3.5819971,
+        "panel": "development"
+      },
+      "kind": "experiment",
+      "limitation": "",
+      "next_step": "Continue the registered search.",
+      "previous": "be1d5451580dde32954f89c46626c78dea6ce7363c827daca9ffbaccd2f56682",
+      "sample": {
+        "direction": "min",
+        "label": "Level 3",
+        "metric": "Archive size",
+        "phase": "candidate",
+        "unit": "B",
+        "value": 78970.8
+      },
+      "seq": 7,
+      "source": "zlib.compress · tuning.prepare",
+      "state": "running",
+      "title": "Test another setting · Level 3",
+      "usage": {
+        "compute_units": 30,
+        "evaluations": 3
+      },
+      "revision": "798f51d32479fad2c26d3b57d85368841d55a92d2a33451b9f4735f9ec9d8bd7"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:09.355+00:00",
+      "detail": "76,069.0 bytes per file across 10 development days. Mean encoding time was 3.85 ms.",
+      "disposition": "observed",
+      "evidence": {
+        "bytes": [
+          76011,
+          75911,
+          75815,
+          76384,
+          76024,
+          76012,
+          76102,
+          76112,
+          76132,
+          76187
+        ],
+        "encode_ms": [
+          3.769758,
+          3.768356,
+          3.761365,
+          3.776768,
+          3.901602,
+          4.141366,
+          3.90675,
+          3.854072,
+          3.814594,
+          3.769338
+        ],
+        "level": 4,
+        "lossless_so_far": 40,
+        "mean_encode_ms": 3.8463969,
+        "panel": "development"
+      },
+      "kind": "experiment",
+      "limitation": "",
+      "next_step": "Continue the registered search.",
+      "previous": "798f51d32479fad2c26d3b57d85368841d55a92d2a33451b9f4735f9ec9d8bd7",
+      "sample": {
+        "direction": "min",
+        "label": "Level 4",
+        "metric": "Archive size",
+        "phase": "candidate",
+        "unit": "B",
+        "value": 76069.0
+      },
+      "seq": 8,
+      "source": "zlib.compress · tuning.prepare",
+      "state": "running",
+      "title": "Test another setting · Level 4",
+      "usage": {
+        "compute_units": 40,
+        "evaluations": 4
+      },
+      "revision": "1dfff6ebd36bee10f205cda60996854e220d3b78b589306307c9a7fe7c5b43bb"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:09.438+00:00",
+      "detail": "69,420.2 bytes per file across 10 development days. Mean encoding time was 6.17 ms.",
+      "disposition": "observed",
+      "evidence": {
+        "bytes": [
+          69422,
+          69277,
+          69356,
+          69568,
+          69304,
+          69403,
+          69442,
+          69403,
+          69583,
+          69444
+        ],
+        "encode_ms": [
+          5.704661,
+          5.814122,
+          5.749126,
+          9.730696,
+          5.714565,
+          5.718831,
+          5.768595,
+          5.734245,
+          5.742807,
+          6.004503
+        ],
+        "level": 5,
+        "lossless_so_far": 50,
+        "mean_encode_ms": 6.168215099999999,
+        "panel": "development"
+      },
+      "kind": "experiment",
+      "limitation": "",
+      "next_step": "Continue the registered search.",
+      "previous": "1dfff6ebd36bee10f205cda60996854e220d3b78b589306307c9a7fe7c5b43bb",
+      "sample": {
+        "direction": "min",
+        "label": "Level 5",
+        "metric": "Archive size",
+        "phase": "candidate",
+        "unit": "B",
+        "value": 69420.2
+      },
+      "seq": 9,
+      "source": "zlib.compress · tuning.prepare",
+      "state": "running",
+      "title": "Test another setting · Level 5",
+      "usage": {
+        "compute_units": 50,
+        "evaluations": 5
+      },
+      "revision": "5f331922cdb50c5d7d27d3924dc42d9b1132d6e8f950188518c6105ba6c49caa"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:09.569+00:00",
+      "detail": "66,577.9 bytes per file across 10 development days. Mean encoding time was 10.77 ms.",
+      "disposition": "observed",
+      "evidence": {
+        "bytes": [
+          66670,
+          66422,
+          66594,
+          66598,
+          66594,
+          66549,
+          66497,
+          66579,
+          66670,
+          66606
+        ],
+        "encode_ms": [
+          10.919079,
+          11.060026,
+          10.562934,
+          10.993749,
+          10.554031,
+          10.642451,
+          10.816768,
+          10.92003,
+          10.701899,
+          10.557295
+        ],
+        "level": 6,
+        "lossless_so_far": 60,
+        "mean_encode_ms": 10.7728262,
+        "panel": "development"
+      },
+      "kind": "experiment",
+      "limitation": "",
+      "next_step": "Continue the registered search.",
+      "previous": "5f331922cdb50c5d7d27d3924dc42d9b1132d6e8f950188518c6105ba6c49caa",
+      "sample": {
+        "direction": "min",
+        "label": "Level 6",
+        "metric": "Archive size",
+        "phase": "candidate",
+        "unit": "B",
+        "value": 66577.9
+      },
+      "seq": 10,
+      "source": "zlib.compress · tuning.prepare",
+      "state": "running",
+      "title": "Test another setting · Level 6",
+      "usage": {
+        "compute_units": 60,
+        "evaluations": 6
+      },
+      "revision": "88c0db163d3df31dcb724d1bdb393e7b612631d6f2af63296954a50c437c4f0d"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:09.735+00:00",
+      "detail": "65,097.8 bytes per file across 10 development days. Mean encoding time was 14.45 ms.",
+      "disposition": "observed",
+      "evidence": {
+        "bytes": [
+          65058,
+          65038,
+          65173,
+          65105,
+          65095,
+          65106,
+          65032,
+          65106,
+          65138,
+          65127
+        ],
+        "encode_ms": [
+          14.417306,
+          14.236439,
+          14.253284,
+          14.387121,
+          14.562971,
+          14.361083,
+          14.46722,
+          14.73862,
+          14.643971,
+          14.404687
+        ],
+        "level": 7,
+        "lossless_so_far": 70,
+        "mean_encode_ms": 14.4472702,
+        "panel": "development"
+      },
+      "kind": "experiment",
+      "limitation": "",
+      "next_step": "Continue the registered search.",
+      "previous": "88c0db163d3df31dcb724d1bdb393e7b612631d6f2af63296954a50c437c4f0d",
+      "sample": {
+        "direction": "min",
+        "label": "Level 7",
+        "metric": "Archive size",
+        "phase": "candidate",
+        "unit": "B",
+        "value": 65097.8
+      },
+      "seq": 11,
+      "source": "zlib.compress · tuning.prepare",
+      "state": "running",
+      "title": "Test another setting · Level 7",
+      "usage": {
+        "compute_units": 70,
+        "evaluations": 7
+      },
+      "revision": "7b49b32c142150117c6f4586221fca1e846ac2da5a41a161618266774e5ecdc7"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:10.229+00:00",
+      "detail": "62,791.2 bytes per file across 10 development days. Mean encoding time was 46.74 ms.",
+      "disposition": "observed",
+      "evidence": {
+        "bytes": [
+          62746,
+          62696,
+          62739,
+          62847,
+          62741,
+          62897,
+          62714,
+          62872,
+          62830,
+          62830
+        ],
+        "encode_ms": [
+          46.917712,
+          45.103027,
+          46.80084,
+          46.294404,
+          52.522596,
+          46.450924,
+          45.245027,
+          45.377841,
+          46.361352,
+          46.337077
+        ],
+        "level": 8,
+        "lossless_so_far": 80,
+        "mean_encode_ms": 46.74108,
+        "panel": "development"
+      },
+      "kind": "experiment",
+      "limitation": "",
+      "next_step": "Continue the registered search.",
+      "previous": "7b49b32c142150117c6f4586221fca1e846ac2da5a41a161618266774e5ecdc7",
+      "sample": {
+        "direction": "min",
+        "label": "Level 8",
+        "metric": "Archive size",
+        "phase": "candidate",
+        "unit": "B",
+        "value": 62791.2
+      },
+      "seq": 12,
+      "source": "zlib.compress · tuning.prepare",
+      "state": "running",
+      "title": "Test another setting · Level 8",
+      "usage": {
+        "compute_units": 80,
+        "evaluations": 8
+      },
+      "revision": "b7d33774073d75e8c04135db7e4c721d34ea90d9770b5d12c7d9be90190c970c"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:10.810+00:00",
+      "detail": "62,479.2 bytes per file across 10 development days. Mean encoding time was 55.57 ms.",
+      "disposition": "observed",
+      "evidence": {
+        "bytes": [
+          62453,
+          62375,
+          62448,
+          62522,
+          62433,
+          62561,
+          62430,
+          62509,
+          62528,
+          62533
+        ],
+        "encode_ms": [
+          55.018706,
+          54.586499,
+          55.332128,
+          55.401771,
+          55.441238,
+          55.609347,
+          56.60239,
+          55.249106,
+          56.203122,
+          56.254729
+        ],
+        "level": 9,
+        "lossless_so_far": 90,
+        "mean_encode_ms": 55.569903599999996,
+        "panel": "development"
+      },
+      "kind": "experiment",
+      "limitation": "",
+      "next_step": "Compare the winner on new files.",
+      "previous": "b7d33774073d75e8c04135db7e4c721d34ea90d9770b5d12c7d9be90190c970c",
+      "sample": {
+        "direction": "min",
+        "label": "Level 9",
+        "metric": "Archive size",
+        "phase": "candidate",
+        "unit": "B",
+        "value": 62479.2
+      },
+      "seq": 13,
+      "source": "zlib.compress · tuning.prepare",
+      "state": "running",
+      "title": "Test another setting · Level 9",
+      "usage": {
+        "compute_units": 90,
+        "evaluations": 9
+      },
+      "revision": "089cee0a158d1f366ede86286d1d04695472a3ade0eb5d97d09e6abd9272890c"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:10.961+00:00",
+      "detail": "93,671.5 bytes per file across 8 fresh days. Mean encoding time was 1.84 ms.",
+      "disposition": "observed",
+      "evidence": {
+        "bytes": [
+          93711,
+          93498,
+          93725,
+          93701,
+          93387,
+          93832,
+          93721,
+          93797
+        ],
+        "encode_ms": [
+          1.771932,
+          1.836638,
+          1.776589,
+          1.77691,
+          1.784181,
+          2.073667,
+          1.79775,
+          1.884568
+        ],
+        "level": 1,
+        "lossless_so_far": 98,
+        "mean_encode_ms": 1.837779375,
+        "panel": "qualification"
+      },
+      "kind": "experiment",
+      "limitation": "",
+      "next_step": "Check the challenger.",
+      "previous": "089cee0a158d1f366ede86286d1d04695472a3ade0eb5d97d09e6abd9272890c",
+      "sample": {
+        "direction": "min",
+        "label": "Level 1",
+        "metric": "Archive size",
+        "phase": "qualification",
+        "unit": "B",
+        "value": 93671.5
+      },
+      "seq": 14,
+      "source": "zlib.compress · tuning.prepare",
+      "state": "running",
+      "title": "Check the incumbent on fresh days · Level 1",
+      "usage": {
+        "compute_units": 98,
+        "evaluations": 10
+      },
+      "revision": "996a06c397b3612818f0d02d326010b9b94c96f88677aebef13bc3a5b23fd483"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:11.428+00:00",
+      "detail": "62,490.6 bytes per file across 8 fresh days. Mean encoding time was 55.74 ms.",
+      "disposition": "observed",
+      "evidence": {
+        "bytes": [
+          62488,
+          62487,
+          62460,
+          62562,
+          62467,
+          62536,
+          62408,
+          62517
+        ],
+        "encode_ms": [
+          55.656937,
+          55.357585,
+          55.729914,
+          55.857032,
+          55.622846,
+          54.79055,
+          57.038353,
+          55.903221
+        ],
+        "level": 9,
+        "lossless_so_far": 106,
+        "mean_encode_ms": 55.74455475,
+        "panel": "qualification"
+      },
+      "kind": "experiment",
+      "limitation": "",
+      "next_step": "Inspect the paired results.",
+      "previous": "996a06c397b3612818f0d02d326010b9b94c96f88677aebef13bc3a5b23fd483",
+      "sample": {
+        "direction": "min",
+        "label": "Level 9",
+        "metric": "Archive size",
+        "phase": "qualification",
+        "unit": "B",
+        "value": 62490.625
+      },
+      "seq": 15,
+      "source": "zlib.compress · tuning.prepare",
+      "state": "running",
+      "title": "Check the frozen challenger · Level 9",
+      "usage": {
+        "compute_units": 106,
+        "evaluations": 11
+      },
+      "revision": "424941afd2a29f3bd1858ef1316afaa4acaf71d1626931ee7f4e94579bff4138"
+    },
+    {
+      "actor": "",
+      "at": "2026-12-15T17:15:11.712+00:00",
+      "detail": "Level 9 averaged 62,490.6 bytes instead of 93,671.5. All 106 of 106 files decoded exactly. Encoding time changed by +53.91 ms per fresh file.",
+      "disposition": "qualified",
+      "evidence": {
+        "accepted": true,
+        "comparison_root": "190bc0a6395bca29a20d072cbe8961e1ddbd1b84f239d5b9de3d01aa588cdba3",
+        "decoded": 106,
+        "encode_delta_ms": 53.906775375,
+        "paired": {
+          "alpha": 0.05,
+          "baseline": 93671.5,
+          "candidate": 62490.625,
+          "deltas": [
+            31223.0,
+            31011.0,
+            31265.0,
+            31139.0,
+            30920.0,
+            31296.0,
+            31313.0,
+            31280.0
+          ],
+          "losses": 0,
+          "lower": 31059.290144807546,
+          "mean": 31180.875,
+          "method": "student",
+          "n": 8,
+          "ratios": {
+            "lower": [
+              2484743211584603773569,
+              80000000000000000
+            ],
+            "upper": [
+              2504196788415396226431,
+              80000000000000000
+            ]
+          },
+          "threshold": 1e-09,
+          "ties": 0,
+          "upper": 31302.459855192454,
+          "wins": 8
+        }
+      },
+      "kind": "finding",
+      "limitation": "Synthetic access logs. This choice minimizes bytes. CPU cost and delivery time need a separate comparison.",
+      "next_step": "Measure the trade-off on representative files before changing the application.",
+      "previous": "424941afd2a29f3bd1858ef1316afaa4acaf71d1626931ee7f4e94579bff4138",
+      "sample": null,
+      "seq": 16,
+      "source": "tuning.Recommendation · qualification",
+      "state": "running",
+      "title": "33.3% smaller on fresh logs",
+      "usage": {
+        "compute_units": 106.0,
+        "cost_usd": 0.0,
+        "evaluations": 11,
+        "memory_mb": 0.0,
+        "model_calls": 0,
+        "seconds": 2.7083673479937715,
+        "tokens": 0
+      },
+      "revision": "cce13ab92eefa041e22f8c332465918a0ebae22c2fddaf14e1b92c2065a2b55c"
+    },
+    {
+      "at": "2026-12-15T17:15:11.715+00:00",
+      "detail": "Level 9 averaged 62,490.6 bytes instead of 93,671.5. All 106 of 106 files decoded exactly. Encoding time changed by +53.91 ms per fresh file.",
+      "disposition": "qualified",
+      "kind": "result",
+      "outcome": {
+        "active": "Level 1",
+        "approved": "No change authorized",
+        "baseline": "Level 1 · 93,671.5 B",
+        "decision": "qualified",
+        "evidence": {
+          "decoded": 106,
+          "development_scores": [
+            {
+              "level": 2,
+              "scores": [
+                0.0,
+                -83987.7
+              ]
+            },
+            {
+              "level": 3,
+              "scores": [
+                0.0,
+                -78970.8
+              ]
+            },
+            {
+              "level": 4,
+              "scores": [
+                0.0,
+                -76069.0
+              ]
+            },
+            {
+              "level": 5,
+              "scores": [
+                0.0,
+                -69420.2
+              ]
+            },
+            {
+              "level": 6,
+              "scores": [
+                0.0,
+                -66577.9
+              ]
+            },
+            {
+              "level": 7,
+              "scores": [
+                0.0,
+                -65097.8
+              ]
+            },
+            {
+              "level": 8,
+              "scores": [
+                0.0,
+                -62791.2
+              ]
+            },
+            {
+              "level": 9,
+              "scores": [
+                0.0,
+                -62479.2
+              ]
+            }
+          ],
+          "encode_delta_ms": 53.906775375,
+          "qualification": {
+            "accepted": true,
+            "metrics": {
+              "bytes": {
+                "alpha": 0.05,
+                "baseline": 93671.5,
+                "candidate": 62490.625,
+                "deltas": [
+                  31223.0,
+                  31011.0,
+                  31265.0,
+                  31139.0,
+                  30920.0,
+                  31296.0,
+                  31313.0,
+                  31280.0
+                ],
+                "losses": 0,
+                "lower": 31059.290144807546,
+                "mean": 31180.875,
+                "method": "student",
+                "n": 8,
+                "ratios": {
+                  "lower": [
+                    2484743211584603773569,
+                    80000000000000000
+                  ],
+                  "upper": [
+                    2504196788415396226431,
+                    80000000000000000
+                  ]
+                },
+                "threshold": 1e-09,
+                "ties": 0,
+                "upper": 31302.459855192454,
+                "wins": 8
+              }
+            },
+            "violations": []
+          },
+          "receipt": "f8a42f4994d7b314333551f239ae12ed744d513d4ea8b9dddb232b9f8688e52d"
+        },
+        "limitation": "Synthetic access logs. This choice minimizes bytes. CPU cost and delivery time need a separate comparison.",
+        "next_step": "Measure the trade-off on representative files before changing the application.",
+        "observed": "Level 9 · 62,479.2 B in development",
+        "source": "tuning.Trial.run",
+        "summary": "Level 9 averaged 62,490.6 bytes instead of 93,671.5. All 106 of 106 files decoded exactly. Encoding time changed by +53.91 ms per fresh file.",
+        "title": "33.3% smaller on fresh logs",
+        "usage": {
+          "compute_units": 106.0,
+          "cost_usd": 0.0,
+          "evaluations": 11,
+          "memory_mb": 0.0,
+          "model_calls": 0,
+          "seconds": 2.7083673479937715,
+          "tokens": 0
+        },
+        "verified": "Level 9 · 62,490.6 B on 8 new files"
+      },
+      "previous": "cce13ab92eefa041e22f8c332465918a0ebae22c2fddaf14e1b92c2065a2b55c",
+      "seq": 17,
+      "source": "tuning.Trial.run",
+      "state": "completed",
+      "title": "33.3% smaller on fresh logs",
+      "usage": {
+        "compute_units": 106.0,
+        "cost_usd": 0.0,
+        "evaluations": 11,
+        "memory_mb": 0.0,
+        "model_calls": 0,
+        "seconds": 2.7083673479937715,
+        "tokens": 0
+      },
+      "revision": "62c7dc65dc3a23153b116c00bee822da705c2e438869e103466cc22bc0397abd"
+    }
+  ],
+  "outcome": {
+    "active": "Level 1",
+    "approved": "No change authorized",
+    "baseline": "Level 1 · 93,671.5 B",
+    "decision": "qualified",
+    "evidence": {
+      "decoded": 106,
+      "development_scores": [
+        {
+          "level": 2,
+          "scores": [
+            0.0,
+            -83987.7
+          ]
+        },
+        {
+          "level": 3,
+          "scores": [
+            0.0,
+            -78970.8
+          ]
+        },
+        {
+          "level": 4,
+          "scores": [
+            0.0,
+            -76069.0
+          ]
+        },
+        {
+          "level": 5,
+          "scores": [
+            0.0,
+            -69420.2
+          ]
+        },
+        {
+          "level": 6,
+          "scores": [
+            0.0,
+            -66577.9
+          ]
+        },
+        {
+          "level": 7,
+          "scores": [
+            0.0,
+            -65097.8
+          ]
+        },
+        {
+          "level": 8,
+          "scores": [
+            0.0,
+            -62791.2
+          ]
+        },
+        {
+          "level": 9,
+          "scores": [
+            0.0,
+            -62479.2
+          ]
+        }
+      ],
+      "encode_delta_ms": 53.906775375,
+      "qualification": {
+        "accepted": true,
+        "metrics": {
+          "bytes": {
+            "alpha": 0.05,
+            "baseline": 93671.5,
+            "candidate": 62490.625,
+            "deltas": [
+              31223.0,
+              31011.0,
+              31265.0,
+              31139.0,
+              30920.0,
+              31296.0,
+              31313.0,
+              31280.0
+            ],
+            "losses": 0,
+            "lower": 31059.290144807546,
+            "mean": 31180.875,
+            "method": "student",
+            "n": 8,
+            "ratios": {
+              "lower": [
+                2484743211584603773569,
+                80000000000000000
+              ],
+              "upper": [
+                2504196788415396226431,
+                80000000000000000
+              ]
+            },
+            "threshold": 1e-09,
+            "ties": 0,
+            "upper": 31302.459855192454,
+            "wins": 8
+          }
+        },
+        "violations": []
+      },
+      "receipt": "f8a42f4994d7b314333551f239ae12ed744d513d4ea8b9dddb232b9f8688e52d"
+    },
+    "limitation": "Synthetic access logs. This choice minimizes bytes. CPU cost and delivery time need a separate comparison.",
+    "next_step": "Measure the trade-off on representative files before changing the application.",
+    "observed": "Level 9 · 62,479.2 B in development",
+    "source": "tuning.Trial.run",
+    "summary": "Level 9 averaged 62,490.6 bytes instead of 93,671.5. All 106 of 106 files decoded exactly. Encoding time changed by +53.91 ms per fresh file.",
+    "title": "33.3% smaller on fresh logs",
+    "usage": {
+      "compute_units": 106.0,
+      "cost_usd": 0.0,
+      "evaluations": 11,
+      "memory_mb": 0.0,
+      "model_calls": 0,
+      "seconds": 2.7083673479937715,
+      "tokens": 0
+    },
+    "verified": "Level 9 · 62,490.6 B on 8 new files"
+  },
+  "usage": {
+    "compute_units": 106.0,
+    "evaluations": 11,
+    "cost_usd": 0.0,
+    "memory_mb": 0.0,
+    "model_calls": 0,
+    "seconds": 2.7083673479937715,
+    "tokens": 0
+  }
+}
