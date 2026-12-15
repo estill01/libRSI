@@ -4371,7 +4371,7 @@
         "D-22",
         "E-34"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "DEP-004",
         "REV-4",
@@ -4379,7 +4379,7 @@
         "ECO-001"
       ],
       "acceptance": "Build and reproduce the revised public distributions. Check the current workflow and recovery from an installed consumer and compare supported local dependency configurations.",
-      "limit": "Observed Linux configurations and selected paths do not cover CI, all versions or field deployments.",
+      "limit": "Five Linux dependency resolutions, 38 cases and two interrupted applications on eabcdef. Only the tested interruption, hosts and version transition are covered.",
       "refs": [
         "docs/implementation/audit/authority-selection.json",
         "docs/implementation/audit/upgrade_consumer.py",
@@ -4417,9 +4417,25 @@
         "tests/test_tuning_priorities.py::test_busiest_trial_loses_to_a_better_net_and_only_the_winner_runs",
         "tests/test_tuning_priorities.py::test_positive_forecast_does_not_weaken_qualification_or_retry_the_runner_up",
         "tests/test_tuning_priorities.py::test_measured_upper_bound_keeps_an_indivisible_unit_and_blocks_ties",
-        "tests/test_runtime_storage_example.py::test_short_reuse_window_stops_after_sampling"
+        "tests/test_runtime_storage_example.py::test_short_reuse_window_stops_after_sampling",
+        "tests/test_audit_upgrade.py::test_installed_upgrade_keeps_prior_receipts_and_accounting",
+        "tests/test_audit_upgrade.py::test_upgrade_rejects_missing_or_repeated_effects",
+        "tests/test_audit_upgrade.py::test_cannot_hide_a_lost_price_panel_or_bad_restore",
+        "tests/test_audit_upgrade.py::test_missing_fixture_correction_cannot_change_the_selection",
+        "docs/implementation/audit/review_upgrade.py::validate",
+        "docs/implementation/audit/build-readiness.md",
+        "docs/implementation/audit/review_upgrade.py::recovery",
+        "docs/implementation/audit/review_upgrade.py::prices",
+        "docs/implementation/audit/evidence/rejected-eabcdef.json.gz",
+        "docs/implementation/audit/evidence/build-eabcdef.json",
+        "docs/implementation/audit/evidence/discovery-runtime-eabcdef.json",
+        "docs/implementation/audit/evidence/exchange-runtime-eabcdef.json",
+        "docs/implementation/audit/evidence/installed-eabcdef.json",
+        "docs/implementation/audit/evidence/ranges-eabcdef.json",
+        "docs/implementation/audit/evidence/price-eabcdef.json",
+        "docs/implementation/audit/evidence/upgrade-eabcdef.json"
       ],
-      "effect": "untested"
+      "effect": "not applicable"
     },
     "H-66": {
       "title": "Bind the incumbent to the actual procedure the host serves",

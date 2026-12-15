@@ -12,19 +12,21 @@ python -IB docs/implementation/audit/execution.py --all
 ~~~
 
 Each of the 394 reviewed criteria has **at least one** named passing execution
-in the [historical reports](historical-cases.md) or the six
+in the [historical reports](historical-cases.md) or the seven
 [installed selections](observations.md). Most are observations on earlier code.
 A criterion can require several assertions, integration paths and measurements.
 A test can also be relevant to several criteria.
 
 Scope | Criteria | Historical | Installed | Both | All citations observed across these records
 --- | ---: | ---: | ---: | ---: | ---:
-All series | 394 | 374 | 41 | 21 | 208
-Original module references | 196 | 196 | 13 | 13 | 84
+All series | 394 | 374 | 61 | 41 | 200
+Original module references | 196 | 196 | 32 | 32 | 78
 
 A column counts criteria with at least one corresponding citation except where
 marked **all**. The 20 with only installed results are the transfer tasks. The installed
-counts include observations on five distinct wheels. Three criteria cite
+counts include observations on six distinct wheels. Twenty-six criteria cite at least
+one case on `eabcdef`, including approval, recovery, accounting and
+evidence boundaries. Three criteria cite
 checks from `3239f26`, covering the final cost and refusal decision.
 Six cite checks on `bab6fae`, including later use of advice, resource
 accounting and fixed-pair comparisons. Earlier selections remain attached
@@ -56,5 +58,5 @@ does not establish the claim. Earlier and current statuses remain separate.
   is historical evidence for its own wheel only.
 - To repeat a measurement, first locate the matching archived inputs and
   environment. Review the original instructions before running any command.
-  The separate [installation procedure](build-followup.md) describes the development
+  The separate [installation procedure](build-readiness.md) describes the development
   artifacts. A trace does not authorize a trial or a deployment.

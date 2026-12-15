@@ -53,6 +53,7 @@
     "examples/adaptive_strategy.py",
     "examples/selector_preflight.py",
     "examples/strategy_reuse.py",
-    "examples/tune_runtime.py"
+    "examples/tune_runtime.py",
+    "tests/test_calibrated_evaluation.py"
   ]
 }

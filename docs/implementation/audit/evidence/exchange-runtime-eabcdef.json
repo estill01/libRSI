@@ -1,0 +1,180 @@
+{
+  "browser": {
+    "engine": "Chromium",
+    "errors": [],
+    "final": 10,
+    "flow": "browse, fit, history, download, submit, review, report, retract, withdraw",
+    "initial": 10,
+    "playwright": "1.62.0",
+    "private": "manual submission, review, internal report, outside minimum, reload",
+    "reports": 11,
+    "resolutions": [
+      [
+        1440,
+        1060
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        1360,
+        1080
+      ]
+    ],
+    "screens": {
+      "01-registry": [
+        1440,
+        1251
+      ],
+      "02-fit": [
+        1440,
+        1355
+      ],
+      "03-contrary": [
+        1440,
+        1574
+      ],
+      "04-phone": [
+        390,
+        844
+      ],
+      "05-review": [
+        1360,
+        1080
+      ]
+    },
+    "synthetic": true,
+    "version": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)"
+  },
+  "guides": {
+    "anonymous_private_denied": true,
+    "events": 4,
+    "followup": "unchanged unchanged",
+    "keys": 3,
+    "private": "Application research 0",
+    "private_restored": true,
+    "public_empty": true,
+    "shortlist": "rerank 0.050584892069904484 489.84892069904487 393",
+    "unit": "systemd-analyze verify in user mode, syntax only"
+  },
+  "installed": {
+    "installed_files": 380,
+    "packages": 102,
+    "python": "3.12.14",
+    "server": {
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "click": "8.5.1",
+      "fastapi": "0.168.0",
+      "h11": "0.16.0",
+      "idna": "3.22",
+      "opentelemetry-api": "1.46.1",
+      "pydantic": "2.14.4",
+      "pydantic-core": "2.50.5",
+      "starlette": "1.10.0",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.5",
+      "uvicorn": "0.56.0"
+    },
+    "version": "0.3.0"
+  },
+  "scope": "Synthetic loopback checks only. No daemon installation or public deployment.",
+  "sha256": {
+    "deploy/exchange/librsi-exchange.service": "fb47b639945ede6ad6de438f094c5ded35d66da6f6f55efbd33e0bd12fb83a30",
+    "docs/exchange-operations.md": "3bccdf91f479b4a8c896b6db1f650a9e0c278a093badd5f8da51af81800b036c",
+    "docs/exchange.md": "1785442004c83cb0e0a03d31660b13c6d01eebcb331caad059d48ab0a78d7ea1",
+    "docs/implementation/audit/verify_exchange_runtime.py": "c1b2dacbbc62ae8f44757c04ceb22351e49a153a356fa6aa64d3aef3b9b7b222",
+    "docs/implementation/exchange/host.py": "c6a5c90ce9e5eb172a1ba9321a3dbc82dc1312544afe05032df160928d37e171",
+    "docs/implementation/exchange/host_check.py": "392467b30fa55f52810dc32e6252376946d1ca8c08605a639c7323fa8dc16a00",
+    "examples/recipient_study.py": "a430b8a8ffc641d3ab9dbb7accb0550676a73d6389b226275e52b65e7da28b75",
+    "librsi-0.3.0-py3-none-any.whl": "c76ce1e9beea731ee3ceb6cabebfdce03c27a152cd6b7cb38edd4ebb95c374ab",
+    "librsi-0.3.0.tar.gz": "7c5d6a50c7796a5ea263360ddd8ad6b11093beb88e2c20e7e5dd7eebcc381146",
+    "pyproject.toml": "9199ea284c41efee84df0ab090792460efe7865c9eb90b0da9fd980eb3b36a81",
+    "tests/exchange_browser.py": "14a69a07890f8ddb9999226fbe1efc18c2735c4c5389bccb004cfe7cc89a3bc1",
+    "uv.lock": "35d28342b28011e86435a45e112d14c53b95fe88c323cfd1bf9dda223553bc47"
+  },
+  "systemd": "systemd 257 (257.13-1~deb13u1)",
+  "temporary_kit": {
+    "archive": "e4dbe6739a164c7b97afb66b3cba4e60b05894d1d158cadc6942d5655b01d13a",
+    "archive_bytes": 1136249,
+    "browser": null,
+    "measurements": [
+      {
+        "assets": 3,
+        "installed_bytes": 10875186,
+        "packages": {
+          "annotated-doc": "0.0.7",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "click": "8.5.1",
+          "fastapi": "0.168.0",
+          "h11": "0.16.0",
+          "idna": "3.22",
+          "opentelemetry-api": "1.46.1",
+          "pydantic": "2.14.4",
+          "pydantic-core": "2.50.5",
+          "starlette": "1.10.0",
+          "typing-extensions": "4.16.0",
+          "typing-inspection": "0.4.5",
+          "uvicorn": "0.56.0"
+        },
+        "python": "3.12.14",
+        "readers": 4,
+        "releases": 10,
+        "restored": true
+      },
+      {
+        "assets": 3,
+        "installed_bytes": 10875994,
+        "packages": {
+          "annotated-doc": "0.0.7",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "click": "8.5.1",
+          "fastapi": "0.168.0",
+          "h11": "0.16.0",
+          "idna": "3.22",
+          "opentelemetry-api": "1.46.1",
+          "pydantic": "2.14.4",
+          "pydantic-core": "2.50.5",
+          "starlette": "1.10.0",
+          "typing-extensions": "4.16.0",
+          "typing-inspection": "0.4.5",
+          "uvicorn": "0.56.0"
+        },
+        "python": "3.13.5",
+        "readers": 4,
+        "releases": 10,
+        "restored": true
+      },
+      {
+        "assets": 3,
+        "installed_bytes": 10894930,
+        "packages": {
+          "annotated-doc": "0.0.7",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "click": "8.5.1",
+          "fastapi": "0.168.0",
+          "h11": "0.16.0",
+          "idna": "3.22",
+          "opentelemetry-api": "1.46.1",
+          "pydantic": "2.14.4",
+          "pydantic-core": "2.50.5",
+          "starlette": "1.10.0",
+          "typing-extensions": "4.16.0",
+          "typing-inspection": "0.4.5",
+          "uvicorn": "0.56.0"
+        },
+        "python": "3.14.10",
+        "readers": 4,
+        "releases": 10,
+        "restored": true
+      }
+    ],
+    "requirements": "400ad004143520a8d8ba840a093b70157ba1f01f0d03d872fd962c2fe83ea9c2"
+  },
+  "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)"
+}

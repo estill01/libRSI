@@ -1,0 +1,69 @@
+{
+  "reader": {
+    "cases": [
+      {
+        "active": "7c0022753d7b6dd3459604c81e3946cb0a1b5ecf94a1756599567218273e2a66",
+        "applications": 1,
+        "decision": "verified",
+        "profile": "passed",
+        "receipt": "d5dd878567174a9a5f1b52129bddd37f8f73ac4275943c1169f7acf62e747bdb",
+        "result": "a60b89c2c5ee52814b908a8c12a8e9cc56f32dbf83f69c3410ea19251345d4af",
+        "rollbacks": 0,
+        "verification": "verified"
+      },
+      {
+        "active": "26c77a90f740f3ac96655af128b71b4cefa9b67eb19d675d7ccaa7492854b9d5",
+        "applications": 1,
+        "decision": "rolled-back",
+        "profile": "timeout",
+        "receipt": "3e9e7e18da9bda8eddcb8e5e5f2fa96c69009ab19129196b3cb30fffe43da834",
+        "result": "afe7a282f45fc29a7410966f1697e1adb160220be58d2483af881e5e374bcec7",
+        "rollbacks": 1,
+        "verification": "unavailable"
+      }
+    ],
+    "inputs": {
+      "driver": "e9a8dfeab08b2e8649a3cc700b120ce8194654ee07a43336c4b83d5740d16d86",
+      "example": "81f2504e7810d479263e2f3bc5fa9d7489f7592a74969ee8468462f9f6b437ea"
+    },
+    "modules": 151,
+    "python": "3.12.14",
+    "revision": "eabcdef439f733fcb7e424c4932bfd2c517e53c9",
+    "wheel": "c76ce1e9beea731ee3ceb6cabebfdce03c27a152cd6b7cb38edd4ebb95c374ab"
+  },
+  "writer": {
+    "cases": [
+      {
+        "applied": "7c0022753d7b6dd3459604c81e3946cb0a1b5ecf94a1756599567218273e2a66",
+        "improvement": "e45c70705f7e44d82165ee0478dc917454d49050c508d93f622e0400f2f2e8eb",
+        "observed": [
+          "verification-4",
+          "verification-5",
+          "verification-4",
+          "verification-5"
+        ],
+        "original": "de715c1442349ebe4c764d3538e43034c60571674f5307329f4b7fce1be4af8e",
+        "profile": "passed",
+        "receipt": "d5dd878567174a9a5f1b52129bddd37f8f73ac4275943c1169f7acf62e747bdb"
+      },
+      {
+        "applied": "30d42bc560ad7841db65f48498b66486e8f4dcae8b6134c4ca1e904f67ecb005",
+        "improvement": "0d8ed970c56d6dff5d2514919e792cfd9a1fec2706326bb0179fc5d1f191d580",
+        "observed": [
+          "verification-4"
+        ],
+        "original": "26c77a90f740f3ac96655af128b71b4cefa9b67eb19d675d7ccaa7492854b9d5",
+        "profile": "timeout",
+        "receipt": "3e9e7e18da9bda8eddcb8e5e5f2fa96c69009ab19129196b3cb30fffe43da834"
+      }
+    ],
+    "inputs": {
+      "driver": "e9a8dfeab08b2e8649a3cc700b120ce8194654ee07a43336c4b83d5740d16d86",
+      "example": "81f2504e7810d479263e2f3bc5fa9d7489f7592a74969ee8468462f9f6b437ea"
+    },
+    "modules": 150,
+    "python": "3.12.14",
+    "revision": "3239f2614018182f8032aa145992b4bcbf6b7982",
+    "wheel": "5c9d203b412a2465bbc8e87ef4e33f8396884fc00ff3aa7b4c1e0dd9fcc5cd7a"
+  }
+}

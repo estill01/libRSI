@@ -106,7 +106,7 @@ FOLLOWUP = Target(
     "e1513978a387230535a9272e8e2b9aaac54febde3ac74d7443f74df9ec78372a",
 )
 
-LATEST = Target(
+ACCOUNTING = Target(
     "3239f2614018182f8032aa145992b4bcbf6b7982",
     "aedd414bf0fcf81f329ececf9028fdcb399fd0232fd5f9997917b6b8c81d299b",
     {
@@ -118,7 +118,22 @@ LATEST = Target(
     HERE / "evidence/build-3239f26.json",
     "e7590a247703041c880039ab0fcbcbcb26503fbe154fd5b7973c987564860683",
 )
-TARGETS = {item.revision[:7]: item for item in (LATEST, FOLLOWUP, ROUTING, CURRENT, PREVIOUS)}
+
+LATEST = Target(
+    "eabcdef439f733fcb7e424c4932bfd2c517e53c9",
+    "7030d587df5f1714387fd161c23f206cac2e107334b2ad9d44a991e432248edc",
+    {
+        WHEEL: "c76ce1e9beea731ee3ceb6cabebfdce03c27a152cd6b7cb38edd4ebb95c374ab",
+        SDIST: "7c5d6a50c7796a5ea263360ddd8ad6b11093beb88e2c20e7e5dd7eebcc381146",
+    },
+    380,
+    923,
+    HERE / "evidence/build-eabcdef.json",
+    "ac429e19cf8466d166c2d7b8662cfaf2c50925badd96069a84efba5e626bba8d",
+)
+TARGETS = {
+    item.revision[:7]: item for item in (LATEST, ACCOUNTING, FOLLOWUP, ROUTING, CURRENT, PREVIOUS)
+}
 
 
 def require(condition: object, reason: str) -> None:

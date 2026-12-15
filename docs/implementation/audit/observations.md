@@ -167,4 +167,21 @@ replay with a trusted digest and host time with a pause for approval.
 The [receipt](evidence/installed-3239f26.json) records a pass on each case.
 [Build and replay instructions](build-accounting.md) also cover the separate
 measurements of compatibility across three interpreter versions. These
-replays do not count towards the 155 cases across six selections.
+replays do not count towards the 155 cases through these first six selections.
+
+## Budget and recovery checks on eabcdef
+
+The [initial attempt](evidence/rejected-eabcdef.json.gz) exited 4 during
+collection. The isolated directory lacked the imported calibration helper
+in `tests/test_calibrated_evaluation.py`. It ran zero cases. The corrected
+[fixture list](authority-selection.json) adds just that file to the
+[original selection](https://github.com/estill01/libRSI/blob/eabcdef439f733fcb7e424c4932bfd2c517e53c9/docs/implementation/audit/authority-selection.json).
+The same wheel and 38 explicit case arguments were used a second time.
+[All passed](evidence/installed-eabcdef.json) on Linux CPython 3.12.14.
+They cover 35 functions across 18 files. The observer identified 413
+inputs, 124 distributions and 248 imported libRSI modules.
+
+This brings the seven disjoint selections to 193 cases from 156
+functions across six wheels. Use [the separate upgrade procedure](build-readiness.md)
+to check two interrupted applications on disk. These come in addition
+to the test selections and are not a measure of field reliability.

@@ -66,15 +66,18 @@
       "tests/block26_release_audit.py::validate_lock",
       "tools/check_install.py::main",
       "docs/implementation/audit/evidence/installed-345ed81.json",
-      "tests/block26_release_audit.py::audit_distributions"
+      "tests/block26_release_audit.py::audit_distributions",
+      "docs/implementation/audit/review_upgrade.py::validate",
+      "docs/implementation/audit/build-readiness.md"
     ],
     "tests": [
       "tests/test_block26_release_gate.py::test_release_gate_rejects_interpreter_and_dependency_range_drift",
       "tests/test_block26_release_gate.py::test_source_tree_metadata_exports_and_license_gate_are_exact",
-      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends"
+      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends",
+      "tests/test_audit_upgrade.py::test_installed_upgrade_keeps_prior_receipts_and_accounting"
     ],
     "verdict": "external",
-    "finding": "The project and lock specify CPython 3.12 through 3.14. The audit rejects a lower bound of 3.11 and a widened JAZ requirement. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.",
+    "finding": "The project and lock specify CPython 3.12 through 3.14. The audit rejects a lower bound of 3.11 and a widened JAZ requirement. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. The eabcdef wheel ran in five isolated Linux dependency configurations including the declared minima on all three Python minors.",
     "gap": "The manual wheel checks do not certify automation. CI was excluded from the review."
   },
   "DEP-005": {
