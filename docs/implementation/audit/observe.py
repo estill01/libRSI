@@ -18,7 +18,6 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -26,30 +25,53 @@ from zipfile import ZipFile
 
 type Row = dict[str, Any]
 
-# Record the number of concrete parameters as well as the exact function.
-CASES = {
-    "tests/test_tuning_scout.py::test_rank_collect_then_qualify_a_fresh_workflow": 1,
-    "tests/test_tuning_scout.py::test_permission_to_observe_never_approves_replay_or_expands_the_budget": 1,
-    "tests/test_tuning_operation.py::test_fixed_javascript_encoder_qualifies_after_independent_round_trip": 1,
-    "tests/test_impact_precision.py::test_true_group_difference_controls_the_net_decision_at_large_offsets": 1,
-    "tests/test_impact_precision.py::test_reopened_review_keeps_sub_ulp_charges_and_the_interrupted_call": 1,
-    "tests/test_exchange_live_revocation.py::test_committed_revocation_stops_remaining_callbacks_across_handles": 2,
-    "tests/test_exchange_live_revocation.py::test_replay_does_not_recreate_missing_trial_authority": 1,
-    "tests/test_dsc_transfer_authority.py::test_permission_refusal_is_terminal_but_an_ordinary_failure_is_local": 1,
-    "tests/test_discovery_support.py::test_transfer_checks_and_publishes_under_one_scoped_owner": 1,
-    "tests/test_discovery_support.py::test_consolidation_counts_support_once_including_the_rest_of_an_overlapping_row": 1,
-    "tests/test_search_branch_completion.py::test_manual_tell_after_parent_cancellation_does_not_update_portfolio": 1,
-    "tests/test_reuse_decision.py::test_decimal_ties_cannot_clear_the_nominal_or_stress_margin": 4,
-    "tests/test_compact_checkpoints.py::test_compact_is_explicit_and_reduces_logical_bytes": 1,
-    "tests/test_fitter_and_replication.py::test_versioned_fitted_proxy_guides_development_only": 1,
-    "tests/test_measurement_issuance.py::test_hard_exit_requires_exact_receipt_and_new_paid_attempt": 1,
-    "tests/test_callback_issuance.py::test_hard_exit_blocks_unpaid_retries_across_native_callbacks": 3,
-    "tests/test_audit_joint.py::test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes": 1,
-    "tests/test_audit_sessions.py::test_expired_publication_reconciles_without_new_review": 6,
-    "tests/test_tuning_substitutes.py::test_matching_assertions_shortlist_without_running_a_substitute": 1,
-    "tests/test_contextual_controls.py::test_direct_veto_and_committed_invoice_survive_profile_reopen": 1,
+# Require the reviewed concrete variants, including both storage implementations.
+PARAMETERS: dict[str, tuple[str, ...]] = {
+    "tests/test_tuning_scout.py::test_rank_collect_then_qualify_a_fresh_workflow": (),
+    "tests/test_tuning_scout.py::test_permission_to_observe_never_approves_replay_or_expands_the_budget": (),
+    "tests/test_tuning_operation.py::test_fixed_javascript_encoder_qualifies_after_independent_round_trip": (),
+    "tests/test_impact_precision.py::test_true_group_difference_controls_the_net_decision_at_large_offsets": (),
+    "tests/test_impact_precision.py::test_reopened_review_keeps_sub_ulp_charges_and_the_interrupted_call": (),
+    "tests/test_exchange_live_revocation.py::test_committed_revocation_stops_remaining_callbacks_across_handles": (
+        "False",
+        "True",
+    ),
+    "tests/test_exchange_live_revocation.py::test_replay_does_not_recreate_missing_trial_authority": (),
+    "tests/test_dsc_transfer_authority.py::test_permission_refusal_is_terminal_but_an_ordinary_failure_is_local": (),
+    "tests/test_discovery_support.py::test_transfer_checks_and_publishes_under_one_scoped_owner": (
+        "False",
+        "True",
+    ),
+    "tests/test_discovery_support.py::test_consolidation_counts_support_once_including_the_rest_of_an_overlapping_row": (),
+    "tests/test_search_branch_completion.py::test_manual_tell_after_parent_cancellation_does_not_update_portfolio": (),
+    "tests/test_reuse_decision.py::test_decimal_ties_cannot_clear_the_nominal_or_stress_margin": (
+        "0.4-0-0-0-insufficient-net-gain/original",
+        "0.5-0-0.1-0.1-insufficient-net-gain/original",
+        "0.5-0.2-0-0.1-cost-risk/original",
+        "0.6-0.2-0.1-0.2-cost-risk/original",
+    ),
+    "tests/test_compact_checkpoints.py::test_compact_is_explicit_and_reduces_logical_bytes": (),
+    "tests/test_fitter_and_replication.py::test_versioned_fitted_proxy_guides_development_only": (),
+    "tests/test_measurement_issuance.py::test_hard_exit_requires_exact_receipt_and_new_paid_attempt": (),
+    "tests/test_callback_issuance.py::test_hard_exit_blocks_unpaid_retries_across_native_callbacks": (
+        "monitor-2-UnresolvedMonitoring",
+        "selector-4-UnresolvedMeasurement",
+        "context-9-UnresolvedEvaluation",
+    ),
+    "tests/test_audit_joint.py::test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes": (),
+    "tests/test_audit_sessions.py::test_expired_publication_reconciles_without_new_review": tuple(
+        f"{phase}-{recovered}"
+        for phase in ("reserved", "dispatched", "settled")
+        for recovered in (True, False)
+    ),
+    "tests/test_tuning_substitutes.py::test_matching_assertions_shortlist_without_running_a_substitute": (),
+    "tests/test_contextual_controls.py::test_direct_veto_and_committed_invoice_survive_profile_reopen": (),
 }
 
+CASES = {ref: len(ids) or 1 for ref, ids in PARAMETERS.items()}
+EXPECTED = [
+    ref + suffix for ref, ids in PARAMETERS.items() for suffix in ([f"[{i}]" for i in ids] or [""])
+]
 HELPERS = [
     "tests/__init__.py",
     "tests/conftest.py",
@@ -175,16 +197,11 @@ def function(node: str) -> str:
 
 
 def check_nodes(nodes: list[str]) -> None:
+    actual, expected = set(nodes), set(EXPECTED)
     require(
-        len(set(nodes)) == len(nodes) and Counter(map(function, nodes)) == CASES,
-        "missing, duplicate or extra collected test",
+        len(nodes) == len(actual) == len(EXPECTED) and actual == expected,
+        f"unreviewed test selection (missing {sorted(expected - actual)}, extra {sorted(actual - expected)}, duplicates {len(nodes) - len(actual)})",
     )
-    for node in nodes:
-        ref = function(node)
-        if CASES[ref] == 1:
-            require(node == ref, "unexpected parameter")
-        else:
-            require(node.endswith("]") and len(node) > len(ref) + 2, "missing parameter")
 
 
 class Capture:
@@ -194,7 +211,12 @@ class Capture:
 
     def pytest_collection_finish(self, session: Any) -> None:
         self.nodes = [item.nodeid for item in session.items]
-        check_nodes(self.nodes)
+        try:
+            check_nodes(self.nodes)
+        except ValueError as exc:
+            import pytest
+
+            raise pytest.UsageError(str(exc)) from exc
         self.phases = {node: [] for node in self.nodes}
 
     def pytest_runtest_logreport(self, report: Any) -> None:

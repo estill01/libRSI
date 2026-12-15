@@ -17,11 +17,7 @@ from docs.implementation.audit import observe as o
 def _receipt() -> o.Row:
     """Synthetic phases test admission only. No success records are stored in this fixture."""
     capture = o.Capture()
-    cases = [
-        SimpleNamespace(nodeid=ref if n == 1 else f"{ref}[id-{i}]")
-        for ref, n in o.CASES.items()
-        for i in range(n)
-    ]
+    cases = [SimpleNamespace(nodeid=node) for node in o.EXPECTED]
     capture.pytest_collection_finish(SimpleNamespace(items=cases))
     for item in cases:
         for phase in ("setup", "call", "teardown"):
@@ -130,3 +126,13 @@ def test_candidate_sources_and_installed_bytes_must_match(
         o.installed(wheel, files)
     with pytest.raises(ValueError, match="wheel differs"):
         o.installed(wheel, {key: o.digest(b"changed")})
+
+
+def test_same_count_with_an_unreviewed_parameter_is_rejected_before_execution() -> None:
+    assert len(o.EXPECTED) == 32
+    cases = [
+        SimpleNamespace(nodeid=node.replace("scoped_owner[False]", "scoped_owner[unknown]"))
+        for node in o.EXPECTED
+    ]
+    with pytest.raises(pytest.UsageError, match="scoped_owner"):
+        o.Capture().pytest_collection_finish(SimpleNamespace(items=cases))
