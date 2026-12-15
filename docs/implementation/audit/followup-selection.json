@@ -1,0 +1,41 @@
+{
+  "tests": [
+    "tests/test_tuning_exposure.py::test_no_projected_gain_for_a_form_that_live_advice_would_decline[qualification]",
+    "tests/test_tuning_exposure.py::test_no_projected_gain_for_a_form_that_live_advice_would_decline[verification]",
+    "tests/test_tuning_exposure.py::test_scout_keeps_a_tie_breaker_from_qualifying_on_reordered_requests",
+    "tests/test_tuning_screen.py::test_choice_screen_reuse_keeps_fresh_reads_and_cancellation",
+    "tests/test_tuning_screen.py::test_changed_content_policy_invalidates_unchanged_bytes[_SECRET]",
+    "tests/test_tuning_screen.py::test_changed_content_policy_invalidates_unchanged_bytes[_DATA_SECRET]",
+    "tests/test_recursion_counts.py::test_one_count_does_not_buy_a_ten_count_development_or_held_out_win",
+    "tests/test_strategy_forecast_counts.py::test_history_cannot_authorize_a_72_call_invoice_on_a_one_count_advantage",
+    "tests/test_strategy_forecast_counts.py::test_legacy_rounded_large_gain_retains_memory_but_cannot_fund_comparison",
+    "tests/test_impact_scenarios.py::test_inclusive_host_time_and_advice_cost_apply_once_to_every_panel",
+    "tests/test_impact_scenarios.py::test_rounded_worst_gain_cannot_rewrite_the_original_case_limit",
+    "tests/test_tuning_follow_journal.py::test_hard_exit_keeps_quote_and_protected_inputs_without_permitting_redispatch",
+    "tests/test_tuning_followup.py::test_paid_followup_binds_every_group_and_both_bills_without_adopting",
+    "tests/test_tuning_followup.py::test_elapsed_objective_charges_real_lookup_at_its_independent_group_size[each-8--30]",
+    "tests/test_tuning_followup.py::test_elapsed_objective_charges_real_lookup_at_its_independent_group_size[batch-4-30]",
+    "tests/test_tuning_followup.py::test_stopping_inside_an_operation_preserves_actual_spend_and_exhausts_the_panel[parent]",
+    "tests/test_tuning_followup.py::test_stopping_inside_an_operation_preserves_actual_spend_and_exhausts_the_panel[followup]",
+    "tests/test_tuning_followup.py::test_stopping_inside_an_operation_preserves_actual_spend_and_exhausts_the_panel[host]",
+    "tests/test_tuning_followup.py::test_reopen_recovers_without_calls_and_reserves_families_for_later_native_search",
+    "tests/test_tuning_followup.py::test_foreign_operation_uses_the_same_validation_and_charges_one_call_each",
+    "tests/test_tuning_followup.py::test_routed_comparison_charges_fallback_and_loses_to_direct_on_long_orders",
+    "tests/test_tuning_followup.py::test_fallback_and_active_setting_keep_distinct_types_on_the_measured_path[batch-True-1]",
+    "tests/test_tuning_followup.py::test_fallback_and_active_setting_keep_distinct_types_on_the_measured_path[each-0.0--0.0]",
+    "tests/test_tuning_followup.py::test_only_validate_substitutes_on_new_calls_they_would_receive[False]",
+    "tests/test_tuning_followup.py::test_only_validate_substitutes_on_new_calls_they_would_receive[True]",
+    "tests/test_tuning_follow_verify.py::test_verify_paid_followup_json_offline_with_separate_root",
+    "tests/test_tuning_follow_verify.py::test_equal_rounded_large_means_preserve_exact_matched_gain",
+    "tests/test_tuning_follow_verify.py::test_reprice_unpriced_source_and_replay_hold_including_fractional_debits",
+    "tests/test_search_complement.py::test_equal_actions_differ_from_equal_fits_and_charges_are_independent",
+    "tests/test_search_complement.py::test_real_search_and_checkpoint_bind_method_even_with_identical_action_order"
+  ],
+  "fixtures": [
+    "pyproject.toml",
+    "tests/__init__.py",
+    "tests/conftest.py",
+    "tests/test_contextual_recursion.py",
+    "tests/test_tuning_batch.py"
+  ]
+}

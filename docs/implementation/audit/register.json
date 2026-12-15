@@ -3928,7 +3928,9 @@
       "refs": [
         "docs/implementation/audit/candidate.py",
         "docs/implementation/audit/wheel_checks.py::validate",
-        "tests/test_audit_wheel_checks.py::test_runner_pins_are_scoped_to_the_observed_distribution"
+        "tests/test_audit_wheel_checks.py::test_runner_pins_are_scoped_to_the_observed_distribution",
+        "docs/implementation/audit/followup-selection.json",
+        "docs/implementation/audit/install-bases.sh"
       ],
       "effect": "untested"
     },
@@ -4063,7 +4065,7 @@
         "E-29",
         "H-58"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "E2E-009",
         "DSC-084",
@@ -4071,8 +4073,18 @@
       ],
       "acceptance": "Construct a linear-work complement to the historical leader. Compare a declared pair with the leader, top two and best addition after explicit costs. Distinguish an identical action set from a tie on fitted scores.",
       "limit": "Offline development statistics cannot establish transfer. Equivalence requires mandatory independent probes, order-independent scoring and a common fallback.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "src/librsi/search/history.py::complement",
+        "src/librsi/search/history.py::screen_pair",
+        "docs/search-history.md",
+        "tests/test_search_complement.py::test_best_addition_uses_fallback_and_grid_ties_without_changing_shortlist",
+        "tests/test_search_complement.py::test_equal_actions_differ_from_equal_fits_and_charges_are_independent",
+        "tests/test_search_complement.py::test_pair_excluding_leader_can_win_by_half_a_count_and_only_break_even",
+        "tests/test_search_complement.py::test_typed_grid_identity_rejects_duplicates_unknown_points_and_unsafe_costs",
+        "tests/test_search_complement.py::test_real_search_and_checkpoint_bind_method_even_with_identical_action_order",
+        "tests/test_search_complement.py::test_work_is_bounded_checked_and_never_invents_an_evaluation"
+      ],
+      "effect": "not applicable"
     },
     "E-31": {
       "title": "Exercise the cheaper policy and economic screen from an installed package",
@@ -4088,7 +4100,10 @@
       ],
       "acceptance": "Reconstruct development snapshots in each isolated consumer, require the original comparator order and exact typed matches, count the avoided calls and compare the resulting decisions to the independent source analysis.",
       "limit": "Uses only the development outcomes and registered costs. No target reanalysis or credit for hypothetical deployment.",
-      "refs": [],
+      "refs": [
+        "docs/implementation/audit/scheduling/pair_consumer.py::review",
+        "tests/test_audit_pair_consumer.py::test_paid_pair_has_equal_quality_at_higher_cost_without_calling_a_target"
+      ],
       "effect": "untested"
     }
   }

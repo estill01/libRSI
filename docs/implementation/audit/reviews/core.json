@@ -879,7 +879,8 @@
       "src/librsi/search/records.py::SearchResult.best",
       "src/librsi/search/engine.py::SearchSession._observe",
       "src/librsi/autonomous/ranking.py::Development",
-      "src/librsi/autonomous/ranking.py::ordinal"
+      "src/librsi/autonomous/ranking.py::ordinal",
+      "src/librsi/search/history.py::complement"
     ],
     "tests": [
       "tests/test_search_engine.py::test_budget_pareto_equivalence_and_explicit_abstention",
@@ -888,10 +889,13 @@
       "tests/test_development_ranking.py::test_large_integer_tie_survives_optimizer_restart_and_preserves_frontier",
       "tests/test_development_ranking.py::test_exact_order_never_converts_hard_violations_to_eligibility",
       "tests/test_search_counts.py::test_reward_uses_first_changed_component_and_exact_mixed_endpoints",
-      "tests/test_search_counts.py::test_large_float_history_does_not_reverse_the_measured_integer_winner"
+      "tests/test_search_counts.py::test_large_float_history_does_not_reverse_the_measured_integer_winner",
+      "tests/test_search_complement.py::test_best_addition_uses_fallback_and_grid_ties_without_changing_shortlist",
+      "tests/test_search_complement.py::test_real_search_and_checkpoint_bind_method_even_with_identical_action_order",
+      "tests/test_search_complement.py::test_work_is_bounded_checked_and_never_invents_an_evaluation"
     ],
     "verdict": "covered",
-    "finding": "The frontier retains incomparable configurations and both alternatives with equal nondominated scores. Dominated trials are removed and the lexicographic best is checked separately. Inconsistent score lengths fail both observation and Pareto ranking. A one-count gain above the exact integer range of search feedback used to disappear. Native investigations now recover the exact frontier of tried alternatives from the recorded development means, including on interrupted searches. The search layer preserves integer results and mixed endpoints, including first-difference rewards and ordering of earlier results. This cannot recover precision lost before submission.",
+    "finding": "The frontier retains incomparable configurations and both alternatives with equal nondominated scores. Dominated trials are removed and the lexicographic best is checked separately. Inconsistent score lengths fail both observation and Pareto ranking. A one-count gain above the exact integer range of search feedback used to disappear. Native investigations now recover the exact frontier of tried alternatives from the recorded development means, including on interrupted searches. The search layer preserves integer results and mixed endpoints, including first-difference rewards and ordering of earlier results. This cannot recover precision lost before submission. A history method can propose the first-ranked choice and the setting adding the most after fallback, with distinct checkpoint identity even if the actions tie an earlier strategy. The host caps table cells and controls target evaluations.",
     "gap": ""
   },
   "SRC-011": {

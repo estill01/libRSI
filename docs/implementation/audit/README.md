@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1177 distinct tests across the reviews and work register, including 396 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1184 distinct tests across the reviews and work register, including 399 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-deea5f9.json) on `deea5f9` contains 26 passing cases from 22 functions on CPython 3.12.14. 15 candidate inputs have changed. 11 criteria cite at least one such function.
+The [candidate selection](evidence/installed-deea5f9.json) on `deea5f9` contains 26 passing cases from 22 functions on CPython 3.12.14. 16 candidate inputs have changed. 11 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json). Across all wheels 40 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,21 +37,20 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 907 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 912 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-30
+**Locally actionable** · R-20
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-30, X-03, X-04
-2. R-20, X-05
-3. E-27, E-28, E-31
-4. R-02
-5. R-03
+1. R-20, X-03, X-04
+2. E-27, E-28, E-31, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -194,7 +193,7 @@ Wave | Task | Needs | State | Effect
 23 | [R-19](#r-19) Associate isolated field, history and application checks with their wheel | R-17, R-18 | checked | not applicable
 24 | [D-19](#d-19) Freeze a comparison of the host's actual use of a recommendation | D-18, H-53, E-25 | checked | not applicable
 24 | [E-26](#e-26) Specify a fresh matched cost check for project screening | H-54, E-25 | reviewed | not applicable
-24 | [E-30](#e-30) Offer a bounded, cost-aware screen against cheaper two-call policies | E-29, H-58 | planned | untested
+24 | [E-30](#e-30) Offer a bounded, cost-aware screen against cheaper two-call policies | E-29, H-58 | checked | not applicable
 25 | [D-20](#d-20) Measure the recommended path under real serving and monitoring costs | D-19, H-56, H-57 | checked | not applicable
 26 | [H-59](#h-59) Reconcile a later decision from the prior result, frozen plan and retained observations | D-20, H-57 | checked | not applicable
 27 | [H-60](#h-60) Keep advice and actual dispatch identical for type-sensitive settings | D-20, H-59 | checked | not applicable
@@ -2374,8 +2373,8 @@ One scalar score on one fixed finite space. The host establishes independence, o
 
 Related work includes E2E-009, DSC-084.
 
-- [`Development`](../../../src/librsi/search/history.py#L55)
-- [`shortlist`](../../../src/librsi/search/history.py#L190)
+- [`Development`](../../../src/librsi/search/history.py#L57)
+- [`shortlist`](../../../src/librsi/search/history.py#L283)
 - [`search-history.md`](../../../docs/search-history.md)
 - [`history.py`](../../../docs/implementation/audit/scheduling/history.py)
 - [`test_fallback_changes_order_and_parallel_target_can_lose_under_shift`](../../../tests/test_search_history.py#L61)
@@ -2461,7 +2460,7 @@ Related work includes EVA-011, SRC-010.
 
 - [`scores`](../../../src/librsi/search/records.py#L22)
 - [`reward`](../../../src/librsi/search/portfolio.py#L173)
-- [`_value`](../../../src/librsi/search/history.py#L32)
+- [`_value`](../../../src/librsi/search/history.py#L34)
 - [`search.md`](../../../docs/search.md)
 - [`test_adjacent_counts_reach_best_front_and_portfolio_history`](../../../tests/test_search_counts.py#L33)
 - [`test_reward_uses_first_changed_component_and_exact_mixed_endpoints`](../../../tests/test_search_counts.py#L47)
@@ -2762,6 +2761,8 @@ Related work includes DEP-004, DSC-089, REV-4.
 - [`candidate.py`](../../../docs/implementation/audit/candidate.py)
 - [`validate`](../../../docs/implementation/audit/wheel_checks.py#L63)
 - [`test_runner_pins_are_scoped_to_the_observed_distribution`](../../../tests/test_audit_wheel_checks.py#L69)
+- [`followup-selection.json`](../../../docs/implementation/audit/followup-selection.json)
+- [`install-bases.sh`](../../../docs/implementation/audit/install-bases.sh)
 
 ### H-58
 
@@ -2866,6 +2867,16 @@ Offline development statistics cannot establish transfer. Equivalence requires m
 
 Related work includes E2E-009, DSC-084, SRC-010.
 
+- [`complement`](../../../src/librsi/search/history.py#L351)
+- [`screen_pair`](../../../src/librsi/search/history.py#L416)
+- [`search-history.md`](../../../docs/search-history.md)
+- [`test_best_addition_uses_fallback_and_grid_ties_without_changing_shortlist`](../../../tests/test_search_complement.py#L43)
+- [`test_equal_actions_differ_from_equal_fits_and_charges_are_independent`](../../../tests/test_search_complement.py#L59)
+- [`test_pair_excluding_leader_can_win_by_half_a_count_and_only_break_even`](../../../tests/test_search_complement.py#L80)
+- [`test_typed_grid_identity_rejects_duplicates_unknown_points_and_unsafe_costs`](../../../tests/test_search_complement.py#L100)
+- [`test_real_search_and_checkpoint_bind_method_even_with_identical_action_order`](../../../tests/test_search_complement.py#L123)
+- [`test_work_is_bounded_checked_and_never_invents_an_evaluation`](../../../tests/test_search_complement.py#L171)
+
 ### E-31
 
 **Exercise the cheaper policy and economic screen from an installed package**
@@ -2875,3 +2886,6 @@ Reconstruct development snapshots in each isolated consumer, require the origina
 Uses only the development outcomes and registered costs. No target reanalysis or credit for hypothetical deployment.
 
 Related work includes E2E-009, DSC-084, SRC-010.
+
+- [`review`](../../../docs/implementation/audit/scheduling/pair_consumer.py#L21)
+- [`test_paid_pair_has_equal_quality_at_higher_cost_without_calling_a_target`](../../../tests/test_audit_pair_consumer.py#L8)

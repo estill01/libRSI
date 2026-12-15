@@ -49,6 +49,89 @@ The host must still compare against the incumbent, respect protected
 outcomes and independently qualify any change. The strategy supplies
 proposals only. It grants no authority to collect data or deploy a winner.
 
+## Compare a proposed pair with a cheaper search
+
+For a fixed budget of two probes, try the strongest individual first.
+Then pick the configuration that adds the most to that leader. In each
+development group keep the best score among the two probes and that
+group's fallback. Maximize the equally weighted mean, breaking ties by
+grid order. Even a zero gain selects a second point. The one-probe
+leader is a separate control that can return the cost of the second call.
+
+Using `measured` and `plan` above, suppose a new search proposes C and A.
+The numbers here are invented.
+
+```python
+from fractions import Fraction
+from librsi.search.history import complement, screen_pair
+
+sources = [
+    measured("east", {"A": 10, "B": 9, "C": 0}, 0, 31),
+    measured("southwest", {"A": 0, "B": 6, "C": 10}, 6, 32),
+]
+options = dict(target="central", max_cells=6, **plan)
+method = complement(sources, **options)
+assert [c["lane"] for c in method.configs] == ["A", "C"]
+assert method.means == (8, 5)  # Each on its own, with fallback.
+
+report = screen_pair(
+    sources, [{"lane": "C"}, {"lane": "A"}], **options,
+    costs={"proposal": 1.3, "leader": 0.1, "top_two": 0.2, "complement": 0.2},
+)
+assert report.method.root == method.root
+assert report.proposal_mean == report.complement.mean == 10
+assert report.leader.net == Fraction(4, 5)
+assert report.top_two.net == Fraction(9, 10)
+assert report.complement.same_actions and report.complement.gross == 0
+assert report.complement.net == Fraction(-11, 10)
+```
+
+Call `complement` alone to build a strategy. Register it with `search`
+under `method.name` just like a shortlist. When screening, use
+`report.method` directly to avoid computing the ranking twice. Each
+control exposes `configs`, its fitted `mean`, and its `cost`. Positive
+`gross` favors the proposed pair on development. Its `net` subtracts the
+proposal cost and adds back the control cost. The immutable report keeps
+exact fractions and a `root` binding the proposal, direct strategy,
+evidence and comparison. Costs affect this report only. The strategy has
+its own checkpoint identity even when its order matches a shortlist.
+
+Supply all four **total costs per future job** in score units. Include
+execution, prior work that must be purchased, qualification, failed
+attempts and monitoring. Spread setup over a defensible use count.
+Avoid charging sunk observations twice. Nonnegative integers, finite
+floats, `Decimal` and `Fraction` values are accepted. Use `Fraction` for
+exact amortization. Float prices use their decimal representation.
+
+Here the proposed pair beats the two highest individual scores together,
+yet costs 1.1 more than the same two actions in reverse order.
+`same_actions` compares the unordered, typed configurations. **Same
+actions imply equal gross quality only when both probes always run,
+scores are independent of order and the host retains the maximum with
+the same fallback.** Early stopping, exclusions, shared state or
+order-dependent costs can change the comparison. Different actions can
+tie on the table and diverge elsewhere.
+
+For `G` groups and `P` configurations, both functions require at least
+two of each and an explicit positive integer `max_cells` covering
+`G × P`. The report gives `groups`, `cells` and `pairs`. After totaling the
+table, the strategy scores only `P − 1` pairs across the groups. The
+screen scores one more pair only if the proposal excludes the leader. It
+checks configuration identities in one grid pass. Only source digests
+are sorted to bind the evidence independently of group order. The cap
+covers input cells, excluding snapshot construction and byte sizes.
+Optional `ledger=` checks cancellation and elapsed time throughout.
+Neither function calls an evaluator or charges evaluation or compute
+units. The host supplies the actual costs.
+
+The [development check](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/scheduling/complement.md)
+found the same two actions with 13 additions as with all 91 pairs.
+An exhaustive search can do strictly better on the same table only by
+excluding the leader. Skip redundant work when identical actions have
+no cost advantage. Fitted gains alone cannot establish a benefit.
+Freeze any distinct policies, costs and scope before testing on fresh
+independent workloads with [direct comparisons](reuse.md).
+
 ## What counts as evidence
 
 * Use at least two independent development groups. Freeze the context,
