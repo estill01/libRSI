@@ -182,7 +182,7 @@ Wave | Task | Needs | State | Effect
 12 | [E-36](#e-36) Freeze a comparison of pilot pricing and simpler direct policies | E-35 | reviewed | untested
 12 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, H-46, R-10, R-11 | checked | not applicable
 13 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | measured | mixed
-13 | [E-37](#e-37) Measure where a priced pilot helps and where its cost dominates | D-23, E-36 | planned | untested
+13 | [E-37](#e-37) Measure where a priced pilot helps and where its cost dominates | D-23, E-36 | active | untested
 13 | [H-53](#h-53) Match every charged request to the behavior the host would serve | D-14, D-15, D-18 | checked | not applicable
 13 | [H-54](#h-54) Avoid scanning unchanged project content on every advisory lookup | H-45, D-18 | checked | not applicable
 13 | [H-77](#h-77) Keep pilot authorization and exposure boundaries after restart | D-23, H-72 | checked | not applicable
@@ -228,7 +228,7 @@ Wave | Task | Needs | State | Effect
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
 33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, D-22, E-34 | checked | not applicable
-34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, H-77, R-22 | planned | not applicable
+34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, H-77, R-22 | active | not applicable
 35 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 36 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -3520,6 +3520,9 @@ Local tasks can test the ranking logic and accounting. They cannot prove general
 
 Related work includes ECO-008, AUD-009.
 
+- [`pilot_observe.py`](../../../docs/implementation/audit/pilot_observe.py)
+- [`pilot-protocol.md`](../../../docs/implementation/audit/pilot-protocol.md)
+
 ### R-23
 
 **Rebuild and verify latest opportunity selection from a clean consumer**
@@ -3529,6 +3532,26 @@ Check both source artifacts, the isolated selection, and the separation between 
 Selected local checks cannot establish deployment or general compatibility.
 
 Related work includes DEP-004, REV-4, DSC-089.
+
+- [`pilot-selection.json`](../../../docs/implementation/audit/pilot-selection.json)
+- [`test_prices_all_pilots_then_runs_only_one_fresh_comparison`](../../../tests/test_tuning_pilot.py#L79)
+- [`test_pilot_replay_rejects_edited_claims_even_with_new_digests`](../../../tests/test_tuning_pilot.py#L123)
+- [`test_call_and_cost_caps_are_inclusive_and_apply_before_sampling`](../../../tests/test_tuning_pilot.py#L148)
+- [`test_positive_pilot_can_fail_qualification_without_funding_second_choice`](../../../tests/test_tuning_pilot.py#L186)
+- [`test_hard_constraints_and_reference_veto_override_large_primary_gain`](../../../tests/test_tuning_pilot.py#L197)
+- [`test_same_input_or_group_never_counts_as_later_evidence`](../../../tests/test_tuning_pilot.py#L211)
+- [`test_cancellation_blocks_concurrent_trial_and_preserves_the_first_charge`](../../../tests/test_tuning_pilot.py#L241)
+- [`test_per_use_price_and_measured_work_keep_exact_large_unit`](../../../tests/test_tuning_pilot.py#L297)
+- [`test_pay_for_actual_project_calls_and_keep_tests_out_of_effect`](../../../tests/test_tuning_pilot_hosts.py#L35)
+- [`test_operation_uses_matched_output_identity_and_exact_quote`](../../../tests/test_tuning_pilot_hosts.py#L98)
+- [`test_repeated_timing_paid_once_per_dispatch_and_groups_collapse`](../../../tests/test_tuning_pilot_hosts.py#L142)
+- [`test_atomic_family_recovers_once_without_spending_again`](../../../tests/test_tuning_pilot_journal.py#L76)
+- [`test_cannot_sample_an_already_exposed_group_even_under_another_run`](../../../tests/test_tuning_pilot_journal.py#L107)
+- [`test_shared_profile_claim_excludes_competing_studies_until_abort`](../../../tests/test_tuning_pilot_journal.py#L125)
+- [`test_uncertain_dispatch_survives_process_exit_without_another_callback`](../../../tests/test_tuning_pilot_journal.py#L197)
+- [`test_edited_journal_or_missing_reservation_refuses_replay`](../../../tests/test_tuning_pilot_journal.py#L224)
+- [`test_resume_selected_trial_without_unrelated_activity_or_pilot_records`](../../../tests/test_tuning_pilot_journal.py#L250)
+- [`test_failed_later_binding_cannot_claim_an_earlier_name_or_its_evidence`](../../../tests/test_tuning_pilot_journal.py#L280)
 
 ### H-77
 

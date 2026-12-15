@@ -1,0 +1,29 @@
+{
+  "tests": [
+    "tests/test_tuning_pilot.py::test_prices_all_pilots_then_runs_only_one_fresh_comparison",
+    "tests/test_tuning_pilot.py::test_pilot_replay_rejects_edited_claims_even_with_new_digests[selected]",
+    "tests/test_tuning_pilot.py::test_call_and_cost_caps_are_inclusive_and_apply_before_sampling",
+    "tests/test_tuning_pilot.py::test_positive_pilot_can_fail_qualification_without_funding_second_choice",
+    "tests/test_tuning_pilot.py::test_hard_constraints_and_reference_veto_override_large_primary_gain",
+    "tests/test_tuning_pilot.py::test_same_input_or_group_never_counts_as_later_evidence",
+    "tests/test_tuning_pilot.py::test_cancellation_blocks_concurrent_trial_and_preserves_the_first_charge",
+    "tests/test_tuning_pilot.py::test_per_use_price_and_measured_work_keep_exact_large_unit",
+    "tests/test_tuning_pilot_hosts.py::test_pay_for_actual_project_calls_and_keep_tests_out_of_effect[raises]",
+    "tests/test_tuning_pilot_hosts.py::test_pay_for_actual_project_calls_and_keep_tests_out_of_effect[stale]",
+    "tests/test_tuning_pilot_hosts.py::test_operation_uses_matched_output_identity_and_exact_quote",
+    "tests/test_tuning_pilot_hosts.py::test_repeated_timing_paid_once_per_dispatch_and_groups_collapse",
+    "tests/test_tuning_pilot_journal.py::test_atomic_family_recovers_once_without_spending_again",
+    "tests/test_tuning_pilot_journal.py::test_cannot_sample_an_already_exposed_group_even_under_another_run",
+    "tests/test_tuning_pilot_journal.py::test_shared_profile_claim_excludes_competing_studies_until_abort",
+    "tests/test_tuning_pilot_journal.py::test_uncertain_dispatch_survives_process_exit_without_another_callback[delete]",
+    "tests/test_tuning_pilot_journal.py::test_uncertain_dispatch_survives_process_exit_without_another_callback[wal]",
+    "tests/test_tuning_pilot_journal.py::test_edited_journal_or_missing_reservation_refuses_replay[DELETE FROM splits WHERE name='stock' AND kind='families']",
+    "tests/test_tuning_pilot_journal.py::test_resume_selected_trial_without_unrelated_activity_or_pilot_records",
+    "tests/test_tuning_pilot_journal.py::test_failed_later_binding_cannot_claim_an_earlier_name_or_its_evidence"
+  ],
+  "fixtures": [
+    "pyproject.toml",
+    "tests/__init__.py",
+    "tests/conftest.py"
+  ]
+}
