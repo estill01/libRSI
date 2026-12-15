@@ -2332,14 +2332,22 @@
       "needs": [
         "R-09"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "REV-4",
         "ADP-020"
       ],
       "acceptance": "Build twice, compare all source payloads, normalize variable archive metadata in a separate artifact and rebuild the wheel from it. Keep upstream build products unchanged.",
-      "limit": "A reproducible current source package cannot reconstruct the missing historical archive.",
-      "refs": [],
+      "limit": "Checkouts 57a8392 and 6dd322a produced byte-identical wheel pairs with umask 022. Use the same pinned build tools, zlib, epoch and executable bits. The historical archive remains unresolved. Repeat on the frozen candidate.",
+      "refs": [
+        "tools/reproducible_sdist.py::normalize",
+        "docs/reproducible-builds.md",
+        "tests/test_reproducible_sdist.py::test_independent_archive_builds_have_identical_bytes_and_preserve_payloads",
+        "tests/test_reproducible_sdist.py::test_reject_unsafe_or_ambiguous_members_before_publishing",
+        "tests/test_reproducible_sdist.py::test_require_consistent_filename_project_and_package_identities",
+        "tests/test_reproducible_sdist.py::test_check_gzip_footer_and_trailing_tar_data_and_refuse_overwrite",
+        "tests/test_reproducible_sdist.py::test_require_one_explicit_epoch"
+      ],
       "effect": "not applicable"
     },
     "H-42": {

@@ -31,11 +31,11 @@ Of 813 distinct named checks, 468 appear in those reports. For 219 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-12, H-39, H-43, H-44, R-10
+**Locally actionable** · D-12, H-39, H-43, H-44
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-12, H-39, H-43, H-44, R-10, X-03, X-04
+1. D-12, H-39, H-43, H-44, X-03, X-04
 2. R-13, X-05
 3. E-12, R-01, R-12
 4. R-02
@@ -109,7 +109,7 @@ Wave | Task | Needs | State | Effect
 4 | [H-42](#h-42) Recheck authority through the final Exchange refresh | H-31, H-01 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
-4 | [R-10](#r-10) Make current source releases repeatable | R-09 | active | not applicable
+4 | [R-10](#r-10) Make current source releases repeatable | R-09 | checked | not applicable
 4 | [R-11](#r-11) Navigate remaining work and inspect each evidence claim | A-06 | checked | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
 5 | [D-11](#d-11) Pick a comparison directly from a workload profile | D-06, D-04 | checked | not applicable
@@ -1557,9 +1557,17 @@ Related work includes KNW-004, KNW-007, KNW-008, KNW-010, KNW-014.
 
 Build twice, compare all source payloads, normalize variable archive metadata in a separate artifact and rebuild the wheel from it. Keep upstream build products unchanged.
 
-A reproducible current source package cannot reconstruct the missing historical archive.
+Checkouts 57a8392 and 6dd322a produced byte-identical wheel pairs with umask 022. Use the same pinned build tools, zlib, epoch and executable bits. The historical archive remains unresolved. Repeat on the frozen candidate.
 
 Related work includes REV-4, ADP-020.
+
+- [`normalize`](../../../tools/reproducible_sdist.py#L123)
+- [`reproducible-builds.md`](../../../docs/reproducible-builds.md)
+- [`test_independent_archive_builds_have_identical_bytes_and_preserve_payloads`](../../../tests/test_reproducible_sdist.py#L73)
+- [`test_reject_unsafe_or_ambiguous_members_before_publishing`](../../../tests/test_reproducible_sdist.py#L113)
+- [`test_require_consistent_filename_project_and_package_identities`](../../../tests/test_reproducible_sdist.py#L143)
+- [`test_check_gzip_footer_and_trailing_tar_data_and_refuse_overwrite`](../../../tests/test_reproducible_sdist.py#L163)
+- [`test_require_one_explicit_epoch`](../../../tests/test_reproducible_sdist.py#L185)
 
 ### H-42
 
