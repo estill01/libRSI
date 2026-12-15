@@ -426,6 +426,7 @@ class Sessions:
                     ),
                     **({"peak_mb": r["peak_mb"]} if "peak_mb" in r else {}),
                     **({"lifetime_hold": r["lifetime_hold"]} if "lifetime_hold" in r else {}),
+                    **({"meter": "ledger"} if "preparation_revision" in r else {}),
                 }
                 for r in receipts
             ],

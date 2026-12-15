@@ -617,6 +617,8 @@ def _estimate(
     ):
         questions.append("What dollar ceiling authorizes this paid work?")
     projection: dict[str, Any] = {"minimum": minimum, "maximum": caps}
+    if host.preparation_meter == "ledger":
+        projection["preparation"] = {"meter": "ledger", "maximum": setup}
     if detailed:
         funded = set(feasible)
         projection["minimum_route"] = index

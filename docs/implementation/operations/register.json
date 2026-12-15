@@ -277,7 +277,7 @@
       ],
       "acceptance": "Show recursive depth, source, stop or hold, qualification, adoption, direct alternatives and sunk effort where recorded. Preserve unknowns.",
       "verify": "Use native records for a paid decline and qualified or governed change. Verify no nested double-counting and a missing comparison stays unknown.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -298,7 +298,7 @@
       ],
       "acceptance": "Distinguish available evidence, learned conditions, admitted suggestions, measured benefit and subsequent withdrawal. Separate a local connection from synthetic examples.",
       "verify": "Use controlled recipient and monitor histories. Verify refusal, loss, revocation and withdrawal without publishing local facts.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -398,9 +398,13 @@
       ],
       "acceptance": "Demonstrate governed generation and measured use through an established host contract. Keep planning pure. Settlement must survive retries and denial.",
       "verify": "Verify model-backed work and the direct control against actual receipts. Reopen without another send and withhold if the grant changes.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "A host opt-in to ledger metering paid for one 128-token fixture. Both it and the cheaper direct control reached 45/50. All grants rechecked, no effect delegated.",
+      "evidence": [
+        "tests/test_session_generation.py",
+        "examples/session_generation.py",
+        "docs/implementation/operations/provider.md"
+      ]
     },
     {
       "id": "E1",
@@ -494,7 +498,7 @@
       ],
       "acceptance": "Keep useful guidance on inputs, fixed choices, autonomous steps, model roles and evidence independently of stored outcomes. Preserve old recording identity.",
       "verify": "Check all catalog entries and historical exports. Guidance must not claim an unobserved, cancelled or failed step occurred.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -513,7 +517,7 @@
       ],
       "acceptance": "Show the generated expression, measured judgments, fixed comparison, model usage and rejected meta change. Do not execute old stores or contact a model.",
       "verify": "Recompute all four sets of 300 query results, transcript binding and input hashes. Report paired losses as well as wins. Detect tampering.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },

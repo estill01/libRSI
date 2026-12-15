@@ -1111,6 +1111,15 @@ class Investigation(Actions):
                             self.stop(token, decision["reason"])
                             continue
                     receipt = self.prepare(token)
+                    if "preparation_revision" in receipt:
+                        # A grant may have been paused and already replaced
+                        # while the callback settled. Reopen the new state,
+                        # but never carry the old grant's choices into it.
+                        if self.load()["revision"] != token["revision"]:
+                            continue
+                        if receipt["preparation_revision"] != token["revision"]:
+                            self.stop(token, "preparation_failed")
+                            continue
                     if receipt["status"] != "settled":
                         self.stop(token, "preparation_failed")
                         continue

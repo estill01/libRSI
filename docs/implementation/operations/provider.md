@@ -89,3 +89,71 @@ validator. Structured calls use `preview_reasoning` and `respond`.
   compare all six text roles against actual dispatch, including a pinned
   role, changed complexity, a multibyte prompt, stale settings, wrong
   request types, typed-only providers, unavailable context and low budgets.
+
+## Meter generation inside a session
+
+Run the [offline comparison](../../../examples/session_generation.py) from
+a checkout with libRSI installed. Repeating the command uses the same two
+durable sessions.
+
+```sh
+python -m examples.session_generation --directory /tmp/libRSI-routing-study
+```
+
+Each arm uses the existing support simulator. The host evaluates dictionary
+coverage on 50 development tickets at 12 registered depths. The direct arm
+chooses the shallowest maximum. The provider arm sends only depth/count pairs
+to a deterministic local protocol fixture using `candidate-generation`.
+It can propose one approved depth. Separate session evaluators then measure
+routing accuracy on development, confirmation, verification and audit panels.
+No ticket text, reference answer or protected observation goes to the
+provider. Neither arm deploys a change.
+
+| Observed in the finite simulator | Direct control | Provider fixture |
+| --- | ---: | ---: |
+| Recommended depth | 2 | 2 |
+| Correct in a separate audit, out of 50 | 45 | 45 |
+| Original correct, out of 50 | 40 | 40 |
+| Simulated USD including session checks | 13 | 13.000128 |
+| Metered preparation units | 600 | 602 |
+| Model calls / fixture tokens | 0 / 0 | 1 / 128 |
+
+Both arms improved simulated accuracy from 80% to 90%. The direct rule cost
+less. This validates attribution and a no-additional-benefit control. It
+provides no estimate of real model quality, traffic or pricing. Returning
+depth 1 instead changed the audited result to 44 out of 50.
+
+### Host contract
+
+1. Keep proposal discovery during planning pure. Register a trusted
+   `Host.prepare(*, ledger, ...)` callback and a maximum preparation quote.
+   The optional `operation_id` parameter supplies a stable host operation ID.
+   Bind provider and policy revisions to the host version. Preview and pin
+   the session plan before executing.
+2. Opt in with `preparation_meter="ledger"` only when the callback charges
+   **all** work through the supplied ledger. Plain preparation keeps its
+   existing fixed quote and historical identity. The ledger variant reserves
+   the maximum and reports the inclusive debit once. Use the session's
+   `receipts` to compare `maximum`, `actual` and `status`. A pre-send denial
+   in this example retains the 600 local coverage checks and charges no
+   model calls, tokens or dollars.
+3. Return only allowed candidates and optional public notes. Changes to the
+   spending grant during the call withhold candidates and retain incurred
+   debits. Check provider-specific consent at dispatch. Revoke or cancel with
+   the owning session controller when the session's permission changes.
+   Cancellation cannot interrupt a third-party call already in flight.
+4. Reserve costs before uncertain work. Raise `UncertainCharge` when an
+   external invoice cannot be established. A lost reply or interrupted
+   settlement leaves an outstanding dispatch, blocking another send. The
+   operator must reconcile the original action with the authoritative
+   debit through `Sessions.reconcile`. A recorded `minimum` is a floor for
+   this local account, including any retained provider allowance. It can
+   exceed a final external bill. Reconciliation without a result grants no
+   approval. If a process dies before it records the floor, the full
+   reservation stays open. Keep the provider's records separately.
+
+[Focused regressions](../../../tests/test_session_generation.py) exercise both
+methods, a changed valid proposal, replay, low budget, pre-send denial,
+malformed answers, in-flight provider and session revocation, expiry, pause
+and reauthorization, overrun, unknown spend and a crash immediately before
+settlement.

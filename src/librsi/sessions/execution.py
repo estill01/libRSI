@@ -90,11 +90,15 @@ def _observed(actual: Cost | None) -> tuple[Cost, bool]:
 class _Invoices:
     """Capture invoices before scoring so failed observations cannot erase costs."""
 
-    def __init__(self, token: Data, quote: Cost, save: Callable[[Cost], None]):
+    def __init__(
+        self, token: Data, quote: Cost, save: Callable[[Cost], None], *, metered: bool = False
+    ):
         self.quote = quote
         self.save = save
         self.constrained = {"dollars", *token["caps"], *token["period_caps"]}
-        self.known: Cost = {}
+        # A declined metered preparation can genuinely cost zero dollars.
+        self.metered = metered
+        self.known: Cost = dict.fromkeys(quote, 0) if metered else {}
         self.active: Ledger | None = None
         self.itemized = False
         self.fixed = False
@@ -147,6 +151,12 @@ class _Invoices:
         self.save(_inclusive(bill, ledger, self.quote))
 
     def actual(self, ledger: Ledger) -> Cost:
+        if self.metered:
+            actual = _inclusive(self.known, ledger, self.quote)
+            # Preserve the floor across a crash between charging a provider
+            # and committing a result. This never adds a second debit.
+            self.save(actual)
+            return actual
         # Unitemized work, including a failed fixed-price call, costs the quote.
         bill = self.known if self.itemized else self.quote
         return _inclusive(bill, ledger, self.quote)
@@ -284,7 +294,12 @@ class Actions:
         if not store.dispatch(sid, action, revision=token["revision"], lease=self.lease):
             raise UncertainCharge(action)
         ledger = Ledger(_budget(quote)) if parent is None else parent.child(action, _budget(quote))
-        invoices = _Invoices(token, quote, lambda costs: store._record_minimum(sid, action, costs))
+        invoices = _Invoices(
+            token,
+            quote,
+            lambda costs: store._record_minimum(sid, action, costs),
+            metered=receipt["stage"] == "preparation" and self.host.preparation_meter == "ledger",
+        )
         try:
             result = FrozenMap(run(ledger, digest([sid, action, request]), invoices)).to_dict()
         except (UncertainCharge, TimeoutError, ConnectionError) as exc:
@@ -313,9 +328,12 @@ class Actions:
         callback = self.host.prepare
         assert callback is not None
         quote = self.host.costs["preparation"]
+        metered = self.host.preparation_meter == "ledger"
 
         def execute(account: Ledger, key: str, invoices: _Invoices) -> Data:
             value = _invoke(callback, ledger=account, key=key)
+            if metered:
+                account.check()
             self.plan.validate_proposal(value)
             points = self.host.scope.freeze(value.get("candidates", ()))
             if points and self.host.candidates:
@@ -325,7 +343,8 @@ class Actions:
                 raise ValueError("preparation candidates require a declared search operation")
             return {"candidates": points, "notes": value.get("notes")}
 
-        return self._dispatch(token, "preparation", "preparation", quote, {}, execute)
+        request = {"preparation_meter": "ledger"} if metered else {}
+        return self._dispatch(token, "preparation", "preparation", quote, request, execute)
 
     def sample(
         self,

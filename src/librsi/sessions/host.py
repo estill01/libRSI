@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass, field
@@ -167,6 +168,9 @@ class Host:
 
     Invalid permissions and conflicting requests are reported by planning before
     any spend. Only a host can register code. A caller chooses from these bindings.
+    Preparation costs its whole quote by default. Select ``preparation_meter="ledger"``
+    only for a trusted callback that accounts for all its work in the supplied
+    ledger, including failed calls, and signals uncertain external charges.
     """
 
     target_id: str
@@ -188,6 +192,7 @@ class Host:
     exploratory: bool = False
     census: bool = False
     prepare: Callable[..., Config] | None = None
+    preparation_meter: str = "fixed"
     development: Evaluator | None = None
     study: StudyPlan | None = None
     required_cases: Mapping[str, int] = field(default_factory=FrozenMap)
@@ -247,6 +252,28 @@ class Host:
             raise ValueError("declare one route per frozen candidate")
         if self.prepare is not None and "preparation" not in self.costs:
             raise ValueError("paid preparation needs a maximum quote")
+        if self.preparation_meter not in ("fixed", "ledger"):
+            raise ValueError("use fixed or ledger preparation metering")
+        if self.preparation_meter == "ledger":
+            if self.prepare is None:
+                raise ValueError("ledger metering requires a preparation callback")
+            parameter = inspect.signature(self.prepare).parameters.get("ledger")
+            if parameter is None or parameter.kind not in (
+                inspect.Parameter.KEYWORD_ONLY,
+                inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            ):
+                raise TypeError("metered preparation must explicitly accept ledger by keyword")
+            meters = {
+                "dollars",
+                "tokens",
+                "model_calls",
+                "evaluations",
+                "compute_units",
+                "memory_mb",
+                "seconds",
+            }
+            if set(self.costs["preparation"]) - meters:
+                raise ValueError("preparation quote contains an unsupported ledger meter")
         if getattr(self.development, "exploratory", False) and not self.exploratory:
             raise ValueError("proxy without direct evidence requires exploratory mode")
         if getattr(self.development, "cohorts_root", self.cohorts.root) != self.cohorts.root:
@@ -383,6 +410,7 @@ class Host:
                     if self.operating_cost_metric is not None
                     else []
                 ),
+                *([{"preparation_meter": "ledger"}] if self.preparation_meter == "ledger" else []),
             ]
         )
 

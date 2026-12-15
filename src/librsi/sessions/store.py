@@ -574,6 +574,12 @@ class SessionStore(Scheduler):
                 dispatched_at=account["now"],
                 period=account["period"],
             )
+            if (
+                receipt["stage"] == "preparation"
+                and isinstance(receipt.get("request"), Mapping)
+                and receipt["request"].get("preparation_meter") == "ledger"
+            ):
+                receipt["preparation_revision"] = account["revision"]
             put_receipt(db, receipt)
             return True
 
@@ -668,9 +674,25 @@ class SessionStore(Scheduler):
                         rejected = "expired"
                     elif not answer_available:
                         rejected = "revoked"
+            # A paused, expired or replaced grant cannot publish an in-flight
+            # generated proposal. Preserve the debit and an idempotency digest
+            # of the submission without retaining its candidates or notes.
+            metered = "preparation_revision" in receipt
+            if metered and not failed:
+                receipt["submission"] = identity
+                if (
+                    account["status"] != "running"
+                    or account["expired"]
+                    or account["revision"] != receipt["preparation_revision"]
+                ):
+                    rejected = "grant_changed"
             overrun = invoice(account, receipt, costs, failed or rejected is not None)
             if answer_available is not None and (rejected or overrun):
                 result = {**result, "reference": None, "disposition": rejected or "overrun"}
+                failed = True
+                identity = digest([amounts(costs), result, failed])
+            if metered and not failed and (rejected or overrun):
+                result = {"error": rejected or "overrun"}
                 failed = True
                 identity = digest([amounts(costs), result, failed])
             receipt.update(
