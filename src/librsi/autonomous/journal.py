@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -79,7 +79,17 @@ class UnresolvedMeasurement(MeasurementStorageError):
         self.operation_id = operation_id
 
 
-def _account(state: dict[str, Any]) -> tuple[Ledger, UnresolvedMeasurement | None]:
+class UnresolvedMonitoring(UnresolvedMeasurement):
+    """A monitoring tick has an outstanding callback invoice."""
+
+    @property
+    def tick_id(self) -> str:
+        return self.run_id
+
+
+def _account(
+    state: dict[str, Any], *, tick_id: str | None = None
+) -> tuple[Ledger, UnresolvedMeasurement | None]:
     document = state["ledger"]
     if "issued_measurement_v1" not in document:
         return Ledger.resume(document), None
@@ -88,8 +98,14 @@ def _account(state: dict[str, Any]) -> tuple[Ledger, UnresolvedMeasurement | Non
         raise ValueError("invalid pending measurement")
     stage, key = label(issued["stage"]), label(issued["key"])
     account = Ledger.resume(document["checkpoint"])
-    if account.child(stage).usage["compute_units"] < 1:
+    if tick_id is not None and stage != "monitoring":
+        raise ValueError("invalid monitoring authorization")
+    owner = account if tick_id is not None else account.child(stage)
+    if owner.usage["compute_units"] < 1:
         raise ValueError("missing measurement authorization")
+    if tick_id is not None:
+        operation = digest(["monitor.v1", state["target"], tick_id, document])
+        return account, UnresolvedMonitoring(tick_id, stage, key, operation)
     operation = digest([state["identity"], state["run_id"], document])
     return account, UnresolvedMeasurement(state["run_id"], stage, key, operation)
 
@@ -102,16 +118,6 @@ def reconcile_measurement(
     additional_usage: Mapping[str, int | float],
 ) -> None:
     """Abandon one unobserved outcome and post its missing charges under the owner lease."""
-    if not isinstance(additional_usage, Mapping) or set(additional_usage) - {
-        "compute_units",
-        "model_calls",
-        "cost_usd",
-        "tokens",
-        "memory_mb",
-        "evaluations",
-    }:
-        raise ValueError("supply only missing measurement charges")
-    usage: dict[str, Any] = dict(additional_usage)
     db.execute("BEGIN IMMEDIATE")
     row = db.execute(
         "SELECT body,root FROM runs WHERE id=? AND name=?", (run_id, target.name)
@@ -125,27 +131,57 @@ def reconcile_measurement(
         or digest(state["request"]) != state["identity"]
     ):
         raise ValueError("measurement belongs to another target or request")
+
+    def write() -> None:
+        db.execute(
+            "UPDATE runs SET body=?,root=? WHERE id=?",
+            (canonical_json(state), digest(state), run_id),
+        )
+        db.commit()
+
+    _settle(state, operation_id, additional_usage, write=write)
+
+
+def _settle(
+    state: dict[str, Any],
+    operation_id: str,
+    additional_usage: Mapping[str, int | float],
+    *,
+    write: Callable[[], None],
+    tick_id: str | None = None,
+) -> None:
+    """Commit one verified invoice and its authority outcome together."""
+    if not isinstance(additional_usage, Mapping):
+        raise ValueError("supply only missing measurement charges")
+    usage: dict[str, Any] = dict(additional_usage)
+    if set(usage) - {
+        "compute_units",
+        "model_calls",
+        "cost_usd",
+        "tokens",
+        "memory_mb",
+        "evaluations",
+    }:
+        raise ValueError("supply only missing measurement charges")
     receipts = state.setdefault("measurement_receipts_v1", {})
     if operation_id in receipts:
         if digest(receipts[operation_id]["additional_usage"]) != digest(usage):
             raise ValueError("conflicting measurement charges")
         return
-    account, pending = _account(state)
+    account, pending = _account(state, tick_id=tick_id)
     if pending is None or pending.operation_id != operation_id:
         raise ValueError("no matching unresolved measurement")
     # The native unit was already billed before dispatch. A real overrun
     # must stay on the books even though it revokes all further authority.
     failure = None
     try:
-        account.child(pending.stage).account_usage(**usage)
+        owner = account if tick_id is not None else account.child(pending.stage)
+        owner.account_usage(**usage)
     except BudgetExceeded as error:
         failure = error
     receipts[operation_id] = dict(stage=pending.stage, key=pending.key, additional_usage=usage)
     state["ledger"] = account.checkpoint()
-    db.execute(
-        "UPDATE runs SET body=?,root=? WHERE id=?", (canonical_json(state), digest(state), run_id)
-    )
-    db.commit()
+    write()
     if failure is not None:
         raise failure
 

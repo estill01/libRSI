@@ -229,7 +229,9 @@ def select(
     }
     if state.get("pending"):
         # No external invoice can be inferred from a missing local response.
-        raise UnresolvedEvaluation(journal.run_id, state["pending"])
+        raise UnresolvedEvaluation(
+            journal.run_id, state["pending"], precharged=state.get("pending_compute_v1") is True
+        )
     if state.get("started"):
         # A comparison interrupted between completed calls must never reopen
         # a partly exposed panel. Keep every charge and use the incumbent.
@@ -265,6 +267,8 @@ def select(
             config: Mapping[str, Any], case: Any = case, before: FrozenMap = baseline
         ) -> tuple[float, ...]:
             # Native search charges the ledger before entering this callback.
+            callback.charge(compute_units=1)
+            state["pending_compute_v1"] = True
             state["pending"] = digest(
                 [
                     journal.run_id,
@@ -280,9 +284,11 @@ def select(
             except (ArithmeticError, ValueError, TypeError, BudgetExceeded):
                 # A known local failure is a paid attempt, never a result.
                 del state["pending"]
+                del state["pending_compute_v1"]
                 journal.save()
                 raise
             del state["pending"]
+            del state["pending_compute_v1"]
             journal.save()
             return survey.selector_scores(before, row)
 
@@ -328,7 +334,7 @@ def select(
         **context,
     )
     if state.get("pending"):
-        raise UnresolvedEvaluation(journal.run_id, state["pending"])
+        raise UnresolvedEvaluation(journal.run_id, state["pending"], precharged=True)
     if study.cost != account.usage["evaluations"]:
         raise RuntimeError("selector invoice disagrees with the profile account")
     return {**result, **study.to_dict(), "study_root": study.root}
@@ -337,11 +343,12 @@ def select(
 class UnresolvedEvaluation(RuntimeError):
     """A dispatched selector observation lacks a conclusive receipt."""
 
-    def __init__(self, run_id: str, operation_id: str):
+    def __init__(self, run_id: str, operation_id: str, *, precharged: bool = False):
         super().__init__(
             f"unresolved selector evaluation {operation_id}, reconcile its effect before new work"
         )
         self.operation_id, self.run_id = operation_id, run_id
+        self.precharged = precharged
 
 
 def reconcile(
@@ -379,11 +386,19 @@ def reconcile(
     if "result" in state or info.get("pending") != operation_id:
         raise ValueError("no matching unresolved selector evaluation")
     account = Ledger.resume(state["ledger"])
-    account.child("recursion").child("callback").charge(**usage)
+    failure = None
+    try:
+        account.child("recursion").child("callback").account_usage(**usage)
+    except BudgetExceeded as error:
+        # A real overrun revokes authority but remains part of the bill.
+        failure = error
     info["settlement"] = receipt
     del info["pending"]
+    info.pop("pending_compute_v1", None)
     state["ledger"] = account.checkpoint()
     db.execute(
         "UPDATE runs SET body=?,root=? WHERE id=?", (canonical_json(state), digest(state), run_id)
     )
     db.commit()
+    if failure is not None:
+        raise failure

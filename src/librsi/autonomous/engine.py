@@ -79,7 +79,9 @@ def _selector(
             )
             if request.contextual is not None:
                 result = adaptation.select(survey, initial, available, examples, target)
-            elif protocol and protocol.get("started"):
+            elif (protocol and protocol.get("started")) or journal.state.get(
+                "legacy_selector_started_v1"
+            ):
                 result.update(
                     stop_reason="interrupted-comparison",
                     cost=journal.ledger.child("recursion").usage["evaluations"],
@@ -93,7 +95,13 @@ def _selector(
                     def evaluate(
                         config: Config, case: Any = case, before: FrozenMap = base
                     ) -> tuple[float, ...]:
-                        row = survey.sample(config, case, account, development=True)
+                        journal.issue("recursion", digest(["recursion", config, case]))
+                        try:
+                            row = survey.sample(config, case, account, development=True)
+                        finally:
+                            # Selector observations have no reusable case row.
+                            # Persist their final bill before taking another step.
+                            journal.save()
                         return survey.selector_scores(before, row)
 
                     tasks.append(
@@ -111,7 +119,11 @@ def _selector(
                     )
                 if protocol is not None:
                     protocol["started"] = True
-                    journal.save()
+                else:
+                    # Freeze the old portfolio rule and still fence reopening
+                    # its partly exposed panel after an upgraded dispatch.
+                    journal.state["legacy_selector_started_v1"] = True
+                journal.save()
                 try:
                     study = optimize_selector(
                         tasks[:-2],

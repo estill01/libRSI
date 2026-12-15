@@ -255,7 +255,7 @@ def monitor(
         owner(client.directory, target.name) as db,
         Lifecycle(client.directory / "lifecycle.sqlite", compress=True) as lifecycle,
     ):
-        tick = MonitoringJournal(db, key)
+        tick = MonitoringJournal(db, key, target.root)
         if "result" in tick.state:
             return tick.state["result"]
         if not tick.state:
@@ -274,7 +274,7 @@ def monitor(
             ledger = Ledger(policy.budget)
             tick.begin(head, evidence, policy._replacement(), ledger)
         else:
-            ledger = Ledger.resume(tick.state["ledger"])
+            ledger = tick.account()
         # A pre-upgrade tick may have persisted measurements without assessing
         # the fallback. Rebuild that decision from its receipts before commit.
         if "observation" not in tick.state or (
@@ -337,7 +337,7 @@ def monitor(
         _expected_head=tick.state["head"],
     )
     with owner(client.directory, target.name) as db:
-        completed = MonitoringJournal(db, key)
+        completed = MonitoringJournal(db, key, target.root)
         if "result" in completed.state:
             return completed.state["result"]
         return completed.finish(_with_replacement(completed.state["summary"], revised.to_dict()))

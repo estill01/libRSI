@@ -25,22 +25,21 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 791 distinct named checks, 468 appear in those reports. For 223 of 394 criteria, every named check has a record. For 86 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 796 distinct named checks, 468 appear in those reports. For 222 of 394 criteria, every named check has a record. For 84 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-12, E-13, H-40, H-41, H-42, R-10
+**Locally actionable** · D-12, E-13, H-39, H-41, H-42, R-10
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-12, E-13, H-40, H-41, H-42, R-10, X-03, X-04
-2. H-39, X-05
-3. R-13
-4. E-12, R-01, R-12
-5. R-02
-6. R-03
+1. D-12, E-13, H-39, H-41, H-42, R-10, X-03, X-04
+2. R-13, X-05
+3. E-12, R-01, R-12
+4. R-02
+5. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -123,7 +122,7 @@ Wave | Task | Needs | State | Effect
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
 6 | [D-08](#d-08) Challenge recommendations on fresh workload and cost panels | D-04, E-05 | checked | not applicable
 6 | [E-13](#e-13) Bound the value of selector research for checkpoint recovery | H-27, E-09 | active | untested
-6 | [H-40](#h-40) Settle interrupted monitoring and selector spending | H-34 | active | not applicable
+6 | [H-40](#h-40) Settle interrupted monitoring and selector spending | H-34 | checked | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
@@ -1350,7 +1349,7 @@ Two order-reversed pairs at 300 cases per split averaged 2,488 to 992 ms CPU wit
 
 Related work includes AUD-009, ADP-014.
 
-- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L256)
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L292)
 - [`EvidenceLedger._checkpoint_revision`](../../../src/librsi/experimental/evidence.py#L68)
 - [`journal.py`](../../../benchmarks/journal.py)
 - [`journal.md`](../../../docs/journal.md)
@@ -1366,12 +1365,12 @@ Related work includes AUD-009, ADP-014.
 
 End a process between sample dispatch and result commit. Fail closed when callback cost is unknown. Never exceed the authorized budget on recovery.
 
-Native case dispatch charges before host work. The owner must recover any missing host invoice. Previously untracked attempts, selector and monitoring protocols need independent review.
+A trusted host must recover missing invoices. An upgrade cannot reconstruct earlier unmarked attempts. See H-40 for selector and monitoring protocols.
 
 Related work includes ECO-001, ADP-014.
 
-- [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L427)
-- [`RSI.reconcile_measurement`](../../../src/librsi/autonomous/client.py#L290)
+- [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L463)
+- [`RSI.reconcile_measurement`](../../../src/librsi/autonomous/client.py#L291)
 - [`test_hard_exit_requires_exact_receipt_and_new_paid_attempt`](../../../tests/test_measurement_issuance.py#L87)
 - [`test_hard_exit_cannot_renew_exhausted_compute`](../../../tests/test_measurement_issuance.py#L134)
 - [`test_hard_exit_after_commit_replays_without_renewing_attempt`](../../../tests/test_measurement_issuance.py#L150)
@@ -1509,9 +1508,20 @@ Related work includes ADP-019, ADP-020.
 
 Recover a hard exit after authorizing a monitor observation, selector trial and contextual search. Require a receipt for missing bills. Retain actual overruns without renewing authority.
 
-A host must know the outstanding costs to resume a disputed operation.
+Paid monitor and selector operations are fenced across hard exits. Older unmarked interruptions and any unreported host charges need independent receipts.
 
 Related work includes ECO-001, ADP-014.
+
+- [`RSI.reconcile_monitoring`](../../../src/librsi/autonomous/client.py#L311)
+- [`MonitoringJournal.reconcile`](../../../src/librsi/autonomous/monitoring_journal.py#L54)
+- [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L354)
+- [`_selector`](../../../src/librsi/autonomous/engine.py#L46)
+- [`test_hard_exit_blocks_unpaid_retries_across_native_callbacks`](../../../tests/test_callback_issuance.py#L120)
+- [`test_monitoring_receipt_retains_charge_and_permits_funded_retry`](../../../tests/test_callback_issuance.py#L162)
+- [`test_legacy_contextual_receipt_includes_unknown_native_charge`](../../../tests/test_callback_issuance.py#L186)
+- [`test_reconciled_selector_keeps_its_charge_and_abandons_interrupted_panel`](../../../tests/test_callback_issuance.py#L213)
+- [`test_contextual_overrun_revokes_authority_and_preserves_actual_bill`](../../../tests/test_callback_issuance.py#L233)
+- [`journal.md`](../../../docs/journal.md)
 
 ### H-41
 

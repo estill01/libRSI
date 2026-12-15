@@ -727,10 +727,13 @@
     "tests": [
       "tests/test_contextual_profile.py::test_contextual_profile",
       "tests/test_contextual_profile.py::test_interrupted_selector_never_reopens_a_panel",
-      "tests/test_contextual_profile.py::test_unresolved_selector_dispatch_is_fenced"
+      "tests/test_contextual_profile.py::test_unresolved_selector_dispatch_is_fenced",
+      "tests/test_callback_issuance.py::test_legacy_contextual_receipt_includes_unknown_native_charge",
+      "tests/test_callback_issuance.py::test_reconciled_selector_keeps_its_charge_and_abandons_interrupted_panel",
+      "tests/test_callback_issuance.py::test_contextual_overrun_revokes_authority_and_preserves_actual_bill"
     ],
     "verdict": "covered",
-    "finding": "The profile reopens a recorded grid decision without a second bill. Independent final qualification recommends wait 0 and keeps wait 63 active. Interrupted panels stay closed and an unresolved $0.25 dispatch reconciles once.",
+    "finding": "The profile reopens a recorded grid decision without a second bill. Independent final qualification recommends wait 0 and keeps wait 63 active. Interrupted panels stay closed and an unresolved $0.25 dispatch reconciles once. A fresh contextual dispatch persists its compute unit before calling the host. Settlement distinguishes older disputed invoices, records actual overruns and never reopens the interrupted comparison.",
     "gap": ""
   },
   "ADP-015": {

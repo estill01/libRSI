@@ -21,6 +21,7 @@ from .calibration import CalibratedEvaluator
 from .contracts import Config, Evaluator, Request, Result, Target, label
 from .impact import ImpactPolicy
 from .maintenance import MaintenancePolicy, monitor
+from .monitoring_journal import MonitoringJournal
 from .qualification import Survey
 
 _BUDGET = Budget()
@@ -306,6 +307,21 @@ class RSI:
             journal.reconcile_measurement(
                 db, target, label(run_id), label(operation_id), additional_usage
             )
+
+    def reconcile_monitoring(
+        self,
+        target: Target | Procedure,
+        tick_id: str,
+        *,
+        operation_id: str,
+        additional_usage: Mapping[str, int | float],
+    ) -> None:
+        """Settle an interrupted monitoring callback without supplying an observation."""
+        if isinstance(target, Procedure):
+            target = Target.procedure(target)
+        with journal.owner(self.directory, target.name) as db:
+            tick = MonitoringJournal(db, label(tick_id), target.root, for_update=True)
+            tick.reconcile(label(operation_id), additional_usage)
 
     def reconcile_selector(
         self,

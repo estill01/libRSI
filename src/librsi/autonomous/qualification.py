@@ -44,12 +44,7 @@ class Survey:
         self.request.target.domain.validate(configuration)
 
     def sample(self, config: Config, case: Any, ledger: Ledger, *, development: bool) -> FrozenMap:
-        ledger.charge(compute_units=1)
-        return self._evaluate(config, case, ledger, development=development)
-
-    def _evaluate(
-        self, config: Config, case: Any, ledger: Ledger, *, development: bool
-    ) -> FrozenMap:
+        """Execute a case after the case or selector journal durably authorizes it."""
         actual = self.request.target.execute(config, case, ledger)
         if development and isinstance(self.evaluator, CalibratedEvaluator):
             return self.evaluator.development(actual, case, ledger=ledger)
@@ -64,7 +59,7 @@ class Survey:
             if stage != "development":
                 account.charge(evaluations=1, operation_id=digest(["batch", stage, config]))
             journal.issue(stage, key)
-            row = self._evaluate(config, case, account, development=stage == "development")
+            row = self.sample(config, case, account, development=stage == "development")
             journal.record(key, row)
         return row
 

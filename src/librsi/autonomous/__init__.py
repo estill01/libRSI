@@ -7,7 +7,7 @@ from .calibration import CalibratedEvaluator
 from .client import RSI
 from .contracts import Result, Target
 from .impact import ImpactPolicy
-from .journal import UnresolvedMeasurement
+from .journal import UnresolvedMeasurement, UnresolvedMonitoring
 from .maintenance import MaintenancePolicy
 
 __all__ = [
@@ -17,6 +17,7 @@ __all__ = [
     "Target",
     "UnresolvedEvaluation",
     "UnresolvedMeasurement",
+    "UnresolvedMonitoring",
     "Result",
     "Budget",
     "Objective",

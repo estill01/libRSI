@@ -62,10 +62,45 @@ authority. Retry the same request after settlement. Repeating the case
 requires fresh compute allowance and the original lifecycle head must
 still be eligible. A result committed before the process died is reused.
 
-These rules apply to journaled case observations inside `improve`.
-Search strategy callbacks, selector trials and monitoring ticks have
-separate accounting paths. An earlier writer cannot retroactively
-identify a lost attempt that it never recorded.
+## Monitoring and selector callbacks
+
+The exception identifies the receipt to submit. All three methods take
+the original target as their first argument and require the keyword
+arguments `operation_id` and `additional_usage`. Use the caught error's
+operation ID. A host that calls `maintain` can also receive an exception
+from a nested replacement investigation.
+
+| Exception from `librsi.autonomous` | Second argument | Method | What happens on resubmission |
+| --- | --- | --- | --- |
+| `UnresolvedMonitoring` | `pending.tick_id` | `client.reconcile_monitoring` | Repeat the missing observation only within the remaining tick budget and against the original lifecycle head. |
+| `UnresolvedMeasurement` | `pending.run_id` | `client.reconcile_measurement` | Retry the case or abandon the interrupted selector comparison when `stage` is `recursion`. |
+| `UnresolvedEvaluation` | `pending.run_id` | `client.reconcile_selector` | Retain the incumbent and abandon the interrupted contextual selector comparison. |
+
+Catch `UnresolvedMonitoring` before its parent `UnresolvedMeasurement`.
+A monitoring key binds the tracked or reference role, configuration and
+case. The tick ID binds the target revision, objective, calibration and
+complete monitoring policy. Contextual selector receipts accept the same
+meters except `evaluations`, which the comparison protocol owns.
+
+The library can account for the native compute authorization and what
+the host reports. Keep separate records for external calls made by
+proposal strategies, for side effects and for work outside these callbacks.
+
+### Upgrading with pending work
+
+Check provider records before restarting an investigation interrupted
+under an earlier writer. Older native cases, ordinary selector trials
+and monitoring callbacks may lack an outstanding operation ID. The new
+reader cannot reconstruct an unrecorded external charge. If a prior
+invoice remains uncertain, leave the work stopped.
+
+Previously issued contextual selector IDs remain valid. An
+`UnresolvedEvaluation` with `precharged=True` guarantees that the native
+compute unit was saved. With `precharged=False`, an old checkpoint may
+already include that unit after a Python exception or omit it after a
+process exit. Verify the saved totals against host records and include
+only missing usage. Keep the upgraded writer in place through settlement
+and resubmission.
 
 ## Reproduce the cache comparison
 

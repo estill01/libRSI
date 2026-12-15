@@ -2091,7 +2091,7 @@
         "ADP-014"
       ],
       "acceptance": "End a process between sample dispatch and result commit. Fail closed when callback cost is unknown. Never exceed the authorized budget on recovery.",
-      "limit": "Native case dispatch charges before host work. The owner must recover any missing host invoice. Previously untracked attempts, selector and monitoring protocols need independent review.",
+      "limit": "A trusted host must recover missing invoices. An upgrade cannot reconstruct earlier unmarked attempts. See H-40 for selector and monitoring protocols.",
       "refs": [
         "src/librsi/autonomous/journal.py::Journal.issue",
         "src/librsi/autonomous/client.py::RSI.reconcile_measurement",
@@ -2270,14 +2270,25 @@
       "needs": [
         "H-34"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "ECO-001",
         "ADP-014"
       ],
       "acceptance": "Recover a hard exit after authorizing a monitor observation, selector trial and contextual search. Require a receipt for missing bills. Retain actual overruns without renewing authority.",
-      "limit": "A host must know the outstanding costs to resume a disputed operation.",
-      "refs": [],
+      "limit": "Paid monitor and selector operations are fenced across hard exits. Older unmarked interruptions and any unreported host charges need independent receipts.",
+      "refs": [
+        "src/librsi/autonomous/client.py::RSI.reconcile_monitoring",
+        "src/librsi/autonomous/monitoring_journal.py::MonitoringJournal.reconcile",
+        "src/librsi/autonomous/adaptation.py::reconcile",
+        "src/librsi/autonomous/engine.py::_selector",
+        "tests/test_callback_issuance.py::test_hard_exit_blocks_unpaid_retries_across_native_callbacks",
+        "tests/test_callback_issuance.py::test_monitoring_receipt_retains_charge_and_permits_funded_retry",
+        "tests/test_callback_issuance.py::test_legacy_contextual_receipt_includes_unknown_native_charge",
+        "tests/test_callback_issuance.py::test_reconciled_selector_keeps_its_charge_and_abandons_interrupted_panel",
+        "tests/test_callback_issuance.py::test_contextual_overrun_revokes_authority_and_preserves_actual_bill",
+        "docs/journal.md"
+      ],
       "effect": "not applicable"
     },
     "H-41": {
