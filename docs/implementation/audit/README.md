@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1574 distinct tests across the reviews and work register, including 609 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1582 distinct tests across the reviews and work register, including 609 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 50 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 51 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,21 +37,20 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1231 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1239 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · H-99
+**Locally actionable** · E-42
 
 **Awaiting independent input** · X-03, X-04
 
-1. H-99, X-03, X-04
-2. E-42, X-05
-3. R-24
-4. R-02
-5. R-03
+1. E-42, X-03, X-04
+2. R-24, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -252,7 +251,7 @@ Wave | Task | Needs | State | Effect
 28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
 28 | [H-84](#h-84) Compare observable Python answers and defaults consistently | H-60, D-14 | checked | not applicable
 28 | [H-96](#h-96) Keep exact ties out of paid and thresholded optimizer decisions | H-91 | checked | not applicable
-28 | [H-99](#h-99) Compare recursion against direct options with different setup and per-job work | H-50, H-91 | planned | not applicable
+28 | [H-99](#h-99) Compare recursion against direct options with different setup and per-job work | H-50, H-91 | checked | not applicable
 29 | [D-26](#d-26) Collect and price several approved operations in one fresh workflow | D-12, D-21, D-22, H-84, H-85, D-28 | checked | not applicable
 29 | [D-27](#d-27) Handle local integer-indexed records with stable evidence identities | H-84 | checked | not applicable
 29 | [E-42](#e-42) Bound the gains needed to recover failed recursive investment | E-01, H-99 | planned | not applicable
@@ -1563,7 +1562,7 @@ Decision thresholds use decimal settlement and retained ratios when needed. Stud
 
 Related work includes E2E-009, AUD-011, B48.
 
-- [`assess_reuse`](../../../src/librsi/reuse.py#L139)
+- [`assess_reuse`](../../../src/librsi/reuse.py#L170)
 - [`analysis.py`](../../../benchmarks/recursion/analysis.py)
 - [`reuse.md`](../../../docs/reuse.md)
 - [`test_decimal_ties_cannot_clear_the_nominal_or_stress_margin`](../../../tests/test_reuse_decision.py#L109)
@@ -1957,7 +1956,7 @@ Only defensible stationary input bounds support an impossibility result. The che
 Related work includes E2E-009.
 
 - [`screen_reuse`](../../../src/librsi/_reuse_ceiling.py#L109)
-- [`assess_reuse`](../../../src/librsi/reuse.py#L139)
+- [`assess_reuse`](../../../src/librsi/reuse.py#L170)
 - [`reuse.md`](../../../docs/reuse.md)
 - [`test_checkpoint_receipts_reproduce_all_thresholds_and_net_bounds_without_a_workload`](../../../tests/test_reuse_ceiling.py#L21)
 - [`test_money_ties_large_integers_and_no_change_are_strict`](../../../tests/test_reuse_ceiling.py#L53)
@@ -2218,8 +2217,8 @@ The caller must predeclare stopping rules and verify each receipt. An aggregate 
 
 Related work includes E2E-009.
 
-- [`assess_reuse`](../../../src/librsi/reuse.py#L139)
-- [`ReuseDecision.to_dict`](../../../src/librsi/reuse.py#L125)
+- [`assess_reuse`](../../../src/librsi/reuse.py#L170)
+- [`ReuseDecision.to_dict`](../../../src/librsi/reuse.py#L148)
 - [`reuse.md`](../../../docs/reuse.md)
 - [`test_returned_calls_reverse_the_decision_and_count_in_the_comparison_family`](../../../tests/test_reuse_capped.py#L24)
 - [`test_budget_declaration_binds_even_at_full_spend_and_old_roots_survive`](../../../tests/test_reuse_capped.py#L53)
@@ -4569,6 +4568,20 @@ Reconcile explicit per-job probe counts including zeros, direct acquisition, usa
 The host must attest acquisition and charge every decline. Declared controls do not establish independent tasks or downstream improvement.
 
 Related work includes E2E-009, ECO-007.
+
+- [`reuse.py`](../../../src/librsi/reuse.py)
+- [`test_reuse_direct.py`](../../../tests/test_reuse_direct.py)
+- [`reuse-direct.md`](../../../docs/reuse-direct.md)
+- [`reuse.md`](../../../docs/reuse.md)
+- [`README.md`](../../../README.md)
+- [`test_zero_call_rule_can_reverse_the_decision_after_charging_acquisition_and_operations`](../../../tests/test_reuse_direct.py#L28)
+- [`test_both_scenarios_are_reserved_even_with_zero_stress_and_mixed_controls`](../../../tests/test_reuse_direct.py#L49)
+- [`test_decimal_stress_tie_blocks_direct_control_comparison`](../../../tests/test_reuse_direct.py#L83)
+- [`test_mixed_direct_receipts_are_frozen_and_only_aggregate_results_leave_the_decision`](../../../tests/test_reuse_direct.py#L96)
+- [`test_counts_must_be_explicit_exact_and_reconcile_to_the_stream_invoice`](../../../tests/test_reuse_direct.py#L123)
+- [`test_setup_and_job_calls_share_one_lifetime_cap_without_borrowing_or_reclassification`](../../../tests/test_reuse_direct.py#L145)
+- [`test_preflight_requires_every_new_control_and_checks_its_actual_setup_cost`](../../../tests/test_reuse_direct.py#L185)
+- [`test_v2_and_v3_keep_the_original_evidence_and_stress_mean_screen`](../../../tests/test_reuse_direct.py#L208)
 
 ### D-32
 

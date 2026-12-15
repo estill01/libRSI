@@ -6290,14 +6290,28 @@
         "H-50",
         "H-91"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "E2E-009",
         "ECO-007"
       ],
       "acceptance": "Reconcile explicit per-job probe counts including zeros, direct acquisition, usage and total effort. Keep the original matched controls and old report roots. Demand improvement over the complete priced control set.",
       "limit": "The host must attest acquisition and charge every decline. Declared controls do not establish independent tasks or downstream improvement.",
-      "refs": [],
+      "refs": [
+        "src/librsi/reuse.py",
+        "tests/test_reuse_direct.py",
+        "docs/reuse-direct.md",
+        "docs/reuse.md",
+        "README.md",
+        "tests/test_reuse_direct.py::test_zero_call_rule_can_reverse_the_decision_after_charging_acquisition_and_operations",
+        "tests/test_reuse_direct.py::test_both_scenarios_are_reserved_even_with_zero_stress_and_mixed_controls",
+        "tests/test_reuse_direct.py::test_decimal_stress_tie_blocks_direct_control_comparison",
+        "tests/test_reuse_direct.py::test_mixed_direct_receipts_are_frozen_and_only_aggregate_results_leave_the_decision",
+        "tests/test_reuse_direct.py::test_counts_must_be_explicit_exact_and_reconcile_to_the_stream_invoice",
+        "tests/test_reuse_direct.py::test_setup_and_job_calls_share_one_lifetime_cap_without_borrowing_or_reclassification",
+        "tests/test_reuse_direct.py::test_preflight_requires_every_new_control_and_checks_its_actual_setup_cost",
+        "tests/test_reuse_direct.py::test_v2_and_v3_keep_the_original_evidence_and_stress_mean_screen"
+      ],
       "effect": "not applicable"
     },
     "D-32": {

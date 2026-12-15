@@ -36,6 +36,13 @@ the rejected proposal gained 1.367 points per use over reinvestment at
 The original screening decision retained ordinary search. Include each
 arm's own acquisition bill if its history is unavailable.
 
+## Direct controls with zero-call jobs
+
+Use [per-job invoices](reuse-direct.md) for a method that pays a setup
+cost or can skip work on some jobs. Register these alternatives before
+measurement. Both the original tariff and an adverse price scenario must
+clear the required margin against every alternative in this mode.
+
 ## Decide from a matched pilot
 
 Freeze the scope, stream roster, controls, independent job sets, prices,

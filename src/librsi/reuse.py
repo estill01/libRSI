@@ -7,7 +7,7 @@ run an experiment, access another dataset, change a selector or deploy a result.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from statistics import mean
 from typing import Any
@@ -39,6 +39,8 @@ class ReuseOutcome:
     any losses before rollback. Evaluations include setup, failures and checks.
     Other cost is incremental to the evaluation tariff. Stress cost is an
     additional adverse price scenario, for example observed CPU consumption.
+    Only an explicitly registered direct control may supply job_evaluations.
+    Its counts exclude setup and must include each job, even for zero calls.
     """
 
     scope: str
@@ -50,6 +52,7 @@ class ReuseOutcome:
     other_cost: float = 0.0
     stress_cost: float = 0.0
     violations: tuple[str, ...] = ()
+    job_evaluations: Mapping[str, int] | None = field(default=None, kw_only=True, repr=False)
 
     def __post_init__(self) -> None:
         for value in (self.scope, self.stream, self.arm):
@@ -65,11 +68,27 @@ class ReuseOutcome:
             type(self.evaluations) is not int
             or type(self.setup) is not int
             or self.setup < 0
-            or self.evaluations - self.setup < len(changes)
+            or self.evaluations < self.setup
+            or (self.job_evaluations is None and self.evaluations - self.setup < len(changes))
             or _number(self.other_cost) < 0
             or _number(self.stress_cost) < 0
         ):
             raise ValueError("invalid effort or missing job evaluations")
+        if self.job_evaluations is not None:
+            if self.arm in ("recursive", "original", "reinvest", "unchanged") or not isinstance(
+                self.job_evaluations, Mapping
+            ):
+                raise ValueError("only direct controls accept per-job evaluation counts")
+            counts = dict(self.job_evaluations)
+            if (
+                counts.keys() != changes.keys()
+                or any(type(n) is not int or n < 0 for n in counts.values())
+                or self.setup + sum(counts.values()) != self.evaluations
+            ):
+                raise ValueError(
+                    "supply a nonnegative count for each job that reconciles with setup"
+                )
+            object.__setattr__(self, "job_evaluations", FrozenMap(counts))
         if isinstance(self.violations, str):
             raise ValueError("identify each protected failure by job")
         bad = tuple(_name(k) for k in self.violations)
@@ -93,7 +112,7 @@ class ReuseOutcome:
         return float(_reported(net - self._stress() if stress else net))
 
     def _record(self) -> dict[str, Any]:
-        return dict(
+        row: dict[str, Any] = dict(
             scope=self.scope,
             stream=self.stream,
             arm=self.arm,
@@ -104,6 +123,9 @@ class ReuseOutcome:
             other_cost=self.other_cost,
             stress_cost=self.stress_cost,
         )
+        if self.job_evaluations is not None:
+            row["job_evaluations"] = self.job_evaluations
+        return row
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,6 +140,7 @@ class ReuseDecision:
     violations: int
     reasons: tuple[str, ...]
     capped_controls: tuple[str, ...] = ()
+    direct_controls: tuple[str, ...] = ()
 
     def supports(self, scope: str, *, jobs: int) -> bool:
         return type(jobs) is int and self.scope == scope and self.jobs == jobs and not self.reasons
@@ -133,7 +156,15 @@ class ReuseDecision:
             violations=self.violations,
             reasons=list(self.reasons),
             capped_controls=list(self.capped_controls),
+            **({"direct_controls": list(self.direct_controls)} if self.direct_controls else {}),
         )
+
+
+def _summary(values: list[Fraction], alpha: float, comparisons: int) -> dict[str, Any]:
+    """Keep exact paired comparisons without reporting individual stream results."""
+    result = _paired(values, alpha=alpha, comparisons=comparisons)
+    del result["deltas"]
+    return result
 
 
 def assess_reuse(
@@ -144,6 +175,7 @@ def assess_reuse(
     price: float,
     controls: Sequence[str] = (),
     capped_controls: Sequence[str] = (),
+    direct_controls: Sequence[str] = (),
     settings: int = 1,
     alpha: float = 0.05,
     minimum_net: float = 0.0,
@@ -154,6 +186,10 @@ def assess_reuse(
     Supply the *predeclared* stream roster and any other matched controls.
     Extra controls match recursive evaluations exactly. Capped direct controls
     use no setup evaluations and may return unused calls on each stream.
+    Additional direct_controls can spend on setup, skip probes on any job
+    and return unused calls within the recursive stream's total. These arms
+    require job_evaluations. Registering any of them tests both nominal and
+    stressed lower bounds against every alternative, even with zero stress.
     Only actual evaluations and additional receipts enter each bill.
     Settings counts all planned horizons, regimes, generations and looks.
     Repeated jobs within a stream contribute only one paired observation.
@@ -175,7 +211,8 @@ def assess_reuse(
         raise ValueError("invalid price, minimum or testing plan")
     equal = ("reinvest", *_controls(controls))
     capped = _controls(capped_controls)
-    arms = ("recursive", "original", *equal, *capped)
+    direct = _controls(direct_controls)
+    arms = ("recursive", "original", *equal, *capped, *direct)
     if len(set(arms)) != len(arms) or "unchanged" in arms:
         raise ValueError("duplicate or reserved control")
     if not isinstance(assignments, Mapping) or len(assignments) < 2:
@@ -221,6 +258,8 @@ def assess_reuse(
             )
         ):
             raise ValueError("unregistered, duplicate or unmatched observation")
+        if (outcome.arm in direct) != (outcome.job_evaluations is not None):
+            raise ValueError("job_evaluations are required for direct controls only")
         panel[outcome.stream][outcome.arm] = outcome
     for matched in panel.values():
         if matched.keys() != set(arms):
@@ -235,8 +274,12 @@ def assess_reuse(
             raise ValueError("original and reinvesting controls must match measured effort")
         if any(matched[k].setup or matched[k].evaluations > recursive.evaluations for k in capped):
             raise ValueError("capped controls require zero setup and at most the recursive effort")
+        if any(matched[k].evaluations > recursive.evaluations for k in direct):
+            raise ValueError("direct controls including setup cannot exceed the recursive effort")
 
-    comparisons = settings * len(arms)
+    # Every arm except recursion supplies a contrast, plus unchanged. In v4
+    # reserve both scenarios up front, irrespective of the observed surcharges.
+    comparisons = settings * len(arms) * (2 if direct else 1)
     effects = {}
     reasons = []
     violations = sum(len(m["recursive"].violations) for m in panel.values())
@@ -266,18 +309,25 @@ def assess_reuse(
             adverse.append(current - reference - surcharge + extra)
         # Center exact differences before rounding so a large common gain
         # cannot erase uncertainty. Keep the decision an aggregate report.
-        result = _paired(differences, alpha=alpha, comparisons=comparisons)
-        del result["deltas"]
-        stressed = mean(adverse)
-        result["stress"] = _reported(stressed)
+        result = _summary(differences, alpha, comparisons)
+        if direct:
+            stress = _summary(adverse, alpha, comparisons)
+            result["stress_effect"] = stress
+            result["stress"] = stress["mean"]
+            stress_failed = _bound(stress, "lower") <= minimum or stress["lower"] <= minimum_net
+        else:
+            # Preserve historical v2/v3 decisions and their stress-mean screen.
+            stressed = mean(adverse)
+            result["stress"] = _reported(stressed)
+            stress_failed = stressed <= minimum or result["stress"] <= minimum_net
         effects[control] = result
         if _bound(result, "lower") <= minimum or result["lower"] <= minimum_net:
             reasons.append("insufficient-net-gain/" + control)
-        elif stressed <= minimum or result["stress"] <= minimum_net:
+        elif stress_failed:
             reasons.append("cost-risk/" + control)
     root = digest(
         dict(
-            version=3 if capped else 2,
+            version=4 if direct else (3 if capped else 2),
             scope=scope,
             assignments=roster,
             price=price,
@@ -286,10 +336,19 @@ def assess_reuse(
             minimum_net=minimum_net,
             arms=arms,
             **({"capped_controls": capped} if capped else {}),
+            **({"direct_controls": direct} if direct else {}),
             outcomes=[m[k]._record() for m in panel.values() for k in arms],
             **({"ceiling": ceiling.evidence_root} if ceiling is not None else {}),
         )
     )
     return ReuseDecision(
-        scope, horizon, len(panel), root, FrozenMap(effects), violations, tuple(reasons), capped
+        scope,
+        horizon,
+        len(panel),
+        root,
+        FrozenMap(effects),
+        violations,
+        tuple(reasons),
+        capped,
+        direct,
     )

@@ -246,7 +246,8 @@ A [follow-up on 36 streams](https://github.com/estill01/libRSI/blob/main/docs/im
 charged 5,904 additional evaluations for selector training. Every revision
 was declined. Start with direct search. Use a [matched pilot](docs/reuse.md)
 before paying for another layer of optimization. Compare against spending
-the same effort on the underlying tasks, a fixed rule and doing nothing.
+the same effort on the underlying tasks, a [direct rule that can skip searches](docs/reuse-direct.md)
+and doing nothing.
 In [a 512-use comparison](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/direct-results.md)
 the trained selector beat adaptive search on stable synthetic rankings.
 Trying just the first two options beat it in every stable stream.
