@@ -29,6 +29,7 @@
     "tests/test_fixed_probes.py::test_a_lower_gross_score_wins_by_returning_two_probes",
     "tests/test_probe_settlement.py::test_exact_threshold_and_small_nonzero_reference_apply_to_both_rules",
     "tests/test_tuning_batch_plan.py::test_prepare_supported_five_percent_operation_and_explain_held_leaders",
+    "tests/test_tuning_batch_plan.py::test_costlier_candidate_stops_before_qualification_and_has_no_full_timing",
     "tests/test_tuning_batch_plan.py::test_all_held_plan_keeps_conflicts_missing_data_and_overrides",
     "tests/test_tuning_phase.py::test_read_count_through_pricing_is_independent_of_the_number_of_operations[names0]",
     "tests/test_tuning_phase.py::test_read_count_through_pricing_is_independent_of_the_number_of_operations[names1]",

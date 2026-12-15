@@ -199,3 +199,28 @@ unequal group sizes and alternatives with different defaults.
 Across the first eight selections, 174 distinct functions account for
 213 cases on seven wheels. Each record stays attached to its original
 revision.
+
+## Two incomplete comparisons on 54fa99a
+
+The [wheel](evidence/build-54fa99a.json) built reproducibly and passed
+the [separate pilot upgrade exercise](evidence/pilot-upgrade-54fa99a.json).
+Its [installed selection](precheck-selection.json) **failed**. The
+[original receipt](evidence/rejected-54fa99a.json.gz) retains all 37
+cases, including both failed call phases. Its uncompressed SHA-256 is
+`ada640bda942291d37518782920ace234d161df9253d604d1fbd01495e49e624`.
+The [pytest output](evidence/failed-54fa99a.txt) ends before the collector
+rejected the run. No passes from this attempt count towards the graph.
+
+Both checks required a real timed challenger to reach the final panel.
+An investigation returned an incomplete timing sample, which cannot set
+a later cost floor. A different batch stopped at 12 calls of a possible
+16. Either behavior is legitimate when development fails. The assertions
+did not distinguish an early refusal from a missing charge.
+
+For the next [selection](consumer-selection.json) the dispatch and ledger
+clocks stay real. Only the local operation durations for these accounting
+tests are controlled. The original cases still require all 16 calls.
+An additional regression requires a slower alternative to spend 12 and
+leave both qualification groups untouched. All original names are
+retained. Real host timing evidence is reported independently in the
+[shipping studies](freight/fixed-results.md).

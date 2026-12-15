@@ -1,0 +1,17 @@
+...F........................F........                                    [100%]
+=================================== FAILURES ===================================
+____ test_costed_dispatch_reverses_a_fresh_offer_without_reusing_its_result ____
+tests/test_tuning_timings.py:73: in test_costed_dispatch_reverses_a_fresh_offer_without_reusing_its_result
+    assert isinstance(sample, TrialTiming) and sample.complete
+E   AssertionError: assert (True and False)
+E    +  where True = isinstance(TrialTiming(schema='librsi.trial-timing/v1', decision='22a1bd67445c0e933c59dd8d44c8c1146919c2629cb4080a98f301a5f326eed...=16, elapsed_ns=101322806, ledger_ns=30930520, root='f841f538d05d17f3b0dd66b50f9260e408f9a6c3dc6ffbdb23fbcc8cc2dc61c4'), TrialTiming)
+E    +  and   False = TrialTiming(schema='librsi.trial-timing/v1', decision='22a1bd67445c0e933c59dd8d44c8c1146919c2629cb4080a98f301a5f326eed...=16, elapsed_ns=101322806, ledger_ns=30930520, root='f841f538d05d17f3b0dd66b50f9260e408f9a6c3dc6ffbdb23fbcc8cc2dc61c4').complete
+____ test_prepare_supported_five_percent_operation_and_explain_held_leaders ____
+tests/test_tuning_batch_plan.py:116: in test_prepare_supported_five_percent_operation_and_explain_held_leaders
+    assert not tax.calls and len(sales.calls) == result.result.resource_usage["compute_units"] == 16
+E   AssertionError: assert (not [] and 12.0 == 16)
+E    +  where [] = <module 'tax'>.calls
+=========================== short test summary info ============================
+FAILED tests/test_tuning_timings.py::test_costed_dispatch_reverses_a_fresh_offer_without_reusing_its_result
+FAILED tests/test_tuning_batch_plan.py::test_prepare_supported_five_percent_operation_and_explain_held_leaders
+2 failed, 35 passed in 40.11s

@@ -132,7 +132,7 @@ AUTHORITY = Target(
     "ac429e19cf8466d166c2d7b8662cfaf2c50925badd96069a84efba5e626bba8d",
 )
 
-LATEST = Target(
+PILOT = Target(
     "61d620666ed77c308a66e9cdc9d18ee8f746b415",
     "ed78aaa14ba9eb398b8c8c8f47bffc774a1c71e48b752070a2d06fd1b2db60e4",
     {
@@ -144,9 +144,22 @@ LATEST = Target(
     HERE / "evidence/build-61d6206.json",
     "ef60795717dedd30852b269931d0fa49b49089f5e329986d4ba691b8100dc3d6",
 )
+PRECHECK = Target(
+    "54fa99a7fd239ea3c279640fcfbd6226973ec822",
+    "3beedc174db6ae1a287f19899edcc2aa51011e908ba63893681ffa5702be0fd5",
+    {
+        WHEEL: "7c3ef855b9d08e804e7e98ba79f3fe065e193b360c8b7ffc15c18dafe05d66aa",
+        SDIST: "cd0dfc51479088ded2286d3aa6342712814af4fbf9703b301299a77eb15a6c56",
+    },
+    393,
+    943,
+    HERE / "evidence/build-54fa99a.json",
+    "e962b43db6ecb63850f836a5fba55c79adf7cac99500c12c8735dfb3782c8ef2",
+)
+LATEST = PILOT
 TARGETS = {
     item.revision[:7]: item
-    for item in (LATEST, AUTHORITY, ACCOUNTING, FOLLOWUP, ROUTING, CURRENT, PREVIOUS)
+    for item in (PRECHECK, PILOT, AUTHORITY, ACCOUNTING, FOLLOWUP, ROUTING, CURRENT, PREVIOUS)
 }
 
 

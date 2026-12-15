@@ -5,7 +5,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Event
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
@@ -13,7 +13,7 @@ import pytest
 from librsi.autonomous import Budget, ImpactPolicy
 from librsi.identity import digest
 from librsi.resources import AllocationPolicy, Cancelled
-from librsi.tuning import CaptureSet, Case, FunctionProfile, ProfileReport, Trial, scout
+from librsi.tuning import CaptureSet, Case, FunctionProfile, ProfileReport, Trial, scout, study
 from librsi.tuning import collection as preparation
 
 SOURCE = """from typing import Literal
@@ -77,7 +77,25 @@ def _batch(tmp_path: Path) -> tuple[ModuleType, ModuleType, CaptureSet]:
     return tax, sales, batch
 
 
-def test_prepare_supported_five_percent_operation_and_explain_held_leaders(tmp_path: Path) -> None:
+def _operation_time(sales: ModuleType, patch: pytest.MonkeyPatch, direct: int) -> None:
+    # Keep the real application, ledger and host clock. The purpose of
+    # these tests is to exercise both branches of the accounting decision.
+    active = False
+    now = 0
+
+    def read() -> int:
+        nonlocal active, now
+        if active:
+            now += 800 if sales.calls[-1][-1] == "scan" else direct
+        active = not active
+        return now
+
+    patch.setattr(study, "time", SimpleNamespace(perf_counter_ns=read))
+
+
+def test_prepare_supported_five_percent_operation_and_explain_held_leaders(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     tax, sales, batch = _batch(tmp_path)
 
     def replay() -> None:
@@ -112,13 +130,33 @@ def test_prepare_supported_five_percent_operation_and_explain_held_leaders(tmp_p
     for name in (BUSY, EXTRA):
         assert rows[name]["decision"] == review[name]["state"] and "pricing" not in rows[name]
     assert not sales.calls and not tax.calls
+    _operation_time(sales, monkeypatch, 200)
     result = ready.run()
+    assert result.config == {"method": "direct"}
     assert not tax.calls and len(sales.calls) == result.result.resource_usage["compute_units"] == 16
     assert not result.result.adopted and ready.timing and ready.timing.decision == root
     with pytest.raises(RuntimeError):
         batch.prepare_many()
     with pytest.raises(RuntimeError):
         batch.prepare(BUSY)
+
+
+def test_costlier_candidate_stops_before_qualification_and_has_no_full_timing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tax, sales, batch = _batch(tmp_path)
+    batch.collect(lambda: [sales.net(i, i) for i in range(20, 28)])
+    sales.calls.clear()
+    batch.prepare_many(repeats=1)
+    choice = batch.prioritize(available_ns=10**8, policy=PERIODS)
+    _operation_time(sales, monkeypatch, 1200)
+    report = choice.run()
+    sample = choice.timing
+    assert sample and not sample.complete and sample.maximum_calls == 16
+    assert len(sales.calls) == sample.calls == report.result.resource_usage["compute_units"] == 12
+    assert {order for order, _, _ in sales.calls} == set(range(20, 26))
+    assert not tax.calls and not report.config and not report.result.adopted
+    assert choice.run() is report and len(sales.calls) == 12
 
 
 def test_all_held_plan_keeps_conflicts_missing_data_and_overrides(tmp_path: Path) -> None:

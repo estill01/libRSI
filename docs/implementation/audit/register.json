@@ -5200,6 +5200,7 @@
         "E-40",
         "E-41",
         "E-42",
+        "H-100",
         "H-78",
         "H-79",
         "H-80",
@@ -6407,6 +6408,46 @@
         "tests/test_audit_revision_cost.py::test_one_success_or_repeated_history_invalidates_the_zero_event_claim"
       ],
       "effect": "inconclusive"
+    },
+    "H-100": {
+      "title": "Separate accounting regressions from noisy host performance",
+      "needs": [
+        "D-32",
+        "D-29"
+      ],
+      "state": "checked",
+      "links": [
+        "ECO-008",
+        "DSC-016"
+      ],
+      "acceptance": "Preserve the two failed installed cases, reproduce both a complete and a rejected path using deterministic operation observations with real host and ledger clocks, and count all dispatches.",
+      "limit": "A deterministic clock exercises a decision boundary. Only the separately retained application experiments measured real gains.",
+      "refs": [
+        "tests/test_tuning_timings.py",
+        "tests/test_tuning_batch_plan.py",
+        "docs/implementation/audit/precheck-selection.json",
+        "docs/implementation/audit/consumer-selection.json",
+        "docs/implementation/audit/observations.md",
+        "docs/implementation/audit/candidate.py",
+        "docs/implementation/audit/rebuild.sh",
+        "docs/implementation/audit/evidence/build-54fa99a.json",
+        "docs/implementation/audit/evidence/failed-54fa99a.txt",
+        "docs/implementation/audit/evidence/rejected-54fa99a.json.gz",
+        "docs/implementation/audit/evidence/pilot-upgrade-54fa99a.json",
+        "tests/test_tuning_timings.py::test_costed_dispatch_reverses_a_fresh_offer_without_reusing_its_result",
+        "tests/test_tuning_timings.py::test_changed_structure_or_runtime_requires_a_fresh_cost_estimate",
+        "tests/test_tuning_timings.py::test_a_full_held_review_counts_time_once_at_the_new_rate",
+        "tests/test_tuning_timings.py::test_early_exit_cancellation_and_separate_dispatch_cannot_create_a_full_sample",
+        "tests/test_tuning_timings.py::test_only_distinct_compatible_well_formed_history_can_set_a_floor",
+        "tests/test_tuning_batch_plan.py::test_prepare_supported_five_percent_operation_and_explain_held_leaders",
+        "tests/test_tuning_batch_plan.py::test_costlier_candidate_stops_before_qualification_and_has_no_full_timing",
+        "tests/test_tuning_batch_plan.py::test_all_held_plan_keeps_conflicts_missing_data_and_overrides",
+        "tests/test_tuning_batch_plan.py::test_checked_prices_and_sparse_evidence_do_not_expand_permission",
+        "tests/test_tuning_batch_plan.py::test_unavailable_plans_report_native_blockers_without_execution",
+        "tests/test_tuning_batch_plan.py::test_malformed_later_comparison_releases_earlier_plans",
+        "tests/test_tuning_batch_plan.py::test_change_during_final_plan_never_returns_a_partial_batch"
+      ],
+      "effect": "not applicable"
     }
   }
 }

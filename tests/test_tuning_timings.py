@@ -54,14 +54,28 @@ def _batch(
 
 
 @pytest.fixture
-def warm(monkeypatch: pytest.MonkeyPatch) -> None:
+def warm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[ModuleType, Scout]:
+    """Control operation observations only. Leave dispatch and ledger clocks real."""
     monkeypatch.setattr(timing, "_startup", lambda: ("warm", digest("warm")))
+    app, ranking = _load(tmp_path, measured=False)
+    elapsed = 0
+    active = False
+
+    def clock() -> int:
+        nonlocal elapsed, active
+        if active:
+            elapsed += 1000 if app.events[-1][-1] == "recursive" else 200
+        active = not active
+        return elapsed
+
+    monkeypatch.setattr(study, "time", SimpleNamespace(perf_counter_ns=clock))
+    return app, ranking
 
 
 def test_costed_dispatch_reverses_a_fresh_offer_without_reusing_its_result(
-    tmp_path: Path, warm: None
+    warm: tuple[ModuleType, Scout],
 ) -> None:
-    app, ranking = _load(tmp_path, measured=False)
+    app, ranking = warm
     policy = AllocationPolicy(periods=5, initial_fraction=1)
     windows = _batch(app, ranking, 20231010)
     first = windows.prioritize(available_ns=6400, policy=policy, timing_scope="my worker")
@@ -108,9 +122,9 @@ def test_costed_dispatch_reverses_a_fresh_offer_without_reusing_its_result(
 
 
 def test_changed_structure_or_runtime_requires_a_fresh_cost_estimate(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, warm: None
+    monkeypatch: pytest.MonkeyPatch, warm: tuple[ModuleType, Scout]
 ) -> None:
-    app, ranking = _load(tmp_path, measured=False)
+    app, ranking = warm
     options: dict[str, Any] = dict(available_ns=10**12, policy=AllocationPolicy(periods=10**8))
     first = _batch(app, ranking, 30).prioritize(**options)
     first.run()
@@ -142,18 +156,9 @@ def test_changed_structure_or_runtime_requires_a_fresh_cost_estimate(
 
 
 def test_a_full_held_review_counts_time_once_at_the_new_rate(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, warm: None
+    warm: tuple[ModuleType, Scout],
 ) -> None:
-    app, ranking = _load(tmp_path, measured=False)
-    # Deterministic target observations. Real native accounting remains separate.
-    before = True
-
-    def clock() -> int:
-        nonlocal before
-        before = not before
-        return (1000 if app.events[-1][-1] == "recursive" else 200) if before else 0
-
-    monkeypatch.setattr(study, "time", SimpleNamespace(perf_counter_ns=clock))
+    app, ranking = warm
     policy = AllocationPolicy(periods=2000, initial_fraction=1)
     first = _batch(app, ranking, 30, price=100).prioritize(available_ns=10**12, policy=policy)
     assert first.investigation
@@ -176,9 +181,9 @@ def test_a_full_held_review_counts_time_once_at_the_new_rate(
 
 
 def test_early_exit_cancellation_and_separate_dispatch_cannot_create_a_full_sample(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, warm: None
+    monkeypatch: pytest.MonkeyPatch, warm: tuple[ModuleType, Scout]
 ) -> None:
-    app, ranking = _load(tmp_path, measured=False)
+    app, ranking = warm
     monkeypatch.setattr(study, "time", SimpleNamespace(perf_counter_ns=lambda: 10))
     policy = AllocationPolicy(periods=2000, initial_fraction=1)
     inputs: dict[str, Any] = dict(available_ns=10**9, policy=policy)
@@ -205,9 +210,9 @@ def test_early_exit_cancellation_and_separate_dispatch_cannot_create_a_full_samp
 
 
 def test_only_distinct_compatible_well_formed_history_can_set_a_floor(
-    tmp_path: Path, warm: None
+    warm: tuple[ModuleType, Scout],
 ) -> None:
-    app, ranking = _load(tmp_path, measured=False)
+    app, ranking = warm
     observations = []
     options: dict[str, Any] = dict(available_ns=10**12, policy=AllocationPolicy(periods=10**8))
     for first in (11, 101):
