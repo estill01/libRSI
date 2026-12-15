@@ -1182,6 +1182,8 @@ Combined requests resolve into typed objective and constraint criteria. Tests pr
 
 [Installed cases](evidence/installed-3239f26.json) · 3239f26 · 5 passed · 5 of 43 cited functions
 
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 3 passed · 3 of 43 cited functions
+
 [Historical records](graph.html#EVA-011) · 3 of 43 checks recorded · 0 with matching files
 
 ### EVA-012
@@ -1201,6 +1203,8 @@ Recursive selector trials retain the original objective and receive no gain for 
 [Installed cases](evidence/installed-3239f26.json) · 3239f26 · 5 passed · 2 of 37 cited functions
 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 1 passed · 1 of 37 cited functions
+
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 3 passed · 3 of 37 cited functions
 
 [Historical records](graph.html#EVA-012) · 3 of 37 checks recorded · 0 with matching files
 
@@ -1586,6 +1590,8 @@ Consolidation counts repeated failure labels per versioned procedure and separat
 
 **Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_derived_scores_share_one_failure_and_cannot_replicate_it`](../../../tests/test_discovery_observation_support.py#L34), [`test_withdrawal_respects_record_type_and_requires_reachable_inputs`](../../../tests/test_discovery_observation_support.py#L115), [`test_invalid_measurement_keeps_its_exposure_and_late_inputs_revoke_a_score`](../../../tests/test_discovery_observation_support.py#L135)
 
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#KNW-009) · 1 of 4 checks recorded · 0 with matching files
 
 ### KNW-010
@@ -1836,6 +1842,8 @@ Changing a parent invalidates descendants in the same registry transaction. Test
 
 **Assertions** — [`test_dependency_invalidation_cascades_and_requalification_requires_live_pins`](../../../tests/test_managed_lifecycle.py#L168), [`test_dependency_recovery_invalidates_reviews_sampled_while_unavailable`](../../../tests/test_audit_lifecycle.py#L73), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30), [`test_resumed_advice_binds_current_pins_for_later_authorization`](../../../tests/test_review_dependencies.py#L116), [`test_parent_change_stops_further_work_and_reuse`](../../../tests/test_review_dependencies.py#L221), [`test_independent_head_change_stops_an_unrelated_next_case`](../../../tests/test_review_dependencies.py#L289), [`test_change_after_durable_issuance_stops_target_dispatch`](../../../tests/test_review_dependencies.py#L305)
 
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 1 passed · 1 of 7 cited functions
+
 [Historical records](graph.html#LIF-012) · 2 of 7 checks recorded · 0 with matching files
 
 ### LIF-013
@@ -1978,6 +1986,8 @@ Utilization is estimated from recent equal-duration traffic and a planning horiz
 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 1 passed · 1 of 25 cited functions
 
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 5 passed · 5 of 25 cited functions
+
 [Historical records](graph.html#ECO-007) · 2 of 25 checks recorded · 0 with matching files
 
 ### ECO-008
@@ -1995,6 +2005,8 @@ The allocator ranks affordable rounds by expected net value. A restarted budget 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 5 passed · 5 of 54 cited functions
 
 [Installed cases](evidence/installed-61d6206.json) · 61d6206 · 3 passed · 3 of 54 cited functions
+
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 11 passed · 11 of 54 cited functions
 
 [Historical records](graph.html#ECO-008) · 2 of 54 checks recorded · 0 with matching files
 
@@ -2542,6 +2554,8 @@ The queue accepts one exact published outcome and fences each native target snap
 
 **Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207), [`test_application_fence_requires_native_resolution_across_process_restart`](../../../tests/test_distributed.py#L340), [`test_failed_application_needs_current_state_before_releasing_the_fence`](../../../tests/test_distributed.py#L437), [`test_duplicate_delivery_never_enters_second_evaluator`](../../../tests/test_audit_distributed.py#L105), [`test_retry_on_another_worker_uses_one_host_effect`](../../../tests/test_audit_distributed.py#L160), [`test_cached_start_reply_cannot_admit_a_second_call`](../../../tests/test_audit_distributed.py#L202), [`test_started_attempt_expires_under_the_declared_retry_limit`](../../../tests/test_audit_distributed.py#L238), [`test_three_method_custom_coordinator_rechecks_liveness`](../../../tests/test_audit_distributed.py#L218), [`test_remote_overrun_fences_siblings_and_replays_one_exact_invoice`](../../../tests/test_distributed_precision.py#L28), [`test_successful_receipt_controls_the_next_reservation_after_restart`](../../../tests/test_distributed_precision.py#L87)
 
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 1 passed · 1 of 11 cited functions
+
 [Historical records](graph.html#DST-010) · 4 of 11 checks recorded · 0 with matching files
 
 ### DST-011
@@ -2569,6 +2583,8 @@ The comparison runs the same deterministic residual calculation serially, with t
 **Implementation** — [`compare`](../../../benchmarks/worker_comparison.py#L33), [`_drain`](../../../benchmarks/worker_comparison.py#L27), [`run_workers`](../../../src/librsi/distributed/workers.py#L148), [`ExperimentQueue.begin_attempt`](../../../src/librsi/distributed/queue.py#L256), [`ExperimentQueue._confirm`](../../../src/librsi/distributed/queue.py#L263), [`run_one`](../../../src/librsi/distributed/workers.py#L81), [`RemoteCoordinator.begin_attempt`](../../../src/librsi/distributed/workers.py#L198), [`RemoteCoordinator.finish`](../../../src/librsi/distributed/workers.py#L205), [`handle_worker`](../../../src/librsi/distributed/workers.py#L238), [`_finish`](../../../src/librsi/distributed/workers.py#L39), [`snapshot`](../../../src/librsi/distributed/_usage.py#L21)
 
 **Assertions** — [`test_deadline_and_benchmark_parity`](../../../tests/test_distributed.py#L427), [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239), [`test_two_process_dask_matches_native_cost_and_outputs`](../../../tests/test_audit_distributed.py#L277), [`test_cancel_reaches_live_child_and_blocks_delayed_delivery`](../../../tests/test_audit_distributed.py#L123), [`test_duplicate_delivery_never_enters_second_evaluator`](../../../tests/test_audit_distributed.py#L105), [`test_retry_on_another_worker_uses_one_host_effect`](../../../tests/test_audit_distributed.py#L160), [`test_retry_identical_invoice_without_rerunning_evaluator`](../../../tests/test_audit_distributed.py#L177), [`test_unavailable_settlement_stops_after_one_replay`](../../../tests/test_audit_distributed.py#L256), [`test_remote_overrun_fences_siblings_and_replays_one_exact_invoice`](../../../tests/test_distributed_precision.py#L28), [`test_precision_requires_every_numeric_meter_and_a_matching_nonredundant_decimal`](../../../tests/test_distributed_precision.py#L112), [`test_legacy_coordinator_receives_ordinary_invoices_and_never_a_rounded_substitute`](../../../tests/test_distributed_precision.py#L147)
+
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 1 passed · 1 of 13 cited functions
 
 [Historical records](graph.html#DST-012) · 4 of 13 checks recorded · 0 with matching files
 
@@ -3034,6 +3050,8 @@ The codec round-trips text and rejects malformed or oversized frames. Mixed-form
 
 [Installed cases](evidence/installed-61d6206.json) · 61d6206 · 7 passed · 6 of 36 cited functions
 
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 2 passed · 2 of 36 cited functions
+
 [Historical records](graph.html#AUD-009) · 4 of 36 checks recorded · 0 with matching files
 
 ## B15 · Developer interfaces
@@ -3224,6 +3242,8 @@ The original 1,344-row study averages 14 synthetic families within eight paired 
 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 3 passed · 3 of 68 cited functions
 
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 5 passed · 5 of 68 cited functions
+
 [Historical records](graph.html#E2E-009) · 2 of 68 checks recorded · 0 with matching files
 
 ### E2E-010
@@ -3251,6 +3271,8 @@ An authorized monitoring tick can withdraw a degraded revision and launch a sepa
 **Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`monitor`](../../../src/librsi/autonomous/maintenance.py#L253), [`MonitoringJournal.measurement`](../../../src/librsi/autonomous/monitoring_journal.py#L93), [`MonitoringJournal.finish`](../../../src/librsi/autonomous/monitoring_journal.py#L122), [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106)
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_nested_replacement_replays_once_with_frozen_budget`](../../../tests/test_maintenance_recovery.py#L242), [`test_published_replacement_recovered_and_stale_adoption_guarded`](../../../tests/test_maintenance_recovery.py#L364), [`test_intervening_revision_fences_child_work`](../../../tests/test_maintenance_recovery.py#L283), [`test_resumed_advice_binds_current_pins_for_later_authorization`](../../../tests/test_review_dependencies.py#L116), [`test_parent_change_stops_further_work_and_reuse`](../../../tests/test_review_dependencies.py#L221), [`test_change_after_durable_issuance_stops_target_dispatch`](../../../tests/test_review_dependencies.py#L305)
+
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 1 passed · 1 of 7 cited functions
 
 [Historical records](graph.html#E2E-011) · 4 of 7 checks recorded · 0 with matching files
 
@@ -4265,6 +4287,8 @@ Three repeated observations yield an interval around 0.11. Invalid references, c
 [Installed cases](evidence/installed-3239f26.json) · 3239f26 · 1 passed · 1 of 42 cited functions
 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 1 passed · 1 of 42 cited functions
+
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 7 passed · 6 of 42 cited functions
 
 [Historical records](graph.html#DSC-016) · 1 of 42 checks recorded · 0 with matching files
 
@@ -5320,15 +5344,15 @@ Independent inspection of the historical XML counts 2,034 cases and zero failure
 
 A clean consumer reproduces the planned, completed, rejected and resumed paths without checkout imports. The packaged modules and schemas match the tested sources. No sensitive data or unlicensed inputs ship.
 
-The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records. The interim build passed planning, completion, stale denial, measured regression rejection, pause and resume, HTTP and MCP reads, including a denied read-only mutation. At 22ee979 all 365 packaged runtime members matched the Git export, including the CLI, schemas and web assets. The three base installs, five alternate resolutions and isolated consumer workflows passed. The public file list, MIT audit and bounded text scan establish only their stated coverage. On three isolated interpreters the installed comparison recommended an index for bulk queries and withheld the global replacement after eight single-item losses in each two-panel study. The decision and internal and host time estimates are independently reconstructed. On deea5f9 an isolated consumer ran the selected persistent routing and cancellation cases. The installed observer checked imports and all package bytes independently of the source path. On three base installations of that wheel, a scheduling replay recovered the two-rule order. The mixed-order trial passed against scanning. Resolving advice per request cost more than scanning on every fresh mixed block. Matching two isolated wheels on 288 fresh stores preserved every choice and answer, with lower overhead on both mixes. No path cleared all three direct controls. Three installations of 3239f26 independently reconciled every saved host bill. All nine replays retained the original holds. A separate eabcdef installation ran both bindings and the local clients on a new project. Both used ten evaluations and withheld adoption. Three base installs also retained the earlier billing and hold decisions.
+The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records. The interim build passed planning, completion, stale denial, measured regression rejection, pause and resume, HTTP and MCP reads, including a denied read-only mutation. At 22ee979 all 365 packaged runtime members matched the Git export, including the CLI, schemas and web assets. The three base installs, five alternate resolutions and isolated consumer workflows passed. The public file list, MIT audit and bounded text scan establish only their stated coverage. On three isolated interpreters the installed comparison recommended an index for bulk queries and withheld the global replacement after eight single-item losses in each two-panel study. The decision and internal and host time estimates are independently reconstructed. On deea5f9 an isolated consumer ran the selected persistent routing and cancellation cases. The installed observer checked imports and all package bytes independently of the source path. On three base installations of that wheel, a scheduling replay recovered the two-rule order. The mixed-order trial passed against scanning. Resolving advice per request cost more than scanning on every fresh mixed block. Matching two isolated wheels on 288 fresh stores preserved every choice and answer, with lower overhead on both mixes. No path cleared all three direct controls. Three installations of 3239f26 independently reconciled every saved host bill. All nine replays retained the original holds. A separate eabcdef installation ran both bindings and the local clients on a new project. Both used ten evaluations and withheld adoption. Three base installs also retained the earlier billing and hold decisions. The 2eea04e wheel was checked in fresh base environments on Python 3.12 through 3.14. All 393 installed members matched, all three freight decisions reproduced and the independently decoded JavaScript operation saved 84 bytes per generated log. Reopening a v1 pilot preserved its record without issuing new work.
 
-**Implementation** — [`_audit_payloads`](../../../tests/block26_release_audit.py#L593), [`_validate_record`](../../../tests/block26_release_audit.py#L332), [`installed_files`](../../../tools/check_install.py#L30), [`discovery-runtime-15e7674.json`](../../../docs/implementation/audit/evidence/discovery-runtime-15e7674.json), [`check_discovery`](../../../docs/implementation/audit/installed_results.py#L80), [`stage`](../../../docs/implementation/audit/verify_discovery_runtime.py#L116), [`verify`](../../../docs/implementation/audit/verify_discovery_runtime.py#L550), [`scan`](../../../docs/implementation/audit/verify_discovery_runtime.py#L80), [`exercise`](../../../tools/qualify_discovery.py#L163), [`reject_regression`](../../../tools/qualify_discovery.py#L133), [`validate`](../../../docs/implementation/audit/installed_candidate.py#L233), [`assemble`](../../../docs/implementation/audit/candidate.py#L237), [`review`](../../../docs/implementation/audit/application_costs.py#L121), [`application-results.md`](../../../docs/implementation/audit/application-results.md), [`collect`](../../../docs/implementation/audit/wheel_checks.py#L136), [`verify`](../../../docs/implementation/audit/routing/analyze.py#L375), [`blocks`](../../../docs/implementation/audit/routing/review_serving.py#L126), [`serving-results.md`](../../../docs/implementation/audit/routing/serving-results.md), [`installed`](../../../docs/implementation/audit/routing/price_consumer.py#L97), [`verify`](../../../docs/implementation/audit/routing/review_prices.py#L27), [`validate`](../../../docs/implementation/audit/review_upgrade.py#L113), [`build-readiness.md`](../../../docs/implementation/audit/build-readiness.md)
+**Implementation** — [`_audit_payloads`](../../../tests/block26_release_audit.py#L593), [`_validate_record`](../../../tests/block26_release_audit.py#L332), [`installed_files`](../../../tools/check_install.py#L30), [`discovery-runtime-15e7674.json`](../../../docs/implementation/audit/evidence/discovery-runtime-15e7674.json), [`check_discovery`](../../../docs/implementation/audit/installed_results.py#L80), [`stage`](../../../docs/implementation/audit/verify_discovery_runtime.py#L116), [`verify`](../../../docs/implementation/audit/verify_discovery_runtime.py#L550), [`scan`](../../../docs/implementation/audit/verify_discovery_runtime.py#L80), [`exercise`](../../../tools/qualify_discovery.py#L163), [`reject_regression`](../../../tools/qualify_discovery.py#L133), [`validate`](../../../docs/implementation/audit/installed_candidate.py#L233), [`assemble`](../../../docs/implementation/audit/candidate.py#L258), [`review`](../../../docs/implementation/audit/application_costs.py#L121), [`application-results.md`](../../../docs/implementation/audit/application-results.md), [`collect`](../../../docs/implementation/audit/wheel_checks.py#L136), [`verify`](../../../docs/implementation/audit/routing/analyze.py#L375), [`blocks`](../../../docs/implementation/audit/routing/review_serving.py#L126), [`serving-results.md`](../../../docs/implementation/audit/routing/serving-results.md), [`installed`](../../../docs/implementation/audit/routing/price_consumer.py#L97), [`verify`](../../../docs/implementation/audit/routing/review_prices.py#L27), [`validate`](../../../docs/implementation/audit/review_upgrade.py#L113), [`build-readiness.md`](../../../docs/implementation/audit/build-readiness.md), [`read`](../../../docs/implementation/audit/pilot_upgrade.py#L131), [`run`](../../../examples/freight_job.py#L27)
 
-**Assertions** — [`test_dsc_089_distribution`](../../../tests/test_dsc_release.py#L172), [`test_installed_record_detects_changed_or_extra_modules`](../../../tests/test_dsc_release.py#L407), [`test_wheel_record_includes_each_payload_once`](../../../tests/test_dsc_release.py#L472), [`test_incomplete_services_different_artifacts_and_unaccounted_resume_are_rejected`](../../../tests/test_audit_installed_results.py#L36), [`test_installed_qualification_preserves_refusals_bills_and_artifacts`](../../../tests/test_audit_installed_candidate.py#L17), [`test_installed_timing_and_decision_cannot_be_substituted`](../../../tests/test_audit_installed_candidate.py#L35), [`test_first_build_rejects_mixed_or_partial_installed_results`](../../../tests/test_audit_installed_candidate.py#L51), [`test_all_three_installations_preserve_the_demand_reversal_and_charge_the_host`](../../../tests/test_audit_application_costs.py#L10), [`test_rehashing_cannot_turn_a_withheld_change_into_a_paid_win`](../../../tests/test_audit_application_costs.py#L46), [`test_persistent_route_replay_binds_measurement_range_without_rebilling`](../../../tests/test_tuning_routing.py#L188), [`test_no_partial_advice_on_cancellation_or_source_change`](../../../tests/test_tuning_batch.py#L75), [`test_paid_gain_against_scan_never_clears_all_direct_policies`](../../../tests/test_audit_serving.py#L12), [`test_changed_installation_bills_inputs_and_witnesses_are_rejected`](../../../tests/test_audit_serving.py#L83), [`test_same_answers_less_overhead_and_no_complete_win_against_direct_controls`](../../../tests/test_audit_review_serving.py#L8), [`test_wrong_branch_unmatched_work_and_missing_measurement_cannot_keep_the_result`](../../../tests/test_audit_review_serving.py#L33), [`test_saved_replays_identify_all_wheels_and_reject_one_dissenting_result`](../../../tests/test_audit_price_consumer.py#L67), [`test_installed_upgrade_keeps_prior_receipts_and_accounting`](../../../tests/test_audit_upgrade.py#L8), [`test_cannot_hide_a_lost_price_panel_or_bad_restore`](../../../tests/test_audit_upgrade.py#L33)
+**Assertions** — [`test_dsc_089_distribution`](../../../tests/test_dsc_release.py#L172), [`test_installed_record_detects_changed_or_extra_modules`](../../../tests/test_dsc_release.py#L407), [`test_wheel_record_includes_each_payload_once`](../../../tests/test_dsc_release.py#L472), [`test_incomplete_services_different_artifacts_and_unaccounted_resume_are_rejected`](../../../tests/test_audit_installed_results.py#L36), [`test_installed_qualification_preserves_refusals_bills_and_artifacts`](../../../tests/test_audit_installed_candidate.py#L17), [`test_installed_timing_and_decision_cannot_be_substituted`](../../../tests/test_audit_installed_candidate.py#L35), [`test_first_build_rejects_mixed_or_partial_installed_results`](../../../tests/test_audit_installed_candidate.py#L51), [`test_all_three_installations_preserve_the_demand_reversal_and_charge_the_host`](../../../tests/test_audit_application_costs.py#L10), [`test_rehashing_cannot_turn_a_withheld_change_into_a_paid_win`](../../../tests/test_audit_application_costs.py#L46), [`test_persistent_route_replay_binds_measurement_range_without_rebilling`](../../../tests/test_tuning_routing.py#L188), [`test_no_partial_advice_on_cancellation_or_source_change`](../../../tests/test_tuning_batch.py#L75), [`test_paid_gain_against_scan_never_clears_all_direct_policies`](../../../tests/test_audit_serving.py#L12), [`test_changed_installation_bills_inputs_and_witnesses_are_rejected`](../../../tests/test_audit_serving.py#L83), [`test_same_answers_less_overhead_and_no_complete_win_against_direct_controls`](../../../tests/test_audit_review_serving.py#L8), [`test_wrong_branch_unmatched_work_and_missing_measurement_cannot_keep_the_result`](../../../tests/test_audit_review_serving.py#L33), [`test_saved_replays_identify_all_wheels_and_reject_one_dissenting_result`](../../../tests/test_audit_price_consumer.py#L67), [`test_installed_upgrade_keeps_prior_receipts_and_accounting`](../../../tests/test_audit_upgrade.py#L8), [`test_cannot_hide_a_lost_price_panel_or_bad_restore`](../../../tests/test_audit_upgrade.py#L33), [`test_legacy_receipt_replayed_with_no_authority_on_either_installation`](../../../tests/test_audit_consumers.py#L58), [`test_installed_host_examples_use_the_reviewed_inputs_and_keep_the_incumbent`](../../../tests/test_audit_consumers.py#L86)
 
-[Installed cases](evidence/installed-deea5f9.json) · deea5f9 · 3 passed · 2 of 18 cited functions
+[Installed cases](evidence/installed-deea5f9.json) · deea5f9 · 3 passed · 2 of 20 cited functions
 
-[Historical records](graph.html#DSC-089) · 3 of 18 checks recorded · 0 with matching files
+[Historical records](graph.html#DSC-089) · 3 of 20 checks recorded · 0 with matching files
 
 ### DSC-090
 
@@ -5512,15 +5536,15 @@ The packing test checks 512 shifted losses, disagreement and withdrawal. Prior 0
 
 Recheck the predecessor, recompute coverage from all modules, compare repeated builds, run installed examples and account for all tracked checks.
 
-The archived 0.3.0 final wheel 64a55c850e7a belongs to inventory f61c5c20468e. Checks match both recorded builds at each stage and retain the two original failures. The combined 2,226 cases include focused corrective runs and eight new controls. The archived coverage calculation replaces counts for the two corrected modules. Source tests verify the license, exports, locked dependencies and static assets. 22ee979 matches the two normalized builds, four wheels and fresh installed workflows. On eabcdef two source exports yielded the same normalized distribution and all four wheel builds agreed. The imported calibration helper was missing from the first isolated collection. Adding the helper alone allowed all 38 selected cases to run and pass.
+The archived 0.3.0 final wheel 64a55c850e7a belongs to inventory f61c5c20468e. Checks match both recorded builds at each stage and retain the two original failures. The combined 2,226 cases include focused corrective runs and eight new controls. The archived coverage calculation replaces counts for the two corrected modules. Source tests verify the license, exports, locked dependencies and static assets. 22ee979 matches the two normalized builds, four wheels and fresh installed workflows. On eabcdef two source exports yielded the same normalized distribution and all four wheel builds agreed. The imported calibration helper was missing from the first isolated collection. Adding the helper alone allowed all 38 selected cases to run and pass. The first consumer build passed 35 of 37 cases. Both timing-dependent assumptions were corrected while keeping all 945 build inputs identical. All 38 cases then passed from 2eea04e. The earlier pilot was readable but authorized no calls.
 
-**Limit** — The complete case inventory, broad regression and coverage gates have not been executed for this candidate. Installed examples and the 32 named cases cannot substitute for them.
+**Limit** — The current broad regression and coverage gates remain unexecuted. The 38 selected installed cases and local examples cover only their specified behavior.
 
-**Implementation** — [`verify_dist`](../../../docs/implementation/exchange/verify.py#L59), [`summarize`](../../../docs/implementation/exchange/verify.py#L331), [`full`](../../../docs/implementation/exchange/reconcile.py#L520), [`installed`](../../../docs/implementation/exchange/reconcile.py#L324), [`add_passes`](../../../docs/implementation/exchange/followup.py#L112), [`coverage`](../../../docs/implementation/exchange/followup.py#L203), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`installed_files`](../../../tools/check_install.py#L30), [`validate`](../../../docs/implementation/audit/installed_candidate.py#L233), [`validate`](../../../docs/implementation/audit/review_upgrade.py#L113), [`build-readiness.md`](../../../docs/implementation/audit/build-readiness.md)
+**Implementation** — [`verify_dist`](../../../docs/implementation/exchange/verify.py#L59), [`summarize`](../../../docs/implementation/exchange/verify.py#L331), [`full`](../../../docs/implementation/exchange/reconcile.py#L520), [`installed`](../../../docs/implementation/exchange/reconcile.py#L324), [`add_passes`](../../../docs/implementation/exchange/followup.py#L112), [`coverage`](../../../docs/implementation/exchange/followup.py#L203), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`installed_files`](../../../tools/check_install.py#L30), [`validate`](../../../docs/implementation/audit/installed_candidate.py#L233), [`validate`](../../../docs/implementation/audit/review_upgrade.py#L113), [`build-readiness.md`](../../../docs/implementation/audit/build-readiness.md), [`run`](../../../docs/implementation/audit/pilot_upgrade.py#L173), [`validate`](../../../docs/implementation/audit/wheel_checks.py#L63)
 
-**Assertions** — [`test_only_reviewed_exchange_assets_ship`](../../../tests/test_exchange_release.py#L25), [`test_verified_inputs_and_original_coverage_are_immutable`](../../../tests/test_exchange_release.py#L53), [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_source_distribution_requires_the_exact_reviewed_lock`](../../../tests/test_block26_release_gate.py#L138), [`test_earlier_exchange_corrections_and_timings_keep_distinct_builds`](../../../tests/test_audit_exchange.py#L86), [`test_installed_qualification_preserves_refusals_bills_and_artifacts`](../../../tests/test_audit_installed_candidate.py#L17), [`test_first_build_rejects_mixed_or_partial_installed_results`](../../../tests/test_audit_installed_candidate.py#L51), [`test_installed_upgrade_keeps_prior_receipts_and_accounting`](../../../tests/test_audit_upgrade.py#L8), [`test_missing_fixture_correction_cannot_change_the_selection`](../../../tests/test_audit_upgrade.py#L44)
+**Assertions** — [`test_only_reviewed_exchange_assets_ship`](../../../tests/test_exchange_release.py#L25), [`test_verified_inputs_and_original_coverage_are_immutable`](../../../tests/test_exchange_release.py#L53), [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_source_distribution_requires_the_exact_reviewed_lock`](../../../tests/test_block26_release_gate.py#L138), [`test_earlier_exchange_corrections_and_timings_keep_distinct_builds`](../../../tests/test_audit_exchange.py#L86), [`test_installed_qualification_preserves_refusals_bills_and_artifacts`](../../../tests/test_audit_installed_candidate.py#L17), [`test_first_build_rejects_mixed_or_partial_installed_results`](../../../tests/test_audit_installed_candidate.py#L51), [`test_installed_upgrade_keeps_prior_receipts_and_accounting`](../../../tests/test_audit_upgrade.py#L8), [`test_missing_fixture_correction_cannot_change_the_selection`](../../../tests/test_audit_upgrade.py#L44), [`test_new_attempt_retains_all_cases_and_prices_both_stopping_decisions`](../../../tests/test_audit_consumers.py#L25), [`test_legacy_receipt_replayed_with_no_authority_on_either_installation`](../../../tests/test_audit_consumers.py#L58), [`test_installed_host_examples_use_the_reviewed_inputs_and_keep_the_incumbent`](../../../tests/test_audit_consumers.py#L86)
 
-[Historical records](graph.html#REV-4) · 4 of 9 checks recorded · 0 with matching files
+[Historical records](graph.html#REV-4) · 4 of 12 checks recorded · 0 with matching files
 
 ## Transfer · Follow-up
 
@@ -5667,6 +5691,8 @@ The recipient keeps a 0.12 forecast separate from the measured 0.76 gain, checks
 **Assertions** — [`test_advice_tracks_projected_vs_observed_effect_and_falls_back_on_rare_harm`](../../../tests/test_exchange_recipient.py#L234), [`test_package_and_knowledge_must_still_be_available_on_renewal`](../../../tests/test_exchange_recipient.py#L324), [`test_cancelled_monitor_suspends_live_leases_and_cannot_be_reopened`](../../../tests/test_exchange_recipient.py#L387), [`test_failures_and_breaches_remain_visible_without_complete_effect_estimates`](../../../tests/test_exchange_recipient.py#L345), [`test_nonoverlapping_adverse_drift_withdraws_even_a_positive_effect`](../../../tests/test_exchange_recipient.py#L473), [`test_monitor_must_still_beat_the_local_upper_bound`](../../../tests/test_exchange_recipient_comparison.py#L149), [`test_legacy_eligibility_label_is_insufficient_for_a_new_lease`](../../../tests/test_exchange_recipient_comparison.py#L169), [`test_stop_in_second_arm_never_calls_reducer_or_commits_incomplete_data`](../../../tests/test_exchange_live_revocation.py#L112), [`test_direct_rebinding_cannot_restore_a_suspended_agent_route`](../../../tests/test_audit_recipient_guard.py#L49), [`test_missing_original_grant_blocks_both_lease_paths`](../../../tests/test_audit_recipient_guard.py#L89), [`test_monitor_cannot_outlive_earlier_advice_approval_at_refresh`](../../../tests/test_exchange_live_revocation.py#L225), [`test_monitor_replay_checks_withdrawal_after_refresh`](../../../tests/test_exchange_live_revocation.py#L249), [`test_withdrawal_on_final_observation_retains_costs_and_vetoes_transfer`](../../../tests/test_exchange_live_revocation.py#L355), [`test_relabeling_a_screened_panel_as_one_monitor_stratum_does_not_restore_freshness`](../../../tests/test_exchange_panel_cohorts.py#L83), [`test_standalone_recipient_checks_current_release_subsets_and_respects_owner_scope`](../../../tests/test_exchange_panel_cohorts.py#L162), [`test_earlier_trial_stratum_cannot_be_rewritten_after_a_change_of_policy`](../../../tests/test_exchange_prior_observations.py#L47), [`test_retained_monitor_can_supply_truthful_evidence_without_allowing_relabeling`](../../../tests/test_exchange_prior_observations.py#L80), [`test_old_impact_preserves_original_record_without_certifying_missing_provenance`](../../../tests/test_exchange_prior_observations.py#L102), [`test_registry_failure_disables_older_leases_until_a_successful_new_bind`](../../../tests/test_exchange_lease_refresh.py#L35), [`test_local_refresh_failure_disables_the_lease_even_after_facts_recover`](../../../tests/test_exchange_lease_refresh.py#L77), [`test_database_failure_at_final_monitor_read_preserves_the_charged_result`](../../../tests/test_exchange_lease_refresh.py#L128), [`test_confirmed_change_stops_older_leases_without_rewriting_the_trial`](../../../tests/test_exchange_screen_updates.py#L41), [`test_a_missing_registered_graph_does_not_end_an_independent_local_graph_lease`](../../../tests/test_exchange_screen_updates.py#L78), [`test_older_screen_requires_exact_candidate_to_establish_registration`](../../../tests/test_exchange_screen_updates.py#L205), [`test_screen_and_invalidation_commit_together`](../../../tests/test_exchange_screen_updates.py#L255), [`test_a_rejected_exact_replay_records_one_correction_across_restarts`](../../../tests/test_exchange_screen_replay.py#L44), [`test_local_graph_remains_independent_on_exact_replay`](../../../tests/test_exchange_screen_replay.py#L153), [`test_an_identical_failure_after_an_actual_rebind_stops_only_the_new_lease`](../../../tests/test_exchange_screen_replay.py#L164)
 
 [Installed cases](evidence/transfer-checks-267148e.json) · 267148e · 1 passed · 1 of 28 cited functions
+
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 3 passed · 3 of 28 cited functions
 
 [Historical records](graph.html#T-09) · 0 of 28 checks recorded · 0 with matching files
 
@@ -5816,6 +5842,8 @@ The design projects simultaneous power and cost before registering disjoint, pro
 
 [Installed cases](evidence/installed-deea5f9.json) · deea5f9 · 4 passed · 3 of 21 cited functions
 
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 1 passed · 1 of 21 cited functions
+
 [Historical records](graph.html#T-13) · 0 of 21 checks recorded · 0 with matching files
 
 ### T-14
@@ -5853,5 +5881,7 @@ The decision compares local and blanket alternatives with uncertainty on each po
 [Installed cases](evidence/transfer-checks-267148e.json) · 267148e · 1 passed · 1 of 13 cited functions
 
 [Installed cases](evidence/installed-deea5f9.json) · deea5f9 · 3 passed · 2 of 13 cited functions
+
+[Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 1 passed · 1 of 13 cited functions
 
 [Historical records](graph.html#T-15) · 0 of 13 checks recorded · 0 with matching files

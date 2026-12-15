@@ -1,0 +1,148 @@
+{
+  "reader": {
+    "archive": "6a9ab24c23874fba339a599c2d9c9524976b1a450861fd432f52f0470cbf23f5",
+    "archived": [
+      {
+        "calls": 16.0,
+        "plan": "05cb6ebff5540f6a7aab046fba3b3e879290f32fdd8e29cf037b895c44158581",
+        "report": "2807c65db4e234747dc1e40e674c709bde69f693bd85955ca7a29e4a011ab445",
+        "scenario": 0,
+        "selected": "trace",
+        "state": "completed"
+      },
+      {
+        "calls": 16.0,
+        "plan": "1f3fdeb77b5aba3128ddb9d84168391300e08a073c438edf285e58ca07f07630",
+        "report": "e862ab58a59500b3c02b14ddcd686ee79e9e7865e008ce7b21fdeff4e991b007",
+        "scenario": 1,
+        "selected": "summary",
+        "state": "completed"
+      },
+      {
+        "calls": 16.0,
+        "plan": "72e021be5f2836af6012aa0ec6df468578ee549ab844f1b18769e43e0e11add3",
+        "report": "46c5fc35562f88690a5288aab124348cbf259cd6696d88b196e4b67e05e84759",
+        "scenario": 2,
+        "selected": null,
+        "state": "completed"
+      },
+      {
+        "calls": 0,
+        "plan": "531c92dd4ff9c02ecbf2bbc58318dd164f70b797266a94c2dff749f2c95fdbdc",
+        "report": "365b5cd5770d87f860e5887bab4bfc8004549b3c88e7e24335f06c550e4a2a2c",
+        "scenario": 3,
+        "selected": null,
+        "state": "held"
+      }
+    ],
+    "callbacks": 0,
+    "direct": {
+      "quotes": "pilot requires review (legacy-pilot-plan), prepare a separate main run ID",
+      "stock": "pilot requires review (legacy-pilot-plan), prepare a separate main run ID"
+    },
+    "implementations": {
+      "quotes": "ece42e4e376d5d009f19d02ea68b80a2f264c0a3714a309c74c7bb56837a95b3",
+      "stock": "ece42e4e376d5d009f19d02ea68b80a2f264c0a3714a309c74c7bb56837a95b3"
+    },
+    "inputs": {
+      "driver": "13a6c921a85da33b3bf4f73235228796814d8b46755fb5790d48b9fb8941dce0",
+      "fixture": "cfcb949764eb77d8357a0b9cf6f5af38586799972ce8b734f048cf1f38bae390",
+      "scenarios": "b59bac0e5d7828e7819c596998981987c15b00c91ebfdc1f1a5ebc3f475c347c"
+    },
+    "modules": 248,
+    "pilot": {
+      "confirmed": 16,
+      "issued": 16,
+      "plan": "58c63d04d3d12ed584537e974e8fd80e95362338c7e637671fce2ce4068a293d",
+      "record": "c4efbed972eb727df77dd132c113babfc19256b4de8a5e2b0140a9560e1234a6",
+      "report": "d9cfbfb3f97ff696d60abb0302fdb21513270397172dd2f47ec114c16bc61b5f",
+      "selected": "stock",
+      "unresolved": 0,
+      "usage": {
+        "compute_units": 16.0,
+        "cost_usd": 0.0,
+        "evaluations": 4,
+        "memory_mb": 0.0,
+        "model_calls": 0,
+        "seconds": 0.8672938180025085,
+        "tokens": 0
+      }
+    },
+    "python": "3.12.14",
+    "resume": "pilot requires review (legacy-pilot-plan), prepare a separate main run ID",
+    "review": [
+      "legacy-pilot-plan"
+    ],
+    "revision": "2eea04e3e46f42a4838828dcdbeb04268aa2ac4e",
+    "wheel": "883411582e42204ff36ab85fd1976ff52bddda740146912fae4eca21e4ed7084"
+  },
+  "writer": {
+    "archive": "ed78aaa14ba9eb398b8c8c8f47bffc774a1c71e48b752070a2d06fd1b2db60e4",
+    "archived": [
+      {
+        "calls": 16.0,
+        "plan": "05cb6ebff5540f6a7aab046fba3b3e879290f32fdd8e29cf037b895c44158581",
+        "report": "2807c65db4e234747dc1e40e674c709bde69f693bd85955ca7a29e4a011ab445",
+        "scenario": 0,
+        "selected": "trace",
+        "state": "completed"
+      },
+      {
+        "calls": 16.0,
+        "plan": "1f3fdeb77b5aba3128ddb9d84168391300e08a073c438edf285e58ca07f07630",
+        "report": "e862ab58a59500b3c02b14ddcd686ee79e9e7865e008ce7b21fdeff4e991b007",
+        "scenario": 1,
+        "selected": "summary",
+        "state": "completed"
+      },
+      {
+        "calls": 16.0,
+        "plan": "72e021be5f2836af6012aa0ec6df468578ee549ab844f1b18769e43e0e11add3",
+        "report": "46c5fc35562f88690a5288aab124348cbf259cd6696d88b196e4b67e05e84759",
+        "scenario": 2,
+        "selected": null,
+        "state": "completed"
+      },
+      {
+        "calls": 0,
+        "plan": "531c92dd4ff9c02ecbf2bbc58318dd164f70b797266a94c2dff749f2c95fdbdc",
+        "report": "365b5cd5770d87f860e5887bab4bfc8004549b3c88e7e24335f06c550e4a2a2c",
+        "scenario": 3,
+        "selected": null,
+        "state": "held"
+      }
+    ],
+    "callbacks": 16,
+    "implementations": {
+      "quotes": "ece42e4e376d5d009f19d02ea68b80a2f264c0a3714a309c74c7bb56837a95b3",
+      "stock": "ece42e4e376d5d009f19d02ea68b80a2f264c0a3714a309c74c7bb56837a95b3"
+    },
+    "inputs": {
+      "driver": "13a6c921a85da33b3bf4f73235228796814d8b46755fb5790d48b9fb8941dce0",
+      "fixture": "cfcb949764eb77d8357a0b9cf6f5af38586799972ce8b734f048cf1f38bae390",
+      "scenarios": "b59bac0e5d7828e7819c596998981987c15b00c91ebfdc1f1a5ebc3f475c347c"
+    },
+    "modules": 244,
+    "pilot": {
+      "confirmed": 16,
+      "issued": 16,
+      "plan": "58c63d04d3d12ed584537e974e8fd80e95362338c7e637671fce2ce4068a293d",
+      "record": "c4efbed972eb727df77dd132c113babfc19256b4de8a5e2b0140a9560e1234a6",
+      "report": "d9cfbfb3f97ff696d60abb0302fdb21513270397172dd2f47ec114c16bc61b5f",
+      "selected": "stock",
+      "unresolved": 0,
+      "usage": {
+        "compute_units": 16.0,
+        "cost_usd": 0.0,
+        "evaluations": 4,
+        "memory_mb": 0.0,
+        "model_calls": 0,
+        "seconds": 0.8672938180025085,
+        "tokens": 0
+      }
+    },
+    "python": "3.12.14",
+    "revision": "61d620666ed77c308a66e9cdc9d18ee8f746b415",
+    "wheel": "83c65ae2b985f05c28a99cdc1a6340d2fc6017cdfdee8f423d16cd1105092de8"
+  }
+}

@@ -224,3 +224,17 @@ An additional regression requires a slower alternative to spend 12 and
 leave both qualification groups untouched. All original names are
 retained. Real host timing evidence is reported independently in the
 [shipping studies](freight/fixed-results.md).
+
+## Consumer checks on 2eea04e
+
+All [38 cases](consumer-selection.json) passed from the
+[corrected build](build-consumer.md). The [receipt](evidence/installed-2eea04e.json)
+includes every name from the rejected attempt plus one refusal before
+qualification. Of the 437 source, installed and fixture hashes in the
+receipt only the two test modules that had failed differ from that
+attempt. All package inputs match.
+
+The nine accepted selections contain 251 cases from 211 distinct test
+functions on eight wheels. The graph reports the build associated with
+each exact run. A case counts only on its own build. Use the [execution
+trace](executions.md) to identify missing or changed evidence.

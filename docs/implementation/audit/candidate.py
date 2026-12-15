@@ -156,10 +156,31 @@ PRECHECK = Target(
     HERE / "evidence/build-54fa99a.json",
     "e962b43db6ecb63850f836a5fba55c79adf7cac99500c12c8735dfb3782c8ef2",
 )
-LATEST = PILOT
+LATEST = Target(
+    "2eea04e3e46f42a4838828dcdbeb04268aa2ac4e",
+    "6a9ab24c23874fba339a599c2d9c9524976b1a450861fd432f52f0470cbf23f5",
+    {
+        WHEEL: "883411582e42204ff36ab85fd1976ff52bddda740146912fae4eca21e4ed7084",
+        SDIST: "14714c13a825f754a36a84eebbfd88ad8bb854993cc14e3e3a13fb35535d999c",
+    },
+    393,
+    943,
+    HERE / "evidence/build-2eea04e.json",
+    "6ad9ea6f8bef1deb21b81d811f571bbd771629b70389889236b7d7b82218175f",
+)
 TARGETS = {
     item.revision[:7]: item
-    for item in (PRECHECK, PILOT, AUTHORITY, ACCOUNTING, FOLLOWUP, ROUTING, CURRENT, PREVIOUS)
+    for item in (
+        LATEST,
+        PRECHECK,
+        PILOT,
+        AUTHORITY,
+        ACCOUNTING,
+        FOLLOWUP,
+        ROUTING,
+        CURRENT,
+        PREVIOUS,
+    )
 }
 
 

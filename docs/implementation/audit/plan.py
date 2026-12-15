@@ -285,10 +285,27 @@ def installed_record() -> Row:
         ROOT,
         HERE / "evidence/installed-61d6206.json",
         pin="25f336583c8d12ab08f2853b0531d164b2b61fefce082cc659e4e85de76fd13e",
-        target=build.LATEST,
+        target=build.PILOT,
         selection=HERE / "pilot-selection.json",
     )
-    reports = [observation, transfer, ranking, routing, followup, pricing, authority, pilot]
+    consumer: Row = checker("wheel_checks").read_report(
+        ROOT,
+        HERE / "evidence/installed-2eea04e.json",
+        pin="eae3ec074b284cd5e49b9a4aedbc843f3f5767a633e882dea8662a6a8b54ee40",
+        target=build.LATEST,
+        selection=HERE / "consumer-selection.json",
+    )
+    reports = [
+        observation,
+        transfer,
+        ranking,
+        routing,
+        followup,
+        pricing,
+        authority,
+        pilot,
+        consumer,
+    ]
     check(
         all(observation[k] == transfer[k] for k in ("revision", "wheel", "python")),
         "different installed build",
@@ -296,7 +313,7 @@ def installed_record() -> Row:
     tests = {ref: n for run in reports for ref, n in run["tests"].items()}
     check(len(tests) == sum(len(run["tests"]) for run in reports), "repeated observation")
     return dict(
-        candidate=pilot["revision"],
+        candidate=consumer["revision"],
         reports=reports,
         changes=sorted({name for run in reports for name in run["changes"]}),
         cases=[node for run in reports for node in run["cases"]],
@@ -481,7 +498,7 @@ def markdown(data: Row) -> str:
         "Use the **Installed case recorded** filter in the graph or "
         "`python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.",
         "",
-        "[Candidate and hashes](build-pilot.md) · [Application measurements](application-results.md) · "
+        "[Candidate and hashes](build-consumer.md) · [Application measurements](application-results.md) · "
         "[Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · "
         "[Pilot outcomes](pilot-results.md) · [Selection and rejected attempts](observations.md)",
         "",

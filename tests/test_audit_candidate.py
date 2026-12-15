@@ -27,6 +27,12 @@ def test_record_binds_sources_generated_members_and_both_wheels() -> None:
     assert pilot["members"] == 384 and pilot["sdist_files"] == 936
     assert len(pilot["inputs"]) == 930
     latest = c.reviewed(c.LATEST)
+    failed = c.reviewed(c.PRECHECK)
+    assert failed["revision"] != latest["revision"]
+    assert failed["inputs"] == latest["inputs"]
+    assert (
+        latest["members"] == 393 and latest["sdist_files"] == 951 and len(latest["inputs"]) == 945
+    )
     assert not c.changed(c.ROOT, latest["inputs"])
     assert {
         "src/librsi/search/history.py",
