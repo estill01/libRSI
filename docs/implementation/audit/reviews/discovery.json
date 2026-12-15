@@ -1259,17 +1259,22 @@
       "docs/implementation/audit/verify_discovery_runtime.py::verify",
       "docs/implementation/audit/verify_discovery_runtime.py::scan",
       "tools/qualify_discovery.py::exercise",
-      "tools/qualify_discovery.py::reject_regression"
+      "tools/qualify_discovery.py::reject_regression",
+      "docs/implementation/audit/installed_candidate.py::validate",
+      "docs/implementation/audit/candidate.py::assemble"
     ],
     "tests": [
       "tests/test_dsc_release.py::test_dsc_089_distribution",
       "tests/test_dsc_release.py::test_installed_record_detects_changed_or_extra_modules",
       "tests/test_dsc_release.py::test_wheel_record_includes_each_payload_once",
-      "tests/test_audit_installed_results.py::test_incomplete_services_different_artifacts_and_unaccounted_resume_are_rejected"
+      "tests/test_audit_installed_results.py::test_incomplete_services_different_artifacts_and_unaccounted_resume_are_rejected",
+      "tests/test_audit_installed_candidate.py::test_installed_qualification_preserves_refusals_bills_and_artifacts",
+      "tests/test_audit_installed_candidate.py::test_installed_timing_and_decision_cannot_be_substituted",
+      "tests/test_audit_installed_candidate.py::test_first_build_rejects_mixed_or_partial_installed_results"
     ],
-    "verdict": "partial",
-    "finding": "The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records. The interim build passed planning, completion, stale denial, measured regression rejection, pause and resume, HTTP and MCP reads, including a denied read-only mutation.",
-    "gap": "15e7674 is an intermediate build. Repeat the artifact and consumer checks on the integrated candidate."
+    "verdict": "covered",
+    "finding": "The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records. The interim build passed planning, completion, stale denial, measured regression rejection, pause and resume, HTTP and MCP reads, including a denied read-only mutation. At 22ee979 all 365 packaged runtime members matched the Git export, including the CLI, schemas and web assets. The three base installs, five alternate resolutions and isolated consumer workflows passed. The public file list, MIT audit and bounded text scan establish only their stated coverage.",
+    "gap": ""
   },
   "DSC-090": {
     "source": [

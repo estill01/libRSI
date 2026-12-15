@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 380 | 195
-partial | 5 | 0
+covered | 381 | 195
+partial | 4 | 0
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 970 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 974 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -33,19 +33,20 @@ The [isolated observation](evidence/focused-22ee979.json) on `22ee979` contains 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 831 distinct named checks, 468 appear in those reports. For 215 of 394 criteria, every named check has a record. For 74 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 834 distinct named checks, 468 appear in those reports. For 214 of 394 criteria, every named check has a record. For 73 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-01
+**Locally actionable** · H-47, H-48
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-01, X-03, X-04
-2. R-02, X-05
-3. R-03
+1. H-47, H-48, X-03, X-04
+2. R-14, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -146,11 +147,14 @@ Wave | Task | Needs | State | Effect
 11 | [H-46](#h-46) Challenge contextual proposals against direct policies before use | E-16, H-40 | checked | not applicable
 12 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, H-46, R-10, R-11 | checked | not applicable
 13 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | measured | mixed
-13 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
+13 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | checked | not applicable
 13 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | checked | not applicable
 14 | [E-17](#e-17) Reconstruct the recursive workload's missing prediction labels | E-12 | checked | not applicable
-15 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
-16 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+14 | [H-47](#h-47) Reduce retry work on completed sessions | R-06, R-01 | active | not applicable
+14 | [H-48](#h-48) Support write-ahead logging on local investigation journals | R-06, R-01, H-44 | active | not applicable
+15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | planned | not applicable
+16 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, X-01, X-02 | planned | not applicable
+17 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -628,9 +632,19 @@ Related work includes T-15.
 
 Test real installed workflows and independent imports away from the development tree. Identify the exact artifacts.
 
-Only the tested interpreter and optional dependencies are covered.
+22ee979 passed three locked base installations and five additional dependency resolutions on one Linux machine. The service and provider scenarios used local fixtures.
 
 Related work includes B0, B15, B33, T-12.
+
+- [`installed-22ee979.md`](../../../docs/implementation/audit/installed-22ee979.md)
+- [`validate`](../../../docs/implementation/audit/installed_candidate.py#L233)
+- [`examples-22ee979.json`](../../../docs/implementation/audit/evidence/examples-22ee979.json)
+- [`discovery-runtime-22ee979.json`](../../../docs/implementation/audit/evidence/discovery-runtime-22ee979.json)
+- [`ranges-22ee979.json`](../../../docs/implementation/audit/evidence/ranges-22ee979.json)
+- [`test_installed_qualification_preserves_refusals_bills_and_artifacts`](../../../tests/test_audit_installed_candidate.py#L17)
+- [`test_installed_timing_and_decision_cannot_be_substituted`](../../../tests/test_audit_installed_candidate.py#L35)
+- [`test_first_build_rejects_mixed_or_partial_installed_results`](../../../tests/test_audit_installed_candidate.py#L51)
+- [`test_a_skipped_installed_transport_cannot_be_counted`](../../../tests/test_audit_installed_candidate.py#L63)
 
 ### R-02
 
@@ -1071,7 +1085,7 @@ Related work includes DEP-006, DEP-008.
 
 Match outputs before comparing CPU and elapsed time. Run the shipped interface and exercise a live local backup and restore across the interpreter matrix.
 
-Interim ecc6adf only. Three median CPU regressions. One Chromium build and local test data. No deployed system manager or external service.
+22ee979 matched all outputs. Three median CPU regressions and four wall-time increases, including 32% longer improvement startup. One Chromium version, synthetic local inputs and unit-file syntax checks only.
 
 Related work includes REV-3, EX-6, EX-7.
 
@@ -1079,6 +1093,10 @@ Related work includes REV-3, EX-6, EX-7.
 - [`exchange-runtime-ecc6adf.json`](../../../docs/implementation/audit/evidence/exchange-runtime-ecc6adf.json)
 - [`verify`](../../../docs/implementation/audit/verify_exchange_runtime.py#L401)
 - [`check`](../../../docs/implementation/audit/compare_exchange.py#L348)
+- [`installed-22ee979.md`](../../../docs/implementation/audit/installed-22ee979.md)
+- [`exchange-runtime-22ee979.json`](../../../docs/implementation/audit/evidence/exchange-runtime-22ee979.json)
+- [`exchange-times-22ee979.json`](../../../docs/implementation/audit/evidence/exchange-times-22ee979.json)
+- [`test_first_build_rejects_mixed_or_partial_installed_results`](../../../tests/test_audit_installed_candidate.py#L51)
 
 ### D-06
 
@@ -1886,3 +1904,33 @@ Related work includes DSC-082, DSC-084, E2E-009.
 - [`digits-22ee979.json.gz`](../../../docs/implementation/audit/evidence/digits-22ee979.json.gz)
 - [`test_scalar_replay_requires_real_gate_and_retained_answer`](../../../tests/test_audit_replay_study.py#L59)
 - [`test_all_reconstructed_generation_records_have_observation_keys`](../../../tests/test_audit_replay_study.py#L86)
+
+### H-47
+
+**Reduce retry work on completed sessions**
+
+Retain both validated account reads, refreshed receipts and unchanged bills. Eliminate the unused deep copy. Exercise stopped, running, mismatched and altered records.
+
+Preserve transaction boundaries. Report both cold and repeated work.
+
+Related work includes REV-3, EXT-032.
+
+### H-48
+
+**Support write-ahead logging on local investigation journals**
+
+Keep durable issuance and outcome commits, serialize configuration changes, verify readers and recover from abrupt exits either side of a result commit.
+
+Opt-in on local storage only. Check synchronization, backup, rollback to the default and performance under equivalent work.
+
+Related work includes REV-3.
+
+### R-14
+
+**Qualify follow-up storage and replay changes**
+
+Recheck impacted packaging, installed calls, studies and timing comparisons on the final public revision. Keep the initial 22ee979 results.
+
+No broad regression, service deployment or field trial is included.
+
+Related work includes REV-4, DSC-089, DSC-090.

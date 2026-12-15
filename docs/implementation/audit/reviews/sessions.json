@@ -492,15 +492,17 @@
     "source": [
       "docs/implementation/render.py::validate_register",
       "tools/qualify_sessions.py::scenario",
-      "docs/implementation/session-verification.md"
+      "docs/implementation/session-verification.md",
+      "docs/implementation/audit/installed_candidate.py::examples"
     ],
     "tests": [
       "tests/test_autonomy_acceptance.py::test_ext_032_compatibility",
-      "tests/test_adaptive_program.py::test_preserved_program"
+      "tests/test_adaptive_program.py::test_preserved_program",
+      "tests/test_audit_installed_candidate.py::test_installed_qualification_preserves_refusals_bills_and_artifacts"
     ],
     "verdict": "partial",
-    "finding": "The compatibility tests invoke the register validator, check historical task and archive digests and decode both legacy application actions. The installed-session utility checks invoices and restart behavior.",
-    "gap": "The recorded integrated run had a failure and reused coverage across revisions. It cannot establish clean fast, affected slow, full-coverage, installed-example and package gates for this checkout or attach a current revision to each item."
+    "finding": "The compatibility tests invoke the register validator, check historical task and archive digests and decode both legacy application actions. The installed-session utility checks invoices and restart behavior. The 22ee979 source distribution and wheel reproduced seven public session scenarios including support, overfitting and exact symbolic checks.",
+    "gap": "The current integrated fast and full regression and coverage gates were excluded. Original records do not establish this build's coverage or independent execution of every task."
   },
   "ADP-001": {
     "source": [

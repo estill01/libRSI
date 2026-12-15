@@ -3634,15 +3634,15 @@ The benchmark reconstructs matched differences for costs, attainment, qualificat
 
 Validate every task ID and dependency, run the register check and installed examples, and pass fast, affected slow, full coverage and package gates for the integrated revision. Attach exact revisions and commands to each verified item.
 
-The compatibility tests invoke the register validator, check historical task and archive digests and decode both legacy application actions. The installed-session utility checks invoices and restart behavior.
+The compatibility tests invoke the register validator, check historical task and archive digests and decode both legacy application actions. The installed-session utility checks invoices and restart behavior. The 22ee979 source distribution and wheel reproduced seven public session scenarios including support, overfitting and exact symbolic checks.
 
-**Limit** — The recorded integrated run had a failure and reused coverage across revisions. It cannot establish clean fast, affected slow, full-coverage, installed-example and package gates for this checkout or attach a current revision to each item.
+**Limit** — The current integrated fast and full regression and coverage gates were excluded. Original records do not establish this build's coverage or independent execution of every task.
 
-**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`scenario`](../../../tools/qualify_sessions.py#L122), [`session-verification.md`](../../../docs/implementation/session-verification.md)
+**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`scenario`](../../../tools/qualify_sessions.py#L122), [`session-verification.md`](../../../docs/implementation/session-verification.md), [`examples`](../../../docs/implementation/audit/installed_candidate.py#L160)
 
-**Assertions** — [`test_ext_032_compatibility`](../../../tests/test_autonomy_acceptance.py#L274), [`test_preserved_program`](../../../tests/test_adaptive_program.py#L40)
+**Assertions** — [`test_ext_032_compatibility`](../../../tests/test_autonomy_acceptance.py#L274), [`test_preserved_program`](../../../tests/test_adaptive_program.py#L40), [`test_installed_qualification_preserves_refusals_bills_and_artifacts`](../../../tests/test_audit_installed_candidate.py#L17)
 
-[Historical records](graph.html#EXT-032) · 2 of 2 checks recorded · 2 with matching files
+[Historical records](graph.html#EXT-032) · 2 of 3 checks recorded · 0 with matching files
 
 ## B25 · Frozen decisions and comparisons
 
@@ -5220,19 +5220,17 @@ Independent inspection of the historical XML counts 2,034 cases and zero failure
 
 ### DSC-089
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 A clean consumer reproduces the planned, completed, rejected and resumed paths without checkout imports. The packaged modules and schemas match the tested sources. No sensitive data or unlicensed inputs ship.
 
-The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records. The interim build passed planning, completion, stale denial, measured regression rejection, pause and resume, HTTP and MCP reads, including a denied read-only mutation.
+The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records. The interim build passed planning, completion, stale denial, measured regression rejection, pause and resume, HTTP and MCP reads, including a denied read-only mutation. At 22ee979 all 365 packaged runtime members matched the Git export, including the CLI, schemas and web assets. The three base installs, five alternate resolutions and isolated consumer workflows passed. The public file list, MIT audit and bounded text scan establish only their stated coverage.
 
-**Limit** — 15e7674 is an intermediate build. Repeat the artifact and consumer checks on the integrated candidate.
+**Implementation** — [`_audit_payloads`](../../../tests/block26_release_audit.py#L593), [`_validate_record`](../../../tests/block26_release_audit.py#L332), [`installed_files`](../../../tools/check_install.py#L30), [`discovery-runtime-15e7674.json`](../../../docs/implementation/audit/evidence/discovery-runtime-15e7674.json), [`check_discovery`](../../../docs/implementation/audit/installed_results.py#L80), [`stage`](../../../docs/implementation/audit/verify_discovery_runtime.py#L116), [`verify`](../../../docs/implementation/audit/verify_discovery_runtime.py#L550), [`scan`](../../../docs/implementation/audit/verify_discovery_runtime.py#L80), [`exercise`](../../../tools/qualify_discovery.py#L163), [`reject_regression`](../../../tools/qualify_discovery.py#L133), [`validate`](../../../docs/implementation/audit/installed_candidate.py#L233), [`assemble`](../../../docs/implementation/audit/candidate.py#L123)
 
-**Implementation** — [`_audit_payloads`](../../../tests/block26_release_audit.py#L593), [`_validate_record`](../../../tests/block26_release_audit.py#L332), [`installed_files`](../../../tools/check_install.py#L30), [`discovery-runtime-15e7674.json`](../../../docs/implementation/audit/evidence/discovery-runtime-15e7674.json), [`check_discovery`](../../../docs/implementation/audit/installed_results.py#L80), [`stage`](../../../docs/implementation/audit/verify_discovery_runtime.py#L116), [`verify`](../../../docs/implementation/audit/verify_discovery_runtime.py#L550), [`scan`](../../../docs/implementation/audit/verify_discovery_runtime.py#L80), [`exercise`](../../../tools/qualify_discovery.py#L163), [`reject_regression`](../../../tools/qualify_discovery.py#L133)
+**Assertions** — [`test_dsc_089_distribution`](../../../tests/test_dsc_release.py#L172), [`test_installed_record_detects_changed_or_extra_modules`](../../../tests/test_dsc_release.py#L407), [`test_wheel_record_includes_each_payload_once`](../../../tests/test_dsc_release.py#L472), [`test_incomplete_services_different_artifacts_and_unaccounted_resume_are_rejected`](../../../tests/test_audit_installed_results.py#L36), [`test_installed_qualification_preserves_refusals_bills_and_artifacts`](../../../tests/test_audit_installed_candidate.py#L17), [`test_installed_timing_and_decision_cannot_be_substituted`](../../../tests/test_audit_installed_candidate.py#L35), [`test_first_build_rejects_mixed_or_partial_installed_results`](../../../tests/test_audit_installed_candidate.py#L51)
 
-**Assertions** — [`test_dsc_089_distribution`](../../../tests/test_dsc_release.py#L172), [`test_installed_record_detects_changed_or_extra_modules`](../../../tests/test_dsc_release.py#L407), [`test_wheel_record_includes_each_payload_once`](../../../tests/test_dsc_release.py#L472), [`test_incomplete_services_different_artifacts_and_unaccounted_resume_are_rejected`](../../../tests/test_audit_installed_results.py#L36)
-
-[Historical records](graph.html#DSC-089) · 3 of 4 checks recorded · 0 with matching files
+[Historical records](graph.html#DSC-089) · 3 of 7 checks recorded · 0 with matching files
 
 ### DSC-090
 
@@ -5416,15 +5414,15 @@ The packing test checks 512 shifted losses, disagreement and withdrawal. Prior 0
 
 Recheck the predecessor, recompute coverage from all modules, compare repeated builds, run installed examples and account for all tracked checks.
 
-The archived 0.3.0 final wheel 64a55c850e7a belongs to inventory f61c5c20468e. Checks match both recorded builds at each stage and retain the two original failures. The combined 2,226 cases include focused corrective runs and eight new controls. The archived coverage calculation replaces counts for the two corrected modules. Source tests verify the license, exports, locked dependencies and static assets.
+The archived 0.3.0 final wheel 64a55c850e7a belongs to inventory f61c5c20468e. Checks match both recorded builds at each stage and retain the two original failures. The combined 2,226 cases include focused corrective runs and eight new controls. The archived coverage calculation replaces counts for the two corrected modules. Source tests verify the license, exports, locked dependencies and static assets. 22ee979 matches the two normalized builds, four wheels and fresh installed workflows.
 
-**Limit** — Those receipts combine earlier builds. The present checkout has no matching repeated builds, independent installation, installed examples or complete coverage and case inventory under this release gate.
+**Limit** — The complete case inventory, broad regression and coverage gates have not been executed for this candidate. Installed examples and the 32 named cases cannot substitute for them.
 
-**Implementation** — [`verify_dist`](../../../docs/implementation/exchange/verify.py#L59), [`summarize`](../../../docs/implementation/exchange/verify.py#L331), [`full`](../../../docs/implementation/exchange/reconcile.py#L520), [`installed`](../../../docs/implementation/exchange/reconcile.py#L324), [`add_passes`](../../../docs/implementation/exchange/followup.py#L112), [`coverage`](../../../docs/implementation/exchange/followup.py#L203), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`installed_files`](../../../tools/check_install.py#L30)
+**Implementation** — [`verify_dist`](../../../docs/implementation/exchange/verify.py#L59), [`summarize`](../../../docs/implementation/exchange/verify.py#L331), [`full`](../../../docs/implementation/exchange/reconcile.py#L520), [`installed`](../../../docs/implementation/exchange/reconcile.py#L324), [`add_passes`](../../../docs/implementation/exchange/followup.py#L112), [`coverage`](../../../docs/implementation/exchange/followup.py#L203), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`installed_files`](../../../tools/check_install.py#L30), [`validate`](../../../docs/implementation/audit/installed_candidate.py#L233)
 
-**Assertions** — [`test_only_reviewed_exchange_assets_ship`](../../../tests/test_exchange_release.py#L25), [`test_verified_inputs_and_original_coverage_are_immutable`](../../../tests/test_exchange_release.py#L53), [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_source_distribution_requires_the_exact_reviewed_lock`](../../../tests/test_block26_release_gate.py#L138), [`test_earlier_exchange_corrections_and_timings_keep_distinct_builds`](../../../tests/test_audit_exchange.py#L86)
+**Assertions** — [`test_only_reviewed_exchange_assets_ship`](../../../tests/test_exchange_release.py#L25), [`test_verified_inputs_and_original_coverage_are_immutable`](../../../tests/test_exchange_release.py#L53), [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_source_distribution_requires_the_exact_reviewed_lock`](../../../tests/test_block26_release_gate.py#L138), [`test_earlier_exchange_corrections_and_timings_keep_distinct_builds`](../../../tests/test_audit_exchange.py#L86), [`test_installed_qualification_preserves_refusals_bills_and_artifacts`](../../../tests/test_audit_installed_candidate.py#L17), [`test_first_build_rejects_mixed_or_partial_installed_results`](../../../tests/test_audit_installed_candidate.py#L51)
 
-[Historical records](graph.html#REV-4) · 4 of 5 checks recorded · 0 with matching files
+[Historical records](graph.html#REV-4) · 4 of 7 checks recorded · 0 with matching files
 
 ## Transfer · Follow-up
 
