@@ -30,16 +30,18 @@ python -m pip install '.[server]'
 librsi observe
 ```
 
-Open the printed loopback URL. **Run demo** measures nine compression settings
-and checks the winner on fresh files. **Replay** inspects the evidence without
-running anything. No account or model is needed. Press Ctrl+C to stop the server.
-To stay in the terminal, run `librsi demo --list` and `librsi demo archive`.
+Open the printed loopback URL. **Overview** shows application work. To
+watch the evidence your application already saves, start the server with
+`librsi observe --watch /path/to/profile --read-only`. Open a pass under
+**Watched activity** to inspect the choices, comparisons and costs. Press
+Ctrl+C to stop. The [agent example](examples/observatory_agent.py) can
+request a comparison and retrieve a report without a browser.
 
-Follow the [seven-minute tour](docs/observatory.md#give-a-seven-minute-tour)
-or [browse all eight demos](examples/README.md). Try **New investigation** to
-describe a goal, or **Network → Run network demo** to watch two applications
-test the same discovery. The [agent example](examples/observatory_agent.py)
-can request a comparison and retrieve a report without a browser.
+**Demonstrations** has its own catalog, recordings and history. See the
+[guided tour](docs/observatory.md#give-a-seven-minute-tour) or run
+`librsi demo --list` in a terminal. Try `librsi demo cartons` to compare
+a supplied solution, a synthesized procedure, a reversible graph edit
+and a reformulation on the same problem. No account or model is needed.
 
 [Connect an application](docs/observatory-goals.md) ·
 [Watch a workspace](docs/observatory-native.md) ·

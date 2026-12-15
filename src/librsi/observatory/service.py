@@ -120,7 +120,14 @@ class Service:
         self.native = native
 
     def info(self) -> Document:
+        # Report only registration counts. Opening a workspace has no need
+        # for model identities, application prompts, data or active probes.
+        available = self.goals.catalog()["targets"] if self.goals is not None else ()
         return dict(
+            application=dict(
+                targets=sum(1 for t in available if t["mode"] == "live"),
+                project=self.goals is not None and self.goals.project is not None,
+            ),
             workspace=self.name,
             readonly=self.supervisor.readonly,
             demos=[entry.describe() for entry in demos()],

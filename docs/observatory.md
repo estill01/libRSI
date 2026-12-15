@@ -30,14 +30,21 @@ assumption of a published release on a package index.
 
 Use the printed URL. The default port is 7331 on `127.0.0.1`. If occupied,
 the launcher selects a free port. Pass `--port 0` to request a free port.
-The first view is a **recorded demo**. Reading it spends nothing. Select
-**Run demo** to make fresh measurements and follow the latest observation.
+**Overview** starts with your applications. Choose **Connect application**
+for setup commands. **New investigation** is available when the host has
+registered targets. To inspect existing native history, use
+`librsi observe --watch /path/to/profile --read-only`. To inspect another
+supervisor's application jobs, use
+`librsi observe --workspace /path/to/history --read-only`.
+[How these sources differ](implementation/operations/workspace.md).
+
+Choose **Demonstrations** to explore examples and their saved recordings.
 Stop the server with Ctrl+C. It cancels queued work and waits for an active
 callback to reach a safe boundary.
 
 ## Give a seven-minute tour
 
-**Quick tour** is available from any page. Open it again to jump directly
+Open **Demonstrations → Quick tour**. Open it again to jump directly
 to the next demonstration. The minutes below include time for discussion.
 
 1. **Compare settings, two minutes.** Open the archive example. The curve

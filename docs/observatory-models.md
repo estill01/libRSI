@@ -1,6 +1,6 @@
 # Connect an optional model
 
-Run `librsi observe` and open **Connections**. Leave model use **off**
+Run `librsi observe` and open **Models**. Leave model use **off**
 to inspect investigations, try the offline demos or preview a goal.
 The [receipt routing demo](observatory-routing.md) exercises the real router
 and monitor with synthetic responses. It needs no account.

@@ -1,0 +1,247 @@
+"""Focused browser checks against a disposable, installed libRSI.
+
+Run python -B -m docs.implementation.operations.browser --cli /.../bin/librsi
+--browser /usr/bin/chromium --output /tmp/observatory-review from the checkout.
+Only the outer driver needs Playwright. The server and consumer use the selected
+interpreter, a dedicated directory and no configured providers.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+from contextlib import contextmanager
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from playwright.sync_api import Page, expect, sync_playwright
+
+from ..observatory.browser import click, serve, shot, snapshot
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def visit(page: Page, url: str, route: str = "overview") -> None:
+    page.goto(url + "#" + route)
+    expect(page.locator("main .loading")).to_have_count(0)
+    expect(page.locator("#fault")).to_be_hidden()
+
+
+@contextmanager
+def consumer(cli: Path, home: Path):
+    python = cli.with_name("python")
+    folder = home / "app"
+    env = {
+        "HOME": str(home),
+        "PATH": str(cli.parent) + os.pathsep + os.defpath,
+        "LC_ALL": "C.UTF-8",
+        "OPENBLAS_NUM_THREADS": "1",
+    }
+    with subprocess.Popen(
+        [str(python), "-IB", str(Path(__file__).with_name("workspace_host.py")), str(folder)],
+        cwd=home,
+        env=env,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+    ) as proc:
+
+        def next_state(command=""):
+            assert proc.stdin and proc.stdout
+            if command:
+                print(command, file=proc.stdin, flush=True)
+            return json.loads(proc.stdout.readline())
+
+        try:
+            yield next_state
+            assert proc.wait(timeout=10) == 0
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                proc.wait(timeout=15)
+
+
+def learning_profile(cli: Path, home: Path) -> Path:
+    profile = home / "adaptive"
+    subprocess.run(
+        [
+            str(cli.with_name("python")),
+            "-IB",
+            str(ROOT / "examples/adaptive_strategy.py"),
+            "--data-dir",
+            str(profile),
+        ],
+        cwd=home,
+        env={"HOME": str(home), "LC_ALL": "C.UTF-8", "OPENBLAS_NUM_THREADS": "1"},
+        check=True,
+        timeout=90,
+        stdout=subprocess.DEVNULL,
+    )
+    return profile
+
+
+def resize(page: Page, width: int) -> None:
+    page.set_viewport_size({"width": width, "height": 840})
+
+
+def workspace(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    writes: list[str] = []
+    requests: list[str] = []
+
+    def capture(req):
+        requests.append(req.url)
+        if req.method != "GET":
+            writes.append(req.url)
+
+    page.on("request", capture)
+
+    with serve(binary, home, "--workspace", str(home / "empty")) as url:
+        before = snapshot(home)
+        page.route("**/api/status", lambda r: r.abort(), times=1)
+        page.goto(url)
+        expect(page.locator("main")).to_contain_text("Cannot load this view")
+        click(page, "Try again")
+        expect(page.locator("main")).to_contain_text("Connect your first application")
+        shot(page, folder, "empty")
+        resize(page, 360)
+        shot(page, folder, "empty-mobile")
+        click(page, "View connection options")
+        expect(page.locator("dialog")).to_contain_text("--factory")
+        page.keyboard.press("Escape")
+        expect(page.get_by_role("button", name="View connection options")).to_be_focused()
+        click(page, "Open navigation")
+        click(page, "Investigations", link=True)
+        expect(page.locator("#results")).to_contain_text("No application investigations yet")
+        shot(page, folder, "empty-history-mobile")
+        assert snapshot(home) == before
+        resize(page, 1360)
+
+    with (
+        consumer(binary, home) as next_state,
+        serve(binary, home, "--workspace", str(home / "app"), "--read-only") as url,
+    ):
+        recorded = next_state()["demo"]
+        for route in ["overview", "runs", "findings", "network"]:
+            visit(page, url, route)
+            expect(page.locator("main")).not_to_contain_text("Shrink log archives")
+            expect(page.locator("main a[href*='demo-']")).to_have_count(0)
+        assert not any("mode=demo" in u or "/runs/example-" in u for u in requests)
+        assert all("mode=live" in u for u in requests if "/api/runs?" in u)
+        visit(page, url, "demo-history")
+        demo_link = page.locator(f"main a[href='#run/{recorded}']")
+        expect(demo_link).to_be_visible()
+        demo_link.click()
+        expect(page.locator("h1")).to_have_text("Shrink log archives")
+        expect(page.locator("main [data-act=demo]")).to_have_count(0)
+        visit(page, url)
+        expect(page.locator("main")).to_contain_text("Connect your first application")
+        state = next_state("attach")
+        active = page.locator(f"main a[href='#run/{state['id']}']")
+        failed = page.locator(f"main a[href='#run/{state['failure']}']")
+        expect(active).to_contain_text("Measuring item totals", timeout=12000)
+        expect(failed).to_be_visible()
+        expect(page.locator("main")).not_to_contain_text("Private callback details")
+        expect(page.locator("main")).not_to_contain_text("Shrink log archives")
+        expect(page.locator("main .opRow")).to_have_count(5)
+        shot(page, folder, "mixed")
+        resize(page, 375)
+        shot(page, folder, "mixed-mobile")
+        active.focus()
+        assert next_state("finish")["calls"] == 1
+        expect(active).to_contain_text("Keep the current counter", timeout=12000)
+        expect(active).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("main")).to_contain_text("Keep the current counter")
+        shot(page, folder, "consumer-mobile")
+        resize(page, 1360)
+        visit(page, url, "runs")
+        expect(page.locator("main")).not_to_contain_text("Shrink log archives")
+        expect(page.locator("#results a")).to_have_count(5)
+        visit(page, url, "findings")
+        expect(page.locator("main")).to_contain_text("Keep the current counter")
+        expect(page.locator("main")).not_to_contain_text("Shrink log archives")
+
+        ids = next_state("history")["ids"]
+        assert len(ids) == 103 and recorded not in ids
+        visit(page, url, "runs")
+        expect(page.locator("#results a")).to_have_count(100)
+        click(page, "Load earlier records")
+        expect(page.locator("#results a")).to_have_count(103)
+        assert (
+            page.locator("#results a").evaluate_all("anchors=>anchors.map(a=>a.hash.slice(5))")
+            == ids
+        )
+        expect(page.get_by_role("button", name="Load earlier records")).to_have_count(0)
+        visit(page, url, "demo-history")
+        expect(page.locator("#results a")).to_have_count(1)
+
+    profile = learning_profile(binary, home)
+    before = snapshot(profile)
+    with serve(
+        binary, home, "--workspace", str(home / "empty"), "--read-only", "--watch", str(profile)
+    ) as url:
+        visit(page, url)
+        row = page.locator("main a.opRow").first
+        expect(row).to_contain_text("Change verified at pass end", timeout=12000)
+        expect(row).to_contain_text("18 adapter calls")
+        link = row.get_attribute("href")
+        assert link and link.startswith("#run/native-")
+        shot(page, folder, "watched")
+        click(page, "All journals", link=True)
+        expect(page.locator("#results")).to_contain_text("Runtime histories")
+        visit(page, url, "findings?source=watched")
+        expect(page.locator("#results")).to_contain_text("Change verified at pass end")
+        page.locator("#search").fill("definitely no match")
+        expect(page.locator("#results")).to_contain_text("No matching journals")
+        page.locator("#search").fill("AdaptiveLoop")
+        expect(page.locator(f"#results a[href='{link}']").first).to_be_visible()
+        visit(page, url, link[1:])
+        expect(page.locator("main")).to_contain_text("Change verified at pass end")
+        expect(page.locator("main [data-act=cancel]")).to_have_count(0)
+    assert before == snapshot(profile)
+    assert not writes, writes
+    assert all(u.startswith(("http://127.0.0.1:", "data:")) for u in requests)
+    print(
+        f"Verified workspace, history isolation and read-only navigation with {len(requests)} local requests, zero writes"
+    )
+    page.remove_listener("request", capture)
+    requests.clear()
+    page.on("request", capture)
+    # Use an isolated document so this check also works where the browser
+    # disables file: URLs. The HTML and its inline CSP are unmodified.
+    page.goto("about:blank")
+    page.set_content((home / "offline.html").read_text(encoding="utf-8"))
+    expect(page.locator("#pages>a")).to_have_count(1)
+    page.evaluate("(id) => location.hash = 'run/' + id", recorded)
+    expect(page.locator("h1")).to_have_text("Shrink log archives")
+    expect(page.locator("main [data-act=demo]")).to_have_count(0)
+    assert all(u.startswith(("file:", "data:")) for u in requests)
+    page.remove_listener("request", capture)
+    print("Offline recording opened without HTTP")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cli", type=Path, required=True)
+    parser.add_argument("--browser")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory() as directory, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=args.browser, headless=True)
+        page = browser.new_page(viewport={"width": 1360, "height": 840}, reduced_motion="reduce")
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        try:
+            workspace(page, args.cli.absolute(), Path(directory), args.output)
+            assert not errors, errors
+        finally:
+            if errors:
+                print("Page errors", errors)
+            browser.close()
+
+
+if __name__ == "__main__":
+    main()

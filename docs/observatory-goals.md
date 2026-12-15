@@ -1,7 +1,9 @@
 # Investigate an application goal
 
-Run `librsi observe` with the server extra installed and select
-**New investigation → Message classification**.
+For your own application, register a trusted target at startup and choose
+**New investigation**. The form lists only registered application targets.
+To explore the built-in message classifier separately, run `librsi observe`
+with the server extra installed and select **Demonstrations → Try an example goal**.
 Keep model use off. Try the suggested goal.
 
 > Reduce the cost of my classification workflow while maintaining at least 98% accuracy.

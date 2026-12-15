@@ -23,6 +23,7 @@ LIMIT = 32768
 ASSETS = {
     "network.js": "text/javascript",
     "models.js": "text/javascript",
+    "workspace.js": "text/javascript",
     "history.js": "text/javascript",
     "goals.js": "text/javascript",
     "index.html": "text/html",

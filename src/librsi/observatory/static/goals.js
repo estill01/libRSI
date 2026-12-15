@@ -19,14 +19,18 @@ librsi observe --watch ./my-profile</pre>
       ${inv.notes.map((n) => `<p>${esc(n)}</p>`).join("")}
       ${inv.suggestions.length ? list(inv.suggestions.map((s) => (s.line ? "Line " + s.line + " · " : "") + s.reason + " Measure " + s.unit + ".")) : ""}</details>`;
   }
-  async function open() {
+  async function open(example = false) {
     const version = generation;
     const [directory, connections] = await Promise.all([
       api("/api/goals"),
       info.features.connections ? api("/api/connections").catch(() => null) : null,
     ]);
     if (version !== generation) return;
-    catalog = directory;
+    catalog = {
+      ...directory,
+      targets: directory.targets.filter((t) => t.mode === (example ? "demo" : "live")),
+    };
+    if (!catalog.targets.length) return workspace.connect();
     settings = connections;
     const chosen = catalog.targets.find((t) => t.mode === "live") || catalog.targets[0];
     form(chosen.id);
@@ -36,7 +40,7 @@ librsi observe --watch ./my-profile</pre>
     const target = catalog.targets.find((t) => t.id === id);
     const canOffer = settings?.policy.mode && settings.policy.mode !== "off" && target.reflect;
     show(
-      "New investigation",
+      target.mode === "demo" ? "Example investigation" : "New investigation",
       `<form id="goalForm" class="stack loose" autocomplete="off">
       <div class="stack tight">
       <label for="target">What should libRSI investigate?</label>
@@ -56,7 +60,7 @@ librsi observe --watch ./my-profile</pre>
         <small>Optional after measurement. Discloses decision and check aggregates. Charges may apply.</small></span></label>`
           : `<div class="pair note">${ico("shield")}No model will be used. ${!target.reflect ? "Only local scoring is authorized." : info.features.connections ? go("connections", "Model settings", "", "link") : ""}</div>`
       }
-      ${registerInfo()}
+      ${target.mode === "live" ? registerInfo() : ""}
       <div class="actions foot"><small class="grow">Preview runs locally. No scores, inference or deployment.</small>
       <button class="btn primary" type="submit">Preview plan ${ico("arrow")}</button></div>
       </form>`,

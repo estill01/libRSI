@@ -69,7 +69,9 @@ const cap = (key) =>
     .replace(/[-_]+/g, " ")
     .replace(/^./, (c) => c.toUpperCase());
 const fmt = (number, precision = 2) =>
-  Number.isFinite(number) ? number.toLocaleString("en-US", { maximumFractionDigits: precision }) : "—";
+  Number.isFinite(number)
+    ? number.toLocaleString("en-US", { maximumFractionDigits: precision })
+    : "—";
 // A ceiling or debit must never round down to a smaller authorization.
 const money = (n) => {
   if (!Number.isFinite(n)) return "Unknown";
@@ -117,7 +119,12 @@ const tone = (status) => {
 const statusTag = (state) => tag(cap(state), tone(state), state === "completed" ? "check" : "dot");
 const modeName = (mode) =>
   obj(
-    { example: "Recorded demo", demo: "Local demo", live: "Application", native: "Observed workspace" },
+    {
+      example: "Recorded demo",
+      demo: "Local demo",
+      live: "Application",
+      native: "Observed workspace",
+    },
     mode,
     "Recording",
   );
@@ -158,8 +165,8 @@ const pages = {
   runs: "Investigations",
   findings: "Findings",
   network: "Network",
-  demos: "Demo catalog",
-  connections: "Connections",
+  connections: "Models",
+  demos: "Demonstrations",
 };
 const doc = $("#content"),
   dialog = $("#popup");
@@ -182,12 +189,16 @@ let playback = null,
   seen = 6,
   lastFinding = 0;
 let toastTimer, restoreFocus;
-const offline = document.getElementById("recordings") ? JSON.parse($("#recordings").textContent) : null;
+const offline = document.getElementById("recordings")
+  ? JSON.parse($("#recordings").textContent)
+  : null;
 // Each frame is a serialized public snapshot header. Keep the original
 // number spelling and event bytes when exporting independently verifiable JSON.
 function exportText({ id, seq }) {
   const source = offline.runs.find((r) => r.id === id);
-  return source.frames[seq - 1].slice(0, -1) + ',"events":[' + source.events.slice(0, seq).join(",") + "]}";
+  return (
+    source.frames[seq - 1].slice(0, -1) + ',"events":[' + source.events.slice(0, seq).join(",") + "]}"
+  );
 }
 const offlineRuns = (offline?.runs || []).map((r) =>
   JSON.parse(exportText({ id: r.id, seq: r.frames.length })),
@@ -249,7 +260,9 @@ function show(title, html) {
     dialog.showModal();
   }
   dialog.scrollTop = 0;
-  (dialog.querySelector("[autofocus]") || dialog.querySelector("button")).focus({ preventScroll: true });
+  (dialog.querySelector("[autofocus]") || dialog.querySelector("button")).focus({
+    preventScroll: true,
+  });
 }
 function problem(e) {
   const message =
@@ -278,25 +291,48 @@ function host() {
       : info.readonly
         ? "Read-only monitoring"
         : "Local service online";
-  $("#railEnd").innerHTML = `<button class="nav" data-act="tour">${ico("guide")}Quick tour</button>
+  $("#railEnd").innerHTML =
+    `${offline ? "" : `<button class="nav" data-act="connect">${ico("guide")}Integration guide</button>`}
     <div class="pair host ${stale ? "stale" : ""}"><i class="dot"></i><div><b>${esc(title)}</b><small>${esc(status)}</small></div></div>`;
 }
 function shell() {
-  const current = route === "run" ? "runs" : route;
+  const examples =
+    route === "demo-history" ||
+    route === "demos" ||
+    route === "retrieval" ||
+    (route === "run" && (offline || ["demo", "example"].includes(run?.mode)));
+  const current = examples ? "demos" : route === "run" ? "runs" : route;
   $("#pages").innerHTML = Object.entries(pages)
-    .filter(([k]) => k !== "connections" || info.features.connections)
+    .filter(([k]) => (offline ? k === "demos" : k !== "connections" || info.features.connections))
     .map(
       ([key, title]) =>
-        `${key === "overview" ? '<div class="eyebrow">Workspace</div>' : key === "demos" ? '<div class="eyebrow">Tools</div>' : ""}
+        `${key === "overview" ? '<div class="eyebrow">Workspace</div>' : key === "demos" ? '<div class="eyebrow">Learn</div>' : ""}
     <a href="#${key}" class="nav" ${current === key ? 'aria-current="page"' : ""}>${ico(key)}${title}</a>`,
     )
     .join("");
   host();
-  const title = route === "run" ? "Investigation" : obj(pages, route, "Overview");
+  const title =
+    route === "run"
+      ? examples
+        ? "Demonstration"
+        : "Investigation"
+      : route === "demo-history"
+        ? "Demonstration history"
+        : route === "retrieval"
+          ? "Archived study"
+          : obj(pages, route, "Overview");
   $("#mast").innerHTML =
     `<div class="crumbs"><button class="iconBtn" data-act="menu" id="menu" aria-label="Open navigation" aria-expanded="false">${ico("menu")}</button>
-    <span class="wide pair sub">${ico("work")} ${offline ? "Offline replay" : "Workspace"}</span>${ico("right", "wide")}<b>${title}</b></div>
-    <div class="row">${info.readonly ? tag("Read only", "", "eye") : info.features.goals ? btn("new", "New investigation", "plus", "primary") : go("demos", "Browse demos", "demos", "btn primary")}</div>`;
+    <span class="wide pair sub">${ico("work")} ${offline ? "Offline archive" : examples ? "Learn" : "Workspace"}</span>${ico("right", "wide")}<b>${title}</b></div>
+    <div class="row">${
+      info.readonly
+        ? tag("Read only", "", "eye")
+        : examples
+          ? go("overview", "Workspace", "work")
+          : workspace.hasTarget()
+            ? btn("new", "New investigation", "plus", "primary")
+            : btn("connect", "Connect application", "connections", "primary")
+    }</div>`;
   document.title = title + " · libRSI Observatory";
 }
 
@@ -304,6 +340,9 @@ function shell() {
    missing measurements and no decision threshold or eligibility logic here. */
 const resources = {
   cost_usd: "Cost (USD)",
+  adapter_calls: "Adapter calls",
+  application_calls: "Application calls",
+  dollars: "Dollars",
   compute_units: "Compute units",
   model_calls: "Model calls",
   tokens: "Tokens",
@@ -429,7 +468,13 @@ function stats(r) {
   } else {
     metrics =
       checks +
-      stat("findings", "Findings", fmt(findings(r.events).length), "", fmt(r.seq) + " recorded events") +
+      stat(
+        "findings",
+        "Findings",
+        fmt(findings(r.events).length),
+        "",
+        fmt(r.seq) + " recorded events",
+      ) +
       (usage.scenario_usd != null || limit.scenario_usd != null
         ? stat("coin", "Illustrative cost", money(usage.scenario_usd), "", "Synthetic price schedule")
         : usage.prepaid_usd != null || limit.prepaid_usd != null
@@ -455,7 +500,9 @@ function chart(r) {
   const samples = measurements(r),
     archive = r.plan.key === "archive",
     metrics = [
-      ...new Set(samples.map((e) => JSON.stringify([e.sample.metric, e.sample.unit, e.sample.direction]))),
+      ...new Set(
+        samples.map((e) => JSON.stringify([e.sample.metric, e.sample.unit, e.sample.direction])),
+      ),
     ];
   const budgets = [
     ...new Set([
@@ -525,7 +572,11 @@ function chart(r) {
         event: e,
         label: valueFor(selected, e.usage[selected]),
         caption:
-          s.label + " · " + valueFor(selected, e.usage[selected]) + " " + labelFor(selected).toLowerCase(),
+          s.label +
+          " · " +
+          valueFor(selected, e.usage[selected]) +
+          " " +
+          labelFor(selected).toLowerCase(),
         value,
         text: fmt(value) + " " + s.unit,
       });
@@ -550,7 +601,9 @@ function chart(r) {
     }
     if (archive && baseline != null) baseline /= 1000;
     else if (!archive) baseline = undefined;
-    subtitle = m ? cap(m.metric) + (m.unit ? " (" + (archive ? "kB" : m.unit) + ")" : "") : "Measurements";
+    subtitle = m
+      ? cap(m.metric) + (m.unit ? " (" + (archive ? "kB" : m.unit) + ")" : "")
+      : "Measurements";
     footer = archive
       ? "10 development files per level · Lower is better"
       : m
@@ -608,7 +661,13 @@ function comparisons({ points }, target) {
         stage,
         "Observed",
       );
-      const color = denied ? "#b95b23" : x < zero ? "#c64e63" : stage === "baseline" ? "#919cb4" : "#705ce6";
+      const color = denied
+        ? "#b95b23"
+        : x < zero
+          ? "#c64e63"
+          : stage === "baseline"
+            ? "#919cb4"
+            : "#705ce6";
       const note = finding?.disposition ? cap(finding.disposition) : phase;
       return `<div class="compare">
       <button class="measure" data-act="event" data-v="${p.event.seq}">
@@ -642,14 +701,18 @@ function draw() {
   const delta = top - bottom || Math.abs(top) * 0.25 || 1,
     raw = delta / 4,
     factor = 10 ** Math.floor(Math.log10(raw));
-  const step = ([1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((v) => v * factor >= raw) || 10) * factor;
+  const step =
+    ([1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((v) => v * factor >= raw) || 10) * factor;
   const lo = Math.floor(bottom / step) * step,
     hi = bottom === top ? lo + step * 2 : Math.ceil(top / step) * step;
   const steps = Math.round((hi - lo) / step),
     ticks = Array.from({ length: steps + 1 }, (_, i) => lo + i * step);
   const num = (n) =>
     Math.abs(n) > 99999 || (n !== 0 && Math.abs(n) < 0.001) ? n.toExponential(1) : fmt(n, 5);
-  const left = Math.min(w * 0.25, Math.max(28, Math.max(...ticks.map((v) => num(v).length)) * 7 + 10));
+  const left = Math.min(
+    w * 0.25,
+    Math.max(28, Math.max(...ticks.map((v) => num(v).length)) * 7 + 10),
+  );
   const right = w - (invoice ? 18 : archive && !benefit ? 23 : 27);
   const y = (v) => 16 + ((h - 54) * (hi - v)) / (hi - lo);
   const axis = points.map((p, i) =>
@@ -664,11 +727,16 @@ function draw() {
     points.length === 1
       ? (left + right) / 2
       : left +
-        (right - left) * (scaled ? (axis[i] - axis[0]) / (axis.at(-1) - axis[0]) : i / (points.length - 1));
+        (right - left) *
+          (scaled ? (axis[i] - axis[0]) / (axis.at(-1) - axis[0]) : i / (points.length - 1));
   const path = points
-    .map((p, i) => (invoice && i ? `H${x(i)}V${y(p.value)}` : `${i ? "L" : "M"}${x(i)} ${y(p.value)}`))
+    .map((p, i) =>
+      invoice && i ? `H${x(i)}V${y(p.value)}` : `${i ? "L" : "M"}${x(i)} ${y(p.value)}`,
+    )
     .join(" ");
-  const every = Math.ceil(points.length / Math.max(2, Math.floor((right - left) / (archive ? 43 : 72)) + 1));
+  const every = Math.ceil(
+    points.length / Math.max(2, Math.floor((right - left) / (archive ? 43 : 72)) + 1),
+  );
   const skip = Math.max(every, 1);
   let lastLabel = -Infinity;
   const line = archive || invoice || benefit;
@@ -737,7 +805,10 @@ function budget(r) {
   ${dl(
     [...new Set([...positive.slice(3), "model_calls", "tokens", "cost_usd"])]
       .filter((k) => !positive.slice(0, 3).includes(k) && (k in used || k in caps))
-      .map((k) => [labelFor(k), valueFor(k, used[k]) + (caps[k] > 0 ? " / " + valueFor(k, caps[k]) : "")]),
+      .map((k) => [
+        labelFor(k),
+        valueFor(k, used[k]) + (caps[k] > 0 ? " / " + valueFor(k, caps[k]) : ""),
+      ]),
     "compact",
   )}
     ${r.mode === "native" && !Object.keys(used).length ? '<p class="note">This checkpoint carries no usage totals.</p>' : ""}
@@ -862,30 +933,44 @@ function runButtons(r) {
   const closed = terminal(r.state);
   let buttons = closed && r.seq > 1 ? btn("replay", "Replay", "replay") : "";
   if (closed) buttons += btn("export", "Export", "save");
-  const fromDemo = info.demos.some((d) => d.key === r.plan.key) && ["example", "demo"].includes(r.mode);
+  const fromDemo =
+    info.demos.some((d) => d.key === r.plan.key) && ["example", "demo"].includes(r.mode);
   if (!info.readonly && r.mode !== "native") {
     if (!closed) {
       if (["running", "paused", "pausing"].includes(r.state)) {
         buttons +=
-          r.state === "running" ? btn("pause", "Pause", "pause") : btn("resume", "Resume", "play", "primary");
+          r.state === "running"
+            ? btn("pause", "Pause", "pause")
+            : btn("resume", "Resume", "play", "primary");
       }
       if (r.state !== "cancelling") buttons += btn("cancel", "Cancel", "stop", "danger");
     } else if (fromDemo)
-      buttons += btn("demo", r.mode === "example" ? "Run demo" : "Run again", "play", "primary", r.plan.key);
+      buttons += btn(
+        "demo",
+        r.mode === "example" ? "Run demo" : "Run again",
+        "play",
+        "primary",
+        r.plan.key,
+      );
   }
   return buttons;
 }
 function preserve(html) {
   const el = document.activeElement,
     focused = el && doc.contains(el);
-  const anchor = focused ? { action: el.dataset.act, v: el.dataset.v, id: el.id } : null;
+  const anchor = focused
+    ? { action: el.dataset.act, v: el.dataset.v, id: el.id, href: el.getAttribute("href") }
+    : null;
   doc.innerHTML = html;
   draw();
   if (anchor) {
-    const replacement = Array.from(doc.querySelectorAll("button,[tabindex],input,select,a")).find((n) =>
-      anchor.id
-        ? n.id === anchor.id
-        : anchor.action && n.dataset.act === anchor.action && n.dataset.v === anchor.v,
+    const replacement = Array.from(doc.querySelectorAll("button,[tabindex],input,select,a")).find(
+      (n) =>
+        anchor.id
+          ? n.id === anchor.id
+          : anchor.href
+            ? anchor.href === n.getAttribute("href")
+            : anchor.action && n.dataset.act === anchor.action && n.dataset.v === anchor.v,
     );
     replacement?.focus({ preventScroll: true });
   }
@@ -895,7 +980,11 @@ function present() {
   const snapshot = playback != null;
   const scope = snapshot
     ? tag("Replay", "violet", "replay")
-    : tag(modeName(r.mode), r.mode === "live" ? "green" : "violet", r.mode === "live" ? "activity" : "demos");
+    : tag(
+        modeName(r.mode),
+        r.mode === "live" ? "green" : "violet",
+        r.mode === "live" ? "activity" : "demos",
+      );
   const badge = snapshot || r.mode === "example" || !terminal(r.state) ? "" : statusTag(r.state);
   const observed =
     r.mode === "native"
@@ -905,7 +994,8 @@ function present() {
         : "";
   const last = r.events.at(-1);
   const note = [
-    ["interrupted", "failed", "cancelled"].includes(r.state) && (last.detail || "Usage can be incomplete."),
+    ["interrupted", "failed", "cancelled"].includes(r.state) &&
+      (last.detail || "Usage can be incomplete."),
     last.cleanup,
   ]
     .filter(Boolean)
@@ -1022,8 +1112,10 @@ function catalog() {
       offline
         ? "Explore recorded runs. Replay makes no network requests."
         : "Each launch starts with clean local state. No accounts or paid model calls.",
-      btn("tour", "Quick tour", "guide"),
-    ) + `<div class="tiles">${info.demos.map(tile).join("")}</div>`;
+      go("demo-history", "Demonstration history", "clock") + btn("tour", "Quick tour", "guide"),
+    ) +
+    `<div class="actions exampleActions">${go(urlFor(info.recording), "Watch the archive recording", "replay")}
+    ${!info.readonly && info.features.goals ? btn("demoGoal", "Try an example goal", "target") : ""}</div><div class="tiles">${info.demos.map(tile).join("")}</div>`;
 }
 function tour() {
   const step = (title, minutes, details, id) => {
@@ -1044,7 +1136,7 @@ function tour() {
   };
   show(
     "A seven-minute tour",
-    `<p>Open Quick tour again from any page to pick up the next step. ${offline ? "All examples are recorded." : "These short demos use generated cases and no external accounts."}</p>
+    `<p>Return to Demonstrations to continue the tour. ${offline ? "All examples are recorded." : "These short demos use generated cases and no external accounts."}</p>
     <ol class="tour">
     ${step("Compare two settings", 2, "Open the archive example. Select a point on the curve. Compare its development score with the eight fresh checks. Which setting is still active?", "archive")}
     ${step("Find a counterexample", 1, "Open the index study. In Activity, select Findings. Check why a single lookup and a batch of 32 lead to different decisions.", "context")}
@@ -1093,9 +1185,13 @@ async function getRun(id, n) {
   const pin = n && id.startsWith("native-") ? "&revision=" + encodeURIComponent(latest.revision) : "";
   return offline ? recording(id, n) : api(dataPath(id) + (n ? "?through=" + n + pin : ""));
 }
-async function getHistory() {
+async function getHistory(mode = "live", limit = 101, before = null) {
   if (offline) return offlineRuns;
-  return (await api("/api/runs")).runs;
+  return (
+    await api(
+      "/api/runs?mode=" + mode + "&limit=" + limit + (before == null ? "" : "&before=" + before),
+    )
+  ).runs;
 }
 function stopPlay() {
   ++seekNumber;
@@ -1155,29 +1251,32 @@ async function navigate() {
 
   const [path, params] = location.hash.slice(1).split("?");
   const [page, id] = path.split("/");
-  route = page === "run" || Object.hasOwn(pages, page) ? page : "overview";
+  route = ["run", "demo-history"].includes(page) || Object.hasOwn(pages, page) ? page : "overview";
+  if (offline && !["demos", "demo-history", "run"].includes(route)) route = "demos";
+  if (route === "run" && !id) route = offline ? "demos" : "overview";
   window.scrollTo(0, 0);
   doc.innerHTML = '<div class="loading" role="status">Reading local evidence…</div>';
   try {
     const [configuration, rows] = await Promise.all([
       offline ? offline.info : api("/api/status"),
-      getHistory(),
+      ["overview", "runs", "findings"].includes(route)
+        ? getHistory("live")
+        : ["demos", "demo-history"].includes(route)
+          ? getHistory("demo")
+          : [],
     ]);
     if (version !== generation) return;
     info = configuration;
     historyRows = rows;
     fault();
     shell();
-    if (route === "overview" || route === "run") {
-      const rid =
-        route === "run" && id
-          ? id
-          : historyRows.find((r) => r.plan && !terminal(r.state))?.id ||
-            historyRows.find((r) => r.plan)?.id ||
-            info.recording;
+    if (route === "overview") return await workspace.page();
+    if (route === "run") {
+      const rid = id;
       const full = await getRun(rid);
       if (version !== generation) return;
       latest = run = full;
+      shell();
       lastFinding = findings(run.events).length;
       const seq = Number(new URLSearchParams(params).get("at"));
       if (Number.isInteger(seq) && seq >= 1 && seq <= run.seq) await seek(seq);
@@ -1189,7 +1288,8 @@ async function navigate() {
       }
       return;
     }
-    if (route === "runs" || route === "findings") library.page();
+    if (["runs", "findings", "demo-history"].includes(route))
+      library.page(new URLSearchParams(params));
     if (route === "demos") catalog();
     if (route === "network") await networkView.read(version);
     if (route === "connections") {
@@ -1256,7 +1356,11 @@ async function submit(request) {
 async function action(name, value) {
   switch (name) {
     case "new":
-      return goalsView.open();
+      return goalsView.open(false);
+    case "demoGoal":
+      return goalsView.open(true);
+    case "connect":
+      return workspace.connect();
     case "modelReceipt":
       return inspect(value);
     case "startGoal":
@@ -1311,6 +1415,8 @@ async function action(name, value) {
       return library.filter(value);
     case "older":
       return library.older();
+    case "watchedMore":
+      return library.more();
     case "chart":
       metric = "";
       chartTab = value;

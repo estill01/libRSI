@@ -58,28 +58,20 @@ const networkView = (() => {
       `<p>Only transfers and changes observed by event ${run.seq}. Select an entry to inspect the evidence.</p><div class="list">${items}</div>`,
     );
   }
-  function lab() {
-    const recent = historyRows.find((r) => r.plan?.key === "network" && r.mode === "demo");
-    const demo = info.demos.find((d) => d.key === "network");
-    return `<section class="card stack loose">
-      <div class="between"><h2>Share a discovery between two applications</h2>${tag(offline ? "Recorded demo" : "Local demo", "violet", "demos")}</div>
-      ${flow()}
-      <div class="between"><p class="grow note">Fresh identities and generated orders. Your application stays separate.</p>
-      <div class="actions">
-        ${recent ? go(urlFor(recent.id), offline ? "Open recording" : "Open last run", "replay") : ""}
-        ${info.readonly ? "" : btn("demo", "Run network demo", "play", "primary", "network", !demo?.available)}
-      </div></div>
-      ${demo && !demo.available && !info.readonly ? `<div class="notice">${esc(demo.setup)}</div>` : ""}</section>`;
-  }
-
   function registry() {
     const s = snapshot;
     if (!s?.configured)
       return `<section class="card stack loose">
       <div class="between"><h2>Your application</h2>${tag("Disconnected", "", "dot")}</div>
-      <p>No registry is configured. You can try the two-application demo without connecting to any external service.</p>${setup()}</section>`;
+      <p>No registry is configured. Use a trusted host registration to inspect or exchange evidence.</p>${setup()}</section>`;
     const stage =
-      s.busy || pending ? "Working" : s.connected ? (s.stale ? "Stale" : "Connected") : "Disconnected";
+      s.busy || pending
+        ? "Working"
+        : s.connected
+          ? s.stale
+            ? "Stale"
+            : "Connected"
+          : "Disconnected";
     return `<section class="card stack">
       <div class="between"><h2>${esc(s.instance)}</h2>${tag(stage, s.stale ? "orange" : s.connected ? "green" : "", "dot")}</div>
       ${dl(
@@ -163,10 +155,15 @@ const networkView = (() => {
           ? `<div class="stack"><h4>Local assessment · forecast</h4>
         ${dl(
           [
-            ["Gain bounds", fmt(f.assessment.lower, 4) + " to " + fmt(f.assessment.upper, 4) + " " + f.unit],
+            [
+              "Gain bounds",
+              fmt(f.assessment.lower, 4) + " to " + fmt(f.assessment.upper, 4) + " " + f.unit,
+            ],
             [
               "Estimated net value",
-              f.assessment.conservative_net == null ? "No estimate" : money(f.assessment.conservative_net),
+              f.assessment.conservative_net == null
+                ? "No estimate"
+                : money(f.assessment.conservative_net),
             ],
             ["Break-even uses", f.assessment.break_even_uses],
             ["Outside reports included", fmt(f.assessment.external_reports)],
@@ -261,7 +258,7 @@ const networkView = (() => {
         : registry();
     preserve(
       heading("Network", "Follow a shared finding from its source to a local decision.") +
-        `<div class="stack loose">${s?.configured ? registryPane + lab() : lab() + registryPane}</div>`,
+        `<div class="stack loose">${registryPane}</div>`,
     );
   }
   function scheduleCheck(version) {

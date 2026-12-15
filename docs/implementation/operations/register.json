@@ -114,9 +114,13 @@
       ],
       "acceptance": "Overview lists only real application work, sources, blockers, recent decisions and freshness. A recording or demo must never win the default route.",
       "verify": "Exercise empty, watched, busy, demo-only, mixed and read-only histories. Opening the view cannot dispatch or request model use.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "At 1360, 375 and 360 px the empty, demo-only, busy, mixed and watched views made 71 local reads and no writes. One running callback completed exactly once while its row retained focus.",
+      "evidence": [
+        "docs/implementation/operations/workspace.md",
+        "docs/implementation/operations/browser.py",
+        "tests/test_observe_http.py::test_passive_views_and_control_scope"
+      ]
     },
     {
       "id": "B2",
@@ -131,9 +135,13 @@
       ],
       "acceptance": "Place demos, their runs and bundled recordings behind explicit navigation. Retain read-only offline access and stable run links.",
       "verify": "Verify default history, links and counts exclude demo jobs even for pages containing only demos. Test direct navigation and return.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "All 103 ordered application IDs appeared across the page boundary, one isolated demo in its own history and no HTTP while navigating an isolated offline document.",
+      "evidence": [
+        "docs/implementation/operations/workspace.md",
+        "docs/implementation/operations/workspace_host.py",
+        "docs/implementation/operations/browser.py"
+      ]
     },
     {
       "id": "B3",
@@ -149,7 +157,7 @@
       ],
       "acceptance": "Name read-only playback and new execution separately. Show method, disclosure, limits and approval at the decision that needs them.",
       "verify": "Prove playback has no calls or future leakage. Launch a distinct job only after explicit user action.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -168,7 +176,7 @@
       ],
       "acceptance": "Give each metric its definition, comparator, direction, panel, observation and authority. Expose incomplete, negative and stale results accessibly.",
       "verify": "Check real browser navigation, mobile overflow, keyboard path, chart labels, event detail, history and reports.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
