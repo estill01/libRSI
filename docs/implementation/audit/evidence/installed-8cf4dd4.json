@@ -1,0 +1,156 @@
+{
+  "commit": "8cf4dd490b69f77ec9a632a72f3067f60816f373",
+  "platform": "CPython 3.12.14, Linux x86-64",
+  "artifacts": {
+    "librsi-0.3.0-py3-none-any.whl": "d4ca88457221d37352ba54c119532a7103c7245092ad2751be299922ba1e418e",
+    "librsi-0.3.0.tar.gz": "9c4d6b626ae4955fb1337794e7e29f52e31ebc37cd4b2d1faa12e09dccf33412"
+  },
+  "lock_sha256": "35d28342b28011e86435a45e112d14c53b95fe88c323cfd1bf9dda223553bc47",
+  "mode": "Installed wheel outside the checkout with the frozen development extras, using Python -IB and the examples from the matching source archive",
+  "transport": "test_installed_offline_example_crosses_cli_http_and_mcp",
+  "cases": [
+    {
+      "workload": "delayed",
+      "rule": "original",
+      "attempts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "probes": [],
+      "spent": {
+        "dollars": 74
+      },
+      "status": "paused",
+      "reason": "diminishing_returns",
+      "recommended": {
+        "capacity": 3
+      },
+      "active": {
+        "capacity": 1
+      },
+      "audit_supported": false
+    },
+    {
+      "workload": "delayed",
+      "rule": "reserve",
+      "attempts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        16,
+        10,
+        13
+      ],
+      "probes": [
+        16,
+        13
+      ],
+      "spent": {
+        "dollars": 98
+      },
+      "status": "completed",
+      "reason": "budget_exhausted",
+      "recommended": {
+        "capacity": 16
+      },
+      "active": {
+        "capacity": 1
+      },
+      "audit_supported": true
+    },
+    {
+      "workload": "exhausted",
+      "rule": "original",
+      "attempts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "probes": [],
+      "spent": {
+        "dollars": 74
+      },
+      "status": "paused",
+      "reason": "diminishing_returns",
+      "recommended": {
+        "capacity": 3
+      },
+      "active": {
+        "capacity": 1
+      },
+      "audit_supported": false
+    },
+    {
+      "workload": "exhausted",
+      "rule": "reserve",
+      "attempts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        16,
+        12
+      ],
+      "probes": [
+        16,
+        12
+      ],
+      "spent": {
+        "dollars": 90
+      },
+      "status": "paused",
+      "reason": "exploration_exhausted",
+      "recommended": {
+        "capacity": 3
+      },
+      "active": {
+        "capacity": 1
+      },
+      "audit_supported": false
+    }
+  ],
+  "reuse": {
+    "setting": "Simulated dispatch with known deadlines and hypothetical unit costs",
+    "historical_evaluations_per_profile": 48,
+    "short_horizon": {
+      "decision": "not-worthwhile",
+      "selector_evaluations": 0,
+      "all_evaluations": 23
+    },
+    "long_horizon": {
+      "decision": "qualified",
+      "selector_evaluations": 54,
+      "all_evaluations": 64,
+      "audit": "qualified",
+      "recommended": {
+        "wait": 0
+      },
+      "active": {
+        "wait": 63
+      },
+      "first_method": "grid",
+      "study_root": "ac16d8bd334aef0fc5d2fa112b5a8ec7c01ca63a50c5a7613f5143a69a43dbc9"
+    }
+  },
+  "repeated_bytes_equal": true
+}

@@ -1,4 +1,10 @@
-# libRSI Internal Implementation Program
+# libRSI implementation program
+
+Start with the [current engineering review](audit/README.md), the
+[criterion-by-criterion assessment](audit/criteria.md) and the
+[interactive dependency graph](audit/graph.html). Download and open the HTML
+file locally. It embeds its own data. The earlier registers below retain their
+original scopes and statuses.
 
 The [transfer register](transfer/README.md) covers portable claims,
 recipient decisions and independent evidence about when knowledge transfers.

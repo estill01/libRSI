@@ -1,0 +1,491 @@
+# libRSI engineering and evidence review
+
+[Offline interactive graph](graph.html) · [Criterion review](criteria.md) · [Work register](register.json) · [Original inputs](../README.md)
+
+Find changes worth testing, compare them against the best feasible local choice, and preserve the evidence to stop or reverse an unsatisfactory change.
+
+## Evidence boundaries
+
+The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain their original wording, dependencies and status. The review below reads current implementation and test paths. It gives no new credit for the status recorded in an earlier register.
+
+Review | All 394 | Original 196 with module references
+--- | ---: | ---:
+covered | 308 | 170
+partial | 48 | 24
+gap | 0 | 0
+inconclusive | 2 | 0
+external | 4 | 2
+unreviewed | 32 | 0
+
+Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority. Follow the linked test body to inspect the assertion. An assertion reference alone does not mean it was rerun.
+
+The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
+
+## Work that can proceed in parallel
+
+Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
+
+1. A-04, A-05, D-01, D-02, E-03, H-09, X-01, X-04
+2. D-03, E-04, X-03
+3. D-04, D-05, X-05
+4. E-05, R-01
+5. R-02
+6. R-03
+
+Wave | Task | Needs | State | Effect
+--- | --- | --- | --- | ---
+1 | [A-01](#a-01) Preserve the baseline | – | reviewed | not applicable
+2 | [A-02](#a-02) Verify module-level claims | A-01 | reviewed | not applicable
+2 | [A-03](#a-03) Audit the other original claims | A-01 | reviewed | not applicable
+2 | [A-04](#a-04) Audit Exchange | A-01 | active | not applicable
+2 | [A-05](#a-05) Audit transfer | A-01 | active | not applicable
+2 | [D-01](#d-01) Understand an existing project | A-01 | active | not applicable
+2 | [D-02](#d-02) Observe and set objectives | A-01 | active | not applicable
+2 | [E-01](#e-01) Recompute recursive results | A-01 | measured | inconclusive
+2 | [E-02](#e-02) Recompute discovery results | A-01 | measured | mixed
+2 | [H-01](#h-01) Stop measurement on revocation | A-01 | checked | not applicable
+2 | [H-02](#h-02) Account for interrupted calls | A-01 | checked | not applicable
+2 | [H-03](#h-03) Bind proposals and split identities | A-01 | checked | not applicable
+2 | [H-04](#h-04) Restore only valid reviews | A-01 | checked | not applicable
+2 | [H-05](#h-05) Enforce remote worker limits | A-01 | checked | not applicable
+2 | [H-06](#h-06) Reject lossy proof inputs | A-01 | checked | not applicable
+2 | [H-07](#h-07) Reconcile invoices from receipts | A-01 | checked | not applicable
+2 | [H-08](#h-08) Recover interrupted application | A-01 | checked | not applicable
+2 | [H-10](#h-10) Incremental durable reads | A-01 | measured | benefit
+3 | [D-03](#d-03) Run an independent comparison | D-02, H-02, H-03 | planned | not applicable
+3 | [E-03](#e-03) Freeze recursion comparison | E-01 | planned | not applicable
+3 | [H-09](#h-09) Settle late native invoices | H-02 | planned | not applicable
+3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
+3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | active | not applicable
+3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
+4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | planned | not applicable
+4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | planned | not applicable
+4 | [E-04](#e-04) Measure the value of recursion | E-03 | planned | untested
+4 | [X-03](#x-03) Obtain independent field outcomes | X-01 | external | untested
+4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
+5 | [E-05](#e-05) Evaluate applications | D-04, D-05 | planned | untested
+5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
+5 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, H-10, R-01, X-01, X-02 | planned | not applicable
+7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+
+## Checking the plan
+
+Use Python 3.12 or later from this directory. Regenerating the views uses only the standard library. It does not execute a referenced test, application or experiment.
+
+```sh
+python -IB plan.py --check
+python -IB plan.py --remaining R-02 X-05
+python -IB plan.py --id E2E-009
+python -IB plan.py --impact H-01
+```
+
+Edit [register.json](register.json) and [criterion reviews](reviews/), then run `python -IB plan.py`. Add `--complete` to require a judgment for every historical ID. The checker rejects duplicate reviews, stale views, missing symbols and edges, dependency cycles and changed historical register digests. The original evidence remains available even when its illustrative case supplies little support for an individual claim.
+
+When changing a previously qualified source, stage the intended edits first. Run `python -IB retain.py --write` and stage `retained.zip`. The [retention tool](retain.py) copies only additional matched original inputs from the pinned Git revision. `python -IB ../verify_predecessor.py` checks the reconstructed historical candidate.
+
+## Acceptance, evidence and limits
+
+### A-01
+
+**Preserve the baseline**
+
+Resolve all 394 criteria, register edges and the original 196 module references. Keep every historical hash intact.
+
+The recovered snapshot says nothing about successor performance.
+
+Related work includes REV-1.
+
+- [`plan.py`](../../../docs/implementation/audit/plan.py)
+- [`retain.py`](../../../docs/implementation/audit/retain.py)
+- [`verify_predecessor.py`](../../../docs/implementation/verify_predecessor.py)
+
+### A-02
+
+**Verify module-level claims**
+
+Inspect every historical S criterion, trace named assertions and record any uncovered clause.
+
+A named test can establish only the behavior it actually asserts.
+
+Review [all 196 criteria](graph.html#A-02) in this group.
+
+- [`core.json`](../../../docs/implementation/audit/reviews/core.json)
+- [`controls.json`](../../../docs/implementation/audit/reviews/controls.json)
+- [`lifecycle.json`](../../../docs/implementation/audit/reviews/lifecycle.json)
+- [`runtime.json`](../../../docs/implementation/audit/reviews/runtime.json)
+
+### A-03
+
+**Audit the other original claims**
+
+Independently inspect 166 named, benchmark, utility and receipt-backed requirements.
+
+Separate historical effects from present-day executable evidence.
+
+Review [all 166 criteria](graph.html#A-03) in this group.
+
+- [`sessions.json`](../../../docs/implementation/audit/reviews/sessions.json)
+- [`discovery.json`](../../../docs/implementation/audit/reviews/discovery.json)
+- [`installed-8cf4dd4.json`](../../../docs/implementation/audit/evidence/installed-8cf4dd4.json)
+
+### A-04
+
+**Audit Exchange**
+
+Check all 12 handoffs against actual publication, transport, local adoption, persistence and study behavior.
+
+Imported measurements retain their original environment.
+
+Review [all 12 criteria](graph.html#A-04) in this group.
+
+### A-05
+
+**Audit transfer**
+
+Trace all 20 transfer decisions to executable tests or precisely named missing inputs.
+
+Reproducing a wire contract cannot establish net field benefit.
+
+Review [all 20 criteria](graph.html#A-05) in this group.
+
+### H-01
+
+**Stop measurement on revocation**
+
+Test prepayment denial and a committed stop from another handle or process between callbacks. Preserve full prior exposure.
+
+The host must interrupt an action already in flight.
+
+Related work includes EX-5, T-08, T-09.
+
+- [`test_committed_revocation_stops_remaining_callbacks_across_handles`](../../../tests/test_exchange_live_revocation.py#L39)
+- [`test_stop_in_second_arm_never_calls_reducer_or_commits_incomplete_data`](../../../tests/test_exchange_live_revocation.py#L109)
+- [`test_corrupt_revocation_log_during_trial_fails_closed`](../../../tests/test_exchange_live_revocation.py#L131)
+
+### H-02
+
+**Account for interrupted calls**
+
+Reconcile uncapped and capped model usage after cancellation and prevent dispatch after a veto.
+
+Unreported external work requires independent reconciliation.
+
+Related work includes ECO-001, B5.
+
+- [`test_model_settles_the_entire_invoice_before_reporting_failure`](../../../tests/test_audit_controls.py#L13)
+- [`test_cancellation_during_before_send_refunds_without_invoking_provider`](../../../tests/test_audit_controls.py#L48)
+
+### H-03
+
+**Bind proposals and split identities**
+
+Validate expanded conditional spaces on proposal, observation and restart. Detect shared evidence and procedure aliases.
+
+Opaque host implementations still require provenance review.
+
+Related work includes B1, B2, B3, B4.
+
+- [`test_discovered_child_survives_issue_observation_and_restart`](../../../tests/test_audit_core.py#L371)
+- [`test_evidence_resume_rejects_noncanonical_identity_aliases`](../../../tests/test_audit_controls.py#L151)
+- [`test_revision_resolves_active_children_with_normalized_real_parent`](../../../tests/test_audit_core.py#L89)
+
+### H-04
+
+**Restore only valid reviews**
+
+Keep still-live approvals, invalidate stale dependent confirmations, recheck donor eligibility after restart and bind evaluator plans.
+
+Changes already applied outside the local registry need independent reconciliation.
+
+Related work includes B8, B9, B12.
+
+- [`test_dependency_recovery_invalidates_reviews_sampled_while_unavailable`](../../../tests/test_audit_lifecycle.py#L73)
+- [`test_interrupted_transfer_rechecks_invalidation_before_retry`](../../../tests/test_audit_lifecycle.py#L153)
+- [`test_qualified_evaluator_cannot_be_rebound_to_a_changed_plan`](../../../tests/test_audit_lifecycle.py#L118)
+
+### H-05
+
+**Enforce remote worker limits**
+
+Recheck capability, environment, scope, lease and simultaneous capacity at a real worker and schedule work after other leases close.
+
+A worker cannot prove the absence of unreported external effects.
+
+Related work includes B14.
+
+- [`test_remote_assignment_is_checked_against_capacity_and_authorized_scope`](../../../tests/test_audit_runtime.py#L51)
+- [`test_heterogeneous_workers_revisit_work_blocked_by_a_reservation`](../../../tests/test_audit_runtime.py#L119)
+- [`test_fractional_concurrent_capacity_is_exact_at_the_limit`](../../../tests/test_audit_runtime.py#L156)
+
+### H-06
+
+**Reject lossy proof inputs**
+
+Use source precision when admitting a rational proof. Refuse values silently rounded by the parser.
+
+The supported algebra covers a bounded expression language.
+
+Related work includes B13.
+
+- [`test_exact_verification_rejects_silently_rounded_literals`](../../../tests/test_audit_runtime.py#L26)
+
+### H-07
+
+**Reconcile invoices from receipts**
+
+Verify settled payloads, outstanding reservations, caps and lost or duplicate receipts under independent numeric settings.
+
+External signatures and escrow of trusted roots remain host choices.
+
+Related work includes B20, B43.
+
+- [`test_open_receipts_reconcile_count_and_concurrent_holds`](../../../tests/test_audit_discovery.py#L12)
+- [`test_replay_rejects_replaced_settlement_payload`](../../../tests/test_audit_discovery.py#L41)
+- [`test_open_receipts_can_be_verified_under_low_host_precision`](../../../tests/test_audit_discovery.py#L192)
+
+### H-08
+
+**Recover interrupted application**
+
+Reconcile an expired adoption without a new effect. Protect probe budgets from fallback routes and preserve exact arithmetic.
+
+Host crash recovery depends on idempotent effect records.
+
+Related work includes B23, ADP-002.
+
+- [`test_expired_publication_reconciles_without_new_review`](../../../tests/test_audit_sessions.py#L118)
+- [`test_ordinary_routes_preserve_unspent_probe_dollars`](../../../tests/test_audit_sessions.py#L70)
+- [`test_low_precision_does_not_change_probe_or_approval_limits`](../../../tests/test_audit_sessions.py#L45)
+
+### H-09
+
+**Settle late native invoices**
+
+Distinguish admission from accounting for a completed action. Charge late usage exactly once, then report authority failures.
+
+A local ledger needs the actual authoritative receipt.
+
+Related work includes ECO-001.
+
+### H-10
+
+**Incremental durable reads**
+
+Measure real read and write costs, improve repeated operations and test invalidation across writers and corruption.
+
+The 128-record example reduced median screening from 39.89 to 2.61 ms over five samples. The full chain is still checked. Cost remains linear and gains depend on reuse and record size.
+
+Related work includes REV-3, B43.
+
+- [`scaling.py`](../../../docs/implementation/audit/scaling.py)
+- [`scaling.json`](../../../docs/implementation/audit/evidence/scaling.json)
+- [`Catalog._findings`](../../../src/librsi/discovery/knowledge.py#L112)
+- [`test_screen_rechecks_every_event_but_decodes_only_new_findings`](../../../tests/test_audit_scaling.py#L43)
+- [`test_screen_checks_replaced_file_and_interior_corruption`](../../../tests/test_audit_scaling.py#L101)
+
+### D-01
+
+**Understand an existing project**
+
+Map multiple components, tests, calls and static opportunities without executing or exporting project code.
+
+Static costs are hypotheses. Resolve ambiguous evidence with the host.
+
+Related work includes B36, DSC-012.
+
+### D-02
+
+**Observe and set objectives**
+
+Accept explicit metrics or prioritize measured bottlenecks automatically, with bounded private observation and clear provenance.
+
+No inference from unobserved or insufficient inputs.
+
+Related work includes DSC-012, DSC-013, B37.
+
+### D-03
+
+**Run an independent comparison**
+
+Turn a selected target into bounded local comparison and validate the frozen winner on disjoint families with guardrails and a fallback.
+
+Hosts supply trusted methods and independent outcomes. No automatic external changes.
+
+Related work includes B4, B17, B19, B22.
+
+### D-04
+
+**Connect project evidence**
+
+Connect trusted callable bindings and literal contracts into a minimal local workflow and check a changed project before use.
+
+Regression fixtures establish compatibility on those cases only.
+
+Related work includes B36, B46.
+
+### D-05
+
+**Verify replaceable providers**
+
+Exercise optional intelligence, computational knowledge and remote execution through host-controlled interfaces without a required endpoint.
+
+An external provider cannot authorize a change or issue its own budget.
+
+Related work includes B2, B14, T-01.
+
+### E-01
+
+**Recompute recursive results**
+
+Recompute archived contrasts and consumed effort independently from individual trials.
+
+Equal ceilings did not produce equal realized resource use. The adjusted interval contains zero.
+
+Related work includes E2E-009, B16.
+
+- [`recheck_qualification.py`](../../../docs/implementation/audit/recheck_qualification.py)
+- [`qualification.json`](../../../docs/implementation/audit/evidence/qualification.json)
+
+### E-02
+
+**Recompute discovery results**
+
+Reconcile each primary comparator, censored observations and actual setup costs in both retained studies.
+
+Preserve all losses and null results.
+
+Related work includes B47, B49.
+
+- [`recheck_discovery.py`](../../../docs/implementation/audit/recheck_discovery.py)
+- [`discovery.json`](../../../docs/implementation/audit/evidence/discovery.json)
+
+### E-03
+
+**Freeze recursion comparison**
+
+Specify independent tasks, caps, net utility, direct controls, reuse horizons, adverse shift and the avoidance rule before evaluation.
+
+An analytic break-even is conditional on future workload volume.
+
+Related work includes E2E-009, B11.
+
+### E-04
+
+**Measure the value of recursion**
+
+Run the actual selector and direct optimizer on matched workloads. Report uncertainty, failures, setup, verification and fallback costs.
+
+A result may support a narrow setting while leaving the general question open.
+
+Related work includes E2E-009.
+
+### E-05
+
+**Evaluate applications**
+
+Measure diverse complete applications with separate references, disjoint evaluation groups, held-out losses and paid overhead.
+
+Report workload-specific benefits and abstentions separately.
+
+Related work includes B47, B48.
+
+### X-01
+
+**Prepare an independent field study**
+
+Freeze independent families, strongest feasible local choices, protections, uncertainty, costs and stopping rules before reading outcomes.
+
+Synthetic checks cannot establish a field result.
+
+Related work includes T-13, T-15.
+
+### X-02
+
+**Challenge the portable contract**
+
+Compare normalized contracts against independently derived answers and adverse corrections. Retain unsupported cases and mismatches.
+
+A second implementation in this repository cannot provide external sign-off.
+
+Related work includes T-14, T-16.
+
+- [`README.md`](../../../docs/implementation/audit/compatibility/README.md)
+- [`reference.py`](../../../docs/implementation/audit/compatibility/reference.py)
+- [`compatibility.json`](../../../docs/implementation/audit/evidence/compatibility.json)
+- [`test_complete_public_wire_vectors_and_refusal_codes`](../../../tests/test_audit_compatibility.py#L24)
+- [`test_disagreements_preserve_types_missing_fields_and_unsupported_answers`](../../../tests/test_audit_compatibility.py#L119)
+
+### X-03
+
+**Obtain independent field outcomes**
+
+Run the frozen study on new consenting project families and account for every assigned family.
+
+Requires independent projects and authorized measurements.
+
+Related work includes T-13.
+
+### X-04
+
+**Obtain independent review**
+
+Review source meaning, fidelity, revision handling, disagreements and adverse recipient mappings.
+
+Requires a reviewer independent of this implementation.
+
+Related work includes T-14.
+
+### X-05
+
+**Decide transfer scope**
+
+Decide whether to narrow or retire each condition on independently measured net effects and protected error strata.
+
+No unrestricted claim follows from a single population.
+
+Related work includes T-15.
+
+### R-01
+
+**Verify an isolated installation**
+
+Test real installed workflows and independent imports away from the development tree. Identify the exact artifacts.
+
+Only the tested interpreter and optional dependencies are covered.
+
+Related work includes B0, B15, B33, T-12.
+
+### R-02
+
+**Assess remaining release risks**
+
+Summarize current behaviors, changed evidence, open risks, install checks and the scope of measured effects.
+
+A readiness assessment may conclude that a release is premature.
+
+Related work includes REV-4, B50.
+
+### R-03
+
+**Production qualification**
+
+Establish compatibility across supported environments, reliability under representative load and rollback in an authorized deployment.
+
+This review does not grant deployment authority. Broad validation requires a separate run.
+
+Related work includes B50.
+
+### R-00
+
+**Check installed transport and adaptive examples**
+
+Load the CLI, HTTP and MCP binding in a separate environment. Check both adaptive examples from the source distribution and repeat a completed run.
+
+This early wheel verifies two installation paths on Linux and Python 3.12.
+
+Related work includes ADP-018, B15.
+
+- [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
+- [`test_packaged_examples`](../../../tests/test_adaptive_program.py#L94)
+- [`installed-8cf4dd4.json`](../../../docs/implementation/audit/evidence/installed-8cf4dd4.json)

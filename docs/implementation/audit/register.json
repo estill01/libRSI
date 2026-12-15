@@ -1,0 +1,986 @@
+{
+  "schema": 1,
+  "title": "libRSI engineering and evidence review",
+  "objective": "Find changes worth testing, compare them against the best feasible local choice, and preserve the evidence to stop or reverse an unsatisfactory change.",
+  "tasks": {
+    "A-01": {
+      "title": "Preserve the baseline",
+      "needs": [],
+      "state": "reviewed",
+      "links": [
+        "REV-1"
+      ],
+      "acceptance": "Resolve all 394 criteria, register edges and the original 196 module references. Keep every historical hash intact.",
+      "limit": "The recovered snapshot says nothing about successor performance.",
+      "refs": [
+        "docs/implementation/audit/plan.py",
+        "docs/implementation/audit/retain.py",
+        "docs/implementation/verify_predecessor.py"
+      ],
+      "effect": "not applicable"
+    },
+    "A-02": {
+      "title": "Verify module-level claims",
+      "needs": [
+        "A-01"
+      ],
+      "state": "reviewed",
+      "links": [
+        "DEP-001",
+        "DEP-002",
+        "DEP-003",
+        "DEP-004",
+        "DEP-005",
+        "DEP-006",
+        "DEP-007",
+        "DEP-008",
+        "REP-001",
+        "REP-002",
+        "REP-003",
+        "REP-004",
+        "REP-005",
+        "REP-006",
+        "REP-007",
+        "REP-008",
+        "REP-009",
+        "REP-010",
+        "JAZ-001",
+        "JAZ-002",
+        "JAZ-003",
+        "JAZ-004",
+        "JAZ-005",
+        "JAZ-006",
+        "JAZ-007",
+        "JAZ-008",
+        "JAZ-009",
+        "JAZ-010",
+        "JAZ-011",
+        "JAZ-012",
+        "DSP-001",
+        "DSP-002",
+        "DSP-003",
+        "DSP-004",
+        "DSP-005",
+        "DSP-006",
+        "DSP-007",
+        "DSP-008",
+        "DSP-009",
+        "DSP-010",
+        "DSP-011",
+        "DSP-012",
+        "SRC-001",
+        "SRC-002",
+        "SRC-003",
+        "SRC-004",
+        "SRC-005",
+        "SRC-006",
+        "SRC-007",
+        "SRC-008",
+        "SRC-009",
+        "SRC-010",
+        "SRC-011",
+        "SRC-012",
+        "MAS-001",
+        "MAS-002",
+        "MAS-003",
+        "MAS-004",
+        "MAS-005",
+        "MAS-006",
+        "MAS-007",
+        "MAS-008",
+        "MAS-009",
+        "MAS-010",
+        "MAS-012",
+        "MAS-013",
+        "MAS-014",
+        "MAS-015",
+        "EVA-001",
+        "EVA-002",
+        "EVA-003",
+        "EVA-004",
+        "EVA-005",
+        "EVA-006",
+        "EVA-007",
+        "EVA-008",
+        "EVA-009",
+        "EVA-010",
+        "EVA-011",
+        "EVA-012",
+        "EVA-013",
+        "EVA-014",
+        "EXP-001",
+        "EXP-002",
+        "EXP-003",
+        "EXP-004",
+        "EXP-005",
+        "EXP-006",
+        "EXP-007",
+        "EXP-008",
+        "EXP-009",
+        "EXP-010",
+        "EXP-011",
+        "EXP-012",
+        "EXP-013",
+        "EXP-014",
+        "EXP-015",
+        "EXP-016",
+        "KNW-001",
+        "KNW-002",
+        "KNW-003",
+        "KNW-004",
+        "KNW-005",
+        "KNW-006",
+        "KNW-007",
+        "KNW-008",
+        "KNW-009",
+        "KNW-010",
+        "KNW-011",
+        "KNW-012",
+        "KNW-013",
+        "KNW-014",
+        "LIF-001",
+        "LIF-002",
+        "LIF-003",
+        "LIF-004",
+        "LIF-005",
+        "LIF-006",
+        "LIF-007",
+        "LIF-008",
+        "LIF-009",
+        "LIF-010",
+        "LIF-011",
+        "LIF-012",
+        "LIF-013",
+        "LIF-014",
+        "ECO-001",
+        "ECO-002",
+        "ECO-003",
+        "ECO-004",
+        "ECO-005",
+        "ECO-006",
+        "ECO-007",
+        "ECO-008",
+        "ECO-009",
+        "ECO-010",
+        "ECO-011",
+        "ECO-012",
+        "RSI-001",
+        "RSI-002",
+        "RSI-004",
+        "RSI-007",
+        "RSI-009",
+        "RSI-010",
+        "RSI-011",
+        "RSI-012",
+        "SYM-001",
+        "SYM-002",
+        "SYM-003",
+        "SYM-004",
+        "SYM-005",
+        "SYM-006",
+        "SYM-007",
+        "SYM-008",
+        "SYM-009",
+        "SYM-010",
+        "DST-001",
+        "DST-002",
+        "DST-003",
+        "DST-004",
+        "DST-005",
+        "DST-006",
+        "DST-007",
+        "DST-008",
+        "DST-009",
+        "DST-010",
+        "DST-011",
+        "DST-012",
+        "API-001",
+        "API-002",
+        "API-003",
+        "API-004",
+        "API-005",
+        "API-006",
+        "API-007",
+        "API-008",
+        "API-009",
+        "API-010",
+        "AUD-001",
+        "AUD-002",
+        "AUD-004",
+        "AUD-005",
+        "AUD-006",
+        "AUD-008",
+        "AUD-009",
+        "AUD-010",
+        "AUD-012",
+        "E2E-001",
+        "E2E-002",
+        "E2E-003",
+        "E2E-004",
+        "E2E-005",
+        "E2E-006",
+        "E2E-007",
+        "E2E-010",
+        "E2E-011"
+      ],
+      "acceptance": "Inspect every historical S criterion, trace named assertions and record any uncovered clause.",
+      "limit": "A named test can establish only the behavior it actually asserts.",
+      "refs": [
+        "docs/implementation/audit/reviews/core.json",
+        "docs/implementation/audit/reviews/controls.json",
+        "docs/implementation/audit/reviews/lifecycle.json",
+        "docs/implementation/audit/reviews/runtime.json"
+      ],
+      "effect": "not applicable"
+    },
+    "A-03": {
+      "title": "Audit the other original claims",
+      "needs": [
+        "A-01"
+      ],
+      "state": "reviewed",
+      "links": [
+        "MAS-011",
+        "RSI-003",
+        "RSI-005",
+        "RSI-006",
+        "RSI-008",
+        "RSI-013",
+        "RSI-014",
+        "BEN-001",
+        "BEN-002",
+        "BEN-003",
+        "BEN-004",
+        "BEN-005",
+        "BEN-006",
+        "BEN-007",
+        "BEN-008",
+        "BEN-009",
+        "BEN-010",
+        "BEN-011",
+        "BEN-012",
+        "AUD-003",
+        "AUD-007",
+        "AUD-011",
+        "E2E-008",
+        "E2E-009",
+        "EXT-001",
+        "EXT-002",
+        "EXT-003",
+        "EXT-004",
+        "EXT-005",
+        "EXT-006",
+        "EXT-007",
+        "EXT-008",
+        "EXT-009",
+        "EXT-010",
+        "EXT-011",
+        "EXT-012",
+        "EXT-013",
+        "EXT-014",
+        "EXT-015",
+        "EXT-016",
+        "EXT-017",
+        "EXT-018",
+        "EXT-019",
+        "EXT-020",
+        "EXT-021",
+        "EXT-022",
+        "EXT-023",
+        "EXT-024",
+        "EXT-025",
+        "EXT-026",
+        "EXT-027",
+        "EXT-028",
+        "EXT-029",
+        "EXT-030",
+        "EXT-031",
+        "EXT-032",
+        "ADP-001",
+        "ADP-002",
+        "ADP-003",
+        "ADP-004",
+        "ADP-005",
+        "ADP-006",
+        "ADP-007",
+        "ADP-008",
+        "ADP-009",
+        "ADP-010",
+        "ADP-011",
+        "ADP-012",
+        "ADP-013",
+        "ADP-014",
+        "ADP-015",
+        "ADP-016",
+        "ADP-017",
+        "ADP-018",
+        "ADP-019",
+        "ADP-020",
+        "DSC-001",
+        "DSC-002",
+        "DSC-003",
+        "DSC-004",
+        "DSC-005",
+        "DSC-006",
+        "DSC-007",
+        "DSC-008",
+        "DSC-009",
+        "DSC-010",
+        "DSC-011",
+        "DSC-012",
+        "DSC-013",
+        "DSC-014",
+        "DSC-015",
+        "DSC-016",
+        "DSC-017",
+        "DSC-018",
+        "DSC-019",
+        "DSC-020",
+        "DSC-021",
+        "DSC-022",
+        "DSC-023",
+        "DSC-024",
+        "DSC-025",
+        "DSC-026",
+        "DSC-027",
+        "DSC-028",
+        "DSC-029",
+        "DSC-030",
+        "DSC-031",
+        "DSC-032",
+        "DSC-033",
+        "DSC-034",
+        "DSC-035",
+        "DSC-036",
+        "DSC-037",
+        "DSC-038",
+        "DSC-039",
+        "DSC-040",
+        "DSC-041",
+        "DSC-042",
+        "DSC-043",
+        "DSC-044",
+        "DSC-045",
+        "DSC-046",
+        "DSC-047",
+        "DSC-048",
+        "DSC-049",
+        "DSC-050",
+        "DSC-051",
+        "DSC-052",
+        "DSC-053",
+        "DSC-054",
+        "DSC-055",
+        "DSC-056",
+        "DSC-057",
+        "DSC-058",
+        "DSC-059",
+        "DSC-060",
+        "DSC-061",
+        "DSC-062",
+        "DSC-063",
+        "DSC-064",
+        "DSC-065",
+        "DSC-066",
+        "DSC-067",
+        "DSC-068",
+        "DSC-069",
+        "DSC-070",
+        "DSC-071",
+        "DSC-072",
+        "DSC-073",
+        "DSC-074",
+        "DSC-075",
+        "DSC-076",
+        "DSC-077",
+        "DSC-078",
+        "DSC-079",
+        "DSC-080",
+        "DSC-081",
+        "DSC-082",
+        "DSC-083",
+        "DSC-084",
+        "DSC-085",
+        "DSC-086",
+        "DSC-087",
+        "DSC-088",
+        "DSC-089",
+        "DSC-090"
+      ],
+      "acceptance": "Independently inspect 166 named, benchmark, utility and receipt-backed requirements.",
+      "limit": "Separate historical effects from present-day executable evidence.",
+      "refs": [
+        "docs/implementation/audit/reviews/sessions.json",
+        "docs/implementation/audit/reviews/discovery.json",
+        "docs/implementation/audit/evidence/installed-8cf4dd4.json"
+      ],
+      "effect": "not applicable"
+    },
+    "A-04": {
+      "title": "Audit Exchange",
+      "needs": [
+        "A-01"
+      ],
+      "state": "active",
+      "links": [
+        "REV-1",
+        "REV-2",
+        "REV-3",
+        "EX-1",
+        "EX-2",
+        "EX-3",
+        "EX-4",
+        "EX-5",
+        "EX-6",
+        "EX-7",
+        "EX-8",
+        "REV-4"
+      ],
+      "acceptance": "Check all 12 handoffs against actual publication, transport, local adoption, persistence and study behavior.",
+      "limit": "Imported measurements retain their original environment.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "A-05": {
+      "title": "Audit transfer",
+      "needs": [
+        "A-01"
+      ],
+      "state": "active",
+      "links": [
+        "T-01",
+        "T-02",
+        "T-03",
+        "T-04",
+        "T-05",
+        "T-06",
+        "T-07",
+        "T-08",
+        "T-09",
+        "T-10",
+        "T-11",
+        "T-16",
+        "T-17",
+        "T-18",
+        "T-19",
+        "T-20",
+        "T-12",
+        "T-13",
+        "T-14",
+        "T-15"
+      ],
+      "acceptance": "Trace all 20 transfer decisions to executable tests or precisely named missing inputs.",
+      "limit": "Reproducing a wire contract cannot establish net field benefit.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-01": {
+      "title": "Stop measurement on revocation",
+      "needs": [
+        "A-01"
+      ],
+      "state": "checked",
+      "links": [
+        "EX-5",
+        "T-08",
+        "T-09"
+      ],
+      "acceptance": "Test prepayment denial and a committed stop from another handle or process between callbacks. Preserve full prior exposure.",
+      "limit": "The host must interrupt an action already in flight.",
+      "refs": [
+        "tests/test_exchange_live_revocation.py::test_committed_revocation_stops_remaining_callbacks_across_handles",
+        "tests/test_exchange_live_revocation.py::test_stop_in_second_arm_never_calls_reducer_or_commits_incomplete_data",
+        "tests/test_exchange_live_revocation.py::test_corrupt_revocation_log_during_trial_fails_closed"
+      ],
+      "effect": "not applicable"
+    },
+    "H-02": {
+      "title": "Account for interrupted calls",
+      "needs": [
+        "A-01"
+      ],
+      "state": "checked",
+      "links": [
+        "ECO-001",
+        "B5"
+      ],
+      "acceptance": "Reconcile uncapped and capped model usage after cancellation and prevent dispatch after a veto.",
+      "limit": "Unreported external work requires independent reconciliation.",
+      "refs": [
+        "tests/test_audit_controls.py::test_model_settles_the_entire_invoice_before_reporting_failure",
+        "tests/test_audit_controls.py::test_cancellation_during_before_send_refunds_without_invoking_provider"
+      ],
+      "effect": "not applicable"
+    },
+    "H-03": {
+      "title": "Bind proposals and split identities",
+      "needs": [
+        "A-01"
+      ],
+      "state": "checked",
+      "links": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "acceptance": "Validate expanded conditional spaces on proposal, observation and restart. Detect shared evidence and procedure aliases.",
+      "limit": "Opaque host implementations still require provenance review.",
+      "refs": [
+        "tests/test_audit_core.py::test_discovered_child_survives_issue_observation_and_restart",
+        "tests/test_audit_controls.py::test_evidence_resume_rejects_noncanonical_identity_aliases",
+        "tests/test_audit_core.py::test_revision_resolves_active_children_with_normalized_real_parent"
+      ],
+      "effect": "not applicable"
+    },
+    "H-04": {
+      "title": "Restore only valid reviews",
+      "needs": [
+        "A-01"
+      ],
+      "state": "checked",
+      "links": [
+        "B8",
+        "B9",
+        "B12"
+      ],
+      "acceptance": "Keep still-live approvals, invalidate stale dependent confirmations, recheck donor eligibility after restart and bind evaluator plans.",
+      "limit": "Changes already applied outside the local registry need independent reconciliation.",
+      "refs": [
+        "tests/test_audit_lifecycle.py::test_dependency_recovery_invalidates_reviews_sampled_while_unavailable",
+        "tests/test_audit_lifecycle.py::test_interrupted_transfer_rechecks_invalidation_before_retry",
+        "tests/test_audit_lifecycle.py::test_qualified_evaluator_cannot_be_rebound_to_a_changed_plan"
+      ],
+      "effect": "not applicable"
+    },
+    "H-05": {
+      "title": "Enforce remote worker limits",
+      "needs": [
+        "A-01"
+      ],
+      "state": "checked",
+      "links": [
+        "B14"
+      ],
+      "acceptance": "Recheck capability, environment, scope, lease and simultaneous capacity at a real worker and schedule work after other leases close.",
+      "limit": "A worker cannot prove the absence of unreported external effects.",
+      "refs": [
+        "tests/test_audit_runtime.py::test_remote_assignment_is_checked_against_capacity_and_authorized_scope",
+        "tests/test_audit_runtime.py::test_heterogeneous_workers_revisit_work_blocked_by_a_reservation",
+        "tests/test_audit_runtime.py::test_fractional_concurrent_capacity_is_exact_at_the_limit"
+      ],
+      "effect": "not applicable"
+    },
+    "H-06": {
+      "title": "Reject lossy proof inputs",
+      "needs": [
+        "A-01"
+      ],
+      "state": "checked",
+      "links": [
+        "B13"
+      ],
+      "acceptance": "Use source precision when admitting a rational proof. Refuse values silently rounded by the parser.",
+      "limit": "The supported algebra covers a bounded expression language.",
+      "refs": [
+        "tests/test_audit_runtime.py::test_exact_verification_rejects_silently_rounded_literals"
+      ],
+      "effect": "not applicable"
+    },
+    "H-07": {
+      "title": "Reconcile invoices from receipts",
+      "needs": [
+        "A-01"
+      ],
+      "state": "checked",
+      "links": [
+        "B20",
+        "B43"
+      ],
+      "acceptance": "Verify settled payloads, outstanding reservations, caps and lost or duplicate receipts under independent numeric settings.",
+      "limit": "External signatures and escrow of trusted roots remain host choices.",
+      "refs": [
+        "tests/test_audit_discovery.py::test_open_receipts_reconcile_count_and_concurrent_holds",
+        "tests/test_audit_discovery.py::test_replay_rejects_replaced_settlement_payload",
+        "tests/test_audit_discovery.py::test_open_receipts_can_be_verified_under_low_host_precision"
+      ],
+      "effect": "not applicable"
+    },
+    "H-08": {
+      "title": "Recover interrupted application",
+      "needs": [
+        "A-01"
+      ],
+      "state": "checked",
+      "links": [
+        "B23",
+        "ADP-002"
+      ],
+      "acceptance": "Reconcile an expired adoption without a new effect. Protect probe budgets from fallback routes and preserve exact arithmetic.",
+      "limit": "Host crash recovery depends on idempotent effect records.",
+      "refs": [
+        "tests/test_audit_sessions.py::test_expired_publication_reconciles_without_new_review",
+        "tests/test_audit_sessions.py::test_ordinary_routes_preserve_unspent_probe_dollars",
+        "tests/test_audit_sessions.py::test_low_precision_does_not_change_probe_or_approval_limits"
+      ],
+      "effect": "not applicable"
+    },
+    "H-09": {
+      "title": "Settle late native invoices",
+      "needs": [
+        "H-02"
+      ],
+      "state": "planned",
+      "links": [
+        "ECO-001"
+      ],
+      "acceptance": "Distinguish admission from accounting for a completed action. Charge late usage exactly once, then report authority failures.",
+      "limit": "A local ledger needs the actual authoritative receipt.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-10": {
+      "title": "Incremental durable reads",
+      "needs": [
+        "A-01"
+      ],
+      "state": "measured",
+      "links": [
+        "REV-3",
+        "B43"
+      ],
+      "acceptance": "Measure real read and write costs, improve repeated operations and test invalidation across writers and corruption.",
+      "limit": "The 128-record example reduced median screening from 39.89 to 2.61 ms over five samples. The full chain is still checked. Cost remains linear and gains depend on reuse and record size.",
+      "refs": [
+        "docs/implementation/audit/scaling.py",
+        "docs/implementation/audit/evidence/scaling.json",
+        "src/librsi/discovery/knowledge.py::Catalog._findings",
+        "tests/test_audit_scaling.py::test_screen_rechecks_every_event_but_decodes_only_new_findings",
+        "tests/test_audit_scaling.py::test_screen_checks_replaced_file_and_interior_corruption"
+      ],
+      "effect": "benefit"
+    },
+    "D-01": {
+      "title": "Understand an existing project",
+      "needs": [
+        "A-01"
+      ],
+      "state": "active",
+      "links": [
+        "B36",
+        "DSC-012"
+      ],
+      "acceptance": "Map multiple components, tests, calls and static opportunities without executing or exporting project code.",
+      "limit": "Static costs are hypotheses. Resolve ambiguous evidence with the host.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-02": {
+      "title": "Observe and set objectives",
+      "needs": [
+        "A-01"
+      ],
+      "state": "active",
+      "links": [
+        "DSC-012",
+        "DSC-013",
+        "B37"
+      ],
+      "acceptance": "Accept explicit metrics or prioritize measured bottlenecks automatically, with bounded private observation and clear provenance.",
+      "limit": "No inference from unobserved or insufficient inputs.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-03": {
+      "title": "Run an independent comparison",
+      "needs": [
+        "D-02",
+        "H-02",
+        "H-03"
+      ],
+      "state": "planned",
+      "links": [
+        "B4",
+        "B17",
+        "B19",
+        "B22"
+      ],
+      "acceptance": "Turn a selected target into bounded local comparison and validate the frozen winner on disjoint families with guardrails and a fallback.",
+      "limit": "Hosts supply trusted methods and independent outcomes. No automatic external changes.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-04": {
+      "title": "Connect project evidence",
+      "needs": [
+        "D-01",
+        "D-03"
+      ],
+      "state": "planned",
+      "links": [
+        "B36",
+        "B46"
+      ],
+      "acceptance": "Connect trusted callable bindings and literal contracts into a minimal local workflow and check a changed project before use.",
+      "limit": "Regression fixtures establish compatibility on those cases only.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-05": {
+      "title": "Verify replaceable providers",
+      "needs": [
+        "D-03",
+        "H-05"
+      ],
+      "state": "planned",
+      "links": [
+        "B2",
+        "B14",
+        "T-01"
+      ],
+      "acceptance": "Exercise optional intelligence, computational knowledge and remote execution through host-controlled interfaces without a required endpoint.",
+      "limit": "An external provider cannot authorize a change or issue its own budget.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "E-01": {
+      "title": "Recompute recursive results",
+      "needs": [
+        "A-01"
+      ],
+      "state": "measured",
+      "links": [
+        "E2E-009",
+        "B16"
+      ],
+      "acceptance": "Recompute archived contrasts and consumed effort independently from individual trials.",
+      "limit": "Equal ceilings did not produce equal realized resource use. The adjusted interval contains zero.",
+      "refs": [
+        "docs/implementation/audit/recheck_qualification.py",
+        "docs/implementation/audit/evidence/qualification.json"
+      ],
+      "effect": "inconclusive"
+    },
+    "E-02": {
+      "title": "Recompute discovery results",
+      "needs": [
+        "A-01"
+      ],
+      "state": "measured",
+      "links": [
+        "B47",
+        "B49"
+      ],
+      "acceptance": "Reconcile each primary comparator, censored observations and actual setup costs in both retained studies.",
+      "limit": "Preserve all losses and null results.",
+      "refs": [
+        "docs/implementation/audit/recheck_discovery.py",
+        "docs/implementation/audit/evidence/discovery.json"
+      ],
+      "effect": "mixed"
+    },
+    "E-03": {
+      "title": "Freeze recursion comparison",
+      "needs": [
+        "E-01"
+      ],
+      "state": "planned",
+      "links": [
+        "E2E-009",
+        "B11"
+      ],
+      "acceptance": "Specify independent tasks, caps, net utility, direct controls, reuse horizons, adverse shift and the avoidance rule before evaluation.",
+      "limit": "An analytic break-even is conditional on future workload volume.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "E-04": {
+      "title": "Measure the value of recursion",
+      "needs": [
+        "E-03"
+      ],
+      "state": "planned",
+      "links": [
+        "E2E-009"
+      ],
+      "acceptance": "Run the actual selector and direct optimizer on matched workloads. Report uncertainty, failures, setup, verification and fallback costs.",
+      "limit": "A result may support a narrow setting while leaving the general question open.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "E-05": {
+      "title": "Evaluate applications",
+      "needs": [
+        "D-04",
+        "D-05"
+      ],
+      "state": "planned",
+      "links": [
+        "B47",
+        "B48"
+      ],
+      "acceptance": "Measure diverse complete applications with separate references, disjoint evaluation groups, held-out losses and paid overhead.",
+      "limit": "Report workload-specific benefits and abstentions separately.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "X-01": {
+      "title": "Prepare an independent field study",
+      "needs": [
+        "H-01",
+        "H-07"
+      ],
+      "state": "active",
+      "links": [
+        "T-13",
+        "T-15"
+      ],
+      "acceptance": "Freeze independent families, strongest feasible local choices, protections, uncertainty, costs and stopping rules before reading outcomes.",
+      "limit": "Synthetic checks cannot establish a field result.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "X-02": {
+      "title": "Challenge the portable contract",
+      "needs": [
+        "H-06"
+      ],
+      "state": "checked",
+      "links": [
+        "T-14",
+        "T-16"
+      ],
+      "acceptance": "Compare normalized contracts against independently derived answers and adverse corrections. Retain unsupported cases and mismatches.",
+      "limit": "A second implementation in this repository cannot provide external sign-off.",
+      "refs": [
+        "docs/implementation/audit/compatibility/README.md",
+        "docs/implementation/audit/compatibility/reference.py",
+        "docs/implementation/audit/evidence/compatibility.json",
+        "tests/test_audit_compatibility.py::test_complete_public_wire_vectors_and_refusal_codes",
+        "tests/test_audit_compatibility.py::test_disagreements_preserve_types_missing_fields_and_unsupported_answers"
+      ],
+      "effect": "not applicable"
+    },
+    "X-03": {
+      "title": "Obtain independent field outcomes",
+      "needs": [
+        "X-01"
+      ],
+      "state": "external",
+      "links": [
+        "T-13"
+      ],
+      "acceptance": "Run the frozen study on new consenting project families and account for every assigned family.",
+      "limit": "Requires independent projects and authorized measurements.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "X-04": {
+      "title": "Obtain independent review",
+      "needs": [
+        "X-02"
+      ],
+      "state": "external",
+      "links": [
+        "T-14"
+      ],
+      "acceptance": "Review source meaning, fidelity, revision handling, disagreements and adverse recipient mappings.",
+      "limit": "Requires a reviewer independent of this implementation.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "X-05": {
+      "title": "Decide transfer scope",
+      "needs": [
+        "X-03",
+        "X-04"
+      ],
+      "state": "planned",
+      "links": [
+        "T-15"
+      ],
+      "acceptance": "Decide whether to narrow or retire each condition on independently measured net effects and protected error strata.",
+      "limit": "No unrestricted claim follows from a single population.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "R-01": {
+      "title": "Verify an isolated installation",
+      "needs": [
+        "D-04",
+        "H-08",
+        "H-09"
+      ],
+      "state": "planned",
+      "links": [
+        "B0",
+        "B15",
+        "B33",
+        "T-12"
+      ],
+      "acceptance": "Test real installed workflows and independent imports away from the development tree. Identify the exact artifacts.",
+      "limit": "Only the tested interpreter and optional dependencies are covered.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "R-02": {
+      "title": "Assess remaining release risks",
+      "needs": [
+        "A-02",
+        "A-03",
+        "A-04",
+        "A-05",
+        "E-02",
+        "E-04",
+        "E-05",
+        "H-10",
+        "R-01",
+        "X-01",
+        "X-02"
+      ],
+      "state": "planned",
+      "links": [
+        "REV-4",
+        "B50"
+      ],
+      "acceptance": "Summarize current behaviors, changed evidence, open risks, install checks and the scope of measured effects.",
+      "limit": "A readiness assessment may conclude that a release is premature.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "R-03": {
+      "title": "Production qualification",
+      "needs": [
+        "R-02"
+      ],
+      "state": "external",
+      "links": [
+        "B50"
+      ],
+      "acceptance": "Establish compatibility across supported environments, reliability under representative load and rollback in an authorized deployment.",
+      "limit": "This review does not grant deployment authority. Broad validation requires a separate run.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "R-00": {
+      "title": "Check installed transport and adaptive examples",
+      "needs": [
+        "H-08",
+        "H-05"
+      ],
+      "state": "checked",
+      "links": [
+        "ADP-018",
+        "B15"
+      ],
+      "acceptance": "Load the CLI, HTTP and MCP binding in a separate environment. Check both adaptive examples from the source distribution and repeat a completed run.",
+      "limit": "This early wheel verifies two installation paths on Linux and Python 3.12.",
+      "refs": [
+        "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp",
+        "tests/test_adaptive_program.py::test_packaged_examples",
+        "docs/implementation/audit/evidence/installed-8cf4dd4.json"
+      ],
+      "effect": "not applicable"
+    }
+  }
+}

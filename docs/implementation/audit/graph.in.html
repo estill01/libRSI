@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>libRSI · Implementation audit</title>
+<style>
+:root{--ink:#172d35;--ink2:#526773;--line:#d4dfdf;--paper:#fff;--pale:#f2f6f5;--deep:#102f37;--teal:#006b62;--lime:#acf0c1;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;font:15px/1.48 system-ui,sans-serif;color:var(--ink);background:var(--pale)}
+*{box-sizing:border-box}body,p,h1,h2,h3{margin:0}button,input,select{font:inherit;color:inherit}button,select,input{padding:8px 12px;background:white;border:1px solid #bccacb;border-radius:6px}button,select{cursor:pointer}button:hover,select:hover{border-color:var(--teal);background:#edf7f6}button:focus-visible,a:focus-visible,input:focus,select:focus{outline:3px solid #ec9f28;outline-offset:2px}button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:white}
+header{background:var(--deep);color:white}.inner,main{max-width:1640px;margin:auto;padding:24px clamp(15px,3vw,48px)}.brand{display:flex;align-items:center;gap:13px;font:600 12px var(--mono);letter-spacing:.12em;color:var(--lime);text-transform:uppercase}.mark{font-size:18px;text-transform:none;color:white;letter-spacing:0;border-right:1px solid #668085;padding-right:14px}.lead{display:flex;gap:24px;align-items:end;justify-content:space-between;margin-top:19px}.lead p{max-width:640px;color:#cde0e2;font-size:14px}h1{font-size:clamp(26px,3vw,42px);font-weight:650;letter-spacing:-.04em;line-height:1.15;margin-bottom:10px}.numbers{display:flex;gap:clamp(12px,2vw,30px)}.stat{min-width:100px;padding-left:16px;border-left:1px solid #527078;font-size:12px;line-height:1.4;color:#e1efef}.stat b{font:500 28px var(--mono);display:block;color:var(--lime);margin-bottom:3px}
+main{padding-top:20px}.bar,.filters,.tabs,.side,.pair,.pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar{justify-content:space-between;margin-bottom:14px;gap:13px}.tabs,.pair{gap:0}.tabs button,.pair button{border-radius:0;margin-right:-1px;font-weight:600}.tabs button:first-child,.pair button:first-child{border-radius:6px 0 0 6px}.tabs button:last-child,.pair button:last-child{border-radius:0 6px 6px 0}.filters>*{font-size:14px;min-height:39px;min-width:0}input{width:228px;max-width:100%}.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,28%);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);background:#fcfdfd}.top span{font-size:13px;color:var(--ink2);font-weight:600}.top button,.pills button{font:12px var(--mono);padding:6px 10px}.box{min-width:0}aside{border-left:1px solid var(--line);background:white;height:clamp(470px,68vh,830px);overflow:auto;padding:21px;scrollbar-width:thin}.viewport{overflow:auto;height:clamp(406px,calc(68vh - 60px),770px);background:radial-gradient(#d8e1de .8px,transparent 1px) 0 0/14px 14px,#f8faf9}.sheet{position:relative;isolation:isolate}svg{position:absolute;inset:0;z-index:-1}.wave{position:absolute;top:16px;font:bold 11px var(--mono);color:var(--ink2);letter-spacing:.10em}
+.card,.row{display:flex;text-align:left;gap:10px;background:white}.card{position:absolute;flex-direction:column;justify-content:space-between;border:1px solid #bfd0d1;border-radius:8px;padding:11px 13px;box-shadow:0 1px 2px #162e3510;width:200px;height:96px}.card .maintext{font-size:14px;line-height:1.24;font-weight:650;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.id{font:600 12px var(--mono);color:var(--teal);white-space:nowrap}.cardline{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%}
+.sel,.sel:hover{box-shadow:inset 0 0 0 1px var(--teal);border-color:var(--teal);background:#edf9f5}.near{border-color:#54968c}.tag{color:#4c6270;background:#eaf0f2;border-radius:4px;padding:3px 7px;font:600 11px/1.25 system-ui;white-space:nowrap}.checked,.covered,.reviewed{background:#dff5e8;color:#116045}.measured{background:#e2ebfc;color:#2552a1}.active,.partial,.inconclusive{background:#fff0cc;color:#85500a}.external,.gap{background:#f9e5e6;color:#892f44}
+.rows{background:white}.row{width:100%;align-items:center;gap:15px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 16px;font-size:14px}.row .maintext{flex:1}.row .id{min-width:74px}.row .sub{font-size:12px;color:var(--ink2);display:block;margin-top:3px}.row.sel{box-shadow:inset 4px 0 var(--teal)}h2{font-weight:650;margin:12px 0;font-size:21px;line-height:1.25;letter-spacing:-.02em}h3{font-weight:680;font-size:13px;margin:19px 0 6px}.note,.foot{font-size:13px;color:var(--ink2)}aside p{font-size:14px;overflow-wrap:anywhere}aside .note{margin-top:10px}.caution{border-left:3px solid #d4973f;background:#fff8eb;padding:9px 11px}.subtext{display:block;color:var(--ink2);font-size:12px}.foot{padding:12px 2px}.links{padding:0;margin:0;list-style:none}.links li{margin-bottom:9px}a{font:12px/1.45 var(--mono);color:#005e83;overflow-wrap:anywhere}details{font-size:13px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}summary{font-weight:600;cursor:pointer}details p{margin-top:8px}.step{margin:8px 0}.empty{margin:26px;color:var(--ink2)}[hidden]{display:none!important}
+@media(max-width:1060px){.lead{align-items:start;flex-direction:column}.stat{padding-left:10px}.numbers{flex-wrap:wrap}.inner{padding-top:17px;padding-bottom:18px}.main{grid-template-columns:minmax(0,1fr) 310px}}
+@media(max-width:780px){.main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);height:auto;max-height:none}.viewport{height:43vh;min-height:270px}.stat{min-width:70px;max-width:24vw;font-size:11px}.stat b{font-size:20px}.row{padding:11px;gap:7px}.row .id{min-width:0}.filters{width:100%}.filters input{width:100%}button,select{font-size:13px;padding:7px 9px}.tabs button{font-size:12px}.inner,main{padding-left:12px;padding-right:12px}.card{box-shadow:none}.card.sel{box-shadow:inset 0 0 0 1px var(--teal)}}
+</style>
+</head>
+<body>
+<header><div class="inner">
+<div class="brand"><span class="mark">libRSI</span> Engineering review</div>
+<div class="lead"><div><h1>Implementation audit</h1><p id="objective"></p></div><div id="numbers" class="numbers"></div></div>
+</div></header>
+<main>
+<nav class="bar" aria-label="Explore the audit">
+<div class="tabs"><button id="work">Work plan</button><button id="originals">Criteria</button><button id="modules">196 module checks</button></div>
+<div class="filters">
+<input id="query" type="search" placeholder="Find an ID, test or topic" aria-label="Search">
+<select id="series" aria-label="Register"></select><select id="status" aria-label="Review or work status"></select>
+<button id="reset">Reset</button></div>
+</nav>
+<div class="main">
+<section class="box">
+<div class="top">
+<span id="summary" aria-live="polite"></span>
+<div class="side"><button id="near">Dependencies</button><button id="frontier">Ready now</button><div class="pair"><button id="graph">Graph</button><button id="list">List</button></div></div>
+</div>
+<div id="viewport" class="viewport" tabindex="0" aria-label="Select work to view scope, evidence and limits"><div id="content"></div></div>
+</section>
+<aside id="detail" aria-live="polite" aria-label="Review details"></aside>
+</div>
+<p class="foot" id="foot"></p>
+</main>
+<script id="payload" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('payload').textContent);
+const {tasks,items,blocks,waves,remaining,lines}=data;
+const ids=waves.flat(), criteria=Object.keys(items);
+function text(parent,tag,value='',css=''){
+  const el=document.createElement(tag); el.className=css; el.textContent=value; parent.append(el); return el;
+}
+function button(parent,label,fn){const b=text(parent,'button',label);b.onclick=fn;return b}
+function tag(parent,v){return text(parent,'span',v,'tag '+v)}
+function toggle(el,v){el.setAttribute('aria-pressed', String(v))}
+function selectOptions(el,options){
+  el.replaceChildren();for(const [value,label] of options){text(el,'option',label).value=value}
+  el.value=options[0][0];
+}
+$('objective').textContent=data.objective;
+const profiles={A:'Audit',H:'Reliability',D:'Discovery',E:'Evaluation',X:'Transfer',R:'Release'};
+const codes={S:'Module',N:'Named case',R:'Discovery receipt',U:'Utility',B:'Benchmark',T:'Transfer',X:'Exchange'};
+const trialCases=new Set(criteria.flatMap(k=>items[k].tests||[]));
+for(const [n,label] of [[criteria.length,'criteria'],[criteria.length-(data.counts.unreviewed||0),'reviewed'],[trialCases.size,'named tests'],[data.pending[0]?.length||0,'unblocked tasks']]){
+  const card=text($('numbers'),'div','','stat');text(card,'b',n);card.append(label);
+}
+const nodes={...items,...tasks};
+const children=k=>ids.filter(i=>tasks[i].needs.includes(k));
+const state=k=>nodes[k].state||nodes[k].verdict||'unreviewed';
+let mode='work', selected='H-01', list=false, focused=false, ready=false;
+function filterOptions() {
+  const work=mode==='work';
+  const labels=work?Object.entries(profiles):['Original','Exchange','Transfer'].map(x=>[x,x]);
+  selectOptions($('series'),[['',work?'All workstreams':'All registers'],...labels]);
+  $('series').hidden=mode==='modules';
+  const unique=[...new Set((work?ids:criteria).map(state))].sort();
+  selectOptions($('status'),[['','All states'],...unique.map(x=>[x,x])]);
+}
+function reset(modeName){
+  mode=modeName;list=mode!=='work'; focused=ready=false;
+  $('query').value='';filterOptions();
+}
+function jump(k){
+  reset(tasks[k]?'work':'originals');selected=k;render(true);
+}
+function linksTo(parent,title,refs){
+  if(!refs.length)return;
+  if(refs.length>12){
+    const fold=text(parent,'details');text(fold,'summary',title+' · '+refs.length);parent=fold;
+  }else{text(parent,'h3',title)}
+  const wrap=text(parent,'div','','pills');
+  for(const key of refs){
+    if(key in blocks){
+      const b=blocks[key];
+      const group=button(wrap,key+' · '+b.members.length,()=>{reset('originals');$('query').value='@'+key;selected=b.members[0];render(true)});
+      group.title=b.title;
+    }else if(nodes[key]){
+      const b=button(wrap,key,()=>jump(key)); b.title=nodes[key].title;
+    }
+  }
+}
+function citations(parent,heading,refs){
+  if(!refs||!refs.length)return;
+  text(parent,'h3',heading);
+  const ul=text(parent,'ul','','links');
+  for(const ref of refs){
+    const [path,...parts]=ref.split('::');
+    const li=text(ul,'li');
+    const link=text(li,'a',parts.length?parts.join('.') : path.split('/').pop());
+    link.href='https://github.com/estill01/libRSI/blob/main/'+path.split('/').map(encodeURIComponent).join('/')+(lines[ref]?'#L'+lines[ref]:'');
+    link.rel='noopener noreferrer';link.target='_blank';
+    text(li,'span',path,'subtext');
+  }
+}
+function inspect(k){
+  const d=$('detail');d.replaceChildren();d.scrollTop=0;
+  if(!k){text(d,'p','Change the filters to select a task.','note');return}
+  const t=nodes[k], work=!!tasks[k], head=text(d,'div','','cardline');
+  text(head,'span',k,'id');tag(head,state(k));text(d,'h2',t.title);
+  if(work){
+    text(d,'p',profiles[k[0]]+' · Effect '+t.effect,'note');
+  }else{
+    text(d,'p',[t.series,t.block&&blocks[t.block].title,'Earlier status '+t.prior,codes[t.evidence]].filter(Boolean).join(' · '),'note');
+  }
+  text(d,'h3','Acceptance');text(d,'p',t.acceptance);
+  if(t.finding){text(d,'h3','Review');text(d,'p',t.finding)}
+  if(t.limit||t.gap){text(d,'h3',work?'Scope':'Remaining limit');text(d,'p',t.limit||t.gap,'caution')}
+  linksTo(d,'Prerequisites',t.needs);
+  if(work){
+    linksTo(d,'Enables',children(k));linksTo(d,'Related criteria and blocks',t.links);
+    if(remaining[k].length){
+      const fold=text(d,'details');text(fold,'summary','Remaining work · '+remaining[k].length+' steps');
+      remaining[k].forEach((batch,i)=>linksTo(fold,'Step '+(i+1),batch));
+    }
+    citations(d,'Evidence',t.refs);
+  }else{
+    if(t.block)linksTo(d,'Same block',[t.block]);
+    linksTo(d,'Related work',ids.filter(i=>tasks[i].links.some(x=>x===k||x===t.block)));
+    if(t.previous){const old=text(d,'details');text(old,'summary','Historical scope or command');text(old,'p',t.previous,'note')}
+    citations(d,'Implementation',t.source);citations(d,'Named checks',t.tests);
+  }
+}
+function closure(k,get,seen=new Set()){
+  for(const n of get(k))if(!seen.has(n)){seen.add(n);closure(n,get,seen)}
+  return seen;
+}
+const parents=k=>tasks[k].needs;
+function matches(){
+  const query=$('query').value.toLowerCase().trim(), scope=$('series').value, filter=$('status').value;
+  if(focused)return [...closure(selected,parents),selected,...children(selected)];
+  return (mode==='work'?ids:criteria).filter(k=>{
+    const node=nodes[k];
+    if(mode==='modules'&&node.evidence!=='S')return false;
+    if(ready&&!(data.pending[0]||[]).includes(k))return false;
+    if(filter&&filter!==state(k))return false;
+    if(scope&&(mode==='work'?k[0]:node.series)!==scope)return false;
+    if(query.startsWith('@'))return node.block?.toLowerCase()===query.slice(1);
+    if(!query)return true;
+    const body=[k,node.title,node.acceptance,node.finding,node.gap,node.limit,node.block,...(node.refs||[]),...(node.tests||[]),...(node.source||[])].join(' ').toLowerCase();
+    return query.split(/\s+/).every(word=>body.includes(word));
+  })
+}
+function render(focus=false) {
+  const work=mode==='work', sheet=$('content'), view=$('viewport');
+  const keys=matches();let chosen=keys.includes(selected)?selected:keys[0];
+  if(chosen)selected=chosen;
+  for(const id of ['work','originals','modules'])toggle($(id),id===mode);
+  for(const [id,flag] of [['graph',!list],['list',list],['near',focused],['frontier',ready]]){
+    toggle($(id),flag); $(id).hidden=!work;
+  }
+  $('summary').textContent=keys.length+' of '+(work?ids.length:mode==='modules'?196:criteria.length)+(work?' tasks':' criteria');
+  $('foot').textContent=work?'Read left to right. Tasks in the same wave can proceed together. Select a task for evidence and remaining work. An external task needs independent input.':'Covered means a specific assertion was found. Open a criterion for the actual scope and limitations. Earlier status is preserved independently. Links open repository sources.';
+  sheet.replaceChildren();sheet.className=list?'rows':'sheet';
+  sheet.style.width=sheet.style.height='';
+  inspect(chosen);
+  if(!chosen){text(sheet,'p','No matches. Reset filters or enter another term.','empty');return}
+  const coords={}, cards={};
+  if(!list){
+    const batches=waves.map(g=>g.filter(k=>keys.includes(k)));
+    let count=0, bottom=0;
+    batches.forEach((batch,index)=>{
+      if(!batch.length)return;
+      const x=18+count*267;
+      const title=text(sheet,'div','WAVE '+String(index+1).padStart(2,'0'),'wave');
+      title.style.left=x+'px';
+      batch.forEach((k,i)=>{const y=44+i*115;coords[k]=[x,y];bottom=Math.max(bottom,y+116)});
+      count++;
+    });
+    const width=count*267-31;
+    sheet.style.width=width+'px';sheet.style.height=bottom+'px';
+    const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('width',width);svg.setAttribute('height',bottom);svg.setAttribute('aria-hidden','true');
+    sheet.append(svg);
+    for(const k of keys)for(const p of parents(k))if(coords[p]){
+      const [x,y]=coords[p], [a,b]=coords[k], from=x+200, top=y+48, to=b+48;
+      const strong=k===selected||p===selected;
+      const path=document.createElementNS(ns,'path');
+      // Route long edges through the horizontal gutter between rows.
+      const d=a-x>267?'M'+from+' '+top+'h22 V'+(y+105)+' H'+(a-24)+' V'+to+' H'+(a-1):
+        'M'+from+' '+top+' C'+(from+38)+' '+top+' '+(a-38)+' '+to+' '+(a-1)+' '+to;
+      path.setAttribute('d',d+' m-6 -4 l6 4 -6 4');
+      path.setAttribute('fill','none');path.setAttribute('stroke',strong?'#007268':'#afc1c3');
+      path.setAttribute('stroke-width',strong?2.2:1.15);
+      if(strong)svg.append(path);else svg.prepend(path);
+    }
+  }
+  for(const k of keys){
+    const v=nodes[k], hit=k===selected;
+    const card=cards[k]=button(sheet,'',()=>{
+      selected=k; render(false);
+      const next=$(k); if(next)next.focus({preventScroll:true});
+    });
+    card.id=k;card.className=(list?'row':'card')+(hit?' sel':'');card.setAttribute('aria-current',String(hit));
+    if(!list){
+      const [x,y]=coords[k];card.style.left=x+'px';card.style.top=y+'px';
+      if(!hit&&(children(k).includes(selected)||parents(k).includes(selected)))card.className+=' near';
+    }
+    const head=list?card:text(card,'span','','cardline');text(head,'span',k,'id');
+    if(!list)tag(head,state(k));
+    const title=text(card,'span',v.title,'maintext');
+    if(list){
+      text(title,'span',work?[profiles[k[0]],...v.needs].join(' · '):[v.series,v.block,codes[v.evidence]].filter(Boolean).join(' · '),'sub');
+      tag(head,state(k));
+    }
+  }
+  if(focus){
+    const target=cards[selected];
+    if(list){view.scrollTop=Math.max(0,target.offsetTop-sheet.offsetTop-14);view.scrollLeft=0}
+    else{const [x,y]=coords[selected];view.scrollTop=Math.max(0,y-90);view.scrollLeft=Math.max(0,x-view.clientWidth/2+100)}
+  }
+}
+for(const id of ['work','originals','modules'])$(id).onclick=()=>{reset(id);render(true)};
+$('reset').onclick=()=>{reset(mode);selected='';render(true)};
+$('list').onclick=()=>{list=true;render(true)};$('graph').onclick=()=>{list=false;render(true)};
+$('frontier').onclick=()=>{ready=!ready;focused=false;render(true)};
+$('near').onclick=()=>{const active=!focused;reset('work');focused=active&&Object.hasOwn(tasks,selected);render(true)};
+function refilter(){focused=false;render(true)}
+$('series').onchange=$('status').onchange=$('query').oninput=refilter;
+const initial=location.hash.slice(1);
+if(Object.hasOwn(nodes,initial))jump(initial);else{reset('work');render(true)}
+</script>
+</body>
+</html>

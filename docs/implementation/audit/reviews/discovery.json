@@ -1,0 +1,1206 @@
+{
+  "DSC-001": {
+    "source": [
+      "docs/implementation/render.py::validate_register",
+      "docs/implementation/render.py::validate_discovery",
+      "docs/implementation/discovery_evidence.py::validate_history"
+    ],
+    "tests": [
+      "tests/test_dsc_contracts.py::test_dsc_001_register"
+    ],
+    "verdict": "covered",
+    "finding": "Rendering checks all 362 IDs and 127 dependencies, including legacy EXT and ADP records. The mutation cases reject deletions, duplicates, a changed criterion, a forged verification and a dependency cycle.",
+    "gap": ""
+  },
+  "DSC-002": {
+    "source": [
+      "src/librsi/discovery/contracts.py::DiscoverySpec.contract",
+      "src/librsi/sessions/planning.py::plan",
+      "src/librsi/sessions/planning.py::admit"
+    ],
+    "tests": [
+      "tests/test_dsc_contracts.py::test_dsc_002_contract"
+    ],
+    "verdict": "covered",
+    "finding": "The legacy plan retains its pinned digest. Both serialized requests round-trip through admission. Changes to the objective, evaluator, source, actor, environment, authority or expiry invalidate the approval.",
+    "gap": ""
+  },
+  "DSC-003": {
+    "source": [
+      "src/librsi/discovery/contracts.py::DiscoverySpec.project",
+      "src/librsi/discovery/lineage.py::partitions",
+      "src/librsi/discovery/lineage.py::development",
+      "src/librsi/sessions/store.py::SessionStore.create"
+    ],
+    "tests": [
+      "tests/test_dsc_contracts.py::test_dsc_003_evidence"
+    ],
+    "verdict": "covered",
+    "finding": "Two different private answers produce identical proposal histories. Projection checks reject altered search roles, private fields and a foreign profile. Reopening the store rejects a translated descendant of a reserved audit case.",
+    "gap": ""
+  },
+  "DSC-004": {
+    "source": [
+      "src/librsi/sessions/store.py::SessionStore.reserve",
+      "src/librsi/sessions/store.py::SessionStore._settle",
+      "src/librsi/discovery/journal.py::invoice"
+    ],
+    "tests": [
+      "tests/test_dsc_contracts.py::test_dsc_004_costs",
+      "tests/test_dsc_information.py::test_dsc_034_acquire",
+      "tests/test_audit_discovery.py::test_open_receipts_reconcile_count_and_concurrent_holds",
+      "tests/test_audit_discovery.py::test_replay_rejects_replaced_settlement_payload",
+      "tests/test_audit_discovery.py::test_authoritative_overrun_preserves_original_invoice"
+    ],
+    "verdict": "covered",
+    "finding": "Concurrent reservations respect shared dollars and memory. Retried failed bills count once. A disputed acquisition stays reserved across restart. Replay also rejects omitted zero-cost holds, altered reservations, replaced settlements and unknown statuses.",
+    "gap": ""
+  },
+  "DSC-005": {
+    "source": [
+      "src/librsi/discovery/journal.py::intent",
+      "src/librsi/discovery/journal.py::replay",
+      "src/librsi/sessions/store.py::SessionStore.cas"
+    ],
+    "tests": [
+      "tests/test_dsc_contracts.py::test_dsc_005_events"
+    ],
+    "verdict": "covered",
+    "finding": "Faults before dispatch and at settlement preserve the decision ID. Restart waits for an ambiguous effect, then replays one failed invoice after reconciliation. The test rejects stale checkpoints and altered intents and reads a legacy journal.",
+    "gap": ""
+  },
+  "DSC-006": {
+    "source": [
+      "benchmarks/discovery/protocol.py::assignment",
+      "benchmarks/discovery/protocol.py::freeze",
+      "benchmarks/discovery/protocol.py::reserve"
+    ],
+    "tests": [
+      "tests/test_dsc_design.py::test_dsc_006_protocol"
+    ],
+    "verdict": "covered",
+    "finding": "The pinned design separates qualification and replication. Short panels flag low power, changed endpoints or assignment mark a study exploratory, and duplicate or previously exposed final entities are rejected.",
+    "gap": ""
+  },
+  "DSC-007": {
+    "source": [
+      "benchmarks/discovery/evidence.py::audit",
+      "benchmarks/discovery/results.py::_check_selection",
+      "benchmarks/discovery/results.py::_panel"
+    ],
+    "tests": [
+      "tests/test_dsc_design.py::test_dsc_007_comparisons",
+      "tests/test_audit_discovery.py::test_common_checkpoints_bill_setup_and_timeouts"
+    ],
+    "verdict": "covered",
+    "finding": "Comparator checks reject unmatched baselines, access, billing, free fitting and a missing timeout. A three-arm hand calculation checks equal starting quality and retained quality at each actual cost, including setup and a timeout.",
+    "gap": ""
+  },
+  "DSC-008": {
+    "source": [
+      "benchmarks/discovery/evidence.py::quality",
+      "benchmarks/discovery/evidence.py::paired"
+    ],
+    "tests": [
+      "tests/test_dsc_design.py::test_dsc_008_estimands"
+    ],
+    "verdict": "covered",
+    "finding": "One failure in two observations gives quality 0.4 and target success 0.5. Two seeds per entity still count as 20 groups. Adjusted intervals distinguish benefit, harm, practical equivalence and uncertainty.",
+    "gap": ""
+  },
+  "DSC-009": {
+    "source": [
+      "benchmarks/discovery/controls.py::admit",
+      "benchmarks/discovery/controls.py::null_study",
+      "benchmarks/discovery/controls.py::adverse"
+    ],
+    "tests": [
+      "tests/test_dsc_design.py::test_dsc_009_controls"
+    ],
+    "verdict": "covered",
+    "finding": "Admission blocks a residual feature, an altered outcome and a reused audit. Fixed controls expose reversal, delay and misleading proxies. The seeded 10,000-panel simulation checks the adjusted false-positive count against the nominal limit.",
+    "gap": ""
+  },
+  "DSC-010": {
+    "source": [
+      "benchmarks/discovery/evidence.py::manifest",
+      "benchmarks/discovery/evidence.py::verify",
+      "benchmarks/discovery/evidence.py::audit"
+    ],
+    "tests": [
+      "tests/test_dsc_design.py::test_dsc_010_archive"
+    ],
+    "verdict": "partial",
+    "finding": "A fresh Python process verifies the file manifest and reconstructs the failed count. Replacing the raw bundle with different costs, attempts or panels fails the digest check.",
+    "gap": "The fixture contains only public records. It never resolves a restricted reference under authorization or checks that private data stays outside the bundle."
+  },
+  "DSC-011": {
+    "source": [
+      "src/librsi/discovery/onboarding.py::inspect_project",
+      "src/librsi/discovery/onboarding.py::_inventory",
+      "src/librsi/discovery/onboarding.py::_read"
+    ],
+    "tests": [
+      "tests/test_dsc_onboarding.py::test_dsc_011_inspect"
+    ],
+    "verdict": "covered",
+    "finding": "Two passes over a fresh project give identical drafts. The import sentinel stays absent, excluded and secret-bearing files and links are omitted, and unresolved projects ask for an entry point and trusted tests.",
+    "gap": ""
+  },
+  "DSC-012": {
+    "source": [
+      "src/librsi/discovery/bindings.py::conform",
+      "src/librsi/discovery/bindings.py::Binding.external",
+      "src/librsi/discovery/bindings.py::Binding.python"
+    ],
+    "tests": [
+      "tests/test_dsc_onboarding.py::test_dsc_012_adapters"
+    ],
+    "verdict": "covered",
+    "finding": "Conformance runs the baseline and scoped variation, replays the exported candidate and checks restoration. Tests exercise a callable, pipeline, procedure, isolated Python and a host-authorized sort utility with a missing-capability check.",
+    "gap": ""
+  },
+  "DSC-013": {
+    "source": [
+      "src/librsi/discovery/onboarding.py::blueprint",
+      "src/librsi/sessions/planning.py::plan"
+    ],
+    "tests": [
+      "tests/test_dsc_onboarding.py::test_dsc_013_blueprint"
+    ],
+    "verdict": "covered",
+    "finding": "An evaluator that fails on invocation guards free preview. The plan captures a relative 10% target, case-level behavior, cost and latency limits and continued review. Ambiguity, missing measurements and incompatible overrides prevent admission.",
+    "gap": ""
+  },
+  "DSC-014": {
+    "source": [
+      "src/librsi/discovery/isolation.py::IsolatedPython.run",
+      "src/librsi/discovery/_worker.py::_restrict"
+    ],
+    "tests": [
+      "tests/test_dsc_onboarding.py::test_dsc_014_isolation"
+    ],
+    "verdict": "covered",
+    "finding": "On Linux the disposable worker denies reads of hidden labels, writes, connections and process creation. The fixture checks the source directory, timeout and cancellation, and rejects execution if isolation is unavailable. Descendant creation is denied at the boundary.",
+    "gap": ""
+  },
+  "DSC-015": {
+    "source": [
+      "src/librsi/discovery/tracing.py::Span._project",
+      "src/librsi/discovery/tracing.py::Trace.to_dict"
+    ],
+    "tests": [
+      "tests/test_dsc_onboarding.py::test_dsc_015_traces"
+    ],
+    "verdict": "covered",
+    "finding": "The shared branch and retry reconstruct a four-span critical path of duration eight and three distinct receipts totaling six dollars. Exports omit private features, and a missing span marks estimates incomplete.",
+    "gap": ""
+  },
+  "DSC-016": {
+    "source": [
+      "src/librsi/discovery/baseline.py::RegressionSuite.run",
+      "src/librsi/sessions/inputs.py::Cohorts.reserve"
+    ],
+    "tests": [
+      "tests/test_dsc_onboarding.py::test_dsc_016_baseline"
+    ],
+    "verdict": "covered",
+    "finding": "Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations.",
+    "gap": ""
+  },
+  "DSC-017": {
+    "source": [
+      "src/librsi/discovery/diagnosis.py::_patterns",
+      "src/librsi/discovery/diagnosis.py::diagnose"
+    ],
+    "tests": [
+      "tests/test_dsc_diagnosis.py::test_dsc_017_clusters"
+    ],
+    "verdict": "covered",
+    "finding": "Grouping 121 cases into 61 entities preserves 20 distinct failures despite cluster overlap. The fixture recovers the recurring subset, retains a single protected failure and marks a random partition unstable.",
+    "gap": ""
+  },
+  "DSC-018": {
+    "source": [
+      "src/librsi/discovery/diagnosis.py::_hypotheses",
+      "src/librsi/discovery/diagnosis.py::diagnose"
+    ],
+    "tests": [
+      "tests/test_dsc_diagnosis.py::test_dsc_018_hypotheses"
+    ],
+    "verdict": "covered",
+    "finding": "Identical observations initially produce hypotheses with confounders and proposed tests. Matched interventions distinguish extraction from decision faults, contradict the alternative and withhold a recommendation when the control changes.",
+    "gap": ""
+  },
+  "DSC-019": {
+    "source": [
+      "src/librsi/discovery/diagnosis.py::_contrast",
+      "src/librsi/discovery/contracts.py::DiscoverySpec.__post_init__",
+      "src/librsi/sessions/rounds.py::Investigation._advance"
+    ],
+    "tests": [
+      "tests/test_dsc_diagnosis.py::test_dsc_019_probes",
+      "tests/test_audit_discovery.py::test_label_assisted_probe_cannot_reach_an_independent_gate"
+    ],
+    "verdict": "covered",
+    "finding": "Substituting the signal recovers cases while the distractor fixes none. A label-assisted alternative cannot register as deployable. The integrated session charges only search and retains the original serving state without qualification.",
+    "gap": ""
+  },
+  "DSC-020": {
+    "source": [
+      "src/librsi/discovery/diagnosis.py::_interactions",
+      "src/librsi/discovery/diagnosis.py::diagnose"
+    ],
+    "tests": [
+      "tests/test_dsc_diagnosis.py::test_dsc_020_attribution"
+    ],
+    "verdict": "covered",
+    "finding": "Of 20 failures, repairs fixing eight and six with four shared recover ten distinct cases. A joint-only fixture finds ten additional fixes despite zero individual gains. Regression cases reduce the reported net effect.",
+    "gap": ""
+  },
+  "DSC-021": {
+    "source": [
+      "src/librsi/discovery/diagnosis.py::prioritize",
+      "src/librsi/discovery/diagnosis.py::diagnose"
+    ],
+    "tests": [
+      "tests/test_dsc_diagnosis.py::test_dsc_021_prioritize"
+    ],
+    "verdict": "covered",
+    "finding": "Cost-sensitive ranking picks the cheaper repair, rejects stale evidence after correction and promotes the remaining bottleneck on new observations. Conflicting unpriced objectives return a review and protected failures veto a recommendation.",
+    "gap": ""
+  },
+  "DSC-022": {
+    "source": [
+      "src/librsi/discovery/economics.py::Option.from_dict",
+      "src/librsi/discovery/economics.py::rank"
+    ],
+    "tests": [
+      "tests/test_dsc_economics.py::test_dsc_022_alternatives"
+    ],
+    "verdict": "covered",
+    "finding": "Rebuilding and reversing the menu preserves option roots and ranking. The test checks concrete exclusion reasons for missing sources, unavailable funding, protected checks, dollar, token and time limits and the stop-only result.",
+    "gap": ""
+  },
+  "DSC-023": {
+    "source": [
+      "src/librsi/discovery/economics.py::information",
+      "src/librsi/discovery/economics.py::quote_probe"
+    ],
+    "tests": [
+      "tests/test_dsc_economics.py::test_dsc_023_information"
+    ],
+    "verdict": "covered",
+    "finding": "The two-state calculation moves expected value from nine to twelve and changes the purchase decision with price. Uninformative signals have zero gross value and observing the same evidence family twice gives no additional credit.",
+    "gap": ""
+  },
+  "DSC-024": {
+    "source": [
+      "src/librsi/discovery/economics.py::rank",
+      "src/librsi/discovery/economics.py::_frontier"
+    ],
+    "tests": [
+      "tests/test_dsc_economics.py::test_dsc_024_frontier",
+      "tests/test_dsc_economics.py::test_existing_policies_filter_every_kind_before_dispatch",
+      "tests/test_dsc_controller.py::test_dsc_050_spending"
+    ],
+    "verdict": "covered",
+    "finding": "The funded path pays setup once, selects direct work at lower reuse and excludes an unsafe return. Unpriced trade-offs stay on the frontier. Companion assertions cover least cost, target stopping, scheduled work, review, economic limits and exploration.",
+    "gap": ""
+  },
+  "DSC-025": {
+    "source": [
+      "src/librsi/discovery/calibration.py::resolve",
+      "src/librsi/discovery/calibration.py::summarize",
+      "src/librsi/discovery/calibration.py::backtest"
+    ],
+    "tests": [
+      "tests/test_dsc_economics.py::test_dsc_025_calibration"
+    ],
+    "verdict": "covered",
+    "finding": "Unobserved rejected actions retain null rewards and regret. Three fully observed comparisons give mean regret four. Shifted data suppress interval width, stale contexts are marked and protected outcomes fail admission.",
+    "gap": ""
+  },
+  "DSC-026": {
+    "source": [
+      "src/librsi/discovery/_spaces.py::recommend_space",
+      "src/librsi/discovery/_spaces.py::Authority.decide"
+    ],
+    "tests": [
+      "tests/test_dsc_invention.py::test_dsc_026_levels",
+      "tests/test_dsc_invention.py::test_dsc_031_scope"
+    ],
+    "verdict": "partial",
+    "finding": "A parameter-only menu blocks architecture. Plateau advice changes to implementation or a cheaper direct architecture route. History fingerprints and version-specific coverage preserve prior observations.",
+    "gap": "The test checks recommendations and a history digest. It does not execute each transition through the controller and verify retained results and goal identity at every level."
+  },
+  "DSC-027": {
+    "source": [
+      "src/librsi/discovery/invention.py::synthesize",
+      "src/librsi/discovery/invention.py::_pipeline",
+      "src/librsi/discovery/invention.py::compose"
+    ],
+    "tests": [
+      "tests/test_dsc_invention.py::test_dsc_027_synthesize"
+    ],
+    "verdict": "covered",
+    "finding": "The synthesized two-stage transformation differs from either input and executes correctly on a fresh value. Equivalent programs share a canonical identity. Permission, type, syntax and value failures remain billed invalid attempts.",
+    "gap": ""
+  },
+  "DSC-028": {
+    "source": [
+      "src/librsi/discovery/_architecture.py::Graph.edit",
+      "src/librsi/discovery/_architecture.py::Graph.validate_replacement",
+      "src/librsi/discovery/_architecture.py::Graph.run"
+    ],
+    "tests": [
+      "tests/test_dsc_invention.py::test_dsc_028_graphs"
+    ],
+    "verdict": "covered",
+    "finding": "The graph adds retrieval, removes a redundant call and measures complete outputs and compute usage. Tests reject cycles, incompatible ports, stale caches, removed or bypassed checks and modified reference paths.",
+    "gap": ""
+  },
+  "DSC-029": {
+    "source": [
+      "src/librsi/discovery/invention.py::reformulate",
+      "src/librsi/discovery/invention.py::Reformulation.run"
+    ],
+    "tests": [
+      "tests/test_dsc_invention.py::test_dsc_029_reformulate"
+    ],
+    "verdict": "covered",
+    "finding": "The fixture encodes two jobs, runs a constrained solver, decodes starts and checks the original schedule. A relaxed overlap and changed goal fail. A separate algebraic equivalence produces a verified proof record.",
+    "gap": ""
+  },
+  "DSC-030": {
+    "source": [
+      "src/librsi/discovery/_artifact.py::Artifact.apply",
+      "src/librsi/discovery/_artifact.py::Artifact.undo",
+      "src/librsi/discovery/_artifact.py::Artifact._check",
+      "src/librsi/discovery/isolation.py::IsolatedPython.run"
+    ],
+    "tests": [
+      "tests/test_dsc_invention.py::test_dsc_030_package",
+      "tests/test_audit_discovery.py::test_measured_artifact_replays_in_a_clean_copy"
+    ],
+    "verdict": "covered",
+    "finding": "An isolated worker measures the baseline and candidate. An explicit write to a clean copy reproduces both the measured root and output. Undo restores the original, and stale inputs, post-apply edits or changed metadata are rejected.",
+    "gap": ""
+  },
+  "DSC-031": {
+    "source": [
+      "src/librsi/discovery/_spaces.py::Authority.decide",
+      "src/librsi/discovery/consent.py::decide_review",
+      "src/librsi/sessions/planning.py::admit"
+    ],
+    "tests": [
+      "tests/test_dsc_invention.py::test_dsc_031_scope",
+      "tests/test_dsc_controller.py::test_dsc_051_interrupt",
+      "tests/test_dsc_contracts.py::test_dsc_002_contract"
+    ],
+    "verdict": "partial",
+    "finding": "Denial retains the incumbent. Replaying consent preserves the ledger and allowance, and changing the goal, evaluator or checkpoint invalidates approval.",
+    "gap": "The scope test stops at rejection. It does not follow the revised objective or evaluator through an independently qualified replacement comparison."
+  },
+  "DSC-032": {
+    "source": [
+      "src/librsi/discovery/information.py::gaps"
+    ],
+    "tests": [
+      "tests/test_dsc_information.py::test_dsc_032_gaps"
+    ],
+    "verdict": "covered",
+    "finding": "Distinct counts separate contradictions, model errors, stale records and missing labels. Duplicate observations leave only three entities. An absent cohort receives a recruitment request and a coverage interval, and protected annotations fail admission.",
+    "gap": ""
+  },
+  "DSC-033": {
+    "source": [
+      "src/librsi/discovery/information.py::sample",
+      "src/librsi/discovery/economics.py::information"
+    ],
+    "tests": [
+      "tests/test_dsc_information.py::test_dsc_033_sampling"
+    ],
+    "verdict": "covered",
+    "finding": "At a fixed budget targeted labeling wins initially and loses to the trial after its price rises or its entity is already known. The log records selection probability and flags unrepresentative sampling.",
+    "gap": ""
+  },
+  "DSC-034": {
+    "source": [
+      "src/librsi/discovery/acquisition.py::request",
+      "src/librsi/discovery/acquisition.py::settle",
+      "src/librsi/discovery/acquisition.py::Inquiry.usable",
+      "src/librsi/sessions/store.py::SessionStore._dispute"
+    ],
+    "tests": [
+      "tests/test_dsc_information.py::test_dsc_034_acquire",
+      "tests/test_dsc_information.py::test_unusable_answers_never_reach_a_trial"
+    ],
+    "verdict": "covered",
+    "finding": "A redacted request survives two restarts without redispatch. Disagreement keeps the full hold. The final two-dollar acquisition is billed once and denied, expired or revoked answers never reach a trial.",
+    "gap": ""
+  },
+  "DSC-035": {
+    "source": [
+      "src/librsi/discovery/information.py::stress",
+      "src/librsi/discovery/information.py::refresh",
+      "src/librsi/discovery/lineage.py::exclusions"
+    ],
+    "tests": [
+      "tests/test_dsc_information.py::test_dsc_035_stress"
+    ],
+    "verdict": "covered",
+    "finding": "Two metered mutations expose division by zero. Refresh excludes the translated descendant and aliases of prior entities and admits only two independent replacements. Provenance links the old cohort and new scope.",
+    "gap": ""
+  },
+  "DSC-036": {
+    "source": [
+      "src/librsi/discovery/preferences.py::review",
+      "src/librsi/discovery/preferences.py::Review.approve"
+    ],
+    "tests": [
+      "tests/test_dsc_information.py::test_dsc_036_preferences"
+    ],
+    "verdict": "covered",
+    "finding": "Approval changes a fresh selection from fast to exact while preserving all criteria. Contradictions and declined responses preserve the authorized goal. Attempts to remove constraints or reuse old scores fail.",
+    "gap": ""
+  },
+  "DSC-037": {
+    "source": [
+      "src/librsi/discovery/source_value.py::evaluate_source",
+      "src/librsi/discovery/acquisition.py::Inquiry.matches"
+    ],
+    "tests": [
+      "tests/test_dsc_information.py::test_dsc_037_value"
+    ],
+    "verdict": "covered",
+    "finding": "Cost-matched fresh outcomes support the useful source. Shared ancestry, target-answer identities, unavailable rights and stale calibration prevent acceptance. A separately measured fallback can qualify without the missing source.",
+    "gap": ""
+  },
+  "DSC-038": {
+    "source": [
+      "src/librsi/discovery/_routing_policy.py::learn_router",
+      "src/librsi/discovery/_routing_policy.py::Router.select"
+    ],
+    "tests": [
+      "tests/test_dsc_routing.py::test_dsc_038_segments"
+    ],
+    "verdict": "covered",
+    "finding": "The learned split selects different experts for unseen numeric inputs. Homogeneous observations keep a cheaper constant route. Late features, private labels and non-development traces are rejected.",
+    "gap": ""
+  },
+  "DSC-039": {
+    "source": [
+      "src/librsi/discovery/_routing_policy.py::Router.from_dict",
+      "src/librsi/discovery/_routing_runtime.py::Runtime.run",
+      "src/librsi/discovery/_routing_runtime.py::_Run.attempt"
+    ],
+    "tests": [
+      "tests/test_dsc_routing.py::test_dsc_039_policy",
+      "tests/test_audit_discovery.py::test_same_policy_routes_support_and_numeric_work"
+    ],
+    "verdict": "covered",
+    "finding": "A round-tripped policy executes every expert kind and falls back locally for an absent human or tool. A separate fixture runs support lookup and numerical root calculation through the same serialized decision rule.",
+    "gap": ""
+  },
+  "DSC-040": {
+    "source": [
+      "src/librsi/discovery/_routing_runtime.py::Runtime.run",
+      "src/librsi/discovery/_routing_runtime.py::Runtime.run_many",
+      "src/librsi/discovery/_routing_runtime.py::_Run.execute"
+    ],
+    "tests": [
+      "tests/test_dsc_routing.py::test_dsc_040_runtime"
+    ],
+    "verdict": "covered",
+    "finding": "Recursive dispatch, missing checks, exhausted deadlines and unavailable providers yield no served output. A stale cache falls back to fresh execution. Of 25 concurrent calls, six are served within the shared token and cost caps.",
+    "gap": ""
+  },
+  "DSC-041": {
+    "source": [
+      "src/librsi/discovery/_routing_evidence.py::_observations",
+      "src/librsi/discovery/_routing_evidence.py::qualify"
+    ],
+    "tests": [
+      "tests/test_dsc_routing.py::test_dsc_041_routed"
+    ],
+    "verdict": "covered",
+    "finding": "The gate reconstructs all ten decisions, including two minority cases. Abstentions reduce coverage to 0.8 despite higher accuracy. Tail latency vetoes a cheaper alternative, and missing or altered receipts invalidate comparison.",
+    "gap": ""
+  },
+  "DSC-042": {
+    "source": [
+      "src/librsi/discovery/routing.py::RouteMonitor.observe",
+      "src/librsi/discovery/routing.py::RouteMonitor.requalify",
+      "src/librsi/discovery/routing.py::RouteMonitor.current"
+    ],
+    "tests": [
+      "tests/test_dsc_routing.py::test_dsc_042_monitor"
+    ],
+    "verdict": "covered",
+    "finding": "Reversal suspends the learned route. Reopening selects its qualified fallback. Reused panels, missing feedback, altered rules and an exhausted error allowance prevent reinstatement, while a fresh comparison restores the policy.",
+    "gap": ""
+  },
+  "DSC-043": {
+    "source": [
+      "src/librsi/discovery/ceilings.py::analyze"
+    ],
+    "tests": [
+      "tests/test_dsc_ceilings.py::test_dsc_043_categories",
+      "tests/test_dsc_ceilings.py::test_dsc_044_structural",
+      "tests/test_dsc_ceilings.py::test_dsc_045_resolution",
+      "tests/test_dsc_ceilings.py::test_dsc_046_economic",
+      "tests/test_dsc_ceilings.py::test_dsc_047_proof"
+    ],
+    "verdict": "covered",
+    "finding": "Short data leaves six competing explanations unresolved. A mixed case keeps information and measurement effects together. Companion fixtures separately support search, structural, information, measurement, economic and theoretical limits.",
+    "gap": ""
+  },
+  "DSC-044": {
+    "source": [
+      "src/librsi/discovery/ceilings.py::Contrast.from_diagnosis",
+      "src/librsi/discovery/ceilings.py::analyze",
+      "src/librsi/discovery/diagnosis.py::diagnose"
+    ],
+    "tests": [
+      "tests/test_dsc_ceilings.py::test_dsc_044_structural"
+    ],
+    "verdict": "covered",
+    "finding": "Matched substitutions on 100 cases distinguish an accessible search gain from a structural change worth 0.08. Reducing coverage or mismatching intervention prices makes the distinction unsupported.",
+    "gap": ""
+  },
+  "DSC-045": {
+    "source": [
+      "src/librsi/discovery/ceilings.py::resolution",
+      "src/librsi/discovery/ceilings.py::analyze"
+    ],
+    "tests": [
+      "tests/test_dsc_ceilings.py::test_dsc_045_resolution"
+    ],
+    "verdict": "covered",
+    "finding": "A 100-case adjudication fixture separates missing information from rescoring disagreement. Confounded evidence requests the cheaper two-unit rescore. Sampled gains below resolution are suppressed and the additional group requirement is reported.",
+    "gap": ""
+  },
+  "DSC-046": {
+    "source": [
+      "src/librsi/discovery/ceilings.py::_economics",
+      "src/librsi/discovery/ceilings.py::_forecast",
+      "src/librsi/discovery/ceilings.py::analyze"
+    ],
+    "tests": [
+      "tests/test_dsc_ceilings.py::test_dsc_046_economic"
+    ],
+    "verdict": "covered",
+    "finding": "Identical gains imply different decisions as use volume changes. The test checks a break-even horizon of 100 uses, six disjoint forecast windows and suppression of a ceiling after delay, drift or too little history.",
+    "gap": ""
+  },
+  "DSC-047": {
+    "source": [
+      "src/librsi/discovery/bounds.py::CheckedBound.__init__",
+      "src/librsi/discovery/ceilings.py::analyze"
+    ],
+    "tests": [
+      "tests/test_dsc_ceilings.py::test_dsc_047_proof"
+    ],
+    "verdict": "covered",
+    "finding": "Exhaustive evaluation verifies the two-job optimum and witness. A counterexample, invalid witness, timeout, changed arithmetic or missing assumptions blocks a proof. The independent bound without a witness reports a residual gap of three.",
+    "gap": ""
+  },
+  "DSC-048": {
+    "source": [
+      "src/librsi/sessions/rounds.py::Investigation._choose",
+      "src/librsi/discovery/decisions.py::decide",
+      "src/librsi/discovery/diagnosis.py::diagnose"
+    ],
+    "tests": [
+      "tests/test_dsc_controller.py::test_dsc_048_integrate"
+    ],
+    "verdict": "covered",
+    "finding": "The same session evaluates two development probes on three score profiles. Reversing their gains switches the funded choice between acquisition and architecture. With no gains it exhausts search without a final look. All three preserve the serving baseline.",
+    "gap": ""
+  },
+  "DSC-049": {
+    "source": [
+      "src/librsi/sessions/rounds.py::Investigation._record",
+      "src/librsi/sessions/rounds.py::Investigation._audit",
+      "src/librsi/sessions/store.py::SessionStore.can_claim"
+    ],
+    "tests": [
+      "tests/test_dsc_controller.py::test_dsc_049_gates"
+    ],
+    "verdict": "covered",
+    "finding": "A better development result passes confirmation and fails verification. The earlier 0.89 result keeps its milestone and final audit. Restart reproduces the report, while a fresh session cannot claim the consumed cohorts.",
+    "gap": ""
+  },
+  "DSC-050": {
+    "source": [
+      "src/librsi/sessions/rounds.py::Investigation._decide",
+      "src/librsi/discovery/economics.py::rank",
+      "src/librsi/sessions/controller.py::Sessions.run_due"
+    ],
+    "tests": [
+      "tests/test_dsc_controller.py::test_dsc_050_spending"
+    ],
+    "verdict": "covered",
+    "finding": "The controller exercises target stopping, least cost, economic limits, continued spending, scheduled work and review. An underfunded request creates no account. A delayed alternative consumes the authorized probe reserve and then pauses.",
+    "gap": ""
+  },
+  "DSC-051": {
+    "source": [
+      "src/librsi/discovery/consent.py::decide_review",
+      "src/librsi/discovery/acquisition.py::settle",
+      "src/librsi/sessions/controller.py::Sessions.decline",
+      "src/librsi/discovery/parallel.py::trial",
+      "src/librsi/sessions/_trials.py::join"
+    ],
+    "tests": [
+      "tests/test_dsc_controller.py::test_dsc_051_interrupt",
+      "tests/test_dsc_parallel.py::test_interrupted_pair_resumes_without_repeating_calls",
+      "tests/test_dsc_parallel.py::test_stale_lease_keeps_charges_but_cannot_commit",
+      "tests/test_dsc_contracts.py::test_dsc_005_events"
+    ],
+    "verdict": "partial",
+    "finding": "Concurrent scope decisions and repeated late answers settle once. A lost question delivery remains pending and a declined session stays closed after reopening. Separate fault injections fence stale workers and resume before dispatch and around branch joins.",
+    "gap": "There is no exhaustive interruption matrix across all host callbacks and independent gate boundaries. Covered checkpoints do not establish recovery at every external boundary."
+  },
+  "DSC-052": {
+    "source": [
+      "src/librsi/discovery/application.py::check",
+      "src/librsi/discovery/application.py::advance",
+      "src/librsi/discovery/application.py::_restore",
+      "src/librsi/sessions/publication.py::monitor"
+    ],
+    "tests": [
+      "tests/test_dsc_controller.py::test_dsc_052_recheck"
+    ],
+    "verdict": "covered",
+    "finding": "Altered deployment receipts fail and an unresolved effect blocks withdrawal. Restart retains the verified local revision. Interrupted manual and regression-driven withdrawals restore the approved baseline without repeating a paid effect.",
+    "gap": ""
+  },
+  "DSC-053": {
+    "source": [
+      "src/librsi/discovery/knowledge.py::Catalog.retain",
+      "src/librsi/discovery/knowledge.py::Catalog.history",
+      "src/librsi/discovery/knowledge.py::Catalog.import_bundle",
+      "src/librsi/discovery/_principles.py::Finding"
+    ],
+    "tests": [
+      "tests/test_dsc_knowledge.py::test_dsc_053_catalog"
+    ],
+    "verdict": "covered",
+    "finding": "Reopening the catalog reproduces each finding kind, prior identity, failed context and cost. A timeout remains invalid. Reimporting a bundle does not add evidence and historical native records remain readable.",
+    "gap": ""
+  },
+  "DSC-054": {
+    "source": [
+      "src/librsi/discovery/knowledge.py::Catalog.principles",
+      "src/librsi/discovery/_principles.py::infer",
+      "src/librsi/discovery/_principles.py::Principle.applies"
+    ],
+    "tests": [
+      "tests/test_dsc_knowledge.py::test_dsc_054_abstract"
+    ],
+    "verdict": "covered",
+    "finding": "One family cannot establish a principle. Independent successes support conditional verification with a bounded threshold. A contradiction narrows its scope, and invalid trials remain visible without adding positive support.",
+    "gap": ""
+  },
+  "DSC-055": {
+    "source": [
+      "src/librsi/discovery/_principles.py::Template.instantiate",
+      "src/librsi/discovery/_principles.py::Template.verify"
+    ],
+    "tests": [
+      "tests/test_dsc_knowledge.py::test_dsc_055_instantiate"
+    ],
+    "verdict": "covered",
+    "finding": "Two executable procedures use distinct interfaces and explicit adapters. Missing dependencies or bindings, incompatible signatures and expanded capabilities fail before any recorded call. Both valid procedures reproduce their outputs and costs.",
+    "gap": ""
+  },
+  "DSC-056": {
+    "source": [
+      "src/librsi/discovery/knowledge.py::Catalog.replicate",
+      "src/librsi/discovery/knowledge.py::Catalog.disposition"
+    ],
+    "tests": [
+      "tests/test_dsc_knowledge.py::test_dsc_056_replicate"
+    ],
+    "verdict": "covered",
+    "finding": "A compatible family qualifies against direct and reuse controls. Invalid recipients are declined without work. Source descendants and previously exposed cases are excluded. A reversal records twelve harms and recovery requires a fresh comparison.",
+    "gap": ""
+  },
+  "DSC-057": {
+    "source": [
+      "src/librsi/discovery/knowledge.py::Catalog.change_dependency",
+      "src/librsi/discovery/knowledge.py::Catalog.disposition",
+      "src/librsi/discovery/knowledge.py::Catalog.revoke",
+      "src/librsi/discovery/knowledge.py::Catalog.import_bundle"
+    ],
+    "tests": [
+      "tests/test_dsc_knowledge.py::test_dsc_057_invalidate"
+    ],
+    "verdict": "covered",
+    "finding": "Changing a model pin retires related claims and restricts the dependent candidate while preserving historical and independent findings. A revoked share disappears at read time. A foreign profile and a tampered archive are rejected.",
+    "gap": ""
+  },
+  "DSC-058": {
+    "source": [
+      "src/librsi/discovery/_policy.py::Episode.from_trace",
+      "src/librsi/discovery/learning.py::ResearchMemory.record",
+      "src/librsi/discovery/learning.py::ResearchMemory.episodes"
+    ],
+    "tests": [
+      "tests/test_dsc_learning.py::test_dsc_058_episodes"
+    ],
+    "verdict": "covered",
+    "finding": "A six-step sequence preserves rejected, unsuccessful, timed-out, censored and stopped work. Removing future and protected features leaves the same episode digest. Concurrent replay adds no extra training example.",
+    "gap": ""
+  },
+  "DSC-059": {
+    "source": [
+      "src/librsi/discovery/_policy.py::ResearchPolicy.choose",
+      "src/librsi/discovery/_research_control.py::Governance.qualify",
+      "src/librsi/discovery/learning.py::comparison_metrics"
+    ],
+    "tests": [
+      "tests/test_dsc_learning.py::test_dsc_059_diagnosis"
+    ],
+    "verdict": "covered",
+    "finding": "Disjoint development families compare one versus two probes per hit, zero versus seven missed localizations and paid cost. Unfamiliar contexts fall back. The fixture retains a negative qualification result despite better localization.",
+    "gap": ""
+  },
+  "DSC-060": {
+    "source": [
+      "src/librsi/discovery/_policy.py::_reversed_proxy",
+      "src/librsi/discovery/_policy.py::ResearchPolicy.choose",
+      "src/librsi/discovery/_policy.py::ResearchPolicy.transfer"
+    ],
+    "tests": [
+      "tests/test_dsc_learning.py::test_dsc_060_experiments",
+      "tests/test_dsc_learning.py::test_retired_proxy_is_ineligible_for_fallback_or_transfer"
+    ],
+    "verdict": "covered",
+    "finding": "A direct spot check reverses a proxy and retires it even under exploration. The cheaper discriminating probe precedes direct evaluation, and final dispatch requires a direct fallback.",
+    "gap": ""
+  },
+  "DSC-061": {
+    "source": [
+      "src/librsi/discovery/_policy.py::ResearchPolicy._estimate",
+      "src/librsi/discovery/_policy.py::ResearchPolicy.choose",
+      "src/librsi/discovery/_policy.py::ResearchPolicy.transfer"
+    ],
+    "tests": [
+      "tests/test_dsc_learning.py::test_dsc_061_generation"
+    ],
+    "verdict": "covered",
+    "finding": "Wide and narrow contexts select different generators at the same unit budget. The policy counts failed attempts and explores a novel candidate. Matched development examples compare learned composition with fixed and nearest-trial reuse methods.",
+    "gap": ""
+  },
+  "DSC-062": {
+    "source": [
+      "src/librsi/discovery/_policy.py::ResearchPolicy.choose",
+      "src/librsi/discovery/_research_control.py::Governance.qualify",
+      "src/librsi/discovery/learning.py::comparison_metrics"
+    ],
+    "tests": [
+      "tests/test_dsc_learning.py::test_dsc_062_persistence"
+    ],
+    "verdict": "partial",
+    "finding": "The synthetic streams distinguish stable reuse, switching, waiting, buying information and stopping. Comparable metrics count reuse, missed targets, wasted expenditure and opportunity gaps. At low reuse the policy chooses direct work.",
+    "gap": "The low-reuse check ends at the recommendation. It does not verify actual budget release and subsequent direct spending on a shared account."
+  },
+  "DSC-063": {
+    "source": [
+      "src/librsi/discovery/_research_control.py::Governance.qualify",
+      "src/librsi/discovery/_research_control.py::Governance.approve",
+      "src/librsi/discovery/_research_control.py::Governance.active"
+    ],
+    "tests": [
+      "tests/test_dsc_learning.py::test_dsc_063_qualify"
+    ],
+    "verdict": "covered",
+    "finding": "Fresh qualification precedes separate approval and restart. Leaked descendants, circular revisions and inadequate funding fail. A later revision harms fourteen comparisons, cannot be approved and leaves the incumbent active.",
+    "gap": ""
+  },
+  "DSC-064": {
+    "source": [
+      "src/librsi/discovery/_research_control.py::Governance.monitor",
+      "src/librsi/discovery/_research_control.py::Governance.active",
+      "src/librsi/discovery/_research_control.py::Governance.history"
+    ],
+    "tests": [
+      "tests/test_dsc_learning.py::test_dsc_064_lifelong"
+    ],
+    "verdict": "covered",
+    "finding": "Three approved generations survive intervening restarts on newly identified tasks. Missing outcomes give no forgetting estimate. A reversal records 0.15 forgetting and 73 units of lost investment, then restores the prior eligible policy.",
+    "gap": ""
+  },
+  "DSC-065": {
+    "source": [
+      "src/librsi/discovery/client.py::Discovery.project",
+      "src/librsi/discovery/project.py::read_project",
+      "src/librsi/discovery/project.py::Project.bind",
+      "src/librsi/autonomous/client.py::RSI.improve"
+    ],
+    "tests": [
+      "tests/test_dsc_interfaces.py::test_dsc_065_api",
+      "tests/test_autonomous.py::test_recommendation_budget_freeze_and_exact_replay"
+    ],
+    "verdict": "partial",
+    "finding": "The Python client derives an evaluator from literal tests, checks ten evaluations, reopens the result and asks for missing trusted measurements. A separate legacy improve call retains its prior replay semantics.",
+    "gap": "The source-tree tests do not establish that this exact project journey runs from a clean wheel of the current build."
+  },
+  "DSC-066": {
+    "source": [
+      "src/librsi/service/discovery.py::RegisteredDiscovery._dispatch",
+      "src/librsi/cli/main.py::main",
+      "src/librsi/http/app.py::create_http_app",
+      "src/librsi/mcp/server.py::create_mcp_server"
+    ],
+    "tests": [
+      "tests/test_dsc_interfaces.py::test_dsc_066_transports"
+    ],
+    "verdict": "partial",
+    "finding": "The four clients return the same normalized report and one four-dollar bill for a shared request. Stale plans fail across all four. HTTP and MCP reject unregistered path or identity fields.",
+    "gap": "The CLI negatives exercise stale plans only. A foreign profile and an unauthorized path are not each tested through every transport."
+  },
+  "DSC-067": {
+    "source": [
+      "src/librsi/discovery/reporting.py::decision_card",
+      "src/librsi/discovery/reporting.py::explain"
+    ],
+    "tests": [
+      "tests/test_dsc_interfaces.py::test_dsc_067_report"
+    ],
+    "verdict": "covered",
+    "finding": "The report checks inclusive charges against deduplicated invoices and verifies the signed change. Tests independently derive the accuracy change from counts, distinguish forecasts from measurements and show a missed milestone, pending acquisition, unaffordable option and unknown limit.",
+    "gap": ""
+  },
+  "DSC-068": {
+    "source": [
+      "src/librsi/discovery/handoff.py::handoff",
+      "src/librsi/discovery/handoff.py::open_handoff",
+      "src/librsi/discovery/consumer.py::reproduce"
+    ],
+    "tests": [
+      "tests/test_dsc_interfaces.py::test_dsc_068_handoff",
+      "tests/test_dsc_interfaces.py::test_dsc_069_docs"
+    ],
+    "verdict": "covered",
+    "finding": "A no-change handoff exposes blockers and next steps. Qualified material is bound to separate recommendation and serving roots. A consumer checks a clean copy and restores it, and altered manifests or unauthorized adoption fail.",
+    "gap": ""
+  },
+  "DSC-069": {
+    "source": [
+      "docs/discovery-guide.md",
+      "examples/discovery_project.py::run",
+      "src/librsi/discovery/consumer.py::reproduce"
+    ],
+    "tests": [
+      "tests/test_dsc_interfaces.py::test_dsc_069_docs"
+    ],
+    "verdict": "partial",
+    "finding": "The guide snippet runs against a freshly constructed temperature project and reproduces and reverses its patch. Removing tests elicits a request for measurements. The example counts mandatory host fields, bindings, time and spend.",
+    "gap": "The test executes one snippet inside pytest. It does not execute the guide set in a clean installation or directly compare measured setup effort for both workflows."
+  },
+  "DSC-070": {
+    "source": [
+      "benchmarks/discovery/sources.py::retrieval",
+      "benchmarks/discovery/applications.py::Retrieval.evaluate",
+      "benchmarks/discovery/applications.py::relevance",
+      "benchmarks/discovery/results.py::_topics"
+    ],
+    "tests": [
+      "tests/test_dsc_workloads.py::test_dsc_070_retrieval",
+      "tests/test_dsc_outcomes.py::test_dsc_083_increments"
+    ],
+    "verdict": "covered",
+    "finding": "The second corpus uses SciPy documentation with independent links removed before indexing. Tests check index and query time, recall from actual rankings, nDCG and empty hits. Topic counts distinguish zero unseen topics at qualification and one at replication. SciFact contributes no scores.",
+    "gap": ""
+  },
+  "DSC-071": {
+    "source": [
+      "benchmarks/discovery/applications.py::Completion.infer",
+      "benchmarks/discovery/applications.py::Completion.evaluate",
+      "benchmarks/discovery/measurements.py::verify_observation",
+      "benchmarks/discovery/measurements.py::diagnostics"
+    ],
+    "tests": [
+      "tests/test_dsc_workloads.py::test_dsc_071_llm",
+      "tests/test_dsc_outcomes.py::test_dsc_082_run"
+    ],
+    "verdict": "covered",
+    "finding": "A focused local run fits the conditional language model on separate files, performs inference and rejects replay provenance. Retained three-seed records include success, calls, tokens, escalation, tool failures and p95 latency. This workload does not test a hosted model.",
+    "gap": ""
+  },
+  "DSC-072": {
+    "source": [
+      "benchmarks/discovery/computation.py::Kernel.evaluate",
+      "benchmarks/discovery/computation.py::equivalent",
+      "benchmarks/discovery/computation.py::_timed",
+      "benchmarks/discovery/archive.py::_host"
+    ],
+    "tests": [
+      "tests/test_dsc_workloads.py::test_dsc_072_math",
+      "tests/test_dsc_outcomes.py::test_dsc_082_run"
+    ],
+    "verdict": "covered",
+    "finding": "The numerical checker catches cancellation and nonfinite output against reference values. It checks 128 scalar operations, compilation and repeated warm timing. The retained hardware record and seven batches per case support the archived latency and error summaries.",
+    "gap": ""
+  },
+  "DSC-073": {
+    "source": [
+      "benchmarks/discovery/computation.py::build",
+      "benchmarks/discovery/computation.py::Software.evaluate",
+      "benchmarks/discovery/archive.py::_collect",
+      "benchmarks/discovery/measurements.py::diagnostics"
+    ],
+    "tests": [
+      "tests/test_dsc_workloads.py::test_dsc_073_software",
+      "tests/test_dsc_outcomes.py::test_dsc_082_run"
+    ],
+    "verdict": "covered",
+    "finding": "Each software build copies the pinned package into a fresh directory and checks normalization and error behavior. A broken fast implementation fails. Repeated interleaved records expose throughput, p95 and peak Python allocation. The retained cache matched the adaptive choice.",
+    "gap": ""
+  },
+  "DSC-074": {
+    "source": [
+      "benchmarks/discovery/scheduling.py::JobShop.evaluate",
+      "benchmarks/discovery/scheduling.py::check",
+      "benchmarks/discovery/measurements.py::diagnostics",
+      "benchmarks/discovery/measurements.py::verify_observation"
+    ],
+    "tests": [
+      "tests/test_dsc_workloads.py::test_dsc_074_operations",
+      "tests/test_audit_discovery.py::test_common_checkpoints_bill_setup_and_timeouts",
+      "tests/test_dsc_outcomes.py::test_dsc_082_run"
+    ],
+    "verdict": "covered",
+    "finding": "The checker independently validates required work, machine use, elapsed time, makespan and published bounds. Tests reject an omitted operation and an expired solver. Feasibility retains timeouts in its denominator. The archived winner over beam search was the unchanged incumbent.",
+    "gap": ""
+  },
+  "DSC-075": {
+    "source": [
+      "benchmarks/discovery/applications.py::Predictive.fit",
+      "benchmarks/discovery/measurements.py::verify_training",
+      "benchmarks/discovery/measurements.py::diagnostics",
+      "benchmarks/discovery/evidence.py::audit"
+    ],
+    "tests": [
+      "tests/test_dsc_workloads.py::test_dsc_075_ml",
+      "tests/test_dsc_outcomes.py::test_dsc_082_run"
+    ],
+    "verdict": "partial",
+    "finding": "The fitted pipeline is tied to training identities. The fixture detects an altered training root, overlapping evaluation rows and duplicate entities. Retained records expose probability loss, calibration, subgroup errors, timing and three-seed variability.",
+    "gap": "The comparison code forbids tuning after final exposure, but the ML test does not inject final-split tuning and verify that the run is invalidated."
+  },
+  "DSC-076": {
+    "source": [
+      "benchmarks/discovery/research.py::Research.evaluate",
+      "benchmarks/discovery/measurements.py::_generations",
+      "benchmarks/discovery/results.py::_arm",
+      "benchmarks/discovery/results.py::_invoice"
+    ],
+    "tests": [
+      "tests/test_dsc_workloads.py::test_dsc_076_self",
+      "tests/test_dsc_outcomes.py::test_dsc_084_replicate"
+    ],
+    "verdict": "partial",
+    "finding": "Three generations retain failed gates, baseline fallback, task quality, target hits, lost and recovered outcomes. The archive prices history and setup and reports declines and qualification failures.",
+    "gap": "Recovery seconds represent all final-generation work, including tasks that never regressed. The tests do not isolate the incremental cost of recovering a lost target."
+  },
+  "DSC-077": {
+    "source": [
+      "examples/discovery_support.py::investigate",
+      "examples/discovery_support.py::exercise",
+      "src/librsi/sessions/rounds.py::Investigation._audit"
+    ],
+    "tests": [
+      "tests/test_dsc_scenarios.py::test_dsc_077_support"
+    ],
+    "verdict": "covered",
+    "finding": "In the offline simulation two prompt trials stall at 80%. A retrieval intervention reaches 88%, later verification and audit reach 90% and continued work pauses at a reconciled 67-dollar bill. The test checks priced alternatives, no implicit deployment and explicit rollback.",
+    "gap": ""
+  },
+  "DSC-078": {
+    "source": [
+      "examples/discovery_project.py::run",
+      "src/librsi/discovery/project.py::read_project",
+      "src/librsi/discovery/consumer.py::reproduce"
+    ],
+    "tests": [
+      "tests/test_dsc_scenarios.py::test_dsc_078_project"
+    ],
+    "verdict": "partial",
+    "finding": "The project scenario derives a maximum operation from a sorted lookup. The consumer checks twenty cases, restores the original root and rejects unsupported work with two questions and no profile creation.",
+    "gap": "The scenario test imports the checkout example. It does not itself prove clean-wheel isolation or exclusion of the project from all prior examples."
+  },
+  "DSC-079": {
+    "source": [
+      "examples/discovery_math.py::demonstrate",
+      "examples/discovery_math.py::evaluate",
+      "examples/discovery_math.py::summary"
+    ],
+    "tests": [
+      "tests/test_dsc_scenarios.py::test_dsc_079_math"
+    ],
+    "verdict": "covered",
+    "finding": "The direct and product methods each win ten of twenty cases. The measured router bills two dispatch units and one fallback. An incorrect fast variant fails the exactness constraint. The remaining gap is 1.15 work units.",
+    "gap": ""
+  },
+  "DSC-080": {
+    "source": [
+      "examples/discovery_learning.py::run",
+      "src/librsi/discovery/knowledge.py::Catalog.replicate",
+      "src/librsi/discovery/_research_control.py::Governance.monitor"
+    ],
+    "tests": [
+      "tests/dsc_learning_scenario.py::test_dsc_080_learning"
+    ],
+    "verdict": "covered",
+    "finding": "The replayed scenario traces a learned action to development records, matches each initial comparison at 32 cost units, retires a harmful transfer and falls back to direct work. Disjoint fresh evidence requalifies a new policy. Eleven invoices reconcile to 1,829 units.",
+    "gap": ""
+  },
+  "DSC-081": {
+    "source": [
+      "src/librsi/discovery/client.py::Discovery.replay",
+      "src/librsi/discovery/handoff.py::handoff",
+      "src/librsi/sessions/controller.py::Sessions.reconcile",
+      "src/librsi/discovery/consent.py::decide_review"
+    ],
+    "tests": [
+      "tests/test_dsc_scenarios.py::test_dsc_081_negative",
+      "tests/test_dsc_scenarios.py::test_deferred_concurrent_refusal",
+      "tests/test_dsc_controller.py::test_dsc_051_interrupt"
+    ],
+    "verdict": "covered",
+    "finding": "Public workflow checks preserve the incumbent after missing evidence, baseline failure, bad final scores and overruns. Restart reproduces the invoice and duplicate reconciliation is idempotent. Concurrent replies after cancellation and repeated scope approvals cannot increase the grant.",
+    "gap": ""
+  },
+  "DSC-082": {
+    "source": [
+      "benchmarks/discovery/archive.py::_recompute",
+      "benchmarks/discovery/archive.py::check",
+      "benchmarks/discovery/results.py::score",
+      "benchmarks/discovery/measurements.py::verify_observation"
+    ],
+    "tests": [
+      "tests/test_dsc_outcomes.py::test_dsc_082_run"
+    ],
+    "verdict": "partial",
+    "finding": "Both historical archives independently reconcile 9,987 attempts each across seven workloads and 104 paired comparisons. The checker validates frozen locks, schedules, retained outcomes and censored counts. Tests reject missing arms and replay provenance.",
+    "gap": "No fresh run of the current candidate is established by the archives. A genuine recorded observation cannot be distinguished from one fabricated with valid-looking provenance solely by recomputing its score."
+  },
+  "DSC-083": {
+    "source": [
+      "benchmarks/discovery/investigate.py::registration",
+      "benchmarks/discovery/results.py::_panel",
+      "benchmarks/discovery/results.py::_contrast",
+      "benchmarks/discovery/controls.py::adverse"
+    ],
+    "tests": [
+      "tests/test_dsc_outcomes.py::test_dsc_083_increments"
+    ],
+    "verdict": "partial",
+    "finding": "The scorecard pairs billed arms and checks retrieval ablations, a shuffled control and the diagnosis by invention interaction. Every retrieval ablation retained the same base. Their zero contrasts identify no incremental gain.",
+    "gap": "The full set of single-capability ablations is confined to retrieval. The tests do not inject an intentionally favorable demonstration into the primary comparison and assert its exclusion."
+  },
+  "DSC-084": {
+    "source": [
+      "benchmarks/discovery/protocol.py::assignment",
+      "benchmarks/discovery/protocol.py::stream_seed",
+      "benchmarks/discovery/results.py::_panel",
+      "benchmarks/discovery/results.py::_contrast"
+    ],
+    "tests": [
+      "tests/test_dsc_outcomes.py::test_dsc_084_replicate"
+    ],
+    "verdict": "inconclusive",
+    "finding": "The archived replication panel uses disjoint entities and separate seed streams. Paired intervals and break-even checks remain separate by regime. The declined learner matches adaptive quality in all six strata. No cumulative gain or finite break-even horizon is established.",
+    "gap": "The retained result is inconclusive for benefit. No approved learner displaced adaptive search on these panels."
+  },
+  "DSC-085": {
+    "source": [
+      "benchmarks/discovery/archive.py::check",
+      "benchmarks/discovery/archive.py::compare",
+      "benchmarks/discovery/archive.py::prepare"
+    ],
+    "tests": [
+      "tests/test_dsc_outcomes.py::test_dsc_085_recurring"
+    ],
+    "verdict": "covered",
+    "finding": "The offline fixture blocks socket connections while rebuilding the scorecard. A planted failure marks retrieval replication as regressed. A new seed changes the protocol root and the frozen archive rejects overwrites.",
+    "gap": ""
+  },
+  "DSC-086": {
+    "source": [
+      "src/librsi/discovery/field.py::Comparison.expose",
+      "src/librsi/discovery/field.py::Comparison.respond",
+      "src/librsi/discovery/field.py::Comparison.report",
+      "src/librsi/discovery/field.py::Comparison.restore"
+    ],
+    "tests": [
+      "tests/test_dsc_outcomes.py::test_dsc_086_field",
+      "tests/test_dsc_outcomes.py::test_field_withdrawn_authority_and_delayed_responses",
+      "tests/test_dsc_outcomes.py::test_field_immutable_consent_and_concurrent_retry"
+    ],
+    "verdict": "covered",
+    "finding": "Local shadow exposure performs no writes. A controlled trial requires authority, balances assignments, measures attrition and rolls back once. Missing independent evidence blocks a customer-benefit claim. These tests do not constitute field observations.",
+    "gap": ""
+  },
+  "DSC-087": {
+    "source": [
+      "docs/implementation/discovery_evidence.py::validate_history",
+      "tests/block25_domain_audit.py::audit_source",
+      "src/librsi/sessions/planning.py::plan"
+    ],
+    "tests": [
+      "tests/test_dsc_release.py::test_dsc_087_historical"
+    ],
+    "verdict": "covered",
+    "finding": "Pinned digests cover the first 272 tasks and 34 blocks. Historical action bytes replay unchanged and old support and math plan roots match with discovery disabled. Injected adapter and domain dependencies trigger the neutrality audit.",
+    "gap": ""
+  },
+  "DSC-088": {
+    "source": [
+      "docs/implementation/discovery_evidence.py::measured",
+      "docs/implementation/discovery_evidence.py::coverage_totals",
+      "docs/implementation/discovery_evidence.py::validate_record"
+    ],
+    "tests": [
+      "tests/test_dsc_release.py::test_dsc_088_regression"
+    ],
+    "verdict": "external",
+    "finding": "Independent inspection of the historical XML counts 2,034 cases and zero failures or skips. Summing 298 module records gives 93.7833% branch-inclusive coverage. Malformed counts, omitted modules and sub-threshold totals are rejected.",
+    "gap": "The 90% gate belongs to the older input manifest. The current discovery journal differs from that manifest and the full integrated suite was outside this review."
+  },
+  "DSC-089": {
+    "source": [
+      "tests/block26_release_audit.py::_audit_payloads",
+      "tests/block26_release_audit.py::_validate_record",
+      "tools/check_install.py::installed_files"
+    ],
+    "tests": [
+      "tests/test_dsc_release.py::test_dsc_089_distribution",
+      "tests/test_dsc_release.py::test_installed_record_detects_changed_or_extra_modules",
+      "tests/test_dsc_release.py::test_wheel_record_includes_each_payload_once"
+    ],
+    "verdict": "partial",
+    "finding": "The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records.",
+    "gap": "Archive mutation tests alone do not establish a reproducible current distribution or all planned, completed, rejected and resumed paths outside the checkout."
+  },
+  "DSC-090": {
+    "source": [
+      "docs/implementation/render.py::validate_register",
+      "docs/implementation/discovery_evidence.py::accepted_nodes",
+      "docs/implementation/discovery_evidence.py::validate_record"
+    ],
+    "tests": [
+      "tests/test_dsc_release.py::test_dsc_090_evidence",
+      "tests/test_dsc_release.py::test_additional_regressions_need_provenance_and_every_variant",
+      "tests/test_dsc_contracts.py::test_dsc_001_register"
+    ],
+    "verdict": "partial",
+    "finding": "The validator binds discovery criteria to executed node variants, evidence digests and commands. Removing a study, changing a selector, omitting a variant or fabricating execution fails the mutation checks.",
+    "gap": "The default register validation checks the archived release. Live input comparison is optional and the discovery receipt loop starts after the original 272 tasks. A passing register cannot substantiate current implementation coverage for every ID."
+  }
+}

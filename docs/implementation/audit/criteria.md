@@ -1,0 +1,4787 @@
+# Criterion-level review
+
+[Interactive evidence map](graph.html) · [Review method and scope](README.md)
+
+Use each requirement ID to compare its original wording with specific source and test functions. Read the recorded scope before interpreting the result. Historical evidence classes are module (S), named selector (N), benchmark (B), utility (U), discovery receipt (R), Exchange (X) and transfer (T).
+
+## B0 · Reconcile revisions and dependencies
+
+### DEP-001
+
+**partial** · Earlier register verified · Evidence class S
+
+Remove the zero-dependency requirement from architectural and release documentation. Artifact audit and installed smoke tests pass on supported interpreters
+
+The architecture permits replaceable computational backends. The release guide requires agreement between the distribution and its dependency lock. The release audit checks the ten mandatory packages and rejects a replacement dependency set.
+
+**Limit** — The assertions exercise metadata. They do not detect a renewed zero-dependency claim in the guides or establish installed behavior on every supported interpreter.
+
+**Implementation** — [`architecture-contract.md`](../../../docs/implementation/architecture-contract.md), [`release-gate.md`](../../../docs/release-gate.md), [`dependencies.md`](../../../docs/dependencies.md), [`validate_runtime`](../../../tests/block26_release_audit.py#L146)
+
+**Assertions** — [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_project_audit_rejects_base_dependency_extra_and_version_drift`](../../../tests/test_block26_release_gate.py#L80)
+
+### DEP-002
+
+**partial** · Earlier register verified · Evidence class S
+
+Replace the corresponding release audit with dependency compatibility and reproducibility checks. Artifact audit and installed smoke tests pass on supported interpreters
+
+The release audit rejects an unapproved registry, out-of-range version, invalid digest, unpinned builder and missing checkout. The source archive fixture also fails when its embedded lock differs by a comment.
+
+**Limit** — These negative fixtures do not check an actual installed wheel across the supported interpreter range.
+
+**Implementation** — [`validate_runtime`](../../../tests/block26_release_audit.py#L146), [`validate_lock`](../../../tests/block26_release_audit.py#L157), [`_validate_wheel`](../../../tests/block26_release_audit.py#L351), [`_validate_sdist`](../../../tests/block26_release_audit.py#L426)
+
+**Assertions** — [`test_lock_rejects_unqualified_dependency`](../../../tests/test_block26_release_gate.py#L107), [`test_release_gate_rejects_unpinned_builder_and_incomplete_lock`](../../../tests/test_block26_release_gate.py#L116), [`test_source_distribution_requires_the_exact_reviewed_lock`](../../../tests/test_block26_release_gate.py#L138)
+
+### DEP-003
+
+**partial** · Earlier register verified · Evidence class S
+
+Establish JAZ, DSPy and GEPA as standard dependencies. Artifact audit and installed smoke tests pass on supported interpreters
+
+The base requirements include jaz-lang, dspy and gepa. The exact dependency assertion includes all three. Separate offline tests invoke JAZ and run a real DSPy predictor under GEPA with a measured change in development scores.
+
+**Limit** — Source tests exercise the current environment. Installed smoke checks across CPython 3.12 through 3.14 require separate evidence for this revision.
+
+**Implementation** — [`pyproject.toml`](../../../pyproject.toml), [`uv.lock`](../../../uv.lock), [`validate_runtime`](../../../tests/block26_release_audit.py#L146), [`main`](../../../tools/check_install.py#L51)
+
+**Assertions** — [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105)
+
+### DEP-004
+
+**external** · Earlier register verified · Evidence class S
+
+Establish compatible Python requirements and CI coverage. Artifact audit and installed smoke tests pass on supported interpreters
+
+The project and lock specify CPython 3.12 through 3.14. The audit rejects a lower bound of 3.11 and a widened JAZ requirement.
+
+**Limit** — CI was excluded from this review. The interpreter declaration and drift tests alone cannot verify that each supported version builds and runs this checkout.
+
+**Implementation** — [`pyproject.toml`](../../../pyproject.toml), [`uv.lock`](../../../uv.lock), [`validate_runtime`](../../../tests/block26_release_audit.py#L146), [`validate_lock`](../../../tests/block26_release_audit.py#L157), [`main`](../../../tools/check_install.py#L51)
+
+**Assertions** — [`test_release_gate_rejects_interpreter_and_dependency_range_drift`](../../../tests/test_block26_release_gate.py#L164), [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40)
+
+### DEP-005
+
+**partial** · Earlier register verified · Evidence class S
+
+Introduce reproducible dependency resolution and tested version ranges. Artifact audit and installed smoke tests pass on supported interpreters
+
+The public resolution pins artifact hashes and the release builders. The verifier checks registry URLs and hashes, rejects a locked JAZ version outside its range and requires an exact project entry.
+
+**Limit** — One reviewed resolution does not test every version in the allowed ranges. Current clean installs on all supported interpreters remain unverified.
+
+**Implementation** — [`pyproject.toml`](../../../pyproject.toml), [`uv.lock`](../../../uv.lock), [`validate_lock`](../../../tests/block26_release_audit.py#L157), [`validate_project_document`](../../../tests/block26_release_audit.py#L218)
+
+**Assertions** — [`test_lock_rejects_unqualified_dependency`](../../../tests/test_block26_release_gate.py#L107), [`test_release_gate_rejects_interpreter_and_dependency_range_drift`](../../../tests/test_block26_release_gate.py#L164), [`test_release_gate_rejects_unpinned_builder_and_incomplete_lock`](../../../tests/test_block26_release_gate.py#L116)
+
+### DEP-006
+
+**partial** · Earlier register verified · Evidence class S
+
+Audit existing custom computational implementations against mature alternatives. Artifact audit and installed smoke tests pass on supported interpreters
+
+The computation review selects SciPy while retaining the earlier Student interval for historical replay. Tests compare lower bounds for two sample sizes, round-trip the legacy assessment and exercise SciPy, Z3 and Optuna on bounded problems.
+
+**Limit** — The documented choices and numerical comparison do not constitute a complete inventory of custom implementations or a fresh cross-interpreter installation check.
+
+**Implementation** — [`dependencies.md`](../../../docs/dependencies.md), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`_legacy_multiplier`](../../../src/librsi/comparison/paired.py#L34), [`Quadratic.propose`](../../../src/librsi/search/strategies.py#L145), [`Bayesian.propose`](../../../src/librsi/search/strategies.py#L97)
+
+**Assertions** — [`test_student_v1_preserves_old_bytes_while_scipy_has_matching_inference`](../../../tests/test_paired_comparison.py#L344), [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279)
+
+### DEP-007
+
+**external** · Earlier register verified · Evidence class S
+
+Validate clean installation, import performance, compatibility and execution. Artifact audit and installed smoke tests pass on supported interpreters
+
+The installed check times root import, rejects eager backends, imports all ten computational packages and reopens a recommendation. The RECORD fixture rejects changed and extra files. A separate CLI test blocks optional server imports.
+
+**Limit** — The RECORD fixture simulates an installation. The historical isolated wheel checks cannot establish fresh clean-install results for every supported interpreter.
+
+**Implementation** — [`main`](../../../tools/check_install.py#L51), [`installed_files`](../../../tools/check_install.py#L30), [`_validate_record`](../../../tests/block26_release_audit.py#L332)
+
+**Assertions** — [`test_installed_record_detects_changed_or_extra_modules`](../../../tests/test_dsc_release.py#L407), [`test_optional_entrypoint_help_imports_without_optional_stacks`](../../../tests/test_block26_release_gate.py#L229)
+
+### DEP-008
+
+**partial** · Earlier register verified · Evidence class S
+
+Preserve replaceable interfaces for all major computational dependencies. Artifact audit and installed smoke tests pass on supported interpreters
+
+Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin.
+
+**Limit** — Some algorithms import a concrete library internally, including SciPy in the Student interval. There is no per-dependency replacement and installation check across all supported interpreters.
+
+**Implementation** — [`ReasoningBackend`](../../../src/librsi/reasoning/adapters.py#L14), [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61), [`Strategy`](../../../src/librsi/search/records.py#L97), [`Environment`](../../../src/librsi/representations/procedure.py#L47), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26)
+
+**Assertions** — [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35)
+
+## B1 · Versioned procedures
+
+### REP-001
+
+**covered** · Earlier register verified · Evidence class S
+
+Generalize existing target snapshots and component representations to describe executable computational artifacts. Validate contracts, execute and substitute compatible procedures
+
+A pipeline produces a TargetSnapshot with child components and executable state. Rebuilding it from that state preserves its root. Replacing the shift stage changes only that component's currentness, and the rebuilt program executes with registered bindings.
+
+**Implementation** — [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L166), [`Procedure.from_dict`](../../../src/librsi/representations/procedure.py#L156), [`Procedure.run`](../../../src/librsi/representations/procedure.py#L241), [`TargetPolicy.compare`](../../../src/librsi/targets.py#L110)
+
+**Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108)
+
+### REP-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Introduce typed input, output and capability declarations. Validate contracts, execute and substitute compatible procedures
+
+Procedure signatures declare named inputs and outputs. The checks reject a boolean supplied for an integer, extra keys, an unknown output type and incompatible stage signatures. Missing capabilities or bindings prevent the registered computation from running.
+
+**Implementation** — [`_check`](../../../src/librsi/representations/procedure.py#L35), [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L81), [`Procedure._authorize`](../../../src/librsi/representations/procedure.py#L226)
+
+**Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104), [`test_runtime_signature_and_conditions_checked`](../../../tests/test_procedures.py#L109)
+
+### REP-003
+
+**covered** · Earlier register verified · Evidence class S
+
+Represent preconditions, postconditions, invariants and resource requirements. Validate contracts, execute and substitute compatible procedures
+
+The executor charges each stage before running it. A negative input fails the precondition, an oversized result fails the postcondition and the nested test independently breaches an invariant at each boundary. It checks the accumulated compute charges before and after each failure.
+
+**Implementation** — [`Procedure._execute`](../../../src/librsi/representations/procedure.py#L249), [`Procedure.run`](../../../src/librsi/representations/procedure.py#L241)
+
+**Assertions** — [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108), [`test_runtime_signature_and_conditions_checked`](../../../tests/test_procedures.py#L109), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35)
+
+### REP-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Support hierarchical decomposition and composition of computational procedures. Validate contracts, execute and substitute compatible procedures
+
+Nested pipelines carry a registered adjustment into an arithmetic check. The test reconstructs two levels from a snapshot, runs both stages and checks the exact output. Invalid stage types and first or final signature mismatches fail construction.
+
+**Implementation** — [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L81), [`Procedure._execute`](../../../src/librsi/representations/procedure.py#L249), [`Procedure.replace_stage`](../../../src/librsi/representations/procedure.py#L221)
+
+**Assertions** — [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104)
+
+### REP-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Represent parameter spaces and permissible structural transformations. Validate contracts, execute and substitute compatible procedures
+
+Declared dimensions constrain tuning and the transformation list admits only tuning or substitution. Tests reject an unknown edit, undeclared expression replacement and an out-of-range offset. Updating a real parent from 1.0 to 1 preserves its active child, while a genuine switch removes it.
+
+**Implementation** — [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L81), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L181), [`Procedure.substitute`](../../../src/librsi/representations/procedure.py#L201), [`Space.validate`](../../../src/librsi/search/space.py#L213)
+
+**Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104), [`test_switching_parameters_discards_only_previously_active_dimensions`](../../../tests/test_procedures.py#L199), [`test_revision_resolves_active_children_with_normalized_real_parent`](../../../tests/test_audit_core.py#L89)
+
+### REP-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Support versioned implementations with stable identities. Validate contracts, execute and substitute compatible procedures
+
+Each revision hashes the complete procedure document. The tests check that a revision points to the preceding root, that changing a child marks only that component stale and that reconstructing a nested workflow preserves its root.
+
+**Implementation** — [`Procedure.root`](../../../src/librsi/representations/procedure.py#L162), [`Procedure.to_dict`](../../../src/librsi/representations/procedure.py#L150), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L181), [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L166)
+
+**Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108), [`test_revision_resolves_active_children_with_normalized_real_parent`](../../../tests/test_audit_core.py#L89)
+
+### REP-007
+
+**covered** · Earlier register verified · Evidence class S
+
+Represent semantic and operational dependencies between components. Validate contracts, execute and substitute compatible procedures
+
+The pipeline links adjacent stages by exact signatures and checks their capability and version requirements recursively. An incompatible connection fails at construction. A stale dependency on the last stage prevents the first callback and consumes no compute units.
+
+**Implementation** — [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L81), [`Procedure._authorize`](../../../src/librsi/representations/procedure.py#L226), [`Procedure._execute`](../../../src/librsi/representations/procedure.py#L249)
+
+**Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104)
+
+### REP-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Support substitution of compatible implementations. Validate contracts, execute and substitute compatible procedures
+
+A compatible replacement runs under the original interface and names its parent. Altering an input, dropping a postcondition or adding capability requirements is rejected. The native adapter also admits an alternative host implementation alongside arithmetic revisions.
+
+**Implementation** — [`Procedure.substitute`](../../../src/librsi/representations/procedure.py#L201), [`Procedure.replace_stage`](../../../src/librsi/representations/procedure.py#L221), [`ProcedureAdapter.__post_init__`](../../../src/librsi/representations/learning.py#L31)
+
+**Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151)
+
+### REP-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Represent execution environments, dependencies and reproducibility requirements. Validate contracts, execute and substitute compatible procedures
+
+The host supplies bindings, grants and exact dependency versions separately from the persisted procedure. A missing binding, absent dependency or stale calibration version blocks the workflow. Supplying the matching version permits the reconstructed pipeline to execute.
+
+**Implementation** — [`Environment`](../../../src/librsi/representations/procedure.py#L47), [`Procedure._authorize`](../../../src/librsi/representations/procedure.py#L226), [`Procedure.root`](../../../src/librsi/representations/procedure.py#L162)
+
+**Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108)
+
+### REP-010
+
+**covered** · Earlier register verified · Evidence class S
+
+Enable any eligible computational representation to become a recursive improvement target. Validate contracts, execute and substitute compatible procedures
+
+A parameterized arithmetic procedure becomes a target versioned by its root. One recursive level evaluates two selector candidates under a 21-evaluation ceiling. A qualified offset remains a recommendation and the active implementation still runs unchanged. A procedure without tuning dimensions is refused.
+
+**Implementation** — [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L98), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L171), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L181)
+
+**Assertions** — [`test_parameterized_procedure_runs_a_bounded_recursive_comparison`](../../../tests/test_audit_core.py#L60), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133)
+
+## B2 · JAZ, DSPy and GEPA
+
+### JAZ-001
+
+**covered** · Earlier register verified · Evidence class S
+
+Integrate JAZ with the existing reasoning and runtime interfaces. Offline JAZ sessions produce validated, replayable discoveries within authority
+
+JAZBackend projects a native reasoning request into an offline exploration and validates the returned proposal. A real reasoning action retains its request and discovery root on replay. A second test supplies hypotheses to an adaptive workflow that separately reviews the competing revisions.
+
+**Implementation** — [`JAZBackend.respond`](../../../src/librsi/reasoning/jaz/program.py#L27), [`invoke`](../../../src/librsi/reasoning/jaz/driver.py#L12), [`StructuredReasoner.reason`](../../../src/librsi/reasoning/adapters.py#L30), [`reasoning_result_from_text`](../../../src/librsi/reasoning/prompt.py#L41)
+
+**Assertions** — [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151)
+
+### JAZ-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement a persistent, isolated exploratory execution environment. Offline JAZ sessions produce validated, replayable discoveries within authority
+
+SQLite stores each turn under its session and prior digest. Reopening returns the same discovery without another model call. A changed task and a damaged journal fail, while attempts to read ungranted records or execute shell and file operations produce errors.
+
+**Implementation** — [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L148), [`_Session.load`](../../../src/librsi/reasoning/jaz/session.py#L200), [`_Session.begin`](../../../src/librsi/reasoning/jaz/session.py#L226), [`_Session.save`](../../../src/librsi/reasoning/jaz/session.py#L238), [`invoke`](../../../src/librsi/reasoning/jaz/driver.py#L12)
+
+**Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost`](../../../tests/test_jaz.py#L134)
+
+### JAZ-003
+
+**covered** · Earlier register verified · Evidence class S
+
+Expose authorized libRSI knowledge, experiment and artifact operations. Offline JAZ sessions produce validated, replayable discoveries within authority
+
+An explicitly granted development case supplies an experiment that measures a generated function. A session-local hypothesis artifact survives replay. Private reads fail, a qualification record is refused at setup and measured residuals flow back only through the granted callback.
+
+**Implementation** — [`Explorer.__post_init__`](../../../src/librsi/reasoning/jaz/session.py#L131), [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`Discovery.artifacts`](../../../src/librsi/reasoning/jaz/session.py#L66)
+
+**Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_grants_and_limits`](../../../tests/test_jaz.py#L150), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177)
+
+### JAZ-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Support iterative hypothesis generation and computational investigation. Offline JAZ sessions produce validated, replayable discoveries within authority
+
+The exploratory loop returns a measured residual to the offline model. Its next command revises the strategy using that value. A second experiment records zero residual, and the new program names the original as its parent. The test also checks replay and separate review.
+
+**Implementation** — [`invoke`](../../../src/librsi/reasoning/jaz/driver.py#L12), [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`Discovery.procedures`](../../../src/librsi/reasoning/jaz/session.py#L52)
+
+**Assertions** — [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51)
+
+### JAZ-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Enable autonomous construction of analytical procedures. Offline JAZ sessions produce validated, replayable discoveries within authority
+
+A model definition produces an executable arithmetic procedure that can be tried and run on a fresh input. Unsupported syntax in an untaken branch and ambiguous input declarations are rejected. A following valid definition runs without inheriting a rejected revision.
+
+**Implementation** — [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`Discovery.candidate`](../../../src/librsi/reasoning/jaz/session.py#L61), [`validate_expression`](../../../src/librsi/representations/expressions.py#L132), [`Procedure.run`](../../../src/librsi/representations/procedure.py#L241)
+
+**Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_untrusted_ambiguous_fields_are_diagnosed_and_never_executed`](../../../tests/test_jaz.py#L217), [`test_jaz_definitions_require_explicit_distinct_inputs`](../../../tests/test_audit_core.py#L154)
+
+### JAZ-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Enable autonomous algorithm and heuristic discovery. Offline JAZ sessions produce validated, replayable discoveries within authority
+
+Model commands construct both arithmetic rules and search heuristics. A generated rule abstains without an incumbent, then proposes a validated point. Another rule changes in response to development error and produces the expected proposal on a separate reviewer input.
+
+**Implementation** — [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`DiscoveredStrategy.propose`](../../../src/librsi/reasoning/jaz/program.py#L59), [`Space.validate`](../../../src/librsi/search/space.py#L213)
+
+**Assertions** — [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177)
+
+### JAZ-007
+
+**covered** · Earlier register verified · Evidence class S
+
+Enable construction of candidate DSPy modules and optimization strategies. Offline JAZ sessions produce validated, replayable discoveries within authority
+
+The define command creates a DSPy predictor and a separate numeric strategy. The predictor runs in a native reasoning action after optimization, and the strategy consumes the best trial's coordinates. Direct arithmetic execution of a DSPy candidate through the exploratory try command is refused.
+
+**Implementation** — [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`DiscoveredStrategy.propose`](../../../src/librsi/reasoning/jaz/program.py#L59), [`dspy_program`](../../../src/librsi/reasoning/dspy/program.py#L26)
+
+**Assertions** — [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177)
+
+### JAZ-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Capture execution provenance, intermediate artifacts, results and resource consumption. Offline JAZ sessions produce validated, replayable discoveries within authority
+
+Journal rows contain the command, observation, completion flag and usage snapshot. Tests check successive model-call counts, experiment charges, token and cost totals, a saved artifact, measured scores and an interrupted call. Logical discovery identity is reproduced independently of timing.
+
+**Implementation** — [`_Session.save`](../../../src/librsi/reasoning/jaz/session.py#L238), [`Discovery.artifacts`](../../../src/librsi/reasoning/jaz/session.py#L66), [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L148), [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61)
+
+**Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost`](../../../tests/test_jaz.py#L134)
+
+### JAZ-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Convert successful discoveries into reusable, versioned procedures. Offline JAZ sessions produce validated, replayable discoveries within authority
+
+The latest definition for each name is rebuilt from the journal as a reusable Procedure. A second definition references its predecessor's root. Reopening reproduces the discovery, and the final arithmetic revision executes on an input outside its exploratory trials.
+
+**Implementation** — [`Discovery.procedures`](../../../src/librsi/reasoning/jaz/session.py#L52), [`Discovery.candidate`](../../../src/librsi/reasoning/jaz/session.py#L61), [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`Procedure.substitute`](../../../src/librsi/representations/procedure.py#L201)
+
+**Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177)
+
+### JAZ-010
+
+**covered** · Earlier register verified · Evidence class S
+
+Enable JAZ to investigate and improve eligible libRSI components. Offline JAZ sessions produce validated, replayable discoveries within authority
+
+A JAZ session investigates a libRSI search strategy through the actual proposal interface. It uses development error to revise the step, reduces the error from two to zero and passes a separately supplied search context. The result is a proposed component revision.
+
+**Implementation** — [`DiscoveredStrategy.propose`](../../../src/librsi/reasoning/jaz/program.py#L59), [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`Discovery.validate`](../../../src/librsi/reasoning/jaz/session.py#L71), [`SearchContext.best`](../../../src/librsi/search/records.py#L89)
+
+**Assertions** — [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179)
+
+### JAZ-011
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement execution limits, cancellation, recovery and capability isolation. Offline JAZ sessions produce validated, replayable discoveries within authority
+
+Turn and model-call limits, cancellation and capability restrictions are exercised offline. An interrupted turn blocks ordinary reopen, still consumes its allowance and can be reconciled only with an explicit boolean. Restored artifacts and the final bill are checked.
+
+**Implementation** — [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L148), [`_Session.load`](../../../src/librsi/reasoning/jaz/session.py#L200), [`_Session.begin`](../../../src/librsi/reasoning/jaz/session.py#L226), [`_Session.execute`](../../../src/librsi/reasoning/jaz/session.py#L259), [`invoke`](../../../src/librsi/reasoning/jaz/driver.py#L12)
+
+**Assertions** — [`test_grants_and_limits`](../../../tests/test_jaz.py#L150), [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost`](../../../tests/test_jaz.py#L134), [`test_recovery_grant_must_be_explicit`](../../../tests/test_jaz.py#L212)
+
+### JAZ-012
+
+**partial** · Earlier register verified · Evidence class S
+
+Implement independent validation of generated procedures before adoption. Offline JAZ sessions produce validated, replayable discoveries within authority
+
+Discovery.validate charges a separate evaluator and binds the verdict to the candidate snapshot and discovery root. Tests cover acceptance, rejection, same-model refusal and non-boolean answers. The calibration example independently qualifies a configuration before adoption.
+
+**Limit** — The standalone validation result is advisory. No test makes adoption of that exact generated procedure conditional on its review receipt or proves that an independently rejected revision cannot enter through a host registration.
+
+**Implementation** — [`Discovery.validate`](../../../src/librsi/reasoning/jaz/session.py#L71), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L98), [`govern`](../../../src/librsi/autonomous/qualification.py#L210)
+
+**Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15)
+
+### DSP-001
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement native DSPy module representations and execution. Run real modules and optimizers with bounded development feedback
+
+The host constructs a real DSPy Predict module from the typed signature, instructions and demonstrations. A two-stage predictor returns the expected final output. Duplicate or reserved fields and incomplete examples fail validation.
+
+**Implementation** — [`dspy_program`](../../../src/librsi/reasoning/dspy/program.py#L26), [`dspy_environment`](../../../src/librsi/reasoning/dspy/program.py#L112), [`_validate`](../../../src/librsi/reasoning/dspy/program.py#L64)
+
+**Assertions** — [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_gepa_can_replace_internal_signatures_and_compose_dspy_modules`](../../../tests/test_dspy.py#L151), [`test_invalid_signatures_and_examples`](../../../tests/test_dspy.py#L75), [`test_predictor_edits_cannot_replace_execution_controls`](../../../tests/test_dspy.py#L237)
+
+### DSP-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Integrate DSPy with existing model providers and reasoning budgets. Run real modules and optimizers with bounded development feedback
+
+The provider bridge presents predictor messages under a derived request and restores the original request on return. Tests check one model call, maximum charges for missing token and cost reports, refusal of a second over-budget request and rejection of stale provider lineage.
+
+**Implementation** — [`reasoning_model`](../../../src/librsi/reasoning/dspy/program.py#L186), [`DSPyBackend.respond`](../../../src/librsi/reasoning/dspy/program.py#L174), [`_Engine.complete`](../../../src/librsi/reasoning/dspy/program.py#L98), [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61)
+
+**Assertions** — [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34), [`test_model_accounting_before_dispatch_and_on_unknown_usage`](../../../tests/test_dspy.py#L80)
+
+### DSP-003
+
+**covered** · Earlier register verified · Evidence class S
+
+Represent DSPy programs as versioned improvement targets. Run real modules and optimizers with bounded development feedback
+
+A DSPy program carries its dependency and configuration identity in a Procedure. The optimization record targets the original snapshot. Assertions check both candidate roots, the winner's parent and the root attached to a later native reasoning result.
+
+**Implementation** — [`dspy_program`](../../../src/librsi/reasoning/dspy/program.py#L26), [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L166), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L177)
+
+**Assertions** — [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236)
+
+### DSP-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Support optimization of instructions, demonstrations, signatures and module composition. Run real modules and optimizers with bounded development feedback
+
+GEPA revises an instruction and, in a separate exercise, adds a demonstration that changes a native explanation. A graph mutation replaces one predictor with two connected through a draft field. The pipeline executes and incompatible outer grants or dependency changes are refused.
+
+**Implementation** — [`_mutate`](../../../src/librsi/reasoning/dspy/optimization.py#L62), [`_check_dspy`](../../../src/librsi/reasoning/dspy/optimization.py#L54), [`_validate`](../../../src/librsi/reasoning/dspy/program.py#L64)
+
+**Assertions** — [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_gepa_can_replace_internal_signatures_and_compose_dspy_modules`](../../../tests/test_dspy.py#L151), [`test_reject_exposed_data_invalid_mutations_and_scores`](../../../tests/test_dspy.py#L208)
+
+### DSP-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Integrate GEPA as a native candidate-generation and optimization strategy. Run real modules and optimizers with bounded development feedback
+
+GEPA's nested development loop produces a revision and a search proposal carrying the saved trace root. When the original program wins, the proposer abstains. Insufficient allowance also causes abstention before any development evaluation is charged.
+
+**Implementation** — [`GEPAProposer.propose`](../../../src/librsi/reasoning/dspy/optimization.py#L245), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L177), [`_Adapter.propose_new_texts`](../../../src/librsi/reasoning/dspy/optimization.py#L127)
+
+**Assertions** — [`test_reflective_search_strategies_and_rejected_proposals`](../../../tests/test_dspy.py#L176), [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105)
+
+### DSP-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Translate libRSI experimental observations into structured optimizer feedback. Run real modules and optimizers with bounded development feedback
+
+The host evaluator maps a measured libRSI Observation to Feedback containing its score, explanation and root. The test checks the root and explanation reaching the reflection prompt and reconciles all measurement references with the original observations.
+
+**Implementation** — [`Feedback`](../../../src/librsi/reasoning/dspy/optimization.py#L25), [`_Adapter.evaluate`](../../../src/librsi/reasoning/dspy/optimization.py#L98), [`_Adapter.make_reflective_dataset`](../../../src/librsi/reasoning/dspy/optimization.py#L122)
+
+**Assertions** — [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105)
+
+### DSP-007
+
+**partial** · Earlier register verified · Evidence class S
+
+Preserve complete optimization provenance and candidate lineage. Run real modules and optimizers with bounded development feedback
+
+Successful optimization records include versioned candidates, parent relationships, measured scores and reflection inputs. Tests reconstruct the recorded winning revision, reconcile observations and verify that a malformed mutation consumes only one reflection call.
+
+**Limit** — An invalid mutation raises before the attempt is appended or an optimization trace is returned. The failure has a ledger charge but no equivalent replayable attempt record.
+
+**Implementation** — [`_Adapter.propose_new_texts`](../../../src/librsi/reasoning/dspy/optimization.py#L127), [`_Adapter.evaluate`](../../../src/librsi/reasoning/dspy/optimization.py#L98), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L177)
+
+**Assertions** — [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_reject_exposed_data_invalid_mutations_and_scores`](../../../tests/test_dspy.py#L208)
+
+### DSP-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Separate development feedback from independent qualification evidence. Run real modules and optimizers with bounded development feedback
+
+The optimizer rejects qualification examples and verification feedback before using them for reflection. The calibration check reopens the saved GEPA trace and restricts the measured readings to the three development inputs. Qualification is recorded separately.
+
+**Implementation** — [`Feedback.__post_init__`](../../../src/librsi/reasoning/dspy/optimization.py#L31), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L177), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L98)
+
+**Assertions** — [`test_reject_exposed_data_invalid_mutations_and_scores`](../../../tests/test_dspy.py#L208), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15)
+
+### DSP-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement JAZ-generated DSPy program construction. Run real modules and optimizers with bounded development feedback
+
+An offline JAZ definition produces a DSPy Predict candidate. Its saved revision enters the actual reasoning backend and is scored before and after a demonstration edit. The resulting proposal preserves the native request lineage.
+
+**Implementation** — [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`dspy_program`](../../../src/librsi/reasoning/dspy/program.py#L26), [`DSPyBackend.respond`](../../../src/librsi/reasoning/dspy/program.py#L174)
+
+**Assertions** — [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236)
+
+### DSP-010
+
+**covered** · Earlier register verified · Evidence class S
+
+Support conversion of successful exploratory procedures into optimized DSPy programs. Run real modules and optimizers with bounded development feedback
+
+Distillation uses observed executions of the final arithmetic revision. A candidate without executions is rejected. The regression optimizes the resulting predictor with GEPA and checks both parent links plus agreement with the source function on a fresh input.
+
+**Implementation** — [`Discovery.distill`](../../../src/librsi/reasoning/jaz/session.py#L96), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L177), [`dspy_environment`](../../../src/librsi/reasoning/dspy/program.py#L112)
+
+**Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_distilled_predictor_competes_with_arithmetic_and_original_program`](../../../tests/test_audit_core.py#L321)
+
+### DSP-011
+
+**covered** · Earlier register verified · Evidence class S
+
+Enable optimization of libRSI's own reasoning procedures. Run real modules and optimizers with bounded development feedback
+
+GEPA optimizes a DSPy implementation of a native explanation task. Its demo edit changes the measured development score from zero to one. The optimized reasoning action retains the same request lineage and records the winning program root under a fixed model-call ceiling.
+
+**Implementation** — [`DSPyBackend.respond`](../../../src/librsi/reasoning/dspy/program.py#L174), [`StructuredReasoner.reason`](../../../src/librsi/reasoning/adapters.py#L30), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L177)
+
+**Assertions** — [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34)
+
+### DSP-012
+
+**covered** · Earlier register verified · Evidence class S
+
+Compare optimized programs against deterministic and alternative implementations. Run real modules and optimizers with bounded development feedback
+
+The optimized predictor and its original version are both scored against the same deterministic arithmetic procedure on a fresh input. Another check compares a native DSPy explanation with the JAZ backend's reference output. These are local functional comparisons with scripted models.
+
+**Implementation** — [`dspy_environment`](../../../src/librsi/reasoning/dspy/program.py#L112), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L177), [`Procedure.run`](../../../src/librsi/representations/procedure.py#L241)
+
+**Assertions** — [`test_distilled_predictor_competes_with_arithmetic_and_original_program`](../../../tests/test_audit_core.py#L321), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15)
+
+## B3 · Stateful search
+
+### SRC-001
+
+**covered** · Earlier register verified · Evidence class S
+
+Define a common, stateful search strategy interface. Multiple strategies, feedback, restart, Pareto and abstention tests pass
+
+Native and custom proposers receive a common SearchContext containing observations, pending exclusions, seed and shared ledger. A provider sees the remaining allowance decrease after each trial. Manual iteration rejects a copied ticket or an out-of-order observation.
+
+**Implementation** — [`Strategy`](../../../src/librsi/search/records.py#L97), [`SearchContext`](../../../src/librsi/search/records.py#L79), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L420)
+
+**Assertions** — [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_mutation_crossover_local_and_constraint_variants`](../../../tests/test_search_engine.py#L353)
+
+### SRC-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Integrate the existing candidate proposal interface with the adaptive learning workflow. Multiple strategies, feedback, restart, Pareto and abstention tests pass
+
+The search bridge builds ranked proposal-only candidates and requires an exact baseline and matching search request. The adaptive loop test checks that a reviewer runs once, the chosen offsets become active and excluding the baseline leaves three charged alternatives.
+
+**Implementation** — [`SearchProposer.propose`](../../../src/librsi/search/bridges.py#L36), [`ProposalBackend.respond`](../../../src/librsi/search/bridges.py#L80), [`AdaptiveLoop.learn`](../../../src/librsi/facade/learning.py#L167)
+
+**Assertions** — [`test_search_output_remains_proposal_only`](../../../tests/test_search_bridges.py#L27), [`test_native_proposal_bound_to_reasoning_request`](../../../tests/test_search_bridges.py#L55), [`test_adaptive_learning_from_search_is_reviewed_before_application`](../../../tests/test_search_bridges.py#L110)
+
+### SRC-003
+
+**covered** · Earlier register verified · Evidence class S
+
+Support iterative proposal, observation and search-state updates. Multiple strategies, feedback, restart, Pareto and abstention tests pass
+
+Each accepted score updates strategy history and earns a gain against the current incumbent. Only a better score becomes the new incumbent. Tests check an exact one-unit reward, the use of transferred history and rejection of saved forecasts or selector settings inconsistent with replayed observations.
+
+**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L297), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248)
+
+**Assertions** — [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_rederive_policy_and_forecast_even_after_outer_checksum_changes`](../../../tests/test_search_engine.py#L499)
+
+### SRC-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Support continuous, discrete, categorical, conditional and structural search spaces. Multiple strategies, feedback, restart, Pareto and abstention tests pass
+
+The space test combines real and integer dimensions with categorical modes and a structured graph choice. It enumerates six valid combinations, checks seeded sampling after serialization and rejects inactive fields, missing parents and noncanonical conditions.
+
+**Implementation** — [`Space.__init__`](../../../src/librsi/search/space.py#L171), [`Space.validate`](../../../src/librsi/search/space.py#L213), [`Space.grid`](../../../src/librsi/search/space.py#L232), [`Space.sample`](../../../src/librsi/search/space.py#L224)
+
+**Assertions** — [`test_conditionals_structures_and_portable_identity`](../../../tests/test_search_engine.py#L43), [`test_reject_ill_defined_dimensions`](../../../tests/test_search_engine.py#L104)
+
+### SRC-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Support discovery of previously unspecified search dimensions. Multiple strategies, feedback, restart, Pareto and abstention tests pass
+
+An authorized discovery can add a parameter conditioned on an existing dimension. The regression reopens its pending ticket, records the result and reopens the completed search without double charging. Disabled discovery, redefinition and invalid parent references are rejected.
+
+**Implementation** — [`Space.extend`](../../../src/librsi/search/space.py#L197), [`_decode_dimensions`](../../../src/librsi/search/space.py#L146), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L157), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L297), [`search_proposal`](../../../src/librsi/reasoning/inference.py#L111)
+
+**Assertions** — [`test_unlisted_dimensions_require_authorization_and_survive_restart`](../../../tests/test_search_engine.py#L251), [`test_discovered_child_survives_issue_observation_and_restart`](../../../tests/test_audit_core.py#L371), [`test_model_proposal_resolves_conditions_against_existing_space`](../../../tests/test_audit_core.py#L416)
+
+### SRC-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement standard optimization method integrations. Multiple strategies, feedback, restart, Pareto and abstention tests pass
+
+The numerical surrogate finds the planted real and integer optima. Z3 enumerates the admissible integer solutions after an exclusion. Optuna returns six valid trials in a conditional space, and local and evolutionary methods both contribute observations.
+
+**Implementation** — [`Quadratic.propose`](../../../src/librsi/search/strategies.py#L145), [`Bayesian.propose`](../../../src/librsi/search/strategies.py#L97), [`ConstraintStrategy.propose`](../../../src/librsi/search/strategies.py#L195), [`Evolution.propose`](../../../src/librsi/search/strategies.py#L55)
+
+**Assertions** — [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279), [`test_mutation_crossover_local_and_constraint_variants`](../../../tests/test_search_engine.py#L353)
+
+### SRC-007
+
+**covered** · Earlier register verified · Evidence class S
+
+Support parallel and sequential search strategies. Multiple strategies, feedback, restart, Pareto and abstention tests pass
+
+A two-worker barrier forces concurrent evaluation and assertions require results in issue order. Sequential ticket handling rejects out-of-order feedback. Restarting a partly observed batch restores the other three tickets and keeps the original four evaluation charges.
+
+**Implementation** — [`search`](../../../src/librsi/search/engine.py#L474), [`SearchSession._batch`](../../../src/librsi/search/engine.py#L428), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L420)
+
+**Assertions** — [`test_parallel_evaluations_accept_in_issue_order`](../../../tests/test_search_engine.py#L173), [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_resume_partly_completed_parallel_batch`](../../../tests/test_search_engine.py#L455)
+
+### SRC-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Support search checkpoints, continuation and cancellation. Multiple strategies, feedback, restart, Pareto and abstention tests pass
+
+The continued search matches the uninterrupted result root. A pending paid proposal resumes with one model call and one evaluation. Cancellation stops new work, and a cancelled or expired child account cannot redispatch a restored ticket. Changed request identity or feedback invalidates the checkpoint.
+
+**Implementation** — [`SearchSession._save`](../../../src/librsi/search/engine.py#L236), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L157), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L280), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320)
+
+**Assertions** — [`test_checkpoint_recovery_rejects_drift_and_changed_observations`](../../../tests/test_search_engine.py#L210), [`test_interrupt_pending_provider_restores_exact_ticket_and_last_charge`](../../../tests/test_search_engine.py#L421), [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_interrupted_search_never_reissues_work_from_a_stopped_branch`](../../../tests/test_audit_controls.py#L117)
+
+### SRC-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement candidate deduplication and equivalence detection. Multiple strategies, feedback, restart, Pareto and abstention tests pass
+
+The host can exclude incumbents and map distinct configurations to one equivalence key. The grid test accepts only four feasible equivalence classes after exclusions. The resumed search visits sixteen distinct points, and outstanding tickets remain distinct through a batch restart.
+
+**Implementation** — [`SearchSession._key`](../../../src/librsi/search/engine.py#L272), [`SearchSession._eligible`](../../../src/librsi/search/engine.py#L275), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320)
+
+**Assertions** — [`test_budget_pareto_equivalence_and_explicit_abstention`](../../../tests/test_search_engine.py#L109), [`test_checkpoint_recovery_rejects_drift_and_changed_observations`](../../../tests/test_search_engine.py#L210), [`test_resume_partly_completed_parallel_batch`](../../../tests/test_search_engine.py#L455)
+
+### SRC-010
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement multi-objective optimization and Pareto frontier maintenance. Multiple strategies, feedback, restart, Pareto and abstention tests pass
+
+The frontier retains incomparable configurations and both alternatives with equal nondominated scores. Dominated trials are removed and the lexicographic best is checked separately. Inconsistent score lengths fail both observation and Pareto ranking.
+
+**Implementation** — [`pareto`](../../../src/librsi/search/records.py#L60), [`SearchResult.front`](../../../src/librsi/search/records.py#L126), [`SearchResult.best`](../../../src/librsi/search/records.py#L130), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L297)
+
+**Assertions** — [`test_budget_pareto_equivalence_and_explicit_abstention`](../../../tests/test_search_engine.py#L109), [`test_rederive_policy_and_forecast_even_after_outer_checksum_changes`](../../../tests/test_search_engine.py#L499), [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152)
+
+### SRC-011
+
+**covered** · Earlier register verified · Evidence class S
+
+Support explicit abstention when no justified candidate exists. Multiple strategies, feedback, restart, Pareto and abstention tests pass
+
+A custom method returning None produces an abstained result with no best trial. Grid exhaustion and budget exhaustion have separate outcomes. The native bridge raises Abstained when no development candidates remain or when the adaptive investigation lacks competing candidates.
+
+**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320), [`SearchProposer.propose`](../../../src/librsi/search/bridges.py#L36), [`ProposalBackend.respond`](../../../src/librsi/search/bridges.py#L80)
+
+**Assertions** — [`test_budget_pareto_equivalence_and_explicit_abstention`](../../../tests/test_search_engine.py#L109), [`test_search_output_remains_proposal_only`](../../../tests/test_search_bridges.py#L27), [`test_native_proposal_bound_to_reasoning_request`](../../../tests/test_search_bridges.py#L55)
+
+### SRC-012
+
+**covered** · Earlier register verified · Evidence class S
+
+Support composition of heterogeneous search strategies. Multiple strategies, feedback, restart, Pareto and abstention tests pass
+
+A restricted portfolio issues local and evolutionary proposals. Adaptive search allocates across at least four methods, synthesizes reusable hybrids and executes them. The calibration test also attributes three distinct proposals to JAZ, DSPy and GEPA under one search budget.
+
+**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`Hybrid.propose`](../../../src/librsi/search/portfolio.py#L105), [`_invent`](../../../src/librsi/search/portfolio.py#L133), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320)
+
+**Assertions** — [`test_mutation_crossover_local_and_constraint_variants`](../../../tests/test_search_engine.py#L353), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15)
+
+## B7 · Adaptive strategy selection
+
+### MAS-001
+
+**covered** · Earlier register verified · Evidence class S
+
+Develop a representation of problem characteristics and search conditions. Assess on unseen tasks against fixed equal budgets
+
+Selector contexts describe conditional and structural dimensions, family, shape, trial allowance and score semantics. Tests distinguish scale changes from renaming and reject incompatible histories. The portfolio comparison applies frozen policies to a common unseen task list under matched budgets.
+
+**Implementation** — [`characterize`](../../../src/librsi/search/portfolio.py#L42), [`TaskContext.from_problem`](../../../src/librsi/_strategy_evidence.py#L115), [`TaskContext.relatedness`](../../../src/librsi/_strategy_evidence.py#L157), [`compare`](../../../examples/search_portfolio.py#L64)
+
+**Assertions** — [`test_conditionals_structures_and_portable_identity`](../../../tests/test_search_engine.py#L43), [`test_task_characterization_uses_structure_without_reading_labels`](../../../tests/test_strategy_memory.py#L240), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+### MAS-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Maintain historical performance distributions for every strategy. Assess on unseen tasks against fixed equal budgets
+
+The portfolio keeps up to 128 rewards per method and context. Tests compare each method’s samples to actual trial rewards, preserve paid failures across reload and recover compatible development history without changing active settings. Held-out arms include a frozen learned history.
+
+**Implementation** — [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`StrategyMemory.observe`](../../../src/librsi/strategy_memory.py#L240), [`_bounded`](../../../src/librsi/strategy_memory.py#L178), [`Journal.selector`](../../../src/librsi/autonomous/journal.py#L161), [`compare`](../../../examples/search_portfolio.py#L64)
+
+**Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_large_histories_keep_early_failures_and_bound_native_priors`](../../../tests/test_strategy_memory.py#L283), [`test_replay_and_import_preserve_failures`](../../../tests/test_strategy_memory.py#L115), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+### MAS-003
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement autonomous selection of applicable search methods. Assess on unseen tasks against fixed equal budgets
+
+The adaptive menu depends on space structure. Tests select a numeric optimizer first on a real space, demonstrate solver abstention for unsupported spaces and switch to grid after learning on a discrete family. The held-out study compares the adaptive menu with four fixed methods.
+
+**Implementation** — [`Portfolio.__init__`](../../../src/librsi/search/portfolio.py#L186), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320), [`compare`](../../../examples/search_portfolio.py#L64)
+
+**Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279), [`test_revision_drives_native_search`](../../../tests/test_strategy_memory.py#L47), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+### MAS-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement adaptive allocation of budget among competing search methods. Assess on unseen tasks against fixed equal budgets
+
+Each issued ticket charges its chosen method under the shared allowance. With equal five-trial budgets, the test changes which method gets the final evaluation as gains flatten. The unseen comparison counts initial measurements and development against every arm’s total allowance.
+
+**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L280), [`compare`](../../../examples/search_portfolio.py#L64)
+
+**Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+### MAS-005
+
+**partial** · Earlier register verified · Evidence class S
+
+Implement contextual multi-armed bandit methods for strategy selection. Assess on unseen tasks against fixed equal budgets
+
+The contextual upper-confidence rule combines observed rewards, a discounted family prior and a count-dependent exploration term. Tests check positive prior weight in a compatible context, zero weight after a family change and a changed allocation when outcomes differ. The held-out comparison includes both cold and transferred selectors.
+
+**Limit** — The controlled method-switch test sets the exploration coefficient to zero. The held-out comparison measures the complete policy and does not isolate the upper-confidence exploration term or assert its response to unequal sample counts.
+
+**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L297), [`compare`](../../../examples/search_portfolio.py#L64)
+
+**Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+### MAS-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Estimate expected improvement, uncertainty and information gain. Assess on unseen tasks against fixed equal budgets
+
+For three observations with one win the test checks expected gain of one third, success probability of 0.4, posterior deviation of 0.2 and expected variance reduction of 0.24 divided by 36. Separate task contrasts include failures and effort. Held-out trials compare the selector against fixed arms.
+
+**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`_forecast`](../../../src/librsi/strategy_memory.py#L126), [`compare`](../../../examples/search_portfolio.py#L64)
+
+**Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_utility_contrasts_include_failed_and_partial_work`](../../../tests/test_strategy_memory.py#L202), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+### MAS-007
+
+**covered** · Earlier register verified · Evidence class S
+
+Detect stagnation and diminishing returns. Assess on unseen tasks against fixed equal budgets
+
+A zero-reward streak stops search after four trials at patience two. Session spending separately checks successive marginal-return bounds, redirects to a funded alternative and distinguishes uncertain returns. A matched-budget study evaluates plateau and exploration policies on held-out seeds.
+
+**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320), [`Policy._checks`](../../../src/librsi/sessions/policies.py#L239), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`trial`](../../../benchmarks/exploration.py#L191), [`compare`](../../../examples/search_portfolio.py#L64)
+
+**Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_ext_019_diminishing`](../../../tests/test_return_forecasts.py#L133), [`test_exploration_design`](../../../tests/test_exploration_study.py#L16), [`test_retained_exploration`](../../../tests/test_exploration_study.py#L50), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+### MAS-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Promote diversity where search strategies converge prematurely. Assess on unseen tasks against fixed equal budgets
+
+On a plateau the selector rewards less-tried methods. A controlled five-evaluation comparison changes the last method from the numeric optimizer to local search only with stalled scores and the diversity term enabled. The ordinary selector also competes on the same unseen workloads as fixed methods.
+
+**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320), [`compare`](../../../examples/search_portfolio.py#L64)
+
+**Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+### MAS-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Develop adaptive sequences of optimization methods. Assess on unseen tasks against fixed equal budgets
+
+Feedback from each accepted ticket changes later method ranking. Tests distinguish two schedules after different observations, reproduce the uninterrupted result after restart and reject a rewritten forecast. The unseen comparison retains each arm’s trial sequence and recomputes its best score.
+
+**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L420), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L157), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`compare`](../../../examples/search_portfolio.py#L64)
+
+**Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_checkpoint_recovery_rejects_drift_and_changed_observations`](../../../tests/test_search_engine.py#L210), [`test_rederive_policy_and_forecast_even_after_outer_checksum_changes`](../../../tests/test_search_engine.py#L499), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+## B10 · Algorithm invention
+
+### MAS-010
+
+**covered** · Earlier register verified · Evidence class S
+
+Support autonomous composition of hybrid optimization algorithms. Assess on unseen tasks against fixed equal budgets
+
+Adaptive search ranks the observed parent strategies and splices their proposals in a bounded arithmetic expression. The test freezes a hybrid that ran during development, then checks three probes per arm against fixed random search on each of three unseen objectives.
+
+**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`_invent`](../../../src/librsi/search/portfolio.py#L133), [`Hybrid.propose`](../../../src/librsi/search/portfolio.py#L105)
+
+**Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks`](../../../tests/test_audit_lifecycle.py#L185), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+## B7 · Adaptive strategy selection
+
+### MAS-011
+
+**covered** · Earlier register verified · Evidence class N
+
+Enable search strategies themselves to become improvement targets. Assess on unseen tasks against fixed equal budgets
+
+Search settings become candidate revisions evaluated against the original selector on unseen tasks with equal probe counts. Tests examine both acceptance and rejection, charge development and evaluation, and verify that a separately approved revision governs a later search after restart.
+
+**Implementation** — [`selector_space`](../../../src/librsi/search/portfolio.py#L18), [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`run`](../../../examples/verified_selector.py#L39), [`compare`](../../../examples/search_portfolio.py#L64)
+
+**Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+### MAS-012
+
+**covered** · Earlier register verified · Evidence class S
+
+Develop transferable algorithm-selection policies. Assess on unseen tasks against fixed equal budgets
+
+A reusable revision carries evidence and compatible method priors. Tests price equal three-evaluation downstream arms, reject overlap with source tasks and resume a qualified selector that changes the next method. The held-out comparison charges the learned arm for its development work and tests the reuse decision against its adjusted lower bound.
+
+**Implementation** — [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L275), [`Journal.selector`](../../../src/librsi/autonomous/journal.py#L161), [`select`](../../../src/librsi/autonomous/adaptation.py#L206), [`compare`](../../../examples/search_portfolio.py#L64)
+
+**Assertions** — [`test_revision_drives_native_search`](../../../tests/test_strategy_memory.py#L47), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+### MAS-013
+
+**partial** · Earlier register verified · Evidence class S
+
+Maintain uncertainty about strategy effectiveness in unfamiliar conditions. Assess on unseen tasks against fixed equal budgets
+
+Unfamiliar families start without transferred weight and untried methods retain positive uncertainty. Tests reject incompatible versions, features and allowances, verify zero prior weight after a context change and check greater uncertainty for an untried method. The cold arm shares the held-out comparison budget.
+
+**Limit** — The changed-family assertion checks that prior weight resets. Positive uncertainty is checked for compatible transfers and newly tried methods, leaving the first posterior under an unfamiliar family without a direct check against an equal-budget cold start.
+
+**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`TaskContext.relatedness`](../../../src/librsi/_strategy_evidence.py#L157), [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L275), [`compare`](../../../examples/search_portfolio.py#L64)
+
+**Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+## B10 · Algorithm invention
+
+### MAS-014
+
+**covered** · Earlier register verified · Evidence class S
+
+Support autonomous invention of previously unavailable search methods. Assess on unseen tasks against fixed equal budgets
+
+The portfolio creates named search programs from new expression trees and executes them as strategies. Tests recover the name from its saved expression, check that two different parents contributed and independently recompute paired returns on unseen objectives at equal trial counts.
+
+**Implementation** — [`_invent`](../../../src/librsi/search/portfolio.py#L133), [`Hybrid.name`](../../../src/librsi/search/portfolio.py#L99), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248)
+
+**Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks`](../../../tests/test_audit_lifecycle.py#L185)
+
+## B7 · Adaptive strategy selection
+
+### MAS-015
+
+**covered** · Earlier register verified · Evidence class S
+
+Compare adaptive, learned and fixed search policies under equivalent budgets. Assess on unseen tasks against fixed equal budgets
+
+Four fixed methods, cold adaptation and a frozen transferred selector each receive 360 evaluations including training. The test recomputes scores, invoices and adjusted paired effects on 24 held-out tasks. A separate study reconciles setup, test calls and unused capacity under matched caps.
+
+**Implementation** — [`run_problem`](../../../examples/search_portfolio.py#L26), [`compare`](../../../examples/search_portfolio.py#L64), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
+
+**Assertions** — [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_contextual_full_invoices_and_failures`](../../../tests/test_contextual_study.py#L57)
+
+## B9 · Evaluator development
+
+### EVA-001
+
+**covered** · Earlier register verified · Evidence class S
+
+Represent objectives independently of available measurements. Discriminate useful, misleading and overfit proxies on separate cases
+
+Intake keeps the requested objective before choosing a measured criterion. Tests preserve the original statement across restart, ask for missing inputs without starting a run and reject use of an evaluator under a changed objective.
+
+**Implementation** — [`IntakeRequest`](../../../src/librsi/intake/records.py#L25), [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L131), [`Objective`](../../../src/librsi/objectives.py#L35), [`EvaluatorPlan`](../../../src/librsi/evaluators.py#L96)
+
+**Assertions** — [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106), [`test_missing_information_creates_no_run_and_returns_specific_questions`](../../../tests/test_goal_intake.py#L136), [`test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined`](../../../tests/test_evaluators.py#L114)
+
+### EVA-002
+
+**partial** · Earlier register verified · Evidence class S
+
+Infer intermediate objectives and success criteria. Discriminate useful, misleading and overfit proxies on separate cases
+
+Intake selects a registered metric and effect threshold, with tests checking two proposed hypotheses and rejection of invented metrics. Free text outside the recognized direction syntax maps to a host utility.
+
+**Limit** — The test demonstrates translation to an available criterion. It does not derive and validate an intermediate objective as a predictor of the original goal.
+
+**Implementation** — [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L131), [`Objective.interpret`](../../../src/librsi/objectives.py#L86)
+
+**Assertions** — [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106), [`test_model_cannot_invent_metrics_or_weaken_host_floor`](../../../tests/test_goal_intake.py#L169), [`test_objectives_keep_primary_directions_absolute_constraints_and_valid_values`](../../../tests/test_autonomous.py#L190)
+
+### EVA-003
+
+**covered** · Earlier register verified · Evidence class S
+
+Develop candidate metrics and evaluation procedures. Discriminate useful, misleading and overfit proxies on separate cases
+
+The evaluator fits individual and joint signal weights on development references, removes a renamed duplicate and screens alternatives on validation cases. The tests check the selected predictor, fitting charges and rejection when its held-out relationship reverses.
+
+**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L314), [`_fit`](../../../src/librsi/evaluators.py#L291), [`Proxy.predict`](../../../src/librsi/evaluators.py#L74)
+
+**Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94)
+
+### EVA-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Identify measurable proxies for difficult objectives. Discriminate useful, misleading and overfit proxies on separate cases
+
+The proxy search identifies an observable predictor of a separately supplied outcome. Tests exclude the misleading length signal and show that a development winner scoring worse on direct measurements leaves the baseline active.
+
+**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L314), [`evaluate_proxy`](../../../src/librsi/evaluators.py#L154), [`CalibratedEvaluator.development`](../../../src/librsi/autonomous/calibration.py#L111)
+
+**Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
+
+### EVA-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Evaluate whether proposed proxies predict desired outcomes. Discriminate useful, misleading and overfit proxies on separate cases
+
+On separate qualification families, the useful predictor reaches unit predictive skill and the incumbent has negative skill. Reversing the held-out signal makes the same frozen challenger fail, as does high uncertainty from too few families.
+
+**Implementation** — [`evaluate_proxy`](../../../src/librsi/evaluators.py#L154), [`develop_evaluator`](../../../src/librsi/evaluators.py#L314)
+
+**Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94)
+
+### EVA-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Generate counterexamples and investigate metric exploitation. Discriminate useful, misleading and overfit proxies on separate cases
+
+The nuisance check changes one signal between its extremes with the reference outcome fixed. Tests find both a reference error and a nuisance exploit on the length proxy, no counterexamples on its replacement and an error when the declared nuisance signal is missing.
+
+**Implementation** — [`evaluate_proxy`](../../../src/librsi/evaluators.py#L154), [`Counterexample`](../../../src/librsi/evaluators.py#L134)
+
+**Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_external_review_and_preconditions`](../../../tests/test_evaluators.py#L155)
+
+### EVA-007
+
+**covered** · Earlier register verified · Evidence class S
+
+Compare independent evaluators against externally established references. Discriminate useful, misleading and overfit proxies on separate cases
+
+The incumbent and frozen challenger predict the same host-supplied external labels. Tests check 32 independent family contrasts, opposite error directions after a reference reversal and retention of the incumbent on failure.
+
+**Implementation** — [`ReferenceCase`](../../../src/librsi/evaluators.py#L31), [`develop_evaluator`](../../../src/librsi/evaluators.py#L314), [`evaluate_proxy`](../../../src/librsi/evaluators.py#L154)
+
+**Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94)
+
+### EVA-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Measure evaluator calibration, reliability and disagreement. Discriminate useful, misleading and overfit proxies on separate cases
+
+The quality report measures calibration by prediction bin, squared-error skill, absolute error and threshold disagreement. Tests contrast complete disagreement with zero disagreement, leave skill undefined for a constant reference and reject an underpowered apparent improvement.
+
+**Implementation** — [`EvaluatorQuality`](../../../src/librsi/evaluators.py#L143), [`evaluate_proxy`](../../../src/librsi/evaluators.py#L154), [`develop_evaluator`](../../../src/librsi/evaluators.py#L314)
+
+**Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_external_review_and_preconditions`](../../../tests/test_evaluators.py#L155)
+
+### EVA-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Support autonomous improvement and replacement of evaluators. Discriminate useful, misleading and overfit proxies on separate cases
+
+A qualifying replacement becomes the active development predictor. Tests show that a strong incumbent prevents a needless final look, a failed challenger leaves the incumbent in place and a proposed target still faces direct qualification.
+
+**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L314), [`EvaluatorResult.active`](../../../src/librsi/evaluators.py#L239), [`CalibratedEvaluator.development`](../../../src/librsi/autonomous/calibration.py#L111)
+
+**Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_no_valid_challenger_skips_qualification`](../../../tests/test_evaluators.py#L106), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
+
+### EVA-010
+
+**covered** · Earlier register verified · Evidence class S
+
+Maintain separate development, validation and final qualification evidence. Discriminate useful, misleading and overfit proxies on separate cases
+
+The calibration ledger reserves development, validation and qualification cohorts before fitting and records each exposure. Tests reconstruct the three stages, reject overlapping families before any charge and reject target cases that repeat calibration inputs under different names.
+
+**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L314), [`EvidenceLedger.reserve`](../../../src/librsi/experimental/evidence.py#L67), [`CalibratedEvaluator.validate_monitor`](../../../src/librsi/autonomous/calibration.py#L92)
+
+**Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_inadequate_information_or_overlap_rejects_before_fit`](../../../tests/test_evaluators.py#L137), [`test_calibration_disjoint_from_all_cases_and_families_before_calls`](../../../tests/test_calibrated_evaluation.py#L133)
+
+### EVA-011
+
+**covered** · Earlier register verified · Evidence class S
+
+Support objective decomposition and multi-objective tradeoffs. Discriminate useful, misleading and overfit proxies on separate cases
+
+Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail.
+
+**Implementation** — [`Goal`](../../../src/librsi/sessions/metrics.py#L199), [`LearningPolicy`](../../../src/librsi/facade/learning_records.py#L109), [`Objective.compare`](../../../src/librsi/objectives.py#L117), [`Survey.secondary_regresses`](../../../src/librsi/autonomous/qualification.py#L68)
+
+**Assertions** — [`test_combined_goals_share_an_executable_contract`](../../../tests/test_goal_contracts.py#L329), [`test_pareto_preserves_tradeoffs_and_verification_checks_guardrails`](../../../tests/test_learning_objectives.py#L98), [`test_direct_constraints_validation_and_monitoring`](../../../tests/test_calibrated_evaluation.py#L99)
+
+### EVA-012
+
+**covered** · Earlier register verified · Evidence class S
+
+Preserve user objectives and protected criteria during recursive optimization. Discriminate useful, misleading and overfit proxies on separate cases
+
+Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes.
+
+**Implementation** — [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L87), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`EvaluatorResult.measure`](../../../src/librsi/evaluators.py#L246)
+
+**Assertions** — [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L425), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L153), [`test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined`](../../../tests/test_evaluators.py#L114)
+
+### EVA-013
+
+**covered** · Earlier register verified · Evidence class S
+
+Detect changes to evaluation criteria that would artificially improve reported performance. Discriminate useful, misleading and overfit proxies on separate cases
+
+The development seal binds the plan and incumbent to the calibration references. Tests reject reversing the objective on a qualified report in both measurement and evaluator construction, reject changed scorer identity and require matching registered references for legacy replay.
+
+**Implementation** — [`EvaluatorResult._require_plan`](../../../src/librsi/evaluators.py#L225), [`CalibratedEvaluator.__post_init__`](../../../src/librsi/autonomous/calibration.py#L32), [`_restore_report`](../../../src/librsi/sessions/studies.py#L429), [`bind`](../../../src/librsi/autonomous/journal.py#L39)
+
+**Assertions** — [`test_qualified_evaluator_cannot_be_rebound_to_a_changed_plan`](../../../tests/test_audit_lifecycle.py#L118), [`test_legacy_evaluator_requires_the_registered_reference_rows`](../../../tests/test_audit_lifecycle.py#L128), [`test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined`](../../../tests/test_evaluators.py#L114), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
+
+### EVA-014
+
+**covered** · Earlier register verified · Evidence class S
+
+Establish independent qualification procedures for new evaluation methods. Discriminate useful, misleading and overfit proxies on separate cases
+
+One preselected challenger and its incumbent reach a separate family-level qualification comparison. Tests reject missing or substituted seals, check the lower Hoeffding bound against the declared threshold and prevent another choice after a failed final comparison.
+
+**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L314), [`EvidenceLedger.seal`](../../../src/librsi/experimental/evidence.py#L126), [`CalibratedEvaluator.__post_init__`](../../../src/librsi/autonomous/calibration.py#L32)
+
+**Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_calibration_requires_qualified_report_and_original_seals`](../../../tests/test_calibrated_evaluation.py#L178), [`test_calibration_disjoint_from_all_cases_and_families_before_calls`](../../../tests/test_calibrated_evaluation.py#L133)
+
+## B4 · Experimental controls
+
+### EXP-001
+
+**covered** · Earlier register verified · Evidence class S
+
+Integrate existing matched-comparison development into standard workflows. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+The adaptive loop constructs a common-cohort risk policy and the host supplies matched case assignments. An opted-in procedure passes adoption and restart. Selection tests replay matched gains, omit incomplete pairs and withhold approval on conflicting reviews.
+
+**Implementation** — [`AdaptiveLoop.learn`](../../../src/librsi/facade/learning.py#L167), [`LearningHost.compare`](../../../src/librsi/facade/learning_host.py#L306), [`ComparativeSelectionPolicy.select`](../../../src/librsi/comparison/policy.py#L481), [`paired_intervals`](../../../src/librsi/comparison/paired.py#L149)
+
+**Assertions** — [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151), [`test_constant_gain_preserves_matching_and_replays`](../../../tests/test_paired_comparison.py#L136), [`test_only_complete_pairs_contribute_even_with_one_invalid_arm`](../../../tests/test_paired_comparison.py#L186), [`test_disagreement_never_qualifies_for_reviewed_selection_or_renewal`](../../../tests/test_review_agreement.py#L55)
+
+### EXP-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement statistical power and sample-size estimation. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+The paired Student calculation uses a noncentral distribution and adjusts for candidates and planned looks. Tests check null power, a small-sample tail, the first integer attaining 80% power and rejection when the cap cannot reach it.
+
+**Implementation** — [`paired_power`](../../../src/librsi/experimental/statistics.py#L87), [`sample_size`](../../../src/librsi/experimental/statistics.py#L108), [`PairedDesign.adjusted_alpha`](../../../src/librsi/comparison/records.py#L136)
+
+**Assertions** — [`test_signed_differences_power_and_smallest_sample`](../../../tests/test_experimental.py#L96)
+
+### EXP-003
+
+**covered** · Earlier register verified · Evidence class S
+
+Support sequential experimentation and valid early stopping. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+Scheduled Hoeffding intervals spend error across candidates and looks. Tests distinguish early success, futility and final uncertainty, replay an interim checkpoint and reject further observations after stopping. Exact fair-sign tail sums check the family error bound under independent sampling.
+
+**Implementation** — [`SequentialStudy.observe`](../../../src/librsi/experimental/statistics.py#L201), [`SequentialStudy.from_dict`](../../../src/librsi/experimental/statistics.py#L255), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
+
+**Assertions** — [`test_sequential_interim_spending_checkpoint_and_terminal_stop`](../../../tests/test_experimental.py#L139), [`test_invalid_sequential_schedule`](../../../tests/test_experimental.py#L169), [`test_bounded_intervals_control_error_across_looks_under_independent_binary_sampling`](../../../tests/test_audit_controls.py#L264)
+
+### EXP-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Support Bayesian experimental design. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+The designer normalizes the prior and revises it with binary likelihoods. The pilot moves one hypothesis to 0.9 and the reference moves the other to 1. Impossible observations and a cancelled final callback leave the recorded history empty.
+
+**Implementation** — [`BayesianDesign.__init__`](../../../src/librsi/experimental/design.py#L63), [`BayesianDesign.observe`](../../../src/librsi/experimental/design.py#L107)
+
+**Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174), [`test_discovery_preconditions_and_impossible_results`](../../../tests/test_experimental.py#L197), [`test_final_bayesian_probe_cannot_update_the_posterior_after_cancellation`](../../../tests/test_audit_controls.py#L289)
+
+### EXP-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement expected-information-gain calculations where applicable. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+Predictive entropy minus expected conditional entropy yields one bit for a perfect binary discriminator and about 0.531 bits for the noisy pilot. The test checks lower remaining information after the pilot and no further choice after certainty.
+
+**Implementation** — [`BayesianDesign.information_gain`](../../../src/librsi/experimental/design.py#L84), [`_entropy`](../../../src/librsi/experimental/design.py#L44)
+
+**Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174)
+
+### EXP-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Support multi-fidelity experimentation. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+Each fidelity has a cost, likelihoods and an evidence family. The test selects the inexpensive pilot before the high-fidelity reference, refuses a second probe on the exposed family and charges 11 compute units for the two outcomes.
+
+**Implementation** — [`Probe`](../../../src/librsi/experimental/design.py#L20), [`BayesianDesign.choose`](../../../src/librsi/experimental/design.py#L91), [`BayesianDesign.observe`](../../../src/librsi/experimental/design.py#L107)
+
+**Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174)
+
+### EXP-007
+
+**covered** · Earlier register verified · Evidence class S
+
+Develop autonomous selection of discriminating experiments. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+The investigation selects an affordable, informative probe by expected bits per compute unit and reconsiders after each observation. Tests cover insufficient funds, switching probes, exhaustion of useful evidence and a paid cancellation before posterior update.
+
+**Implementation** — [`BayesianDesign.choose`](../../../src/librsi/experimental/design.py#L91), [`BayesianDesign.investigate`](../../../src/librsi/experimental/design.py#L123)
+
+**Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174), [`test_final_bayesian_probe_cannot_update_the_posterior_after_cancellation`](../../../tests/test_audit_controls.py#L289)
+
+### EXP-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Expand component ablation and interaction analysis. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+Paired deletions expose interactions and condition-specific harm even when the mean effect is zero. Tests reject incomplete cells, distinguish exhaustive and unverified minima, and charge 16 evaluations for the lifecycle study without changing the active configuration.
+
+**Implementation** — [`component_plan`](../../../src/librsi/components.py#L60), [`analyze_components`](../../../src/librsi/components.py#L195), [`investigate_components`](../../../src/librsi/lifecycle/components.py#L32)
+
+**Assertions** — [`test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions`](../../../tests/test_components.py#L36), [`test_nonmonotonic_minima_need_more_than_failed_single_deletions`](../../../tests/test_components.py#L52), [`test_incomplete_or_ambiguous_measurements_fail_closed`](../../../tests/test_components.py#L95), [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225)
+
+### EXP-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement causal hypothesis and intervention representations. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+An intervention binds a hypothesis, frozen controls and a change to declared settings. The test checks the reported intervention digest, matched score direction and rejection of unknown or unchanged settings.
+
+**Implementation** — [`Intervention.__post_init__`](../../../src/librsi/experimental/design.py#L146), [`Intervention.treatment`](../../../src/librsi/experimental/design.py#L156), [`counterfactual`](../../../src/librsi/experimental/design.py#L210)
+
+**Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218)
+
+### EXP-010
+
+**covered** · Earlier register verified · Evidence class S
+
+Support controlled counterfactual investigations. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+Counterfactual execution uses the same input, environment and seed for each control and treatment and alternates order. Tests check the first four calls, observed signed effects, total evaluations and rejection when the last measurement misses its deadline.
+
+**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L210), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
+
+**Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218), [`test_final_counterfactual_measurement_cannot_claim_replication_after_deadline`](../../../tests/test_audit_controls.py#L306)
+
+### EXP-011
+
+**covered** · Earlier register verified · Evidence class S
+
+Track experimental dependencies, repeated measurements and correlated observations. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+Matched observations collapse repeats within a pair and then pairs within an independent cluster. Four measurements produce two independent units with mean gain 2 and the corresponding Student bound. Missing-arm and minimum-cluster checks can withhold a conclusion.
+
+**Implementation** — [`_observations`](../../../src/librsi/comparison/paired.py#L106), [`paired_intervals`](../../../src/librsi/comparison/paired.py#L149), [`counterfactual`](../../../src/librsi/experimental/design.py#L210)
+
+**Assertions** — [`test_repeated_samples_and_related_pairs_do_not_inflate_precision_or_weight`](../../../tests/test_paired_comparison.py#L168), [`test_only_complete_pairs_contribute_even_with_one_invalid_arm`](../../../tests/test_paired_comparison.py#L186), [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218)
+
+### EXP-012
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement general evidence-family isolation and exposure tracking. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+The registry rejects reused identifiers, payloads and declared families across stages. Tests replay exposure history without payloads, require a frozen scorer and candidates for protected reads, and reject alternate casing of any stored fingerprint even with a recomputed digest.
+
+**Implementation** — [`EvidenceLedger._reserve`](../../../src/librsi/experimental/evidence.py#L99), [`EvidenceLedger.seal`](../../../src/librsi/experimental/evidence.py#L126), [`EvidenceLedger.expose`](../../../src/librsi/experimental/evidence.py#L138), [`EvidenceLedger.from_dict`](../../../src/librsi/experimental/evidence.py#L160)
+
+**Assertions** — [`test_split_families_binding_and_exposures_survive_restart_without_payloads`](../../../tests/test_experimental.py#L33), [`test_split_validation_and_typed_cases`](../../../tests/test_experimental.py#L73), [`test_evidence_resume_rejects_noncanonical_identity_aliases`](../../../tests/test_audit_controls.py#L151)
+
+### EXP-013
+
+**covered** · Earlier register verified · Evidence class S
+
+Account for multiple comparisons and adaptive candidate selection. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+The comparison policy divides alpha across criteria, candidates and looks. Tests reject excess candidates, changed assignments, mid-study roster changes and a replacement for an already sealed candidate. A bounded binary example checks simultaneous error control.
+
+**Implementation** — [`PairedDesign.adjusted_alpha`](../../../src/librsi/comparison/records.py#L136), [`validate_parallel`](../../../src/librsi/comparison/paired.py#L202), [`SequentialStudy.observe`](../../../src/librsi/experimental/statistics.py#L201), [`EvidenceLedger.seal`](../../../src/librsi/experimental/evidence.py#L126)
+
+**Assertions** — [`test_comparisons_and_looks_spend_one_predeclared_error_budget`](../../../tests/test_paired_comparison.py#L218), [`test_sequential_interim_spending_checkpoint_and_terminal_stop`](../../../tests/test_experimental.py#L139), [`test_split_families_binding_and_exposures_survive_restart_without_payloads`](../../../tests/test_experimental.py#L33), [`test_bounded_intervals_control_error_across_looks_under_independent_binary_sampling`](../../../tests/test_audit_controls.py#L264)
+
+### EXP-014
+
+**covered** · Earlier register verified · Evidence class S
+
+Detect biased or unrepresentative experimental samples. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+Observed strata are compared with a declared target mixture. The test detects the missing large stratum and an unexpected category, checks total variation of 0.5 and rejects an invalid target mixture.
+
+**Implementation** — [`sample_balance`](../../../src/librsi/experimental/design.py#L171)
+
+**Assertions** — [`test_sample_shift_and_missing_strata`](../../../tests/test_experimental.py#L272)
+
+### EXP-015
+
+**covered** · Earlier register verified · Evidence class S
+
+Test robustness across environments and operating conditions. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+The robustness decision requires every environment and executor to clear its adjusted lower bound. The test checks an alpha allocation of 0.05 over four comparisons and a loss of robustness when one environment reverses the sign.
+
+**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L210), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
+
+**Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218)
+
+### EXP-016
+
+**covered** · Earlier register verified · Evidence class S
+
+Support replication of consequential findings through independent execution. Test statistical coverage assumptions, invalid evidence and review disagreements
+
+The host supplies separate executors and the report requires robust effects across them. Tests accept independent runner instances, reject both a repeated function and two references to the same instance method before spending, and prevent an expired final callback from establishing replication.
+
+**Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L210)
+
+**Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218), [`test_aliases_of_one_bound_executor_do_not_establish_independent_replication`](../../../tests/test_audit_controls.py#L165), [`test_final_counterfactual_measurement_cannot_claim_replication_after_deadline`](../../../tests/test_audit_controls.py#L306)
+
+## B8 · Knowledge transfer
+
+### KNW-001
+
+**covered** · Earlier register verified · Evidence class S
+
+Extend existing knowledge records to cover strategies, algorithms, procedures and optimization histories. Persist discoveries, scope sharing and measure negative transfer
+
+Discovery stores the procedure, kind, run, features, gain and typed source references in a native observation. Tests retrieve strategy history after reopening SQLite, propagate invalidation to an algorithm record and trace a transferred configuration back to its donor.
+
+**Implementation** — [`Discovery.__post_init__`](../../../src/librsi/discovery/records.py#L67), [`DiscoveryLibrary.record`](../../../src/librsi/discovery/library.py#L129), [`run`](../../../src/librsi/autonomous/engine.py#L320)
+
+**Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_transitive_invalidation_and_independent_requalification`](../../../tests/test_discovery.py#L104), [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116)
+
+### KNW-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Represent applicability conditions and limitations of discoveries. Persist discoveries, scope sharing and measure negative transfer
+
+Discovery requires the recorded context to satisfy its own requirements and retains named limitations. Tests reject missing features, malformed limitation lists and use under a different evaluator revision before recommending a procedure.
+
+**Implementation** — [`Discovery.__post_init__`](../../../src/librsi/discovery/records.py#L67), [`DiscoveryLibrary._applicable`](../../../src/librsi/discovery/library.py#L187), [`DiscoveryLibrary.replicate`](../../../src/librsi/discovery/library.py#L294)
+
+**Assertions** — [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72), [`test_discovery_rejects_ambiguous_observations`](../../../tests/test_discovery.py#L247), [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180)
+
+### KNW-003
+
+**covered** · Earlier register verified · Evidence class S
+
+Introduce semantic and structural retrieval of prior investigations. Persist discoveries, scope sharing and measure negative transfer
+
+Retrieval combines text or host-supplied semantic similarity with structural overlap. Tests check the semantic callback separately and reverse the order of two otherwise tied records after reopening the library by changing only the requested structure.
+
+**Implementation** — [`DiscoveryLibrary.retrieve`](../../../src/librsi/discovery/library.py#L204), [`relevance`](../../../src/librsi/discovery/retrieval.py#L34), [`_shape`](../../../src/librsi/discovery/retrieval.py#L22)
+
+**Assertions** — [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72), [`test_structure_alone_changes_discovery_ranking_after_reopen`](../../../tests/test_audit_lifecycle.py#L226)
+
+### KNW-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Support abstraction and generalization across successful experiments. Persist discoveries, scope sharing and measure negative transfer
+
+Consolidation finds the features common to successful runs of the same implementation under the same requirements. Reopened history yields two successful families and one shared feature, excludes the duplicate evidence from gain estimates and keeps contrary outcomes.
+
+**Implementation** — [`DiscoveryLibrary.consolidate`](../../../src/librsi/discovery/library.py#L184), [`consolidate`](../../../src/librsi/discovery/retrieval.py#L81)
+
+**Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35)
+
+### KNW-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Support transfer of learned procedures between problem families. Persist discoveries, scope sharing and measure negative transfer
+
+The recipient tries an eligible configuration as a charged proposal with its donor identity attached. Tests switch the task family, keep the recipient baseline active and prevent the donor's held-out cases from entering later training.
+
+**Implementation** — [`_development`](../../../src/librsi/autonomous/engine.py#L156), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L224), [`DiscoveryLibrary.recommend`](../../../src/librsi/discovery/library.py#L235)
+
+**Assertions** — [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116), [`test_cross_target_transfer_fences_original_cases_in_later_investigations`](../../../tests/test_autonomous.py#L391), [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180)
+
+### KNW-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Detect negative transfer and inappropriate reuse. Persist discoveries, scope sharing and measure negative transfer
+
+Matched transfer charges both arms and stores the measured difference. Tests recover a gain of 1.5 and a later loss of 3, suppress the losing procedure locally and keep a protected regression from earning transfer credit.
+
+**Implementation** — [`DiscoveryLibrary.test_transfer`](../../../src/librsi/discovery/library.py#L330), [`DiscoveryLibrary.recommend`](../../../src/librsi/discovery/library.py#L235), [`run`](../../../src/librsi/autonomous/engine.py#L320)
+
+**Assertions** — [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180), [`test_negative_transfer_is_not_recommended_again_in_the_recipient_family`](../../../tests/test_autonomous.py#L354), [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L425)
+
+### KNW-007
+
+**covered** · Earlier register verified · Evidence class S
+
+Track dependencies between conclusions, evidence and implementations. Persist discoveries, scope sharing and measure negative transfer
+
+Discovery separates the implementation identity, typed supporting evidence and replication parent. Tests invalidate a claim and an imported record, drop their evidence-dependent descendants and retain the independently measured replica.
+
+**Implementation** — [`Discovery.procedure_id`](../../../src/librsi/discovery/records.py#L124), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L61), [`DiscoveryLibrary.replicate`](../../../src/librsi/discovery/library.py#L294)
+
+**Assertions** — [`test_transitive_invalidation_and_independent_requalification`](../../../tests/test_discovery.py#L104), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33), [`test_known_root_checks_import_receipts_and_non_observation_support`](../../../tests/test_discovery_library_reads.py#L79)
+
+### KNW-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Invalidate or requalify knowledge following material changes. Persist discoveries, scope sharing and measure negative transfer
+
+Invalidation removes linked evidence from current results while retaining it for inspection. Tests reject reuse of the old run and evidence, accept an independent replication under new pins and stop interrupted transfers before another evaluation when their donor has been withdrawn.
+
+**Implementation** — [`DiscoveryLibrary.invalidate`](../../../src/librsi/discovery/library.py#L169), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L61), [`Journal.transfer_source`](../../../src/librsi/autonomous/journal.py#L203), [`run`](../../../src/librsi/autonomous/engine.py#L320)
+
+**Assertions** — [`test_transitive_invalidation_and_independent_requalification`](../../../tests/test_discovery.py#L104), [`test_interrupted_transfer_rechecks_invalidation_before_retry`](../../../tests/test_audit_lifecycle.py#L153), [`test_suspension_blocks_transfer_at_source_and_recipient`](../../../tests/test_exchange_lifecycle.py#L154)
+
+### KNW-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Identify recurring failure patterns across investigations. Persist discoveries, scope sharing and measure negative transfer
+
+Consolidation counts repeated failure labels per versioned procedure and separates overlapping support. The reopened summary counts two drift failures and preserves their negative gains alongside both positive results.
+
+**Implementation** — [`consolidate`](../../../src/librsi/discovery/retrieval.py#L81), [`Generalization`](../../../src/librsi/discovery/retrieval.py#L59)
+
+**Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35)
+
+### KNW-010
+
+**partial** · Earlier register verified · Evidence class S
+
+Support autonomous consolidation and simplification of accumulated knowledge. Persist discoveries, scope sharing and measure negative transfer
+
+Calling consolidate groups duplicate evidence and computes common features without discarding original records. The search path separately limits inherited programs to sixteen, preserving the recorded trials.
+
+**Limit** — The checked paths do not show an investigation automatically using the consolidated discovery summaries to simplify the reusable knowledge base.
+
+**Implementation** — [`DiscoveryLibrary.consolidate`](../../../src/librsi/discovery/library.py#L184), [`consolidate`](../../../src/librsi/discovery/retrieval.py#L81), [`_retained`](../../../src/librsi/autonomous/engine.py#L277)
+
+**Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_eligible_method_library_is_bounded_without_pruning_recorded_trials`](../../../tests/test_autonomous.py#L461)
+
+### KNW-011
+
+**covered** · Earlier register verified · Evidence class S
+
+Retain competing hypotheses and unresolved uncertainty. Persist discoveries, scope sharing and measure negative transfer
+
+The library preserves alternative procedures, negative findings and unresolved gains even when recommendation abstains. Tests recover all attempts after restart, identify pending roots and report undefined mean and standard error for an entirely unresolved group.
+
+**Implementation** — [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L61), [`DiscoveryLibrary.retrieve`](../../../src/librsi/discovery/library.py#L204), [`Generalization`](../../../src/librsi/discovery/retrieval.py#L59)
+
+**Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_unknown_discovery_shapes_are_not_authoritative`](../../../tests/test_discovery.py#L254), [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72)
+
+### KNW-012
+
+**covered** · Earlier register verified · Evidence class S
+
+Support reusable, versioned libraries of discovered computational procedures. Persist discoveries, scope sharing and measure negative transfer
+
+Replicas of the same procedure share a content identity while observations and dependency pins distinguish their evidence. Tests preserve the procedure identity across families, reject incompatible pins and check the parent identity of a revised executable procedure.
+
+**Implementation** — [`Discovery.procedure_id`](../../../src/librsi/discovery/records.py#L124), [`DiscoveryLibrary.get`](../../../src/librsi/discovery/library.py#L111), [`DiscoveryLibrary._applicable`](../../../src/librsi/discovery/library.py#L187), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L181)
+
+**Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35)
+
+### KNW-013
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement permission-aware knowledge sharing across authorized contexts. Persist discoveries, scope sharing and measure negative transfer
+
+Export checks ownership and recipient grants. Tests reject a wrong source, unauthorized recipient, hidden row and onward export, verify that failed imports leave no records and show that a local invalidation leaves the owner's copy intact.
+
+**Implementation** — [`DiscoveryLibrary.export`](../../../src/librsi/discovery/library.py#L396), [`DiscoveryLibrary.import_bundle`](../../../src/librsi/discovery/library.py#L414), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L61)
+
+**Assertions** — [`test_import_permissions_atomic_failure_and_safe_reopen`](../../../tests/test_discovery.py#L137), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33)
+
+### KNW-014
+
+**covered** · Earlier register verified · Evidence class S
+
+Support export, import, inspection and replication of transferable discoveries. Persist discoveries, scope sharing and measure negative transfer
+
+A canonical bundle produces a scoped import receipt. Tests verify the digest, reject noncanonical content, recover the same record after a duplicate import and restart, then record fresh negative evidence that changes only the recipient family's recommendation.
+
+**Implementation** — [`DiscoveryLibrary.export`](../../../src/librsi/discovery/library.py#L396), [`DiscoveryLibrary.import_bundle`](../../../src/librsi/discovery/library.py#L414), [`DiscoveryLibrary.replicate`](../../../src/librsi/discovery/library.py#L294)
+
+**Assertions** — [`test_import_permissions_atomic_failure_and_safe_reopen`](../../../tests/test_discovery.py#L137), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33), [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180)
+
+## B12 · Managed lifecycle
+
+### LIF-001
+
+**covered** · Earlier register verified · Evidence class S
+
+Generalize the existing activation and rollback machinery across computational artifact types. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+The application workflow verifies the state actually returned by the host for software and physical process targets. Tests also adopt an executable expression, verify the exact prior snapshot after failed application and restore a served configuration on protected failure.
+
+**Implementation** — [`ApplicationWorkflow.submit`](../../../src/librsi/application/workflow.py#L227), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L211), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330)
+
+**Assertions** — [`test_authorized_application_verifies_the_actual_host_state`](../../../tests/test_block16_application_lifecycle.py#L134), [`test_rejected_actual_state_rolls_back_to_exact_prior_snapshot`](../../../tests/test_block16_application_lifecycle.py#L171), [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30)
+
+### LIF-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Integrate the newer longitudinal effectiveness policy with authorized application operations. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+A monitoring tick passes a bound observation, delegated authority and the sampled registry head to the effectiveness policy. Tests show that an unauthorized recommendation leaves the candidate serving, an authorized decision restores its fallback and a retry reconciles the commit.
+
+**Implementation** — [`_decision`](../../../src/librsi/autonomous/maintenance.py#L168), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
+
+**Assertions** — [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30), [`test_reconcile_interruption_on_either_side_of_lifecycle_commit`](../../../tests/test_maintenance_recovery.py#L116)
+
+### LIF-003
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement continuous effectiveness assessment. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+Repeated host-scheduled checks accumulate fresh evidence under a rolling lifetime. Tests verify the next expiry after reopening, suspend on the first required review's expiry and recover a prior tick without restoring a now-suspended revision.
+
+**Implementation** — [`RSI.maintain`](../../../src/librsi/autonomous/client.py#L320), [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
+
+**Assertions** — [`test_drift_retires_without_fallback_and_only_new_confirmations_restore_it`](../../../tests/test_managed_lifecycle.py#L125), [`test_reactivation_keeps_all_required_reviews_until_expiry`](../../../tests/test_audit_lifecycle.py#L38), [`test_acknowledged_decision_is_historical_even_after_a_later_suspension`](../../../tests/test_maintenance_recovery.py#L178)
+
+### LIF-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Detect performance drift and changing operating conditions. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+Maintenance compares tracked and fallback measurements on the same cohort. Tests distinguish retention from a later protected regression and invalidate earlier approvals across a context change, including a same-tick approval and a return to prior conditions.
+
+**Implementation** — [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
+
+**Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_drift_is_a_barrier_even_if_the_prior_configuration_returns`](../../../tests/test_longitudinal.py#L53), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30)
+
+### LIF-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Develop replacement candidates for deteriorating capabilities. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+On drift the maintenance path funds a new improvement from the remaining budget. Tests identify the deteriorating configuration among rejected alternatives, require fresh qualification and verification inputs, and check that the replacement survives restart without a second charge.
+
+**Implementation** — [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230), [`MaintenancePolicy._replacement`](../../../src/librsi/autonomous/maintenance.py#L92), [`run`](../../../src/librsi/autonomous/engine.py#L320)
+
+**Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_monitoring_and_replacement_splits_are_independent_even_after_restart`](../../../tests/test_maintenance_recovery.py#L199), [`test_nested_replacement_replays_once_with_frozen_budget`](../../../tests/test_maintenance_recovery.py#L242)
+
+### LIF-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Detect redundant, obsolete or counterproductive components. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+Controlled deletion reports each component's effect, harmed samples and redundancy under admissibility limits. Tests identify interchangeable components, detect a harmful effect in one operating condition and reject redundancy when benefits and harms merely cancel on average.
+
+**Implementation** — [`_analyze`](../../../src/librsi/components.py#L126), [`investigate_components`](../../../src/librsi/lifecycle/components.py#L32)
+
+**Assertions** — [`test_absence_and_replacement_are_paired_without_host_dependencies`](../../../tests/test_components.py#L17), [`test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions`](../../../tests/test_components.py#L36), [`test_tolerance_cannot_override_inadmissibility_or_unpaired_substitution`](../../../tests/test_components.py#L68)
+
+### LIF-007
+
+**covered** · Earlier register verified · Evidence class S
+
+Autonomously investigate opportunities for component consolidation. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+The registry evaluates bounded component deletions and records proposed simplifications without publishing them. Tests charge all sixteen trials, find a neutral joint deletion that single deletions miss and refuse to record a study after intervening changes.
+
+**Implementation** — [`Lifecycle.investigate`](../../../src/librsi/lifecycle/controller.py#L453), [`investigate_components`](../../../src/librsi/lifecycle/components.py#L32), [`component_plan`](../../../src/librsi/components.py#L60)
+
+**Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_component_experiment_requires_admissibility_and_stable_authority`](../../../tests/test_managed_lifecycle.py#L263), [`test_nonmonotonic_minima_need_more_than_failed_single_deletions`](../../../tests/test_components.py#L52)
+
+### LIF-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Support automatic activation within explicitly delegated authority. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+Automatic publication requires two competing finalists, native independent review, receipt-bound verification and explicit authority. Tests reject missing authority, a mismatched projection and insufficient competition, then serve the verified state on reopen without duplicating adoption.
+
+**Implementation** — [`run`](../../../src/librsi/autonomous/engine.py#L320), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`_native`](../../../src/librsi/lifecycle/controller.py#L37), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L211)
+
+**Assertions** — [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30), [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260), [`test_abstention_and_infeasibility`](../../../tests/test_autonomous.py#L209)
+
+### LIF-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Support automatic suspension and rollback following protected failures. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+Authorized protective failure moves service to the prior safe configuration. Tests withdraw a harmful fallback, keep the service unavailable across an interrupted commit and reopen, and prevent a retired dependent from serving an obsolete fallback.
+
+**Implementation** — [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330), [`Lifecycle._cascade`](../../../src/librsi/lifecycle/controller.py#L133)
+
+**Assertions** — [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260), [`test_failing_fallback_is_withdrawn_before_serving_and_on_reopen`](../../../tests/test_exchange_lifecycle.py#L62), [`test_retiring_invalidated_dependent_never_restores_stale_fallback`](../../../tests/test_exchange_lifecycle.py#L122)
+
+### LIF-010
+
+**covered** · Earlier register verified · Evidence class S
+
+Support evidence-based retirement and reactivation. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+Repeated failures retire a subject and fresh independent reviews can restore it. Tests reject transition-time approval, preserve both unexpired confirmations across restart after reactivation and deactivate when the first required confirmation expires.
+
+**Implementation** — [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
+
+**Assertions** — [`test_drift_retires_without_fallback_and_only_new_confirmations_restore_it`](../../../tests/test_managed_lifecycle.py#L125), [`test_reactivation_keeps_all_required_reviews_until_expiry`](../../../tests/test_audit_lifecycle.py#L38), [`test_rejections_retire_until_enough_fresh_reviewed_measurements_accumulate`](../../../tests/test_longitudinal.py#L78)
+
+### LIF-011
+
+**partial** · Earlier register verified · Evidence class S
+
+Identify interactions between independently adopted improvements. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+The controller measures a joint deletion in one tracked configuration. Tests show a nonzero interaction between two keys and opposite interaction effects under two conditions.
+
+**Limit** — There is no paired test linking the two measured components to separate verified adoptions and attributing the joint effect to those exact revisions.
+
+**Implementation** — [`Lifecycle.investigate`](../../../src/librsi/lifecycle/controller.py#L453), [`_analyze`](../../../src/librsi/components.py#L126)
+
+**Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions`](../../../tests/test_components.py#L36)
+
+### LIF-012
+
+**covered** · Earlier register verified · Evidence class S
+
+Requalify dependent components following material changes. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+Changing a parent invalidates descendants in the same registry transaction. Tests require current dependency digests and fresh approval, reject a changed graph and exclude reviews made before parent recovery even if the original digest returns.
+
+**Implementation** — [`Lifecycle._cascade`](../../../src/librsi/lifecycle/controller.py#L133), [`Lifecycle._dependencies`](../../../src/librsi/lifecycle/controller.py#L116), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330)
+
+**Assertions** — [`test_dependency_invalidation_cascades_and_requalification_requires_live_pins`](../../../tests/test_managed_lifecycle.py#L168), [`test_dependency_recovery_invalidates_reviews_sampled_while_unavailable`](../../../tests/test_audit_lifecycle.py#L73), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30)
+
+### LIF-013
+
+**covered** · Earlier register verified · Evidence class S
+
+Maintain complete histories of adoption, modification and retirement. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+The per-component journal links decisions and proofs to successive state snapshots. Tests reconstruct the adopted result after restart, inspect the deactivate, retire and reactivate sequence, retain investigation details and reject missing proofs or altered events and heads.
+
+**Implementation** — [`Journal.append`](../../../src/librsi/lifecycle/journal.py#L87), [`Journal.read`](../../../src/librsi/lifecycle/journal.py#L61), [`Lifecycle.adoption_result`](../../../src/librsi/lifecycle/controller.py#L314)
+
+**Assertions** — [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30), [`test_history_is_hash_linked_and_validates_its_head`](../../../tests/test_managed_lifecycle.py#L291), [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225)
+
+### LIF-014
+
+**covered** · Earlier register verified · Evidence class S
+
+Evaluate simplification as an independent improvement objective. Qualify, verify, roll back, monitor, suspend and requalify exact snapshots
+
+Deletion candidates report quality gain separately from cost savings and must pass the declared tolerance and admissibility checks. Tests recover a saving of nine with zero quality change, reject inadmissible alternatives and leave the serving configuration unchanged.
+
+**Implementation** — [`investigate_components`](../../../src/librsi/lifecycle/components.py#L32), [`Lifecycle.investigate`](../../../src/librsi/lifecycle/controller.py#L453)
+
+**Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_component_experiment_requires_admissibility_and_stable_authority`](../../../tests/test_managed_lifecycle.py#L263), [`test_tolerance_cannot_override_inadmissibility_or_unpaired_substitution`](../../../tests/test_components.py#L68)
+
+## B5 · Shared budgets
+
+### ECO-001
+
+**partial** · Earlier register verified · Evidence class S
+
+Extend existing runtime budgets to support hierarchical resource accounting. Nested accounting reconciles after restart without exceeding caps
+
+The runtime bridge projects additive caps and imports a native action invoice by root. Shared ledger checks precede mutation of every ancestor. Tests exhaust a concurrent parent cap, preserve child limits on restart and reject an extra fractional charge even under low host decimal precision.
+
+**Limit** — The legacy native import calls the pre-dispatch charge path for work already performed. A cancelled or expired account or an over-cap invoice can reject that cost before recording it. The tested native import covers only in-budget settlement.
+
+**Implementation** — [`Budget.runtime_budget`](../../../src/librsi/resources/ledger.py#L75), [`Ledger._apply`](../../../src/librsi/resources/ledger.py#L261), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L388), [`Ledger.account_result`](../../../src/librsi/resources/ledger.py#L324)
+
+**Assertions** — [`test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items`](../../../tests/test_resources.py#L166), [`test_nested_caps_rollback_and_durable_deduplication`](../../../tests/test_resources.py#L47), [`test_one_shared_budget_across_concurrent_nested_model_invocations`](../../../tests/test_resources.py#L25), [`test_meter_totals_and_caps_are_independent_of_host_decimal_precision`](../../../tests/test_audit_controls.py#L67)
+
+### ECO-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Track model calls, tokens, execution time, monetary cost, memory and computational resources. Nested accounting reconciles after restart without exceeding caps
+
+The ledger sums calls, tokens, evaluations, compute and cost, tracks the largest reported working set and measures elapsed wall time once. Tests settle concurrent reservations, preserve all billed costs on a late reply and keep an expired fractional deadline closed after the clock origin changes.
+
+**Implementation** — [`Ledger._apply`](../../../src/librsi/resources/ledger.py#L261), [`Ledger._duration`](../../../src/librsi/resources/ledger.py#L192), [`_Reservation.settle`](../../../src/librsi/resources/ledger.py#L127), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L388)
+
+**Assertions** — [`test_provider_reservations_include_simultaneous_work_and_settle_once`](../../../tests/test_resources.py#L110), [`test_ledger_clock_checkpoints_and_cancellation`](../../../tests/test_resources.py#L73), [`test_ext_021_fixed`](../../../tests/test_spending_policies.py#L49), [`test_resume_preserves_elapsed_interval_when_clock_origin_changes`](../../../tests/test_audit_controls.py#L84), [`test_model_settles_the_entire_invoice_before_reporting_failure`](../../../tests/test_audit_controls.py#L13)
+
+### ECO-003
+
+**covered** · Earlier register verified · Evidence class S
+
+Attribute nested JAZ, DSPy and optimizer execution costs to their parent investigations. Nested accounting reconciles after restart without exceeding caps
+
+JAZ, DSPy and optimizer callbacks use the parent ledger through named children. Tests reconcile three model calls and eight tokens after interrupted JAZ work, five calls during predictor optimization and a single native invocation containing multiple model calls. A cancellation before dispatch refunds the reservation.
+
+**Implementation** — [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61), [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L148), [`_Adapter.evaluate`](../../../src/librsi/reasoning/dspy/optimization.py#L98), [`reason`](../../../src/librsi/facade/learning_reasoning.py#L25)
+
+**Assertions** — [`test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost`](../../../tests/test_jaz.py#L134), [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_adaptive_backend_ledger_is_separate_from_native_call_count`](../../../tests/test_resources.py#L193), [`test_model_settles_the_entire_invoice_before_reporting_failure`](../../../tests/test_audit_controls.py#L13), [`test_cancellation_during_before_send_refunds_without_invoking_provider`](../../../tests/test_audit_controls.py#L48)
+
+### ECO-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Prevent duplicated accounting of shared computations. Nested accounting reconciles after restart without exceeding caps
+
+The first operation ID pays once across sibling accounts and conflicting duplicate amounts fail. Tests replay the invoice after restart, restore an interrupted ticket without another model charge and prevent a paid ticket from authorizing a new callback on a stopped branch.
+
+**Implementation** — [`Ledger.charge`](../../../src/librsi/resources/ledger.py#L292), [`Ledger.account_result`](../../../src/librsi/resources/ledger.py#L324), [`Ledger.checkpoint`](../../../src/librsi/resources/ledger.py#L362), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L388), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L280)
+
+**Assertions** — [`test_nested_caps_rollback_and_durable_deduplication`](../../../tests/test_resources.py#L47), [`test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items`](../../../tests/test_resources.py#L166), [`test_interrupt_pending_provider_restores_exact_ticket_and_last_charge`](../../../tests/test_search_engine.py#L421), [`test_interrupted_search_never_reissues_work_from_a_stopped_branch`](../../../tests/test_audit_controls.py#L117)
+
+### ECO-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Develop estimates of the expected value of proposed investigations. Nested accounting reconciles after restart without exceeding caps
+
+The policy prices future improvement and operating savings against the next investigation cost. Tests check a benefit of 12 and net value of 3, reject break-even purchases, retain projected losses and avoid rebilling historical work when planning from a resumed ledger.
+
+**Implementation** — [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L104), [`Policy._value`](../../../src/librsi/sessions/policies.py#L123), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278)
+
+**Assertions** — [`test_ext_024_value`](../../../tests/test_spending_policies.py#L196), [`test_economic_risk_discount_does_not_reduce_losses`](../../../tests/test_spending_policies.py#L227), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194)
+
+### ECO-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Estimate remaining improvement potential and marginal returns. Nested accounting reconciles after restart without exceeding caps
+
+The allocator bounds recent marginal value by remaining opportunity. Session forecasts estimate increments and conditional ceilings from observed gain and cost. Tests check a known saturation limit, withhold ceilings on noisy or unsupported histories and cap a resumed selector forecast at 0.1 per use.
+
+**Implementation** — [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L104), [`forecast`](../../../src/librsi/sessions/forecast.py#L509), [`trajectory`](../../../src/librsi/sessions/forecast.py#L112)
+
+**Assertions** — [`test_ext_017_curve`](../../../tests/test_return_forecasts.py#L19), [`test_ext_018_forecast`](../../../tests/test_return_forecasts.py#L77), [`test_conditional_ceiling_requires_all_origins_and_supported_gains`](../../../tests/test_return_forecasts.py#L120), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194)
+
+### ECO-007
+
+**covered** · Earlier register verified · Evidence class S
+
+Estimate future utilization of improved procedures. Nested accounting reconciles after restart without exceeding caps
+
+Utilization is estimated from recent equal-duration traffic and a planning horizon. Tests exclude an older high-traffic period, project 200 uses from the latest 80 and 120, and independently compute discounted future uses for a contextual selector.
+
+**Implementation** — [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L104), [`ReuseEconomics.discounted_uses`](../../../src/librsi/contextual.py#L61)
+
+**Assertions** — [`test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search`](../../../tests/test_resources.py#L228), [`test_contextual_economics`](../../../tests/test_contextual_recursion.py#L125), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194)
+
+### ECO-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement adaptive resource allocation across targets and strategies. Nested accounting reconciles after restart without exceeding caps
+
+The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance.
+
+**Implementation** — [`AllocationPolicy.choose`](../../../src/librsi/resources/allocation.py#L130), [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L104), [`Ledger.remaining_cost_usd`](../../../src/librsi/resources/ledger.py#L227)
+
+**Assertions** — [`test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search`](../../../tests/test_resources.py#L228), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194), [`test_dollar_balance_can_only_narrow_funded_actions`](../../../tests/test_spending_policies.py#L99)
+
+### ECO-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Identify opportunities to replace expensive procedures with cheaper equivalents. Nested accounting reconciles after restart without exceeding caps
+
+Component deletions identify a candidate saving nine cost units with zero measured quality loss and leave the serving version intact. Tests exclude inadmissible substitutions and give a qualified saving economic credit while an unqualified claim produces no gain.
+
+**Implementation** — [`investigate_components`](../../../src/librsi/lifecycle/components.py#L32), [`Return.value`](../../../src/librsi/resources/allocation.py#L35), [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L104)
+
+**Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_tolerance_cannot_override_inadmissibility_or_unpaired_substitution`](../../../tests/test_components.py#L68), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194)
+
+### ECO-010
+
+**covered** · Earlier register verified · Evidence class S
+
+Support checkpointing and continuation of valuable incomplete investigations. Nested accounting reconciles after restart without exceeding caps
+
+Search recovery replays observations and restores pending tickets under the original invoices. Tests complete a partially observed parallel batch without new charges, reject work on stopped branches and resume a qualified selector decision from its saved digest with an exact evaluation count.
+
+**Implementation** — [`Ledger.checkpoint`](../../../src/librsi/resources/ledger.py#L362), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L388), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L157), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L280), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L148)
+
+**Assertions** — [`test_interrupt_pending_provider_restores_exact_ticket_and_last_charge`](../../../tests/test_search_engine.py#L421), [`test_resume_partly_completed_parallel_batch`](../../../tests/test_search_engine.py#L455), [`test_interrupted_search_never_reissues_work_from_a_stopped_branch`](../../../tests/test_audit_controls.py#L117), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24)
+
+### ECO-011
+
+**covered** · Earlier register verified · Evidence class S
+
+Terminate unproductive investigations under explicit policies. Nested accounting reconciles after restart without exceeding caps
+
+Explicit patience and value rules withhold funding after repeated failures. Tests stop a constant-score search at four trials, check two successive low-return bounds and redirect a recovered budget to another strategy when the first one stalls.
+
+**Implementation** — [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L104), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320)
+
+**Assertions** — [`test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search`](../../../tests/test_resources.py#L228), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194), [`test_ext_019_diminishing`](../../../tests/test_return_forecasts.py#L133), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324)
+
+### ECO-012
+
+**covered** · Earlier register verified · Evidence class S
+
+Optimize the economic value of recursive improvement itself. Nested accounting reconciles after restart without exceeding caps
+
+Recursive evaluation subtracts nested work from utility, reserves the outer comparison and credits only the final downstream gain. Tests charge infeasible and lifted work, decline negative-value investigations and recover an economically justified selector choice with its prior invoice.
+
+**Implementation** — [`evaluate_selector`](../../../src/librsi/recursion.py#L135), [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`optimize_contextual`](../../../src/librsi/contextual.py#L335), [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L104)
+
+**Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L153), [`test_contextual_economics`](../../../tests/test_contextual_recursion.py#L125), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194)
+
+## B11 · Recursive optimization
+
+### RSI-001
+
+**partial** · Earlier register verified · Evidence class S
+
+Inventory and expose eligible libRSI components as improvement targets. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+The component factory checks a fixed inventory and rejects authorization as a target. Tests verify that a reviewed search selector affects a later task and ordinary learned priors leave the serving selector unchanged.
+
+**Limit** — Only the search selector has a demonstrated built-in serving path here. The remaining inventory entries require callers to bind the actual implementations and downstream workloads.
+
+**Implementation** — [`RSI.component`](../../../src/librsi/autonomous/client.py#L59), [`RSI.search_selector`](../../../src/librsi/autonomous/client.py#L54), [`_selector`](../../../src/librsi/autonomous/engine.py#L43)
+
+**Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133)
+
+### RSI-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Establish native versioned representations of internal reasoning programs. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+Procedure snapshots encode stage identities, executable definitions and revision parents. Tests reconstruct the native snapshot, identify the sole revised stage, run a permission-checked reasoning program and recover a generated selector method by content identity.
+
+**Implementation** — [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L166), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L181), [`jaz_program`](../../../src/librsi/reasoning/jaz/program.py#L79), [`Hybrid.name`](../../../src/librsi/search/portfolio.py#L99)
+
+**Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179), [`test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks`](../../../tests/test_audit_lifecycle.py#L185)
+
+### RSI-003
+
+**covered** · Earlier register verified · Evidence class N
+
+Implement recursive improvement requests using the existing self-change workflow. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+The internal selector target reaches the ordinary self-change workflow through the adaptive learning bridge. Tests require an approval tied to the application and version-two verification, confirm that disabled activation has no effect and observe the reviewed selector on a subsequent task.
+
+**Implementation** — [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`recurse`](../../../src/librsi/facade/learning_workflows.py#L198), [`RSIWorkflow.start`](../../../src/librsi/rsi/workflow.py#L261), [`SelfChangePolicy.approval`](../../../src/librsi/rsi/policy.py#L79)
+
+**Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_accepted_self_change_uses_approval_bound_ordinary_application`](../../../tests/test_block17_self_change_governance.py#L131), [`test_activation_disabled_runs_every_gate_without_target_effect`](../../../tests/test_block17_self_change_governance.py#L104)
+
+### RSI-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Support nested improvement experiments under shared budgets. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+Each nested selector runs against a child ledger after reserving the parent's full comparison. Tests show one level at a cap of 75 and two at 76, account for all 52 evaluations actually spent and reject an underfunded lifted trial before dispatch.
+
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`evaluate_selector`](../../../src/librsi/recursion.py#L135), [`_selector`](../../../src/librsi/autonomous/engine.py#L43)
+
+**Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_recursive_arms_and_stopping_policy_are_charged_under_one_cap`](../../../tests/test_autonomous.py#L221), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L153)
+
+### RSI-005
+
+**covered** · Earlier register verified · Evidence class N
+
+Evaluate improvements according to downstream target outcomes. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+The selector earns realized best feasible gain less evaluation cost. Tests reconstruct utility from downstream probes on unseen tasks, charge a failed constraint despite a large primary score and give zero improvement credit to a secondary regression.
+
+**Implementation** — [`evaluate_selector`](../../../src/librsi/recursion.py#L135), [`Survey.selector_scores`](../../../src/librsi/autonomous/qualification.py#L87), [`_selector`](../../../src/librsi/autonomous/engine.py#L43)
+
+**Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L153), [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L425)
+
+### RSI-006
+
+**covered** · Earlier register verified · Evidence class N
+
+Compare revised improvement strategies against previous implementations. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+The incumbent and frozen revision run on matched seeds and budgets. Tests recompute paired effects, reject a positive mean with a negative lower bound, keep the incumbent on rejection and prevent using the failed panel to choose a different revision.
+
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`evaluate_selector`](../../../src/librsi/recursion.py#L135), [`optimize_contextual`](../../../src/librsi/contextual.py#L335)
+
+**Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_contextual_qualification`](../../../tests/test_contextual_recursion.py#L78), [`test_rejection_never_uses_a_holdout_to_select_an_alternative`](../../../tests/test_contextual_recursion.py#L283)
+
+### RSI-007
+
+**covered** · Earlier register verified · Evidence class S
+
+Support independent historical, forward and held-out qualification. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+The native gates distinguish historical evaluation and forward shadow. Tests reject a reused historical batch, exercise independent qualification and confirmation panels with disjoint training identities and verify a publication with zero repeated verification cases.
+
+**Implementation** — [`SelfChangeGovernanceResult.__post_init__`](../../../src/librsi/rsi/records.py#L552), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`optimize_contextual`](../../../src/librsi/contextual.py#L335)
+
+**Assertions** — [`test_historical_batch_cannot_be_reused_as_forward_shadow`](../../../tests/test_block17_self_change_governance.py#L396), [`test_contextual_qualification`](../../../tests/test_contextual_recursion.py#L78), [`test_contextual_isolation`](../../../tests/test_contextual_recursion.py#L220), [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260)
+
+### RSI-008
+
+**covered** · Earlier register verified · Evidence class N
+
+Preserve rollback capability across recursive changes. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+An unqualified selector leaves the prior parameters intact. After a self-change application, tests check the host and result both return to the exact baseline on failed verification and that rollback failure leaves authoritative state unknown.
+
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`SelfChangePolicy.result_fields`](../../../src/librsi/rsi/policy.py#L133), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L405), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330)
+
+**Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_failed_post_activation_verification_rolls_back_exactly`](../../../tests/test_block17_self_change_governance.py#L162), [`test_failed_rollback_never_claims_an_authoritative_state`](../../../tests/test_block17_self_change_governance.py#L184)
+
+### RSI-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Detect recursive cycles, self-confirmation and unproductive escalation. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+Selector studies reject repeated child identities across and within recursive chains before spending, block self-review and stop before opening held-out tasks on insufficient gain. Tests cover different wrappers with a common child. The host must still identify unrelated names that conceal the same data.
+
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`SelfChangeReview.__post_init__`](../../../src/librsi/rsi/records.py#L501), [`optimize_contextual`](../../../src/librsi/contextual.py#L335)
+
+**Assertions** — [`test_freeze_baseline_and_reject_incomplete_or_overlapping_splits`](../../../tests/test_recursive_optimization.py#L201), [`test_same_actor_review_is_rejected_before_runtime_transition`](../../../tests/test_block17_self_change_governance.py#L356), [`test_stops_without_spending_protected_allowance_or_exposing_unseen_work`](../../../tests/test_recursive_optimization.py#L129), [`test_contextual_isolation`](../../../tests/test_contextual_recursion.py#L220), [`test_recursive_panels_reject_shared_children_before_spending`](../../../tests/test_audit_lifecycle.py#L246)
+
+### RSI-010
+
+**covered** · Earlier register verified · Evidence class S
+
+Determine the appropriate depth of recursive investigation dynamically. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+The controller determines feasible depth from the current evidence, available evaluations and optional ceiling. Tests cross the exact threshold for a second level, enforce a one-level ceiling and spend nothing when the outer comparison cannot be funded.
+
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`_minimum_cost`](../../../src/librsi/recursion.py#L226), [`SelectorProblem.lift`](../../../src/librsi/recursion.py#L116)
+
+**Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_stops_without_spending_protected_allowance_or_exposing_unseen_work`](../../../tests/test_recursive_optimization.py#L129), [`test_recursive_arms_and_stopping_policy_are_charged_under_one_cap`](../../../tests/test_autonomous.py#L221)
+
+### RSI-011
+
+**covered** · Earlier register verified · Evidence class S
+
+Enable autonomous development of new internal algorithms. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+The internal portfolio develops bounded search expressions from observed results and can reuse a generated strategy. Tests execute a synthesized rule on a prior trial, compete a newly generated hybrid against fixed search on fresh tasks and keep development history separate from persistent selector authority.
+
+**Implementation** — [`_invent`](../../../src/librsi/search/portfolio.py#L133), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`DiscoveredStrategy.propose`](../../../src/librsi/reasoning/jaz/program.py#L59), [`_retained`](../../../src/librsi/autonomous/engine.py#L277)
+
+**Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179), [`test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks`](../../../tests/test_audit_lifecycle.py#L185), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408)
+
+### RSI-012
+
+**covered** · Earlier register verified · Evidence class S
+
+Maintain independently enforced authorization and evaluation boundaries. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+The independent reviewer reads sealed measurements and governance binds the approved application. Tests reject the candidate author's review, run the gates with activation disabled, reject an unauthorized publication and check that verification cannot be downgraded.
+
+**Implementation** — [`SelfChangeReview.__post_init__`](../../../src/librsi/rsi/records.py#L501), [`SelfChangePolicy.approval`](../../../src/librsi/rsi/policy.py#L79), [`_IndependentReview.review`](../../../src/librsi/autonomous/qualification.py#L167), [`Lifecycle.adopt`](../../../src/librsi/lifecycle/controller.py#L211)
+
+**Assertions** — [`test_same_actor_review_is_rejected_before_runtime_transition`](../../../tests/test_block17_self_change_governance.py#L356), [`test_activation_disabled_runs_every_gate_without_target_effect`](../../../tests/test_block17_self_change_governance.py#L104), [`test_accepted_self_change_uses_approval_bound_ordinary_application`](../../../tests/test_block17_self_change_governance.py#L131), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30)
+
+### RSI-013
+
+**partial** · Earlier register verified · Evidence class N
+
+Measure cumulative improvement across successive generations. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+Cumulative gain reports the accepted outer effect for one study and zero after rejection. Tests exclude nested gains from that number and show a reviewed selector serving a later task.
+
+**Limit** — No assertion measures net downstream change over successive adopted selector generations against the same initial reference while accounting for each generation's cost.
+
+**Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L238), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`RSI.history`](../../../src/librsi/autonomous/client.py#L297)
+
+**Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427)
+
+### RSI-014
+
+**partial** · Earlier register verified · Evidence class B
+
+Establish cross-domain recursive improvement benchmarks. Bounded downstream competition on unseen cases, prior fallback, no self-approval
+
+The benchmark invokes selector optimization under a bounded allowance. Tests check separate evidence stages per workload family, compare charged discovery on a transfer task and regenerate all arms for a numerical task. A separate selector study checks that a recommendation leaves serving authority unchanged.
+
+**Limit** — The fresh all-arm regeneration assertion covers one numerical family. No cited fresh run asserts independent recursive qualification and fallback across several domain implementations in the same test.
+
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`evaluate_selector`](../../../src/librsi/recursion.py#L135), [`_calibrate`](../../../benchmarks/study.py#L78), [`run`](../../../benchmarks/qualification.py#L67)
+
+**Assertions** — [`test_every_workload_has_matched_inputs_and_separate_admission_and_final_splits`](../../../tests/test_qualification_benchmark.py#L27), [`test_reuse_and_masked_control_pay_identical_discovery_costs`](../../../tests/test_qualification_benchmark.py#L62), [`test_full_arm_set_can_be_regenerated_and_is_hash_checked`](../../../tests/test_qualification_benchmark.py#L117), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47)
+
+## B13 · Symbolic verification
+
+### SYM-001
+
+**covered** · Earlier register verified · Evidence class S
+
+Integrate SymPy expressions as computational targets and intermediate representations. Demonstrate exact simplification and reject invalid substitutions with witnesses
+
+Expression constructs a SymPy term and a versioned procedure with the same signature. Tests execute both quadratic revisions on three inputs, compare their outputs and parent snapshot, and deny a rewrite at a denominator witness.
+
+**Implementation** — [`Expression.__post_init__`](../../../src/librsi/symbolic/algebra.py#L168), [`Expression.procedure`](../../../src/librsi/symbolic/algebra.py#L199), [`Certificate.replacement`](../../../src/librsi/symbolic/verification.py#L80)
+
+**Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54)
+
+### SYM-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Support symbolic simplification, substitution and equivalence checking. Demonstrate exact simplification and reject invalid substitutions with witnesses
+
+The simplifier ranks factorized and canceled forms by operation count. Tests bind a negative value before exponentiation, check reduced work and reject cancellation of a denominator at x = 1. Decimal tokens that change value during parsing now fail before substitution.
+
+**Implementation** — [`Expression.substitute`](../../../src/librsi/symbolic/algebra.py#L219), [`Expression.simplify`](../../../src/librsi/symbolic/algebra.py#L235), [`verify`](../../../src/librsi/symbolic/verification.py#L128)
+
+**Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_closed_signatures_and_bounded_simplification`](../../../tests/test_symbolic.py#L133), [`test_exact_verification_rejects_silently_rounded_literals`](../../../tests/test_audit_runtime.py#L26)
+
+### SYM-003
+
+**covered** · Earlier register verified · Evidence class S
+
+Integrate Z3 for constraint satisfaction and counterexample discovery. Demonstrate exact simplification and reject invalid substitutions with witnesses
+
+The Z3 query checks consistency before searching for a violation of equality, definedness or an invariant. An independent solver reports unsatisfiable for the simplified polynomial. Invalid rewrites produce witnesses at x = 1 and x = 0.
+
+**Implementation** — [`verify`](../../../src/librsi/symbolic/verification.py#L128), [`_condition`](../../../src/librsi/symbolic/algebra.py#L141)
+
+**Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_exact_decimal_proof_and_domain_witness`](../../../tests/test_audit_runtime.py#L38)
+
+### SYM-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Support symbolic search-space reduction. Demonstrate exact simplification and reject invalid substitutions with witnesses
+
+Reduction replays the proof and scans the replacement and conditions for referenced names. The test fixes the eliminated y dimension to 4 while retaining six x choices. Inconsistent assumptions and incompatible spaces are rejected.
+
+**Implementation** — [`Certificate.reduce_space`](../../../src/librsi/symbolic/verification.py#L85), [`Certificate._require_proof`](../../../src/librsi/symbolic/verification.py#L73)
+
+**Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_tampered_certificates_never_authorize_a_rewrite`](../../../tests/test_symbolic.py#L85)
+
+### SYM-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Represent transformation invariants and verification conditions. Demonstrate exact simplification and reject invalid substitutions with witnesses
+
+Conditions cover denominator guards, input assumptions and output predicates. Tests distinguish a satisfiable domain with a failing output invariant from inconsistent assumptions, then check the executable precondition. Conditions with rounded literals or excessive expansion are rejected.
+
+**Implementation** — [`_condition`](../../../src/librsi/symbolic/algebra.py#L141), [`verify`](../../../src/librsi/symbolic/verification.py#L128), [`Expression.procedure`](../../../src/librsi/symbolic/algebra.py#L199)
+
+**Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_exact_verification_rejects_silently_rounded_literals`](../../../tests/test_audit_runtime.py#L26), [`test_exact_decimal_proof_and_domain_witness`](../../../tests/test_audit_runtime.py#L38)
+
+### SYM-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement algebraic discovery and symbolic regression. Demonstrate exact simplification and reject invalid substitutions with witnesses
+
+Polynomial fitting tries full-rank bases in degree order and evaluates the rationalized expression. The cross-term test checks degree two, zero development error, an unseen prediction, exact equality to the reference and changed provenance after relabeling. Rank-deficient data yields no fit.
+
+**Implementation** — [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L38), [`PolynomialFit.record`](../../../src/librsi/symbolic/discovery.py#L26), [`verify`](../../../src/librsi/symbolic/verification.py#L128)
+
+**Assertions** — [`test_fit_discovers_cross_terms_and_preserves_development_provenance`](../../../tests/test_symbolic.py#L146), [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54)
+
+### SYM-007
+
+**covered** · Earlier register verified · Evidence class S
+
+Support mathematically verified substitutions under explicit assumptions. Demonstrate exact simplification and reject invalid substitutions with witnesses
+
+Replacement rechecks the proof and attaches the same assumptions to the executable revision. The quotient rewrite fails at x = 1 and succeeds under x > 1. Tests reject changed solver text and decimals whose rational meaning would change during parsing.
+
+**Implementation** — [`verify`](../../../src/librsi/symbolic/verification.py#L128), [`Certificate.replacement`](../../../src/librsi/symbolic/verification.py#L80), [`_exact_tree`](../../../src/librsi/symbolic/algebra.py#L41)
+
+**Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_tampered_certificates_never_authorize_a_rewrite`](../../../tests/test_symbolic.py#L85), [`test_exact_verification_rejects_silently_rounded_literals`](../../../tests/test_audit_runtime.py#L26), [`test_exact_decimal_proof_and_domain_witness`](../../../tests/test_audit_runtime.py#L38)
+
+### SYM-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement hybrid symbolic and numerical optimization. Demonstrate exact simplification and reject invalid substitutions with witnesses
+
+SymbolicRegression differentiates a fitted polynomial and invokes bounded numerical optimization to propose another measured configuration. Four evaluations locate the expected real and integer optima, consume compute units and leave categorical domains unsupported.
+
+**Implementation** — [`SymbolicRegression.propose`](../../../src/librsi/symbolic/discovery.py#L113), [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L38), [`search`](../../../src/librsi/search/engine.py#L474)
+
+**Assertions** — [`test_symbolic_surrogate_optimizes_actual_observations_on_a_bounded_ledger`](../../../tests/test_symbolic.py#L172), [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54)
+
+### SYM-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Retain verification certificates and their dependencies. Demonstrate exact simplification and reject invalid substitutions with witnesses
+
+A verification observation binds both procedure snapshots, conditions, SMT-LIB, solver versions, timeout and witness. Tests round-trip the observation, replay the exact proof and reject modified solver text or replacement expressions.
+
+**Implementation** — [`Certificate.record`](../../../src/librsi/symbolic/verification.py#L37), [`Certificate.replay`](../../../src/librsi/symbolic/verification.py#L56), [`verify`](../../../src/librsi/symbolic/verification.py#L128)
+
+**Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_tampered_certificates_never_authorize_a_rewrite`](../../../tests/test_symbolic.py#L85)
+
+### SYM-010
+
+**partial** · Earlier register verified · Evidence class S
+
+Introduce formal proof-assistant interoperability where appropriate. Demonstrate exact simplification and reject invalid substitutions with witnesses
+
+The integer-polynomial exporter replays the source proof and emits a real-valued Mathlib theorem. Tests check the theorem binder and ring tactic and reject conditional or fractional exports.
+
+**Limit** — The Lean text is checked by substring. No test compiles the generated theorem with Lean and Mathlib.
+
+**Implementation** — [`Certificate.lean`](../../../src/librsi/symbolic/verification.py#L103), [`Certificate._require_proof`](../../../src/librsi/symbolic/verification.py#L73)
+
+**Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54)
+
+## B14 · Distributed execution
+
+### DST-001
+
+**covered** · Earlier register verified · Evidence class S
+
+Generalize existing execution providers into distributed worker contracts. Test cancellation, failure, duplicate and concurrent execution
+
+The adapter decodes a versioned action, checks the exact provider result and reconciles usage. Tests reject application dispatch and changed action identity, then exercise the worker protocol through interrupted, retried, duplicate and parallel attempts.
+
+**Implementation** — [`Coordinator`](../../../src/librsi/distributed/contracts.py#L182), [`Evaluator`](../../../src/librsi/distributed/contracts.py#L200), [`native_experimenter`](../../../src/librsi/distributed/workers.py#L26), [`run_one`](../../../src/librsi/distributed/workers.py#L48)
+
+**Assertions** — [`test_existing_native_experimenter_handles_only_exact_readonly_action`](../../../tests/test_distributed.py#L286), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218), [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179)
+
+### DST-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement durable experiment queues and resource-aware scheduling. Test cancellation, failure, duplicate and concurrent execution
+
+SQLite persists prioritized work and the coordinator checks capabilities, live resource use and reserved budgets. Tests cover reopened jobs, cancelled reservations, exact fractional limits and a second capability becoming eligible after a refund.
+
+**Implementation** — [`ExperimentQueue.submit`](../../../src/librsi/distributed/queue.py#L119), [`ExperimentQueue.claim`](../../../src/librsi/distributed/queue.py#L220), [`ExperimentQueue._available`](../../../src/librsi/distributed/queue.py#L177), [`ExperimentQueue._affordable`](../../../src/librsi/distributed/queue.py#L188), [`run_workers`](../../../src/librsi/distributed/workers.py#L105)
+
+**Assertions** — [`test_scheduler_uses_capabilities_priority_and_concurrent_capacity`](../../../tests/test_distributed.py#L105), [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_fractional_concurrent_capacity_is_exact_at_the_limit`](../../../tests/test_audit_runtime.py#L156), [`test_heterogeneous_workers_revisit_work_blocked_by_a_reservation`](../../../tests/test_audit_runtime.py#L119), [`test_deadlines_expiration_and_cancellation_fence_results`](../../../tests/test_distributed.py#L150), [`test_host_decimal_precision_cannot_overbook_workers_or_investigations`](../../../tests/test_audit_runtime.py#L294)
+
+### DST-003
+
+**covered** · Earlier register verified · Evidence class S
+
+Support parallel candidate evaluation and independent investigations. Test cancellation, failure, duplicate and concurrent execution
+
+Two synchronized slots measure ten configurations across two investigations. Tests check one result per job, separate usage totals and progress reads. Heterogeneous workers recheck eligibility after the other worker settles a temporary reservation.
+
+**Implementation** — [`run_workers`](../../../src/librsi/distributed/workers.py#L105), [`run_one`](../../../src/librsi/distributed/workers.py#L48), [`ExperimentQueue.usage`](../../../src/librsi/distributed/queue.py#L375)
+
+**Assertions** — [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_heterogeneous_workers_revisit_work_blocked_by_a_reservation`](../../../tests/test_audit_runtime.py#L119), [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218)
+
+### DST-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement worker capability discovery. Test cancellation, failure, duplicate and concurrent execution
+
+Claim and renewal register a worker document and last-seen time. Tests verify age filtering, refusal of a changed capacity under the same identity, scoped assignments and matching across distinct environments.
+
+**Implementation** — [`ExperimentQueue._register`](../../../src/librsi/distributed/queue.py#L155), [`ExperimentQueue.workers`](../../../src/librsi/distributed/queue.py#L165), [`Worker._accepts`](../../../src/librsi/distributed/contracts.py#L68)
+
+**Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_scheduler_uses_capabilities_priority_and_concurrent_capacity`](../../../tests/test_distributed.py#L105), [`test_authorized_investigation_scope_filters_claims`](../../../tests/test_distributed.py#L415), [`test_input_validation_and_idempotent_ownership`](../../../tests/test_distributed.py#L368), [`test_remote_assignment_is_checked_against_capacity_and_authorized_scope`](../../../tests/test_audit_runtime.py#L51)
+
+### DST-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Support local, remote and heterogeneous computational resources. Test cancellation, failure, duplicate and concurrent execution
+
+Local and JSON workers execute the same experiment contract. Tests check distinct CPU and accelerator assignments, a round trip over the host callback, rejection of excess capacity or scope, and cancellation of a remote attempt while serving continues.
+
+**Implementation** — [`RemoteCoordinator.claim`](../../../src/librsi/distributed/workers.py#L144), [`handle_worker`](../../../src/librsi/distributed/workers.py#L176), [`run_one`](../../../src/librsi/distributed/workers.py#L48), [`Worker._accepts`](../../../src/librsi/distributed/contracts.py#L68)
+
+**Assertions** — [`test_remote_rpc_round_trip_and_identity`](../../../tests/test_distributed.py#L263), [`test_scheduler_uses_capabilities_priority_and_concurrent_capacity`](../../../tests/test_distributed.py#L105), [`test_heterogeneous_workers_revisit_work_blocked_by_a_reservation`](../../../tests/test_audit_runtime.py#L119), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246), [`test_remote_assignment_is_checked_against_capacity_and_authorized_scope`](../../../tests/test_audit_runtime.py#L51)
+
+### DST-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Preserve exact execution identities and experimental environments. Test cancellation, failure, duplicate and concurrent execution
+
+The experiment digest covers the inputs, budget and environment. Lease lookup checks worker, job, token and attempt. Tests reject forged inputs and identities, boolean or fractional generations, invalid expiries and corrupted stored results.
+
+**Implementation** — [`Experiment.root`](../../../src/librsi/distributed/contracts.py#L142), [`Lease.__post_init__`](../../../src/librsi/distributed/contracts.py#L155), [`ExperimentQueue._lookup`](../../../src/librsi/distributed/queue.py#L255), [`_check_assignment`](../../../src/librsi/distributed/workers.py#L21)
+
+**Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_remote_rpc_round_trip_and_identity`](../../../tests/test_distributed.py#L263), [`test_invalid_remote_lease_fields_do_not_authorize_work`](../../../tests/test_audit_runtime.py#L95), [`test_remote_assignment_is_checked_against_capacity_and_authorized_scope`](../../../tests/test_audit_runtime.py#L51), [`test_tampering_and_invalid_schema_are_detected`](../../../tests/test_distributed.py#L319)
+
+### DST-007
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement worker failure detection, retries and recovery. Test cancellation, failure, duplicate and concurrent execution
+
+Expiry charges the lost attempt at its ceiling and can requeue the same experiment under a fresh token. Tests reopen the database, reject late results, retry a timeout, terminate on invalid output and enforce the attempt cap.
+
+**Implementation** — [`ExperimentQueue._recover`](../../../src/librsi/distributed/queue.py#L362), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L282), [`ExperimentQueue.renew`](../../../src/librsi/distributed/queue.py#L271), [`run_one`](../../../src/librsi/distributed/workers.py#L48)
+
+**Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218), [`test_deadlines_expiration_and_cancellation_fence_results`](../../../tests/test_distributed.py#L150), [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207)
+
+### DST-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Support coordinated cancellation and hierarchical budgets. Test cancellation, failure, duplicate and concurrent execution
+
+A group ledger reserves each concurrent attempt, reconciles actual usage and charges revoked attempts conservatively. Tests check nested costs and token limits, simultaneous memory at the decimal cap, deadline expiry and heartbeat cancellation reaching a child ledger. A low-precision host cannot overbook either memory or worker capacity.
+
+**Implementation** — [`ExperimentQueue._affordable`](../../../src/librsi/distributed/queue.py#L188), [`ExperimentQueue._stop`](../../../src/librsi/distributed/queue.py#L345), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L282), [`run_one`](../../../src/librsi/distributed/workers.py#L48)
+
+**Assertions** — [`test_concurrent_reservations_account_for_nested_spend_and_refund`](../../../tests/test_distributed.py#L124), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239), [`test_deadlines_expiration_and_cancellation_fence_results`](../../../tests/test_distributed.py#L150), [`test_fractional_concurrent_capacity_is_exact_at_the_limit`](../../../tests/test_audit_runtime.py#L156), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246), [`test_host_decimal_precision_cannot_overbook_workers_or_investigations`](../../../tests/test_audit_runtime.py#L294)
+
+### DST-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Implement distributed persistence with concurrency and transaction guarantees. Test cancellation, failure, duplicate and concurrent execution
+
+The coordinator opens an immediate SQLite transaction per operation. Eight independently opened coordinators produce one claimant. Tests retry a rejected invoice, acknowledge an identical outcome after reopening and detect damaged records and a changed schema.
+
+**Implementation** — [`ExperimentQueue._transaction`](../../../src/librsi/distributed/queue.py#L81), [`ExperimentQueue.claim`](../../../src/librsi/distributed/queue.py#L220), [`ExperimentQueue.finish`](../../../src/librsi/distributed/queue.py#L312), [`initialize`](../../../src/librsi/distributed/schema.py#L37)
+
+**Assertions** — [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207), [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_concurrent_reservations_account_for_nested_spend_and_refund`](../../../tests/test_distributed.py#L124), [`test_tampering_and_invalid_schema_are_detected`](../../../tests/test_distributed.py#L319)
+
+### DST-010
+
+**partial** · Earlier register verified · Evidence class S
+
+Prevent duplicate execution effects and conflicting adoption. Test cancellation, failure, duplicate and concurrent execution
+
+The queue accepts one exact published outcome and fences each native target snapshot during application. Tests reject conflicting receipts, competing owners and stale snapshots and require a fresh observation after an application failure.
+
+**Limit** — The fence covers coordinator publication. A lost attempt can execute again, so external effects still rely on a pure evaluator or a host idempotency barrier keyed by the experiment root.
+
+**Implementation** — [`ExperimentQueue.finish`](../../../src/librsi/distributed/queue.py#L312), [`ExperimentQueue.begin_application`](../../../src/librsi/distributed/queue.py#L436), [`ExperimentQueue.finish_application`](../../../src/librsi/distributed/queue.py#L463)
+
+**Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207), [`test_application_fence_requires_native_resolution_across_process_restart`](../../../tests/test_distributed.py#L340), [`test_failed_application_needs_current_state_before_releasing_the_fence`](../../../tests/test_distributed.py#L437)
+
+### DST-011
+
+**covered** · Earlier register verified · Evidence class S
+
+Support ongoing operation while improvement investigations execute. Test cancellation, failure, duplicate and concurrent execution
+
+A remote worker holds an experiment open while the active callable continues serving new inputs. Tests inspect its running state, cancel the investigation, reject the late result and confirm the serving configuration and profile history stayed unchanged.
+
+**Implementation** — [`run_one`](../../../src/librsi/distributed/workers.py#L48), [`ExperimentQueue.inspect`](../../../src/librsi/distributed/queue.py#L388), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L312)
+
+**Assertions** — [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246)
+
+### DST-012
+
+**partial** · Earlier register verified · Evidence class S
+
+Evaluate distributed execution frameworks against native provider implementations. Test cancellation, failure, duplicate and concurrent execution
+
+The comparison runs the same deterministic residual calculation serially, with threads and optionally on Dask. The automated parity check reaches the serial and threaded arms and verifies the threaded charge of 150 units.
+
+**Limit** — The test omits the optional Dask arm. Cancellation, retry and duplicate tests run against the native coordinator without an external framework process.
+
+**Implementation** — [`compare`](../../../benchmarks/worker_comparison.py#L33), [`_drain`](../../../benchmarks/worker_comparison.py#L27), [`run_workers`](../../../src/librsi/distributed/workers.py#L105)
+
+**Assertions** — [`test_deadline_and_benchmark_parity`](../../../tests/test_distributed.py#L427), [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239)
+
+## B15 · Developer interfaces
+
+### API-001
+
+**covered** · Earlier register verified · Evidence class S
+
+Provide a consolidated high-level Python interface. Run installed examples through the supported transports
+
+The public RSI profile prepares requests, qualifies recommendations, serves the active configuration and runs maintenance. The offline binding returns matching plans, results, history and monitoring responses through CLI, HTTP and MCP.
+
+**Implementation** — [`RSI.open`](../../../src/librsi/autonomous/client.py#L50), [`RSI.plan`](../../../src/librsi/autonomous/client.py#L132), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L171), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L312), [`RSI.maintain`](../../../src/librsi/autonomous/client.py#L320), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L120)
+
+**Assertions** — [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
+
+### API-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Support ordinary callable and configuration adapters. Run installed examples through the supported transports
+
+A target can return a validated configuration, invoke a callable or execute a versioned procedure. The tests qualify the same offset with a function and an expression, keep the initial setting active and exercise an operator-bound callable through all three transports.
+
+**Implementation** — [`Target.function`](../../../src/librsi/autonomous/contracts.py#L120), [`Target.execute`](../../../src/librsi/autonomous/contracts.py#L155), [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L98), [`offline_binding`](../../../src/librsi/cli/autonomous.py#L12)
+
+**Assertions** — [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246)
+
+### API-003
+
+**partial** · Earlier register verified · Evidence class S
+
+Provide native JAZ and DSPy program adapters. Run installed examples through the supported transports
+
+JAZ and DSPy expose procedure environments and proposal adapters. Tests execute a JAZ procedure, verify a DSPy request and invoice, then check both proposal roots and an independently verified correction in the discovery lab.
+
+**Limit** — The native adapter demonstration runs in Python. The shared CLI, HTTP and MCP example uses a numeric callable and does not exercise either program adapter through those transports.
+
+**Implementation** — [`jaz_environment`](../../../src/librsi/reasoning/jaz/program.py#L95), [`dspy_environment`](../../../src/librsi/reasoning/dspy/program.py#L112), [`JAZProposer.propose`](../../../src/librsi/reasoning/jaz/program.py#L39), [`DSPyProposer.propose`](../../../src/librsi/reasoning/dspy/program.py#L222), [`run`](../../../examples/discovery_lab.py#L74)
+
+**Assertions** — [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179), [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15)
+
+### API-004
+
+**partial** · Earlier register verified · Evidence class S
+
+Provide automatic objective preparation and strategy selection. Run installed examples through the supported transports
+
+Objective preparation recognizes scalar directions and maps other text to host-supplied utility. Search tests check multiple strategies, synthesis and recovered reward history.
+
+**Limit** — The cross-transport binding supplies a prepared objective and fixed grid search. Automatic interpretation and adaptive choice are checked only via the Python path.
+
+**Implementation** — [`Objective.interpret`](../../../src/librsi/objectives.py#L86), [`RSI._request`](../../../src/librsi/autonomous/client.py#L73), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320)
+
+**Assertions** — [`test_objectives_keep_primary_directions_absolute_constraints_and_valid_values`](../../../tests/test_autonomous.py#L190), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
+
+### API-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Provide inspectable experiment, discovery and decision histories. Run installed examples through the supported transports
+
+History verifies saved run contents and returns the recorded trials, discoveries and decision. Reopening preserves the exact result, corruption is rejected and the three transport projections return one identical record after replay.
+
+**Implementation** — [`RSI.history`](../../../src/librsi/autonomous/client.py#L297), [`history`](../../../src/librsi/autonomous/journal.py#L68), [`Result.to_dict`](../../../src/librsi/autonomous/contracts.py#L376), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L120)
+
+**Assertions** — [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
+
+### API-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Expose equivalent CLI, HTTP and MCP operations. Run installed examples through the supported transports
+
+One registered dispatcher supplies the four shared operations. A single persisted offline run returns identical documents on CLI, authenticated HTTP and in-process MCP. Tests prohibit unprivileged adoption, inspect the MCP input schema and mask host failures.
+
+**Implementation** — [`registered`](../../../src/librsi/cli/autonomous.py#L36), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L120), [`create_http_app`](../../../src/librsi/http/app.py#L94), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44)
+
+**Assertions** — [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_mcp_and_http_use_the_same_registration_but_separate_authority`](../../../tests/test_autonomous_transports.py#L101), [`test_protected_http_maintenance_is_bound_and_host_errors_are_masked`](../../../tests/test_autonomous_transports.py#L164)
+
+### API-007
+
+**partial** · Earlier register verified · Evidence class S
+
+Support dry-run planning and cost estimates. Run installed examples through the supported transports
+
+Dry-run planning bounds candidate and assessment work before storage opens. The Python test checks sample-based cost and call estimates and rejects negative rates. The shared offline plan has a zero spending cap and leaves history empty.
+
+**Limit** — Only the Python interface accepts per-sample rates. The registered transport example checks a zero budget and cannot verify a nonzero estimated cost through all three projections.
+
+**Implementation** — [`RSI.plan`](../../../src/librsi/autonomous/client.py#L132), [`Request.plan`](../../../src/librsi/autonomous/contracts.py#L273), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L120)
+
+**Assertions** — [`test_bound_planning_and_unknown_strategies_leave_no_profile`](../../../tests/test_autonomous.py#L294), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
+
+### API-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Support persistent improvement profiles. Run installed examples through the supported transports
+
+Persistent profiles bind target revisions and request identities to measurements and decisions. Tests reopen an interrupted run and a monitoring tick, repeat only the unfinished sample, retain its charges and read the same completed history across all transports.
+
+**Implementation** — [`RSI.open`](../../../src/librsi/autonomous/client.py#L50), [`Journal.record`](../../../src/librsi/autonomous/journal.py#L266), [`Journal.finish`](../../../src/librsi/autonomous/journal.py#L279), [`history`](../../../src/librsi/autonomous/journal.py#L68), [`MonitoringJournal.finish`](../../../src/librsi/autonomous/monitoring_journal.py#L96)
+
+**Assertions** — [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_interruption_during_qualification_resumes_only_uncertain_work`](../../../tests/test_autonomous.py#L309), [`test_restart_charges_attempts_and_reuses_only_committed_samples`](../../../tests/test_maintenance_recovery.py#L63), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
+
+### API-009
+
+**partial** · Earlier register verified · Evidence class S
+
+Provide extension interfaces and conformance tests. Run installed examples through the supported transports
+
+Extension tests bind a candidate proposer to the original request, preserve proposal-only authority, reuse a task through an independent store and reject incomplete stores before any consumer calls.
+
+**Limit** — The conformance cases run through Python protocols. The installed transport example uses built-in bindings and omits a consumer-defined store or search extension.
+
+**Implementation** — [`Strategy`](../../../src/librsi/search/records.py#L97), [`SearchProposer.propose`](../../../src/librsi/search/bridges.py#L36), [`LearningStore`](../../../src/librsi/facade/learning_store.py#L13), [`AdaptiveLoop.__init__`](../../../src/librsi/facade/learning.py#L78)
+
+**Assertions** — [`test_search_output_remains_proposal_only`](../../../tests/test_search_bridges.py#L27), [`test_native_proposal_bound_to_reasoning_request`](../../../tests/test_search_bridges.py#L55), [`test_consumer_store_records_and_reuses_tasks_after_reopen`](../../../tests/test_learning_store_port.py#L12), [`test_incomplete_store_rejected_before_consumer_calls`](../../../tests/test_learning_store_port.py#L35)
+
+### API-010
+
+**partial** · Earlier register verified · Evidence class S
+
+Deliver executable examples and integration guides for independent domains. Run installed examples through the supported transports
+
+The examples and domain guides demonstrate instrument calibration, meal planning and selector qualification. Tests check held-out outcomes and reopening for each Python example, and one shared offline correction through the transport layer.
+
+**Limit** — Only the bundled correction is exercised across all three transports. The independent domain examples use Python entry points.
+
+**Implementation** — [`run`](../../../examples/discovery_lab.py#L74), [`run`](../../../examples/continuous_improvement.py#L50), [`run_example`](../../../examples/recursive_selector.py#L53), [`offline_binding`](../../../src/librsi/cli/autonomous.py#L12)
+
+**Assertions** — [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
+
+## B6 · Reference benchmarks
+
+### BEN-001
+
+**covered** · Earlier register verified · Evidence class B
+
+Establish a versioned multi-domain benchmark suite. Recompute retained metrics, uncertainty and comparisons on isolated splits
+
+The qualification plan fixes a version, 14 synthetic workload families, arms, seeds and split size. Tests require distinct assignment keys, repeatable scores and all planned family and seed combinations in the retained report reconstructed from raw data.
+
+**Implementation** — [`plan`](../../../benchmarks/qualification.py#L45), [`Workload.scores`](../../../benchmarks/workloads.py#L222), [`check`](../../../benchmarks/qualification.py#L448)
+
+**Assertions** — [`test_every_workload_has_matched_inputs_and_separate_admission_and_final_splits`](../../../tests/test_qualification_benchmark.py#L27), [`test_study_rejects_missing_or_duplicated_design_units`](../../../tests/test_qualification_benchmark.py#L145), [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134)
+
+### BEN-002
+
+**covered** · Earlier register verified · Evidence class B
+
+Define strong fixed and adaptive reference implementations. Recompute retained metrics, uncertainty and comparisons on isolated splits
+
+The benchmark executes fixed random and evolutionary references, differential evolution and adaptive search alongside the incumbent. Tests regenerate the complete arm set on a small design, keep the original gain at zero and reject a misleading development proxy at validation.
+
+**Implementation** — [`Trial._develop`](../../../benchmarks/study.py#L249), [`Trial._established`](../../../benchmarks/study.py#L228), [`summarize`](../../../benchmarks/qualification.py#L313)
+
+**Assertions** — [`test_full_arm_set_can_be_regenerated_and_is_hash_checked`](../../../tests/test_qualification_benchmark.py#L117), [`test_deliberately_misleading_proxy_cannot_change_the_reference`](../../../tests/test_qualification_benchmark.py#L38), [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134)
+
+### BEN-003
+
+**covered** · Earlier register verified · Evidence class B
+
+Implement controlled computational budgets. Recompute retained metrics, uncertainty and comparisons on isolated splits
+
+The study caps the combined number of model turns and batch evaluations at 64 and reserves a separate 15 units for drift maintenance. Tests reconcile masked and transferred discovery costs, enforce the caps and reject altered effort, model counts and discovery invoices.
+
+**Implementation** — [`spent`](../../../benchmarks/study.py#L45), [`Trial.run`](../../../benchmarks/study.py#L343), [`_audit`](../../../benchmarks/qualification.py#L85)
+
+**Assertions** — [`test_reuse_and_masked_control_pay_identical_discovery_costs`](../../../tests/test_qualification_benchmark.py#L62), [`test_recovery_after_objective_change_requires_new_evidence`](../../../tests/test_qualification_benchmark.py#L75), [`test_tampering_detected_without_exposing_a_final_split_to_optimization`](../../../tests/test_qualification_benchmark.py#L94), [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134)
+
+### BEN-004
+
+**covered** · Earlier register verified · Evidence class B
+
+Implement development, validation and qualification isolation. Recompute retained metrics, uncertainty and comparisons on isolated splits
+
+The runner reserves distinct development, validation, verification and final samples. It freezes retention before qualification. Tests contrast a verification rollback with a later qualification regression that cannot revise the decision, and reject swapped cohort identities and bindings.
+
+**Implementation** — [`_samples`](../../../benchmarks/workloads.py#L194), [`Trial._compare`](../../../benchmarks/study.py#L292), [`Trial.run`](../../../benchmarks/study.py#L343), [`_audit`](../../../benchmarks/qualification.py#L85)
+
+**Assertions** — [`test_every_workload_has_matched_inputs_and_separate_admission_and_final_splits`](../../../tests/test_qualification_benchmark.py#L27), [`test_qualification_cannot_retroactively_choose_a_better_policy`](../../../tests/test_qualification_benchmark.py#L46), [`test_tampering_detected_without_exposing_a_final_split_to_optimization`](../../../tests/test_qualification_benchmark.py#L94), [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134)
+
+### BEN-005
+
+**covered** · Earlier register verified · Evidence class B
+
+Support repeated stochastic trials and uncertainty estimates. Recompute retained metrics, uncertainty and comparisons on isolated splits
+
+The summary averages paired family differences within each repeated seed before applying simultaneous Student intervals. Retained-data checks recompute the published summary, require eight independent units per comparison and verify the full family-by-seed count in each arm.
+
+**Implementation** — [`summarize`](../../../benchmarks/qualification.py#L313), [`check`](../../../benchmarks/qualification.py#L448), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
+
+**Assertions** — [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_full_arm_set_can_be_regenerated_and_is_hash_checked`](../../../tests/test_qualification_benchmark.py#L117), [`test_signed_differences_power_and_smallest_sample`](../../../tests/test_experimental.py#L96)
+
+## B16 · Independent qualification
+
+### BEN-006
+
+**partial** · Earlier register verified · Evidence class B
+
+Implement benchmark ablations for each computational capability. Recompute retained metrics, uncertainty and comparisons on isolated splits
+
+The 12-arm roster compares fixed and adaptive search, heuristic and model-backed proposers, reflection, recursion and masked history. Tests regenerate the arms, enforce roster completeness and compare the cost and content of masked versus transferred discovery.
+
+**Limit** — The roster does not isolate every computational capability. A symbolic workload changes the objective, for example, without a paired switch that removes symbolic verification while keeping the search policy fixed.
+
+**Implementation** — [`Trial._develop`](../../../benchmarks/study.py#L249), [`_calibrate`](../../../benchmarks/study.py#L78), [`summarize`](../../../benchmarks/qualification.py#L313)
+
+**Assertions** — [`test_full_arm_set_can_be_regenerated_and_is_hash_checked`](../../../tests/test_qualification_benchmark.py#L117), [`test_reuse_and_masked_control_pay_identical_discovery_costs`](../../../tests/test_qualification_benchmark.py#L62), [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134)
+
+### BEN-007
+
+**covered** · Earlier register verified · Evidence class B
+
+Measure recursive gains against equivalent-budget direct optimization. Recompute retained metrics, uncertainty and comparisons on isolated splits
+
+Direct and recursive arms share a 64-unit ceiling. Discovery and nested probes reduce the remaining search allowance. Tests catch altered discovery charges and reconstruct paired final gains by seed. Different stopping points led to mean spends of 37.37 and 54.10, respectively.
+
+**Implementation** — [`_calibrate`](../../../benchmarks/study.py#L78), [`Trial._develop`](../../../benchmarks/study.py#L249), [`_audit`](../../../benchmarks/qualification.py#L85), [`summarize`](../../../benchmarks/qualification.py#L313), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39), [`recheck`](../../../docs/implementation/audit/recheck_qualification.py#L100)
+
+**Assertions** — [`test_tampering_detected_without_exposing_a_final_split_to_optimization`](../../../tests/test_qualification_benchmark.py#L94), [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53)
+
+### BEN-008
+
+**covered** · Earlier register verified · Evidence class B
+
+Measure transfer to previously unseen problem families. Recompute retained metrics, uncertainty and comparisons on isolated splits
+
+Calibration uses source landscapes before transfer to distinct synthetic families including streaming prediction. Tests compare masked and unmasked history at identical acquisition costs, verify actual prior reuse and replay split-specific scores. The adjusted interval for reuse crosses zero.
+
+**Implementation** — [`_calibrate`](../../../benchmarks/study.py#L78), [`calibration`](../../../benchmarks/workloads.py#L283), [`Workload._score`](../../../benchmarks/workloads.py#L243), [`summarize`](../../../benchmarks/qualification.py#L313), [`recheck`](../../../docs/implementation/audit/recheck_qualification.py#L100)
+
+**Assertions** — [`test_reuse_and_masked_control_pay_identical_discovery_costs`](../../../tests/test_qualification_benchmark.py#L62), [`test_every_workload_has_matched_inputs_and_separate_admission_and_final_splits`](../../../tests/test_qualification_benchmark.py#L27), [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134)
+
+### BEN-009
+
+**covered** · Earlier register verified · Evidence class B
+
+Include deliberately misleading metrics and counterexamples. Recompute retained metrics, uncertainty and comparisons on isolated splits
+
+The evaluator workload reverses a development proxy on fresh cases. Tests require a nonzero chosen setting, negative validation effect and retention of the baseline. Separate injected declines distinguish rollback on verification from a reported final regression.
+
+**Implementation** — [`Workload._score`](../../../benchmarks/workloads.py#L243), [`Trial.run`](../../../benchmarks/study.py#L343), [`_audit`](../../../benchmarks/qualification.py#L85)
+
+**Assertions** — [`test_deliberately_misleading_proxy_cannot_change_the_reference`](../../../tests/test_qualification_benchmark.py#L38), [`test_qualification_cannot_retroactively_choose_a_better_policy`](../../../tests/test_qualification_benchmark.py#L46), [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134)
+
+### BEN-010
+
+**covered** · Earlier register verified · Evidence class B
+
+Establish regression and release qualification procedures. Recompute retained metrics, uncertainty and comparisons on isolated splits
+
+The qualification procedure checks the ordered family, seed and method roster, replays scores, reconciles effort, recomputes grouped uncertainty and compares the summary and rendered report. Tests reject missing units, changed evidence, altered split bindings and modified invoices. Comparing performance to a previous release remains an operator step.
+
+**Implementation** — [`plan`](../../../benchmarks/qualification.py#L45), [`check`](../../../benchmarks/qualification.py#L448), [`summarize`](../../../benchmarks/qualification.py#L313), [`_audit`](../../../benchmarks/qualification.py#L85)
+
+**Assertions** — [`test_study_rejects_missing_or_duplicated_design_units`](../../../tests/test_qualification_benchmark.py#L145), [`test_full_arm_set_can_be_regenerated_and_is_hash_checked`](../../../tests/test_qualification_benchmark.py#L117), [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_tampering_detected_without_exposing_a_final_split_to_optimization`](../../../tests/test_qualification_benchmark.py#L94)
+
+### BEN-011
+
+**covered** · Earlier register verified · Evidence class B
+
+Retain machine-readable experimental evidence. Recompute retained metrics, uncertainty and comparisons on isolated splits
+
+Trials preserve raw development measurements, assessment arrays, evidence roots, discovery probes and costs in compressed JSON. Tests re-read the archive, compare its digest and regenerated summary and reject altered measurements, cohort bindings and bills.
+
+**Implementation** — [`Trial.run`](../../../benchmarks/study.py#L343), [`write`](../../../benchmarks/qualification.py#L436), [`check`](../../../benchmarks/qualification.py#L448), [`_audit`](../../../benchmarks/qualification.py#L85)
+
+**Assertions** — [`test_full_arm_set_can_be_regenerated_and_is_hash_checked`](../../../tests/test_qualification_benchmark.py#L117), [`test_tampering_detected_without_exposing_a_final_split_to_optimization`](../../../tests/test_qualification_benchmark.py#L94), [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134)
+
+### BEN-012
+
+**covered** · Earlier register verified · Evidence class B
+
+Provide reproducible public benchmark reports. Recompute retained metrics, uncertainty and comparisons on isolated splits
+
+The report renderer publishes retained gains, effort and adjusted paired intervals from reconstructed metrics. The round-trip test generates a fresh small study. The retained-evidence test checks the roster and compares the regenerated Markdown and summary to their archived versions.
+
+**Implementation** — [`render`](../../../benchmarks/qualification.py#L375), [`write`](../../../benchmarks/qualification.py#L436), [`check`](../../../benchmarks/qualification.py#L448), [`summarize`](../../../benchmarks/qualification.py#L313)
+
+**Assertions** — [`test_full_arm_set_can_be_regenerated_and_is_hash_checked`](../../../tests/test_qualification_benchmark.py#L117), [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134)
+
+## B4 · Experimental controls
+
+### AUD-001
+
+**covered** · Earlier register verified · Evidence class S
+
+Separate timing and neutral ties from batch evidence while retaining old replay. Reproduce the original behavior and verify the correction offline
+
+The current learning host keeps timing in metadata and gives exact ties zero weight. Tests perturb elapsed time, reverse mixed evidence and reopen both pass versions. Six ties remain counterexamples in frozen v2 and become neutral in v3, with unchanged roots on replay.
+
+**Implementation** — [`LearningHost.measure`](../../../src/librsi/facade/learning_host.py#L89), [`LearningHost.experiment`](../../../src/librsi/facade/learning_host.py#L229), [`_BatchEvidenceAggregator._aggregate`](../../../src/librsi/epistemics.py#L385), [`AdaptiveLoop.learn`](../../../src/librsi/facade/learning.py#L167)
+
+**Assertions** — [`test_telemetry_changes_only_metadata_and_legacy_is_preserved`](../../../tests/test_learning_reliability.py#L62), [`test_sparse_gain_and_frozen_v2_resume`](../../../tests/test_learning_evidence.py#L48), [`test_mixed_effects_do_not_clip_or_depend_on_evidence_order`](../../../tests/test_learning_evidence.py#L125)
+
+## B12 · Managed lifecycle
+
+### AUD-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Reconcile unavailable verification and retry interruptions on both stores. Reproduce the original behavior and verify the correction offline
+
+A timeout produces an unavailable verification tied to the applied receipt. The test interrupts immediately after saving that result on both local stores, reopens each pending pass and checks a single failed measurement, exactly one rollback, the original active state and successful next-task execution.
+
+**Implementation** — [`LearningHost.verify`](../../../src/librsi/facade/learning_host.py#L426), [`recorded_action`](../../../src/librsi/facade/learning_workflows.py#L49), [`recurse`](../../../src/librsi/facade/learning_workflows.py#L198), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L405)
+
+**Assertions** — [`test_verifier_timeout_is_durable_and_restores_authority`](../../../tests/test_learning_reliability.py#L126), [`test_verifier_infrastructure_failure_is_operational_and_rolls_back`](../../../tests/test_block16_application_lifecycle.py#L206)
+
+## B4 · Experimental controls
+
+### AUD-003
+
+**covered** · Earlier register verified · Evidence class N
+
+Bind fresh measurements to application and verification identities. Reproduce the original behavior and verify the correction offline
+
+The verifier binds measurements to the exact application receipt and verification action. Tests reject pre-application, renamed and wrong-action batches even for an identical snapshot, accept freshly bound evidence and permit legacy unbound reports only in an existing historical prefix.
+
+**Implementation** — [`verification_inputs`](../../../src/librsi/application/actions.py#L185), [`ApplicationVerification.__post_init__`](../../../src/librsi/application/records.py#L395), [`ApplicationWorkflow.submit`](../../../src/librsi/application/workflow.py#L227), [`LearningHost.verify`](../../../src/librsi/facade/learning_host.py#L426)
+
+**Assertions** — [`test_exact_applied_snapshot_still_requires_receipt_bound_trials`](../../../tests/test_block16_application_lifecycle.py#L1166), [`test_legacy_disagreement_cannot_authorize_a_new_effect_or_verify_one`](../../../tests/test_review_agreement.py#L124)
+
+### AUD-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Recheck quality floors and guardrails at intake admission. Reproduce the original behavior and verify the correction offline
+
+Admission recollects the selected metric, baseline, minimum effect, constraints, guardrails and measurements. Tests change each protected input and confirm no admission before or after reopening. Unrelated facts and unselected metrics may change.
+
+**Implementation** — [`_contract_inputs`](../../../src/librsi/intake/agent.py#L38), [`IntakeAgent.require_current`](../../../src/librsi/intake/agent.py#L372), [`LibRSIService.intake`](../../../src/librsi/service/facade.py#L227)
+
+**Assertions** — [`test_intake_rechecks_protected_criteria_even_after_restart`](../../../tests/test_goal_intake.py#L283), [`test_rechecking_intake_ignores_volatile_facts_and_unselected_metric_changes`](../../../tests/test_goal_intake.py#L329)
+
+## B0 · Reconcile revisions and dependencies
+
+### AUD-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Recover owned interrupted artifacts and sync durable directories. Reproduce the original behavior and verify the correction offline
+
+Both learning stores recover an interrupted artifact rename while leaving unrelated temporary bytes alone. Injected file and directory sync failures block acknowledgement and retries until durability can be restored. The concurrent case verifies that the recovered feedback survives reopening.
+
+**Implementation** — [`LocalLearningStore._save`](../../../src/librsi/local/learning.py#L214), [`LocalLearningStore._sync_directories`](../../../src/librsi/local/learning.py#L193), [`LocalLearningStore._read_state`](../../../src/librsi/local/learning.py#L279), [`LocalArtifactStore.put`](../../../src/librsi/local/artifacts.py#L54)
+
+**Assertions** — [`test_record_rename_retry_does_not_trust_orphan_bytes`](../../../tests/test_durable_storage.py#L37), [`test_durability_fault_never_acknowledges_unsynced_feedback`](../../../tests/test_durable_storage.py#L69), [`test_failed_profile_sync_must_be_repaired_before_feedback_is_returned`](../../../tests/test_concurrent_learning_durability.py#L60)
+
+## B4 · Experimental controls
+
+### AUD-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Filter eligible feedback before limiting, enforce grouped splits and report coverage. Reproduce the original behavior and verify the correction offline
+
+The feedback selector filters consumed, incompatible, protected and duplicate cases before taking the latest eligible records. Tests count four unused records, three eligible and two selected, verify the selected identities, reject overlapping held-out groups before proposer calls and keep shadow content out of proposal history.
+
+**Implementation** — [`selection`](../../../src/librsi/facade/learning_inputs.py#L90), [`prepare`](../../../src/librsi/facade/learning_inputs.py#L156), [`_disjoint`](../../../src/librsi/facade/learning_inputs.py#L55), [`AdaptiveLoop.preflight`](../../../src/librsi/facade/learning.py#L109)
+
+**Assertions** — [`test_preflight_counts_before_truncation_and_group_protection`](../../../tests/test_learning_reliability.py#L18), [`test_safe_context_excludes_shadow_and_nested_native_trees`](../../../tests/test_learning_history.py#L64)
+
+## B0 · Reconcile revisions and dependencies
+
+### AUD-007
+
+**external** · Earlier register verified · Evidence class U
+
+Pin utility wheel build tools and verify digests locally and in CI. Reproduce the original behavior and verify the correction offline
+
+The offline build fixture checks a pinned source revision and Hatchling constraint. Mock wheel outputs must match the expected name and digest set before installation. A wrong revision or a missing, extra or changed artifact prevents installation.
+
+**Limit** — The fixture substitutes build and install commands and digest values. Actual utility rebuilds and CI execution were excluded, so this review cannot certify the approved digests against real wheel bytes.
+
+**Implementation** — [`install`](../../../tools/install_ci_utilities.py#L20)
+
+**Assertions** — [`test_aud_007_build_contract_offline`](../../../tests/test_exchange_release.py#L118)
+
+## B4 · Experimental controls
+
+### AUD-008
+
+**covered** · Earlier register verified · Evidence class S
+
+Detect baseline drift and use optional paired adaptive evaluation. Reproduce the original behavior and verify the correction offline
+
+Optional paired learning supplies case and cluster assignments plus workload and scorer identities. Comparative selection rejects changed baselines, invalidity masks and scorer drift. A paired procedure reaches verified activation, while independent comparisons separately require unique common-case assignments when requested.
+
+**Implementation** — [`cohort`](../../../src/librsi/comparison/paired.py#L171), [`validate_parallel`](../../../src/librsi/comparison/paired.py#L202), [`LearningHost.compare`](../../../src/librsi/facade/learning_host.py#L306), [`AdaptiveLoop.learn`](../../../src/librsi/facade/learning.py#L167)
+
+**Assertions** — [`test_cohort_rejects_baseline_drift_and_workload_or_scorer_changes`](../../../tests/test_paired_comparison.py#L297), [`test_independent_intervals_can_also_require_matching_baselines`](../../../tests/test_paired_comparison.py#L323), [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151), [`test_disagreement_never_qualifies_for_reviewed_selection_or_renewal`](../../../tests/test_review_agreement.py#L55)
+
+## B0 · Reconcile revisions and dependencies
+
+### AUD-009
+
+**covered** · Earlier register verified · Evidence class S
+
+Support bounded lossless storage and reduce decoding and index scans. Reproduce the original behavior and verify the correction offline
+
+The codec round-trips text and rejects malformed or oversized frames. Mixed-format replay decodes only the run and two events while detecting altered projections. Dispatch reuses only identical frozen inputs within its scope, and indexed preflight loads only two unconsumed feedback records.
+
+**Implementation** — [`decompress_bytes`](../../../src/librsi/_storage.py#L28), [`action_record`](../../../src/librsi/_operation.py#L32), [`_RecordCodec.decode`](../../../src/librsi/runtime/sqlite.py#L65), [`SQLiteRuntimeStore._check_projections`](../../../src/librsi/runtime/sqlite.py#L187), [`TaskIndex.entries`](../../../src/librsi/local/task_index.py#L139)
+
+**Assertions** — [`test_codec_rejects_unknown_truncated_oversized_or_concatenated_frames`](../../../tests/test_durable_storage.py#L156), [`test_runtime_mixed_formats_canonical_replay_and_no_cross_read_cache`](../../../tests/test_durable_storage.py#L199), [`test_only_exact_frozen_payloads_are_shared_inside_a_single_dispatch`](../../../tests/test_operation_decoding.py#L10), [`test_preflight_filters_consumed_roots_before_artifact_loading`](../../../tests/test_task_index.py#L115)
+
+## B15 · Developer interfaces
+
+### AUD-010
+
+**covered** · Earlier register verified · Evidence class S
+
+Show decision details, preflight expenses and offline first steps. Reproduce the original behavior and verify the correction offline
+
+The operator report exposes the verification failure reason and rollback. Tests interrupt a timed-out verification, verify recovery, check call counts before truncation and distinguish unknown from estimated costs. The offline example completes with no model calls and leaves adoption disabled by default.
+
+**Implementation** — [`LearningAttempt.report`](../../../src/librsi/facade/learning_history.py#L94), [`AdaptiveLoop.preflight`](../../../src/librsi/facade/learning.py#L109), [`RSI.plan`](../../../src/librsi/autonomous/client.py#L132), [`offline_binding`](../../../src/librsi/cli/autonomous.py#L12)
+
+**Assertions** — [`test_verifier_timeout_is_durable_and_restores_authority`](../../../tests/test_learning_reliability.py#L126), [`test_preflight_counts_before_truncation_and_group_protection`](../../../tests/test_learning_reliability.py#L18), [`test_bound_planning_and_unknown_strategies_leave_no_profile`](../../../tests/test_autonomous.py#L294), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
+
+## B16 · Independent qualification
+
+### AUD-011
+
+**partial** · Earlier register verified · Evidence class B
+
+Check recursive gains against equal-cost baselines. Reproduce the original behavior and verify the correction offline
+
+The controlled comparison checks identical downstream probe counts and the portfolio example checks equal total evaluations. The archived multi-family recursive comparison charges discovery and uses a common ceiling.
+
+**Limit** — The archived comparison spent 54.10 units on average for recursion and 37.37 for direct adaptive search. Equal realized total costs for a revised selector and its direct baseline are untested in that study.
+
+**Implementation** — [`Trial._develop`](../../../benchmarks/study.py#L249), [`_audit`](../../../benchmarks/qualification.py#L85), [`summarize`](../../../benchmarks/qualification.py#L313), [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`compare`](../../../examples/search_portfolio.py#L64), [`recheck`](../../../docs/implementation/audit/recheck_qualification.py#L100)
+
+**Assertions** — [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+## B0 · Reconcile revisions and dependencies
+
+### AUD-012
+
+**covered** · Earlier register verified · Evidence class S
+
+Resolve MCP resource validation warning. Reproduce the original behavior and verify the correction offline
+
+Leaving the SDK resource setting unspecified reproduces the deprecation warning. The current entry point constructs a server with that warning treated as an error and sets resource validation explicitly. The SDK middleware accepts the configured audience and rejects a different resource.
+
+**Implementation** — [`main`](../../../src/librsi/mcp/__main__.py#L67), [`StaticTokenVerifier.verify_token`](../../../src/librsi/mcp/auth.py#L30), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44)
+
+**Assertions** — [`test_mcp_entrypoint_avoids_the_sdk_resource_warning`](../../../tests/test_audit_core.py#L26), [`test_executable_entrypoints_compose_and_close_without_real_servers`](../../../tests/test_block21_boundaries.py#L235)
+
+## B16 · Independent qualification
+
+### E2E-001
+
+**partial** · Earlier register verified · Evidence class S
+
+Receive an unfamiliar objective. Reproduce the named demonstration with independent data and report its limits.
+
+Intake translates a broad support-prompt goal to two hypotheses and a host-approved accuracy threshold. Tests replay without further reasoning, reject an unregistered metric and request missing information before starting a run.
+
+**Limit** — The routing and goal responses are scripted against a known catalog. The broad prompt test stops with a pending request and never qualifies the unfamiliar goal on independent data.
+
+**Implementation** — [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L131), [`Objective.interpret`](../../../src/librsi/objectives.py#L86), [`RSI._request`](../../../src/librsi/autonomous/client.py#L73)
+
+**Assertions** — [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106), [`test_missing_information_creates_no_run_and_returns_specific_questions`](../../../tests/test_goal_intake.py#L136), [`test_model_cannot_invent_metrics_or_weaken_host_floor`](../../../tests/test_goal_intake.py#L169)
+
+### E2E-002
+
+**covered** · Earlier register verified · Evidence class S
+
+Determine how to measure success. Reproduce the named demonstration with independent data and report its limits.
+
+The evaluator study learns an axis against external labels and checks calibration, nuisance sensitivity and a grouped bound on separate examples. Direct measurements reject a proxy-selected winner. The host still specifies the reference outcome and protected constraints.
+
+**Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L314), [`CalibratedEvaluator.development`](../../../src/librsi/autonomous/calibration.py#L111), [`Survey.sample`](../../../src/librsi/autonomous/qualification.py#L46)
+
+**Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
+
+### E2E-003
+
+**covered** · Earlier register verified · Evidence class S
+
+Investigate the problem. Reproduce the named demonstration with independent data and report its limits.
+
+The calibration example investigates one outlier with deterministic JAZ, DSPy and GEPA callbacks. Tests check corrections of 10, 6 and 4, confine the reflection trace to three development readings and verify the adopted correction on an unseen input. A separate investigation exercises supporting and contradictory evidence.
+
+**Implementation** — [`run`](../../../examples/discovery_lab.py#L74), [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L148), [`GEPAProposer.propose`](../../../src/librsi/reasoning/dspy/optimization.py#L245), [`_development`](../../../src/librsi/autonomous/engine.py#L156)
+
+**Assertions** — [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_intake_investigation_runs_through_existing_experiment_protocol`](../../../tests/test_goal_intake.py#L376)
+
+### E2E-004
+
+**covered** · Earlier register verified · Evidence class S
+
+Select and develop optimization methods. Reproduce the named demonstration with independent data and report its limits.
+
+The portfolio ranks available methods and synthesizes hybrid programs from trial history. Tests check that generated methods are actually selected and reusable and that the learned portfolio is evaluated on disjoint task IDs under the same total evaluation allowance.
+
+**Implementation** — [`compare`](../../../examples/search_portfolio.py#L64), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`_invent`](../../../src/librsi/search/portfolio.py#L133), [`run_example`](../../../examples/recursive_selector.py#L53)
+
+**Assertions** — [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47)
+
+### E2E-005
+
+**covered** · Earlier register verified · Evidence class S
+
+Conduct adaptive experimentation. Reproduce the named demonstration with independent data and report its limits.
+
+Adaptive trials update method rewards and can stop on stagnation. Tests reconstruct held-out task scores and paired contrasts from trial traces, check transferred priors, and verify that rejection on validation prevents any qualification calls.
+
+**Implementation** — [`run_problem`](../../../examples/search_portfolio.py#L26), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L320), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`_development`](../../../src/librsi/autonomous/engine.py#L156)
+
+**Assertions** — [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_held_out_never_reaches_optimization_or_changes_success`](../../../tests/test_autonomous.py#L61)
+
+### E2E-006
+
+**covered** · Earlier register verified · Evidence class S
+
+Discover and qualify an improvement. Reproduce the named demonstration with independent data and report its limits.
+
+The first kitchen discovers a four-meal adjustment. The test checks eight simulated cost units saved per day, accepted qualification and disjoint development, qualification and verification payloads. A separate constraint failure prevents a candidate from advancing.
+
+**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`run`](../../../src/librsi/autonomous/engine.py#L320), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L98), [`govern`](../../../src/librsi/autonomous/qualification.py#L210)
+
+**Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_held_out_never_reaches_optimization_or_changes_success`](../../../tests/test_autonomous.py#L61)
+
+### E2E-007
+
+**covered** · Earlier register verified · Evidence class S
+
+Adopt and maintain the improvement. Reproduce the named demonstration with independent data and report its limits.
+
+Native approval changes the serving pointer only after qualification. Tests verify three distinct application roots, retention on healthy monitoring, withdrawal after excess surplus and the smaller replacement. Reopening serves 64 and 61 meals for the same 60 orders.
+
+**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`run`](../../../src/librsi/autonomous/engine.py#L320), [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230)
+
+**Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260)
+
+### E2E-008
+
+**covered** · Earlier register verified · Evidence class N
+
+Improve the search process itself. Reproduce the named demonstration with independent data and report its limits.
+
+The controlled two-probe family uses separate development, qualification and verification radii. Tests check a native receipt, a changed selector, reuse on a subsequent task, gain above 0.15 per probe and actual charges of 12 evaluations and 180 compute units. This is a narrow synthetic family.
+
+**Implementation** — [`run`](../../../examples/verified_selector.py#L39), [`RSI.search_selector`](../../../src/librsi/autonomous/client.py#L54), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L171), [`_selector`](../../../src/librsi/autonomous/engine.py#L43)
+
+**Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47)
+
+### E2E-009
+
+**inconclusive** · Earlier register inconclusive · Evidence class B
+
+Measure the revised selector against the original on previously unseen problems with matched resources. Establish a transferable gain only if the adjusted lower confidence bound exceeds zero.
+
+The original 1,344-row study averages 14 synthetic families within eight paired seeds. Recalculation gives a recursive minus adaptive mean of −0.00127 and an adjusted interval of [−0.00635, 0.00381]. No candidate selector qualified.
+
+**Limit** — The lower bound is negative. All recursive arms retained the initial selector, and only one of 112 recursive versus adaptive pairs spent equal effort under the common cap. These observations cannot establish a transferable benefit from a revised selector.
+
+**Implementation** — [`_calibrate`](../../../benchmarks/study.py#L78), [`summarize`](../../../benchmarks/qualification.py#L313), [`recheck`](../../../docs/implementation/audit/recheck_qualification.py#L100)
+
+**Assertions** — [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53)
+
+### E2E-010
+
+**covered** · Earlier register verified · Evidence class S
+
+Transfer accumulated knowledge. Reproduce the named demonstration with independent data and report its limits.
+
+The second kitchen starts with the first kitchen’s configuration and discovery root, then qualifies it on disjoint local cases. Tests check the source binding, independent verification and exclusion when recipient cases overlap source evidence. Transfer alone leaves the initial configuration active.
+
+**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`Journal.inherit`](../../../src/librsi/autonomous/journal.py#L224), [`_development`](../../../src/librsi/autonomous/engine.py#L156), [`run`](../../../src/librsi/autonomous/engine.py#L320)
+
+**Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116), [`test_transfer_excludes_its_source_evidence_even_on_another_target`](../../../tests/test_autonomous.py#L373)
+
+### E2E-011
+
+**covered** · Earlier register verified · Evidence class S
+
+Maintain the system autonomously. Reproduce the named demonstration with independent data and report its limits.
+
+An authorized monitoring tick can withdraw a degraded revision and launch a separately qualified child run. Tests recover interrupted handoffs, preserve the remaining budget and reject stale publication after a newer revision. The host schedules ticks and supplies fresh cases.
+
+**Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230), [`MonitoringJournal.measurement`](../../../src/librsi/autonomous/monitoring_journal.py#L67), [`MonitoringJournal.finish`](../../../src/librsi/autonomous/monitoring_journal.py#L96)
+
+**Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_nested_replacement_replays_once_with_frozen_budget`](../../../tests/test_maintenance_recovery.py#L242), [`test_published_replacement_recovered_and_stale_adoption_guarded`](../../../tests/test_maintenance_recovery.py#L364), [`test_intervening_revision_fences_child_work`](../../../tests/test_maintenance_recovery.py#L283)
+
+## B17 · Goals and executable measurement definitions
+
+### EXT-001
+
+**covered** · Earlier register verified · Evidence class N
+
+A known-answer fixture produces exact numerator and denominator. Changing seconds to milliseconds, mean to p95 or the label revision changes the contract and prevents stale reuse. Reject a missing binding.
+
+The rate fixture counts 8 correct out of 10 eligible cases. Unit, aggregation and label changes alter both roots and make tagged observations incompatible. Registration rejects an empty evaluator.
+
+**Implementation** — [`Metric.measure`](../../../src/librsi/sessions/metrics.py#L113), [`Metric._read`](../../../src/librsi/sessions/metrics.py#L87), [`measure`](../../../src/librsi/sessions/metrics.py#L325)
+
+**Assertions** — [`test_ext_001_metric_binding`](../../../tests/test_session_metrics.py#L39)
+
+### EXT-002
+
+**covered** · Earlier register verified · Evidence class N
+
+Equivalent supported text and typed inputs resolve to the same executable criteria. Ambiguous “accuracy”, contradictory latency units or an unbound free-form utility yield needs-information before experiments.
+
+Typed goals and supported text resolve to the same satisfaction and latency contract. Competing accuracy definitions, seconds against milliseconds and unknown utility stop planning with questions. Parsing preserves 12.5% even under one-digit host precision.
+
+**Implementation** — [`interpret`](../../../src/librsi/sessions/intent.py#L134), [`_criterion`](../../../src/librsi/sessions/intent.py#L90), [`_resolve`](../../../src/librsi/sessions/planning.py#L223), [`plan`](../../../src/librsi/sessions/planning.py#L687)
+
+**Assertions** — [`test_ext_002_intent`](../../../tests/test_goal_contracts.py#L83), [`test_invoice_and_reserve_do_not_inherit_provider_decimal_context`](../../../tests/test_audit_sessions.py#L21)
+
+### EXT-003
+
+**covered** · Earlier register verified · Evidence class N
+
+Exercise all 32 explicit or delegated combinations against a deterministic host. A proposal to change an explicit scorer, protected field, budget ceiling or adoption permission is rejected.
+
+All 32 input combinations pin distinct plans and record each input origin. Proposal checks reject scorer, protected field, cap and adoption changes. A rejected paid preparation cannot start a trial.
+
+**Implementation** — [`plan`](../../../src/librsi/sessions/planning.py#L687), [`Plan.validate_proposal`](../../../src/librsi/sessions/planning.py#L189), [`Actions.prepare`](../../../src/librsi/sessions/execution.py#L312)
+
+**Assertions** — [`test_ext_003_authority`](../../../tests/test_goal_contracts.py#L170), [`test_unauthorized_prepared_candidates_consume_only_the_preparation_quote`](../../../tests/test_session_invoices.py#L279)
+
+### EXT-004
+
+**covered** · Earlier register verified · Evidence class N
+
+A dry run has zero provider calls and writes. Metered discovery reduces the remaining cap. Refuse a changed binding or a plan unable to fund independent confirmation.
+
+A dry plan leaves the profile absent and preparation uncalled. The $2 preparation and four $1 stages exhaust $6 once. A $5 plan and a changed registration fail admission.
+
+**Implementation** — [`_estimate`](../../../src/librsi/sessions/planning.py#L344), [`admit`](../../../src/librsi/sessions/planning.py#L825), [`Sessions.plan`](../../../src/librsi/sessions/controller.py#L78), [`Actions.prepare`](../../../src/librsi/sessions/execution.py#L312)
+
+**Assertions** — [`test_ext_004_plan`](../../../tests/test_goal_contracts.py#L293), [`test_session_discovery_and_caps_cover_every_stage`](../../../tests/test_session_routes.py#L158)
+
+## B18 · Delegated targets, evaluators and cases
+
+### EXT-005
+
+**covered** · Earlier register verified · Evidence class N
+
+A permitted new parameter is proposed, executed, qualified and replayed. Reject protected additions, replacement of an existing dimension, unknown execution semantics and unapproved side effects.
+
+A registered boost proposal executes as 0.5, qualifies and reopens without another discovery or evaluation. Protected fields, replacement dimensions, missing execution bindings and declared side effects are rejected.
+
+**Implementation** — [`Extension.__post_init__`](../../../src/librsi/sessions/inputs.py#L34), [`Scope.freeze`](../../../src/librsi/sessions/inputs.py#L141), [`Scope.execute`](../../../src/librsi/sessions/inputs.py#L133), [`Actions.prepare`](../../../src/librsi/sessions/execution.py#L312)
+
+**Assertions** — [`test_ext_005_scope`](../../../tests/test_delegated_inputs.py#L59), [`test_ext_005_paid_discovery_and_restart`](../../../tests/test_delegated_inputs.py#L633)
+
+### EXT-006
+
+**covered** · Earlier register verified · Evidence class N
+
+Block a paraphrased training case with a shared ancestor, a reused customer and a future outcome visible during search. A synthetic stress test remains labeled separately from real-world qualification.
+
+The split checks reject shared ancestry, repeated customers, future outcomes and synthetic confirmations. The stress manifest counts generated cases separately and transferred exposure blocks transformed copies.
+
+**Implementation** — [`Cohorts.__post_init__`](../../../src/librsi/sessions/inputs.py#L331), [`Cohorts.reserve`](../../../src/librsi/sessions/inputs.py#L372), [`CaseSource.curate`](../../../src/librsi/sessions/curation.py#L71), [`generate_stress`](../../../src/librsi/sessions/curation.py#L207)
+
+**Assertions** — [`test_ext_006_splits`](../../../tests/test_delegated_inputs.py#L185), [`test_ext_006_transfer_retains_earlier_exposure_for_stress_and_scorers`](../../../tests/test_delegated_inputs.py#L666)
+
+### EXT-007
+
+**covered** · Earlier register verified · Evidence class N
+
+Reject a length-biased proxy and a proxy-only win. A missing direct outcome permits an explicitly exploratory report but prevents a claim of real improvement.
+
+Calibration replaces the length proxy with signal. A development gain of 1 becomes a direct loss of 1 and yields no recommendation. Without direct observations the exploratory report has no audit or target claim.
+
+**Implementation** — [`fit_scorer`](../../../src/librsi/sessions/studies.py#L395), [`DevelopmentScorer.__call__`](../../../src/librsi/sessions/studies.py#L328), [`DevelopmentScorer.direct`](../../../src/librsi/sessions/studies.py#L336), [`Actions.sample`](../../../src/librsi/sessions/execution.py#L330)
+
+**Assertions** — [`test_ext_007_proxy`](../../../tests/test_delegated_inputs.py#L402), [`test_ext_007_scorer_and_fresh_study_share_one_session`](../../../tests/test_delegated_inputs.py#L710)
+
+### EXT-008
+
+**covered** · Earlier register verified · Evidence class N
+
+Choose replay for known labels and a new measurement for an unobserved response. Cluster repeat customers. Report inadequate power or unavailable permissions instead of lowering the threshold.
+
+The study assigns 16 rows to 8 customers, selects paired replay for labels and requires authorized candidate-bound judgments for new responses. Power, stratum and effective group shortfalls block admission.
+
+**Implementation** — [`plan_study`](../../../src/librsi/sessions/studies.py#L144), [`Study.validate`](../../../src/librsi/sessions/studies.py#L83), [`study_questions`](../../../src/librsi/sessions/studies.py#L667), [`Actions.sample`](../../../src/librsi/sessions/execution.py#L330)
+
+**Assertions** — [`test_ext_008_study`](../../../tests/test_delegated_inputs.py#L536), [`test_ext_008_session_design_preflight`](../../../tests/test_delegated_inputs.py#L754)
+
+## B19 · Decisions with multiple objectives
+
+### EXT-009
+
+**covered** · Earlier register verified · Evidence class N
+
+Check 1, 2, 5 and 12 metrics with mixed directions. A fast mean cannot conceal a failed p95 bound. Reject duplicate keys, incompatible scales and missing protected metrics.
+
+The vector assertions cover 1, 2, 5 and 12 mixed-direction objectives. A faster mean with p95 of 180 ms fails a 100 ms guard. Duplicate keys, missing tail measurements and incompatible units raise errors.
+
+**Implementation** — [`Goal.__post_init__`](../../../src/librsi/sessions/metrics.py#L208), [`Metric._read`](../../../src/librsi/sessions/metrics.py#L87), [`assess`](../../../src/librsi/sessions/metrics.py#L587)
+
+**Assertions** — [`test_ext_009_vector`](../../../tests/test_objective_vectors.py#L44)
+
+### EXT-010
+
+**covered** · Earlier register verified · Evidence class N
+
+At 80% accuracy, relative +10% targets 88% and +10 percentage points targets 90%. Reducing 200 ms by 10% targets 180 ms. Flag zero denominators and impossible goals. A noisy point estimate alone cannot qualify.
+
+The checks distinguish 0.88 relative from 0.90 absolute at baseline 0.80 and require 180 ms from 200 ms. Zero or impossible baselines stop before another arm, and noisy 88% evidence stays inconclusive.
+
+**Implementation** — [`Criterion._required`](../../../src/librsi/sessions/metrics.py#L187), [`thresholds`](../../../src/librsi/sessions/metrics.py#L331), [`_target_effect`](../../../src/librsi/sessions/metrics.py#L350), [`assess`](../../../src/librsi/sessions/metrics.py#L587)
+
+**Assertions** — [`test_ext_010_relative`](../../../tests/test_objective_vectors.py#L106), [`test_stop_before_buying_an_impossible_comparison`](../../../tests/test_improvement_rounds.py#L176)
+
+### EXT-011
+
+**covered** · Earlier register verified · Evidence class N
+
+With five competing outcomes, permuting keys preserves the frontier. Explicit preferences can change the winner. No weight compensates for a hard failure. An unresolved trade-off cannot publish.
+
+Reversing five objectives preserves the frontier. Changing quality and cost preferences switches the winner while the protected failure remains excluded. An unresolved session pauses for review with no publication.
+
+**Implementation** — [`select`](../../../src/librsi/sessions/metrics.py#L666), [`_select`](../../../src/librsi/sessions/rounds.py#L42), [`Investigation._finish`](../../../src/librsi/sessions/rounds.py#L992), [`Investigation._publish_best`](../../../src/librsi/sessions/rounds.py#L978)
+
+**Assertions** — [`test_ext_011_tradeoff`](../../../tests/test_objective_vectors.py#L151)
+
+### EXT-012
+
+**covered** · Earlier register verified · Evidence class N
+
+The same evidence yields the same policy result across gates. A protected regression after application rolls back. A migrated historical fixture retains its original interpretation and hash.
+
+The same goal and measurement values persist across search, confirmation, verification and audit. The interrupted adoption scenario exercises actual rollback for a failed latency guard. The historical action retains its risk policy hash, trial count and canonical encoding.
+
+**Implementation** — [`assess`](../../../src/librsi/sessions/metrics.py#L587), [`Actions.sample`](../../../src/librsi/sessions/execution.py#L330), [`_Review.accepts`](../../../src/librsi/sessions/publication.py#L57), [`monitor`](../../../src/librsi/sessions/publication.py#L349)
+
+**Assertions** — [`test_ext_012_gates`](../../../tests/test_objective_vectors.py#L252), [`test_ext_029_support_agent`](../../../tests/test_autonomy_acceptance.py#L95)
+
+## B20 · Evidence and accounting across rounds
+
+### EXT-013
+
+**covered** · Earlier register verified · Evidence class N
+
+Interrupt before trial dispatch, after a result and during publication. Resume to identical decisions and recorded costs with replay-safe bindings. Quarantine an unresolved external effect.
+
+Reservation, settlement and checkpoint interruptions preserve the clean outcome root and $21 spend. Publication and rollback each recover once. An unresolved external call stays held. After expiry a simulated committed pass restores the active revision and settles $3 without another review.
+
+**Implementation** — [`Actions._execute_reserved`](../../../src/librsi/sessions/execution.py#L272), [`publish`](../../../src/librsi/sessions/publication.py#L235), [`Investigation.finish_expired`](../../../src/librsi/sessions/rounds.py#L1024), [`SessionStore._finish_expired`](../../../src/librsi/sessions/store.py#L300)
+
+**Assertions** — [`test_ext_013_controller`](../../../tests/test_improvement_rounds.py#L18), [`test_uncertain_external_result_is_quarantined_and_never_retried`](../../../tests/test_improvement_rounds.py#L60), [`test_ext_029_support_agent`](../../../tests/test_autonomy_acceptance.py#L95), [`test_expired_publication_reconciles_without_new_review`](../../../tests/test_audit_sessions.py#L118), [`test_expired_grant_recovers_a_committed_pass`](../../../tests/test_audit_sessions.py#L192)
+
+### EXT-014
+
+**covered** · Earlier register verified · Evidence class N
+
+Under $100, concurrent $60 reservations cannot both succeed. With $80 spent and $15 reserved for testing, deny a $6 search. An interrupted provider bill stays reserved until reconciled.
+
+Two connections competing for $60 under $100 yield one dispatch. After $80 spent and $15 protected a $6 search fails. A lost provider reply retains the full $8 hold and enforces a $7.50 invoice floor across restart. A one-digit host context preserves the $11 admission quote and $0.87 invoice.
+
+**Implementation** — [`hold`](../../../src/librsi/sessions/_account.py#L160), [`SessionStore.reserve`](../../../src/librsi/sessions/store.py#L465), [`SessionStore.dispatch`](../../../src/librsi/sessions/store.py#L529), [`SessionStore._settle`](../../../src/librsi/sessions/store.py#L614), [`_Invoices.checkpoint`](../../../src/librsi/sessions/execution.py#L142), [`accounting`](../../../src/librsi/sessions/_account.py#L23), [`_Invoices.begin`](../../../src/librsi/sessions/execution.py#L104), [`total`](../../../src/librsi/sessions/host.py#L45)
+
+**Assertions** — [`test_ext_014_budget`](../../../tests/test_session_store.py#L46), [`test_unfinished_invoice_preserves_prior_arms_and_nested_usage`](../../../tests/test_session_invoices.py#L176), [`test_invoice_and_reserve_do_not_inherit_provider_decimal_context`](../../../tests/test_audit_sessions.py#L21), [`test_low_precision_does_not_change_probe_or_approval_limits`](../../../tests/test_audit_sessions.py#L45)
+
+### EXT-015
+
+**covered** · Earlier register verified · Evidence class N
+
+No new challenger reuses an opened cohort. A restart or extension cannot reset error spending. A prespecified null simulation meets its declared false-positive tolerance. Exhausted evidence leads to an inconclusive result.
+
+The seeded 192-session null simulation checks a 5% error ceiling and a positive control. Restart and extension preserve consecutive looks, decreasing allocations and unique cohorts. A new request with depleted evidence reports inadequate evidence without a winner.
+
+**Implementation** — [`look_alpha`](../../../src/librsi/sessions/metrics.py#L286), [`claim`](../../../src/librsi/sessions/_session_db.py#L86), [`Actions.sample`](../../../src/librsi/sessions/execution.py#L330), [`Investigation._audit`](../../../src/librsi/sessions/rounds.py#L953)
+
+**Assertions** — [`test_ext_015_repeated_testing`](../../../tests/test_session_metrics.py#L192), [`test_receipt_recovery_never_reopens_independent_evidence`](../../../tests/test_session_invoices.py#L257)
+
+### EXT-016
+
+**covered** · Earlier register verified · Evidence class N
+
+A later regression, budget stop or crash preserves the eligible earlier result. A change in workload invalidates stale evidence. Recommendation-only mode leaves the serving version untouched.
+
+A failed later verification and budget stop retain the earlier audited 0.88 recommendation. Recovery restores the clean outcome, a changed workload binding fails, and recommendation-only execution leaves the active baseline unchanged.
+
+**Implementation** — [`_select`](../../../src/librsi/sessions/rounds.py#L42), [`Sessions._contract`](../../../src/librsi/sessions/controller.py#L85), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L261), [`Investigation._finish`](../../../src/librsi/sessions/rounds.py#L992), [`Investigation._publish_best`](../../../src/librsi/sessions/rounds.py#L978)
+
+**Assertions** — [`test_ext_016_milestones`](../../../tests/test_improvement_rounds.py#L86), [`test_ext_013_controller`](../../../tests/test_improvement_rounds.py#L18), [`test_ext_028_resume`](../../../tests/test_improvement_rounds.py#L113)
+
+## B21 · Marginal returns and forecasts
+
+### EXT-017
+
+**covered** · Earlier register verified · Evidence class N
+
+For a trace with repeated failures and a late win, report exact cost to first goal, total spend and marginal gain over each window. Zero spend, missing invoices and a changed distribution never produce a spurious slope.
+
+Six attempts spend $1, with $0.80 through the first success. Checks cover each one-step slope and a two-step window. Zero-cost and incomplete windows suppress slopes, and a new distribution resets prior milestones. At one-digit host precision the curve and receipt still agree on $0.87.
+
+**Implementation** — [`trajectory`](../../../src/librsi/sessions/forecast.py#L112), [`_read`](../../../src/librsi/sessions/forecast.py#L69), [`Investigation._record`](../../../src/librsi/sessions/rounds.py#L847)
+
+**Assertions** — [`test_ext_017_curve`](../../../tests/test_return_forecasts.py#L19), [`test_failed_or_unqualified_rows_cannot_claim_milestones`](../../../tests/test_return_forecasts.py#L59), [`test_invoice_and_reserve_do_not_inherit_provider_decimal_context`](../../../tests/test_audit_sessions.py#L21), [`test_low_precision_does_not_change_probe_or_approval_limits`](../../../tests/test_audit_sessions.py#L45)
+
+### EXT-018
+
+**covered** · Earlier register verified · Evidence class N
+
+Known saturating, linear, noisy, delayed-jump and shifted traces test calibration and abstention. Suppress an unstable ceiling when models disagree, data are sparse or the workload changes. Preserve a known mathematical bound separately.
+
+The saturating trace covers the next gain and separates an estimated 0.15 ceiling from a 0.20 bound. Linear, noisy, delayed, conflicting, sparse and shifted traces suppress unreliable ceilings or abstain.
+
+**Implementation** — [`_smooth_forecast`](../../../src/librsi/sessions/forecast.py#L313), [`_checks`](../../../src/librsi/sessions/forecast.py#L261), [`_ceiling`](../../../src/librsi/sessions/forecast.py#L238)
+
+**Assertions** — [`test_ext_018_forecast`](../../../tests/test_return_forecasts.py#L77), [`test_conditional_ceiling_requires_all_origins_and_supported_gains`](../../../tests/test_return_forecasts.py#L120)
+
+### EXT-019
+
+**covered** · Earlier register verified · Evidence class N
+
+Pause only after the configured number of supported low-return windows. A recoverable plateau triggers a bounded alternative when funded. Wide intervals produce uncertainty, never a confident plateau.
+
+The policy waits for low upper bounds in windows 8 and 9. A funded alternative gets one bounded attempt and a later gain resumes progress. Wide uncertainty or an unsupported horizon prevents a plateau decision.
+
+**Implementation** — [`Policy._checks`](../../../src/librsi/sessions/policies.py#L239), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`Investigation._decide`](../../../src/librsi/sessions/rounds.py#L288)
+
+**Assertions** — [`test_ext_019_diminishing`](../../../tests/test_return_forecasts.py#L133), [`test_low_returns_try_each_affordable_method_once`](../../../tests/test_session_uncertainty.py#L22), [`test_plateau_requires_current_horizon_and_retained_precision`](../../../tests/test_return_forecasts.py#L167)
+
+### EXT-020
+
+**covered** · Earlier register verified · Evidence class N
+
+At the same checkpoint, $0, $10 and $25 scenarios show incremental costs separately from sunk spend and remaining authority. Reject unsupported extrapolation and label an unfunded option. No preview executes work.
+
+The preview prices $0, $10 and $25 separately from $100 sunk and $20 remaining. It marks $25 unfunded and abstains for $80. The test preserves the input trace and repeat inspection leaves the paused report unchanged.
+
+**Implementation** — [`Policy.preview`](../../../src/librsi/sessions/policies.py#L170), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L261), [`Investigation.preview_attempts`](../../../src/librsi/sessions/rounds.py#L640)
+
+**Assertions** — [`test_ext_020_preview`](../../../tests/test_return_forecasts.py#L193), [`test_ext_028_resume`](../../../tests/test_improvement_rounds.py#L113)
+
+## B22 · Spending and stopping policies
+
+### EXT-021
+
+**covered** · Earlier register verified · Evidence class N
+
+Under simultaneous caps, halt before the next unaffordable action, return the best supported feasible recommendation and reconcile unused reservations. Finite search can finish early.
+
+Simultaneous token, evaluation, compute, memory, call and dollar limits stop before another trial. Reconciliation returns unused holds and retains the qualified result. An empty menu reports search exhaustion.
+
+**Implementation** — [`Investigation._options`](../../../src/librsi/sessions/rounds.py#L110), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`hold`](../../../src/librsi/sessions/_account.py#L160), [`invoice`](../../../src/librsi/sessions/_account.py#L214)
+
+**Assertions** — [`test_ext_021_fixed`](../../../tests/test_spending_policies.py#L49), [`test_session_discovery_and_caps_cover_every_stage`](../../../tests/test_session_routes.py#L158)
+
+### EXT-022
+
+**covered** · Earlier register verified · Evidence class N
+
+On the same trace, one policy stops at the first confirmed +10% and the other pursues a later +13%. Reject an apparent +11% that fails independent confirmation. Report an unmet goal separately from the stop reason.
+
+An apparent 11% gain falls short on direct measurement. The stop policy exits at confirmed 10% while continuation retains 13%. Exhausting the menu reports the stop reason separately from target attainment.
+
+**Implementation** — [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`Investigation._record`](../../../src/librsi/sessions/rounds.py#L847), [`trajectory`](../../../src/librsi/sessions/forecast.py#L112)
+
+**Assertions** — [`test_ext_022_target`](../../../tests/test_spending_policies.py#L120), [`test_unmet_target_is_distinct_from_search_exhaustion`](../../../tests/test_improvement_sessions.py#L321)
+
+### EXT-023
+
+**covered** · Earlier register verified · Evidence class N
+
+A controlled cheap route reaches the same independently confirmed target for less total spend than a predetermined costly route. Include failed trials and confirmation. Show counterexamples where the heuristic loses.
+
+The cheaper route reaches the same audited 0.88 for $9 versus $21, including the failed confirmation. Incorrect probability estimates make the policy fixture spend $29 versus $20 through qualification.
+
+**Implementation** — [`Policy._estimate`](../../../src/librsi/sessions/policies.py#L206), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`Investigation._attempt`](../../../src/librsi/sessions/rounds.py#L92)
+
+**Assertions** — [`test_ext_023_least_cost`](../../../tests/test_spending_policies.py#L154), [`test_session_least_cost_counts_failed_direct_evidence`](../../../tests/test_session_routes.py#L80)
+
+### EXT-024
+
+**covered** · Earlier register verified · Evidence class N
+
+A $12 expected incremental benefit justifies a $9 round and fails a $15 round at zero margin. Missing conversion rates return insufficient information. Recursive gains are valued once downstream.
+
+Two periods of 30 uses value a 0.10 gain at $12. The policy buys $9 and rejects $15, requires traffic and conversion rates, and discounts a single downstream benefit including operating savings.
+
+**Implementation** — [`Policy._value`](../../../src/librsi/sessions/policies.py#L123), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`plan`](../../../src/librsi/sessions/planning.py#L687)
+
+**Assertions** — [`test_ext_024_value`](../../../tests/test_spending_policies.py#L196), [`test_session_economics_include_confirmation_and_verification`](../../../tests/test_session_routes.py#L106)
+
+### EXT-025
+
+**covered** · Earlier register verified · Evidence class N
+
+Use a fake clock to cover drift, a period rollover, an expired grant and two competing workers. No duplicate run or bill. Do not reuse prior holdouts, restart spending after a pause or reset a lifetime cap.
+
+Fake-clock checks cover drift, rollover, expiry, stale leases and two competing workers. They verify one bill per stage, no reuse of an opened cohort, no work during pause and no renewal of the lifetime grant.
+
+**Implementation** — [`Scheduler.claim_due`](../../../src/librsi/sessions/_schedule.py#L87), [`advance`](../../../src/librsi/sessions/_account.py#L87), [`Sessions.run_due`](../../../src/librsi/sessions/controller.py#L685), [`SessionStore.dispatch`](../../../src/librsi/sessions/store.py#L529)
+
+**Assertions** — [`test_ext_025_continuous`](../../../tests/test_session_schedule.py#L52), [`test_ext_025_continuous`](../../../tests/test_session_store.py#L415), [`test_trigger_waits_for_explicit_review_and_one_increment`](../../../tests/test_session_schedule.py#L131), [`test_competing_controllers_execute_each_check_once`](../../../tests/test_session_schedule.py#L191)
+
+### EXT-026
+
+**covered** · Earlier register verified · Evidence class N
+
+Show the full path from 80% to a confirmed 88%, then 90% and a plateau. Preserve the best eligible version, stop spending and report. A plateau below 88% reports the missed target. A hard cap always wins.
+
+The routing study progresses from 80% to verified 88% and audited 90% before pausing. A plateau at 86% misses the goal. An exhausted cap takes priority over supported low returns and preserves the best result.
+
+**Implementation** — [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`_select`](../../../src/librsi/sessions/rounds.py#L42), [`Investigation._finish`](../../../src/librsi/sessions/rounds.py#L992), [`Sessions.report`](../../../src/librsi/sessions/controller.py#L261), [`Investigation._publish_best`](../../../src/librsi/sessions/rounds.py#L978)
+
+**Assertions** — [`test_ext_026_compose`](../../../tests/test_spending_policies.py#L240), [`test_session_caps_take_precedence_over_a_supported_plateau`](../../../tests/test_session_routes.py#L201), [`test_accuracy_target_is_a_milestone_before_review`](../../../tests/test_autonomy_acceptance.py#L155)
+
+## B23 · Product interfaces and continuation
+
+### EXT-027
+
+**partial** · Earlier register verified · Evidence class N
+
+The same fixture yields equal metric, policy and outcome identities through all four interfaces. Unknown bindings, broadening a grant and leaking protected rows or labels fail. Historical clients keep their old behavior.
+
+Four isolated profiles yield identical goal, metric, policy and outcome roots. Public transports reject expanded authority and unknown hosts, and redact the secret fixture. Legacy action encodings and risk roots survive.
+
+**Limit** — The trusted Python controller intentionally returns provider evidence containing the fixture label. Public transport checks establish redaction only at the service boundary.
+
+**Implementation** — [`Sessions.report`](../../../src/librsi/sessions/controller.py#L261), [`RegisteredSessions.request`](../../../src/librsi/service/sessions.py#L424), [`_view`](../../../src/librsi/service/sessions.py#L85), [`_run`](../../../src/librsi/cli/main.py#L91), [`create_http_app`](../../../src/librsi/http/app.py#L94), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44)
+
+**Assertions** — [`test_ext_027_interfaces`](../../../tests/test_improvement_sessions.py#L33), [`test_independent_transport_runs_share_the_mixed_contract`](../../../tests/test_improvement_sessions.py#L365), [`test_legacy_risk_fields_preserve_exact_actions_and_semantic_roots`](../../../tests/test_historical_actions.py#L14)
+
+### EXT-028
+
+**covered** · Earlier register verified · Evidence class N
+
+After a plateau, silence causes no new work. A repeated approval ID buys at most one increment. A stale checkpoint or changed scoring contract requires a new plan. Declining retains the earlier result.
+
+Repeated inspection leaves a plateau paused. A stale checkpoint or changed scorer fails, and replaying one $11 approval buys one round and audit. A declined continuation preserves the recommendation without more spending.
+
+**Implementation** — [`Sessions.resume`](../../../src/librsi/sessions/controller.py#L484), [`SessionStore.resume`](../../../src/librsi/sessions/store.py#L318), [`increment_allowance`](../../../src/librsi/sessions/_account.py#L233)
+
+**Assertions** — [`test_ext_028_resume`](../../../tests/test_improvement_rounds.py#L113), [`test_ext_028_resume`](../../../tests/test_improvement_sessions.py#L420), [`test_resume_compute_only_session_with_an_explicit_allowance`](../../../tests/test_improvement_sessions.py#L266)
+
+## B24 · Independent demonstrations and release checks
+
+### EXT-029
+
+**partial** · Earlier register verified · Evidence class N
+
+A deterministic simulator tests a win, tail-latency regression, missing labels and an interrupted adoption. Block unsupported CSAT claims. Independently observed service outcomes are required before claiming live benefit.
+
+The simulator checks a win, faster mean with failed tail latency, missing surveys, survey attribution and recovery after adoption and rollback. Its audit records 20 simulated surveys and explicitly disclaims live benefit.
+
+**Limit** — The simulator supplies the live-claim flag itself. These tests do not demonstrate a gate that requires independently observed service outcomes before accepting a live claim.
+
+**Implementation** — [`registration`](../../../examples/session_support.py#L126), [`_SurveyPanel.validate`](../../../examples/session_support.py#L111), [`publish`](../../../src/librsi/sessions/publication.py#L235), [`monitor`](../../../src/librsi/sessions/publication.py#L349)
+
+**Assertions** — [`test_ext_029_support_agent`](../../../tests/test_autonomy_acceptance.py#L95), [`test_stale_or_altered_surveys_cannot_qualify`](../../../tests/test_session_examples.py#L48), [`test_support_rejects_a_survey_reused_for_the_next_ticket`](../../../tests/test_session_examples.py#L93)
+
+### EXT-030
+
+**covered** · Earlier register verified · Evidence class N
+
+Recover the four-to-two-operation quadratic rewrite and check 64 held-out inputs. Reject an expression that fits the nine training points only. Unknown proof status or a timeout must not authorize exact substitution.
+
+The example recovers (x + 1)**2 and reduces four operations to two. It checks both executables on all 64 audit inputs and withholds substitution after a nine-point overfit, unknown proof or timeout.
+
+**Implementation** — [`_discovery`](../../../examples/session_math.py#L50), [`evaluate`](../../../examples/session_math.py#L78), [`registration`](../../../examples/session_math.py#L151)
+
+**Assertions** — [`test_ext_030_math`](../../../tests/test_autonomy_acceptance.py#L185), [`test_audit_runs_both_executables_at_every_new_input`](../../../tests/test_session_examples.py#L110)
+
+### EXT-031
+
+**covered** · Earlier register verified · Evidence class N
+
+Publish replayable per-run costs, target attainment, time to qualification, false decisions, premature stops, lost gains, interval calibration and abstentions. Include failures and censored runs. Report uncertainty on differences.
+
+The benchmark reconstructs matched differences for costs, attainment, qualification time, false decisions, premature stops and lost gain. The retained-summary comparison includes interval coverage, failures, censored runs and abstentions. A small replay rejects altered evidence and bills.
+
+**Implementation** — [`trial`](../../../benchmarks/session_policies.py#L221), [`_aggregate`](../../../benchmarks/session_policies.py#L379), [`summarize`](../../../benchmarks/session_policies.py#L428), [`check`](../../../benchmarks/session_policies.py#L482)
+
+**Assertions** — [`test_ext_031_benchmark`](../../../tests/test_autonomy_acceptance.py#L239), [`test_final_audit_is_independent_of_policy_choices`](../../../tests/test_session_examples.py#L139)
+
+### EXT-032
+
+**partial** · Earlier register verified · Evidence class N
+
+Validate every task ID and dependency, run the register check and installed examples, and pass fast, affected slow, full coverage and package gates for the integrated revision. Attach exact revisions and commands to each verified item.
+
+The compatibility tests invoke the register validator, check historical task and archive digests and decode both legacy application actions. The installed-session utility checks invoices and restart behavior.
+
+**Limit** — The recorded integrated run had a failure and reused coverage across revisions. It cannot establish clean fast, affected slow, full-coverage, installed-example and package gates for this checkout or attach a current revision to each item.
+
+**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`scenario`](../../../tools/qualify_sessions.py#L122), [`session-verification.md`](../../../docs/implementation/session-verification.md)
+
+**Assertions** — [`test_ext_032_compatibility`](../../../tests/test_autonomy_acceptance.py#L274), [`test_preserved_program`](../../../tests/test_adaptive_program.py#L40)
+
+## B25 · Frozen decisions and comparisons
+
+### ADP-001
+
+**covered** · Earlier register verified · Evidence class N
+
+Pin both design identities, primary outcomes, power assumptions and independent splits before measuring retained workloads.
+
+The runners verify pinned protocols before sampling. Tests hash both designs and the independent follow-up, check primary contrasts and power, and separate historical seeds from 224 new pairs and protected evaluation splits.
+
+**Implementation** — [`design`](../../../benchmarks/exploration.py#L40), [`_freeze`](../../../benchmarks/contextual.py#L224), [`_evidence`](../../../benchmarks/contextual.py#L231), [`trial`](../../../benchmarks/contextual.py#L451)
+
+**Assertions** — [`test_frozen_designs`](../../../tests/test_adaptive_program.py#L25), [`test_exploration_design`](../../../tests/test_exploration_study.py#L16), [`test_exploration_power`](../../../tests/test_exploration_study.py#L37), [`test_contextual_protocol_and_power`](../../../tests/test_contextual_study.py#L15), [`test_contextual_search_prefixes_and_split_isolation`](../../../tests/test_contextual_study.py#L36)
+
+## B26 · Delayed gains and exploration
+
+### ADP-002
+
+**covered** · Earlier register verified · Evidence class N
+
+No ordinary trial consumes the earmark early. Actual spend including failed probes and attempts never exceeds authorization under enforceable quotes.
+
+At $26 a second ordinary route would consume the $10 probe allowance. The corrected policy stops after $11 including audit, while $36 funds both routes. Dispatch rechecks the hold, failed probes count against it and $3 setup can precede a fully funded probe.
+
+**Implementation** — [`Exploration.plan`](../../../src/librsi/sessions/exploration.py#L124), [`Exploration.usage`](../../../src/librsi/sessions/exploration.py#L82), [`Actions._reserve`](../../../src/librsi/sessions/execution.py#L222), [`hold`](../../../src/librsi/sessions/_account.py#L160), [`Investigation._decide`](../../../src/librsi/sessions/rounds.py#L288)
+
+**Assertions** — [`test_exploration_reserve`](../../../tests/test_exploration_policy.py#L174), [`test_exploration_probe_reconciliation`](../../../tests/test_exploration_sessions.py#L231), [`test_exploration_rechecks_the_hold_at_dispatch`](../../../tests/test_exploration_sessions.py#L529), [`test_ordinary_routes_preserve_unspent_probe_dollars`](../../../tests/test_audit_sessions.py#L70), [`test_paid_setup_can_precede_a_probe_with_no_ordinary_budget`](../../../tests/test_audit_sessions.py#L99), [`test_low_precision_does_not_change_probe_or_approval_limits`](../../../tests/test_audit_sessions.py#L45)
+
+### ADP-003
+
+**covered** · Earlier register verified · Evidence class N
+
+Distinguish evidence of past jumps from untested possibilities. Abstain with insufficient data, after drift or when prediction would leak future observations.
+
+The forecast matches earlier quiet intervals at the current age and treats the open interval as censored. Three matched gaps yield a 2/3 recovery estimate. Sparse, shifted, incomplete, dependent and flat histories abstain.
+
+**Implementation** — [`_delayed`](../../../src/librsi/sessions/forecast.py#L432), [`_smooth_forecast`](../../../src/librsi/sessions/forecast.py#L313), [`Policy.preview`](../../../src/librsi/sessions/policies.py#L170)
+
+**Assertions** — [`test_delayed_forecast`](../../../tests/test_exploration_policy.py#L62), [`test_exploration_delayed_gain_summary`](../../../tests/test_exploration_sessions.py#L554)
+
+### ADP-004
+
+**covered** · Earlier register verified · Evidence class N
+
+Duplicates and invalid choices cannot inflate coverage. Unknown or open domains cannot claim complete coverage.
+
+Five rows contain four attempted configurations and only two distinct measured choices out of ten. Scope checks reject unregistered dimensions and duplicate expanded candidates. Open real domains and oversized conditional spaces retain an unknown extent.
+
+**Implementation** — [`Exploration.coverage`](../../../src/librsi/sessions/exploration.py#L100), [`space_size`](../../../src/librsi/sessions/opportunities.py#L62), [`Scope.freeze`](../../../src/librsi/sessions/inputs.py#L141)
+
+**Assertions** — [`test_space_coverage`](../../../tests/test_exploration_policy.py#L105), [`test_exploration_scope_extent`](../../../tests/test_exploration_sessions.py#L329), [`test_exploration_probe_reconciliation`](../../../tests/test_exploration_sessions.py#L231), [`test_ext_005_scope`](../../../tests/test_delegated_inputs.py#L59)
+
+### ADP-005
+
+**covered** · Earlier register verified · Evidence class N
+
+Exercise flat, sparse and delayed trajectories, alternatives within a method, grant exhaustion, cancellation and economic vetoes.
+
+Flat, sparse and delayed trajectories change patience and strategy choice. Tests distinguish distant alternatives within one method and verify that cancellation, meter exhaustion, insufficient evidence and a negative value calculation prevent another probe.
+
+**Implementation** — [`Exploration.plan`](../../../src/librsi/sessions/exploration.py#L124), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278)
+
+**Assertions** — [`test_adaptive_patience`](../../../tests/test_exploration_policy.py#L149), [`test_exploration_precedence`](../../../tests/test_exploration_policy.py#L223), [`test_delayed_forecast`](../../../tests/test_exploration_policy.py#L62), [`test_exploration_hard_meters_and_evidence`](../../../tests/test_exploration_sessions.py#L176)
+
+## B27 · Development history and strategy transfer
+
+### ADP-006
+
+**covered** · Earlier register verified · Evidence class N
+
+Reject inconsistent duplicates and protected rows. Restore evidence and reproduce proposal identities after restart.
+
+Reload and import reproduce proposal identities and preserve failed trials and spend. Conflicting task traces, duplicate evidence, protected rows and rehashed envelopes with altered inner evidence are rejected.
+
+**Implementation** — [`StrategyMemory.observe`](../../../src/librsi/strategy_memory.py#L240), [`StrategyMemory._add`](../../../src/librsi/strategy_memory.py#L228), [`StrategyMemory.load`](../../../src/librsi/strategy_memory.py#L402), [`check_stage`](../../../src/librsi/_strategy_evidence.py#L326)
+
+**Assertions** — [`test_replay_and_import_preserve_failures`](../../../tests/test_strategy_memory.py#L115), [`test_deduplicate_task_trace_and_declared_evidence_before_training`](../../../tests/test_strategy_memory.py#L155), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_rehashed_envelopes_still_validate_inner_invariants`](../../../tests/test_strategy_memory.py#L318)
+
+### ADP-007
+
+**covered** · Earlier register verified · Evidence class N
+
+Proposals execute in the existing portfolio and reflect successes and failures without executing source callbacks.
+
+The learned grid preference changes the native search score from 0 to 1 at the same three-evaluation limit. Failures influence later revisions. Proposals can be reproduced from serialized measurements without source evaluators.
+
+**Implementation** — [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L275), [`_history`](../../../src/librsi/strategy_memory.py#L187), [`evaluate_selector`](../../../src/librsi/recursion.py#L135)
+
+**Assertions** — [`test_revision_drives_native_search`](../../../tests/test_strategy_memory.py#L47), [`test_replay_and_import_preserve_failures`](../../../tests/test_strategy_memory.py#L115), [`test_only_measured_native_programs_are_portable`](../../../tests/test_strategy_memory.py#L263)
+
+### ADP-008
+
+**covered** · Earlier register verified · Evidence class N
+
+Reject incompatible sources, avoid holdout leakage and decline unsupported transfer.
+
+Mismatched family, version, features, size, baseline or cost exclude sources. Protected observations cannot train a proposal. Unsupported transfers return no candidate and failed or transferred attempts earn no credit.
+
+**Implementation** — [`TaskContext.relatedness`](../../../src/librsi/_strategy_evidence.py#L157), [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L275), [`SelectorRevision.compatible`](../../../src/librsi/strategy_memory.py#L80)
+
+**Assertions** — [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_constraints_and_failed_or_transferred_runs_never_earn_credit`](../../../tests/test_strategy_memory.py#L181), [`test_deduplicate_task_trace_and_declared_evidence_before_training`](../../../tests/test_strategy_memory.py#L155)
+
+## B28 · Authorized exploration across sessions
+
+### ADP-009
+
+**covered** · Earlier register verified · Evidence class N
+
+Hard limits, lease ownership, failures, restart and other resources cannot be bypassed by exploratory work.
+
+The session reopens with 31 receipts and one $10 probe in $101 spent. Other tests reconcile failed work once and stop at token limits or expiry. An expired worker cannot dispatch a reserved probe. Its replacement settles the $10 probe once and pays $1 for the audit.
+
+**Implementation** — [`Actions._reserve`](../../../src/librsi/sessions/execution.py#L222), [`SessionStore.dispatch`](../../../src/librsi/sessions/store.py#L529), [`check_worker`](../../../src/librsi/sessions/_schedule.py#L40), [`report`](../../../src/librsi/sessions/opportunities.py#L122)
+
+**Assertions** — [`test_exploration_probe_receipts_and_replay`](../../../tests/test_exploration_sessions.py#L100), [`test_exploration_probe_reconciliation`](../../../tests/test_exploration_sessions.py#L231), [`test_exploration_metered_recovery`](../../../tests/test_exploration_sessions.py#L268), [`test_exploration_schedule_and_expiry`](../../../tests/test_exploration_sessions.py#L356), [`test_exploration_hard_meters_and_evidence`](../../../tests/test_exploration_sessions.py#L176), [`test_ext_025_continuous`](../../../tests/test_session_store.py#L415), [`test_interrupted_probe_requires_current_scheduler_lease`](../../../tests/test_audit_sessions.py#L237)
+
+### ADP-010
+
+**covered** · Earlier register verified · Evidence class N
+
+Silence buys nothing. Decline or replay an approval without additional unauthorized spending or duplicate decisions.
+
+Repeated reporting leaves the review paused. One approval raises spend from $21 to $32. Replaying it repeats no work, declining preserves existing receipts and later approvals retain the original exploration caps.
+
+**Implementation** — [`Sessions.resume`](../../../src/librsi/sessions/controller.py#L484), [`SessionStore.resume`](../../../src/librsi/sessions/store.py#L318), [`report`](../../../src/librsi/sessions/opportunities.py#L122), [`RegisteredSessions.request`](../../../src/librsi/service/sessions.py#L424)
+
+**Assertions** — [`test_exploration_resume_and_decline`](../../../tests/test_exploration_sessions.py#L142), [`test_exploration_reports_in_registered_service`](../../../tests/test_exploration_sessions.py#L434), [`test_exploration_each_approval_keeps_all_caps`](../../../tests/test_exploration_sessions.py#L207)
+
+### ADP-011
+
+**covered** · Earlier register verified · Evidence class N
+
+Exercise configured routes, implicit options and missing evidence. Preserve original defaults and binding identities.
+
+Configured routes and generated grid or adaptive offers enter the same funding check. Missing evidence prevents a probe. Tests pin the historical policy digest and verify that opt-in exploration changes the contract.
+
+**Implementation** — [`Investigation._options`](../../../src/librsi/sessions/rounds.py#L110), [`alternatives`](../../../src/librsi/sessions/opportunities.py#L87), [`_estimate`](../../../src/librsi/sessions/planning.py#L344), [`Policy.to_dict`](../../../src/librsi/sessions/policies.py#L86)
+
+**Assertions** — [`test_exploration_implicit_search`](../../../tests/test_exploration_sessions.py#L308), [`test_exploration_admission`](../../../tests/test_exploration_sessions.py#L57), [`test_exploration_hard_meters_and_evidence`](../../../tests/test_exploration_sessions.py#L176), [`test_exploration_contract`](../../../tests/test_exploration_policy.py#L33)
+
+## B29 · Gated recursive selection
+
+### ADP-012
+
+**covered** · Earlier register verified · Evidence class N
+
+Show short and long reuse horizons and decline work before evaluations when economics, support or downstream budget are insufficient.
+
+A discounted two-period forecast funds 48 evaluations and two units of overhead for long reuse. Short horizons, break-even value, unsupported history or an insufficient downstream reserve trigger a skip before selector calls.
+
+**Implementation** — [`_forecast`](../../../src/librsi/contextual.py#L164), [`optimize_contextual`](../../../src/librsi/contextual.py#L335), [`ReuseEconomics.benefit`](../../../src/librsi/contextual.py#L68)
+
+**Assertions** — [`test_contextual_economics`](../../../tests/test_contextual_recursion.py#L125), [`test_contextual_isolation`](../../../tests/test_contextual_recursion.py#L220), [`test_contextual_compute_reserves_are_enforced`](../../../tests/test_contextual_profile.py#L278), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24)
+
+### ADP-013
+
+**covered** · Earlier register verified · Evidence class N
+
+Enforce task isolation, symmetric evaluation limits, protected scores and failure accounting. A failed gate keeps the original selector.
+
+The comparison freezes one finalist before independent panels and gives both arms the same three-evaluation limit. Reused tasks fail isolation. Failures at cumulative calls 1, 13 or 31 retain their cost and keep the incumbent.
+
+**Implementation** — [`_Comparison.measure`](../../../src/librsi/contextual.py#L253), [`optimize_contextual`](../../../src/librsi/contextual.py#L335)
+
+**Assertions** — [`test_contextual_qualification`](../../../tests/test_contextual_recursion.py#L78), [`test_freeze_one_finalist_before_opening_two_independent_panels`](../../../tests/test_contextual_recursion.py#L170), [`test_contextual_isolation`](../../../tests/test_contextual_recursion.py#L220), [`test_rejection_never_uses_a_holdout_to_select_an_alternative`](../../../tests/test_contextual_recursion.py#L283), [`test_failed_attempts_consume_their_share_and_close_the_study`](../../../tests/test_contextual_recursion.py#L309)
+
+## B30 · Reusable profile integration
+
+### ADP-014
+
+**covered** · Earlier register verified · Evidence class N
+
+Recover the decision after restart, preserve independent final evaluation and active configuration authority, and avoid charging twice.
+
+The profile reopens a recorded grid decision without a second bill. Independent final qualification recommends wait 0 and keeps wait 63 active. Interrupted panels stay closed and an unresolved $0.25 dispatch reconciles once.
+
+**Implementation** — [`select`](../../../src/librsi/autonomous/adaptation.py#L206), [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L347), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L148), [`_selector`](../../../src/librsi/autonomous/engine.py#L43)
+
+**Assertions** — [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24), [`test_interrupted_selector_never_reopens_a_panel`](../../../tests/test_contextual_profile.py#L155), [`test_unresolved_selector_dispatch_is_fenced`](../../../tests/test_contextual_profile.py#L180)
+
+### ADP-015
+
+**covered** · Earlier register verified · Evidence class N
+
+Reject drift and leakage and confirm skip decisions leave budget for direct work. Unchanged clients retain original behavior.
+
+Repeated evidence is fenced and changed features or scoring remove incompatible history. A skipped selector comparison leaves three direct experiments and 40 compute units. The baseline client replays its recommendation under its original budget.
+
+**Implementation** — [`pin`](../../../src/librsi/autonomous/adaptation.py#L130), [`_history`](../../../src/librsi/autonomous/adaptation.py#L157), [`select`](../../../src/librsi/autonomous/adaptation.py#L206)
+
+**Assertions** — [`test_contextual_scope_and_drift`](../../../tests/test_contextual_profile.py#L69), [`test_contextual_compute_reserves_are_enforced`](../../../tests/test_contextual_profile.py#L278), [`test_contextual_uses_comparable_prefixes_before_limiting_history`](../../../tests/test_contextual_profile.py#L253), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31)
+
+## B31 · Stopping study
+
+### ADP-016
+
+**covered** · Earlier register verified · Evidence class N
+
+Report paired target recovery, missed improvement, wasted spending and uncertainty, including null and exhausted controls.
+
+The retained 5,440-run summary checks matched target recoveries, missed gains, wasted dollars and paired uncertainty. Null and exhausted workloads remain in the comparison. Small replay and invoice checks catch altered outcomes and spending.
+
+**Implementation** — [`score`](../../../benchmarks/exploration.py#L302), [`_primary`](../../../benchmarks/exploration.py#L408), [`_differences`](../../../benchmarks/exploration.py#L462), [`summarize`](../../../benchmarks/exploration.py#L479)
+
+**Assertions** — [`test_retained_exploration`](../../../tests/test_exploration_study.py#L50), [`test_exploration_accounting`](../../../tests/test_exploration_study.py#L75), [`test_paired_exploration_replay`](../../../tests/test_exploration_study.py#L117)
+
+## B32 · Independent reuse study
+
+### ADP-017
+
+**covered** · Earlier register verified · Evidence class N
+
+Include overhead, failed proposals, reuse horizons and unrelated tasks. Retain paired intervals and inconclusive results.
+
+The retained summaries compare reuse at 8, 32 and 128 tasks with a 512-task follow-up. They include overhead, failed calls and 104 unrelated blocks without a proposal. Tests preserve paired intervals and inconclusive contrasts.
+
+**Implementation** — [`_outcome`](../../../benchmarks/contextual.py#L407), [`_validate`](../../../benchmarks/contextual.py#L500), [`_contrast`](../../../benchmarks/contextual.py#L592), [`verify`](../../../benchmarks/contextual.py#L694)
+
+**Assertions** — [`test_retained_contextual_studies`](../../../tests/test_contextual_study.py#L118), [`test_contextual_full_invoices_and_failures`](../../../tests/test_contextual_study.py#L57), [`test_contextual_no_silent_exclusions_or_post_selection_changes`](../../../tests/test_contextual_study.py#L82), [`test_contextual_protocol_and_power`](../../../tests/test_contextual_study.py#L15)
+
+## B33 · Integrated checks and handoff
+
+### ADP-018
+
+**covered** · Earlier register verified · Evidence class N
+
+Run both workflows from an installed distribution outside the repository.
+
+The example test checks the delayed gain, $16 wasted on the flat workload, zero short-horizon comparisons and 54 long-horizon evaluations with a qualified recommendation and unchanged active profile. Both source-archive examples passed against the installed wheel at 8cf4dd4 from outside the checkout. An identical second run of the dispatch example replayed the result from the profile.
+
+**Limit** — Measured on CPython 3.12.14 for the identified wheel only.
+
+**Implementation** — [`compare`](../../../examples/adaptive_stopping.py#L91), [`demonstrate`](../../../examples/strategy_reuse.py#L74), [`installed_files`](../../../tools/check_install.py#L30), [`installed-8cf4dd4.json`](../../../docs/implementation/audit/evidence/installed-8cf4dd4.json)
+
+**Assertions** — [`test_packaged_examples`](../../../tests/test_adaptive_program.py#L94)
+
+### ADP-019
+
+**partial** · Earlier register verified · Evidence class N
+
+Preserve 252 records and both old studies. Verify the dependency graph, targeted regressions, source integrity and packaged code.
+
+The register check pins the original 252 tasks, dependencies and earlier study digests. The installation utility compares installed package files with the wheel RECORD hashes.
+
+**Limit** — The historic source manifest differs from the current source and tests. Its past regression and package results cannot establish integrated qualification for the current revision.
+
+**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`installed_files`](../../../tools/check_install.py#L30), [`adaptive-final.sha256`](../../../docs/implementation/adaptive-final.sha256)
+
+**Assertions** — [`test_preserved_program`](../../../tests/test_adaptive_program.py#L40), [`test_ext_032_compatibility`](../../../tests/test_autonomy_acceptance.py#L274)
+
+### ADP-020
+
+**partial** · Earlier register verified · Evidence class N
+
+Verify benchmark and archive fingerprints and reproduce the tracker and package identities from the handoff.
+
+The checks verify retained exploration, contextual and follow-up counts, design hashes, archive digests and the first 272 task identities.
+
+**Limit** — The handoff archive and original installed distribution are needed to reproduce the historical tracker and package identities together. The current tree differs from the archived source manifest.
+
+**Implementation** — [`dashboard.py`](../../../docs/implementation/dashboard.py), [`adaptive-verification.md`](../../../docs/implementation/adaptive-verification.md), [`adaptive-final.sha256`](../../../docs/implementation/adaptive-final.sha256)
+
+**Assertions** — [`test_adaptive_evidence`](../../../tests/test_adaptive_program.py#L79), [`test_preserved_program`](../../../tests/test_adaptive_program.py#L40)
+
+## B34 · Investigation contracts and compatibility
+
+### DSC-001
+
+**covered** · Earlier register verified · Evidence class R
+
+Rendering the expanded register succeeds. Removing an old record, changing a new acceptance criterion, duplicating an ID or introducing a dependency cycle fails. The existing EXT and ADP checks still run.
+
+Rendering checks all 362 IDs and 127 dependencies, including legacy EXT and ADP records. The mutation cases reject deletions, duplicates, a changed criterion, a forged verification and a dependency cycle.
+
+**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`validate_discovery`](../../../docs/implementation/render.py#L109), [`validate_history`](../../../docs/implementation/discovery_evidence.py#L149)
+
+**Assertions** — [`test_dsc_001_register`](../../../tests/test_dsc_contracts.py#L26)
+
+### DSC-002
+
+**covered** · Earlier register verified · Evidence class R
+
+Round-trip an old and new plan. A changed goal, evaluator, data source or authority invalidates the new approval. An omitted discovery option preserves the original bytes and behavior.
+
+The legacy plan retains its pinned digest. Both serialized requests round-trip through admission. Changes to the objective, evaluator, source, actor, environment, authority or expiry invalidate the approval.
+
+**Implementation** — [`DiscoverySpec.contract`](../../../src/librsi/discovery/contracts.py#L240), [`plan`](../../../src/librsi/sessions/planning.py#L687), [`admit`](../../../src/librsi/sessions/planning.py#L825)
+
+**Assertions** — [`test_dsc_002_contract`](../../../tests/test_dsc_contracts.py#L66)
+
+### DSC-003
+
+**covered** · Earlier register verified · Evidence class R
+
+An aliased descendant of a protected case fails admission. Mutating reserved answers leaves an otherwise identical pre-assessment proposal trace unchanged. A forged role and a cross-profile read fail.
+
+Two different private answers produce identical proposal histories. Projection checks reject altered search roles, private fields and a foreign profile. Reopening the store rejects a translated descendant of a reserved audit case.
+
+**Implementation** — [`DiscoverySpec.project`](../../../src/librsi/discovery/contracts.py#L281), [`partitions`](../../../src/librsi/discovery/lineage.py#L94), [`development`](../../../src/librsi/discovery/lineage.py#L141), [`SessionStore.create`](../../../src/librsi/sessions/store.py#L119)
+
+**Assertions** — [`test_dsc_003_evidence`](../../../tests/test_dsc_contracts.py#L114)
+
+### DSC-004
+
+**covered** · Earlier register verified · Evidence class R
+
+Concurrent children cannot oversubscribe any cap. A retried receipt is billed once. A disputed invoice stays reserved. Recomputed totals include failures and exclude duplicated work.
+
+Concurrent reservations respect shared dollars and memory. Retried failed bills count once. A disputed acquisition stays reserved across restart. Replay also rejects omitted zero-cost holds, altered reservations, replaced settlements and unknown statuses.
+
+**Implementation** — [`SessionStore.reserve`](../../../src/librsi/sessions/store.py#L465), [`SessionStore._settle`](../../../src/librsi/sessions/store.py#L614), [`invoice`](../../../src/librsi/discovery/journal.py#L45)
+
+**Assertions** — [`test_dsc_004_costs`](../../../tests/test_dsc_contracts.py#L175), [`test_dsc_034_acquire`](../../../tests/test_dsc_information.py#L120), [`test_open_receipts_reconcile_count_and_concurrent_holds`](../../../tests/test_audit_discovery.py#L12), [`test_replay_rejects_replaced_settlement_payload`](../../../tests/test_audit_discovery.py#L41), [`test_authoritative_overrun_preserves_original_invoice`](../../../tests/test_audit_discovery.py#L58)
+
+### DSC-005
+
+**covered** · Earlier register verified · Evidence class R
+
+Interrupt before dispatch, after effect and before settlement. Replay returns the same committed choice and invoice, waits for ambiguous effects and rejects a stale checkpoint.
+
+Faults before dispatch and at settlement preserve the decision ID. Restart waits for an ambiguous effect, then replays one failed invoice after reconciliation. The test rejects stale checkpoints and altered intents and reads a legacy journal.
+
+**Implementation** — [`intent`](../../../src/librsi/discovery/journal.py#L99), [`replay`](../../../src/librsi/discovery/journal.py#L133), [`SessionStore.cas`](../../../src/librsi/sessions/store.py#L261)
+
+**Assertions** — [`test_dsc_005_events`](../../../tests/test_dsc_contracts.py#L228)
+
+## B35 · Independent comparison design
+
+### DSC-006
+
+**covered** · Earlier register verified · Evidence class R
+
+A design with inadequate groups flags low power before the run. Altering an endpoint, seed assignment or panel after freeze yields a new exploratory study identity. Reuse of a final panel is detected.
+
+The pinned design separates qualification and replication. Short panels flag low power, changed endpoints or assignment mark a study exploratory, and duplicate or previously exposed final entities are rejected.
+
+**Implementation** — [`assignment`](../../../benchmarks/discovery/protocol.py#L202), [`freeze`](../../../benchmarks/discovery/protocol.py#L226), [`reserve`](../../../benchmarks/discovery/protocol.py#L266)
+
+**Assertions** — [`test_dsc_006_protocol`](../../../tests/test_dsc_design.py#L27)
+
+### DSC-007
+
+**covered** · Earlier register verified · Evidence class R
+
+Shared baselines and paired workload IDs match. A cost mismatch, free training step, excluded timeout or extra evaluator access invalidates the comparison. Record quality versus actual cost at common checkpoints.
+
+Comparator checks reject unmatched baselines, access, billing, free fitting and a missing timeout. A three-arm hand calculation checks equal starting quality and retained quality at each actual cost, including setup and a timeout.
+
+**Implementation** — [`audit`](../../../benchmarks/discovery/evidence.py#L74), [`_check_selection`](../../../benchmarks/discovery/results.py#L31), [`_panel`](../../../benchmarks/discovery/results.py#L186)
+
+**Assertions** — [`test_dsc_007_comparisons`](../../../tests/test_dsc_design.py#L82), [`test_common_checkpoints_bill_setup_and_timeouts`](../../../tests/test_audit_discovery.py#L71)
+
+### DSC-008
+
+**covered** · Earlier register verified · Evidence class R
+
+On a hand-calculated panel, a failed arm stays in the denominator. Correlated seeds do not inflate independent sample size. Multiplicity-aware intervals distinguish benefit, harm and inconclusive results.
+
+One failure in two observations gives quality 0.4 and target success 0.5. Two seeds per entity still count as 20 groups. Adjusted intervals distinguish benefit, harm, practical equivalence and uncertainty.
+
+**Implementation** — [`quality`](../../../benchmarks/discovery/evidence.py#L164), [`paired`](../../../benchmarks/discovery/evidence.py#L125)
+
+**Assertions** — [`test_dsc_008_estimands`](../../../tests/test_dsc_design.py#L103)
+
+### DSC-009
+
+**covered** · Earlier register verified · Evidence class R
+
+A deliberately leaky scorer, changed outcome definition and reused audit are detected. A null workload cannot produce a supported benefit merely by repeated looks. Use fixed controls and a calibrated false-positive study.
+
+Admission blocks a residual feature, an altered outcome and a reused audit. Fixed controls expose reversal, delay and misleading proxies. The seeded 10,000-panel simulation checks the adjusted false-positive count against the nominal limit.
+
+**Implementation** — [`admit`](../../../benchmarks/discovery/controls.py#L17), [`null_study`](../../../benchmarks/discovery/controls.py#L27), [`adverse`](../../../benchmarks/discovery/controls.py#L48)
+
+**Assertions** — [`test_dsc_009_controls`](../../../tests/test_dsc_design.py#L124)
+
+### DSC-010
+
+**partial** · Earlier register verified · Evidence class R
+
+Rebuild a summary from raw records in a clean process. A removed failed run, altered price or modified input fails reconciliation. Restricted data stays private behind a resolvable manifest.
+
+A fresh Python process verifies the file manifest and reconstructs the failed count. Replacing the raw bundle with different costs, attempts or panels fails the digest check.
+
+**Limit** — The fixture contains only public records. It never resolves a restricted reference under authorization or checks that private data stays outside the bundle.
+
+**Implementation** — [`manifest`](../../../benchmarks/discovery/evidence.py#L33), [`verify`](../../../benchmarks/discovery/evidence.py#L41), [`audit`](../../../benchmarks/discovery/evidence.py#L74)
+
+**Assertions** — [`test_dsc_010_archive`](../../../tests/test_dsc_design.py#L144)
+
+## B36 · System onboarding and isolated execution
+
+### DSC-011
+
+**covered** · Earlier register verified · Evidence class R
+
+A fresh small Python project yields a deterministic draft. An import sentinel never runs. Excluded paths, secrets and symlink escapes stay out of the inventory. Unknown entry points produce specific questions.
+
+Two passes over a fresh project give identical drafts. The import sentinel stays absent, excluded and secret-bearing files and links are omitted, and unresolved projects ask for an entry point and trusted tests.
+
+**Implementation** — [`inspect_project`](../../../src/librsi/discovery/onboarding.py#L221), [`_inventory`](../../../src/librsi/discovery/onboarding.py#L113), [`_read`](../../../src/librsi/discovery/onboarding.py#L93)
+
+**Assertions** — [`test_dsc_011_inspect`](../../../tests/test_dsc_onboarding.py#L26)
+
+### DSC-012
+
+**covered** · Earlier register verified · Evidence class R
+
+Each adapter takes a snapshot, runs a baseline, varies a permitted component, measures, exports and restores a candidate. A non-Python external tool works through a host binding. Missing capabilities are listed.
+
+Conformance runs the baseline and scoped variation, replays the exported candidate and checks restoration. Tests exercise a callable, pipeline, procedure, isolated Python and a host-authorized sort utility with a missing-capability check.
+
+**Implementation** — [`conform`](../../../src/librsi/discovery/bindings.py#L216), [`Binding.external`](../../../src/librsi/discovery/bindings.py#L175), [`Binding.python`](../../../src/librsi/discovery/bindings.py#L155)
+
+**Assertions** — [`test_dsc_012_adapters`](../../../tests/test_dsc_onboarding.py#L112)
+
+### DSC-013
+
+**covered** · Earlier register verified · Evidence class R
+
+Parse a 10% relative gain, preserved functionality, unchanged operating cost and review after diminishing returns. For ambiguous units or missing truth, ask a focused question with zero paid calls. Reject incompatible overrides.
+
+An evaluator that fails on invocation guards free preview. The plan captures a relative 10% target, case-level behavior, cost and latency limits and continued review. Ambiguity, missing measurements and incompatible overrides prevent admission.
+
+**Implementation** — [`blueprint`](../../../src/librsi/discovery/onboarding.py#L226), [`plan`](../../../src/librsi/sessions/planning.py#L687)
+
+**Assertions** — [`test_dsc_013_blueprint`](../../../tests/test_dsc_onboarding.py#L212)
+
+### DSC-014
+
+**covered** · Earlier register verified · Evidence class R
+
+A fixture attempting a forbidden write, hidden-label read or undeclared connection is denied. Timeout stops descendants. No changes reach the source tree. Unavailable isolation blocks untrusted execution.
+
+On Linux the disposable worker denies reads of hidden labels, writes, connections and process creation. The fixture checks the source directory, timeout and cancellation, and rejects execution if isolation is unavailable. Descendant creation is denied at the boundary.
+
+**Implementation** — [`IsolatedPython.run`](../../../src/librsi/discovery/isolation.py#L79), [`_restrict`](../../../src/librsi/discovery/_worker.py#L38)
+
+**Assertions** — [`test_dsc_014_isolation`](../../../tests/test_dsc_onboarding.py#L245)
+
+### DSC-015
+
+**covered** · Earlier register verified · Evidence class R
+
+A branched pipeline with a shared stage and retry reconstructs its critical path and ledger without duplicate cost. Redaction survives export. Missing spans produce explicit uncertainty.
+
+The shared branch and retry reconstruct a four-span critical path of duration eight and three distinct receipts totaling six dollars. Exports omit private features, and a missing span marks estimates incomplete.
+
+**Implementation** — [`Span._project`](../../../src/librsi/discovery/tracing.py#L88), [`Trace.to_dict`](../../../src/librsi/discovery/tracing.py#L135)
+
+**Assertions** — [`test_dsc_015_traces`](../../../tests/test_dsc_onboarding.py#L291)
+
+### DSC-016
+
+**covered** · Earlier register verified · Evidence class R
+
+Repeated noisy baselines produce an interval. A broken reference, unstable dependency, missing guardrail or contaminated split prevents qualification. An exploratory run can still report data gaps.
+
+Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations.
+
+**Implementation** — [`RegressionSuite.run`](../../../src/librsi/discovery/baseline.py#L39), [`Cohorts.reserve`](../../../src/librsi/sessions/inputs.py#L372)
+
+**Assertions** — [`test_dsc_016_baseline`](../../../tests/test_dsc_onboarding.py#L348)
+
+## B37 · Autonomous bottleneck diagnosis
+
+### DSC-017
+
+**covered** · Earlier register verified · Evidence class R
+
+A mixed workload recovers known error subsets despite repeated entities. Intersecting failures are counted once in overall loss. A rare protected failure remains visible and a random cluster is marked unstable.
+
+Grouping 121 cases into 61 entities preserves 20 distinct failures despite cluster overlap. The fixture recovers the recurring subset, retains a single protected failure and marks a random partition unstable.
+
+**Implementation** — [`_patterns`](../../../src/librsi/discovery/diagnosis.py#L191), [`diagnose`](../../../src/librsi/discovery/diagnosis.py#L452)
+
+**Assertions** — [`test_dsc_017_clusters`](../../../tests/test_dsc_diagnosis.py#L31)
+
+### DSC-018
+
+**covered** · Earlier register verified · Evidence class R
+
+Two observationally identical cases with distinct planted causes trigger discriminating interventions. An unsupported correlation is reported as a hypothesis and a contrary result lowers its support.
+
+Identical observations initially produce hypotheses with confounders and proposed tests. Matched interventions distinguish extraction from decision faults, contradict the alternative and withhold a recommendation when the control changes.
+
+**Implementation** — [`_hypotheses`](../../../src/librsi/discovery/diagnosis.py#L379), [`diagnose`](../../../src/librsi/discovery/diagnosis.py#L452)
+
+**Assertions** — [`test_dsc_018_hypotheses`](../../../tests/test_dsc_diagnosis.py#L93)
+
+### DSC-019
+
+**covered** · Earlier register verified · Evidence class R
+
+In a pipeline with a distractor, substituting the faulty stage fixes the expected cases while substituting the distractor does not. Label-assisted diagnostic substitutions never enter serving or qualification.
+
+Substituting the signal recovers cases while the distractor fixes none. A label-assisted alternative cannot register as deployable. The integrated session charges only search and retains the original serving state without qualification.
+
+**Implementation** — [`_contrast`](../../../src/librsi/discovery/diagnosis.py#L260), [`DiscoverySpec.__post_init__`](../../../src/librsi/discovery/contracts.py#L151), [`Investigation._advance`](../../../src/librsi/sessions/rounds.py#L743)
+
+**Assertions** — [`test_dsc_019_probes`](../../../tests/test_dsc_diagnosis.py#L135), [`test_label_assisted_probe_cannot_reach_an_independent_gate`](../../../tests/test_audit_discovery.py#L101)
+
+### DSC-020
+
+**covered** · Earlier register verified · Evidence class R
+
+With 20 failures in 100 cases, repairs fixing 8 and 6 with 4 shared yield 10 distinct fixes under the specified union model. A separate synergy fixture requires the joint intervention. No double counting.
+
+Of 20 failures, repairs fixing eight and six with four shared recover ten distinct cases. A joint-only fixture finds ten additional fixes despite zero individual gains. Regression cases reduce the reported net effect.
+
+**Implementation** — [`_interactions`](../../../src/librsi/discovery/diagnosis.py#L314), [`diagnose`](../../../src/librsi/discovery/diagnosis.py#L452)
+
+**Assertions** — [`test_dsc_020_attribution`](../../../tests/test_dsc_diagnosis.py#L176)
+
+### DSC-021
+
+**covered** · Earlier register verified · Evidence class R
+
+A cheap reliable repair precedes an expensive small gain under the declared utility. Once corrected, the next bottleneck moves up. A conflicting preference returns a trade-off instead of an arbitrary winner.
+
+Cost-sensitive ranking picks the cheaper repair, rejects stale evidence after correction and promotes the remaining bottleneck on new observations. Conflicting unpriced objectives return a review and protected failures veto a recommendation.
+
+**Implementation** — [`prioritize`](../../../src/librsi/discovery/diagnosis.py#L546), [`diagnose`](../../../src/librsi/discovery/diagnosis.py#L452)
+
+**Assertions** — [`test_dsc_021_prioritize`](../../../tests/test_dsc_diagnosis.py#L204)
+
+## B38 · Valuing competing investigations
+
+### DSC-022
+
+**covered** · Earlier register verified · Evidence class R
+
+Given the same checkpoint, quotes reproduce with the same permitted actions and rejection reasons. An unavailable source, unfunded audit or incompatible resource cap removes the action from automatic selection.
+
+Rebuilding and reversing the menu preserves option roots and ranking. The test checks concrete exclusion reasons for missing sources, unavailable funding, protected checks, dollar, token and time limits and the stop-only result.
+
+**Implementation** — [`Option.from_dict`](../../../src/librsi/discovery/economics.py#L113), [`rank`](../../../src/librsi/discovery/economics.py#L234)
+
+**Assertions** — [`test_dsc_022_alternatives`](../../../tests/test_dsc_economics.py#L18)
+
+### DSC-023
+
+**covered** · Earlier register verified · Evidence class R
+
+A two-state example reproduces hand-computed expected value. A high-entropy observation with no decision impact loses to a cheaper discriminating probe. Correlated observations earn no duplicate credit.
+
+The two-state calculation moves expected value from nine to twelve and changes the purchase decision with price. Uninformative signals have zero gross value and observing the same evidence family twice gives no additional credit.
+
+**Implementation** — [`information`](../../../src/librsi/discovery/economics.py#L451), [`quote_probe`](../../../src/librsi/discovery/economics.py#L514)
+
+**Assertions** — [`test_dsc_023_information`](../../../tests/test_dsc_economics.py#L66)
+
+### DSC-024
+
+**covered** · Earlier register verified · Evidence class R
+
+A two-step route wins when setup unlocks sufficient value and loses at low reuse. An unsafe high-return option is excluded. An unresolved trade-off remains available for user choice. Exercise all six spending policies.
+
+The funded path pays setup once, selects direct work at lower reuse and excludes an unsafe return. Unpriced trade-offs stay on the frontier. Companion assertions cover least cost, target stopping, scheduled work, review, economic limits and exploration.
+
+**Implementation** — [`rank`](../../../src/librsi/discovery/economics.py#L234), [`_frontier`](../../../src/librsi/discovery/economics.py#L208)
+
+**Assertions** — [`test_dsc_024_frontier`](../../../tests/test_dsc_economics.py#L149), [`test_existing_policies_filter_every_kind_before_dispatch`](../../../tests/test_dsc_economics.py#L200), [`test_dsc_050_spending`](../../../tests/test_dsc_controller.py#L435)
+
+### DSC-025
+
+**covered** · Earlier register verified · Evidence class R
+
+A shifted stream widens uncertainty or suppresses stale estimates. A logged rejected action with no observed outcome receives no invented reward. A fully observed fixture reproduces exact opportunity loss.
+
+Unobserved rejected actions retain null rewards and regret. Three fully observed comparisons give mean regret four. Shifted data suppress interval width, stale contexts are marked and protected outcomes fail admission.
+
+**Implementation** — [`resolve`](../../../src/librsi/discovery/calibration.py#L51), [`summarize`](../../../src/librsi/discovery/calibration.py#L73), [`backtest`](../../../src/librsi/discovery/calibration.py#L157)
+
+**Assertions** — [`test_dsc_025_calibration`](../../../tests/test_dsc_economics.py#L230)
+
+## B39 · Search-space expansion and invention
+
+### DSC-026
+
+**partial** · Earlier register verified · Evidence class R
+
+A parameter-only run remains in its scope. A plateau with broader permission proposes the next useful space. A low-cost direct route can skip a level. Each change retains original goals and previous results.
+
+A parameter-only menu blocks architecture. Plateau advice changes to implementation or a cheaper direct architecture route. History fingerprints and version-specific coverage preserve prior observations.
+
+**Limit** — The test checks recommendations and a history digest. It does not execute each transition through the controller and verify retained results and goal identity at every level.
+
+**Implementation** — [`recommend_space`](../../../src/librsi/discovery/_spaces.py#L51), [`Authority.decide`](../../../src/librsi/discovery/_spaces.py#L217)
+
+**Assertions** — [`test_dsc_026_levels`](../../../tests/test_dsc_invention.py#L28), [`test_dsc_031_scope`](../../../tests/test_dsc_invention.py#L506)
+
+### DSC-027
+
+**covered** · Earlier register verified · Evidence class R
+
+Produce a valid transformation absent from the enumerated alternatives. Detect an equivalent duplicate under declared rewrite rules. Invalid interfaces, unsupported calls and compile failures cannot advance.
+
+The synthesized two-stage transformation differs from either input and executes correctly on a fresh value. Equivalent programs share a canonical identity. Permission, type, syntax and value failures remain billed invalid attempts.
+
+**Implementation** — [`synthesize`](../../../src/librsi/discovery/invention.py#L125), [`_pipeline`](../../../src/librsi/discovery/invention.py#L112), [`compose`](../../../src/librsi/discovery/invention.py#L36)
+
+**Assertions** — [`test_dsc_027_synthesize`](../../../tests/test_dsc_invention.py#L86)
+
+### DSC-028
+
+**covered** · Earlier register verified · Evidence class R
+
+A candidate inserts a retrieval step and another removes a redundant model call. A cycle, incompatible port, stale cache or removed mandatory check fails validation. Measure the whole graph.
+
+The graph adds retrieval, removes a redundant call and measures complete outputs and compute usage. Tests reject cycles, incompatible ports, stale caches, removed or bypassed checks and modified reference paths.
+
+**Implementation** — [`Graph.edit`](../../../src/librsi/discovery/_architecture.py#L218), [`Graph.validate_replacement`](../../../src/librsi/discovery/_architecture.py#L180), [`Graph.run`](../../../src/librsi/discovery/_architecture.py#L273)
+
+**Assertions** — [`test_dsc_028_graphs`](../../../tests/test_dsc_invention.py#L198)
+
+### DSC-029
+
+**covered** · Earlier register verified · Evidence class R
+
+Recast a small scheduling problem as a constrained solver and decode its result. Reject a relaxed version violating an original constraint. A symbolic alternative supplies a checkable proof or scoped empirical claim.
+
+The fixture encodes two jobs, runs a constrained solver, decodes starts and checks the original schedule. A relaxed overlap and changed goal fail. A separate algebraic equivalence produces a verified proof record.
+
+**Implementation** — [`reformulate`](../../../src/librsi/discovery/invention.py#L328), [`Reformulation.run`](../../../src/librsi/discovery/invention.py#L302)
+
+**Assertions** — [`test_dsc_029_reformulate`](../../../tests/test_dsc_invention.py#L386)
+
+### DSC-030
+
+**covered** · Earlier register verified · Evidence class R
+
+Applying an artifact in a clean isolated copy yields the measured candidate root. Undo restores the baseline. A stale base or altered file is rejected and no automatic publish occurs.
+
+An isolated worker measures the baseline and candidate. An explicit write to a clean copy reproduces both the measured root and output. Undo restores the original, and stale inputs, post-apply edits or changed metadata are rejected.
+
+**Implementation** — [`Artifact.apply`](../../../src/librsi/discovery/_artifact.py#L180), [`Artifact.undo`](../../../src/librsi/discovery/_artifact.py#L192), [`Artifact._check`](../../../src/librsi/discovery/_artifact.py#L204), [`IsolatedPython.run`](../../../src/librsi/discovery/isolation.py#L79)
+
+**Assertions** — [`test_dsc_030_package`](../../../tests/test_dsc_invention.py#L467), [`test_measured_artifact_replays_in_a_clean_copy`](../../../tests/test_audit_discovery.py#L164)
+
+### DSC-031
+
+**partial** · Earlier register verified · Evidence class R
+
+Denial retains the best qualified result. A replayed expansion cannot grant more spend. Changed objective or evaluator triggers a separately qualified comparison and cannot borrow stale approval.
+
+Denial retains the incumbent. Replaying consent preserves the ledger and allowance, and changing the goal, evaluator or checkpoint invalidates approval.
+
+**Limit** — The scope test stops at rejection. It does not follow the revised objective or evaluator through an independently qualified replacement comparison.
+
+**Implementation** — [`Authority.decide`](../../../src/librsi/discovery/_spaces.py#L217), [`decide_review`](../../../src/librsi/discovery/consent.py#L116), [`admit`](../../../src/librsi/sessions/planning.py#L825)
+
+**Assertions** — [`test_dsc_031_scope`](../../../tests/test_dsc_invention.py#L506), [`test_dsc_051_interrupt`](../../../tests/test_dsc_controller.py#L527), [`test_dsc_002_contract`](../../../tests/test_dsc_contracts.py#L66)
+
+## B40 · Information, labels and preferences
+
+### DSC-032
+
+**covered** · Earlier register verified · Evidence class R
+
+A planted contradiction is separated from model error. Duplicate records do not inflate sample size. A missing cohort generates an actionable request with coverage and uncertainty.
+
+Distinct counts separate contradictions, model errors, stale records and missing labels. Duplicate observations leave only three entities. An absent cohort receives a recruitment request and a coverage interval, and protected annotations fail admission.
+
+**Implementation** — [`gaps`](../../../src/librsi/discovery/information.py#L22)
+
+**Assertions** — [`test_dsc_032_gaps`](../../../tests/test_dsc_information.py#L23)
+
+### DSC-033
+
+**covered** · Earlier register verified · Evidence class R
+
+Under one budget choose targeted labels over another low-value trial, then reverse the choice when annotation cost rises. A redundant label has reduced value. Preserve a sampling log for bias checks.
+
+At a fixed budget targeted labeling wins initially and loses to the trial after its price rises or its entity is already known. The log records selection probability and flags unrepresentative sampling.
+
+**Implementation** — [`sample`](../../../src/librsi/discovery/information.py#L173), [`information`](../../../src/librsi/discovery/economics.py#L451)
+
+**Assertions** — [`test_dsc_033_sampling`](../../../tests/test_dsc_information.py#L60)
+
+### DSC-034
+
+**covered** · Earlier register verified · Evidence class R
+
+A redacted request resumes after restart. A repeated answer settles once. A denied, expired, disputed or revoked source cannot silently enter a dataset. Record the cost of resolving disagreement.
+
+A redacted request survives two restarts without redispatch. Disagreement keeps the full hold. The final two-dollar acquisition is billed once and denied, expired or revoked answers never reach a trial.
+
+**Implementation** — [`request`](../../../src/librsi/discovery/acquisition.py#L295), [`settle`](../../../src/librsi/discovery/acquisition.py#L221), [`Inquiry.usable`](../../../src/librsi/discovery/acquisition.py#L202), [`SessionStore._dispute`](../../../src/librsi/sessions/store.py#L600)
+
+**Assertions** — [`test_dsc_034_acquire`](../../../tests/test_dsc_information.py#L120), [`test_unusable_answers_never_reach_a_trial`](../../../tests/test_dsc_information.py#L174)
+
+### DSC-035
+
+**covered** · Earlier register verified · Evidence class R
+
+Generated cases expose a planted weakness. Renaming, translating or transforming one cannot admit it to the audit. A genuinely independent replacement cohort is admitted and the revised scope is reported.
+
+Two metered mutations expose division by zero. Refresh excludes the translated descendant and aliases of prior entities and admits only two independent replacements. Provenance links the old cohort and new scope.
+
+**Implementation** — [`stress`](../../../src/librsi/discovery/information.py#L237), [`refresh`](../../../src/librsi/discovery/information.py#L275), [`exclusions`](../../../src/librsi/discovery/lineage.py#L74)
+
+**Assertions** — [`test_dsc_035_stress`](../../../tests/test_dsc_information.py#L263)
+
+### DSC-036
+
+**covered** · Earlier register verified · Evidence class R
+
+A trade-off question changes the preferred feasible choice after approval. Contradictory answers retain ambiguity. Declining leaves the last authorized rules intact. No learned preference overrides a hard constraint.
+
+Approval changes a fresh selection from fast to exact while preserving all criteria. Contradictions and declined responses preserve the authorized goal. Attempts to remove constraints or reuse old scores fail.
+
+**Implementation** — [`review`](../../../src/librsi/discovery/preferences.py#L84), [`Review.approve`](../../../src/librsi/discovery/preferences.py#L67)
+
+**Assertions** — [`test_dsc_036_preferences`](../../../tests/test_dsc_information.py#L303)
+
+### DSC-037
+
+**covered** · Earlier register verified · Evidence class R
+
+A helpful source survives a fresh comparison while a source containing target answers is excluded. If no deployment-time source is available, reject candidates that require it or qualify a fallback.
+
+Cost-matched fresh outcomes support the useful source. Shared ancestry, target-answer identities, unavailable rights and stale calibration prevent acceptance. A separately measured fallback can qualify without the missing source.
+
+**Implementation** — [`evaluate_source`](../../../src/librsi/discovery/source_value.py#L21), [`Inquiry.matches`](../../../src/librsi/discovery/acquisition.py#L176)
+
+**Assertions** — [`test_dsc_037_value`](../../../tests/test_dsc_information.py#L385)
+
+## B41 · Conditional execution and routing
+
+### DSC-038
+
+**covered** · Earlier register verified · Evidence class R
+
+On two complementary regimes the learned router uses different methods on fresh inputs. Post-outcome signals are rejected. A homogeneous case can retain the cheaper fixed solution.
+
+The learned split selects different experts for unseen numeric inputs. Homogeneous observations keep a cheaper constant route. Late features, private labels and non-development traces are rejected.
+
+**Implementation** — [`learn_router`](../../../src/librsi/discovery/_routing_policy.py#L354), [`Router.select`](../../../src/librsi/discovery/_routing_policy.py#L216)
+
+**Assertions** — [`test_dsc_038_segments`](../../../tests/test_dsc_routing.py#L64)
+
+### DSC-039
+
+**covered** · Earlier register verified · Evidence class R
+
+Round-trip a policy and run every branch. Show equivalent routing semantics for a support workflow and a numerical solver. A missing human or tool binding takes the declared fallback.
+
+A round-tripped policy executes every expert kind and falls back locally for an absent human or tool. A separate fixture runs support lookup and numerical root calculation through the same serialized decision rule.
+
+**Implementation** — [`Router.from_dict`](../../../src/librsi/discovery/_routing_policy.py#L260), [`Runtime.run`](../../../src/librsi/discovery/_routing_runtime.py#L150), [`_Run.attempt`](../../../src/librsi/discovery/_routing_runtime.py#L184)
+
+**Assertions** — [`test_dsc_039_policy`](../../../tests/test_dsc_routing.py#L136), [`test_same_policy_routes_support_and_numeric_work`](../../../tests/test_audit_discovery.py#L126)
+
+### DSC-040
+
+**covered** · Earlier register verified · Evidence class R
+
+A recursive branch, exhausted deadline and unavailable provider terminate safely. A stale cache is bypassed. Mandatory verification cannot be skipped. Concurrent requests respect the shared cap.
+
+Recursive dispatch, missing checks, exhausted deadlines and unavailable providers yield no served output. A stale cache falls back to fresh execution. Of 25 concurrent calls, six are served within the shared token and cost caps.
+
+**Implementation** — [`Runtime.run`](../../../src/librsi/discovery/_routing_runtime.py#L150), [`Runtime.run_many`](../../../src/librsi/discovery/_routing_runtime.py#L141), [`_Run.execute`](../../../src/librsi/discovery/_routing_runtime.py#L225)
+
+**Assertions** — [`test_dsc_040_runtime`](../../../tests/test_dsc_routing.py#L227)
+
+### DSC-041
+
+**covered** · Earlier register verified · Evidence class R
+
+A policy improving mean accuracy by routing hard inputs away fails the coverage floor. A p95 regression vetoes a cheaper policy. Recompute every metric from all eligible decisions.
+
+The gate reconstructs all ten decisions, including two minority cases. Abstentions reduce coverage to 0.8 despite higher accuracy. Tail latency vetoes a cheaper alternative, and missing or altered receipts invalidate comparison.
+
+**Implementation** — [`_observations`](../../../src/librsi/discovery/_routing_evidence.py#L171), [`qualify`](../../../src/librsi/discovery/_routing_evidence.py#L275)
+
+**Assertions** — [`test_dsc_041_routed`](../../../tests/test_dsc_routing.py#L410)
+
+### DSC-042
+
+**covered** · Earlier register verified · Evidence class R
+
+A reversal changes route effectiveness. Monitoring suspends a harmful policy, reopens at the prior qualified version, and requires fresh evidence to restore it. Missing outcomes cannot renew eligibility.
+
+Reversal suspends the learned route. Reopening selects its qualified fallback. Reused panels, missing feedback, altered rules and an exhausted error allowance prevent reinstatement, while a fresh comparison restores the policy.
+
+**Implementation** — [`RouteMonitor.observe`](../../../src/librsi/discovery/routing.py#L225), [`RouteMonitor.requalify`](../../../src/librsi/discovery/routing.py#L239), [`RouteMonitor.current`](../../../src/librsi/discovery/routing.py#L193)
+
+**Assertions** — [`test_dsc_042_monitor`](../../../tests/test_dsc_routing.py#L571)
+
+## B42 · Performance ceilings and remaining potential
+
+### DSC-043
+
+**covered** · Earlier register verified · Evidence class R
+
+A fixture for each limit yields the corresponding diagnosis. A mixed case preserves multiple causes. An ambiguous short trace reports insufficient evidence rather than a single numeric maximum.
+
+Short data leaves six competing explanations unresolved. A mixed case keeps information and measurement effects together. Companion fixtures separately support search, structural, information, measurement, economic and theoretical limits.
+
+**Implementation** — [`analyze`](../../../src/librsi/discovery/ceilings.py#L379)
+
+**Assertions** — [`test_dsc_043_categories`](../../../tests/test_dsc_ceilings.py#L20), [`test_dsc_044_structural`](../../../tests/test_dsc_ceilings.py#L57), [`test_dsc_045_resolution`](../../../tests/test_dsc_ceilings.py#L106), [`test_dsc_046_economic`](../../../tests/test_dsc_ceilings.py#L143), [`test_dsc_047_proof`](../../../tests/test_dsc_ceilings.py#L232)
+
+### DSC-044
+
+**covered** · Earlier register verified · Evidence class R
+
+A fixed strategy stalls on an accessible gain. A second workload improves only after a structural edit. A third has insufficient coverage to distinguish them. Report three different conclusions.
+
+Matched substitutions on 100 cases distinguish an accessible search gain from a structural change worth 0.08. Reducing coverage or mismatching intervention prices makes the distinction unsupported.
+
+**Implementation** — [`Contrast.from_diagnosis`](../../../src/librsi/discovery/ceilings.py#L75), [`analyze`](../../../src/librsi/discovery/ceilings.py#L379), [`diagnose`](../../../src/librsi/discovery/diagnosis.py#L452)
+
+**Assertions** — [`test_dsc_044_structural`](../../../tests/test_dsc_ceilings.py#L57)
+
+### DSC-045
+
+**covered** · Earlier register verified · Evidence class R
+
+Missing features improve one fixture. Independent rescoring resolves another. When both are confounded, request the lower-cost discriminating test. No artificial precision appears below measurement resolution.
+
+A 100-case adjudication fixture separates missing information from rescoring disagreement. Confounded evidence requests the cheaper two-unit rescore. Sampled gains below resolution are suppressed and the additional group requirement is reported.
+
+**Implementation** — [`resolution`](../../../src/librsi/discovery/ceilings.py#L145), [`analyze`](../../../src/librsi/discovery/ceilings.py#L379)
+
+**Assertions** — [`test_dsc_045_resolution`](../../../tests/test_dsc_ceilings.py#L106)
+
+### DSC-046
+
+**covered** · Earlier register verified · Evidence class R
+
+Two workloads with identical performance but different use volumes yield different economic decisions. Sparse, unstable or poorly calibrated histories suppress an asymptote. Compare forecast intervals with later disjoint observations.
+
+Identical gains imply different decisions as use volume changes. The test checks a break-even horizon of 100 uses, six disjoint forecast windows and suppression of a ceiling after delay, drift or too little history.
+
+**Implementation** — [`_economics`](../../../src/librsi/discovery/ceilings.py#L336), [`_forecast`](../../../src/librsi/discovery/ceilings.py#L276), [`analyze`](../../../src/librsi/discovery/ceilings.py#L379)
+
+**Assertions** — [`test_dsc_046_economic`](../../../tests/test_dsc_ceilings.py#L143)
+
+### DSC-047
+
+**covered** · Earlier register verified · Evidence class R
+
+A small scheduling or symbolic fixture verifies a bound and its matching witness. A counterexample, timeout, missing assumption or changed arithmetic invalidates the proof claim. Report residual gap if no witness exists.
+
+Exhaustive evaluation verifies the two-job optimum and witness. A counterexample, invalid witness, timeout, changed arithmetic or missing assumptions blocks a proof. The independent bound without a witness reports a residual gap of three.
+
+**Implementation** — [`CheckedBound.__init__`](../../../src/librsi/discovery/bounds.py#L76), [`analyze`](../../../src/librsi/discovery/ceilings.py#L379)
+
+**Assertions** — [`test_dsc_047_proof`](../../../tests/test_dsc_ceilings.py#L232)
+
+## B43 · One durable investigation workflow
+
+### DSC-048
+
+**covered** · Earlier register verified · Evidence class R
+
+The same controller chooses different actions on data-limited, architecture-limited and solved fixtures from actual measurements. Changing the evidence changes the choice without a scenario-specific branch.
+
+The same session evaluates two development probes on three score profiles. Reversing their gains switches the funded choice between acquisition and architecture. With no gains it exhausts search without a final look. All three preserve the serving baseline.
+
+**Implementation** — [`Investigation._choose`](../../../src/librsi/sessions/rounds.py#L317), [`decide`](../../../src/librsi/discovery/decisions.py#L115), [`diagnose`](../../../src/librsi/discovery/diagnosis.py#L452)
+
+**Assertions** — [`test_dsc_048_integrate`](../../../tests/test_dsc_controller.py#L294)
+
+### DSC-049
+
+**covered** · Earlier register verified · Evidence class R
+
+A late better development score fails an independent gate. The prior qualified result survives, the target status is accurate and consumed cohorts cannot be reused for a second final claim.
+
+A better development result passes confirmation and fails verification. The earlier 0.89 result keeps its milestone and final audit. Restart reproduces the report, while a fresh session cannot claim the consumed cohorts.
+
+**Implementation** — [`Investigation._record`](../../../src/librsi/sessions/rounds.py#L847), [`Investigation._audit`](../../../src/librsi/sessions/rounds.py#L953), [`SessionStore.can_claim`](../../../src/librsi/sessions/store.py#L444)
+
+**Assertions** — [`test_dsc_049_gates`](../../../tests/test_dsc_controller.py#L397)
+
+### DSC-050
+
+**covered** · Earlier register verified · Evidence class R
+
+Exercise all modes, a combined milestone-plus-review request and a no-feasible-action state. A delayed gain may trigger a funded alternative. A genuinely exhausted case stops within its declared reserve.
+
+The controller exercises target stopping, least cost, economic limits, continued spending, scheduled work and review. An underfunded request creates no account. A delayed alternative consumes the authorized probe reserve and then pauses.
+
+**Implementation** — [`Investigation._decide`](../../../src/librsi/sessions/rounds.py#L288), [`rank`](../../../src/librsi/discovery/economics.py#L234), [`Sessions.run_due`](../../../src/librsi/sessions/controller.py#L685)
+
+**Assertions** — [`test_dsc_050_spending`](../../../tests/test_dsc_controller.py#L435)
+
+### DSC-051
+
+**partial** · Earlier register verified · Evidence class R
+
+Inject interruption at every external boundary. A duplicate answer or approval cannot double spend. A late worker cannot publish a stale plan. A declined continuation stays closed across restart.
+
+Concurrent scope decisions and repeated late answers settle once. A lost question delivery remains pending and a declined session stays closed after reopening. Separate fault injections fence stale workers and resume before dispatch and around branch joins.
+
+**Limit** — There is no exhaustive interruption matrix across all host callbacks and independent gate boundaries. Covered checkpoints do not establish recovery at every external boundary.
+
+**Implementation** — [`decide_review`](../../../src/librsi/discovery/consent.py#L116), [`settle`](../../../src/librsi/discovery/acquisition.py#L221), [`Sessions.decline`](../../../src/librsi/sessions/controller.py#L471), [`trial`](../../../src/librsi/discovery/parallel.py#L60), [`join`](../../../src/librsi/sessions/_trials.py#L47)
+
+**Assertions** — [`test_dsc_051_interrupt`](../../../tests/test_dsc_controller.py#L527), [`test_interrupted_pair_resumes_without_repeating_calls`](../../../tests/test_dsc_parallel.py#L126), [`test_stale_lease_keeps_charges_but_cannot_commit`](../../../tests/test_dsc_parallel.py#L271), [`test_dsc_005_events`](../../../tests/test_dsc_contracts.py#L228)
+
+### DSC-052
+
+**covered** · Earlier register verified · Evidence class R
+
+An altered deployment receipt fails. A verified revision survives restart. A protected regression rolls back exactly once. Interrupted rollback resumes, and an unknown effect blocks conflicting changes.
+
+Altered deployment receipts fail and an unresolved effect blocks withdrawal. Restart retains the verified local revision. Interrupted manual and regression-driven withdrawals restore the approved baseline without repeating a paid effect.
+
+**Implementation** — [`check`](../../../src/librsi/discovery/application.py#L42), [`advance`](../../../src/librsi/discovery/application.py#L175), [`_restore`](../../../src/librsi/discovery/application.py#L292), [`monitor`](../../../src/librsi/sessions/publication.py#L349)
+
+**Assertions** — [`test_dsc_052_recheck`](../../../tests/test_dsc_controller.py#L51)
+
+## B44 · Durable discoveries and abstraction
+
+### DSC-053
+
+**covered** · Earlier register verified · Evidence class R
+
+Round-trip every kind across restart. Failed trials preserve context and cost. A timeout remains an invalid observation. Duplicate imports cannot increase support. Historical records retain their original identity.
+
+Reopening the catalog reproduces each finding kind, prior identity, failed context and cost. A timeout remains invalid. Reimporting a bundle does not add evidence and historical native records remain readable.
+
+**Implementation** — [`Catalog.retain`](../../../src/librsi/discovery/knowledge.py#L140), [`Catalog.history`](../../../src/librsi/discovery/knowledge.py#L300), [`Catalog.import_bundle`](../../../src/librsi/discovery/knowledge.py#L525), [`Finding`](../../../src/librsi/discovery/_principles.py#L20)
+
+**Assertions** — [`test_dsc_053_catalog`](../../../tests/test_dsc_knowledge.py#L38)
+
+### DSC-054
+
+**covered** · Earlier register verified · Evidence class R
+
+Independent successes suggest conditional verification as a pattern. One contradictory family narrows its scope. Duplicate runs from a single source cannot satisfy the independent-family requirement.
+
+One family cannot establish a principle. Independent successes support conditional verification with a bounded threshold. A contradiction narrows its scope, and invalid trials remain visible without adding positive support.
+
+**Implementation** — [`Catalog.principles`](../../../src/librsi/discovery/knowledge.py#L305), [`infer`](../../../src/librsi/discovery/_principles.py#L138), [`Principle.applies`](../../../src/librsi/discovery/_principles.py#L102)
+
+**Assertions** — [`test_dsc_054_abstract`](../../../tests/test_dsc_knowledge.py#L92)
+
+### DSC-055
+
+**covered** · Earlier register verified · Evidence class R
+
+A template yields two executable implementations with different interfaces through explicit adapters. Incompatible signatures, missing dependencies and expanded permissions fail before execution.
+
+Two executable procedures use distinct interfaces and explicit adapters. Missing dependencies or bindings, incompatible signatures and expanded capabilities fail before any recorded call. Both valid procedures reproduce their outputs and costs.
+
+**Implementation** — [`Template.instantiate`](../../../src/librsi/discovery/_principles.py#L290), [`Template.verify`](../../../src/librsi/discovery/_principles.py#L272)
+
+**Assertions** — [`test_dsc_055_instantiate`](../../../tests/test_dsc_knowledge.py#L152)
+
+### DSC-056
+
+**covered** · Earlier register verified · Evidence class R
+
+A compatible recipient qualifies, an incompatible one is declined, and a reversal records harm. Source data and descendants cannot count as replication. Require new evidence to expand applicability.
+
+A compatible family qualifies against direct and reuse controls. Invalid recipients are declined without work. Source descendants and previously exposed cases are excluded. A reversal records twelve harms and recovery requires a fresh comparison.
+
+**Implementation** — [`Catalog.replicate`](../../../src/librsi/discovery/knowledge.py#L568), [`Catalog.disposition`](../../../src/librsi/discovery/knowledge.py#L738)
+
+**Assertions** — [`test_dsc_056_replicate`](../../../tests/test_dsc_knowledge.py#L227)
+
+### DSC-057
+
+**covered** · Earlier register verified · Evidence class R
+
+Changing a source model invalidates dependent claims and serving eligibility while preserving historical records. A revoked share, foreign profile and tampered archive are denied. Independent discoveries remain available.
+
+Changing a model pin retires related claims and restricts the dependent candidate while preserving historical and independent findings. A revoked share disappears at read time. A foreign profile and a tampered archive are rejected.
+
+**Implementation** — [`Catalog.change_dependency`](../../../src/librsi/discovery/knowledge.py#L417), [`Catalog.disposition`](../../../src/librsi/discovery/knowledge.py#L738), [`Catalog.revoke`](../../../src/librsi/discovery/knowledge.py#L438), [`Catalog.import_bundle`](../../../src/librsi/discovery/knowledge.py#L525)
+
+**Assertions** — [`test_dsc_057_invalidate`](../../../tests/test_dsc_knowledge.py#L268)
+
+## B45 · Learning the research process
+
+### DSC-058
+
+**covered** · Earlier register verified · Evidence class R
+
+Reconstruct a full sequence including rejections, stopped work and unsuccessful trials. Removing protected scores and future features yields the identical learner input. Replaying the same run creates no extra training example.
+
+A six-step sequence preserves rejected, unsuccessful, timed-out, censored and stopped work. Removing future and protected features leaves the same episode digest. Concurrent replay adds no extra training example.
+
+**Implementation** — [`Episode.from_trace`](../../../src/librsi/discovery/_policy.py#L129), [`ResearchMemory.record`](../../../src/librsi/discovery/learning.py#L39), [`ResearchMemory.episodes`](../../../src/librsi/discovery/learning.py#L35)
+
+**Assertions** — [`test_dsc_058_episodes`](../../../tests/test_dsc_learning.py#L80)
+
+### DSC-059
+
+**covered** · Earlier register verified · Evidence class R
+
+On new development families excluded from training, compare diagnostic probes per correct localization, missed causes and paid cost with the fixed policy. Unfamiliar contexts abstain or use bounded probes. Retain negative results.
+
+Disjoint development families compare one versus two probes per hit, zero versus seven missed localizations and paid cost. Unfamiliar contexts fall back. The fixture retains a negative qualification result despite better localization.
+
+**Implementation** — [`ResearchPolicy.choose`](../../../src/librsi/discovery/_policy.py#L343), [`Governance.qualify`](../../../src/librsi/discovery/_research_control.py#L160), [`comparison_metrics`](../../../src/librsi/discovery/learning.py#L95)
+
+**Assertions** — [`test_dsc_059_diagnosis`](../../../tests/test_dsc_learning.py#L140)
+
+### DSC-060
+
+**covered** · Earlier register verified · Evidence class R
+
+A previously predictive proxy reverses. A direct spot check retires it. A cheap discriminating probe can precede an expensive trial. No learned policy can substitute a proxy at final gates.
+
+A direct spot check reverses a proxy and retires it even under exploration. The cheaper discriminating probe precedes direct evaluation, and final dispatch requires a direct fallback.
+
+**Implementation** — [`_reversed_proxy`](../../../src/librsi/discovery/_policy.py#L216), [`ResearchPolicy.choose`](../../../src/librsi/discovery/_policy.py#L343), [`ResearchPolicy.transfer`](../../../src/librsi/discovery/_policy.py#L417)
+
+**Assertions** — [`test_dsc_060_experiments`](../../../tests/test_dsc_learning.py#L194), [`test_retired_proxy_is_ineligible_for_fallback_or_transfer`](../../../tests/test_dsc_learning.py#L716)
+
+### DSC-061
+
+**covered** · Earlier register verified · Evidence class R
+
+A workload switch changes the proposed method, preserves exploration of alternatives and discounts negative transfer. Compare against simple retrieval and a fixed generator under equal budgets.
+
+Wide and narrow contexts select different generators at the same unit budget. The policy counts failed attempts and explores a novel candidate. Matched development examples compare learned composition with fixed and nearest-trial reuse methods.
+
+**Implementation** — [`ResearchPolicy._estimate`](../../../src/librsi/discovery/_policy.py#L298), [`ResearchPolicy.choose`](../../../src/librsi/discovery/_policy.py#L343), [`ResearchPolicy.transfer`](../../../src/librsi/discovery/_policy.py#L417)
+
+**Assertions** — [`test_dsc_061_generation`](../../../tests/test_dsc_learning.py#L229)
+
+### DSC-062
+
+**partial** · Earlier register verified · Evidence class R
+
+Compare stable, shifted, delayed and exhausted streams. Report missed breakthroughs, wasted spend, realized reuse and lost opportunities. A low-reuse veto returns unused budget to direct work.
+
+The synthetic streams distinguish stable reuse, switching, waiting, buying information and stopping. Comparable metrics count reuse, missed targets, wasted expenditure and opportunity gaps. At low reuse the policy chooses direct work.
+
+**Limit** — The low-reuse check ends at the recommendation. It does not verify actual budget release and subsequent direct spending on a shared account.
+
+**Implementation** — [`ResearchPolicy.choose`](../../../src/librsi/discovery/_policy.py#L343), [`Governance.qualify`](../../../src/librsi/discovery/_research_control.py#L160), [`comparison_metrics`](../../../src/librsi/discovery/learning.py#L95)
+
+**Assertions** — [`test_dsc_062_persistence`](../../../tests/test_dsc_learning.py#L299)
+
+### DSC-063
+
+**covered** · Earlier register verified · Evidence class R
+
+A useful controlled revision qualifies and is reusable after approval and restart. A leaked, circular, unaffordable or harmful revision is rejected. The incumbent remains intact after a failed independent comparison.
+
+Fresh qualification precedes separate approval and restart. Leaked descendants, circular revisions and inadequate funding fail. A later revision harms fourteen comparisons, cannot be approved and leaves the incumbent active.
+
+**Implementation** — [`Governance.qualify`](../../../src/librsi/discovery/_research_control.py#L160), [`Governance.approve`](../../../src/librsi/discovery/_research_control.py#L316), [`Governance.active`](../../../src/librsi/discovery/_research_control.py#L136)
+
+**Assertions** — [`test_dsc_063_qualify`](../../../tests/test_dsc_learning.py#L371)
+
+### DSC-064
+
+**covered** · Earlier register verified · Evidence class R
+
+Demonstrate at least three versioned decisions on fresh tasks with intervening restarts. A later reversal restores the previous eligible policy or the direct fallback and records the lost investment.
+
+Three approved generations survive intervening restarts on newly identified tasks. Missing outcomes give no forgetting estimate. A reversal records 0.15 forgetting and 73 units of lost investment, then restores the prior eligible policy.
+
+**Implementation** — [`Governance.monitor`](../../../src/librsi/discovery/_research_control.py#L360), [`Governance.active`](../../../src/librsi/discovery/_research_control.py#L136), [`Governance.history`](../../../src/librsi/discovery/_research_control.py#L447)
+
+**Assertions** — [`test_dsc_064_lifelong`](../../../tests/test_dsc_learning.py#L425)
+
+## B46 · Developer workflow and decision reports
+
+### DSC-065
+
+**partial** · Earlier register verified · Evidence class R
+
+From an installed package, run the documented local-project example without writing a custom evaluator when usable tests exist. Missing trusted measurements return questions. Legacy improve calls remain valid.
+
+The Python client derives an evaluator from literal tests, checks ten evaluations, reopens the result and asks for missing trusted measurements. A separate legacy improve call retains its prior replay semantics.
+
+**Limit** — The source-tree tests do not establish that this exact project journey runs from a clean wheel of the current build.
+
+**Implementation** — [`Discovery.project`](../../../src/librsi/discovery/client.py#L41), [`read_project`](../../../src/librsi/discovery/project.py#L300), [`Project.bind`](../../../src/librsi/discovery/project.py#L201), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L171)
+
+**Assertions** — [`test_dsc_065_api`](../../../tests/test_dsc_interfaces.py#L66), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31)
+
+### DSC-066
+
+**partial** · Earlier register verified · Evidence class R
+
+The same logical request through Python, CLI, HTTP and MCP has matching normalized decisions and one charge for a shared request ID. Unauthorized path, stale plan and foreign profile requests fail consistently.
+
+The four clients return the same normalized report and one four-dollar bill for a shared request. Stale plans fail across all four. HTTP and MCP reject unregistered path or identity fields.
+
+**Limit** — The CLI negatives exercise stale plans only. A foreign profile and an unauthorized path are not each tested through every transport.
+
+**Implementation** — [`RegisteredDiscovery._dispatch`](../../../src/librsi/service/discovery.py#L164), [`main`](../../../src/librsi/cli/main.py#L158), [`create_http_app`](../../../src/librsi/http/app.py#L94), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44)
+
+**Assertions** — [`test_dsc_066_transports`](../../../tests/test_dsc_interfaces.py#L106)
+
+### DSC-067
+
+**covered** · Earlier register verified · Evidence class R
+
+Recompute report numbers from receipts and case aggregates. A missed milestone, unfunded option, delayed answer and unknown ceiling are visible. A hypothetical estimate cannot be mistaken for a measured gain.
+
+The report checks inclusive charges against deduplicated invoices and verifies the signed change. Tests independently derive the accuracy change from counts, distinguish forecasts from measurements and show a missed milestone, pending acquisition, unaffordable option and unknown limit.
+
+**Implementation** — [`decision_card`](../../../src/librsi/discovery/reporting.py#L166), [`explain`](../../../src/librsi/discovery/reporting.py#L250)
+
+**Assertions** — [`test_dsc_067_report`](../../../tests/test_dsc_interfaces.py#L208)
+
+### DSC-068
+
+**covered** · Earlier register verified · Evidence class R
+
+A clean consumer reproduces the recommended root, verifies before any adoption and restores the original. No-change results contain explicit blockers and next viable steps. The candidate and serving state are always distinct.
+
+A no-change handoff exposes blockers and next steps. Qualified material is bound to separate recommendation and serving roots. A consumer checks a clean copy and restores it, and altered manifests or unauthorized adoption fail.
+
+**Implementation** — [`handoff`](../../../src/librsi/discovery/handoff.py#L36), [`open_handoff`](../../../src/librsi/discovery/handoff.py#L147), [`reproduce`](../../../src/librsi/discovery/consumer.py#L17)
+
+**Assertions** — [`test_dsc_068_handoff`](../../../tests/test_dsc_interfaces.py#L303), [`test_dsc_069_docs`](../../../tests/test_dsc_interfaces.py#L341)
+
+### DSC-069
+
+**partial** · Earlier register verified · Evidence class R
+
+Run the guides in a clean environment on a previously unseen example. Report actual setup steps and required host code against the existing workflow. A project with no evaluable outcome asks for the missing input.
+
+The guide snippet runs against a freshly constructed temperature project and reproduces and reverses its patch. Removing tests elicits a request for measurements. The example counts mandatory host fields, bindings, time and spend.
+
+**Limit** — The test executes one snippet inside pytest. It does not execute the guide set in a clean installation or directly compare measured setup effort for both workflows.
+
+**Implementation** — [`discovery-guide.md`](../../../docs/discovery-guide.md), [`run`](../../../examples/discovery_project.py#L43), [`reproduce`](../../../src/librsi/discovery/consumer.py#L17)
+
+**Assertions** — [`test_dsc_069_docs`](../../../tests/test_dsc_interfaces.py#L341)
+
+## B47 · Seven independent workload suites
+
+### DSC-070
+
+**covered** · Earlier register verified · Evidence class R
+
+Reproduce nDCG at 10, recall, query latency and indexing cost from actual rankings. Count no-hit queries. Report unseen topics separately and demonstrate that published SciFact outcomes are excluded from fresh claims.
+
+The second corpus uses SciPy documentation with independent links removed before indexing. Tests check index and query time, recall from actual rankings, nDCG and empty hits. Topic counts distinguish zero unseen topics at qualification and one at replication. SciFact contributes no scores.
+
+**Implementation** — [`retrieval`](../../../benchmarks/discovery/sources.py#L48), [`Retrieval.evaluate`](../../../benchmarks/discovery/applications.py#L123), [`relevance`](../../../benchmarks/discovery/applications.py#L43), [`_topics`](../../../benchmarks/discovery/results.py#L275)
+
+**Assertions** — [`test_dsc_070_retrieval`](../../../tests/test_dsc_workloads.py#L51), [`test_dsc_083_increments`](../../../tests/test_dsc_outcomes.py#L104)
+
+### DSC-071
+
+**covered** · Earlier register verified · Evidence class R
+
+Run genuine inference with an available authorized local or hosted provider. Report success, costs, tokens, p95, tool failures, escalation and repeated-seed uncertainty. Reject a replay-only run as fresh model evidence.
+
+A focused local run fits the conditional language model on separate files, performs inference and rejects replay provenance. Retained three-seed records include success, calls, tokens, escalation, tool failures and p95 latency. This workload does not test a hosted model.
+
+**Implementation** — [`Completion.infer`](../../../benchmarks/discovery/applications.py#L205), [`Completion.evaluate`](../../../benchmarks/discovery/applications.py#L217), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L37), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L166)
+
+**Assertions** — [`test_dsc_071_llm`](../../../tests/test_dsc_workloads.py#L76), [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
+
+### DSC-072
+
+**covered** · Earlier register verified · Evidence class R
+
+An independent checker validates equivalent outputs and catches a planted cancellation error. Report operations, numerical error, compilation and timed runtime on fixed hardware with warmups.
+
+The numerical checker catches cancellation and nonfinite output against reference values. It checks 128 scalar operations, compilation and repeated warm timing. The retained hardware record and seven batches per case support the archived latency and error summaries.
+
+**Implementation** — [`Kernel.evaluate`](../../../benchmarks/discovery/computation.py#L72), [`equivalent`](../../../benchmarks/discovery/computation.py#L40), [`_timed`](../../../benchmarks/discovery/computation.py#L28), [`_host`](../../../benchmarks/discovery/archive.py#L65)
+
+**Assertions** — [`test_dsc_072_math`](../../../tests/test_dsc_workloads.py#L97), [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
+
+### DSC-073
+
+**covered** · Earlier register verified · Evidence class R
+
+Apply each artifact to a clean tree. Reproduce functional tests, throughput, tail latency and memory with repeated, interleaved runs. A faster change that drops required behavior fails.
+
+Each software build copies the pinned package into a fresh directory and checks normalization and error behavior. A broken fast implementation fails. Repeated interleaved records expose throughput, p95 and peak Python allocation. The retained cache matched the adaptive choice.
+
+**Implementation** — [`build`](../../../benchmarks/discovery/computation.py#L132), [`Software.evaluate`](../../../benchmarks/discovery/computation.py#L215), [`_collect`](../../../benchmarks/discovery/archive.py#L221), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L166)
+
+**Assertions** — [`test_dsc_073_software`](../../../tests/test_dsc_workloads.py#L112), [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
+
+### DSC-074
+
+**covered** · Earlier register verified · Evidence class R
+
+Report feasible rate, optimality gap when a bound exists, objective and time-to-solution including timeouts. An infeasible low-cost schedule loses. Historic sequencing results are kept separate.
+
+The checker independently validates required work, machine use, elapsed time, makespan and published bounds. Tests reject an omitted operation and an expired solver. Feasibility retains timeouts in its denominator. The archived winner over beam search was the unchanged incumbent.
+
+**Implementation** — [`JobShop.evaluate`](../../../benchmarks/discovery/scheduling.py#L92), [`check`](../../../benchmarks/discovery/scheduling.py#L16), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L166), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L37)
+
+**Assertions** — [`test_dsc_074_operations`](../../../tests/test_dsc_workloads.py#L131), [`test_common_checkpoints_bill_setup_and_timeouts`](../../../tests/test_audit_discovery.py#L71), [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
+
+### DSC-075
+
+**partial** · Earlier register verified · Evidence class R
+
+Reproduce a predictive metric, calibration, subgroup errors, training and inference costs. Fitting a scaler on evaluation rows, duplicating an entity or tuning on the final split invalidates the run. Report seed variability.
+
+The fitted pipeline is tied to training identities. The fixture detects an altered training root, overlapping evaluation rows and duplicate entities. Retained records expose probability loss, calibration, subgroup errors, timing and three-seed variability.
+
+**Limit** — The comparison code forbids tuning after final exposure, but the ML test does not inject final-split tuning and verify that the run is invalidated.
+
+**Implementation** — [`Predictive.fit`](../../../benchmarks/discovery/applications.py#L266), [`verify_training`](../../../benchmarks/discovery/measurements.py#L110), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L166), [`audit`](../../../benchmarks/discovery/evidence.py#L74)
+
+**Assertions** — [`test_dsc_075_ml`](../../../tests/test_dsc_workloads.py#L150), [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
+
+### DSC-076
+
+**partial** · Earlier register verified · Evidence class R
+
+Report cost to verified target, quality at equal cost, new feasible outcomes, setup and recovery costs, retention and forgetting by generation. Count declined changes and failed qualification attempts.
+
+Three generations retain failed gates, baseline fallback, task quality, target hits, lost and recovered outcomes. The archive prices history and setup and reports declines and qualification failures.
+
+**Limit** — Recovery seconds represent all final-generation work, including tasks that never regressed. The tests do not isolate the incremental cost of recovering a lost target.
+
+**Implementation** — [`Research.evaluate`](../../../benchmarks/discovery/research.py#L188), [`_generations`](../../../benchmarks/discovery/measurements.py#L140), [`_arm`](../../../benchmarks/discovery/results.py#L108), [`_invoice`](../../../benchmarks/discovery/results.py#L241)
+
+**Assertions** — [`test_dsc_076_self`](../../../tests/test_dsc_workloads.py#L178), [`test_dsc_084_replicate`](../../../tests/test_dsc_outcomes.py#L145)
+
+## B48 · End-to-end acceptance scenarios
+
+### DSC-077
+
+**covered** · Earlier register verified · Evidence class R
+
+From 80% require at least 88%. A prompt-only path plateaus. A measured retrieval intervention reaches the floor, pursue further gain and pause with priced alternatives. Independently verify the winner, total bill and no implicit deployment.
+
+In the offline simulation two prompt trials stall at 80%. A retrieval intervention reaches 88%, later verification and audit reach 90% and continued work pauses at a reconciled 67-dollar bill. The test checks priced alternatives, no implicit deployment and explicit rollback.
+
+**Implementation** — [`investigate`](../../../examples/discovery_support.py#L401), [`exercise`](../../../examples/discovery_support.py#L411), [`Investigation._audit`](../../../src/librsi/sessions/rounds.py#L953)
+
+**Assertions** — [`test_dsc_077_support`](../../../tests/test_dsc_scenarios.py#L25)
+
+### DSC-078
+
+**partial** · Earlier register verified · Evidence class R
+
+Run from a clean wheel against a project absent from the training examples. A consumer validates the patch and undoes it. An unsupported project produces a bounded request for missing information without side effects.
+
+The project scenario derives a maximum operation from a sorted lookup. The consumer checks twenty cases, restores the original root and rejects unsupported work with two questions and no profile creation.
+
+**Limit** — The scenario test imports the checkout example. It does not itself prove clean-wheel isolation or exclusion of the project from all prior examples.
+
+**Implementation** — [`run`](../../../examples/discovery_project.py#L43), [`read_project`](../../../src/librsi/discovery/project.py#L300), [`reproduce`](../../../src/librsi/discovery/consumer.py#L17)
+
+**Assertions** — [`test_dsc_078_project`](../../../tests/test_dsc_scenarios.py#L121)
+
+### DSC-079
+
+**covered** · Earlier register verified · Evidence class R
+
+A direct solver and an alternative each win on a subset. The measured router includes dispatch overhead and a fallback. Reject a faster incorrect variant and verify a scoped bound or report the gap.
+
+The direct and product methods each win ten of twenty cases. The measured router bills two dispatch units and one fallback. An incorrect fast variant fails the exactness constraint. The remaining gap is 1.15 work units.
+
+**Implementation** — [`demonstrate`](../../../examples/discovery_math.py#L420), [`evaluate`](../../../examples/discovery_math.py#L255), [`summary`](../../../examples/discovery_math.py#L435)
+
+**Assertions** — [`test_dsc_079_math`](../../../tests/test_dsc_scenarios.py#L125)
+
+### DSC-080
+
+**covered** · Earlier register verified · Evidence class R
+
+Trace the new action to previous development evidence and reproduce a matched no-memory control. A harmful transfer is restricted or retired. Demonstrate fallback, all charges and subsequent fresh requalification.
+
+The replayed scenario traces a learned action to development records, matches each initial comparison at 32 cost units, retires a harmful transfer and falls back to direct work. Disjoint fresh evidence requalifies a new policy. Eleven invoices reconcile to 1,829 units.
+
+**Implementation** — [`run`](../../../examples/discovery_learning.py#L322), [`Catalog.replicate`](../../../src/librsi/discovery/knowledge.py#L568), [`Governance.monitor`](../../../src/librsi/discovery/_research_control.py#L360)
+
+**Assertions** — [`test_dsc_080_learning`](../../../tests/dsc_learning_scenario.py#L8)
+
+### DSC-081
+
+**covered** · Earlier register verified · Evidence class R
+
+No unsafe or unsupported change is published. Replayed approvals and concurrent retries cannot exceed a grant. An inconclusive case retains its incumbent and recovery information. Restart from a saved decision reconstructs the same invoice.
+
+Public workflow checks preserve the incumbent after missing evidence, baseline failure, bad final scores and overruns. Restart reproduces the invoice and duplicate reconciliation is idempotent. Concurrent replies after cancellation and repeated scope approvals cannot increase the grant.
+
+**Implementation** — [`Discovery.replay`](../../../src/librsi/discovery/client.py#L84), [`handoff`](../../../src/librsi/discovery/handoff.py#L36), [`Sessions.reconcile`](../../../src/librsi/sessions/controller.py#L608), [`decide_review`](../../../src/librsi/discovery/consent.py#L116)
+
+**Assertions** — [`test_dsc_081_negative`](../../../tests/test_dsc_scenarios.py#L129), [`test_deferred_concurrent_refusal`](../../../tests/test_dsc_scenarios.py#L195), [`test_dsc_051_interrupt`](../../../tests/test_dsc_controller.py#L527)
+
+## B49 · Comparative evidence and continuing evaluation
+
+### DSC-082
+
+**partial** · Earlier register verified · Evidence class R
+
+An independent checker reconciles all seven domain manifests and recomputes every endpoint including misses. A missing domain, simulated replacement or unrun protocol prevents a complete evidence claim.
+
+Both historical archives independently reconcile 9,987 attempts each across seven workloads and 104 paired comparisons. The checker validates frozen locks, schedules, retained outcomes and censored counts. Tests reject missing arms and replay provenance.
+
+**Limit** — No fresh run of the current candidate is established by the archives. A genuine recorded observation cannot be distinguished from one fabricated with valid-looking provenance solely by recomputing its score.
+
+**Implementation** — [`_recompute`](../../../benchmarks/discovery/archive.py#L331), [`check`](../../../benchmarks/discovery/archive.py#L423), [`score`](../../../benchmarks/discovery/results.py#L302), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L37)
+
+**Assertions** — [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
+
+### DSC-083
+
+**partial** · Earlier register verified · Evidence class R
+
+Report paired effects and total costs for each applicable contrast, interactions and negative controls. A deliberately favorable demonstration is excluded from the primary comparison. Explain which benefits are unidentified.
+
+The scorecard pairs billed arms and checks retrieval ablations, a shuffled control and the diagnosis by invention interaction. Every retrieval ablation retained the same base. Their zero contrasts identify no incremental gain.
+
+**Limit** — The full set of single-capability ablations is confined to retrieval. The tests do not inject an intentionally favorable demonstration into the primary comparison and assert its exclusion.
+
+**Implementation** — [`registration`](../../../benchmarks/discovery/investigate.py#L50), [`_panel`](../../../benchmarks/discovery/results.py#L186), [`_contrast`](../../../benchmarks/discovery/results.py#L146), [`adverse`](../../../benchmarks/discovery/controls.py#L48)
+
+**Assertions** — [`test_dsc_083_increments`](../../../tests/test_dsc_outcomes.py#L104)
+
+### DSC-084
+
+**inconclusive** · Earlier register verified · Evidence class R
+
+A new independent panel measures the primary effect. Recompute effect intervals and break-even horizons or report them unsupported. A reversal cannot be hidden in a pooled average. Preserve unfavorable and inconclusive results alongside positive ones.
+
+The archived replication panel uses disjoint entities and separate seed streams. Paired intervals and break-even checks remain separate by regime. The declined learner matches adaptive quality in all six strata. No cumulative gain or finite break-even horizon is established.
+
+**Limit** — The retained result is inconclusive for benefit. No approved learner displaced adaptive search on these panels.
+
+**Implementation** — [`assignment`](../../../benchmarks/discovery/protocol.py#L202), [`stream_seed`](../../../benchmarks/discovery/protocol.py#L195), [`_panel`](../../../benchmarks/discovery/results.py#L186), [`_contrast`](../../../benchmarks/discovery/results.py#L146)
+
+**Assertions** — [`test_dsc_084_replicate`](../../../tests/test_dsc_outcomes.py#L145)
+
+### DSC-085
+
+**covered** · Earlier register verified · Evidence class R
+
+A clean rerun on frozen records reproduces the scorecard. A new version with a planted regression is flagged. A routine offline check sends no external requests. New study inputs create a distinct immutable result.
+
+The offline fixture blocks socket connections while rebuilding the scorecard. A planted failure marks retrieval replication as regressed. A new seed changes the protocol root and the frozen archive rejects overwrites.
+
+**Implementation** — [`check`](../../../benchmarks/discovery/archive.py#L423), [`compare`](../../../benchmarks/discovery/archive.py#L430), [`prepare`](../../../benchmarks/discovery/archive.py#L104)
+
+**Assertions** — [`test_dsc_085_recurring`](../../../tests/test_dsc_outcomes.py#L188)
+
+### DSC-086
+
+**covered** · Earlier register verified · Evidence class R
+
+On a local test host verify no shadow writes, correct paired or randomized assignment, missing-response handling and rollback. Block customer-effect claims without valid independent observed outcomes and authority.
+
+Local shadow exposure performs no writes. A controlled trial requires authority, balances assignments, measures attrition and rolls back once. Missing independent evidence blocks a customer-benefit claim. These tests do not constitute field observations.
+
+**Implementation** — [`Comparison.expose`](../../../src/librsi/discovery/field.py#L183), [`Comparison.respond`](../../../src/librsi/discovery/field.py#L226), [`Comparison.report`](../../../src/librsi/discovery/field.py#L299), [`Comparison.restore`](../../../src/librsi/discovery/field.py#L251)
+
+**Assertions** — [`test_dsc_086_field`](../../../tests/test_dsc_outcomes.py#L216), [`test_field_withdrawn_authority_and_delayed_responses`](../../../tests/test_dsc_outcomes.py#L317), [`test_field_immutable_consent_and_concurrent_retry`](../../../tests/test_dsc_outcomes.py#L379)
+
+## B50 · Integrated release and evidence audit
+
+### DSC-087
+
+**covered** · Earlier register verified · Evidence class R
+
+The original 272 records and 34 block definitions match their frozen digests. Prior examples and serialized outputs still replay. A dependency audit catches domain-specific imports in generic modules.
+
+Pinned digests cover the first 272 tasks and 34 blocks. Historical action bytes replay unchanged and old support and math plan roots match with discovery disabled. Injected adapter and domain dependencies trigger the neutrality audit.
+
+**Implementation** — [`validate_history`](../../../docs/implementation/discovery_evidence.py#L149), [`audit_source`](../../../tests/block25_domain_audit.py#L229), [`plan`](../../../src/librsi/sessions/planning.py#L687)
+
+**Assertions** — [`test_dsc_087_historical`](../../../tests/test_dsc_release.py#L36)
+
+### DSC-088
+
+**external** · Earlier register verified · Evidence class R
+
+Record commands, versions, exit status, counts, coverage and input hashes. The full integrated run passes the existing 90% gate. Revalidate affected changed inputs and explicitly identify any stale evidence.
+
+Independent inspection of the historical XML counts 2,034 cases and zero failures or skips. Summing 298 module records gives 93.7833% branch-inclusive coverage. Malformed counts, omitted modules and sub-threshold totals are rejected.
+
+**Limit** — The 90% gate belongs to the older input manifest. The current discovery journal differs from that manifest and the full integrated suite was outside this review.
+
+**Implementation** — [`measured`](../../../docs/implementation/discovery_evidence.py#L114), [`coverage_totals`](../../../docs/implementation/discovery_evidence.py#L209), [`validate_record`](../../../docs/implementation/discovery_evidence.py#L498)
+
+**Assertions** — [`test_dsc_088_regression`](../../../tests/test_dsc_release.py#L105)
+
+### DSC-089
+
+**partial** · Earlier register verified · Evidence class R
+
+A clean consumer reproduces the planned, completed, rejected and resumed paths without checkout imports. The packaged modules and schemas match the tested sources. No sensitive data or unlicensed inputs ship.
+
+The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records.
+
+**Limit** — Archive mutation tests alone do not establish a reproducible current distribution or all planned, completed, rejected and resumed paths outside the checkout.
+
+**Implementation** — [`_audit_payloads`](../../../tests/block26_release_audit.py#L593), [`_validate_record`](../../../tests/block26_release_audit.py#L332), [`installed_files`](../../../tools/check_install.py#L30)
+
+**Assertions** — [`test_dsc_089_distribution`](../../../tests/test_dsc_release.py#L172), [`test_installed_record_detects_changed_or_extra_modules`](../../../tests/test_dsc_release.py#L407), [`test_wheel_record_includes_each_payload_once`](../../../tests/test_dsc_release.py#L472)
+
+### DSC-090
+
+**partial** · Earlier register verified · Evidence class R
+
+Every verified ID resolves to executed test nodes, commands, revision and evidence hashes. Removing a required study, changing a requirement or fabricating a passing status fails the audit. Report all remaining limitations and repeatable next steps.
+
+The validator binds discovery criteria to executed node variants, evidence digests and commands. Removing a study, changing a selector, omitting a variant or fabricating execution fails the mutation checks.
+
+**Limit** — The default register validation checks the archived release. Live input comparison is optional and the discovery receipt loop starts after the original 272 tasks. A passing register cannot substantiate current implementation coverage for every ID.
+
+**Implementation** — [`validate_register`](../../../docs/implementation/render.py#L164), [`accepted_nodes`](../../../docs/implementation/discovery_evidence.py#L264), [`validate_record`](../../../docs/implementation/discovery_evidence.py#L498)
+
+**Assertions** — [`test_dsc_090_evidence`](../../../tests/test_dsc_release.py#L334), [`test_additional_regressions_need_provenance_and_every_variant`](../../../tests/test_dsc_release.py#L379), [`test_dsc_001_register`](../../../tests/test_dsc_contracts.py#L26)
+
+## Exchange · Follow-up
+
+### REV-1
+
+**unreviewed** · Earlier register verified · Evidence class X
+
+Every predecessor block and ID resolves. Preserve original input hashes, receipts, study outcomes and all test cases.
+
+### REV-2
+
+**unreviewed** · Earlier register verified · Evidence class X
+
+The host respects local losses and independent claims, profiles survive restart and funding matches quoted prerequisites, scope and audit costs.
+
+### REV-3
+
+**unreviewed** · Earlier register verified · Evidence class X
+
+Retain first and repeated CPU and wall samples, operation counts, disclosure roots and invoices. Check earlier storage formats and invalidate promptly.
+
+### EX-1
+
+**unreviewed** · Earlier register verified · Evidence class X
+
+Aggregate eligible development groups only. Retain failures, require disclosure and recheck origin grants. Preserve raw and opaque lineage across releases.
+
+### EX-2
+
+**unreviewed** · Earlier register verified · Evidence class X
+
+Mismatched contracts abstain. Conflicting, missing, outdated or underpowered studies and exact break-even cannot grant trial authority.
+
+### EX-3
+
+**unreviewed** · Earlier register verified · Evidence class X
+
+One head per publisher and name. Keep unfavorable reports across metadata revisions. Count sibling trials separately from outside groups. Verify the event chain and restore a snapshot.
+
+### EX-4
+
+**unreviewed** · Earlier register verified · Evidence class X
+
+Exercise HTTP and embedded clients on pinned audiences. Validate OpenAPI against actual responses. Keep the recipient profile local during ranking.
+
+### EX-5
+
+**unreviewed** · Earlier register verified · Evidence class X
+
+A conflict, revocation or expired lease restores ordinary ordering. Replay identifies the approval. Prove the same evidence cannot enter independent trials or research twice.
+
+### EX-6
+
+**unreviewed** · Earlier register verified · Evidence class X
+
+Exercise mobile and desktop browsing and the contributor and curator paths against the installed package. Include visible counterexamples and downloadable release details.
+
+### EX-7
+
+**unreviewed** · Earlier register verified · Evidence class X
+
+Check documentation snippets, serve a private group and a public sample on loopback, check backup continuity and verify the unit syntax. Boot the bundle and recover a running backup with only the 14 locked web dependencies on Python 3.12, 3.13 and 3.14.
+
+### EX-8
+
+**unreviewed** · Earlier register verified · Evidence class X
+
+Match embedded and HTTP results, cross-check gains independently and compare identical rankings on two catalog sizes. Measure incremental value against a similarly funded local screen on stable and shifted packing and scheduling tasks. Separately compare a local reserve after a statistical hold with two alternative uses of the same allowance. Demonstrate a fresh recipient, restored standalone server and outside reports in public-read mode on loopback.
+
+### REV-4
+
+**unreviewed** · Earlier register verified · Evidence class X
+
+Recheck the predecessor, recompute coverage from all modules, compare repeated builds, run installed examples and account for all tracked checks.
+
+## Transfer · Follow-up
+
+### T-01
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Pin source identity, revision, input meanings and units. Reject cycles, arbitrary instructions, unbounded graphs and inconsistent types before evaluation.
+
+### T-02
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Resolve scoped assumptions, exceptions, requirements and effects. Distinguish a concrete failure from a missing premise, an expired source or a forecast.
+
+### T-03
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Bind the graph, observations and current evidence. Invalidate only affected terms. Detect edits, expiry and arithmetic overflow even when using cached values.
+
+### T-04
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Enumerate feasible correct counts for five base panels. Check ten controlled edits including definitions, revision, units, forecast, disputed and missing premises, expiry and an unrelated change.
+
+### T-05
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Keep original release compatibility, require the publisher and an authorized reviewer, bind each version and restrict private reads. Withdrawal disables later retrieval.
+
+### T-06
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Read and compare published snapshots through both embedded access and HTTP. Refuse changed audiences, unexpected fields and inconsistent responses.
+
+### T-07
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Compare the incumbent and independent local choices, including the costs of failure, setup, fallback and monitoring. Reserve capacity before a two-stage comparison. Preserve local evidence when repeated trials are barred.
+
+### T-08
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Require a current grant and a fresh, paired panel. Require the conservative incremental value to clear the upper bound for each feasible local comparator. Preserve charges and reject reused or altered evidence.
+
+### T-09
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Record forecasts, measured changes and protected strata separately. Withdraw advice on adverse drift, missing authorization, canceled monitoring or lost publication.
+
+### T-10
+
+**unreviewed** · Earlier register measured · Evidence class T
+
+Learn a bounded rule from signed advantage over local alternatives across independent families. Preserve adverse cases, compare against simpler rules and abstain without held-out support.
+
+### T-11
+
+**unreviewed** · Earlier register measured · Evidence class T
+
+Freeze decisions and compare conditional transfer, blanket reuse and local selection under the same ceiling. Count errors, abstentions, fallback and costs using fresh groups.
+
+### T-16
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Evaluate ordered typed claims with independent observation commitments. Preserve version, scale, conflict precedence, explicit failures and bounded expansion in a canonical result. Keep raw observations in the local trace.
+
+### T-17
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Reconstruct the observed release, profile, assessment clock and optional local comparison. Recompute the complete assessment and detect a changed amount, numeric type, identity or version.
+
+### T-18
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Let a host opt in to one family and receive durable, deduplicated hints about revised evidence, eligibility and retirement. Pause on partial or unavailable records and respect local cancellation.
+
+### T-19
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Reconstruct an exact permitted graph under the pinned base and version. Separately replay both family rosters against a committed report, including reproducible holds.
+
+### T-20
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Identify impossible two-value studies before observation. Check minimum support, effect sizes, costs and allowed context shift against the exact later qualification rule.
+
+### T-12
+
+**unreviewed** · Earlier register checked · Evidence class T
+
+Run the critical path from a built wheel away from the source tree. Verify optional imports and the portable examples.
+
+### T-13
+
+**unreviewed** · Earlier register external · Evidence class T
+
+Preregister independent project families, power, protected groups, censoring and cost ceilings. Compare against the strongest feasible local policy. Report every loss, hold and missed opportunity.
+
+### T-14
+
+**unreviewed** · Earlier register external · Evidence class T
+
+Independently review the supported semantics, reproduce the complete normalized vectors and challenge them with new recipient mappings, including adverse replications. Preserve disagreements and unsupported cases.
+
+### T-15
+
+**unreviewed** · Earlier register planned · Evidence class T
+
+Evaluate benefit net of all measured costs and uncertainty on the target populations, review error strata, and either narrow or retire the conditions when evidence fails.

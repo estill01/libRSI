@@ -1,0 +1,844 @@
+{
+  "SYM-001": {
+    "source": [
+      "src/librsi/symbolic/algebra.py::Expression.__post_init__",
+      "src/librsi/symbolic/algebra.py::Expression.procedure",
+      "src/librsi/symbolic/verification.py::Certificate.replacement"
+    ],
+    "tests": [
+      "tests/test_symbolic.py::test_algebraic_reduction_replays_and_executes_a_compatible_revision",
+      "tests/test_symbolic.py::test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality"
+    ],
+    "verdict": "covered",
+    "finding": "Expression constructs a SymPy term and a versioned procedure with the same signature. Tests execute both quadratic revisions on three inputs, compare their outputs and parent snapshot, and deny a rewrite at a denominator witness.",
+    "gap": ""
+  },
+  "SYM-002": {
+    "source": [
+      "src/librsi/symbolic/algebra.py::Expression.substitute",
+      "src/librsi/symbolic/algebra.py::Expression.simplify",
+      "src/librsi/symbolic/verification.py::verify"
+    ],
+    "tests": [
+      "tests/test_symbolic.py::test_algebraic_reduction_replays_and_executes_a_compatible_revision",
+      "tests/test_symbolic.py::test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality",
+      "tests/test_symbolic.py::test_closed_signatures_and_bounded_simplification",
+      "tests/test_audit_runtime.py::test_exact_verification_rejects_silently_rounded_literals"
+    ],
+    "verdict": "covered",
+    "finding": "The simplifier ranks factorized and canceled forms by operation count. Tests bind a negative value before exponentiation, check reduced work and reject cancellation of a denominator at x = 1. Decimal tokens that change value during parsing now fail before substitution.",
+    "gap": ""
+  },
+  "SYM-003": {
+    "source": [
+      "src/librsi/symbolic/verification.py::verify",
+      "src/librsi/symbolic/algebra.py::_condition"
+    ],
+    "tests": [
+      "tests/test_symbolic.py::test_algebraic_reduction_replays_and_executes_a_compatible_revision",
+      "tests/test_symbolic.py::test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality",
+      "tests/test_audit_runtime.py::test_exact_decimal_proof_and_domain_witness"
+    ],
+    "verdict": "covered",
+    "finding": "The Z3 query checks consistency before searching for a violation of equality, definedness or an invariant. An independent solver reports unsatisfiable for the simplified polynomial. Invalid rewrites produce witnesses at x = 1 and x = 0.",
+    "gap": ""
+  },
+  "SYM-004": {
+    "source": [
+      "src/librsi/symbolic/verification.py::Certificate.reduce_space",
+      "src/librsi/symbolic/verification.py::Certificate._require_proof"
+    ],
+    "tests": [
+      "tests/test_symbolic.py::test_algebraic_reduction_replays_and_executes_a_compatible_revision",
+      "tests/test_symbolic.py::test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality",
+      "tests/test_symbolic.py::test_tampered_certificates_never_authorize_a_rewrite"
+    ],
+    "verdict": "covered",
+    "finding": "Reduction replays the proof and scans the replacement and conditions for referenced names. The test fixes the eliminated y dimension to 4 while retaining six x choices. Inconsistent assumptions and incompatible spaces are rejected.",
+    "gap": ""
+  },
+  "SYM-005": {
+    "source": [
+      "src/librsi/symbolic/algebra.py::_condition",
+      "src/librsi/symbolic/verification.py::verify",
+      "src/librsi/symbolic/algebra.py::Expression.procedure"
+    ],
+    "tests": [
+      "tests/test_symbolic.py::test_algebraic_reduction_replays_and_executes_a_compatible_revision",
+      "tests/test_symbolic.py::test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality",
+      "tests/test_audit_runtime.py::test_exact_verification_rejects_silently_rounded_literals",
+      "tests/test_audit_runtime.py::test_exact_decimal_proof_and_domain_witness"
+    ],
+    "verdict": "covered",
+    "finding": "Conditions cover denominator guards, input assumptions and output predicates. Tests distinguish a satisfiable domain with a failing output invariant from inconsistent assumptions, then check the executable precondition. Conditions with rounded literals or excessive expansion are rejected.",
+    "gap": ""
+  },
+  "SYM-006": {
+    "source": [
+      "src/librsi/symbolic/discovery.py::fit_polynomial",
+      "src/librsi/symbolic/discovery.py::PolynomialFit.record",
+      "src/librsi/symbolic/verification.py::verify"
+    ],
+    "tests": [
+      "tests/test_symbolic.py::test_fit_discovers_cross_terms_and_preserves_development_provenance",
+      "tests/test_symbolic.py::test_algebraic_reduction_replays_and_executes_a_compatible_revision",
+      "tests/test_symbolic.py::test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality"
+    ],
+    "verdict": "covered",
+    "finding": "Polynomial fitting tries full-rank bases in degree order and evaluates the rationalized expression. The cross-term test checks degree two, zero development error, an unseen prediction, exact equality to the reference and changed provenance after relabeling. Rank-deficient data yields no fit.",
+    "gap": ""
+  },
+  "SYM-007": {
+    "source": [
+      "src/librsi/symbolic/verification.py::verify",
+      "src/librsi/symbolic/verification.py::Certificate.replacement",
+      "src/librsi/symbolic/algebra.py::_exact_tree"
+    ],
+    "tests": [
+      "tests/test_symbolic.py::test_algebraic_reduction_replays_and_executes_a_compatible_revision",
+      "tests/test_symbolic.py::test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality",
+      "tests/test_symbolic.py::test_tampered_certificates_never_authorize_a_rewrite",
+      "tests/test_audit_runtime.py::test_exact_verification_rejects_silently_rounded_literals",
+      "tests/test_audit_runtime.py::test_exact_decimal_proof_and_domain_witness"
+    ],
+    "verdict": "covered",
+    "finding": "Replacement rechecks the proof and attaches the same assumptions to the executable revision. The quotient rewrite fails at x = 1 and succeeds under x > 1. Tests reject changed solver text and decimals whose rational meaning would change during parsing.",
+    "gap": ""
+  },
+  "SYM-008": {
+    "source": [
+      "src/librsi/symbolic/discovery.py::SymbolicRegression.propose",
+      "src/librsi/symbolic/discovery.py::fit_polynomial",
+      "src/librsi/search/engine.py::search"
+    ],
+    "tests": [
+      "tests/test_symbolic.py::test_symbolic_surrogate_optimizes_actual_observations_on_a_bounded_ledger",
+      "tests/test_symbolic.py::test_algebraic_reduction_replays_and_executes_a_compatible_revision",
+      "tests/test_symbolic.py::test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality"
+    ],
+    "verdict": "covered",
+    "finding": "SymbolicRegression differentiates a fitted polynomial and invokes bounded numerical optimization to propose another measured configuration. Four evaluations locate the expected real and integer optima, consume compute units and leave categorical domains unsupported.",
+    "gap": ""
+  },
+  "SYM-009": {
+    "source": [
+      "src/librsi/symbolic/verification.py::Certificate.record",
+      "src/librsi/symbolic/verification.py::Certificate.replay",
+      "src/librsi/symbolic/verification.py::verify"
+    ],
+    "tests": [
+      "tests/test_symbolic.py::test_algebraic_reduction_replays_and_executes_a_compatible_revision",
+      "tests/test_symbolic.py::test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality",
+      "tests/test_symbolic.py::test_tampered_certificates_never_authorize_a_rewrite"
+    ],
+    "verdict": "covered",
+    "finding": "A verification observation binds both procedure snapshots, conditions, SMT-LIB, solver versions, timeout and witness. Tests round-trip the observation, replay the exact proof and reject modified solver text or replacement expressions.",
+    "gap": ""
+  },
+  "SYM-010": {
+    "source": [
+      "src/librsi/symbolic/verification.py::Certificate.lean",
+      "src/librsi/symbolic/verification.py::Certificate._require_proof"
+    ],
+    "tests": [
+      "tests/test_symbolic.py::test_algebraic_reduction_replays_and_executes_a_compatible_revision",
+      "tests/test_symbolic.py::test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality"
+    ],
+    "verdict": "partial",
+    "finding": "The integer-polynomial exporter replays the source proof and emits a real-valued Mathlib theorem. Tests check the theorem binder and ring tactic and reject conditional or fractional exports.",
+    "gap": "The Lean text is checked by substring. No test compiles the generated theorem with Lean and Mathlib."
+  },
+  "DST-001": {
+    "source": [
+      "src/librsi/distributed/contracts.py::Coordinator",
+      "src/librsi/distributed/contracts.py::Evaluator",
+      "src/librsi/distributed/workers.py::native_experimenter",
+      "src/librsi/distributed/workers.py::run_one"
+    ],
+    "tests": [
+      "tests/test_distributed.py::test_existing_native_experimenter_handles_only_exact_readonly_action",
+      "tests/test_distributed.py::test_cooperative_cancel_reaches_nested_work_before_lease_returns",
+      "tests/test_distributed.py::test_retry_transient_failure_terminal_failure_and_invalid_results",
+      "tests/test_distributed.py::test_claim_restart_stale_generation_and_exact_receipts",
+      "tests/test_distributed.py::test_parallel_execution_across_investigations_and_readable_progress"
+    ],
+    "verdict": "covered",
+    "finding": "The adapter decodes a versioned action, checks the exact provider result and reconciles usage. Tests reject application dispatch and changed action identity, then exercise the worker protocol through interrupted, retried, duplicate and parallel attempts.",
+    "gap": ""
+  },
+  "DST-002": {
+    "source": [
+      "src/librsi/distributed/queue.py::ExperimentQueue.submit",
+      "src/librsi/distributed/queue.py::ExperimentQueue.claim",
+      "src/librsi/distributed/queue.py::ExperimentQueue._available",
+      "src/librsi/distributed/queue.py::ExperimentQueue._affordable",
+      "src/librsi/distributed/workers.py::run_workers"
+    ],
+    "tests": [
+      "tests/test_distributed.py::test_scheduler_uses_capabilities_priority_and_concurrent_capacity",
+      "tests/test_distributed.py::test_claim_restart_stale_generation_and_exact_receipts",
+      "tests/test_audit_runtime.py::test_fractional_concurrent_capacity_is_exact_at_the_limit",
+      "tests/test_audit_runtime.py::test_heterogeneous_workers_revisit_work_blocked_by_a_reservation",
+      "tests/test_distributed.py::test_deadlines_expiration_and_cancellation_fence_results",
+      "tests/test_audit_runtime.py::test_host_decimal_precision_cannot_overbook_workers_or_investigations"
+    ],
+    "verdict": "covered",
+    "finding": "SQLite persists prioritized work and the coordinator checks capabilities, live resource use and reserved budgets. Tests cover reopened jobs, cancelled reservations, exact fractional limits and a second capability becoming eligible after a refund.",
+    "gap": ""
+  },
+  "DST-003": {
+    "source": [
+      "src/librsi/distributed/workers.py::run_workers",
+      "src/librsi/distributed/workers.py::run_one",
+      "src/librsi/distributed/queue.py::ExperimentQueue.usage"
+    ],
+    "tests": [
+      "tests/test_distributed.py::test_parallel_execution_across_investigations_and_readable_progress",
+      "tests/test_audit_runtime.py::test_heterogeneous_workers_revisit_work_blocked_by_a_reservation",
+      "tests/test_distributed.py::test_parallel_coordinators_claim_same_identity_once",
+      "tests/test_distributed.py::test_cooperative_cancel_reaches_nested_work_before_lease_returns",
+      "tests/test_distributed.py::test_retry_transient_failure_terminal_failure_and_invalid_results"
+    ],
+    "verdict": "covered",
+    "finding": "Two synchronized slots measure ten configurations across two investigations. Tests check one result per job, separate usage totals and progress reads. Heterogeneous workers recheck eligibility after the other worker settles a temporary reservation.",
+    "gap": ""
+  },
+  "DST-004": {
+    "source": [
+      "src/librsi/distributed/queue.py::ExperimentQueue._register",
+      "src/librsi/distributed/queue.py::ExperimentQueue.workers",
+      "src/librsi/distributed/contracts.py::Worker._accepts"
+    ],
+    "tests": [
+      "tests/test_distributed.py::test_claim_restart_stale_generation_and_exact_receipts",
+      "tests/test_distributed.py::test_scheduler_uses_capabilities_priority_and_concurrent_capacity",
+      "tests/test_distributed.py::test_authorized_investigation_scope_filters_claims",
+      "tests/test_distributed.py::test_input_validation_and_idempotent_ownership",
+      "tests/test_audit_runtime.py::test_remote_assignment_is_checked_against_capacity_and_authorized_scope"
+    ],
+    "verdict": "covered",
+    "finding": "Claim and renewal register a worker document and last-seen time. Tests verify age filtering, refusal of a changed capacity under the same identity, scoped assignments and matching across distinct environments.",
+    "gap": ""
+  },
+  "DST-005": {
+    "source": [
+      "src/librsi/distributed/workers.py::RemoteCoordinator.claim",
+      "src/librsi/distributed/workers.py::handle_worker",
+      "src/librsi/distributed/workers.py::run_one",
+      "src/librsi/distributed/contracts.py::Worker._accepts"
+    ],
+    "tests": [
+      "tests/test_distributed.py::test_remote_rpc_round_trip_and_identity",
+      "tests/test_distributed.py::test_scheduler_uses_capabilities_priority_and_concurrent_capacity",
+      "tests/test_audit_runtime.py::test_heterogeneous_workers_revisit_work_blocked_by_a_reservation",
+      "tests/test_audit_runtime.py::test_serving_continues_during_remote_evaluation_and_cancellation",
+      "tests/test_audit_runtime.py::test_remote_assignment_is_checked_against_capacity_and_authorized_scope"
+    ],
+    "verdict": "covered",
+    "finding": "Local and JSON workers execute the same experiment contract. Tests check distinct CPU and accelerator assignments, a round trip over the host callback, rejection of excess capacity or scope, and cancellation of a remote attempt while serving continues.",
+    "gap": ""
+  },
+  "DST-006": {
+    "source": [
+      "src/librsi/distributed/contracts.py::Experiment.root",
+      "src/librsi/distributed/contracts.py::Lease.__post_init__",
+      "src/librsi/distributed/queue.py::ExperimentQueue._lookup",
+      "src/librsi/distributed/workers.py::_check_assignment"
+    ],
+    "tests": [
+      "tests/test_distributed.py::test_claim_restart_stale_generation_and_exact_receipts",
+      "tests/test_distributed.py::test_remote_rpc_round_trip_and_identity",
+      "tests/test_audit_runtime.py::test_invalid_remote_lease_fields_do_not_authorize_work",
+      "tests/test_audit_runtime.py::test_remote_assignment_is_checked_against_capacity_and_authorized_scope",
+      "tests/test_distributed.py::test_tampering_and_invalid_schema_are_detected"
+    ],
+    "verdict": "covered",
+    "finding": "The experiment digest covers the inputs, budget and environment. Lease lookup checks worker, job, token and attempt. Tests reject forged inputs and identities, boolean or fractional generations, invalid expiries and corrupted stored results.",
+    "gap": ""
+  },
+  "DST-007": {
+    "source": [
+      "src/librsi/distributed/queue.py::ExperimentQueue._recover",
+      "src/librsi/distributed/queue.py::ExperimentQueue._settle",
+      "src/librsi/distributed/queue.py::ExperimentQueue.renew",
+      "src/librsi/distributed/workers.py::run_one"
+    ],
+    "tests": [
+      "tests/test_distributed.py::test_claim_restart_stale_generation_and_exact_receipts",
+      "tests/test_distributed.py::test_retry_transient_failure_terminal_failure_and_invalid_results",
+      "tests/test_distributed.py::test_deadlines_expiration_and_cancellation_fence_results",
+      "tests/test_distributed.py::test_parallel_coordinators_claim_same_identity_once"
+    ],
+    "verdict": "covered",
+    "finding": "Expiry charges the lost attempt at its ceiling and can requeue the same experiment under a fresh token. Tests reopen the database, reject late results, retry a timeout, terminate on invalid output and enforce the attempt cap.",
+    "gap": ""
+  },
+  "DST-008": {
+    "source": [
+      "src/librsi/distributed/queue.py::ExperimentQueue._affordable",
+      "src/librsi/distributed/queue.py::ExperimentQueue._stop",
+      "src/librsi/distributed/queue.py::ExperimentQueue._settle",
+      "src/librsi/distributed/workers.py::run_one"
+    ],
+    "tests": [
+      "tests/test_distributed.py::test_concurrent_reservations_account_for_nested_spend_and_refund",
+      "tests/test_distributed.py::test_cooperative_cancel_reaches_nested_work_before_lease_returns",
+      "tests/test_distributed.py::test_deadlines_expiration_and_cancellation_fence_results",
+      "tests/test_audit_runtime.py::test_fractional_concurrent_capacity_is_exact_at_the_limit",
+      "tests/test_audit_runtime.py::test_serving_continues_during_remote_evaluation_and_cancellation",
+      "tests/test_audit_runtime.py::test_host_decimal_precision_cannot_overbook_workers_or_investigations"
+    ],
+    "verdict": "covered",
+    "finding": "A group ledger reserves each concurrent attempt, reconciles actual usage and charges revoked attempts conservatively. Tests check nested costs and token limits, simultaneous memory at the decimal cap, deadline expiry and heartbeat cancellation reaching a child ledger. A low-precision host cannot overbook either memory or worker capacity.",
+    "gap": ""
+  },
+  "DST-009": {
+    "source": [
+      "src/librsi/distributed/queue.py::ExperimentQueue._transaction",
+      "src/librsi/distributed/queue.py::ExperimentQueue.claim",
+      "src/librsi/distributed/queue.py::ExperimentQueue.finish",
+      "src/librsi/distributed/schema.py::initialize"
+    ],
+    "tests": [
+      "tests/test_distributed.py::test_parallel_coordinators_claim_same_identity_once",
+      "tests/test_distributed.py::test_claim_restart_stale_generation_and_exact_receipts",
+      "tests/test_distributed.py::test_concurrent_reservations_account_for_nested_spend_and_refund",
+      "tests/test_distributed.py::test_tampering_and_invalid_schema_are_detected"
+    ],
+    "verdict": "covered",
+    "finding": "The coordinator opens an immediate SQLite transaction per operation. Eight independently opened coordinators produce one claimant. Tests retry a rejected invoice, acknowledge an identical outcome after reopening and detect damaged records and a changed schema.",
+    "gap": ""
+  },
+  "DST-010": {
+    "source": [
+      "src/librsi/distributed/queue.py::ExperimentQueue.finish",
+      "src/librsi/distributed/queue.py::ExperimentQueue.begin_application",
+      "src/librsi/distributed/queue.py::ExperimentQueue.finish_application"
+    ],
+    "tests": [
+      "tests/test_distributed.py::test_claim_restart_stale_generation_and_exact_receipts",
+      "tests/test_distributed.py::test_parallel_coordinators_claim_same_identity_once",
+      "tests/test_distributed.py::test_application_fence_requires_native_resolution_across_process_restart",
+      "tests/test_distributed.py::test_failed_application_needs_current_state_before_releasing_the_fence"
+    ],
+    "verdict": "partial",
+    "finding": "The queue accepts one exact published outcome and fences each native target snapshot during application. Tests reject conflicting receipts, competing owners and stale snapshots and require a fresh observation after an application failure.",
+    "gap": "The fence covers coordinator publication. A lost attempt can execute again, so external effects still rely on a pure evaluator or a host idempotency barrier keyed by the experiment root."
+  },
+  "DST-011": {
+    "source": [
+      "src/librsi/distributed/workers.py::run_one",
+      "src/librsi/distributed/queue.py::ExperimentQueue.inspect",
+      "src/librsi/autonomous/client.py::RSI.execute"
+    ],
+    "tests": [
+      "tests/test_distributed.py::test_parallel_execution_across_investigations_and_readable_progress",
+      "tests/test_audit_runtime.py::test_serving_continues_during_remote_evaluation_and_cancellation"
+    ],
+    "verdict": "covered",
+    "finding": "A remote worker holds an experiment open while the active callable continues serving new inputs. Tests inspect its running state, cancel the investigation, reject the late result and confirm the serving configuration and profile history stayed unchanged.",
+    "gap": ""
+  },
+  "DST-012": {
+    "source": [
+      "benchmarks/worker_comparison.py::compare",
+      "benchmarks/worker_comparison.py::_drain",
+      "src/librsi/distributed/workers.py::run_workers"
+    ],
+    "tests": [
+      "tests/test_distributed.py::test_deadline_and_benchmark_parity",
+      "tests/test_distributed.py::test_parallel_execution_across_investigations_and_readable_progress",
+      "tests/test_distributed.py::test_retry_transient_failure_terminal_failure_and_invalid_results",
+      "tests/test_distributed.py::test_cooperative_cancel_reaches_nested_work_before_lease_returns"
+    ],
+    "verdict": "partial",
+    "finding": "The comparison runs the same deterministic residual calculation serially, with threads and optionally on Dask. The automated parity check reaches the serial and threaded arms and verifies the threaded charge of 150 units.",
+    "gap": "The test omits the optional Dask arm. Cancellation, retry and duplicate tests run against the native coordinator without an external framework process."
+  },
+  "API-001": {
+    "source": [
+      "src/librsi/autonomous/client.py::RSI.open",
+      "src/librsi/autonomous/client.py::RSI.plan",
+      "src/librsi/autonomous/client.py::RSI.improve",
+      "src/librsi/autonomous/client.py::RSI.execute",
+      "src/librsi/autonomous/client.py::RSI.maintain",
+      "src/librsi/service/autonomous.py::RegisteredImprovements.request"
+    ],
+    "tests": [
+      "tests/test_autonomous.py::test_recommendation_budget_freeze_and_exact_replay",
+      "tests/test_autonomous.py::test_function_and_expression_are_measured_via_the_same_interface",
+      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp"
+    ],
+    "verdict": "covered",
+    "finding": "The public RSI profile prepares requests, qualifies recommendations, serves the active configuration and runs maintenance. The offline binding returns matching plans, results, history and monitoring responses through CLI, HTTP and MCP.",
+    "gap": ""
+  },
+  "API-002": {
+    "source": [
+      "src/librsi/autonomous/contracts.py::Target.function",
+      "src/librsi/autonomous/contracts.py::Target.execute",
+      "src/librsi/autonomous/contracts.py::Target.procedure",
+      "src/librsi/cli/autonomous.py::offline_binding"
+    ],
+    "tests": [
+      "tests/test_autonomous.py::test_function_and_expression_are_measured_via_the_same_interface",
+      "tests/test_autonomous.py::test_recommendation_budget_freeze_and_exact_replay",
+      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp",
+      "tests/test_audit_runtime.py::test_serving_continues_during_remote_evaluation_and_cancellation"
+    ],
+    "verdict": "covered",
+    "finding": "A target can return a validated configuration, invoke a callable or execute a versioned procedure. The tests qualify the same offset with a function and an expression, keep the initial setting active and exercise an operator-bound callable through all three transports.",
+    "gap": ""
+  },
+  "API-003": {
+    "source": [
+      "src/librsi/reasoning/jaz/program.py::jaz_environment",
+      "src/librsi/reasoning/dspy/program.py::dspy_environment",
+      "src/librsi/reasoning/jaz/program.py::JAZProposer.propose",
+      "src/librsi/reasoning/dspy/program.py::DSPyProposer.propose",
+      "examples/discovery_lab.py::run"
+    ],
+    "tests": [
+      "tests/test_jaz.py::test_jaz_procedures_proposals_and_generated_strategy",
+      "tests/test_dspy.py::test_dspy_uses_existing_typed_backend_and_preserves_native_lineage",
+      "tests/test_discovery_lab.py::test_native_discovery_lab_qualifies_without_exposing_independent_cases"
+    ],
+    "verdict": "partial",
+    "finding": "JAZ and DSPy expose procedure environments and proposal adapters. Tests execute a JAZ procedure, verify a DSPy request and invoice, then check both proposal roots and an independently verified correction in the discovery lab.",
+    "gap": "The native adapter demonstration runs in Python. The shared CLI, HTTP and MCP example uses a numeric callable and does not exercise either program adapter through those transports."
+  },
+  "API-004": {
+    "source": [
+      "src/librsi/objectives.py::Objective.interpret",
+      "src/librsi/autonomous/client.py::RSI._request",
+      "src/librsi/autonomous/engine.py::_selector",
+      "src/librsi/search/engine.py::SearchSession.ask"
+    ],
+    "tests": [
+      "tests/test_autonomous.py::test_objectives_keep_primary_directions_absolute_constraints_and_valid_values",
+      "tests/test_autonomous.py::test_function_and_expression_are_measured_via_the_same_interface",
+      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+      "tests/test_autonomous.py::test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate",
+      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp"
+    ],
+    "verdict": "partial",
+    "finding": "Objective preparation recognizes scalar directions and maps other text to host-supplied utility. Search tests check multiple strategies, synthesis and recovered reward history.",
+    "gap": "The cross-transport binding supplies a prepared objective and fixed grid search. Automatic interpretation and adaptive choice are checked only via the Python path."
+  },
+  "API-005": {
+    "source": [
+      "src/librsi/autonomous/client.py::RSI.history",
+      "src/librsi/autonomous/journal.py::history",
+      "src/librsi/autonomous/contracts.py::Result.to_dict",
+      "src/librsi/service/autonomous.py::RegisteredImprovements.request"
+    ],
+    "tests": [
+      "tests/test_autonomous.py::test_recommendation_budget_freeze_and_exact_replay",
+      "tests/test_autonomous.py::test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate",
+      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp"
+    ],
+    "verdict": "covered",
+    "finding": "History verifies saved run contents and returns the recorded trials, discoveries and decision. Reopening preserves the exact result, corruption is rejected and the three transport projections return one identical record after replay.",
+    "gap": ""
+  },
+  "API-006": {
+    "source": [
+      "src/librsi/cli/autonomous.py::registered",
+      "src/librsi/service/autonomous.py::RegisteredImprovements.request",
+      "src/librsi/http/app.py::create_http_app",
+      "src/librsi/mcp/server.py::create_mcp_server"
+    ],
+    "tests": [
+      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp",
+      "tests/test_autonomous_transports.py::test_mcp_and_http_use_the_same_registration_but_separate_authority",
+      "tests/test_autonomous_transports.py::test_protected_http_maintenance_is_bound_and_host_errors_are_masked"
+    ],
+    "verdict": "covered",
+    "finding": "One registered dispatcher supplies the four shared operations. A single persisted offline run returns identical documents on CLI, authenticated HTTP and in-process MCP. Tests prohibit unprivileged adoption, inspect the MCP input schema and mask host failures.",
+    "gap": ""
+  },
+  "API-007": {
+    "source": [
+      "src/librsi/autonomous/client.py::RSI.plan",
+      "src/librsi/autonomous/contracts.py::Request.plan",
+      "src/librsi/service/autonomous.py::RegisteredImprovements.request"
+    ],
+    "tests": [
+      "tests/test_autonomous.py::test_bound_planning_and_unknown_strategies_leave_no_profile",
+      "tests/test_autonomous.py::test_recommendation_budget_freeze_and_exact_replay",
+      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp"
+    ],
+    "verdict": "partial",
+    "finding": "Dry-run planning bounds candidate and assessment work before storage opens. The Python test checks sample-based cost and call estimates and rejects negative rates. The shared offline plan has a zero spending cap and leaves history empty.",
+    "gap": "Only the Python interface accepts per-sample rates. The registered transport example checks a zero budget and cannot verify a nonzero estimated cost through all three projections."
+  },
+  "API-008": {
+    "source": [
+      "src/librsi/autonomous/client.py::RSI.open",
+      "src/librsi/autonomous/journal.py::Journal.record",
+      "src/librsi/autonomous/journal.py::Journal.finish",
+      "src/librsi/autonomous/journal.py::history",
+      "src/librsi/autonomous/monitoring_journal.py::MonitoringJournal.finish"
+    ],
+    "tests": [
+      "tests/test_autonomous.py::test_recommendation_budget_freeze_and_exact_replay",
+      "tests/test_autonomous.py::test_interruption_during_qualification_resumes_only_uncertain_work",
+      "tests/test_maintenance_recovery.py::test_restart_charges_attempts_and_reuses_only_committed_samples",
+      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp"
+    ],
+    "verdict": "covered",
+    "finding": "Persistent profiles bind target revisions and request identities to measurements and decisions. Tests reopen an interrupted run and a monitoring tick, repeat only the unfinished sample, retain its charges and read the same completed history across all transports.",
+    "gap": ""
+  },
+  "API-009": {
+    "source": [
+      "src/librsi/search/records.py::Strategy",
+      "src/librsi/search/bridges.py::SearchProposer.propose",
+      "src/librsi/facade/learning_store.py::LearningStore",
+      "src/librsi/facade/learning.py::AdaptiveLoop.__init__"
+    ],
+    "tests": [
+      "tests/test_search_bridges.py::test_search_output_remains_proposal_only",
+      "tests/test_search_bridges.py::test_native_proposal_bound_to_reasoning_request",
+      "tests/test_learning_store_port.py::test_consumer_store_records_and_reuses_tasks_after_reopen",
+      "tests/test_learning_store_port.py::test_incomplete_store_rejected_before_consumer_calls"
+    ],
+    "verdict": "partial",
+    "finding": "Extension tests bind a candidate proposer to the original request, preserve proposal-only authority, reuse a task through an independent store and reject incomplete stores before any consumer calls.",
+    "gap": "The conformance cases run through Python protocols. The installed transport example uses built-in bindings and omits a consumer-defined store or search extension."
+  },
+  "API-010": {
+    "source": [
+      "examples/discovery_lab.py::run",
+      "examples/continuous_improvement.py::run",
+      "examples/recursive_selector.py::run_example",
+      "src/librsi/cli/autonomous.py::offline_binding"
+    ],
+    "tests": [
+      "tests/test_discovery_lab.py::test_native_discovery_lab_qualifies_without_exposing_independent_cases",
+      "tests/test_continuous_improvement.py::test_transfer_drift_replacement_and_restart",
+      "tests/test_search_examples.py::test_two_level_selector_study_replays_and_obeys_independent_decision",
+      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp"
+    ],
+    "verdict": "partial",
+    "finding": "The examples and domain guides demonstrate instrument calibration, meal planning and selector qualification. Tests check held-out outcomes and reopening for each Python example, and one shared offline correction through the transport layer.",
+    "gap": "Only the bundled correction is exercised across all three transports. The independent domain examples use Python entry points."
+  },
+  "BEN-006": {
+    "source": [
+      "benchmarks/study.py::Trial._develop",
+      "benchmarks/study.py::_calibrate",
+      "benchmarks/qualification.py::summarize"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_full_arm_set_can_be_regenerated_and_is_hash_checked",
+      "tests/test_qualification_benchmark.py::test_reuse_and_masked_control_pay_identical_discovery_costs",
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs"
+    ],
+    "verdict": "partial",
+    "finding": "The 12-arm roster compares fixed and adaptive search, heuristic and model-backed proposers, reflection, recursion and masked history. Tests regenerate the arms, enforce roster completeness and compare the cost and content of masked versus transferred discovery.",
+    "gap": "The roster does not isolate every computational capability. A symbolic workload changes the objective, for example, without a paired switch that removes symbolic verification while keeping the search policy fixed."
+  },
+  "BEN-007": {
+    "source": [
+      "benchmarks/study.py::_calibrate",
+      "benchmarks/study.py::Trial._develop",
+      "benchmarks/qualification.py::_audit",
+      "benchmarks/qualification.py::summarize",
+      "src/librsi/experimental/statistics.py::paired_effect",
+      "docs/implementation/audit/recheck_qualification.py::recheck"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_tampering_detected_without_exposing_a_final_split_to_optimization",
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs",
+      "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks"
+    ],
+    "verdict": "covered",
+    "finding": "Direct and recursive arms share a 64-unit ceiling. Discovery and nested probes reduce the remaining search allowance. Tests catch altered discovery charges and reconstruct paired final gains by seed. Different stopping points led to mean spends of 37.37 and 54.10, respectively.",
+    "gap": ""
+  },
+  "BEN-008": {
+    "source": [
+      "benchmarks/study.py::_calibrate",
+      "benchmarks/workloads.py::calibration",
+      "benchmarks/workloads.py::Workload._score",
+      "benchmarks/qualification.py::summarize",
+      "docs/implementation/audit/recheck_qualification.py::recheck"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_reuse_and_masked_control_pay_identical_discovery_costs",
+      "tests/test_qualification_benchmark.py::test_every_workload_has_matched_inputs_and_separate_admission_and_final_splits",
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs"
+    ],
+    "verdict": "covered",
+    "finding": "Calibration uses source landscapes before transfer to distinct synthetic families including streaming prediction. Tests compare masked and unmasked history at identical acquisition costs, verify actual prior reuse and replay split-specific scores. The adjusted interval for reuse crosses zero.",
+    "gap": ""
+  },
+  "BEN-009": {
+    "source": [
+      "benchmarks/workloads.py::Workload._score",
+      "benchmarks/study.py::Trial.run",
+      "benchmarks/qualification.py::_audit"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_deliberately_misleading_proxy_cannot_change_the_reference",
+      "tests/test_qualification_benchmark.py::test_qualification_cannot_retroactively_choose_a_better_policy",
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs"
+    ],
+    "verdict": "covered",
+    "finding": "The evaluator workload reverses a development proxy on fresh cases. Tests require a nonzero chosen setting, negative validation effect and retention of the baseline. Separate injected declines distinguish rollback on verification from a reported final regression.",
+    "gap": ""
+  },
+  "BEN-010": {
+    "source": [
+      "benchmarks/qualification.py::plan",
+      "benchmarks/qualification.py::check",
+      "benchmarks/qualification.py::summarize",
+      "benchmarks/qualification.py::_audit"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_study_rejects_missing_or_duplicated_design_units",
+      "tests/test_qualification_benchmark.py::test_full_arm_set_can_be_regenerated_and_is_hash_checked",
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs",
+      "tests/test_qualification_benchmark.py::test_tampering_detected_without_exposing_a_final_split_to_optimization"
+    ],
+    "verdict": "covered",
+    "finding": "The qualification procedure checks the ordered family, seed and method roster, replays scores, reconciles effort, recomputes grouped uncertainty and compares the summary and rendered report. Tests reject missing units, changed evidence, altered split bindings and modified invoices. Comparing performance to a previous release remains an operator step.",
+    "gap": ""
+  },
+  "BEN-011": {
+    "source": [
+      "benchmarks/study.py::Trial.run",
+      "benchmarks/qualification.py::write",
+      "benchmarks/qualification.py::check",
+      "benchmarks/qualification.py::_audit"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_full_arm_set_can_be_regenerated_and_is_hash_checked",
+      "tests/test_qualification_benchmark.py::test_tampering_detected_without_exposing_a_final_split_to_optimization",
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs"
+    ],
+    "verdict": "covered",
+    "finding": "Trials preserve raw development measurements, assessment arrays, evidence roots, discovery probes and costs in compressed JSON. Tests re-read the archive, compare its digest and regenerated summary and reject altered measurements, cohort bindings and bills.",
+    "gap": ""
+  },
+  "BEN-012": {
+    "source": [
+      "benchmarks/qualification.py::render",
+      "benchmarks/qualification.py::write",
+      "benchmarks/qualification.py::check",
+      "benchmarks/qualification.py::summarize"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_full_arm_set_can_be_regenerated_and_is_hash_checked",
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs"
+    ],
+    "verdict": "covered",
+    "finding": "The report renderer publishes retained gains, effort and adjusted paired intervals from reconstructed metrics. The round-trip test generates a fresh small study. The retained-evidence test checks the roster and compares the regenerated Markdown and summary to their archived versions.",
+    "gap": ""
+  },
+  "AUD-010": {
+    "source": [
+      "src/librsi/facade/learning_history.py::LearningAttempt.report",
+      "src/librsi/facade/learning.py::AdaptiveLoop.preflight",
+      "src/librsi/autonomous/client.py::RSI.plan",
+      "src/librsi/cli/autonomous.py::offline_binding"
+    ],
+    "tests": [
+      "tests/test_learning_reliability.py::test_verifier_timeout_is_durable_and_restores_authority",
+      "tests/test_learning_reliability.py::test_preflight_counts_before_truncation_and_group_protection",
+      "tests/test_autonomous.py::test_bound_planning_and_unknown_strategies_leave_no_profile",
+      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp"
+    ],
+    "verdict": "covered",
+    "finding": "The operator report exposes the verification failure reason and rollback. Tests interrupt a timed-out verification, verify recovery, check call counts before truncation and distinguish unknown from estimated costs. The offline example completes with no model calls and leaves adoption disabled by default.",
+    "gap": ""
+  },
+  "AUD-011": {
+    "source": [
+      "benchmarks/study.py::Trial._develop",
+      "benchmarks/qualification.py::_audit",
+      "benchmarks/qualification.py::summarize",
+      "src/librsi/recursion.py::optimize_selector",
+      "examples/search_portfolio.py::compare",
+      "docs/implementation/audit/recheck_qualification.py::recheck"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs",
+      "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "partial",
+    "finding": "The controlled comparison checks identical downstream probe counts and the portfolio example checks equal total evaluations. The archived multi-family recursive comparison charges discovery and uses a common ceiling.",
+    "gap": "The archived comparison spent 54.10 units on average for recursion and 37.37 for direct adaptive search. Equal realized total costs for a revised selector and its direct baseline are untested in that study."
+  },
+  "E2E-001": {
+    "source": [
+      "src/librsi/intake/agent.py::IntakeAgent.prepare",
+      "src/librsi/objectives.py::Objective.interpret",
+      "src/librsi/autonomous/client.py::RSI._request"
+    ],
+    "tests": [
+      "tests/test_goal_intake.py::test_broad_goal_becomes_measured_native_request_and_survives_restart",
+      "tests/test_goal_intake.py::test_missing_information_creates_no_run_and_returns_specific_questions",
+      "tests/test_goal_intake.py::test_model_cannot_invent_metrics_or_weaken_host_floor"
+    ],
+    "verdict": "partial",
+    "finding": "Intake translates a broad support-prompt goal to two hypotheses and a host-approved accuracy threshold. Tests replay without further reasoning, reject an unregistered metric and request missing information before starting a run.",
+    "gap": "The routing and goal responses are scripted against a known catalog. The broad prompt test stops with a pending request and never qualifies the unfamiliar goal on independent data."
+  },
+  "E2E-002": {
+    "source": [
+      "src/librsi/evaluators.py::develop_evaluator",
+      "src/librsi/autonomous/calibration.py::CalibratedEvaluator.development",
+      "src/librsi/autonomous/qualification.py::Survey.sample"
+    ],
+    "tests": [
+      "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
+      "tests/test_evaluators.py::test_failed_qualification_keeps_incumbent_and_does_not_rerank",
+      "tests/test_calibrated_evaluation.py::test_direct_measurements_reject_proxy_winner_and_replay_without_calls"
+    ],
+    "verdict": "covered",
+    "finding": "The evaluator study learns an axis against external labels and checks calibration, nuisance sensitivity and a grouped bound on separate examples. Direct measurements reject a proxy-selected winner. The host still specifies the reference outcome and protected constraints.",
+    "gap": ""
+  },
+  "E2E-003": {
+    "source": [
+      "examples/discovery_lab.py::run",
+      "src/librsi/reasoning/jaz/session.py::Explorer.explore",
+      "src/librsi/reasoning/dspy/optimization.py::GEPAProposer.propose",
+      "src/librsi/autonomous/engine.py::_development"
+    ],
+    "tests": [
+      "tests/test_discovery_lab.py::test_native_discovery_lab_qualifies_without_exposing_independent_cases",
+      "tests/test_goal_intake.py::test_intake_investigation_runs_through_existing_experiment_protocol"
+    ],
+    "verdict": "covered",
+    "finding": "The calibration example investigates one outlier with deterministic JAZ, DSPy and GEPA callbacks. Tests check corrections of 10, 6 and 4, confine the reflection trace to three development readings and verify the adopted correction on an unseen input. A separate investigation exercises supporting and contradictory evidence.",
+    "gap": ""
+  },
+  "E2E-004": {
+    "source": [
+      "examples/search_portfolio.py::compare",
+      "src/librsi/search/portfolio.py::Portfolio.ranking",
+      "src/librsi/search/portfolio.py::_invent",
+      "examples/recursive_selector.py::run_example"
+    ],
+    "tests": [
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms",
+      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+      "tests/test_search_examples.py::test_two_level_selector_study_replays_and_obeys_independent_decision"
+    ],
+    "verdict": "covered",
+    "finding": "The portfolio ranks available methods and synthesizes hybrid programs from trial history. Tests check that generated methods are actually selected and reusable and that the learned portfolio is evaluated on disjoint task IDs under the same total evaluation allowance.",
+    "gap": ""
+  },
+  "E2E-005": {
+    "source": [
+      "examples/search_portfolio.py::run_problem",
+      "src/librsi/search/engine.py::SearchSession.ask",
+      "src/librsi/search/portfolio.py::Portfolio.record",
+      "src/librsi/autonomous/engine.py::_development"
+    ],
+    "tests": [
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms",
+      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+      "tests/test_autonomous.py::test_held_out_never_reaches_optimization_or_changes_success"
+    ],
+    "verdict": "covered",
+    "finding": "Adaptive trials update method rewards and can stop on stagnation. Tests reconstruct held-out task scores and paired contrasts from trial traces, check transferred priors, and verify that rejection on validation prevents any qualification calls.",
+    "gap": ""
+  },
+  "E2E-006": {
+    "source": [
+      "examples/continuous_improvement.py::run",
+      "src/librsi/autonomous/engine.py::run",
+      "src/librsi/autonomous/qualification.py::Survey.compare",
+      "src/librsi/autonomous/qualification.py::govern"
+    ],
+    "tests": [
+      "tests/test_continuous_improvement.py::test_transfer_drift_replacement_and_restart",
+      "tests/test_autonomous.py::test_held_out_never_reaches_optimization_or_changes_success"
+    ],
+    "verdict": "covered",
+    "finding": "The first kitchen discovers a four-meal adjustment. The test checks eight simulated cost units saved per day, accepted qualification and disjoint development, qualification and verification payloads. A separate constraint failure prevents a candidate from advancing.",
+    "gap": ""
+  },
+  "E2E-007": {
+    "source": [
+      "examples/continuous_improvement.py::run",
+      "src/librsi/autonomous/qualification.py::govern",
+      "src/librsi/autonomous/engine.py::run",
+      "src/librsi/autonomous/maintenance.py::monitor"
+    ],
+    "tests": [
+      "tests/test_continuous_improvement.py::test_transfer_drift_replacement_and_restart",
+      "tests/test_autonomous.py::test_native_publication_recovery_monitoring_and_requalification"
+    ],
+    "verdict": "covered",
+    "finding": "Native approval changes the serving pointer only after qualification. Tests verify three distinct application roots, retention on healthy monitoring, withdrawal after excess surplus and the smaller replacement. Reopening serves 64 and 61 meals for the same 60 orders.",
+    "gap": ""
+  },
+  "E2E-008": {
+    "source": [
+      "examples/verified_selector.py::run",
+      "src/librsi/autonomous/client.py::RSI.search_selector",
+      "src/librsi/autonomous/client.py::RSI.improve",
+      "src/librsi/autonomous/engine.py::_selector"
+    ],
+    "tests": [
+      "tests/test_autonomous.py::test_verified_internal_selector_is_reused_by_new_search",
+      "tests/test_search_examples.py::test_two_level_selector_study_replays_and_obeys_independent_decision"
+    ],
+    "verdict": "covered",
+    "finding": "The controlled two-probe family uses separate development, qualification and verification radii. Tests check a native receipt, a changed selector, reuse on a subsequent task, gain above 0.15 per probe and actual charges of 12 evaluations and 180 compute units. This is a narrow synthetic family.",
+    "gap": ""
+  },
+  "E2E-009": {
+    "source": [
+      "benchmarks/study.py::_calibrate",
+      "benchmarks/qualification.py::summarize",
+      "docs/implementation/audit/recheck_qualification.py::recheck"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs",
+      "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks"
+    ],
+    "verdict": "inconclusive",
+    "finding": "The original 1,344-row study averages 14 synthetic families within eight paired seeds. Recalculation gives a recursive minus adaptive mean of −0.00127 and an adjusted interval of [−0.00635, 0.00381]. No candidate selector qualified.",
+    "gap": "The lower bound is negative. All recursive arms retained the initial selector, and only one of 112 recursive versus adaptive pairs spent equal effort under the common cap. These observations cannot establish a transferable benefit from a revised selector."
+  },
+  "E2E-010": {
+    "source": [
+      "examples/continuous_improvement.py::run",
+      "src/librsi/autonomous/journal.py::Journal.inherit",
+      "src/librsi/autonomous/engine.py::_development",
+      "src/librsi/autonomous/engine.py::run"
+    ],
+    "tests": [
+      "tests/test_continuous_improvement.py::test_transfer_drift_replacement_and_restart",
+      "tests/test_autonomous.py::test_transfer_requires_independent_evidence_and_does_not_install",
+      "tests/test_autonomous.py::test_transfer_excludes_its_source_evidence_even_on_another_target"
+    ],
+    "verdict": "covered",
+    "finding": "The second kitchen starts with the first kitchen’s configuration and discovery root, then qualifies it on disjoint local cases. Tests check the source binding, independent verification and exclusion when recipient cases overlap source evidence. Transfer alone leaves the initial configuration active.",
+    "gap": ""
+  },
+  "E2E-011": {
+    "source": [
+      "examples/continuous_improvement.py::run",
+      "src/librsi/autonomous/maintenance.py::monitor",
+      "src/librsi/autonomous/monitoring_journal.py::MonitoringJournal.measurement",
+      "src/librsi/autonomous/monitoring_journal.py::MonitoringJournal.finish"
+    ],
+    "tests": [
+      "tests/test_continuous_improvement.py::test_transfer_drift_replacement_and_restart",
+      "tests/test_maintenance_recovery.py::test_nested_replacement_replays_once_with_frozen_budget",
+      "tests/test_maintenance_recovery.py::test_published_replacement_recovered_and_stale_adoption_guarded",
+      "tests/test_maintenance_recovery.py::test_intervening_revision_fences_child_work"
+    ],
+    "verdict": "covered",
+    "finding": "An authorized monitoring tick can withdraw a degraded revision and launch a separately qualified child run. Tests recover interrupted handoffs, preserve the remaining budget and reject stale publication after a newer revision. The host schedules ticks and supplies fresh cases.",
+    "gap": ""
+  }
+}

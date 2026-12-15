@@ -1,0 +1,796 @@
+{
+  "EXP-001": {
+    "source": [
+      "src/librsi/facade/learning.py::AdaptiveLoop.learn",
+      "src/librsi/facade/learning_host.py::LearningHost.compare",
+      "src/librsi/comparison/policy.py::ComparativeSelectionPolicy.select",
+      "src/librsi/comparison/paired.py::paired_intervals"
+    ],
+    "tests": [
+      "tests/test_procedures.py::test_registered_expression_competes_with_host_code_and_survives_adoption",
+      "tests/test_paired_comparison.py::test_constant_gain_preserves_matching_and_replays",
+      "tests/test_paired_comparison.py::test_only_complete_pairs_contribute_even_with_one_invalid_arm",
+      "tests/test_review_agreement.py::test_disagreement_never_qualifies_for_reviewed_selection_or_renewal"
+    ],
+    "verdict": "covered",
+    "finding": "The adaptive loop constructs a common-cohort risk policy and the host supplies matched case assignments. An opted-in procedure passes adoption and restart. Selection tests replay matched gains, omit incomplete pairs and withhold approval on conflicting reviews.",
+    "gap": ""
+  },
+  "EXP-002": {
+    "source": [
+      "src/librsi/experimental/statistics.py::paired_power",
+      "src/librsi/experimental/statistics.py::sample_size",
+      "src/librsi/comparison/records.py::PairedDesign.adjusted_alpha"
+    ],
+    "tests": [
+      "tests/test_experimental.py::test_signed_differences_power_and_smallest_sample"
+    ],
+    "verdict": "covered",
+    "finding": "The paired Student calculation uses a noncentral distribution and adjusts for candidates and planned looks. Tests check null power, a small-sample tail, the first integer attaining 80% power and rejection when the cap cannot reach it.",
+    "gap": ""
+  },
+  "EXP-003": {
+    "source": [
+      "src/librsi/experimental/statistics.py::SequentialStudy.observe",
+      "src/librsi/experimental/statistics.py::SequentialStudy.from_dict",
+      "src/librsi/experimental/statistics.py::paired_effect"
+    ],
+    "tests": [
+      "tests/test_experimental.py::test_sequential_interim_spending_checkpoint_and_terminal_stop",
+      "tests/test_experimental.py::test_invalid_sequential_schedule",
+      "tests/test_audit_controls.py::test_bounded_intervals_control_error_across_looks_under_independent_binary_sampling"
+    ],
+    "verdict": "covered",
+    "finding": "Scheduled Hoeffding intervals spend error across candidates and looks. Tests distinguish early success, futility and final uncertainty, replay an interim checkpoint and reject further observations after stopping. Exact fair-sign tail sums check the family error bound under independent sampling.",
+    "gap": ""
+  },
+  "EXP-004": {
+    "source": [
+      "src/librsi/experimental/design.py::BayesianDesign.__init__",
+      "src/librsi/experimental/design.py::BayesianDesign.observe"
+    ],
+    "tests": [
+      "tests/test_experimental.py::test_bayesian_information_cost_chooses_fidelities_and_reallocates",
+      "tests/test_experimental.py::test_discovery_preconditions_and_impossible_results",
+      "tests/test_audit_controls.py::test_final_bayesian_probe_cannot_update_the_posterior_after_cancellation"
+    ],
+    "verdict": "covered",
+    "finding": "The designer normalizes the prior and revises it with binary likelihoods. The pilot moves one hypothesis to 0.9 and the reference moves the other to 1. Impossible observations and a cancelled final callback leave the recorded history empty.",
+    "gap": ""
+  },
+  "EXP-005": {
+    "source": [
+      "src/librsi/experimental/design.py::BayesianDesign.information_gain",
+      "src/librsi/experimental/design.py::_entropy"
+    ],
+    "tests": [
+      "tests/test_experimental.py::test_bayesian_information_cost_chooses_fidelities_and_reallocates"
+    ],
+    "verdict": "covered",
+    "finding": "Predictive entropy minus expected conditional entropy yields one bit for a perfect binary discriminator and about 0.531 bits for the noisy pilot. The test checks lower remaining information after the pilot and no further choice after certainty.",
+    "gap": ""
+  },
+  "EXP-006": {
+    "source": [
+      "src/librsi/experimental/design.py::Probe",
+      "src/librsi/experimental/design.py::BayesianDesign.choose",
+      "src/librsi/experimental/design.py::BayesianDesign.observe"
+    ],
+    "tests": [
+      "tests/test_experimental.py::test_bayesian_information_cost_chooses_fidelities_and_reallocates"
+    ],
+    "verdict": "covered",
+    "finding": "Each fidelity has a cost, likelihoods and an evidence family. The test selects the inexpensive pilot before the high-fidelity reference, refuses a second probe on the exposed family and charges 11 compute units for the two outcomes.",
+    "gap": ""
+  },
+  "EXP-007": {
+    "source": [
+      "src/librsi/experimental/design.py::BayesianDesign.choose",
+      "src/librsi/experimental/design.py::BayesianDesign.investigate"
+    ],
+    "tests": [
+      "tests/test_experimental.py::test_bayesian_information_cost_chooses_fidelities_and_reallocates",
+      "tests/test_audit_controls.py::test_final_bayesian_probe_cannot_update_the_posterior_after_cancellation"
+    ],
+    "verdict": "covered",
+    "finding": "The investigation selects an affordable, informative probe by expected bits per compute unit and reconsiders after each observation. Tests cover insufficient funds, switching probes, exhaustion of useful evidence and a paid cancellation before posterior update.",
+    "gap": ""
+  },
+  "EXP-008": {
+    "source": [
+      "src/librsi/components.py::component_plan",
+      "src/librsi/components.py::analyze_components",
+      "src/librsi/lifecycle/components.py::investigate_components"
+    ],
+    "tests": [
+      "tests/test_components.py::test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions",
+      "tests/test_components.py::test_nonmonotonic_minima_need_more_than_failed_single_deletions",
+      "tests/test_components.py::test_incomplete_or_ambiguous_measurements_fail_closed",
+      "tests/test_managed_lifecycle.py::test_complete_component_study_preserves_interactions_and_measures_cost_separately"
+    ],
+    "verdict": "covered",
+    "finding": "Paired deletions expose interactions and condition-specific harm even when the mean effect is zero. Tests reject incomplete cells, distinguish exhaustive and unverified minima, and charge 16 evaluations for the lifecycle study without changing the active configuration.",
+    "gap": ""
+  },
+  "EXP-009": {
+    "source": [
+      "src/librsi/experimental/design.py::Intervention.__post_init__",
+      "src/librsi/experimental/design.py::Intervention.treatment",
+      "src/librsi/experimental/design.py::counterfactual"
+    ],
+    "tests": [
+      "tests/test_experimental.py::test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift"
+    ],
+    "verdict": "covered",
+    "finding": "An intervention binds a hypothesis, frozen controls and a change to declared settings. The test checks the reported intervention digest, matched score direction and rejection of unknown or unchanged settings.",
+    "gap": ""
+  },
+  "EXP-010": {
+    "source": [
+      "src/librsi/experimental/design.py::counterfactual",
+      "src/librsi/experimental/statistics.py::paired_effect"
+    ],
+    "tests": [
+      "tests/test_experimental.py::test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift",
+      "tests/test_audit_controls.py::test_final_counterfactual_measurement_cannot_claim_replication_after_deadline"
+    ],
+    "verdict": "covered",
+    "finding": "Counterfactual execution uses the same input, environment and seed for each control and treatment and alternates order. Tests check the first four calls, observed signed effects, total evaluations and rejection when the last measurement misses its deadline.",
+    "gap": ""
+  },
+  "EXP-011": {
+    "source": [
+      "src/librsi/comparison/paired.py::_observations",
+      "src/librsi/comparison/paired.py::paired_intervals",
+      "src/librsi/experimental/design.py::counterfactual"
+    ],
+    "tests": [
+      "tests/test_paired_comparison.py::test_repeated_samples_and_related_pairs_do_not_inflate_precision_or_weight",
+      "tests/test_paired_comparison.py::test_only_complete_pairs_contribute_even_with_one_invalid_arm",
+      "tests/test_experimental.py::test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift"
+    ],
+    "verdict": "covered",
+    "finding": "Matched observations collapse repeats within a pair and then pairs within an independent cluster. Four measurements produce two independent units with mean gain 2 and the corresponding Student bound. Missing-arm and minimum-cluster checks can withhold a conclusion.",
+    "gap": ""
+  },
+  "EXP-012": {
+    "source": [
+      "src/librsi/experimental/evidence.py::EvidenceLedger._reserve",
+      "src/librsi/experimental/evidence.py::EvidenceLedger.seal",
+      "src/librsi/experimental/evidence.py::EvidenceLedger.expose",
+      "src/librsi/experimental/evidence.py::EvidenceLedger.from_dict"
+    ],
+    "tests": [
+      "tests/test_experimental.py::test_split_families_binding_and_exposures_survive_restart_without_payloads",
+      "tests/test_experimental.py::test_split_validation_and_typed_cases",
+      "tests/test_audit_controls.py::test_evidence_resume_rejects_noncanonical_identity_aliases"
+    ],
+    "verdict": "covered",
+    "finding": "The registry rejects reused identifiers, payloads and declared families across stages. Tests replay exposure history without payloads, require a frozen scorer and candidates for protected reads, and reject alternate casing of any stored fingerprint even with a recomputed digest.",
+    "gap": ""
+  },
+  "EXP-013": {
+    "source": [
+      "src/librsi/comparison/records.py::PairedDesign.adjusted_alpha",
+      "src/librsi/comparison/paired.py::validate_parallel",
+      "src/librsi/experimental/statistics.py::SequentialStudy.observe",
+      "src/librsi/experimental/evidence.py::EvidenceLedger.seal"
+    ],
+    "tests": [
+      "tests/test_paired_comparison.py::test_comparisons_and_looks_spend_one_predeclared_error_budget",
+      "tests/test_experimental.py::test_sequential_interim_spending_checkpoint_and_terminal_stop",
+      "tests/test_experimental.py::test_split_families_binding_and_exposures_survive_restart_without_payloads",
+      "tests/test_audit_controls.py::test_bounded_intervals_control_error_across_looks_under_independent_binary_sampling"
+    ],
+    "verdict": "covered",
+    "finding": "The comparison policy divides alpha across criteria, candidates and looks. Tests reject excess candidates, changed assignments, mid-study roster changes and a replacement for an already sealed candidate. A bounded binary example checks simultaneous error control.",
+    "gap": ""
+  },
+  "EXP-014": {
+    "source": [
+      "src/librsi/experimental/design.py::sample_balance"
+    ],
+    "tests": [
+      "tests/test_experimental.py::test_sample_shift_and_missing_strata"
+    ],
+    "verdict": "covered",
+    "finding": "Observed strata are compared with a declared target mixture. The test detects the missing large stratum and an unexpected category, checks total variation of 0.5 and rejects an invalid target mixture.",
+    "gap": ""
+  },
+  "EXP-015": {
+    "source": [
+      "src/librsi/experimental/design.py::counterfactual",
+      "src/librsi/experimental/statistics.py::paired_effect"
+    ],
+    "tests": [
+      "tests/test_experimental.py::test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift"
+    ],
+    "verdict": "covered",
+    "finding": "The robustness decision requires every environment and executor to clear its adjusted lower bound. The test checks an alpha allocation of 0.05 over four comparisons and a loss of robustness when one environment reverses the sign.",
+    "gap": ""
+  },
+  "EXP-016": {
+    "source": [
+      "src/librsi/experimental/design.py::counterfactual"
+    ],
+    "tests": [
+      "tests/test_experimental.py::test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift",
+      "tests/test_audit_controls.py::test_aliases_of_one_bound_executor_do_not_establish_independent_replication",
+      "tests/test_audit_controls.py::test_final_counterfactual_measurement_cannot_claim_replication_after_deadline"
+    ],
+    "verdict": "covered",
+    "finding": "The host supplies separate executors and the report requires robust effects across them. Tests accept independent runner instances, reject both a repeated function and two references to the same instance method before spending, and prevent an expired final callback from establishing replication.",
+    "gap": ""
+  },
+  "AUD-001": {
+    "source": [
+      "src/librsi/facade/learning_host.py::LearningHost.measure",
+      "src/librsi/facade/learning_host.py::LearningHost.experiment",
+      "src/librsi/epistemics.py::_BatchEvidenceAggregator._aggregate",
+      "src/librsi/facade/learning.py::AdaptiveLoop.learn"
+    ],
+    "tests": [
+      "tests/test_learning_reliability.py::test_telemetry_changes_only_metadata_and_legacy_is_preserved",
+      "tests/test_learning_evidence.py::test_sparse_gain_and_frozen_v2_resume",
+      "tests/test_learning_evidence.py::test_mixed_effects_do_not_clip_or_depend_on_evidence_order"
+    ],
+    "verdict": "covered",
+    "finding": "The current learning host keeps timing in metadata and gives exact ties zero weight. Tests perturb elapsed time, reverse mixed evidence and reopen both pass versions. Six ties remain counterexamples in frozen v2 and become neutral in v3, with unchanged roots on replay.",
+    "gap": ""
+  },
+  "AUD-003": {
+    "source": [
+      "src/librsi/application/actions.py::verification_inputs",
+      "src/librsi/application/records.py::ApplicationVerification.__post_init__",
+      "src/librsi/application/workflow.py::ApplicationWorkflow.submit",
+      "src/librsi/facade/learning_host.py::LearningHost.verify"
+    ],
+    "tests": [
+      "tests/test_block16_application_lifecycle.py::test_exact_applied_snapshot_still_requires_receipt_bound_trials",
+      "tests/test_review_agreement.py::test_legacy_disagreement_cannot_authorize_a_new_effect_or_verify_one"
+    ],
+    "verdict": "covered",
+    "finding": "The verifier binds measurements to the exact application receipt and verification action. Tests reject pre-application, renamed and wrong-action batches even for an identical snapshot, accept freshly bound evidence and permit legacy unbound reports only in an existing historical prefix.",
+    "gap": ""
+  },
+  "AUD-004": {
+    "source": [
+      "src/librsi/intake/agent.py::_contract_inputs",
+      "src/librsi/intake/agent.py::IntakeAgent.require_current",
+      "src/librsi/service/facade.py::LibRSIService.intake"
+    ],
+    "tests": [
+      "tests/test_goal_intake.py::test_intake_rechecks_protected_criteria_even_after_restart",
+      "tests/test_goal_intake.py::test_rechecking_intake_ignores_volatile_facts_and_unselected_metric_changes"
+    ],
+    "verdict": "covered",
+    "finding": "Admission recollects the selected metric, baseline, minimum effect, constraints, guardrails and measurements. Tests change each protected input and confirm no admission before or after reopening. Unrelated facts and unselected metrics may change.",
+    "gap": ""
+  },
+  "AUD-006": {
+    "source": [
+      "src/librsi/facade/learning_inputs.py::selection",
+      "src/librsi/facade/learning_inputs.py::prepare",
+      "src/librsi/facade/learning_inputs.py::_disjoint",
+      "src/librsi/facade/learning.py::AdaptiveLoop.preflight"
+    ],
+    "tests": [
+      "tests/test_learning_reliability.py::test_preflight_counts_before_truncation_and_group_protection",
+      "tests/test_learning_history.py::test_safe_context_excludes_shadow_and_nested_native_trees"
+    ],
+    "verdict": "covered",
+    "finding": "The feedback selector filters consumed, incompatible, protected and duplicate cases before taking the latest eligible records. Tests count four unused records, three eligible and two selected, verify the selected identities, reject overlapping held-out groups before proposer calls and keep shadow content out of proposal history.",
+    "gap": ""
+  },
+  "AUD-008": {
+    "source": [
+      "src/librsi/comparison/paired.py::cohort",
+      "src/librsi/comparison/paired.py::validate_parallel",
+      "src/librsi/facade/learning_host.py::LearningHost.compare",
+      "src/librsi/facade/learning.py::AdaptiveLoop.learn"
+    ],
+    "tests": [
+      "tests/test_paired_comparison.py::test_cohort_rejects_baseline_drift_and_workload_or_scorer_changes",
+      "tests/test_paired_comparison.py::test_independent_intervals_can_also_require_matching_baselines",
+      "tests/test_procedures.py::test_registered_expression_competes_with_host_code_and_survives_adoption",
+      "tests/test_review_agreement.py::test_disagreement_never_qualifies_for_reviewed_selection_or_renewal"
+    ],
+    "verdict": "covered",
+    "finding": "Optional paired learning supplies case and cluster assignments plus workload and scorer identities. Comparative selection rejects changed baselines, invalidity masks and scorer drift. A paired procedure reaches verified activation, while independent comparisons separately require unique common-case assignments when requested.",
+    "gap": ""
+  },
+  "ECO-001": {
+    "source": [
+      "src/librsi/resources/ledger.py::Budget.runtime_budget",
+      "src/librsi/resources/ledger.py::Ledger._apply",
+      "src/librsi/resources/ledger.py::Ledger.resume",
+      "src/librsi/resources/ledger.py::Ledger.account_result"
+    ],
+    "tests": [
+      "tests/test_resources.py::test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items",
+      "tests/test_resources.py::test_nested_caps_rollback_and_durable_deduplication",
+      "tests/test_resources.py::test_one_shared_budget_across_concurrent_nested_model_invocations",
+      "tests/test_audit_controls.py::test_meter_totals_and_caps_are_independent_of_host_decimal_precision"
+    ],
+    "verdict": "partial",
+    "finding": "The runtime bridge projects additive caps and imports a native action invoice by root. Shared ledger checks precede mutation of every ancestor. Tests exhaust a concurrent parent cap, preserve child limits on restart and reject an extra fractional charge even under low host decimal precision.",
+    "gap": "The legacy native import calls the pre-dispatch charge path for work already performed. A cancelled or expired account or an over-cap invoice can reject that cost before recording it. The tested native import covers only in-budget settlement."
+  },
+  "ECO-002": {
+    "source": [
+      "src/librsi/resources/ledger.py::Ledger._apply",
+      "src/librsi/resources/ledger.py::Ledger._duration",
+      "src/librsi/resources/ledger.py::_Reservation.settle",
+      "src/librsi/resources/ledger.py::Ledger.resume"
+    ],
+    "tests": [
+      "tests/test_resources.py::test_provider_reservations_include_simultaneous_work_and_settle_once",
+      "tests/test_resources.py::test_ledger_clock_checkpoints_and_cancellation",
+      "tests/test_spending_policies.py::test_ext_021_fixed",
+      "tests/test_audit_controls.py::test_resume_preserves_elapsed_interval_when_clock_origin_changes",
+      "tests/test_audit_controls.py::test_model_settles_the_entire_invoice_before_reporting_failure"
+    ],
+    "verdict": "covered",
+    "finding": "The ledger sums calls, tokens, evaluations, compute and cost, tracks the largest reported working set and measures elapsed wall time once. Tests settle concurrent reservations, preserve all billed costs on a late reply and keep an expired fractional deadline closed after the clock origin changes.",
+    "gap": ""
+  },
+  "ECO-003": {
+    "source": [
+      "src/librsi/reasoning/inference.py::Model.complete",
+      "src/librsi/reasoning/jaz/session.py::Explorer.explore",
+      "src/librsi/reasoning/dspy/optimization.py::_Adapter.evaluate",
+      "src/librsi/facade/learning_reasoning.py::reason"
+    ],
+    "tests": [
+      "tests/test_jaz.py::test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost",
+      "tests/test_dspy.py::test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry",
+      "tests/test_resources.py::test_adaptive_backend_ledger_is_separate_from_native_call_count",
+      "tests/test_audit_controls.py::test_model_settles_the_entire_invoice_before_reporting_failure",
+      "tests/test_audit_controls.py::test_cancellation_during_before_send_refunds_without_invoking_provider"
+    ],
+    "verdict": "covered",
+    "finding": "JAZ, DSPy and optimizer callbacks use the parent ledger through named children. Tests reconcile three model calls and eight tokens after interrupted JAZ work, five calls during predictor optimization and a single native invocation containing multiple model calls. A cancellation before dispatch refunds the reservation.",
+    "gap": ""
+  },
+  "ECO-004": {
+    "source": [
+      "src/librsi/resources/ledger.py::Ledger.charge",
+      "src/librsi/resources/ledger.py::Ledger.account_result",
+      "src/librsi/resources/ledger.py::Ledger.checkpoint",
+      "src/librsi/resources/ledger.py::Ledger.resume",
+      "src/librsi/search/engine.py::SearchSession._issue"
+    ],
+    "tests": [
+      "tests/test_resources.py::test_nested_caps_rollback_and_durable_deduplication",
+      "tests/test_resources.py::test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items",
+      "tests/test_search_engine.py::test_interrupt_pending_provider_restores_exact_ticket_and_last_charge",
+      "tests/test_audit_controls.py::test_interrupted_search_never_reissues_work_from_a_stopped_branch"
+    ],
+    "verdict": "covered",
+    "finding": "The first operation ID pays once across sibling accounts and conflicting duplicate amounts fail. Tests replay the invoice after restart, restore an interrupted ticket without another model charge and prevent a paid ticket from authorizing a new callback on a stopped branch.",
+    "gap": ""
+  },
+  "ECO-005": {
+    "source": [
+      "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
+      "src/librsi/sessions/policies.py::Policy._value",
+      "src/librsi/sessions/policies.py::Policy.decide"
+    ],
+    "tests": [
+      "tests/test_spending_policies.py::test_ext_024_value",
+      "tests/test_spending_policies.py::test_economic_risk_discount_does_not_reduce_losses",
+      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work"
+    ],
+    "verdict": "covered",
+    "finding": "The policy prices future improvement and operating savings against the next investigation cost. Tests check a benefit of 12 and net value of 3, reject break-even purchases, retain projected losses and avoid rebilling historical work when planning from a resumed ledger.",
+    "gap": ""
+  },
+  "ECO-006": {
+    "source": [
+      "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
+      "src/librsi/sessions/forecast.py::forecast",
+      "src/librsi/sessions/forecast.py::trajectory"
+    ],
+    "tests": [
+      "tests/test_return_forecasts.py::test_ext_017_curve",
+      "tests/test_return_forecasts.py::test_ext_018_forecast",
+      "tests/test_return_forecasts.py::test_conditional_ceiling_requires_all_origins_and_supported_gains",
+      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work"
+    ],
+    "verdict": "covered",
+    "finding": "The allocator bounds recent marginal value by remaining opportunity. Session forecasts estimate increments and conditional ceilings from observed gain and cost. Tests check a known saturation limit, withhold ceilings on noisy or unsupported histories and cap a resumed selector forecast at 0.1 per use.",
+    "gap": ""
+  },
+  "ECO-007": {
+    "source": [
+      "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
+      "src/librsi/contextual.py::ReuseEconomics.discounted_uses"
+    ],
+    "tests": [
+      "tests/test_resources.py::test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search",
+      "tests/test_contextual_recursion.py::test_contextual_economics",
+      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work"
+    ],
+    "verdict": "covered",
+    "finding": "Utilization is estimated from recent equal-duration traffic and a planning horizon. Tests exclude an older high-traffic period, project 200 uses from the latest 80 and 120, and independently compute discounted future uses for a contextual selector.",
+    "gap": ""
+  },
+  "ECO-008": {
+    "source": [
+      "src/librsi/resources/allocation.py::AllocationPolicy.choose",
+      "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
+      "src/librsi/resources/ledger.py::Ledger.remaining_cost_usd"
+    ],
+    "tests": [
+      "tests/test_resources.py::test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search",
+      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work",
+      "tests/test_spending_policies.py::test_dollar_balance_can_only_narrow_funded_actions"
+    ],
+    "verdict": "covered",
+    "finding": "The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance.",
+    "gap": ""
+  },
+  "ECO-009": {
+    "source": [
+      "src/librsi/lifecycle/components.py::investigate_components",
+      "src/librsi/resources/allocation.py::Return.value",
+      "src/librsi/resources/allocation.py::AllocationPolicy.forecast"
+    ],
+    "tests": [
+      "tests/test_managed_lifecycle.py::test_complete_component_study_preserves_interactions_and_measures_cost_separately",
+      "tests/test_components.py::test_tolerance_cannot_override_inadmissibility_or_unpaired_substitution",
+      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work"
+    ],
+    "verdict": "covered",
+    "finding": "Component deletions identify a candidate saving nine cost units with zero measured quality loss and leave the serving version intact. Tests exclude inadmissible substitutions and give a qualified saving economic credit while an unqualified claim produces no gain.",
+    "gap": ""
+  },
+  "ECO-010": {
+    "source": [
+      "src/librsi/resources/ledger.py::Ledger.checkpoint",
+      "src/librsi/resources/ledger.py::Ledger.resume",
+      "src/librsi/search/engine.py::SearchSession._restore",
+      "src/librsi/search/engine.py::SearchSession._issue",
+      "src/librsi/autonomous/journal.py::Journal.save"
+    ],
+    "tests": [
+      "tests/test_search_engine.py::test_interrupt_pending_provider_restores_exact_ticket_and_last_charge",
+      "tests/test_search_engine.py::test_resume_partly_completed_parallel_batch",
+      "tests/test_audit_controls.py::test_interrupted_search_never_reissues_work_from_a_stopped_branch",
+      "tests/test_contextual_profile.py::test_contextual_profile"
+    ],
+    "verdict": "covered",
+    "finding": "Search recovery replays observations and restores pending tickets under the original invoices. Tests complete a partially observed parallel batch without new charges, reject work on stopped branches and resume a qualified selector decision from its saved digest with an exact evaluation count.",
+    "gap": ""
+  },
+  "ECO-011": {
+    "source": [
+      "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
+      "src/librsi/sessions/policies.py::Policy.decide",
+      "src/librsi/search/engine.py::SearchSession.ask"
+    ],
+    "tests": [
+      "tests/test_resources.py::test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search",
+      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work",
+      "tests/test_return_forecasts.py::test_ext_019_diminishing",
+      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers"
+    ],
+    "verdict": "covered",
+    "finding": "Explicit patience and value rules withhold funding after repeated failures. Tests stop a constant-score search at four trials, check two successive low-return bounds and redirect a recovered budget to another strategy when the first one stalls.",
+    "gap": ""
+  },
+  "ECO-012": {
+    "source": [
+      "src/librsi/recursion.py::evaluate_selector",
+      "src/librsi/recursion.py::optimize_selector",
+      "src/librsi/contextual.py::optimize_contextual",
+      "src/librsi/resources/allocation.py::AllocationPolicy.forecast"
+    ],
+    "tests": [
+      "tests/test_recursive_optimization.py::test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain",
+      "tests/test_recursive_optimization.py::test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged",
+      "tests/test_contextual_recursion.py::test_contextual_economics",
+      "tests/test_contextual_profile.py::test_contextual_profile",
+      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work"
+    ],
+    "verdict": "covered",
+    "finding": "Recursive evaluation subtracts nested work from utility, reserves the outer comparison and credits only the final downstream gain. Tests charge infeasible and lifted work, decline negative-value investigations and recover an economically justified selector choice with its prior invoice.",
+    "gap": ""
+  },
+  "BEN-001": {
+    "source": [
+      "benchmarks/qualification.py::plan",
+      "benchmarks/workloads.py::Workload.scores",
+      "benchmarks/qualification.py::check"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_every_workload_has_matched_inputs_and_separate_admission_and_final_splits",
+      "tests/test_qualification_benchmark.py::test_study_rejects_missing_or_duplicated_design_units",
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs"
+    ],
+    "verdict": "covered",
+    "finding": "The qualification plan fixes a version, 14 synthetic workload families, arms, seeds and split size. Tests require distinct assignment keys, repeatable scores and all planned family and seed combinations in the retained report reconstructed from raw data.",
+    "gap": ""
+  },
+  "BEN-002": {
+    "source": [
+      "benchmarks/study.py::Trial._develop",
+      "benchmarks/study.py::Trial._established",
+      "benchmarks/qualification.py::summarize"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_full_arm_set_can_be_regenerated_and_is_hash_checked",
+      "tests/test_qualification_benchmark.py::test_deliberately_misleading_proxy_cannot_change_the_reference",
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs"
+    ],
+    "verdict": "covered",
+    "finding": "The benchmark executes fixed random and evolutionary references, differential evolution and adaptive search alongside the incumbent. Tests regenerate the complete arm set on a small design, keep the original gain at zero and reject a misleading development proxy at validation.",
+    "gap": ""
+  },
+  "BEN-003": {
+    "source": [
+      "benchmarks/study.py::spent",
+      "benchmarks/study.py::Trial.run",
+      "benchmarks/qualification.py::_audit"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_reuse_and_masked_control_pay_identical_discovery_costs",
+      "tests/test_qualification_benchmark.py::test_recovery_after_objective_change_requires_new_evidence",
+      "tests/test_qualification_benchmark.py::test_tampering_detected_without_exposing_a_final_split_to_optimization",
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs"
+    ],
+    "verdict": "covered",
+    "finding": "The study caps the combined number of model turns and batch evaluations at 64 and reserves a separate 15 units for drift maintenance. Tests reconcile masked and transferred discovery costs, enforce the caps and reject altered effort, model counts and discovery invoices.",
+    "gap": ""
+  },
+  "BEN-004": {
+    "source": [
+      "benchmarks/workloads.py::_samples",
+      "benchmarks/study.py::Trial._compare",
+      "benchmarks/study.py::Trial.run",
+      "benchmarks/qualification.py::_audit"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_every_workload_has_matched_inputs_and_separate_admission_and_final_splits",
+      "tests/test_qualification_benchmark.py::test_qualification_cannot_retroactively_choose_a_better_policy",
+      "tests/test_qualification_benchmark.py::test_tampering_detected_without_exposing_a_final_split_to_optimization",
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs"
+    ],
+    "verdict": "covered",
+    "finding": "The runner reserves distinct development, validation, verification and final samples. It freezes retention before qualification. Tests contrast a verification rollback with a later qualification regression that cannot revise the decision, and reject swapped cohort identities and bindings.",
+    "gap": ""
+  },
+  "BEN-005": {
+    "source": [
+      "benchmarks/qualification.py::summarize",
+      "benchmarks/qualification.py::check",
+      "src/librsi/experimental/statistics.py::paired_effect"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs",
+      "tests/test_qualification_benchmark.py::test_full_arm_set_can_be_regenerated_and_is_hash_checked",
+      "tests/test_experimental.py::test_signed_differences_power_and_smallest_sample"
+    ],
+    "verdict": "covered",
+    "finding": "The summary averages paired family differences within each repeated seed before applying simultaneous Student intervals. Retained-data checks recompute the published summary, require eight independent units per comparison and verify the full family-by-seed count in each arm.",
+    "gap": ""
+  },
+  "MAS-001": {
+    "source": [
+      "src/librsi/search/portfolio.py::characterize",
+      "src/librsi/_strategy_evidence.py::TaskContext.from_problem",
+      "src/librsi/_strategy_evidence.py::TaskContext.relatedness",
+      "examples/search_portfolio.py::compare"
+    ],
+    "tests": [
+      "tests/test_search_engine.py::test_conditionals_structures_and_portable_identity",
+      "tests/test_strategy_memory.py::test_task_characterization_uses_structure_without_reading_labels",
+      "tests/test_strategy_memory.py::test_unrelated_work_and_holdouts_are_rejected",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "covered",
+    "finding": "Selector contexts describe conditional and structural dimensions, family, shape, trial allowance and score semantics. Tests distinguish scale changes from renaming and reject incompatible histories. The portfolio comparison applies frozen policies to a common unseen task list under matched budgets.",
+    "gap": ""
+  },
+  "MAS-002": {
+    "source": [
+      "src/librsi/search/portfolio.py::Portfolio.record",
+      "src/librsi/strategy_memory.py::StrategyMemory.observe",
+      "src/librsi/strategy_memory.py::_bounded",
+      "src/librsi/autonomous/journal.py::Journal.selector",
+      "examples/search_portfolio.py::compare"
+    ],
+    "tests": [
+      "tests/test_audit_controls.py::test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule",
+      "tests/test_strategy_memory.py::test_large_histories_keep_early_failures_and_bound_native_priors",
+      "tests/test_strategy_memory.py::test_replay_and_import_preserve_failures",
+      "tests/test_autonomous.py::test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "covered",
+    "finding": "The portfolio keeps up to 128 rewards per method and context. Tests compare each method’s samples to actual trial rewards, preserve paid failures across reload and recover compatible development history without changing active settings. Held-out arms include a frozen learned history.",
+    "gap": ""
+  },
+  "MAS-003": {
+    "source": [
+      "src/librsi/search/portfolio.py::Portfolio.__init__",
+      "src/librsi/search/engine.py::SearchSession.ask",
+      "examples/search_portfolio.py::compare"
+    ],
+    "tests": [
+      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+      "tests/test_search_engine.py::test_scipy_z3_and_optuna_receive_bounded_structured_assessments",
+      "tests/test_strategy_memory.py::test_revision_drives_native_search",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "covered",
+    "finding": "The adaptive menu depends on space structure. Tests select a numeric optimizer first on a real space, demonstrate solver abstention for unsupported spaces and switch to grid after learning on a discrete family. The held-out study compares the adaptive menu with four fixed methods.",
+    "gap": ""
+  },
+  "MAS-004": {
+    "source": [
+      "src/librsi/search/portfolio.py::Portfolio.ranking",
+      "src/librsi/search/engine.py::SearchSession.ask",
+      "src/librsi/search/engine.py::SearchSession._issue",
+      "examples/search_portfolio.py::compare"
+    ],
+    "tests": [
+      "tests/test_audit_controls.py::test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule",
+      "tests/test_search_engine.py::test_shared_nested_ledger_and_proposal_only_context",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "covered",
+    "finding": "Each issued ticket charges its chosen method under the shared allowance. With equal five-trial budgets, the test changes which method gets the final evaluation as gains flatten. The unseen comparison counts initial measurements and development against every arm’s total allowance.",
+    "gap": ""
+  },
+  "MAS-005": {
+    "source": [
+      "src/librsi/search/portfolio.py::Portfolio.ranking",
+      "src/librsi/search/portfolio.py::Portfolio.record",
+      "src/librsi/search/engine.py::SearchSession._observe",
+      "examples/search_portfolio.py::compare"
+    ],
+    "tests": [
+      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+      "tests/test_audit_controls.py::test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule",
+      "tests/test_autonomous.py::test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "partial",
+    "finding": "The contextual upper-confidence rule combines observed rewards, a discounted family prior and a count-dependent exploration term. Tests check positive prior weight in a compatible context, zero weight after a family change and a changed allocation when outcomes differ. The held-out comparison includes both cold and transferred selectors.",
+    "gap": "The controlled method-switch test sets the exploration coefficient to zero. The held-out comparison measures the complete policy and does not isolate the upper-confidence exploration term or assert its response to unequal sample counts."
+  },
+  "MAS-006": {
+    "source": [
+      "src/librsi/search/portfolio.py::Portfolio.ranking",
+      "src/librsi/strategy_memory.py::_forecast",
+      "examples/search_portfolio.py::compare"
+    ],
+    "tests": [
+      "tests/test_audit_controls.py::test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule",
+      "tests/test_strategy_memory.py::test_utility_contrasts_include_failed_and_partial_work",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "covered",
+    "finding": "For three observations with one win the test checks expected gain of one third, success probability of 0.4, posterior deviation of 0.2 and expected variance reduction of 0.24 divided by 36. Separate task contrasts include failures and effort. Held-out trials compare the selector against fixed arms.",
+    "gap": ""
+  },
+  "MAS-007": {
+    "source": [
+      "src/librsi/search/engine.py::SearchSession.ask",
+      "src/librsi/sessions/policies.py::Policy._checks",
+      "src/librsi/sessions/policies.py::Policy.decide",
+      "benchmarks/exploration.py::trial",
+      "examples/search_portfolio.py::compare"
+    ],
+    "tests": [
+      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+      "tests/test_return_forecasts.py::test_ext_019_diminishing",
+      "tests/test_exploration_study.py::test_exploration_design",
+      "tests/test_exploration_study.py::test_retained_exploration",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "covered",
+    "finding": "A zero-reward streak stops search after four trials at patience two. Session spending separately checks successive marginal-return bounds, redirects to a funded alternative and distinguishes uncertain returns. A matched-budget study evaluates plateau and exploration policies on held-out seeds.",
+    "gap": ""
+  },
+  "MAS-008": {
+    "source": [
+      "src/librsi/search/portfolio.py::Portfolio.ranking",
+      "src/librsi/search/portfolio.py::Portfolio.record",
+      "src/librsi/search/engine.py::SearchSession.ask",
+      "examples/search_portfolio.py::compare"
+    ],
+    "tests": [
+      "tests/test_audit_controls.py::test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule",
+      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "covered",
+    "finding": "On a plateau the selector rewards less-tried methods. A controlled five-evaluation comparison changes the last method from the numeric optimizer to local search only with stalled scores and the diversity term enabled. The ordinary selector also competes on the same unseen workloads as fixed methods.",
+    "gap": ""
+  },
+  "MAS-009": {
+    "source": [
+      "src/librsi/search/engine.py::SearchSession.ask",
+      "src/librsi/search/engine.py::SearchSession.tell",
+      "src/librsi/search/engine.py::SearchSession._restore",
+      "src/librsi/search/portfolio.py::Portfolio.ranking",
+      "examples/search_portfolio.py::compare"
+    ],
+    "tests": [
+      "tests/test_audit_controls.py::test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule",
+      "tests/test_search_engine.py::test_checkpoint_recovery_rejects_drift_and_changed_observations",
+      "tests/test_search_engine.py::test_rederive_policy_and_forecast_even_after_outer_checksum_changes",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "covered",
+    "finding": "Feedback from each accepted ticket changes later method ranking. Tests distinguish two schedules after different observations, reproduce the uninterrupted result after restart and reject a rewritten forecast. The unseen comparison retains each arm’s trial sequence and recomputes its best score.",
+    "gap": ""
+  },
+  "MAS-011": {
+    "source": [
+      "src/librsi/search/portfolio.py::selector_space",
+      "src/librsi/recursion.py::optimize_selector",
+      "src/librsi/autonomous/engine.py::_selector",
+      "examples/verified_selector.py::run",
+      "examples/search_portfolio.py::compare"
+    ],
+    "tests": [
+      "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks",
+      "tests/test_autonomous.py::test_verified_internal_selector_is_reused_by_new_search",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "covered",
+    "finding": "Search settings become candidate revisions evaluated against the original selector on unseen tasks with equal probe counts. Tests examine both acceptance and rejection, charge development and evaluation, and verify that a separately approved revision governs a later search after restart.",
+    "gap": ""
+  },
+  "MAS-012": {
+    "source": [
+      "src/librsi/strategy_memory.py::StrategyMemory.propose",
+      "src/librsi/autonomous/journal.py::Journal.selector",
+      "src/librsi/autonomous/adaptation.py::select",
+      "examples/search_portfolio.py::compare"
+    ],
+    "tests": [
+      "tests/test_strategy_memory.py::test_revision_drives_native_search",
+      "tests/test_strategy_memory.py::test_unrelated_work_and_holdouts_are_rejected",
+      "tests/test_contextual_profile.py::test_contextual_profile",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "covered",
+    "finding": "A reusable revision carries evidence and compatible method priors. Tests price equal three-evaluation downstream arms, reject overlap with source tasks and resume a qualified selector that changes the next method. The held-out comparison charges the learned arm for its development work and tests the reuse decision against its adjusted lower bound.",
+    "gap": ""
+  },
+  "MAS-013": {
+    "source": [
+      "src/librsi/search/portfolio.py::Portfolio.ranking",
+      "src/librsi/_strategy_evidence.py::TaskContext.relatedness",
+      "src/librsi/strategy_memory.py::StrategyMemory.propose",
+      "examples/search_portfolio.py::compare"
+    ],
+    "tests": [
+      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+      "tests/test_audit_controls.py::test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule",
+      "tests/test_strategy_memory.py::test_unrelated_work_and_holdouts_are_rejected",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "partial",
+    "finding": "Unfamiliar families start without transferred weight and untried methods retain positive uncertainty. Tests reject incompatible versions, features and allowances, verify zero prior weight after a context change and check greater uncertainty for an untried method. The cold arm shares the held-out comparison budget.",
+    "gap": "The changed-family assertion checks that prior weight resets. Positive uncertainty is checked for compatible transfers and newly tried methods, leaving the first posterior under an unfamiliar family without a direct check against an equal-budget cold start."
+  },
+  "MAS-015": {
+    "source": [
+      "examples/search_portfolio.py::run_problem",
+      "examples/search_portfolio.py::compare",
+      "src/librsi/experimental/statistics.py::paired_effect"
+    ],
+    "tests": [
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms",
+      "tests/test_contextual_study.py::test_contextual_full_invoices_and_failures"
+    ],
+    "verdict": "covered",
+    "finding": "Four fixed methods, cold adaptation and a frozen transferred selector each receive 360 evaluations including training. The test recomputes scores, invoices and adjusted paired effects on 24 held-out tasks. A separate study reconciles setup, test calls and unused capacity under matched caps.",
+    "gap": ""
+  }
+}

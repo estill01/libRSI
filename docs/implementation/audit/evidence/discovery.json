@@ -1,0 +1,642 @@
+{
+  "archives": {
+    "benchmarks/discovery": {
+      "counts": {
+        "arm_panels": 122,
+        "arms": 49,
+        "attempts": 9987,
+        "contrasts": 104,
+        "held_out": 7664,
+        "held_out_failures": 0,
+        "primary": 18
+      },
+      "domains": {
+        "llm": {
+          "billed_nanoseconds": {
+            "adaptive": 369312759,
+            "alternative": 242778683,
+            "discovery": 551604882,
+            "expert": 152352213,
+            "grid": 254905105,
+            "incumbent": 174861829
+          },
+          "comparator": "expert",
+          "declined": true,
+          "primary": {
+            "qualification/all": {
+              "lower": -0.083899064,
+              "mean": -0.025,
+              "outcome": "practical equivalence",
+              "supported_crossover": null,
+              "upper": 0.033899064
+            },
+            "replication/all": {
+              "lower": -0.165388194,
+              "mean": -0.058333333,
+              "outcome": "practical equivalence",
+              "supported_crossover": null,
+              "upper": 0.048721527
+            }
+          },
+          "retained": {
+            "adaptive": "base",
+            "alternative": "rerank",
+            "discovery": "base",
+            "expert": "syntax",
+            "grid": "base",
+            "incumbent": "base"
+          },
+          "target": "discovery"
+        },
+        "math": {
+          "billed_nanoseconds": {
+            "adaptive": 477744192,
+            "alternative": 13356483,
+            "discovery": 663443103,
+            "expert": 13504631,
+            "grid": 508349853,
+            "incumbent": 153027658
+          },
+          "comparator": "expert",
+          "declined": false,
+          "primary": {
+            "qualification/all": {
+              "lower": -0.00720193,
+              "mean": -0.003119032,
+              "outcome": "practical equivalence",
+              "supported_crossover": null,
+              "upper": 0.000963867
+            },
+            "replication/all": {
+              "lower": -0.006760696,
+              "mean": -0.00432553,
+              "outcome": "practical equivalence",
+              "supported_crossover": null,
+              "upper": -0.001890363
+            }
+          },
+          "retained": {
+            "adaptive": "dispatch",
+            "alternative": "reuse",
+            "discovery": "dispatch",
+            "expert": "vector",
+            "grid": "reuse",
+            "incumbent": "base"
+          },
+          "target": "discovery"
+        },
+        "ml": {
+          "billed_nanoseconds": {
+            "adaptive": 534593968,
+            "alternative": 903274974,
+            "discovery": 493233490,
+            "expert": 183587265,
+            "grid": 409853187,
+            "incumbent": 78185035
+          },
+          "comparator": "expert",
+          "declined": true,
+          "primary": {
+            "qualification/all": {
+              "lower": -0.106332928,
+              "mean": 0.004902473,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.116137873
+            },
+            "replication/all": {
+              "lower": -0.182214454,
+              "mean": -0.060430169,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.061354117
+            }
+          },
+          "retained": {
+            "adaptive": "base",
+            "alternative": "deep",
+            "discovery": "base",
+            "expert": "loose",
+            "grid": "base",
+            "incumbent": "base"
+          },
+          "target": "discovery"
+        },
+        "operations": {
+          "billed_nanoseconds": {
+            "adaptive": 709745811,
+            "alternative": 241899517,
+            "discovery": 695329156,
+            "expert": 973359744,
+            "grid": 555584587,
+            "incumbent": 223416328
+          },
+          "comparator": "expert",
+          "declined": true,
+          "primary": {
+            "qualification/all": {
+              "lower": 0.210088484,
+              "mean": 0.257122878,
+              "outcome": "benefit",
+              "supported_crossover": 1,
+              "upper": 0.304157272
+            },
+            "replication/all": {
+              "lower": 0.222252103,
+              "mean": 0.270160845,
+              "outcome": "benefit",
+              "supported_crossover": 1,
+              "upper": 0.318069586
+            }
+          },
+          "retained": {
+            "adaptive": "base",
+            "alternative": "work",
+            "discovery": "base",
+            "expert": "beam",
+            "grid": "base",
+            "incumbent": "base"
+          },
+          "target": "discovery"
+        },
+        "retrieval": {
+          "billed_nanoseconds": {
+            "adaptive": 391655303,
+            "alternative": 177286508,
+            "discovery": 755032663,
+            "expert": 148014325,
+            "grid": 411397082,
+            "incumbent": 134121207,
+            "shuffled_diagnosis": 759905511,
+            "without_ceiling": 685475508,
+            "without_diagnosis": 605777822,
+            "without_diagnosis_invention": 779881096,
+            "without_information": 670749361,
+            "without_invention": 826537775,
+            "without_routing": 789831124
+          },
+          "comparator": "expert",
+          "declined": true,
+          "primary": {
+            "qualification/all": {
+              "lower": -0.005984555,
+              "mean": 0.055425068,
+              "outcome": "practical equivalence",
+              "supported_crossover": null,
+              "upper": 0.116834691
+            },
+            "replication/all": {
+              "lower": -0.024464896,
+              "mean": 0.02738827,
+              "outcome": "practical equivalence",
+              "supported_crossover": null,
+              "upper": 0.079241436
+            }
+          },
+          "retained": {
+            "adaptive": "base",
+            "alternative": "character",
+            "discovery": "base",
+            "expert": "short",
+            "grid": "base",
+            "incumbent": "base",
+            "shuffled_diagnosis": "base",
+            "without_ceiling": "base",
+            "without_diagnosis": "base",
+            "without_diagnosis_invention": "base",
+            "without_information": "base",
+            "without_invention": "base",
+            "without_routing": "base"
+          },
+          "target": "discovery"
+        },
+        "self": {
+          "billed_nanoseconds": {
+            "adaptive": 1738459728,
+            "frozen": 1853307021,
+            "learner": 1874014563,
+            "prior": 2094619733,
+            "transfer": 2388384086,
+            "without_transfer": 1872484105
+          },
+          "comparator": "adaptive",
+          "declined": true,
+          "primary": {
+            "qualification/novel": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.0
+            },
+            "qualification/reversal": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.0
+            },
+            "qualification/stable": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.0
+            },
+            "replication/novel": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.0
+            },
+            "replication/reversal": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.0
+            },
+            "replication/stable": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.0
+            }
+          },
+          "retained": {
+            "adaptive": "adaptive",
+            "frozen": "frozen",
+            "learner": "base",
+            "prior": "prior",
+            "transfer": "transfer",
+            "without_transfer": "base"
+          },
+          "target": "learner"
+        },
+        "software": {
+          "billed_nanoseconds": {
+            "adaptive": 445629775,
+            "alternative": 27339353,
+            "discovery": 714680945,
+            "expert": 47356158,
+            "grid": 455975456,
+            "incumbent": 56300128
+          },
+          "comparator": "expert",
+          "declined": false,
+          "primary": {
+            "qualification/all": {
+              "lower": 0.212602189,
+              "mean": 0.224612752,
+              "outcome": "benefit",
+              "supported_crossover": 1,
+              "upper": 0.236623315
+            },
+            "replication/all": {
+              "lower": 0.217403368,
+              "mean": 0.221816956,
+              "outcome": "benefit",
+              "supported_crossover": 1,
+              "upper": 0.226230545
+            }
+          },
+          "retained": {
+            "adaptive": "cache",
+            "alternative": "cache",
+            "discovery": "cache",
+            "expert": "base",
+            "grid": "small",
+            "incumbent": "base"
+          },
+          "target": "discovery"
+        }
+      },
+      "manifest_sha256": "3090b8853a4042e9250e6371e56eee3de9aed065df00e1a19a5465ba1483d45d",
+      "scope": "registered",
+      "source_root": "bdfe598f793be9ebf72ca7b3732024ed5ffb6136c9eb7adb64d5537927a4f1a8"
+    },
+    "implementation/discovery-regression": {
+      "counts": {
+        "arm_panels": 122,
+        "arms": 49,
+        "attempts": 9987,
+        "contrasts": 104,
+        "held_out": 7664,
+        "held_out_failures": 0,
+        "primary": 18
+      },
+      "domains": {
+        "llm": {
+          "billed_nanoseconds": {
+            "adaptive": 374545630,
+            "alternative": 254985721,
+            "discovery": 505697374,
+            "expert": 147610772,
+            "grid": 280059873,
+            "incumbent": 183755857
+          },
+          "comparator": "expert",
+          "declined": true,
+          "primary": {
+            "qualification/all": {
+              "lower": -0.083899064,
+              "mean": -0.025,
+              "outcome": "practical equivalence",
+              "supported_crossover": null,
+              "upper": 0.033899064
+            },
+            "replication/all": {
+              "lower": -0.165388194,
+              "mean": -0.058333333,
+              "outcome": "practical equivalence",
+              "supported_crossover": null,
+              "upper": 0.048721527
+            }
+          },
+          "retained": {
+            "adaptive": "base",
+            "alternative": "rerank",
+            "discovery": "base",
+            "expert": "syntax",
+            "grid": "base",
+            "incumbent": "base"
+          },
+          "target": "discovery"
+        },
+        "math": {
+          "billed_nanoseconds": {
+            "adaptive": 500888134,
+            "alternative": 13082082,
+            "discovery": 908594671,
+            "expert": 18849728,
+            "grid": 501214282,
+            "incumbent": 199640831
+          },
+          "comparator": "expert",
+          "declined": false,
+          "primary": {
+            "qualification/all": {
+              "lower": -0.006679537,
+              "mean": -0.005067132,
+              "outcome": "practical equivalence",
+              "supported_crossover": null,
+              "upper": -0.003454728
+            },
+            "replication/all": {
+              "lower": -0.007531002,
+              "mean": -0.004112028,
+              "outcome": "practical equivalence",
+              "supported_crossover": null,
+              "upper": -0.000693053
+            }
+          },
+          "retained": {
+            "adaptive": "dispatch",
+            "alternative": "reuse",
+            "discovery": "dispatch",
+            "expert": "vector",
+            "grid": "reuse",
+            "incumbent": "base"
+          },
+          "target": "discovery"
+        },
+        "ml": {
+          "billed_nanoseconds": {
+            "adaptive": 660813340,
+            "alternative": 1122493443,
+            "discovery": 770331250,
+            "expert": 201444137,
+            "grid": 595264944,
+            "incumbent": 92984747
+          },
+          "comparator": "expert",
+          "declined": true,
+          "primary": {
+            "qualification/all": {
+              "lower": -0.106332928,
+              "mean": 0.004902473,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.116137873
+            },
+            "replication/all": {
+              "lower": -0.182214454,
+              "mean": -0.060430169,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.061354117
+            }
+          },
+          "retained": {
+            "adaptive": "base",
+            "alternative": "deep",
+            "discovery": "base",
+            "expert": "loose",
+            "grid": "base",
+            "incumbent": "base"
+          },
+          "target": "discovery"
+        },
+        "operations": {
+          "billed_nanoseconds": {
+            "adaptive": 627781019,
+            "alternative": 273161357,
+            "discovery": 953547653,
+            "expert": 978109062,
+            "grid": 576423728,
+            "incumbent": 235442525
+          },
+          "comparator": "expert",
+          "declined": true,
+          "primary": {
+            "qualification/all": {
+              "lower": 0.210088484,
+              "mean": 0.257122878,
+              "outcome": "benefit",
+              "supported_crossover": 1,
+              "upper": 0.304157272
+            },
+            "replication/all": {
+              "lower": 0.222252103,
+              "mean": 0.270160845,
+              "outcome": "benefit",
+              "supported_crossover": 1,
+              "upper": 0.318069586
+            }
+          },
+          "retained": {
+            "adaptive": "base",
+            "alternative": "work",
+            "discovery": "base",
+            "expert": "beam",
+            "grid": "base",
+            "incumbent": "base"
+          },
+          "target": "discovery"
+        },
+        "retrieval": {
+          "billed_nanoseconds": {
+            "adaptive": 461136119,
+            "alternative": 192585327,
+            "discovery": 846084050,
+            "expert": 148310796,
+            "grid": 479117634,
+            "incumbent": 124192565,
+            "shuffled_diagnosis": 701753853,
+            "without_ceiling": 693120022,
+            "without_diagnosis": 808490215,
+            "without_diagnosis_invention": 701507136,
+            "without_information": 698621000,
+            "without_invention": 901955154,
+            "without_routing": 764764584
+          },
+          "comparator": "expert",
+          "declined": true,
+          "primary": {
+            "qualification/all": {
+              "lower": -0.005984555,
+              "mean": 0.055425068,
+              "outcome": "practical equivalence",
+              "supported_crossover": null,
+              "upper": 0.116834691
+            },
+            "replication/all": {
+              "lower": -0.024464896,
+              "mean": 0.02738827,
+              "outcome": "practical equivalence",
+              "supported_crossover": null,
+              "upper": 0.079241436
+            }
+          },
+          "retained": {
+            "adaptive": "base",
+            "alternative": "character",
+            "discovery": "base",
+            "expert": "short",
+            "grid": "base",
+            "incumbent": "base",
+            "shuffled_diagnosis": "base",
+            "without_ceiling": "base",
+            "without_diagnosis": "base",
+            "without_diagnosis_invention": "base",
+            "without_information": "base",
+            "without_invention": "base",
+            "without_routing": "base"
+          },
+          "target": "discovery"
+        },
+        "self": {
+          "billed_nanoseconds": {
+            "adaptive": 2020199158,
+            "frozen": 2117906546,
+            "learner": 2270807153,
+            "prior": 2410161212,
+            "transfer": 2742606437,
+            "without_transfer": 2197412912
+          },
+          "comparator": "adaptive",
+          "declined": true,
+          "primary": {
+            "qualification/novel": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.0
+            },
+            "qualification/reversal": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.0
+            },
+            "qualification/stable": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.0
+            },
+            "replication/novel": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.0
+            },
+            "replication/reversal": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.0
+            },
+            "replication/stable": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "outcome": "insufficient evidence",
+              "supported_crossover": null,
+              "upper": 0.0
+            }
+          },
+          "retained": {
+            "adaptive": "adaptive",
+            "frozen": "frozen",
+            "learner": "base",
+            "prior": "prior",
+            "transfer": "transfer",
+            "without_transfer": "base"
+          },
+          "target": "learner"
+        },
+        "software": {
+          "billed_nanoseconds": {
+            "adaptive": 620488813,
+            "alternative": 35201733,
+            "discovery": 828521849,
+            "expert": 52313811,
+            "grid": 599937169,
+            "incumbent": 64365435
+          },
+          "comparator": "expert",
+          "declined": false,
+          "primary": {
+            "qualification/all": {
+              "lower": 0.212184936,
+              "mean": 0.216432967,
+              "outcome": "benefit",
+              "supported_crossover": 1,
+              "upper": 0.220680998
+            },
+            "replication/all": {
+              "lower": 0.210699217,
+              "mean": 0.220035719,
+              "outcome": "benefit",
+              "supported_crossover": 1,
+              "upper": 0.229372221
+            }
+          },
+          "retained": {
+            "adaptive": "cache",
+            "alternative": "cache",
+            "discovery": "cache",
+            "expert": "base",
+            "grid": "small",
+            "incumbent": "base"
+          },
+          "target": "discovery"
+        }
+      },
+      "manifest_sha256": "56d7e627f33a2d87e0f882e69b9dde466c2c2f319c9f1e0ffea271ea5a975ad7",
+      "scope": "public-regression",
+      "source_root": "c1505bdaba39747363090cf2fa12810312edaceea57b24d394ae4537dfad1000"
+    }
+  },
+  "interpretation": "Operations retained the incumbent against beam search. Software selected the same cache as adaptive search. All retrieval ablations kept the base. The declined learner matched adaptive search in each regime.",
+  "limits": "These are historical local workloads. The regression archive reuses the registered panels. Reconciliation checks records and arithmetic. It cannot attest to external execution, field effects or performance of the current release.",
+  "method": "Paired differences by entity after averaging seeds. Two-sided Student intervals use family alpha 0.05 across 18 primary comparisons. Displayed values are rounded to nine decimal places.",
+  "protocol": "3f2ca9992514aa9f3b76b42bef794beabb09b90fdf83ea3a0d1052d4ecd582a6"
+}

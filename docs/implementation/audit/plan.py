@@ -1,0 +1,477 @@
+"""Build the public evidence map and work graph. No project imports, network or test discovery."""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import gzip
+import hashlib
+import json
+import re
+from collections import Counter
+from functools import cache
+from graphlib import TopologicalSorter
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+PRIOR = HERE.parent
+# The recorded status is part of the input, never an assertion about the present tree.
+PINS = {
+    "program.json": "306865346a3d6a7c4974c28232252e8a99f3ca3e94316e9404fd214a9e67bb42",
+    "exchange/register.json": "edab9449223da67a73080dc04dc01dcf316a1366fccf52c2e90f08b321cc4db3",
+    "transfer/register.json": "53f356b0ab0ddeefeb6d396cbf9496a54d01e499adc61856d9d24b3290330d7d",
+    "exchange/evidence/traceability.json.gz": "73affc30a5cbb1f21c1e29b18a67e0a2929add23df6299415f7649ce491aa1c2",
+}
+INSPECTED = {"covered", "partial", "gap", "inconclusive", "external"}
+FINISHED = {"reviewed", "checked", "measured"}
+OPEN = {"planned", "active", "implemented", "external"}
+LEVELS = {"untested", "not applicable", "mixed", "inconclusive", "adverse", "benefit"}
+type Row = dict[str, Any]
+type Index = dict[str, Row]
+
+
+def check(value: object, note: str) -> None:
+    if not value:
+        raise ValueError(note)
+
+
+def unique(pairs: list[tuple[str, Any]]) -> Row:
+    row = dict(pairs)
+    check(len(pairs) == len(row), "Duplicate key in audit input")
+    return row
+
+
+def read(file: Path) -> Row:
+    return json.loads(file.read_bytes(), object_pairs_hook=unique)
+
+
+def pinned(name: str) -> Row:
+    data = (PRIOR / name).read_bytes()
+    check(hashlib.sha256(data).hexdigest() == PINS[name], f"Changed predecessor {name}")
+    return json.loads(gzip.decompress(data) if name.endswith(".gz") else data)
+
+
+def source(path: str) -> Path:
+    file = ROOT / path
+    check(
+        file.is_file() and file.is_relative_to(ROOT) and file.resolve() == file,
+        f"Unknown evidence path {path}",
+    )
+    return file
+
+
+@cache
+def symbols(path: str) -> dict[str, ast.AST]:
+    """Only direct declarations and methods so evidence links lead to their bodies."""
+    tree = ast.parse(source(path).read_bytes())
+    entries: dict[str, ast.AST] = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            entries[node.name] = node
+            if isinstance(node, ast.ClassDef):
+                for child in node.body:
+                    if isinstance(child, ast.FunctionDef | ast.AsyncFunctionDef):
+                        entries[node.name + "." + child.name] = child
+        elif isinstance(node, ast.Assign | ast.AnnAssign):
+            for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
+                if isinstance(target, ast.Name):
+                    entries[target.id] = node
+    return entries
+
+
+def resolve(ref: str, *, test: bool = False) -> int:
+    path, _, name = ref.partition("::")
+    source(path)
+    name = name.replace("::", ".")
+    if test:
+        check(
+            path.startswith("tests/")
+            and path.endswith(".py")
+            and name.rsplit(".", 1)[-1].startswith("test_"),
+            f"Expected a named pytest case, got {ref}",
+        )
+    if not name:
+        return 0
+    check(path.endswith(".py"), f"Expected a Python reference for {ref}")
+    node = symbols(path).get(name)
+    if node is None:
+        raise ValueError(f"Missing declaration for {ref}")
+    if test:
+        check(isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef), f"Not a test {ref}")
+    return getattr(node, "lineno", 0)
+
+
+def history() -> tuple[Index, Index]:
+    program = pinned("program.json")
+    trace = pinned("exchange/evidence/traceability.json.gz")["items"]
+    items: Index = {}
+    blocks = {
+        key: {"title": row["name"], "needs": row["depends_on"], "members": []}
+        for key, row in program["blocks"].items()
+    }
+    for row in program["tasks"]:
+        key, block = row["id"], row["block"]
+        original = trace[key]
+        check(key not in items and row["acceptance"] == original["acceptance"], key)
+        check(row["depends_on"] == blocks[block]["needs"], f"Changed block dependencies {key}")
+        blocks[block]["members"].append(key)
+        items[key] = dict(
+            id=key,
+            series="Original",
+            title=row["feature"],
+            block=block,
+            acceptance=row["acceptance"],
+            prior=row["status"],
+            needs=row["depends_on"],
+            evidence=original["evidence_class"],
+            previous=row["verify"],
+        )
+    check(len(items) == 362 and set(items) == set(trace) and len(blocks) == 51, "Program coverage")
+    check(sum(r["evidence"] == "S" for r in items.values()) == 196, "Wrong module-level cohort")
+    for section, size in (("exchange", 12), ("transfer", 20)):
+        rows = pinned(section + "/register.json")["items"]
+        check(len(rows) == size, f"Unexpected {section} inventory")
+        for row in rows:
+            key = row["id"]
+            check(key not in items, f"Duplicate {key}")
+            items[key] = dict(
+                id=key,
+                series=section.capitalize(),
+                title=row["title"],
+                block="",
+                acceptance=row["acceptance"],
+                prior=row["status"],
+                needs=row["depends_on"],
+                evidence="X" if section == "exchange" else "T",
+                previous=row["limit"],
+            )
+    waves({k: v["needs"] for k, v in blocks.items()})
+    waves({k: v["needs"] for k, v in items.items() if not v["block"]})
+    return items, blocks
+
+
+def review(items: Index, files: list[Path]) -> dict[str, int]:
+    lines = {}
+    for file in files:
+        for key, value in read(file).items():
+            check(key in items and "verdict" not in items[key], f"Unknown or repeated {key}")
+            check(
+                set(value) == {"source", "tests", "verdict", "finding", "gap"}
+                and value["verdict"] in INSPECTED
+                and value["finding"].strip()
+                and (value["verdict"] == "covered" or value["gap"].strip()),
+                f"Missing judgment for {key}",
+            )
+            for field in ("source", "tests"):
+                refs = value[field]
+                check(
+                    isinstance(refs, list) and len(refs) == len(set(refs)), f"Check {key}.{field}"
+                )
+                if not refs and value["verdict"] == "covered":
+                    raise ValueError(f"Full coverage needs source and a named check for {key}")
+                for ref in refs:
+                    lines[ref] = resolve(ref, test=field == "tests")
+            items[key].update(value)
+    return lines
+
+
+def waves(graph: dict[str, list[str]]) -> list[list[str]]:
+    for key, parents in graph.items():
+        check(
+            len(parents) == len(set(parents)) and not set(parents) - graph.keys(),
+            f"Edges for {key}",
+        )
+    queue = TopologicalSorter(graph)
+    queue.prepare()
+    result = []
+    while queue.is_active():
+        wave = sorted(queue.get_ready())
+        result.append(wave)
+        queue.done(*wave)
+    return result
+
+
+def remaining(tasks: Index, targets: list[str]) -> list[list[str]]:
+    todo = targets.copy()
+    work = {}
+    while todo:
+        key = todo.pop()
+        if tasks[key]["state"] in FINISHED or key in work:
+            continue
+        work[key] = [p for p in tasks[key]["needs"] if tasks[p]["state"] not in FINISHED]
+        todo.extend(work[key])
+    return waves(work)
+
+
+def compile_plan(*, complete: bool = False) -> Row:
+    items, blocks = history()
+    lines = review(items, sorted((HERE / "reviews").glob("*.json")))
+    counts = Counter(r.get("verdict", "unreviewed") for r in items.values())
+    if complete:
+        check(not counts["unreviewed"], "Missing criterion-level reviews")
+    plan = read(HERE / "register.json")
+    check(plan["schema"] == 1, "Unsupported audit format")
+    tasks = plan["tasks"]
+    graph = {k: row["needs"] for k, row in tasks.items()}
+    schedule = waves(graph)
+    for task, group in (
+        ("A-02", [key for key, row in items.items() if row["evidence"] == "S"]),
+        (
+            "A-03",
+            [
+                key
+                for key, row in items.items()
+                if row["series"] == "Original" and row["evidence"] != "S"
+            ],
+        ),
+        ("A-04", [key for key, row in items.items() if row["series"] == "Exchange"]),
+        ("A-05", [key for key, row in items.items() if row["series"] == "Transfer"]),
+    ):
+        check(tasks[task]["links"] == group, f"Incorrect coverage for {task}")
+        if tasks[task]["state"] in FINISHED:
+            missing = [key for key in group if "verdict" not in items[key]]
+            check(not missing, f"Outstanding reviews for {task} {missing}")
+    for key, item in tasks.items():
+        check(
+            re.fullmatch("[A-Z]+-[0-9]+", key)
+            and key not in items
+            and key not in blocks
+            and item["state"] in (FINISHED | OPEN)
+            and item["effect"] in LEVELS
+            and item["title"].strip()
+            and item["acceptance"].strip()
+            and item["limit"].strip()
+            and not set(item["links"]) - (items.keys() | blocks.keys()),
+            f"Invalid work item {key}",
+        )
+        if item["state"] in FINISHED:
+            check(item["refs"], f"Missing evidence for {key}")
+            check(
+                all(tasks[p]["state"] in FINISHED for p in item["needs"]), f"Open parent of {key}"
+            )
+        if item["state"] == "checked":
+            check(any(r.startswith("tests/") and "::" in r for r in item["refs"]), f"No test {key}")
+        if item["state"] == "measured":
+            check(item["effect"] not in {"untested", "not applicable"}, f"Missing result {key}")
+        for ref in item["refs"]:
+            lines[ref] = resolve(ref, test=ref.startswith("tests/"))
+    return dict(
+        title=plan["title"],
+        objective=plan["objective"],
+        tasks=tasks,
+        waves=schedule,
+        remaining={key: remaining(tasks, [key]) for key in tasks},
+        items=items,
+        blocks=blocks,
+        lines=lines,
+        counts=dict(sorted(counts.items())),
+        pending=remaining(tasks, list(tasks)),
+    )
+
+
+def markdown(data: Row) -> str:
+    items, tasks, counts = data["items"], data["tasks"], data["counts"]
+    weak = Counter(x.get("verdict", "unreviewed") for x in items.values() if x["evidence"] == "S")
+    lines = [
+        "# " + data["title"],
+        "",
+        "[Offline interactive graph](graph.html) · [Criterion review](criteria.md) · "
+        "[Work register](register.json) · [Original inputs](../README.md)",
+        "",
+        data["objective"],
+        "",
+        "## Evidence boundaries",
+        "",
+        "The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain their original "
+        "wording, dependencies and status. The review below reads current implementation and test "
+        "paths. It gives no new credit for the status recorded in an earlier register.",
+        "",
+        "Review | All 394 | Original 196 with module references",
+        "--- | ---: | ---:",
+    ]
+    for verdict in ("covered", "partial", "gap", "inconclusive", "external", "unreviewed"):
+        lines.append(f"{verdict} | {counts.get(verdict, 0)} | {weak[verdict]}")
+    lines += [
+        "",
+        "Covered means the reviewer found concrete checks for the stated behavior. Partial means "
+        "at least one clause, path or comparable setting needs more evidence. A gap lacks a direct "
+        "implementation or check. An inconclusive result does not establish the proposed effect. "
+        "An external decision requires independent evidence or authority. Follow the linked test "
+        "body to inspect the assertion. An assertion reference alone does not mean it was rerun.",
+        "",
+        "The current work graph distinguishes review, implementation, focused behavioral checks, "
+        "measurement and release decisions. A measured loss or a null result is a finished "
+        "measurement. Only separately authorized deployment evidence can establish production "
+        "readiness. No general release or field claim follows from this graph.",
+        "",
+        "## Work that can proceed in parallel",
+        "",
+        "Only unresolved prerequisites count toward the next step. An external item in the first "
+        "step is ready to request from its owner. It cannot be signed off by the local workflow.",
+        "",
+    ]
+    lines += [f"{i}. " + ", ".join(group) for i, group in enumerate(data["pending"], 1)]
+    lines += ["", "Wave | Task | Needs | State | Effect", "--- | --- | --- | --- | ---"]
+    for wave, group in enumerate(data["waves"], 1):
+        for key in group:
+            row = tasks[key]
+            lines.append(
+                f"{wave} | [{key}](#{key.lower()}) {row['title']} | "
+                f"{', '.join(row['needs']) or '–'} | {row['state']} | {row['effect']}"
+            )
+    lines += [
+        "",
+        "## Checking the plan",
+        "",
+        "Use Python 3.12 or later from this directory. Regenerating the views uses only the "
+        "standard library. It does not execute a referenced test, application or experiment.",
+        "",
+        "```sh",
+        "python -IB plan.py --check",
+        "python -IB plan.py --remaining R-02 X-05",
+        "python -IB plan.py --id E2E-009",
+        "python -IB plan.py --impact H-01",
+        "```",
+        "",
+        "Edit [register.json](register.json) and [criterion reviews](reviews/), then run "
+        "`python -IB plan.py`. Add `--complete` to require a judgment for every historical ID. "
+        "The checker rejects duplicate reviews, stale views, missing symbols and edges, dependency "
+        "cycles and changed historical register digests. The original evidence remains available "
+        "even when its illustrative case supplies little support for an individual claim.",
+        "",
+        "When changing a previously qualified source, stage the intended edits first. Run "
+        "`python -IB retain.py --write` and stage `retained.zip`. The [retention tool](retain.py) "
+        "copies only additional matched original inputs from the pinned Git revision. "
+        "`python -IB ../verify_predecessor.py` checks the reconstructed historical candidate.",
+        "",
+        "## Acceptance, evidence and limits",
+    ]
+    for key, row in tasks.items():
+        lines += [
+            "",
+            f"### {key}",
+            "",
+            f"**{row['title']}**",
+            "",
+            row["acceptance"],
+            "",
+            row["limit"],
+        ]
+        if len(row["links"]) > 10:
+            lines += [
+                "",
+                f"Review [all {len(row['links'])} criteria](graph.html#{key}) in this group.",
+            ]
+        elif row["links"]:
+            lines += ["", "Related work includes " + ", ".join(row["links"]) + "."]
+        if row["refs"]:
+            lines += [""] + ["- " + link(r, data["lines"]) for r in row["refs"]]
+    return "\n".join(lines) + "\n"
+
+
+def link(ref: str, lines: dict[str, int]) -> str:
+    file, _, name = ref.partition("::")
+    line = lines[ref]
+    anchor = f"#L{line}" if line else ""
+    return f"[`{name or Path(file).name}`](../../../{file}{anchor})"
+
+
+def criteria(data: Row) -> str:
+    lines = [
+        "# Criterion-level review",
+        "",
+        "[Interactive evidence map](graph.html) · [Review method and scope](README.md)",
+        "",
+        "Use each requirement ID to compare its original wording with specific source and test "
+        "functions. Read the recorded scope before interpreting the result. Historical evidence "
+        "classes are module (S), named selector (N), benchmark (B), utility (U), discovery receipt "
+        "(R), Exchange (X) and transfer (T).",
+        "",
+    ]
+    current = ""
+    for key, row in data["items"].items():
+        group = row["block"] or row["series"]
+        if current != group:
+            current = group
+            title = data["blocks"][group]["title"] if row["block"] else "Follow-up"
+            lines += [f"## {group} · {title}", ""]
+        lines += [
+            f"### {key}",
+            "",
+            f"**{row.get('verdict', 'unreviewed')}** · Earlier register {row['prior']} · "
+            f"Evidence class {row['evidence']}",
+            "",
+            row["acceptance"].strip(),
+            "",
+        ]
+        if "verdict" not in row:
+            continue
+        lines += [row["finding"], ""]
+        if row["gap"]:
+            lines += [f"**Limit** — {row['gap']}", ""]
+        for field, name in (("source", "Implementation"), ("tests", "Assertions")):
+            if row[field]:
+                lines += [
+                    f"**{name}** — " + ", ".join(link(r, data["lines"]) for r in row[field]),
+                    "",
+                ]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render(data: Row) -> dict[str, str]:
+    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    html = (HERE / "graph.in.html").read_text()
+    check(html.count("__DATA__") == 1, "Missing graph data marker")
+    return {
+        "README.md": markdown(data),
+        "criteria.md": criteria(data),
+        "graph.html": html.replace("__DATA__", raw),
+    }
+
+
+def main() -> None:
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--complete", action="store_true")
+    group = cli.add_mutually_exclusive_group()
+    group.add_argument("--check", action="store_true")
+    group.add_argument("--id")
+    group.add_argument("--remaining", nargs="+")
+    group.add_argument("--impact")
+    group.add_argument("--ready", action="store_true")
+    args = cli.parse_args()
+    data = compile_plan(complete=args.complete)
+    tasks = data["tasks"]
+    if args.id:
+        item = tasks.get(args.id) or data["items"].get(args.id) or data["blocks"].get(args.id)
+        if item is None:
+            cli.error("Unknown task or requirement")
+        print(json.dumps(item, indent=2, ensure_ascii=False))
+    elif args.remaining or args.ready:
+        targets = args.remaining or list(tasks)
+        if set(targets) - tasks.keys():
+            cli.error("Choose IDs in the work register")
+        result = remaining(tasks, targets)
+        print(json.dumps((result[0] if result else []) if args.ready else result))
+    elif args.impact:
+        if args.impact not in tasks:
+            cli.error("Choose an ID in the work register")
+        affected = {args.impact}
+        for wave in data["waves"]:
+            for key in wave:
+                if affected.intersection(tasks[key]["needs"]):
+                    affected.add(key)
+        print(json.dumps(sorted(affected - {args.impact})))
+    else:
+        for name, text in render(data).items():
+            target = HERE / name
+            if args.check:
+                check(target.read_text() == text, f"Regenerate {name} with plan.py")
+            else:
+                target.write_text(text, encoding="utf-8")
+        print(len(tasks), "work items,", len(data["items"]), "criteria", data["counts"])
+
+
+if __name__ == "__main__":
+    main()

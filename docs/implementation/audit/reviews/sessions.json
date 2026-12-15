@@ -1,0 +1,811 @@
+{
+  "EXT-001": {
+    "source": [
+      "src/librsi/sessions/metrics.py::Metric.measure",
+      "src/librsi/sessions/metrics.py::Metric._read",
+      "src/librsi/sessions/metrics.py::measure"
+    ],
+    "tests": [
+      "tests/test_session_metrics.py::test_ext_001_metric_binding"
+    ],
+    "verdict": "covered",
+    "finding": "The rate fixture counts 8 correct out of 10 eligible cases. Unit, aggregation and label changes alter both roots and make tagged observations incompatible. Registration rejects an empty evaluator.",
+    "gap": ""
+  },
+  "EXT-002": {
+    "source": [
+      "src/librsi/sessions/intent.py::interpret",
+      "src/librsi/sessions/intent.py::_criterion",
+      "src/librsi/sessions/planning.py::_resolve",
+      "src/librsi/sessions/planning.py::plan"
+    ],
+    "tests": [
+      "tests/test_goal_contracts.py::test_ext_002_intent",
+      "tests/test_audit_sessions.py::test_invoice_and_reserve_do_not_inherit_provider_decimal_context"
+    ],
+    "verdict": "covered",
+    "finding": "Typed goals and supported text resolve to the same satisfaction and latency contract. Competing accuracy definitions, seconds against milliseconds and unknown utility stop planning with questions. Parsing preserves 12.5% even under one-digit host precision.",
+    "gap": ""
+  },
+  "EXT-003": {
+    "source": [
+      "src/librsi/sessions/planning.py::plan",
+      "src/librsi/sessions/planning.py::Plan.validate_proposal",
+      "src/librsi/sessions/execution.py::Actions.prepare"
+    ],
+    "tests": [
+      "tests/test_goal_contracts.py::test_ext_003_authority",
+      "tests/test_session_invoices.py::test_unauthorized_prepared_candidates_consume_only_the_preparation_quote"
+    ],
+    "verdict": "covered",
+    "finding": "All 32 input combinations pin distinct plans and record each input origin. Proposal checks reject scorer, protected field, cap and adoption changes. A rejected paid preparation cannot start a trial.",
+    "gap": ""
+  },
+  "EXT-004": {
+    "source": [
+      "src/librsi/sessions/planning.py::_estimate",
+      "src/librsi/sessions/planning.py::admit",
+      "src/librsi/sessions/controller.py::Sessions.plan",
+      "src/librsi/sessions/execution.py::Actions.prepare"
+    ],
+    "tests": [
+      "tests/test_goal_contracts.py::test_ext_004_plan",
+      "tests/test_session_routes.py::test_session_discovery_and_caps_cover_every_stage"
+    ],
+    "verdict": "covered",
+    "finding": "A dry plan leaves the profile absent and preparation uncalled. The $2 preparation and four $1 stages exhaust $6 once. A $5 plan and a changed registration fail admission.",
+    "gap": ""
+  },
+  "EXT-005": {
+    "source": [
+      "src/librsi/sessions/inputs.py::Extension.__post_init__",
+      "src/librsi/sessions/inputs.py::Scope.freeze",
+      "src/librsi/sessions/inputs.py::Scope.execute",
+      "src/librsi/sessions/execution.py::Actions.prepare"
+    ],
+    "tests": [
+      "tests/test_delegated_inputs.py::test_ext_005_scope",
+      "tests/test_delegated_inputs.py::test_ext_005_paid_discovery_and_restart"
+    ],
+    "verdict": "covered",
+    "finding": "A registered boost proposal executes as 0.5, qualifies and reopens without another discovery or evaluation. Protected fields, replacement dimensions, missing execution bindings and declared side effects are rejected.",
+    "gap": ""
+  },
+  "EXT-006": {
+    "source": [
+      "src/librsi/sessions/inputs.py::Cohorts.__post_init__",
+      "src/librsi/sessions/inputs.py::Cohorts.reserve",
+      "src/librsi/sessions/curation.py::CaseSource.curate",
+      "src/librsi/sessions/curation.py::generate_stress"
+    ],
+    "tests": [
+      "tests/test_delegated_inputs.py::test_ext_006_splits",
+      "tests/test_delegated_inputs.py::test_ext_006_transfer_retains_earlier_exposure_for_stress_and_scorers"
+    ],
+    "verdict": "covered",
+    "finding": "The split checks reject shared ancestry, repeated customers, future outcomes and synthetic confirmations. The stress manifest counts generated cases separately and transferred exposure blocks transformed copies.",
+    "gap": ""
+  },
+  "EXT-007": {
+    "source": [
+      "src/librsi/sessions/studies.py::fit_scorer",
+      "src/librsi/sessions/studies.py::DevelopmentScorer.__call__",
+      "src/librsi/sessions/studies.py::DevelopmentScorer.direct",
+      "src/librsi/sessions/execution.py::Actions.sample"
+    ],
+    "tests": [
+      "tests/test_delegated_inputs.py::test_ext_007_proxy",
+      "tests/test_delegated_inputs.py::test_ext_007_scorer_and_fresh_study_share_one_session"
+    ],
+    "verdict": "covered",
+    "finding": "Calibration replaces the length proxy with signal. A development gain of 1 becomes a direct loss of 1 and yields no recommendation. Without direct observations the exploratory report has no audit or target claim.",
+    "gap": ""
+  },
+  "EXT-008": {
+    "source": [
+      "src/librsi/sessions/studies.py::plan_study",
+      "src/librsi/sessions/studies.py::Study.validate",
+      "src/librsi/sessions/studies.py::study_questions",
+      "src/librsi/sessions/execution.py::Actions.sample"
+    ],
+    "tests": [
+      "tests/test_delegated_inputs.py::test_ext_008_study",
+      "tests/test_delegated_inputs.py::test_ext_008_session_design_preflight"
+    ],
+    "verdict": "covered",
+    "finding": "The study assigns 16 rows to 8 customers, selects paired replay for labels and requires authorized candidate-bound judgments for new responses. Power, stratum and effective group shortfalls block admission.",
+    "gap": ""
+  },
+  "EXT-009": {
+    "source": [
+      "src/librsi/sessions/metrics.py::Goal.__post_init__",
+      "src/librsi/sessions/metrics.py::Metric._read",
+      "src/librsi/sessions/metrics.py::assess"
+    ],
+    "tests": [
+      "tests/test_objective_vectors.py::test_ext_009_vector"
+    ],
+    "verdict": "covered",
+    "finding": "The vector assertions cover 1, 2, 5 and 12 mixed-direction objectives. A faster mean with p95 of 180 ms fails a 100 ms guard. Duplicate keys, missing tail measurements and incompatible units raise errors.",
+    "gap": ""
+  },
+  "EXT-010": {
+    "source": [
+      "src/librsi/sessions/metrics.py::Criterion._required",
+      "src/librsi/sessions/metrics.py::thresholds",
+      "src/librsi/sessions/metrics.py::_target_effect",
+      "src/librsi/sessions/metrics.py::assess"
+    ],
+    "tests": [
+      "tests/test_objective_vectors.py::test_ext_010_relative",
+      "tests/test_improvement_rounds.py::test_stop_before_buying_an_impossible_comparison"
+    ],
+    "verdict": "covered",
+    "finding": "The checks distinguish 0.88 relative from 0.90 absolute at baseline 0.80 and require 180 ms from 200 ms. Zero or impossible baselines stop before another arm, and noisy 88% evidence stays inconclusive.",
+    "gap": ""
+  },
+  "EXT-011": {
+    "source": [
+      "src/librsi/sessions/metrics.py::select",
+      "src/librsi/sessions/rounds.py::_select",
+      "src/librsi/sessions/rounds.py::Investigation._finish",
+      "src/librsi/sessions/rounds.py::Investigation._publish_best"
+    ],
+    "tests": [
+      "tests/test_objective_vectors.py::test_ext_011_tradeoff"
+    ],
+    "verdict": "covered",
+    "finding": "Reversing five objectives preserves the frontier. Changing quality and cost preferences switches the winner while the protected failure remains excluded. An unresolved session pauses for review with no publication.",
+    "gap": ""
+  },
+  "EXT-012": {
+    "source": [
+      "src/librsi/sessions/metrics.py::assess",
+      "src/librsi/sessions/execution.py::Actions.sample",
+      "src/librsi/sessions/publication.py::_Review.accepts",
+      "src/librsi/sessions/publication.py::monitor"
+    ],
+    "tests": [
+      "tests/test_objective_vectors.py::test_ext_012_gates",
+      "tests/test_autonomy_acceptance.py::test_ext_029_support_agent"
+    ],
+    "verdict": "covered",
+    "finding": "The same goal and measurement values persist across search, confirmation, verification and audit. The interrupted adoption scenario exercises actual rollback for a failed latency guard. The historical action retains its risk policy hash, trial count and canonical encoding.",
+    "gap": ""
+  },
+  "EXT-013": {
+    "source": [
+      "src/librsi/sessions/execution.py::Actions._execute_reserved",
+      "src/librsi/sessions/publication.py::publish",
+      "src/librsi/sessions/rounds.py::Investigation.finish_expired",
+      "src/librsi/sessions/store.py::SessionStore._finish_expired"
+    ],
+    "tests": [
+      "tests/test_improvement_rounds.py::test_ext_013_controller",
+      "tests/test_improvement_rounds.py::test_uncertain_external_result_is_quarantined_and_never_retried",
+      "tests/test_autonomy_acceptance.py::test_ext_029_support_agent",
+      "tests/test_audit_sessions.py::test_expired_publication_reconciles_without_new_review",
+      "tests/test_audit_sessions.py::test_expired_grant_recovers_a_committed_pass"
+    ],
+    "verdict": "covered",
+    "finding": "Reservation, settlement and checkpoint interruptions preserve the clean outcome root and $21 spend. Publication and rollback each recover once. An unresolved external call stays held. After expiry a simulated committed pass restores the active revision and settles $3 without another review.",
+    "gap": ""
+  },
+  "EXT-014": {
+    "source": [
+      "src/librsi/sessions/_account.py::hold",
+      "src/librsi/sessions/store.py::SessionStore.reserve",
+      "src/librsi/sessions/store.py::SessionStore.dispatch",
+      "src/librsi/sessions/store.py::SessionStore._settle",
+      "src/librsi/sessions/execution.py::_Invoices.checkpoint",
+      "src/librsi/sessions/_account.py::accounting",
+      "src/librsi/sessions/execution.py::_Invoices.begin",
+      "src/librsi/sessions/host.py::total"
+    ],
+    "tests": [
+      "tests/test_session_store.py::test_ext_014_budget",
+      "tests/test_session_invoices.py::test_unfinished_invoice_preserves_prior_arms_and_nested_usage",
+      "tests/test_audit_sessions.py::test_invoice_and_reserve_do_not_inherit_provider_decimal_context",
+      "tests/test_audit_sessions.py::test_low_precision_does_not_change_probe_or_approval_limits"
+    ],
+    "verdict": "covered",
+    "finding": "Two connections competing for $60 under $100 yield one dispatch. After $80 spent and $15 protected a $6 search fails. A lost provider reply retains the full $8 hold and enforces a $7.50 invoice floor across restart. A one-digit host context preserves the $11 admission quote and $0.87 invoice.",
+    "gap": ""
+  },
+  "EXT-015": {
+    "source": [
+      "src/librsi/sessions/metrics.py::look_alpha",
+      "src/librsi/sessions/_session_db.py::claim",
+      "src/librsi/sessions/execution.py::Actions.sample",
+      "src/librsi/sessions/rounds.py::Investigation._audit"
+    ],
+    "tests": [
+      "tests/test_session_metrics.py::test_ext_015_repeated_testing",
+      "tests/test_session_invoices.py::test_receipt_recovery_never_reopens_independent_evidence"
+    ],
+    "verdict": "covered",
+    "finding": "The seeded 192-session null simulation checks a 5% error ceiling and a positive control. Restart and extension preserve consecutive looks, decreasing allocations and unique cohorts. A new request with depleted evidence reports inadequate evidence without a winner.",
+    "gap": ""
+  },
+  "EXT-016": {
+    "source": [
+      "src/librsi/sessions/rounds.py::_select",
+      "src/librsi/sessions/controller.py::Sessions._contract",
+      "src/librsi/sessions/controller.py::Sessions.report",
+      "src/librsi/sessions/rounds.py::Investigation._finish",
+      "src/librsi/sessions/rounds.py::Investigation._publish_best"
+    ],
+    "tests": [
+      "tests/test_improvement_rounds.py::test_ext_016_milestones",
+      "tests/test_improvement_rounds.py::test_ext_013_controller",
+      "tests/test_improvement_rounds.py::test_ext_028_resume"
+    ],
+    "verdict": "covered",
+    "finding": "A failed later verification and budget stop retain the earlier audited 0.88 recommendation. Recovery restores the clean outcome, a changed workload binding fails, and recommendation-only execution leaves the active baseline unchanged.",
+    "gap": ""
+  },
+  "EXT-017": {
+    "source": [
+      "src/librsi/sessions/forecast.py::trajectory",
+      "src/librsi/sessions/forecast.py::_read",
+      "src/librsi/sessions/rounds.py::Investigation._record"
+    ],
+    "tests": [
+      "tests/test_return_forecasts.py::test_ext_017_curve",
+      "tests/test_return_forecasts.py::test_failed_or_unqualified_rows_cannot_claim_milestones",
+      "tests/test_audit_sessions.py::test_invoice_and_reserve_do_not_inherit_provider_decimal_context",
+      "tests/test_audit_sessions.py::test_low_precision_does_not_change_probe_or_approval_limits"
+    ],
+    "verdict": "covered",
+    "finding": "Six attempts spend $1, with $0.80 through the first success. Checks cover each one-step slope and a two-step window. Zero-cost and incomplete windows suppress slopes, and a new distribution resets prior milestones. At one-digit host precision the curve and receipt still agree on $0.87.",
+    "gap": ""
+  },
+  "EXT-018": {
+    "source": [
+      "src/librsi/sessions/forecast.py::_smooth_forecast",
+      "src/librsi/sessions/forecast.py::_checks",
+      "src/librsi/sessions/forecast.py::_ceiling"
+    ],
+    "tests": [
+      "tests/test_return_forecasts.py::test_ext_018_forecast",
+      "tests/test_return_forecasts.py::test_conditional_ceiling_requires_all_origins_and_supported_gains"
+    ],
+    "verdict": "covered",
+    "finding": "The saturating trace covers the next gain and separates an estimated 0.15 ceiling from a 0.20 bound. Linear, noisy, delayed, conflicting, sparse and shifted traces suppress unreliable ceilings or abstain.",
+    "gap": ""
+  },
+  "EXT-019": {
+    "source": [
+      "src/librsi/sessions/policies.py::Policy._checks",
+      "src/librsi/sessions/policies.py::Policy.decide",
+      "src/librsi/sessions/rounds.py::Investigation._decide"
+    ],
+    "tests": [
+      "tests/test_return_forecasts.py::test_ext_019_diminishing",
+      "tests/test_session_uncertainty.py::test_low_returns_try_each_affordable_method_once",
+      "tests/test_return_forecasts.py::test_plateau_requires_current_horizon_and_retained_precision"
+    ],
+    "verdict": "covered",
+    "finding": "The policy waits for low upper bounds in windows 8 and 9. A funded alternative gets one bounded attempt and a later gain resumes progress. Wide uncertainty or an unsupported horizon prevents a plateau decision.",
+    "gap": ""
+  },
+  "EXT-020": {
+    "source": [
+      "src/librsi/sessions/policies.py::Policy.preview",
+      "src/librsi/sessions/controller.py::Sessions.report",
+      "src/librsi/sessions/rounds.py::Investigation.preview_attempts"
+    ],
+    "tests": [
+      "tests/test_return_forecasts.py::test_ext_020_preview",
+      "tests/test_improvement_rounds.py::test_ext_028_resume"
+    ],
+    "verdict": "covered",
+    "finding": "The preview prices $0, $10 and $25 separately from $100 sunk and $20 remaining. It marks $25 unfunded and abstains for $80. The test preserves the input trace and repeat inspection leaves the paused report unchanged.",
+    "gap": ""
+  },
+  "EXT-021": {
+    "source": [
+      "src/librsi/sessions/rounds.py::Investigation._options",
+      "src/librsi/sessions/policies.py::Policy.decide",
+      "src/librsi/sessions/_account.py::hold",
+      "src/librsi/sessions/_account.py::invoice"
+    ],
+    "tests": [
+      "tests/test_spending_policies.py::test_ext_021_fixed",
+      "tests/test_session_routes.py::test_session_discovery_and_caps_cover_every_stage"
+    ],
+    "verdict": "covered",
+    "finding": "Simultaneous token, evaluation, compute, memory, call and dollar limits stop before another trial. Reconciliation returns unused holds and retains the qualified result. An empty menu reports search exhaustion.",
+    "gap": ""
+  },
+  "EXT-022": {
+    "source": [
+      "src/librsi/sessions/policies.py::Policy.decide",
+      "src/librsi/sessions/rounds.py::Investigation._record",
+      "src/librsi/sessions/forecast.py::trajectory"
+    ],
+    "tests": [
+      "tests/test_spending_policies.py::test_ext_022_target",
+      "tests/test_improvement_sessions.py::test_unmet_target_is_distinct_from_search_exhaustion"
+    ],
+    "verdict": "covered",
+    "finding": "An apparent 11% gain falls short on direct measurement. The stop policy exits at confirmed 10% while continuation retains 13%. Exhausting the menu reports the stop reason separately from target attainment.",
+    "gap": ""
+  },
+  "EXT-023": {
+    "source": [
+      "src/librsi/sessions/policies.py::Policy._estimate",
+      "src/librsi/sessions/policies.py::Policy.decide",
+      "src/librsi/sessions/rounds.py::Investigation._attempt"
+    ],
+    "tests": [
+      "tests/test_spending_policies.py::test_ext_023_least_cost",
+      "tests/test_session_routes.py::test_session_least_cost_counts_failed_direct_evidence"
+    ],
+    "verdict": "covered",
+    "finding": "The cheaper route reaches the same audited 0.88 for $9 versus $21, including the failed confirmation. Incorrect probability estimates make the policy fixture spend $29 versus $20 through qualification.",
+    "gap": ""
+  },
+  "EXT-024": {
+    "source": [
+      "src/librsi/sessions/policies.py::Policy._value",
+      "src/librsi/sessions/policies.py::Policy.decide",
+      "src/librsi/sessions/planning.py::plan"
+    ],
+    "tests": [
+      "tests/test_spending_policies.py::test_ext_024_value",
+      "tests/test_session_routes.py::test_session_economics_include_confirmation_and_verification"
+    ],
+    "verdict": "covered",
+    "finding": "Two periods of 30 uses value a 0.10 gain at $12. The policy buys $9 and rejects $15, requires traffic and conversion rates, and discounts a single downstream benefit including operating savings.",
+    "gap": ""
+  },
+  "EXT-025": {
+    "source": [
+      "src/librsi/sessions/_schedule.py::Scheduler.claim_due",
+      "src/librsi/sessions/_account.py::advance",
+      "src/librsi/sessions/controller.py::Sessions.run_due",
+      "src/librsi/sessions/store.py::SessionStore.dispatch"
+    ],
+    "tests": [
+      "tests/test_session_schedule.py::test_ext_025_continuous",
+      "tests/test_session_store.py::test_ext_025_continuous",
+      "tests/test_session_schedule.py::test_trigger_waits_for_explicit_review_and_one_increment",
+      "tests/test_session_schedule.py::test_competing_controllers_execute_each_check_once"
+    ],
+    "verdict": "covered",
+    "finding": "Fake-clock checks cover drift, rollover, expiry, stale leases and two competing workers. They verify one bill per stage, no reuse of an opened cohort, no work during pause and no renewal of the lifetime grant.",
+    "gap": ""
+  },
+  "EXT-026": {
+    "source": [
+      "src/librsi/sessions/policies.py::Policy.decide",
+      "src/librsi/sessions/rounds.py::_select",
+      "src/librsi/sessions/rounds.py::Investigation._finish",
+      "src/librsi/sessions/controller.py::Sessions.report",
+      "src/librsi/sessions/rounds.py::Investigation._publish_best"
+    ],
+    "tests": [
+      "tests/test_spending_policies.py::test_ext_026_compose",
+      "tests/test_session_routes.py::test_session_caps_take_precedence_over_a_supported_plateau",
+      "tests/test_autonomy_acceptance.py::test_accuracy_target_is_a_milestone_before_review"
+    ],
+    "verdict": "covered",
+    "finding": "The routing study progresses from 80% to verified 88% and audited 90% before pausing. A plateau at 86% misses the goal. An exhausted cap takes priority over supported low returns and preserves the best result.",
+    "gap": ""
+  },
+  "EXT-027": {
+    "source": [
+      "src/librsi/sessions/controller.py::Sessions.report",
+      "src/librsi/service/sessions.py::RegisteredSessions.request",
+      "src/librsi/service/sessions.py::_view",
+      "src/librsi/cli/main.py::_run",
+      "src/librsi/http/app.py::create_http_app",
+      "src/librsi/mcp/server.py::create_mcp_server"
+    ],
+    "tests": [
+      "tests/test_improvement_sessions.py::test_ext_027_interfaces",
+      "tests/test_improvement_sessions.py::test_independent_transport_runs_share_the_mixed_contract",
+      "tests/test_historical_actions.py::test_legacy_risk_fields_preserve_exact_actions_and_semantic_roots"
+    ],
+    "verdict": "partial",
+    "finding": "Four isolated profiles yield identical goal, metric, policy and outcome roots. Public transports reject expanded authority and unknown hosts, and redact the secret fixture. Legacy action encodings and risk roots survive.",
+    "gap": "The trusted Python controller intentionally returns provider evidence containing the fixture label. Public transport checks establish redaction only at the service boundary."
+  },
+  "EXT-028": {
+    "source": [
+      "src/librsi/sessions/controller.py::Sessions.resume",
+      "src/librsi/sessions/store.py::SessionStore.resume",
+      "src/librsi/sessions/_account.py::increment_allowance"
+    ],
+    "tests": [
+      "tests/test_improvement_rounds.py::test_ext_028_resume",
+      "tests/test_improvement_sessions.py::test_ext_028_resume",
+      "tests/test_improvement_sessions.py::test_resume_compute_only_session_with_an_explicit_allowance"
+    ],
+    "verdict": "covered",
+    "finding": "Repeated inspection leaves a plateau paused. A stale checkpoint or changed scorer fails, and replaying one $11 approval buys one round and audit. A declined continuation preserves the recommendation without more spending.",
+    "gap": ""
+  },
+  "EXT-029": {
+    "source": [
+      "examples/session_support.py::registration",
+      "examples/session_support.py::_SurveyPanel.validate",
+      "src/librsi/sessions/publication.py::publish",
+      "src/librsi/sessions/publication.py::monitor"
+    ],
+    "tests": [
+      "tests/test_autonomy_acceptance.py::test_ext_029_support_agent",
+      "tests/test_session_examples.py::test_stale_or_altered_surveys_cannot_qualify",
+      "tests/test_session_examples.py::test_support_rejects_a_survey_reused_for_the_next_ticket"
+    ],
+    "verdict": "partial",
+    "finding": "The simulator checks a win, faster mean with failed tail latency, missing surveys, survey attribution and recovery after adoption and rollback. Its audit records 20 simulated surveys and explicitly disclaims live benefit.",
+    "gap": "The simulator supplies the live-claim flag itself. These tests do not demonstrate a gate that requires independently observed service outcomes before accepting a live claim."
+  },
+  "EXT-030": {
+    "source": [
+      "examples/session_math.py::_discovery",
+      "examples/session_math.py::evaluate",
+      "examples/session_math.py::registration"
+    ],
+    "tests": [
+      "tests/test_autonomy_acceptance.py::test_ext_030_math",
+      "tests/test_session_examples.py::test_audit_runs_both_executables_at_every_new_input"
+    ],
+    "verdict": "covered",
+    "finding": "The example recovers (x + 1)**2 and reduces four operations to two. It checks both executables on all 64 audit inputs and withholds substitution after a nine-point overfit, unknown proof or timeout.",
+    "gap": ""
+  },
+  "EXT-031": {
+    "source": [
+      "benchmarks/session_policies.py::trial",
+      "benchmarks/session_policies.py::_aggregate",
+      "benchmarks/session_policies.py::summarize",
+      "benchmarks/session_policies.py::check"
+    ],
+    "tests": [
+      "tests/test_autonomy_acceptance.py::test_ext_031_benchmark",
+      "tests/test_session_examples.py::test_final_audit_is_independent_of_policy_choices"
+    ],
+    "verdict": "covered",
+    "finding": "The benchmark reconstructs matched differences for costs, attainment, qualification time, false decisions, premature stops and lost gain. The retained-summary comparison includes interval coverage, failures, censored runs and abstentions. A small replay rejects altered evidence and bills.",
+    "gap": ""
+  },
+  "EXT-032": {
+    "source": [
+      "docs/implementation/render.py::validate_register",
+      "tools/qualify_sessions.py::scenario",
+      "docs/implementation/session-verification.md"
+    ],
+    "tests": [
+      "tests/test_autonomy_acceptance.py::test_ext_032_compatibility",
+      "tests/test_adaptive_program.py::test_preserved_program"
+    ],
+    "verdict": "partial",
+    "finding": "The compatibility tests invoke the register validator, check historical task and archive digests and decode both legacy application actions. The installed-session utility checks invoices and restart behavior.",
+    "gap": "The recorded integrated run had a failure and reused coverage across revisions. It cannot establish clean fast, affected slow, full-coverage, installed-example and package gates for this checkout or attach a current revision to each item."
+  },
+  "ADP-001": {
+    "source": [
+      "benchmarks/exploration.py::design",
+      "benchmarks/contextual.py::_freeze",
+      "benchmarks/contextual.py::_evidence",
+      "benchmarks/contextual.py::trial"
+    ],
+    "tests": [
+      "tests/test_adaptive_program.py::test_frozen_designs",
+      "tests/test_exploration_study.py::test_exploration_design",
+      "tests/test_exploration_study.py::test_exploration_power",
+      "tests/test_contextual_study.py::test_contextual_protocol_and_power",
+      "tests/test_contextual_study.py::test_contextual_search_prefixes_and_split_isolation"
+    ],
+    "verdict": "covered",
+    "finding": "The runners verify pinned protocols before sampling. Tests hash both designs and the independent follow-up, check primary contrasts and power, and separate historical seeds from 224 new pairs and protected evaluation splits.",
+    "gap": ""
+  },
+  "ADP-002": {
+    "source": [
+      "src/librsi/sessions/exploration.py::Exploration.plan",
+      "src/librsi/sessions/exploration.py::Exploration.usage",
+      "src/librsi/sessions/execution.py::Actions._reserve",
+      "src/librsi/sessions/_account.py::hold",
+      "src/librsi/sessions/rounds.py::Investigation._decide"
+    ],
+    "tests": [
+      "tests/test_exploration_policy.py::test_exploration_reserve",
+      "tests/test_exploration_sessions.py::test_exploration_probe_reconciliation",
+      "tests/test_exploration_sessions.py::test_exploration_rechecks_the_hold_at_dispatch",
+      "tests/test_audit_sessions.py::test_ordinary_routes_preserve_unspent_probe_dollars",
+      "tests/test_audit_sessions.py::test_paid_setup_can_precede_a_probe_with_no_ordinary_budget",
+      "tests/test_audit_sessions.py::test_low_precision_does_not_change_probe_or_approval_limits"
+    ],
+    "verdict": "covered",
+    "finding": "At $26 a second ordinary route would consume the $10 probe allowance. The corrected policy stops after $11 including audit, while $36 funds both routes. Dispatch rechecks the hold, failed probes count against it and $3 setup can precede a fully funded probe.",
+    "gap": ""
+  },
+  "ADP-003": {
+    "source": [
+      "src/librsi/sessions/forecast.py::_delayed",
+      "src/librsi/sessions/forecast.py::_smooth_forecast",
+      "src/librsi/sessions/policies.py::Policy.preview"
+    ],
+    "tests": [
+      "tests/test_exploration_policy.py::test_delayed_forecast",
+      "tests/test_exploration_sessions.py::test_exploration_delayed_gain_summary"
+    ],
+    "verdict": "covered",
+    "finding": "The forecast matches earlier quiet intervals at the current age and treats the open interval as censored. Three matched gaps yield a 2/3 recovery estimate. Sparse, shifted, incomplete, dependent and flat histories abstain.",
+    "gap": ""
+  },
+  "ADP-004": {
+    "source": [
+      "src/librsi/sessions/exploration.py::Exploration.coverage",
+      "src/librsi/sessions/opportunities.py::space_size",
+      "src/librsi/sessions/inputs.py::Scope.freeze"
+    ],
+    "tests": [
+      "tests/test_exploration_policy.py::test_space_coverage",
+      "tests/test_exploration_sessions.py::test_exploration_scope_extent",
+      "tests/test_exploration_sessions.py::test_exploration_probe_reconciliation",
+      "tests/test_delegated_inputs.py::test_ext_005_scope"
+    ],
+    "verdict": "covered",
+    "finding": "Five rows contain four attempted configurations and only two distinct measured choices out of ten. Scope checks reject unregistered dimensions and duplicate expanded candidates. Open real domains and oversized conditional spaces retain an unknown extent.",
+    "gap": ""
+  },
+  "ADP-005": {
+    "source": [
+      "src/librsi/sessions/exploration.py::Exploration.plan",
+      "src/librsi/sessions/policies.py::Policy.decide"
+    ],
+    "tests": [
+      "tests/test_exploration_policy.py::test_adaptive_patience",
+      "tests/test_exploration_policy.py::test_exploration_precedence",
+      "tests/test_exploration_policy.py::test_delayed_forecast",
+      "tests/test_exploration_sessions.py::test_exploration_hard_meters_and_evidence"
+    ],
+    "verdict": "covered",
+    "finding": "Flat, sparse and delayed trajectories change patience and strategy choice. Tests distinguish distant alternatives within one method and verify that cancellation, meter exhaustion, insufficient evidence and a negative value calculation prevent another probe.",
+    "gap": ""
+  },
+  "ADP-006": {
+    "source": [
+      "src/librsi/strategy_memory.py::StrategyMemory.observe",
+      "src/librsi/strategy_memory.py::StrategyMemory._add",
+      "src/librsi/strategy_memory.py::StrategyMemory.load",
+      "src/librsi/_strategy_evidence.py::check_stage"
+    ],
+    "tests": [
+      "tests/test_strategy_memory.py::test_replay_and_import_preserve_failures",
+      "tests/test_strategy_memory.py::test_deduplicate_task_trace_and_declared_evidence_before_training",
+      "tests/test_strategy_memory.py::test_unrelated_work_and_holdouts_are_rejected",
+      "tests/test_strategy_memory.py::test_rehashed_envelopes_still_validate_inner_invariants"
+    ],
+    "verdict": "covered",
+    "finding": "Reload and import reproduce proposal identities and preserve failed trials and spend. Conflicting task traces, duplicate evidence, protected rows and rehashed envelopes with altered inner evidence are rejected.",
+    "gap": ""
+  },
+  "ADP-007": {
+    "source": [
+      "src/librsi/strategy_memory.py::StrategyMemory.propose",
+      "src/librsi/strategy_memory.py::_history",
+      "src/librsi/recursion.py::evaluate_selector"
+    ],
+    "tests": [
+      "tests/test_strategy_memory.py::test_revision_drives_native_search",
+      "tests/test_strategy_memory.py::test_replay_and_import_preserve_failures",
+      "tests/test_strategy_memory.py::test_only_measured_native_programs_are_portable"
+    ],
+    "verdict": "covered",
+    "finding": "The learned grid preference changes the native search score from 0 to 1 at the same three-evaluation limit. Failures influence later revisions. Proposals can be reproduced from serialized measurements without source evaluators.",
+    "gap": ""
+  },
+  "ADP-008": {
+    "source": [
+      "src/librsi/_strategy_evidence.py::TaskContext.relatedness",
+      "src/librsi/strategy_memory.py::StrategyMemory.propose",
+      "src/librsi/strategy_memory.py::SelectorRevision.compatible"
+    ],
+    "tests": [
+      "tests/test_strategy_memory.py::test_unrelated_work_and_holdouts_are_rejected",
+      "tests/test_strategy_memory.py::test_constraints_and_failed_or_transferred_runs_never_earn_credit",
+      "tests/test_strategy_memory.py::test_deduplicate_task_trace_and_declared_evidence_before_training"
+    ],
+    "verdict": "covered",
+    "finding": "Mismatched family, version, features, size, baseline or cost exclude sources. Protected observations cannot train a proposal. Unsupported transfers return no candidate and failed or transferred attempts earn no credit.",
+    "gap": ""
+  },
+  "ADP-009": {
+    "source": [
+      "src/librsi/sessions/execution.py::Actions._reserve",
+      "src/librsi/sessions/store.py::SessionStore.dispatch",
+      "src/librsi/sessions/_schedule.py::check_worker",
+      "src/librsi/sessions/opportunities.py::report"
+    ],
+    "tests": [
+      "tests/test_exploration_sessions.py::test_exploration_probe_receipts_and_replay",
+      "tests/test_exploration_sessions.py::test_exploration_probe_reconciliation",
+      "tests/test_exploration_sessions.py::test_exploration_metered_recovery",
+      "tests/test_exploration_sessions.py::test_exploration_schedule_and_expiry",
+      "tests/test_exploration_sessions.py::test_exploration_hard_meters_and_evidence",
+      "tests/test_session_store.py::test_ext_025_continuous",
+      "tests/test_audit_sessions.py::test_interrupted_probe_requires_current_scheduler_lease"
+    ],
+    "verdict": "covered",
+    "finding": "The session reopens with 31 receipts and one $10 probe in $101 spent. Other tests reconcile failed work once and stop at token limits or expiry. An expired worker cannot dispatch a reserved probe. Its replacement settles the $10 probe once and pays $1 for the audit.",
+    "gap": ""
+  },
+  "ADP-010": {
+    "source": [
+      "src/librsi/sessions/controller.py::Sessions.resume",
+      "src/librsi/sessions/store.py::SessionStore.resume",
+      "src/librsi/sessions/opportunities.py::report",
+      "src/librsi/service/sessions.py::RegisteredSessions.request"
+    ],
+    "tests": [
+      "tests/test_exploration_sessions.py::test_exploration_resume_and_decline",
+      "tests/test_exploration_sessions.py::test_exploration_reports_in_registered_service",
+      "tests/test_exploration_sessions.py::test_exploration_each_approval_keeps_all_caps"
+    ],
+    "verdict": "covered",
+    "finding": "Repeated reporting leaves the review paused. One approval raises spend from $21 to $32. Replaying it repeats no work, declining preserves existing receipts and later approvals retain the original exploration caps.",
+    "gap": ""
+  },
+  "ADP-011": {
+    "source": [
+      "src/librsi/sessions/rounds.py::Investigation._options",
+      "src/librsi/sessions/opportunities.py::alternatives",
+      "src/librsi/sessions/planning.py::_estimate",
+      "src/librsi/sessions/policies.py::Policy.to_dict"
+    ],
+    "tests": [
+      "tests/test_exploration_sessions.py::test_exploration_implicit_search",
+      "tests/test_exploration_sessions.py::test_exploration_admission",
+      "tests/test_exploration_sessions.py::test_exploration_hard_meters_and_evidence",
+      "tests/test_exploration_policy.py::test_exploration_contract"
+    ],
+    "verdict": "covered",
+    "finding": "Configured routes and generated grid or adaptive offers enter the same funding check. Missing evidence prevents a probe. Tests pin the historical policy digest and verify that opt-in exploration changes the contract.",
+    "gap": ""
+  },
+  "ADP-012": {
+    "source": [
+      "src/librsi/contextual.py::_forecast",
+      "src/librsi/contextual.py::optimize_contextual",
+      "src/librsi/contextual.py::ReuseEconomics.benefit"
+    ],
+    "tests": [
+      "tests/test_contextual_recursion.py::test_contextual_economics",
+      "tests/test_contextual_recursion.py::test_contextual_isolation",
+      "tests/test_contextual_profile.py::test_contextual_compute_reserves_are_enforced",
+      "tests/test_contextual_profile.py::test_contextual_profile"
+    ],
+    "verdict": "covered",
+    "finding": "A discounted two-period forecast funds 48 evaluations and two units of overhead for long reuse. Short horizons, break-even value, unsupported history or an insufficient downstream reserve trigger a skip before selector calls.",
+    "gap": ""
+  },
+  "ADP-013": {
+    "source": [
+      "src/librsi/contextual.py::_Comparison.measure",
+      "src/librsi/contextual.py::optimize_contextual"
+    ],
+    "tests": [
+      "tests/test_contextual_recursion.py::test_contextual_qualification",
+      "tests/test_contextual_recursion.py::test_freeze_one_finalist_before_opening_two_independent_panels",
+      "tests/test_contextual_recursion.py::test_contextual_isolation",
+      "tests/test_contextual_recursion.py::test_rejection_never_uses_a_holdout_to_select_an_alternative",
+      "tests/test_contextual_recursion.py::test_failed_attempts_consume_their_share_and_close_the_study"
+    ],
+    "verdict": "covered",
+    "finding": "The comparison freezes one finalist before independent panels and gives both arms the same three-evaluation limit. Reused tasks fail isolation. Failures at cumulative calls 1, 13 or 31 retain their cost and keep the incumbent.",
+    "gap": ""
+  },
+  "ADP-014": {
+    "source": [
+      "src/librsi/autonomous/adaptation.py::select",
+      "src/librsi/autonomous/adaptation.py::reconcile",
+      "src/librsi/autonomous/journal.py::Journal.save",
+      "src/librsi/autonomous/engine.py::_selector"
+    ],
+    "tests": [
+      "tests/test_contextual_profile.py::test_contextual_profile",
+      "tests/test_contextual_profile.py::test_interrupted_selector_never_reopens_a_panel",
+      "tests/test_contextual_profile.py::test_unresolved_selector_dispatch_is_fenced"
+    ],
+    "verdict": "covered",
+    "finding": "The profile reopens a recorded grid decision without a second bill. Independent final qualification recommends wait 0 and keeps wait 63 active. Interrupted panels stay closed and an unresolved $0.25 dispatch reconciles once.",
+    "gap": ""
+  },
+  "ADP-015": {
+    "source": [
+      "src/librsi/autonomous/adaptation.py::pin",
+      "src/librsi/autonomous/adaptation.py::_history",
+      "src/librsi/autonomous/adaptation.py::select"
+    ],
+    "tests": [
+      "tests/test_contextual_profile.py::test_contextual_scope_and_drift",
+      "tests/test_contextual_profile.py::test_contextual_compute_reserves_are_enforced",
+      "tests/test_contextual_profile.py::test_contextual_uses_comparable_prefixes_before_limiting_history",
+      "tests/test_autonomous.py::test_recommendation_budget_freeze_and_exact_replay"
+    ],
+    "verdict": "covered",
+    "finding": "Repeated evidence is fenced and changed features or scoring remove incompatible history. A skipped selector comparison leaves three direct experiments and 40 compute units. The baseline client replays its recommendation under its original budget.",
+    "gap": ""
+  },
+  "ADP-016": {
+    "source": [
+      "benchmarks/exploration.py::score",
+      "benchmarks/exploration.py::_primary",
+      "benchmarks/exploration.py::_differences",
+      "benchmarks/exploration.py::summarize"
+    ],
+    "tests": [
+      "tests/test_exploration_study.py::test_retained_exploration",
+      "tests/test_exploration_study.py::test_exploration_accounting",
+      "tests/test_exploration_study.py::test_paired_exploration_replay"
+    ],
+    "verdict": "covered",
+    "finding": "The retained 5,440-run summary checks matched target recoveries, missed gains, wasted dollars and paired uncertainty. Null and exhausted workloads remain in the comparison. Small replay and invoice checks catch altered outcomes and spending.",
+    "gap": ""
+  },
+  "ADP-017": {
+    "source": [
+      "benchmarks/contextual.py::_outcome",
+      "benchmarks/contextual.py::_validate",
+      "benchmarks/contextual.py::_contrast",
+      "benchmarks/contextual.py::verify"
+    ],
+    "tests": [
+      "tests/test_contextual_study.py::test_retained_contextual_studies",
+      "tests/test_contextual_study.py::test_contextual_full_invoices_and_failures",
+      "tests/test_contextual_study.py::test_contextual_no_silent_exclusions_or_post_selection_changes",
+      "tests/test_contextual_study.py::test_contextual_protocol_and_power"
+    ],
+    "verdict": "covered",
+    "finding": "The retained summaries compare reuse at 8, 32 and 128 tasks with a 512-task follow-up. They include overhead, failed calls and 104 unrelated blocks without a proposal. Tests preserve paired intervals and inconclusive contrasts.",
+    "gap": ""
+  },
+  "ADP-018": {
+    "source": [
+      "examples/adaptive_stopping.py::compare",
+      "examples/strategy_reuse.py::demonstrate",
+      "tools/check_install.py::installed_files",
+      "docs/implementation/audit/evidence/installed-8cf4dd4.json"
+    ],
+    "tests": [
+      "tests/test_adaptive_program.py::test_packaged_examples"
+    ],
+    "verdict": "covered",
+    "finding": "The example test checks the delayed gain, $16 wasted on the flat workload, zero short-horizon comparisons and 54 long-horizon evaluations with a qualified recommendation and unchanged active profile. Both source-archive examples passed against the installed wheel at 8cf4dd4 from outside the checkout. An identical second run of the dispatch example replayed the result from the profile.",
+    "gap": "Measured on CPython 3.12.14 for the identified wheel only."
+  },
+  "ADP-019": {
+    "source": [
+      "docs/implementation/render.py::validate_register",
+      "tools/check_install.py::installed_files",
+      "docs/implementation/adaptive-final.sha256"
+    ],
+    "tests": [
+      "tests/test_adaptive_program.py::test_preserved_program",
+      "tests/test_autonomy_acceptance.py::test_ext_032_compatibility"
+    ],
+    "verdict": "partial",
+    "finding": "The register check pins the original 252 tasks, dependencies and earlier study digests. The installation utility compares installed package files with the wheel RECORD hashes.",
+    "gap": "The historic source manifest differs from the current source and tests. Its past regression and package results cannot establish integrated qualification for the current revision."
+  },
+  "ADP-020": {
+    "source": [
+      "docs/implementation/dashboard.py",
+      "docs/implementation/adaptive-verification.md",
+      "docs/implementation/adaptive-final.sha256"
+    ],
+    "tests": [
+      "tests/test_adaptive_program.py::test_adaptive_evidence",
+      "tests/test_adaptive_program.py::test_preserved_program"
+    ],
+    "verdict": "partial",
+    "finding": "The checks verify retained exploration, contextual and follow-up counts, design hashes, archive digests and the first 272 task identities.",
+    "gap": "The handoff archive and original installed distribution are needed to reproduce the historical tracker and package identities together. The current tree differs from the archived source manifest."
+  }
+}

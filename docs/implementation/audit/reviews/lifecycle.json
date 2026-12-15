@@ -1,0 +1,887 @@
+{
+  "MAS-010": {
+    "source": [
+      "src/librsi/search/portfolio.py::Portfolio.ranking",
+      "src/librsi/search/portfolio.py::_invent",
+      "src/librsi/search/portfolio.py::Hybrid.propose"
+    ],
+    "tests": [
+      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+      "tests/test_audit_lifecycle.py::test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks",
+      "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms"
+    ],
+    "verdict": "covered",
+    "finding": "Adaptive search ranks the observed parent strategies and splices their proposals in a bounded arithmetic expression. The test freezes a hybrid that ran during development, then checks three probes per arm against fixed random search on each of three unseen objectives.",
+    "gap": ""
+  },
+  "MAS-014": {
+    "source": [
+      "src/librsi/search/portfolio.py::_invent",
+      "src/librsi/search/portfolio.py::Hybrid.name",
+      "src/librsi/search/portfolio.py::Portfolio.ranking"
+    ],
+    "tests": [
+      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+      "tests/test_audit_lifecycle.py::test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks"
+    ],
+    "verdict": "covered",
+    "finding": "The portfolio creates named search programs from new expression trees and executes them as strategies. Tests recover the name from its saved expression, check that two different parents contributed and independently recompute paired returns on unseen objectives at equal trial counts.",
+    "gap": ""
+  },
+  "EVA-001": {
+    "source": [
+      "src/librsi/intake/records.py::IntakeRequest",
+      "src/librsi/intake/agent.py::IntakeAgent.prepare",
+      "src/librsi/objectives.py::Objective",
+      "src/librsi/evaluators.py::EvaluatorPlan"
+    ],
+    "tests": [
+      "tests/test_goal_intake.py::test_broad_goal_becomes_measured_native_request_and_survives_restart",
+      "tests/test_goal_intake.py::test_missing_information_creates_no_run_and_returns_specific_questions",
+      "tests/test_evaluators.py::test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined"
+    ],
+    "verdict": "covered",
+    "finding": "Intake keeps the requested objective before choosing a measured criterion. Tests preserve the original statement across restart, ask for missing inputs without starting a run and reject use of an evaluator under a changed objective.",
+    "gap": ""
+  },
+  "EVA-002": {
+    "source": [
+      "src/librsi/intake/agent.py::IntakeAgent.prepare",
+      "src/librsi/objectives.py::Objective.interpret"
+    ],
+    "tests": [
+      "tests/test_goal_intake.py::test_broad_goal_becomes_measured_native_request_and_survives_restart",
+      "tests/test_goal_intake.py::test_model_cannot_invent_metrics_or_weaken_host_floor",
+      "tests/test_autonomous.py::test_objectives_keep_primary_directions_absolute_constraints_and_valid_values"
+    ],
+    "verdict": "partial",
+    "finding": "Intake selects a registered metric and effect threshold, with tests checking two proposed hypotheses and rejection of invented metrics. Free text outside the recognized direction syntax maps to a host utility.",
+    "gap": "The test demonstrates translation to an available criterion. It does not derive and validate an intermediate objective as a predictor of the original goal."
+  },
+  "EVA-003": {
+    "source": [
+      "src/librsi/evaluators.py::develop_evaluator",
+      "src/librsi/evaluators.py::_fit",
+      "src/librsi/evaluators.py::Proxy.predict"
+    ],
+    "tests": [
+      "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
+      "tests/test_evaluators.py::test_failed_qualification_keeps_incumbent_and_does_not_rerank"
+    ],
+    "verdict": "covered",
+    "finding": "The evaluator fits individual and joint signal weights on development references, removes a renamed duplicate and screens alternatives on validation cases. The tests check the selected predictor, fitting charges and rejection when its held-out relationship reverses.",
+    "gap": ""
+  },
+  "EVA-004": {
+    "source": [
+      "src/librsi/evaluators.py::develop_evaluator",
+      "src/librsi/evaluators.py::evaluate_proxy",
+      "src/librsi/autonomous/calibration.py::CalibratedEvaluator.development"
+    ],
+    "tests": [
+      "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
+      "tests/test_calibrated_evaluation.py::test_direct_measurements_reject_proxy_winner_and_replay_without_calls"
+    ],
+    "verdict": "covered",
+    "finding": "The proxy search identifies an observable predictor of a separately supplied outcome. Tests exclude the misleading length signal and show that a development winner scoring worse on direct measurements leaves the baseline active.",
+    "gap": ""
+  },
+  "EVA-005": {
+    "source": [
+      "src/librsi/evaluators.py::evaluate_proxy",
+      "src/librsi/evaluators.py::develop_evaluator"
+    ],
+    "tests": [
+      "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
+      "tests/test_evaluators.py::test_failed_qualification_keeps_incumbent_and_does_not_rerank"
+    ],
+    "verdict": "covered",
+    "finding": "On separate qualification families, the useful predictor reaches unit predictive skill and the incumbent has negative skill. Reversing the held-out signal makes the same frozen challenger fail, as does high uncertainty from too few families.",
+    "gap": ""
+  },
+  "EVA-006": {
+    "source": [
+      "src/librsi/evaluators.py::evaluate_proxy",
+      "src/librsi/evaluators.py::Counterexample"
+    ],
+    "tests": [
+      "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
+      "tests/test_evaluators.py::test_external_review_and_preconditions"
+    ],
+    "verdict": "covered",
+    "finding": "The nuisance check changes one signal between its extremes with the reference outcome fixed. Tests find both a reference error and a nuisance exploit on the length proxy, no counterexamples on its replacement and an error when the declared nuisance signal is missing.",
+    "gap": ""
+  },
+  "EVA-007": {
+    "source": [
+      "src/librsi/evaluators.py::ReferenceCase",
+      "src/librsi/evaluators.py::develop_evaluator",
+      "src/librsi/evaluators.py::evaluate_proxy"
+    ],
+    "tests": [
+      "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
+      "tests/test_evaluators.py::test_failed_qualification_keeps_incumbent_and_does_not_rerank"
+    ],
+    "verdict": "covered",
+    "finding": "The incumbent and frozen challenger predict the same host-supplied external labels. Tests check 32 independent family contrasts, opposite error directions after a reference reversal and retention of the incumbent on failure.",
+    "gap": ""
+  },
+  "EVA-008": {
+    "source": [
+      "src/librsi/evaluators.py::EvaluatorQuality",
+      "src/librsi/evaluators.py::evaluate_proxy",
+      "src/librsi/evaluators.py::develop_evaluator"
+    ],
+    "tests": [
+      "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
+      "tests/test_evaluators.py::test_failed_qualification_keeps_incumbent_and_does_not_rerank",
+      "tests/test_evaluators.py::test_external_review_and_preconditions"
+    ],
+    "verdict": "covered",
+    "finding": "The quality report measures calibration by prediction bin, squared-error skill, absolute error and threshold disagreement. Tests contrast complete disagreement with zero disagreement, leave skill undefined for a constant reference and reject an underpowered apparent improvement.",
+    "gap": ""
+  },
+  "EVA-009": {
+    "source": [
+      "src/librsi/evaluators.py::develop_evaluator",
+      "src/librsi/evaluators.py::EvaluatorResult.active",
+      "src/librsi/autonomous/calibration.py::CalibratedEvaluator.development"
+    ],
+    "tests": [
+      "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
+      "tests/test_evaluators.py::test_failed_qualification_keeps_incumbent_and_does_not_rerank",
+      "tests/test_evaluators.py::test_no_valid_challenger_skips_qualification",
+      "tests/test_calibrated_evaluation.py::test_direct_measurements_reject_proxy_winner_and_replay_without_calls"
+    ],
+    "verdict": "covered",
+    "finding": "A qualifying replacement becomes the active development predictor. Tests show that a strong incumbent prevents a needless final look, a failed challenger leaves the incumbent in place and a proposed target still faces direct qualification.",
+    "gap": ""
+  },
+  "EVA-010": {
+    "source": [
+      "src/librsi/evaluators.py::develop_evaluator",
+      "src/librsi/experimental/evidence.py::EvidenceLedger.reserve",
+      "src/librsi/autonomous/calibration.py::CalibratedEvaluator.validate_monitor"
+    ],
+    "tests": [
+      "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
+      "tests/test_evaluators.py::test_inadequate_information_or_overlap_rejects_before_fit",
+      "tests/test_calibrated_evaluation.py::test_calibration_disjoint_from_all_cases_and_families_before_calls"
+    ],
+    "verdict": "covered",
+    "finding": "The calibration ledger reserves development, validation and qualification cohorts before fitting and records each exposure. Tests reconstruct the three stages, reject overlapping families before any charge and reject target cases that repeat calibration inputs under different names.",
+    "gap": ""
+  },
+  "EVA-011": {
+    "source": [
+      "src/librsi/sessions/metrics.py::Goal",
+      "src/librsi/facade/learning_records.py::LearningPolicy",
+      "src/librsi/objectives.py::Objective.compare",
+      "src/librsi/autonomous/qualification.py::Survey.secondary_regresses"
+    ],
+    "tests": [
+      "tests/test_goal_contracts.py::test_combined_goals_share_an_executable_contract",
+      "tests/test_learning_objectives.py::test_pareto_preserves_tradeoffs_and_verification_checks_guardrails",
+      "tests/test_calibrated_evaluation.py::test_direct_constraints_validation_and_monitoring"
+    ],
+    "verdict": "covered",
+    "finding": "Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail.",
+    "gap": ""
+  },
+  "EVA-012": {
+    "source": [
+      "src/librsi/autonomous/engine.py::_selector",
+      "src/librsi/autonomous/qualification.py::Survey.selector_scores",
+      "src/librsi/autonomous/qualification.py::govern",
+      "src/librsi/evaluators.py::EvaluatorResult.measure"
+    ],
+    "tests": [
+      "tests/test_exchange_lifecycle.py::test_secondary_loss_never_earns_recursive_or_transfer_credit",
+      "tests/test_recursive_optimization.py::test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged",
+      "tests/test_evaluators.py::test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined"
+    ],
+    "verdict": "covered",
+    "finding": "Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes.",
+    "gap": ""
+  },
+  "EVA-013": {
+    "source": [
+      "src/librsi/evaluators.py::EvaluatorResult._require_plan",
+      "src/librsi/autonomous/calibration.py::CalibratedEvaluator.__post_init__",
+      "src/librsi/sessions/studies.py::_restore_report",
+      "src/librsi/autonomous/journal.py::bind"
+    ],
+    "tests": [
+      "tests/test_audit_lifecycle.py::test_qualified_evaluator_cannot_be_rebound_to_a_changed_plan",
+      "tests/test_audit_lifecycle.py::test_legacy_evaluator_requires_the_registered_reference_rows",
+      "tests/test_evaluators.py::test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined",
+      "tests/test_calibrated_evaluation.py::test_direct_measurements_reject_proxy_winner_and_replay_without_calls"
+    ],
+    "verdict": "covered",
+    "finding": "The development seal binds the plan and incumbent to the calibration references. Tests reject reversing the objective on a qualified report in both measurement and evaluator construction, reject changed scorer identity and require matching registered references for legacy replay.",
+    "gap": ""
+  },
+  "EVA-014": {
+    "source": [
+      "src/librsi/evaluators.py::develop_evaluator",
+      "src/librsi/experimental/evidence.py::EvidenceLedger.seal",
+      "src/librsi/autonomous/calibration.py::CalibratedEvaluator.__post_init__"
+    ],
+    "tests": [
+      "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
+      "tests/test_evaluators.py::test_failed_qualification_keeps_incumbent_and_does_not_rerank",
+      "tests/test_calibrated_evaluation.py::test_calibration_requires_qualified_report_and_original_seals",
+      "tests/test_calibrated_evaluation.py::test_calibration_disjoint_from_all_cases_and_families_before_calls"
+    ],
+    "verdict": "covered",
+    "finding": "One preselected challenger and its incumbent reach a separate family-level qualification comparison. Tests reject missing or substituted seals, check the lower Hoeffding bound against the declared threshold and prevent another choice after a failed final comparison.",
+    "gap": ""
+  },
+  "KNW-001": {
+    "source": [
+      "src/librsi/discovery/records.py::Discovery.__post_init__",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.record",
+      "src/librsi/autonomous/engine.py::run"
+    ],
+    "tests": [
+      "tests/test_discovery.py::test_generalize_across_independent_runs_keep_contrary_observations",
+      "tests/test_discovery.py::test_transitive_invalidation_and_independent_requalification",
+      "tests/test_autonomous.py::test_transfer_requires_independent_evidence_and_does_not_install"
+    ],
+    "verdict": "covered",
+    "finding": "Discovery stores the procedure, kind, run, features, gain and typed source references in a native observation. Tests retrieve strategy history after reopening SQLite, propagate invalidation to an algorithm record and trace a transferred configuration back to its donor.",
+    "gap": ""
+  },
+  "KNW-002": {
+    "source": [
+      "src/librsi/discovery/records.py::Discovery.__post_init__",
+      "src/librsi/discovery/library.py::DiscoveryLibrary._applicable",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.replicate"
+    ],
+    "tests": [
+      "tests/test_discovery.py::test_relevance_structure_and_revision_filters",
+      "tests/test_discovery.py::test_discovery_rejects_ambiguous_observations",
+      "tests/test_discovery.py::test_matched_transfer_charges_each_case_and_suppresses_negative_transfer"
+    ],
+    "verdict": "covered",
+    "finding": "Discovery requires the recorded context to satisfy its own requirements and retains named limitations. Tests reject missing features, malformed limitation lists and use under a different evaluator revision before recommending a procedure.",
+    "gap": ""
+  },
+  "KNW-003": {
+    "source": [
+      "src/librsi/discovery/library.py::DiscoveryLibrary.retrieve",
+      "src/librsi/discovery/retrieval.py::relevance",
+      "src/librsi/discovery/retrieval.py::_shape"
+    ],
+    "tests": [
+      "tests/test_discovery.py::test_relevance_structure_and_revision_filters",
+      "tests/test_audit_lifecycle.py::test_structure_alone_changes_discovery_ranking_after_reopen"
+    ],
+    "verdict": "covered",
+    "finding": "Retrieval combines text or host-supplied semantic similarity with structural overlap. Tests check the semantic callback separately and reverse the order of two otherwise tied records after reopening the library by changing only the requested structure.",
+    "gap": ""
+  },
+  "KNW-004": {
+    "source": [
+      "src/librsi/discovery/library.py::DiscoveryLibrary.consolidate",
+      "src/librsi/discovery/retrieval.py::consolidate"
+    ],
+    "tests": [
+      "tests/test_discovery.py::test_generalize_across_independent_runs_keep_contrary_observations"
+    ],
+    "verdict": "covered",
+    "finding": "Consolidation finds the features common to successful runs of the same implementation under the same requirements. Reopened history yields two successful families and one shared feature, excludes the duplicate evidence from gain estimates and keeps contrary outcomes.",
+    "gap": ""
+  },
+  "KNW-005": {
+    "source": [
+      "src/librsi/autonomous/engine.py::_development",
+      "src/librsi/autonomous/journal.py::Journal.inherit",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.recommend"
+    ],
+    "tests": [
+      "tests/test_autonomous.py::test_transfer_requires_independent_evidence_and_does_not_install",
+      "tests/test_autonomous.py::test_cross_target_transfer_fences_original_cases_in_later_investigations",
+      "tests/test_discovery.py::test_matched_transfer_charges_each_case_and_suppresses_negative_transfer"
+    ],
+    "verdict": "covered",
+    "finding": "The recipient tries an eligible configuration as a charged proposal with its donor identity attached. Tests switch the task family, keep the recipient baseline active and prevent the donor's held-out cases from entering later training.",
+    "gap": ""
+  },
+  "KNW-006": {
+    "source": [
+      "src/librsi/discovery/library.py::DiscoveryLibrary.test_transfer",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.recommend",
+      "src/librsi/autonomous/engine.py::run"
+    ],
+    "tests": [
+      "tests/test_discovery.py::test_matched_transfer_charges_each_case_and_suppresses_negative_transfer",
+      "tests/test_autonomous.py::test_negative_transfer_is_not_recommended_again_in_the_recipient_family",
+      "tests/test_exchange_lifecycle.py::test_secondary_loss_never_earns_recursive_or_transfer_credit"
+    ],
+    "verdict": "covered",
+    "finding": "Matched transfer charges both arms and stores the measured difference. Tests recover a gain of 1.5 and a later loss of 3, suppress the losing procedure locally and keep a protected regression from earning transfer credit.",
+    "gap": ""
+  },
+  "KNW-007": {
+    "source": [
+      "src/librsi/discovery/records.py::Discovery.procedure_id",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.history",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.replicate"
+    ],
+    "tests": [
+      "tests/test_discovery.py::test_transitive_invalidation_and_independent_requalification",
+      "tests/test_discovery_library_reads.py::test_external_import_and_invalidation_follow_typed_evidence",
+      "tests/test_discovery_library_reads.py::test_known_root_checks_import_receipts_and_non_observation_support"
+    ],
+    "verdict": "covered",
+    "finding": "Discovery separates the implementation identity, typed supporting evidence and replication parent. Tests invalidate a claim and an imported record, drop their evidence-dependent descendants and retain the independently measured replica.",
+    "gap": ""
+  },
+  "KNW-008": {
+    "source": [
+      "src/librsi/discovery/library.py::DiscoveryLibrary.invalidate",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.history",
+      "src/librsi/autonomous/journal.py::Journal.transfer_source",
+      "src/librsi/autonomous/engine.py::run"
+    ],
+    "tests": [
+      "tests/test_discovery.py::test_transitive_invalidation_and_independent_requalification",
+      "tests/test_audit_lifecycle.py::test_interrupted_transfer_rechecks_invalidation_before_retry",
+      "tests/test_exchange_lifecycle.py::test_suspension_blocks_transfer_at_source_and_recipient"
+    ],
+    "verdict": "covered",
+    "finding": "Invalidation removes linked evidence from current results while retaining it for inspection. Tests reject reuse of the old run and evidence, accept an independent replication under new pins and stop interrupted transfers before another evaluation when their donor has been withdrawn.",
+    "gap": ""
+  },
+  "KNW-009": {
+    "source": [
+      "src/librsi/discovery/retrieval.py::consolidate",
+      "src/librsi/discovery/retrieval.py::Generalization"
+    ],
+    "tests": [
+      "tests/test_discovery.py::test_generalize_across_independent_runs_keep_contrary_observations"
+    ],
+    "verdict": "covered",
+    "finding": "Consolidation counts repeated failure labels per versioned procedure and separates overlapping support. The reopened summary counts two drift failures and preserves their negative gains alongside both positive results.",
+    "gap": ""
+  },
+  "KNW-010": {
+    "source": [
+      "src/librsi/discovery/library.py::DiscoveryLibrary.consolidate",
+      "src/librsi/discovery/retrieval.py::consolidate",
+      "src/librsi/autonomous/engine.py::_retained"
+    ],
+    "tests": [
+      "tests/test_discovery.py::test_generalize_across_independent_runs_keep_contrary_observations",
+      "tests/test_autonomous.py::test_eligible_method_library_is_bounded_without_pruning_recorded_trials"
+    ],
+    "verdict": "partial",
+    "finding": "Calling consolidate groups duplicate evidence and computes common features without discarding original records. The search path separately limits inherited programs to sixteen, preserving the recorded trials.",
+    "gap": "The checked paths do not show an investigation automatically using the consolidated discovery summaries to simplify the reusable knowledge base."
+  },
+  "KNW-011": {
+    "source": [
+      "src/librsi/discovery/library.py::DiscoveryLibrary.history",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.retrieve",
+      "src/librsi/discovery/retrieval.py::Generalization"
+    ],
+    "tests": [
+      "tests/test_discovery.py::test_generalize_across_independent_runs_keep_contrary_observations",
+      "tests/test_discovery.py::test_unknown_discovery_shapes_are_not_authoritative",
+      "tests/test_discovery.py::test_relevance_structure_and_revision_filters"
+    ],
+    "verdict": "covered",
+    "finding": "The library preserves alternative procedures, negative findings and unresolved gains even when recommendation abstains. Tests recover all attempts after restart, identify pending roots and report undefined mean and standard error for an entirely unresolved group.",
+    "gap": ""
+  },
+  "KNW-012": {
+    "source": [
+      "src/librsi/discovery/records.py::Discovery.procedure_id",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.get",
+      "src/librsi/discovery/library.py::DiscoveryLibrary._applicable",
+      "src/librsi/representations/procedure.py::Procedure.revise"
+    ],
+    "tests": [
+      "tests/test_discovery.py::test_generalize_across_independent_runs_keep_contrary_observations",
+      "tests/test_discovery.py::test_relevance_structure_and_revision_filters",
+      "tests/test_procedures.py::test_typed_snapshots_changes_and_compatible_substitution"
+    ],
+    "verdict": "covered",
+    "finding": "Replicas of the same procedure share a content identity while observations and dependency pins distinguish their evidence. Tests preserve the procedure identity across families, reject incompatible pins and check the parent identity of a revised executable procedure.",
+    "gap": ""
+  },
+  "KNW-013": {
+    "source": [
+      "src/librsi/discovery/library.py::DiscoveryLibrary.export",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.import_bundle",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.history"
+    ],
+    "tests": [
+      "tests/test_discovery.py::test_import_permissions_atomic_failure_and_safe_reopen",
+      "tests/test_discovery_library_reads.py::test_external_import_and_invalidation_follow_typed_evidence"
+    ],
+    "verdict": "covered",
+    "finding": "Export checks ownership and recipient grants. Tests reject a wrong source, unauthorized recipient, hidden row and onward export, verify that failed imports leave no records and show that a local invalidation leaves the owner's copy intact.",
+    "gap": ""
+  },
+  "KNW-014": {
+    "source": [
+      "src/librsi/discovery/library.py::DiscoveryLibrary.export",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.import_bundle",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.replicate"
+    ],
+    "tests": [
+      "tests/test_discovery.py::test_import_permissions_atomic_failure_and_safe_reopen",
+      "tests/test_discovery_library_reads.py::test_external_import_and_invalidation_follow_typed_evidence",
+      "tests/test_discovery.py::test_matched_transfer_charges_each_case_and_suppresses_negative_transfer"
+    ],
+    "verdict": "covered",
+    "finding": "A canonical bundle produces a scoped import receipt. Tests verify the digest, reject noncanonical content, recover the same record after a duplicate import and restart, then record fresh negative evidence that changes only the recipient family's recommendation.",
+    "gap": ""
+  },
+  "LIF-001": {
+    "source": [
+      "src/librsi/application/workflow.py::ApplicationWorkflow.submit",
+      "src/librsi/lifecycle/controller.py::Lifecycle.adopt",
+      "src/librsi/lifecycle/controller.py::Lifecycle.monitor"
+    ],
+    "tests": [
+      "tests/test_block16_application_lifecycle.py::test_authorized_application_verifies_the_actual_host_state",
+      "tests/test_block16_application_lifecycle.py::test_rejected_actual_state_rolls_back_to_exact_prior_snapshot",
+      "tests/test_procedures.py::test_registered_expression_competes_with_host_code_and_survives_adoption",
+      "tests/test_managed_lifecycle.py::test_only_verified_native_publication_can_change_serving_revision"
+    ],
+    "verdict": "covered",
+    "finding": "The application workflow verifies the state actually returned by the host for software and physical process targets. Tests also adopt an executable expression, verify the exact prior snapshot after failed application and restore a served configuration on protected failure.",
+    "gap": ""
+  },
+  "LIF-002": {
+    "source": [
+      "src/librsi/autonomous/maintenance.py::_decision",
+      "src/librsi/lifecycle/controller.py::Lifecycle.monitor",
+      "src/librsi/longitudinal.py::EffectivenessPolicy.assess"
+    ],
+    "tests": [
+      "tests/test_autonomous.py::test_native_publication_recovery_monitoring_and_requalification",
+      "tests/test_managed_lifecycle.py::test_only_verified_native_publication_can_change_serving_revision",
+      "tests/test_maintenance_recovery.py::test_reconcile_interruption_on_either_side_of_lifecycle_commit"
+    ],
+    "verdict": "covered",
+    "finding": "A monitoring tick passes a bound observation, delegated authority and the sampled registry head to the effectiveness policy. Tests show that an unauthorized recommendation leaves the candidate serving, an authorized decision restores its fallback and a retry reconciles the commit.",
+    "gap": ""
+  },
+  "LIF-003": {
+    "source": [
+      "src/librsi/autonomous/client.py::RSI.maintain",
+      "src/librsi/autonomous/maintenance.py::_measure",
+      "src/librsi/longitudinal.py::EffectivenessPolicy.assess"
+    ],
+    "tests": [
+      "tests/test_managed_lifecycle.py::test_drift_retires_without_fallback_and_only_new_confirmations_restore_it",
+      "tests/test_audit_lifecycle.py::test_reactivation_keeps_all_required_reviews_until_expiry",
+      "tests/test_maintenance_recovery.py::test_acknowledged_decision_is_historical_even_after_a_later_suspension"
+    ],
+    "verdict": "covered",
+    "finding": "Repeated host-scheduled checks accumulate fresh evidence under a rolling lifetime. Tests verify the next expiry after reopening, suspend on the first required review's expiry and recover a prior tick without restoring a now-suspended revision.",
+    "gap": ""
+  },
+  "LIF-004": {
+    "source": [
+      "src/librsi/autonomous/maintenance.py::_measure",
+      "src/librsi/lifecycle/controller.py::Lifecycle.monitor",
+      "src/librsi/longitudinal.py::EffectivenessPolicy.assess"
+    ],
+    "tests": [
+      "tests/test_continuous_improvement.py::test_transfer_drift_replacement_and_restart",
+      "tests/test_longitudinal.py::test_drift_is_a_barrier_even_if_the_prior_configuration_returns",
+      "tests/test_managed_lifecycle.py::test_only_verified_native_publication_can_change_serving_revision"
+    ],
+    "verdict": "covered",
+    "finding": "Maintenance compares tracked and fallback measurements on the same cohort. Tests distinguish retention from a later protected regression and invalidate earlier approvals across a context change, including a same-tick approval and a return to prior conditions.",
+    "gap": ""
+  },
+  "LIF-005": {
+    "source": [
+      "src/librsi/autonomous/maintenance.py::monitor",
+      "src/librsi/autonomous/maintenance.py::MaintenancePolicy._replacement",
+      "src/librsi/autonomous/engine.py::run"
+    ],
+    "tests": [
+      "tests/test_continuous_improvement.py::test_transfer_drift_replacement_and_restart",
+      "tests/test_maintenance_recovery.py::test_monitoring_and_replacement_splits_are_independent_even_after_restart",
+      "tests/test_maintenance_recovery.py::test_nested_replacement_replays_once_with_frozen_budget"
+    ],
+    "verdict": "covered",
+    "finding": "On drift the maintenance path funds a new improvement from the remaining budget. Tests identify the deteriorating configuration among rejected alternatives, require fresh qualification and verification inputs, and check that the replacement survives restart without a second charge.",
+    "gap": ""
+  },
+  "LIF-006": {
+    "source": [
+      "src/librsi/components.py::_analyze",
+      "src/librsi/lifecycle/components.py::investigate_components"
+    ],
+    "tests": [
+      "tests/test_components.py::test_absence_and_replacement_are_paired_without_host_dependencies",
+      "tests/test_components.py::test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions",
+      "tests/test_components.py::test_tolerance_cannot_override_inadmissibility_or_unpaired_substitution"
+    ],
+    "verdict": "covered",
+    "finding": "Controlled deletion reports each component's effect, harmed samples and redundancy under admissibility limits. Tests identify interchangeable components, detect a harmful effect in one operating condition and reject redundancy when benefits and harms merely cancel on average.",
+    "gap": ""
+  },
+  "LIF-007": {
+    "source": [
+      "src/librsi/lifecycle/controller.py::Lifecycle.investigate",
+      "src/librsi/lifecycle/components.py::investigate_components",
+      "src/librsi/components.py::component_plan"
+    ],
+    "tests": [
+      "tests/test_managed_lifecycle.py::test_complete_component_study_preserves_interactions_and_measures_cost_separately",
+      "tests/test_managed_lifecycle.py::test_component_experiment_requires_admissibility_and_stable_authority",
+      "tests/test_components.py::test_nonmonotonic_minima_need_more_than_failed_single_deletions"
+    ],
+    "verdict": "covered",
+    "finding": "The registry evaluates bounded component deletions and records proposed simplifications without publishing them. Tests charge all sixteen trials, find a neutral joint deletion that single deletions miss and refuse to record a study after intervening changes.",
+    "gap": ""
+  },
+  "LIF-008": {
+    "source": [
+      "src/librsi/autonomous/engine.py::run",
+      "src/librsi/autonomous/qualification.py::govern",
+      "src/librsi/lifecycle/controller.py::_native",
+      "src/librsi/lifecycle/controller.py::Lifecycle.adopt"
+    ],
+    "tests": [
+      "tests/test_managed_lifecycle.py::test_only_verified_native_publication_can_change_serving_revision",
+      "tests/test_autonomous.py::test_native_publication_recovery_monitoring_and_requalification",
+      "tests/test_autonomous.py::test_abstention_and_infeasibility"
+    ],
+    "verdict": "covered",
+    "finding": "Automatic publication requires two competing finalists, native independent review, receipt-bound verification and explicit authority. Tests reject missing authority, a mismatched projection and insufficient competition, then serve the verified state on reopen without duplicating adoption.",
+    "gap": ""
+  },
+  "LIF-009": {
+    "source": [
+      "src/librsi/autonomous/maintenance.py::_measure",
+      "src/librsi/lifecycle/controller.py::Lifecycle.monitor",
+      "src/librsi/lifecycle/controller.py::Lifecycle._cascade"
+    ],
+    "tests": [
+      "tests/test_autonomous.py::test_native_publication_recovery_monitoring_and_requalification",
+      "tests/test_exchange_lifecycle.py::test_failing_fallback_is_withdrawn_before_serving_and_on_reopen",
+      "tests/test_exchange_lifecycle.py::test_retiring_invalidated_dependent_never_restores_stale_fallback"
+    ],
+    "verdict": "covered",
+    "finding": "Authorized protective failure moves service to the prior safe configuration. Tests withdraw a harmful fallback, keep the service unavailable across an interrupted commit and reopen, and prevent a retired dependent from serving an obsolete fallback.",
+    "gap": ""
+  },
+  "LIF-010": {
+    "source": [
+      "src/librsi/lifecycle/controller.py::Lifecycle.monitor",
+      "src/librsi/longitudinal.py::EffectivenessPolicy.assess"
+    ],
+    "tests": [
+      "tests/test_managed_lifecycle.py::test_drift_retires_without_fallback_and_only_new_confirmations_restore_it",
+      "tests/test_audit_lifecycle.py::test_reactivation_keeps_all_required_reviews_until_expiry",
+      "tests/test_longitudinal.py::test_rejections_retire_until_enough_fresh_reviewed_measurements_accumulate"
+    ],
+    "verdict": "covered",
+    "finding": "Repeated failures retire a subject and fresh independent reviews can restore it. Tests reject transition-time approval, preserve both unexpired confirmations across restart after reactivation and deactivate when the first required confirmation expires.",
+    "gap": ""
+  },
+  "LIF-011": {
+    "source": [
+      "src/librsi/lifecycle/controller.py::Lifecycle.investigate",
+      "src/librsi/components.py::_analyze"
+    ],
+    "tests": [
+      "tests/test_managed_lifecycle.py::test_complete_component_study_preserves_interactions_and_measures_cost_separately",
+      "tests/test_components.py::test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions"
+    ],
+    "verdict": "partial",
+    "finding": "The controller measures a joint deletion in one tracked configuration. Tests show a nonzero interaction between two keys and opposite interaction effects under two conditions.",
+    "gap": "There is no paired test linking the two measured components to separate verified adoptions and attributing the joint effect to those exact revisions."
+  },
+  "LIF-012": {
+    "source": [
+      "src/librsi/lifecycle/controller.py::Lifecycle._cascade",
+      "src/librsi/lifecycle/controller.py::Lifecycle._dependencies",
+      "src/librsi/lifecycle/controller.py::Lifecycle.monitor"
+    ],
+    "tests": [
+      "tests/test_managed_lifecycle.py::test_dependency_invalidation_cascades_and_requalification_requires_live_pins",
+      "tests/test_audit_lifecycle.py::test_dependency_recovery_invalidates_reviews_sampled_while_unavailable",
+      "tests/test_managed_lifecycle.py::test_only_verified_native_publication_can_change_serving_revision"
+    ],
+    "verdict": "covered",
+    "finding": "Changing a parent invalidates descendants in the same registry transaction. Tests require current dependency digests and fresh approval, reject a changed graph and exclude reviews made before parent recovery even if the original digest returns.",
+    "gap": ""
+  },
+  "LIF-013": {
+    "source": [
+      "src/librsi/lifecycle/journal.py::Journal.append",
+      "src/librsi/lifecycle/journal.py::Journal.read",
+      "src/librsi/lifecycle/controller.py::Lifecycle.adoption_result"
+    ],
+    "tests": [
+      "tests/test_managed_lifecycle.py::test_only_verified_native_publication_can_change_serving_revision",
+      "tests/test_managed_lifecycle.py::test_history_is_hash_linked_and_validates_its_head",
+      "tests/test_managed_lifecycle.py::test_complete_component_study_preserves_interactions_and_measures_cost_separately"
+    ],
+    "verdict": "covered",
+    "finding": "The per-component journal links decisions and proofs to successive state snapshots. Tests reconstruct the adopted result after restart, inspect the deactivate, retire and reactivate sequence, retain investigation details and reject missing proofs or altered events and heads.",
+    "gap": ""
+  },
+  "LIF-014": {
+    "source": [
+      "src/librsi/lifecycle/components.py::investigate_components",
+      "src/librsi/lifecycle/controller.py::Lifecycle.investigate"
+    ],
+    "tests": [
+      "tests/test_managed_lifecycle.py::test_complete_component_study_preserves_interactions_and_measures_cost_separately",
+      "tests/test_managed_lifecycle.py::test_component_experiment_requires_admissibility_and_stable_authority",
+      "tests/test_components.py::test_tolerance_cannot_override_inadmissibility_or_unpaired_substitution"
+    ],
+    "verdict": "covered",
+    "finding": "Deletion candidates report quality gain separately from cost savings and must pass the declared tolerance and admissibility checks. Tests recover a saving of nine with zero quality change, reject inadmissible alternatives and leave the serving configuration unchanged.",
+    "gap": ""
+  },
+  "AUD-002": {
+    "source": [
+      "src/librsi/facade/learning_host.py::LearningHost.verify",
+      "src/librsi/facade/learning_workflows.py::recorded_action",
+      "src/librsi/facade/learning_workflows.py::recurse",
+      "src/librsi/facade/learning_host.py::LearningHost.apply"
+    ],
+    "tests": [
+      "tests/test_learning_reliability.py::test_verifier_timeout_is_durable_and_restores_authority",
+      "tests/test_block16_application_lifecycle.py::test_verifier_infrastructure_failure_is_operational_and_rolls_back"
+    ],
+    "verdict": "covered",
+    "finding": "A timeout produces an unavailable verification tied to the applied receipt. The test interrupts immediately after saving that result on both local stores, reopens each pending pass and checks a single failed measurement, exactly one rollback, the original active state and successful next-task execution.",
+    "gap": ""
+  },
+  "RSI-001": {
+    "source": [
+      "src/librsi/autonomous/client.py::RSI.component",
+      "src/librsi/autonomous/client.py::RSI.search_selector",
+      "src/librsi/autonomous/engine.py::_selector"
+    ],
+    "tests": [
+      "tests/test_autonomous.py::test_verified_internal_selector_is_reused_by_new_search",
+      "tests/test_autonomous.py::test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate",
+      "tests/test_autonomous.py::test_function_and_expression_are_measured_via_the_same_interface"
+    ],
+    "verdict": "partial",
+    "finding": "The component factory checks a fixed inventory and rejects authorization as a target. Tests verify that a reviewed search selector affects a later task and ordinary learned priors leave the serving selector unchanged.",
+    "gap": "Only the search selector has a demonstrated built-in serving path here. The remaining inventory entries require callers to bind the actual implementations and downstream workloads."
+  },
+  "RSI-002": {
+    "source": [
+      "src/librsi/representations/procedure.py::Procedure.snapshot",
+      "src/librsi/representations/procedure.py::Procedure.revise",
+      "src/librsi/reasoning/jaz/program.py::jaz_program",
+      "src/librsi/search/portfolio.py::Hybrid.name"
+    ],
+    "tests": [
+      "tests/test_procedures.py::test_typed_snapshots_changes_and_compatible_substitution",
+      "tests/test_jaz.py::test_jaz_procedures_proposals_and_generated_strategy",
+      "tests/test_audit_lifecycle.py::test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks"
+    ],
+    "verdict": "covered",
+    "finding": "Procedure snapshots encode stage identities, executable definitions and revision parents. Tests reconstruct the native snapshot, identify the sole revised stage, run a permission-checked reasoning program and recover a generated selector method by content identity.",
+    "gap": ""
+  },
+  "RSI-003": {
+    "source": [
+      "src/librsi/autonomous/qualification.py::govern",
+      "src/librsi/facade/learning_workflows.py::recurse",
+      "src/librsi/rsi/workflow.py::RSIWorkflow.start",
+      "src/librsi/rsi/policy.py::SelfChangePolicy.approval"
+    ],
+    "tests": [
+      "tests/test_autonomous.py::test_verified_internal_selector_is_reused_by_new_search",
+      "tests/test_block17_self_change_governance.py::test_accepted_self_change_uses_approval_bound_ordinary_application",
+      "tests/test_block17_self_change_governance.py::test_activation_disabled_runs_every_gate_without_target_effect"
+    ],
+    "verdict": "covered",
+    "finding": "The internal selector target reaches the ordinary self-change workflow through the adaptive learning bridge. Tests require an approval tied to the application and version-two verification, confirm that disabled activation has no effect and observe the reviewed selector on a subsequent task.",
+    "gap": ""
+  },
+  "RSI-004": {
+    "source": [
+      "src/librsi/recursion.py::optimize_selector",
+      "src/librsi/recursion.py::evaluate_selector",
+      "src/librsi/autonomous/engine.py::_selector"
+    ],
+    "tests": [
+      "tests/test_recursive_optimization.py::test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain",
+      "tests/test_autonomous.py::test_recursive_arms_and_stopping_policy_are_charged_under_one_cap",
+      "tests/test_recursive_optimization.py::test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged"
+    ],
+    "verdict": "covered",
+    "finding": "Each nested selector runs against a child ledger after reserving the parent's full comparison. Tests show one level at a cap of 75 and two at 76, account for all 52 evaluations actually spent and reject an underfunded lifted trial before dispatch.",
+    "gap": ""
+  },
+  "RSI-005": {
+    "source": [
+      "src/librsi/recursion.py::evaluate_selector",
+      "src/librsi/autonomous/qualification.py::Survey.selector_scores",
+      "src/librsi/autonomous/engine.py::_selector"
+    ],
+    "tests": [
+      "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks",
+      "tests/test_recursive_optimization.py::test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged",
+      "tests/test_exchange_lifecycle.py::test_secondary_loss_never_earns_recursive_or_transfer_credit"
+    ],
+    "verdict": "covered",
+    "finding": "The selector earns realized best feasible gain less evaluation cost. Tests reconstruct utility from downstream probes on unseen tasks, charge a failed constraint despite a large primary score and give zero improvement credit to a secondary regression.",
+    "gap": ""
+  },
+  "RSI-006": {
+    "source": [
+      "src/librsi/recursion.py::optimize_selector",
+      "src/librsi/recursion.py::evaluate_selector",
+      "src/librsi/contextual.py::optimize_contextual"
+    ],
+    "tests": [
+      "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks",
+      "tests/test_contextual_recursion.py::test_contextual_qualification",
+      "tests/test_contextual_recursion.py::test_rejection_never_uses_a_holdout_to_select_an_alternative"
+    ],
+    "verdict": "covered",
+    "finding": "The incumbent and frozen revision run on matched seeds and budgets. Tests recompute paired effects, reject a positive mean with a negative lower bound, keep the incumbent on rejection and prevent using the failed panel to choose a different revision.",
+    "gap": ""
+  },
+  "RSI-007": {
+    "source": [
+      "src/librsi/rsi/records.py::SelfChangeGovernanceResult.__post_init__",
+      "src/librsi/autonomous/qualification.py::govern",
+      "src/librsi/contextual.py::optimize_contextual"
+    ],
+    "tests": [
+      "tests/test_block17_self_change_governance.py::test_historical_batch_cannot_be_reused_as_forward_shadow",
+      "tests/test_contextual_recursion.py::test_contextual_qualification",
+      "tests/test_contextual_recursion.py::test_contextual_isolation",
+      "tests/test_autonomous.py::test_native_publication_recovery_monitoring_and_requalification"
+    ],
+    "verdict": "covered",
+    "finding": "The native gates distinguish historical evaluation and forward shadow. Tests reject a reused historical batch, exercise independent qualification and confirmation panels with disjoint training identities and verify a publication with zero repeated verification cases.",
+    "gap": ""
+  },
+  "RSI-008": {
+    "source": [
+      "src/librsi/recursion.py::optimize_selector",
+      "src/librsi/rsi/policy.py::SelfChangePolicy.result_fields",
+      "src/librsi/facade/learning_host.py::LearningHost.apply",
+      "src/librsi/lifecycle/controller.py::Lifecycle.monitor"
+    ],
+    "tests": [
+      "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks",
+      "tests/test_block17_self_change_governance.py::test_failed_post_activation_verification_rolls_back_exactly",
+      "tests/test_block17_self_change_governance.py::test_failed_rollback_never_claims_an_authoritative_state"
+    ],
+    "verdict": "covered",
+    "finding": "An unqualified selector leaves the prior parameters intact. After a self-change application, tests check the host and result both return to the exact baseline on failed verification and that rollback failure leaves authoritative state unknown.",
+    "gap": ""
+  },
+  "RSI-009": {
+    "source": [
+      "src/librsi/recursion.py::optimize_selector",
+      "src/librsi/rsi/records.py::SelfChangeReview.__post_init__",
+      "src/librsi/contextual.py::optimize_contextual"
+    ],
+    "tests": [
+      "tests/test_recursive_optimization.py::test_freeze_baseline_and_reject_incomplete_or_overlapping_splits",
+      "tests/test_block17_self_change_governance.py::test_same_actor_review_is_rejected_before_runtime_transition",
+      "tests/test_recursive_optimization.py::test_stops_without_spending_protected_allowance_or_exposing_unseen_work",
+      "tests/test_contextual_recursion.py::test_contextual_isolation",
+      "tests/test_audit_lifecycle.py::test_recursive_panels_reject_shared_children_before_spending"
+    ],
+    "verdict": "covered",
+    "finding": "Selector studies reject repeated child identities across and within recursive chains before spending, block self-review and stop before opening held-out tasks on insufficient gain. Tests cover different wrappers with a common child. The host must still identify unrelated names that conceal the same data.",
+    "gap": ""
+  },
+  "RSI-010": {
+    "source": [
+      "src/librsi/recursion.py::optimize_selector",
+      "src/librsi/recursion.py::_minimum_cost",
+      "src/librsi/recursion.py::SelectorProblem.lift"
+    ],
+    "tests": [
+      "tests/test_recursive_optimization.py::test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain",
+      "tests/test_recursive_optimization.py::test_stops_without_spending_protected_allowance_or_exposing_unseen_work",
+      "tests/test_autonomous.py::test_recursive_arms_and_stopping_policy_are_charged_under_one_cap"
+    ],
+    "verdict": "covered",
+    "finding": "The controller determines feasible depth from the current evidence, available evaluations and optional ceiling. Tests cross the exact threshold for a second level, enforce a one-level ceiling and spend nothing when the outer comparison cannot be funded.",
+    "gap": ""
+  },
+  "RSI-011": {
+    "source": [
+      "src/librsi/search/portfolio.py::_invent",
+      "src/librsi/search/portfolio.py::Portfolio.ranking",
+      "src/librsi/reasoning/jaz/program.py::DiscoveredStrategy.propose",
+      "src/librsi/autonomous/engine.py::_retained"
+    ],
+    "tests": [
+      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+      "tests/test_jaz.py::test_jaz_procedures_proposals_and_generated_strategy",
+      "tests/test_audit_lifecycle.py::test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks",
+      "tests/test_autonomous.py::test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate"
+    ],
+    "verdict": "covered",
+    "finding": "The internal portfolio develops bounded search expressions from observed results and can reuse a generated strategy. Tests execute a synthesized rule on a prior trial, compete a newly generated hybrid against fixed search on fresh tasks and keep development history separate from persistent selector authority.",
+    "gap": ""
+  },
+  "RSI-012": {
+    "source": [
+      "src/librsi/rsi/records.py::SelfChangeReview.__post_init__",
+      "src/librsi/rsi/policy.py::SelfChangePolicy.approval",
+      "src/librsi/autonomous/qualification.py::_IndependentReview.review",
+      "src/librsi/lifecycle/controller.py::Lifecycle.adopt"
+    ],
+    "tests": [
+      "tests/test_block17_self_change_governance.py::test_same_actor_review_is_rejected_before_runtime_transition",
+      "tests/test_block17_self_change_governance.py::test_activation_disabled_runs_every_gate_without_target_effect",
+      "tests/test_block17_self_change_governance.py::test_accepted_self_change_uses_approval_bound_ordinary_application",
+      "tests/test_managed_lifecycle.py::test_only_verified_native_publication_can_change_serving_revision"
+    ],
+    "verdict": "covered",
+    "finding": "The independent reviewer reads sealed measurements and governance binds the approved application. Tests reject the candidate author's review, run the gates with activation disabled, reject an unauthorized publication and check that verification cannot be downgraded.",
+    "gap": ""
+  },
+  "RSI-013": {
+    "source": [
+      "src/librsi/recursion.py::RecursiveStudy.cumulative_gain",
+      "src/librsi/autonomous/engine.py::_selector",
+      "src/librsi/autonomous/client.py::RSI.history"
+    ],
+    "tests": [
+      "tests/test_recursive_optimization.py::test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain",
+      "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks",
+      "tests/test_autonomous.py::test_verified_internal_selector_is_reused_by_new_search"
+    ],
+    "verdict": "partial",
+    "finding": "Cumulative gain reports the accepted outer effect for one study and zero after rejection. Tests exclude nested gains from that number and show a reviewed selector serving a later task.",
+    "gap": "No assertion measures net downstream change over successive adopted selector generations against the same initial reference while accounting for each generation's cost."
+  },
+  "RSI-014": {
+    "source": [
+      "src/librsi/recursion.py::optimize_selector",
+      "src/librsi/recursion.py::evaluate_selector",
+      "benchmarks/study.py::_calibrate",
+      "benchmarks/qualification.py::run"
+    ],
+    "tests": [
+      "tests/test_qualification_benchmark.py::test_every_workload_has_matched_inputs_and_separate_admission_and_final_splits",
+      "tests/test_qualification_benchmark.py::test_reuse_and_masked_control_pay_identical_discovery_costs",
+      "tests/test_qualification_benchmark.py::test_full_arm_set_can_be_regenerated_and_is_hash_checked",
+      "tests/test_search_examples.py::test_two_level_selector_study_replays_and_obeys_independent_decision"
+    ],
+    "verdict": "partial",
+    "finding": "The benchmark invokes selector optimization under a bounded allowance. Tests check separate evidence stages per workload family, compare charged discovery on a transfer task and regenerate all arms for a numerical task. A separate selector study checks that a recommendation leaves serving authority unchanged.",
+    "gap": "The fresh all-arm regeneration assertion covers one numerical family. No cited fresh run asserts independent recursive qualification and fallback across several domain implementations in the same test."
+  }
+}

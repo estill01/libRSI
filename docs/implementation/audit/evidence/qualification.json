@@ -1,0 +1,352 @@
+{
+  "aggregate": {
+    "adaptive": {
+      "effort": 37.366071428571,
+      "gain": 0.312001636218,
+      "n": 112,
+      "retained_regressions": 0,
+      "rollbacks": 0,
+      "simulated_adoptions": 87
+    },
+    "dspy": {
+      "effort": 62.928571428571,
+      "gain": 0.305233852061,
+      "n": 112,
+      "retained_regressions": 1,
+      "rollbacks": 0,
+      "simulated_adoptions": 86
+    },
+    "dspy-gepa": {
+      "effort": 46.741071428571,
+      "gain": 0.204974064295,
+      "n": 112,
+      "retained_regressions": 0,
+      "rollbacks": 1,
+      "simulated_adoptions": 76
+    },
+    "established": {
+      "effort": 42.1875,
+      "gain": 0.310535642364,
+      "n": 112,
+      "retained_regressions": 1,
+      "rollbacks": 0,
+      "simulated_adoptions": 84
+    },
+    "evolution": {
+      "effort": 64.0,
+      "gain": 0.295393910714,
+      "n": 112,
+      "retained_regressions": 1,
+      "rollbacks": 0,
+      "simulated_adoptions": 84
+    },
+    "fixed": {
+      "effort": 64.0,
+      "gain": 0.303948396657,
+      "n": 112,
+      "retained_regressions": 0,
+      "rollbacks": 0,
+      "simulated_adoptions": 84
+    },
+    "heuristic": {
+      "effort": 64.0,
+      "gain": 0.309452127,
+      "n": 112,
+      "retained_regressions": 1,
+      "rollbacks": 0,
+      "simulated_adoptions": 86
+    },
+    "jaz": {
+      "effort": 62.928571428571,
+      "gain": 0.305233852061,
+      "n": 112,
+      "retained_regressions": 1,
+      "rollbacks": 0,
+      "simulated_adoptions": 86
+    },
+    "masked-transfer": {
+      "effort": 57.982142857143,
+      "gain": 0.308714353731,
+      "n": 112,
+      "retained_regressions": 0,
+      "rollbacks": 0,
+      "simulated_adoptions": 87
+    },
+    "original": {
+      "effort": 4.285714285714,
+      "gain": 0.0,
+      "n": 112,
+      "retained_regressions": 0,
+      "rollbacks": 0,
+      "simulated_adoptions": 0
+    },
+    "recursive": {
+      "effort": 54.098214285714,
+      "gain": 0.31073176805,
+      "n": 112,
+      "retained_regressions": 0,
+      "rollbacks": 0,
+      "simulated_adoptions": 87
+    },
+    "recursive-transfer": {
+      "effort": 58.107142857143,
+      "gain": 0.301787113511,
+      "n": 112,
+      "retained_regressions": 0,
+      "rollbacks": 0,
+      "simulated_adoptions": 86
+    }
+  },
+  "comparisons": {
+    "adaptive vs established": {
+      "alpha": 0.005,
+      "equal_initial_spend_pairs": 0,
+      "losses": 5,
+      "lower": -0.041005124923,
+      "mean": 0.001465993854,
+      "n": 8,
+      "seed_deltas": [
+        -0.002245477783,
+        0.007157518416,
+        0.04419035574,
+        -0.03560092039,
+        -0.004074154884,
+        0.040004117577,
+        -0.001037552495,
+        -0.036665935348
+      ],
+      "ties": 0,
+      "upper": 0.043937112632,
+      "wins": 3
+    },
+    "adaptive vs evolution": {
+      "alpha": 0.005,
+      "equal_initial_spend_pairs": 3,
+      "losses": 1,
+      "lower": -0.009828761142,
+      "mean": 0.016607725504,
+      "n": 8,
+      "seed_deltas": [
+        0.031653783625,
+        0.001458594955,
+        0.031725118539,
+        -0.011099651229,
+        0.005269132377,
+        0.022892123922,
+        0.007691420732,
+        0.043271281112
+      ],
+      "ties": 0,
+      "upper": 0.04304421215,
+      "wins": 7
+    },
+    "adaptive vs fixed": {
+      "alpha": 0.005,
+      "equal_initial_spend_pairs": 3,
+      "losses": 3,
+      "lower": -0.042607537592,
+      "mean": 0.008053239561,
+      "n": 8,
+      "seed_deltas": [
+        0.02843155389,
+        0.02456098016,
+        0.050131995552,
+        -0.031048129439,
+        -0.034306925892,
+        0.020971683037,
+        -0.034903976997,
+        0.040588736178
+      ],
+      "ties": 0,
+      "upper": 0.058714016714,
+      "wins": 5
+    },
+    "adaptive vs original": {
+      "alpha": 0.005,
+      "equal_initial_spend_pairs": 0,
+      "losses": 0,
+      "lower": 0.280092980128,
+      "mean": 0.312001636218,
+      "n": 8,
+      "seed_deltas": [
+        0.293156071501,
+        0.336404055969,
+        0.349791296463,
+        0.305585740396,
+        0.294352619498,
+        0.319864176979,
+        0.311663989473,
+        0.285195139467
+      ],
+      "ties": 0,
+      "upper": 0.343910292309,
+      "wins": 8
+    },
+    "dspy vs heuristic": {
+      "alpha": 0.005,
+      "equal_initial_spend_pairs": 0,
+      "losses": 7,
+      "lower": -0.01582566948,
+      "mean": -0.004218274938,
+      "n": 8,
+      "seed_deltas": [
+        -0.001099247728,
+        -0.012684953219,
+        -0.002300511018,
+        -0.000203154532,
+        -0.000351939414,
+        -0.020055901223,
+        -0.00258152333,
+        0.005531030957
+      ],
+      "ties": 0,
+      "upper": 0.007389119603,
+      "wins": 1
+    },
+    "dspy-gepa vs dspy": {
+      "alpha": 0.005,
+      "equal_initial_spend_pairs": 0,
+      "losses": 8,
+      "lower": -0.13454792555,
+      "mean": -0.100259787766,
+      "n": 8,
+      "seed_deltas": [
+        -0.117148386295,
+        -0.094674499312,
+        -0.091892152311,
+        -0.060546325834,
+        -0.099184687322,
+        -0.097128357075,
+        -0.145659277376,
+        -0.095844616607
+      ],
+      "ties": 0,
+      "upper": -0.065971649983,
+      "wins": 0
+    },
+    "jaz vs heuristic": {
+      "alpha": 0.005,
+      "equal_initial_spend_pairs": 0,
+      "losses": 7,
+      "lower": -0.01582566948,
+      "mean": -0.004218274938,
+      "n": 8,
+      "seed_deltas": [
+        -0.001099247728,
+        -0.012684953219,
+        -0.002300511018,
+        -0.000203154532,
+        -0.000351939414,
+        -0.020055901223,
+        -0.00258152333,
+        0.005531030957
+      ],
+      "ties": 0,
+      "upper": 0.007389119603,
+      "wins": 1
+    },
+    "recursive vs adaptive": {
+      "alpha": 0.005,
+      "equal_initial_spend_pairs": 1,
+      "losses": 2,
+      "lower": -0.006353105497,
+      "mean": -0.001269868169,
+      "n": 8,
+      "seed_deltas": [
+        0.0,
+        0.0,
+        0.0,
+        -5.8324708e-05,
+        -0.01010062064,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ties": 6,
+      "upper": 0.00381336916,
+      "wins": 0
+    },
+    "recursive-transfer vs adaptive": {
+      "alpha": 0.005,
+      "equal_initial_spend_pairs": 1,
+      "losses": 5,
+      "lower": -0.037723081401,
+      "mean": -0.010214522707,
+      "n": 8,
+      "seed_deltas": [
+        0.009410502501,
+        -0.001589136233,
+        -0.024172584603,
+        0.003646906584,
+        -0.041413801337,
+        -0.024837083451,
+        -0.015876973358,
+        0.013115988239
+      ],
+      "ties": 0,
+      "upper": 0.017294035986,
+      "wins": 3
+    },
+    "recursive-transfer vs masked-transfer": {
+      "alpha": 0.005,
+      "equal_initial_spend_pairs": 56,
+      "losses": 5,
+      "lower": -0.02873980672,
+      "mean": -0.006927240219,
+      "n": 8,
+      "seed_deltas": [
+        0.009410502501,
+        -0.001589136233,
+        -0.024082021338,
+        0.00374295891,
+        -0.016400035896,
+        -0.024837083451,
+        -0.015876973358,
+        0.01421386711
+      ],
+      "ties": 0,
+      "upper": 0.014885326281,
+      "wins": 3
+    }
+  },
+  "conclusion": "The recursive and adaptive arms had equal ceilings and different realized spend. No revised selector qualified. The adjusted interval for their gain difference includes zero.",
+  "design": {
+    "arms": 12,
+    "cases_per_stage": 16,
+    "comparisons": 10,
+    "families": 14,
+    "initial_effort_cap": 64,
+    "interval": "Two-sided paired Student intervals across seed means with Bonferroni adjustment",
+    "pairs_per_contrast": 112,
+    "rows": 1344,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "separate_maintenance_cap": 15,
+    "version": "qualification-v1"
+  },
+  "effort": "Actual initial evaluations plus model calls, including discovery and excluding maintenance.",
+  "scope": "Recorded synthetic outcomes only. No optimizer rerun or independent replication.",
+  "selector_decisions": {
+    "qualified": 0,
+    "rows": 336,
+    "stops": {
+      "insufficient-downstream-gain": 42,
+      "no-development-gain": 294
+    },
+    "unit": "One arm, family and seed. Source calibration repeats across target families."
+  },
+  "sha256": {
+    "report.md": "f01a200cba3410335e07e0d4ceda88ba7540fe36568b758db7027d033653ce00",
+    "summary.json": "35ef6cf3d4b2ed654d99a0a4d53a9db73c6d4bd1b2f644a1a3716007e7220e7e",
+    "trials.json.gz": "83194e9e2bcf7bf3158654d1b78822732716f95b8abcbce5e38b1ddfc8a19645"
+  },
+  "source": "docs/benchmarks/qualification"
+}
