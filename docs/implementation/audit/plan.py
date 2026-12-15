@@ -257,7 +257,7 @@ def installed_record() -> Row:
         ROOT,
         HERE / "evidence/installed-deea5f9.json",
         pin="a01aa9315e32897d32b069219dd26892be671fbb74f271b1e02715cd8f8802dd",
-        target=build.LATEST,
+        target=build.ROUTING,
         selection=HERE / "routing-selection.json",
     )
     reports = [observation, transfer, ranking, routing]

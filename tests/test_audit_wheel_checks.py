@@ -14,7 +14,7 @@ SELECTION = wheel_checks.HERE / "routing-selection.json"
 
 def test_isolated_distribution_is_bound_to_the_selected_cases(tmp_path: Path) -> None:
     root = wheel_checks.HERE.parents[2]
-    build = candidate.LATEST
+    build = candidate.ROUTING
     run = wheel_checks.read_report(root, PATH, PIN, build, SELECTION)
     assert run["revision"] == build.revision
     assert run["wheel"] == build.digests[candidate.WHEEL]
@@ -63,4 +63,16 @@ def test_incomplete_or_changed_execution_is_rejected(problem: str) -> None:
     else:
         report["exit"] = False
     with pytest.raises(ValueError, match="different|incomplete|missing"):
-        wheel_checks.validate(report, candidate.LATEST, SELECTION)
+        wheel_checks.validate(report, candidate.ROUTING, SELECTION)
+
+
+def test_runner_pins_are_scoped_to_the_observed_distribution():
+    report = json.loads(PATH.read_bytes())
+    pins = {target.revision for target in candidate.TARGETS.values()}
+    assert candidate.ROUTING.revision in pins
+    assert len(pins) == len(candidate.TARGETS)
+    report["runner"] = "0" * 64
+    with pytest.raises(ValueError, match="wrong selection"):
+        wheel_checks.validate(report, candidate.ROUTING, SELECTION)
+    report["runner"] = candidate.sha(wheel_checks.HERE / "wheel_checks.py")
+    wheel_checks.validate(report, candidate.ROUTING, SELECTION)

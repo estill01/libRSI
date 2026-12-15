@@ -3925,7 +3925,11 @@
       ],
       "acceptance": "Verify source and distribution hashes and reproduce the changed application and numeric cases as independent consumers. Keep the earlier reports on their own builds.",
       "limit": "Local candidate work excludes CI, broad suites and registry publication.",
-      "refs": [],
+      "refs": [
+        "docs/implementation/audit/candidate.py",
+        "docs/implementation/audit/wheel_checks.py::validate",
+        "tests/test_audit_wheel_checks.py::test_runner_pins_are_scoped_to_the_observed_distribution"
+      ],
       "effect": "untested"
     },
     "H-58": {

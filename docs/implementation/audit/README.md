@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1176 distinct tests across the reviews and work register, including 396 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1177 distinct tests across the reviews and work register, including 396 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -1777,7 +1777,7 @@ Related work includes REV-4, DSC-089.
 
 - [`build.md`](../../../docs/implementation/audit/build.md)
 - [`build-22ee979.json`](../../../docs/implementation/audit/evidence/build-22ee979.json)
-- [`assemble`](../../../docs/implementation/audit/candidate.py#L167)
+- [`assemble`](../../../docs/implementation/audit/candidate.py#L171)
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
 - [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L55)
@@ -2228,7 +2228,7 @@ The local c5d2660 build retains version 0.3.0. Identify development products by 
 Related work includes REV-4, DEP-004, DSC-090.
 
 - [`build-current.md`](../../../docs/implementation/audit/build-current.md)
-- [`validate`](../../../docs/implementation/audit/candidate.py#L254)
+- [`validate`](../../../docs/implementation/audit/candidate.py#L258)
 - [`build-c5d2660.json`](../../../docs/implementation/audit/evidence/build-c5d2660.json)
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
@@ -2758,6 +2758,10 @@ Verify source and distribution hashes and reproduce the changed application and 
 Local candidate work excludes CI, broad suites and registry publication.
 
 Related work includes DEP-004, DSC-089, REV-4.
+
+- [`candidate.py`](../../../docs/implementation/audit/candidate.py)
+- [`validate`](../../../docs/implementation/audit/wheel_checks.py#L63)
+- [`test_runner_pins_are_scoped_to_the_observed_distribution`](../../../tests/test_audit_wheel_checks.py#L69)
 
 ### H-58
 

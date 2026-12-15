@@ -62,12 +62,17 @@ def manifest(path: Path) -> tuple[list[str], set[str]]:
 
 def validate(doc: Row, target: Any, path: Path) -> None:
     tests, fixtures = manifest(path)
+    runners = {build.sha(Path(__file__))}
+    if target.revision == build.ROUTING.revision:
+        # This pinned observation used the collector at 9c76cb14971d, before
+        # build selection moved to the registry. It can only apply to this wheel.
+        runners.add("a2e35ffc62b5ec45b1153b92e73bfa5f9a838cc303a7c8b9cfd342cca3e0e681")
     require(
         doc["schema"] == "librsi.installed-selection/v1"
         and doc["revision"] == target.revision
         and doc["archive"] == target.source
         and doc["wheel"] == target.digests[build.WHEEL]
-        and doc["runner"] == build.sha(Path(__file__))
+        and doc["runner"] in runners
         and doc["observer"] == build.sha(HERE / "observe.py")
         and doc["selection"] == build.sha(path),
         "wrong selection or distribution",
@@ -134,7 +139,7 @@ def collect(tree: Path, selection: Path, output: Path) -> None:
     target = next(
         (
             candidate
-            for candidate in (build.LATEST, build.CURRENT, build.PREVIOUS)
+            for candidate in build.TARGETS.values()
             if candidate.revision == (tree / "head").read_text().strip()
         ),
         None,
