@@ -17,7 +17,7 @@ from ..reasoning import (
     make_reasoning_failure,
     reasoning_result_from_action_result,
 )
-from ..records import Outcome
+from ..records import Observation, Outcome
 from ..resources import BudgetExceeded, Cancelled, Ledger
 from ..runtime import Action, ActionResult, RuntimeEngine, RuntimeFailure
 from .learning_host import LearningHost
@@ -25,8 +25,40 @@ from .learning_requests import reasoning_run
 from .learning_workflows import recorded_action
 
 
+def dispatch_marker(inputs: Observation, action: Action, role: str) -> tuple[str, Observation]:
+    """A durable intent names the exact pass and action. It cannot prove a send."""
+    return f"reasoning-dispatch:{action.root}", Observation(
+        kind="learning.reasoning-dispatch",
+        target_snapshot=inputs.target_snapshot,
+        source_refs=(inputs.ref, action.ref, action.input_refs[0]),
+        value={"role": role},
+    )
+
+
+def usage_scope(operation: ActionResult) -> str:
+    """Identify the owner of a saved debit without changing historical feedback."""
+    metadata = operation.metadata
+    scope = metadata.get("reasoning_usage_scope")
+    if scope is None:
+        if "model_receipt" in metadata:
+            return "model-receipt"
+        return "legacy-account" if "reasoning_usage" in metadata else "unreported"
+    if (
+        scope not in ("invocation", "unattributed", "interrupted")
+        or "model_receipt" in metadata
+        or (scope == "invocation") != ("reasoning_usage" in metadata)
+        or (
+            scope == "interrupted"
+            and (operation.disposition != "failed" or "calls" in operation.resource_usage)
+        )
+    ):
+        raise ValueError("invalid reasoning usage scope")
+    return scope
+
+
 def check_model_receipt(operation: ActionResult, request: ReasoningRequest) -> None:
     """Check correlation and accidental drift. Metadata is not a signed invoice."""
+    usage_scope(operation)
     metadata = operation.metadata
     if "model_receipt" not in metadata and "model_receipt_root" not in metadata:
         return  # Plain backends and historical operations need no model receipt.
@@ -54,6 +86,8 @@ def reason(
         state = host.store.runtime.append(update.transition)
     if state.run != run:
         raise ValueError("reasoning run inputs have drifted")
+    for completed in state.results:
+        check_model_receipt(completed, request)
     if state.status == "active" and not state.results:
         action = make_reasoning_action(
             run=run,
@@ -66,8 +100,26 @@ def reason(
         state = host.store.runtime.append(update.transition)
     if state.status == "waiting":
         action = state.pending_actions[0]
+        key, dispatch = dispatch_marker(host.inputs, action, request.kind)
+        marker = host.store.cached(host.pass_id, key)
+        if marker is not None and marker != dispatch:
+            raise ValueError("metered dispatch belongs to different reasoning inputs")
+        interrupted: BaseException | None = None
 
         def execute(item: Action) -> ActionResult:
+            nonlocal interrupted
+            # recorded_action returns a cached result before reaching here.
+            # A marker alone cannot prove whether the provider ran.
+            if marker is not None:
+                failure = make_reasoning_failure(
+                    action=item,
+                    failure=RuntimeFailure(
+                        classification="execution",
+                        message="Unsettled reasoning dispatch. Reconcile with the host before further work.",
+                        retryable=False,
+                    ),
+                )
+                return replace(failure, metadata={"reasoning_usage_scope": "interrupted"})
             # The native run budgets backend invocations. Participating
             # backends meter all nested operations in a separate shared ledger.
             ledger = getattr(backend, "ledger", None)
@@ -76,18 +128,23 @@ def reason(
             # even identical requests. Its route invoice belongs to this call
             # alone. Never take a delta of a shared ledger or read a tail item.
             capture = getattr(type(backend), "_capture_model_receipt", None)
+            metered = account is not None or capture is not None
+            if metered:
+                host.store.remember(host.pass_id, key, dispatch)
             receipts: list[FrozenMap] = []
+            usage: dict[str, int | float] = {}
             calls = 0
             try:
                 if account is not None:
                     account.check()
-                calls = 1
                 scope = (
                     capture(backend, request, receipts.append)
                     if capture is not None
                     else nullcontext()
                 )
-                with scope:
+                monitor = account._invocation_usage() if account else nullcontext(usage)
+                with scope, monitor as usage:
+                    calls = 1
                     proposal = backend.respond(request)
                 if account is not None:
                     account.check()
@@ -109,7 +166,13 @@ def reason(
                         if snapshot == host.baseline or snapshot.root in roots:
                             raise ValueError("proposals must be distinct revisions of the baseline")
                         roots.add(snapshot.root)
-            except Exception as error:
+            except BaseException as error:
+                if not isinstance(error, Exception):
+                    if not metered:
+                        raise
+                    # A cooperative hard interruption can still preserve the
+                    # observed charges. Re-raise after caching the failure.
+                    interrupted = error
                 classification = "execution"
                 if isinstance(error, Cancelled):
                     classification = "cancelled"
@@ -125,7 +188,7 @@ def reason(
                         # A disclosure check or a host validator can quote
                         # private material. Keep only the failure category.
                         message=f"Scoped reasoning failed ({classification})"
-                        if capture is not None
+                        if metered
                         else str(error) or type(error).__name__,
                         retryable=False,
                     ),
@@ -143,9 +206,22 @@ def reason(
                 return replace(result, metadata=metadata)
             if account is None:
                 return result
-            return replace(result, metadata={**result.metadata, "reasoning_usage": account.usage})
+            if not calls:
+                # A refused preflight never entered the backend. Do not read
+                # previous spend on this named account as a new debit.
+                usage = dict.fromkeys(account.usage, 0)
+            return replace(
+                result,
+                metadata={
+                    **result.metadata,
+                    "reasoning_usage_scope": "invocation" if usage else "unattributed",
+                    **({"reasoning_usage": usage} if usage else {}),
+                },
+            )
 
         result = recorded_action(host.store, host.pass_id, action, execute)
+        if interrupted is not None:
+            raise interrupted
         check_model_receipt(result, request)
         ReasoningResultValidator().validate(state, result)
         update = RuntimeEngine.submit(state, result)

@@ -156,6 +156,24 @@ def later(path: Path) -> None:
     cases.test_repricing_requires_separate_bound_publication_and_only_adds_holds(path / "price")
 
 
+def accounts(path: Path) -> None:
+    from pytest import MonkeyPatch
+
+    from tests import test_learning_ledger_scope as cases
+
+    cases.test_reflection_and_proposal_add_exact_counts_but_keep_the_peak(path / "large")
+    cases.test_dispatch_only_never_permits_another_send_or_an_invented_bill(
+        path / "lost", "before-cache"
+    )
+    with MonkeyPatch.context() as patch:
+        cases.test_historical_account_balance_stays_in_history_without_new_pass_credit(
+            path / "old", patch
+        )
+    cases.test_unassignable_charges_never_become_a_zero_or_partial_invoice(
+        path / "ambiguous", "worker"
+    )
+
+
 if __name__ == "__main__":
     name, directory = sys.argv[1:]
     path = Path(directory)
@@ -164,6 +182,7 @@ if __name__ == "__main__":
         "reasoning": reasoning,
         "controllers": controllers,
         "branches": branches,
+        "accounts": accounts,
         "later": later,
         "trials": trials,
     }[name](path)

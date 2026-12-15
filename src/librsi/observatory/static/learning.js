@@ -266,6 +266,31 @@ const learningView = (() => {
       open(pass.inputs, "Criteria", "target"),
     );
   }
+  const accountScope = new Map([
+    ["invocation", "Only charges posted for this invocation are included."],
+    ["model-receipt", "Provider charges are included in the pass. Count them once."],
+    ["legacy-account", "Historical balance excluded. It can include earlier requests."],
+    ["unattributed", "No separate debit could be assigned to this request. Check the host ledger."],
+    ["interrupted", "Dispatch intent without a saved reply. Call count and cost are unknown."],
+    ["pending", "Dispatch recorded. The runtime is waiting for a result."],
+    ["unreported", "No reasoning account supplied."],
+  ]);
+  function accounts(passes) {
+    const charges = passes
+      .flatMap((pass) => [pass.reflection, pass.proposal])
+      .filter((e) => accountScope.has(e?.evidence?.reasoning_usage_scope));
+    if (!charges.length) return "";
+    return trace.card(
+      "Reasoning account",
+      "coin",
+      trace.rows(
+        charges.map((e) =>
+          trace.item(e, scope(e.evidence), accountScope.get(e.evidence.reasoning_usage_scope)),
+        ),
+      ) +
+        "<small>The ledger shows cumulative charges at each step. For memory, compare the highest observed peak. Missing amounts are unknown.</small>",
+    );
+  }
   function reasoning(pass) {
     const { open, card } = trace;
     const items = [pass.reflection, pass.proposal].filter(Boolean);
@@ -411,7 +436,13 @@ const learningView = (() => {
     );
     const caution = [
       final?.unknown_charges
-        ? "A provider charge is uncertain. Read Costs & models before retrying."
+        ? latest.events.some((e) =>
+            ["unattributed", "interrupted", "pending", "legacy-account"].includes(
+              e.evidence?.reasoning_usage_scope,
+            ),
+          )
+          ? "A reasoning charge is uncertain. Check the host ledger before retrying."
+          : "A provider charge is uncertain. Read Costs & models before retrying."
         : "",
       final?.rolled_back ? "The earlier strategy was restored after application." : "",
       final?.verification && final.repeated_cases
@@ -476,7 +507,13 @@ const learningView = (() => {
     </section>`,
       )
       .join("");
-    return { facts: objective + passInfo + reasons + cost, caution, measure, overview };
+    return {
+      facts: objective + passInfo + reasons + cost,
+      caution,
+      measure,
+      overview,
+      cost: accounts(passes),
+    };
   }
   return { read, details };
 })();

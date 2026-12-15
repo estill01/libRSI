@@ -30,6 +30,7 @@ from ..investigation import (
     InvestigationResult,
     InvestigationWorkflow,
 )
+from ..reasoning import REASONING_ACTION_KIND
 from ..rsi import (
     FORWARD_SHADOW_ACTION_KIND,
     HISTORICAL_EVALUATION_ACTION_KIND,
@@ -108,9 +109,10 @@ def recorded_action(
         if verify and verification_from_result(result).binding_version != 2:
             raise ValueError("verification requires a receipt-bound report")
     except Exception as error:
-        # The adapter handles known measurement failures. A lost storage
-        # response cannot tell us whether a local effect committed.
+        # The adapters handle known measurement and reasoning failures.
+        # Never cache a lost dispatch write as a reply from a provider.
         if action.kind in (
+            REASONING_ACTION_KIND,
             VERIFY_APPLICATION_ACTION_KIND,
             APPLY_CANDIDATE_ACTION_KIND,
             ROLLBACK_APPLICATION_ACTION_KIND,

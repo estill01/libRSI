@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from typing import Any
 
+from .._metering import ACCOUNTING, display
 from ..comparison import SelectionDecision
 from ..facade.learning import _winner
 from ..facade.learning_history import _criteria
+from ..facade.learning_reasoning import dispatch_marker, usage_scope
 from ..facade.learning_records import LearningPolicy
 from ..improvement import ImprovementResult
 from ..records import Metric
@@ -195,8 +197,14 @@ def _selection(p: Proof, child: Document) -> tuple[str, Document]:
 
 
 def _sum(usage: Document, add: Mapping[str, Any]) -> None:
-    for name, value in _meters(add).items():
-        usage[name] = float(Decimal(str(usage.get(name, 0))) + Decimal(str(value)))
+    with localcontext(ACCOUNTING):
+        for name, value in _meters(add).items():
+            previous = usage.get(name, 0)
+            usage[name] = (
+                max(previous, value)
+                if name == "memory_mb"
+                else display(Decimal(str(previous)) + Decimal(str(value)))
+            )
 
 
 class _Pass:
@@ -210,6 +218,7 @@ class _Pass:
         self.routes = 0
         self.sends = 0
         self.unknown = 0
+        self.interrupted = False
         self.completed: set[str] = set()
 
     def child(self, name: str) -> Document:
@@ -285,9 +294,21 @@ class _Pass:
         generated = role == "hypothesis-generation"
         result = row.proposal if generated else row.reflection
         action = state.results[-1] if state.results else None
+        scope = usage_scope(action) if action is not None else None
+        if state.pending_actions:
+            key, expected = dispatch_marker(row.inputs, state.pending_actions[0], role)
+            if (marker := proof.reader.cached(row.pass_id, key)) is not None:
+                require(marker == expected, "Unbound reasoning dispatch")
+                scope = "pending"
+                self.interrupted = True
+                self.unknown += 1
         if action is not None:
             self.calls += int(action.resource_usage.get("calls", 0))
-            if charge := action.metadata.get("reasoning_usage"):
+            charge = action.metadata.get("reasoning_usage")
+            if scope in {"legacy-account", "interrupted", "unattributed"}:
+                self.unknown += 1
+                self.interrupted |= scope == "interrupted"
+            elif charge:
                 _sum(self.usage, charge)
             if (bill := receipt(action, role)) is not None:
                 self.routes += 1
@@ -321,17 +342,26 @@ class _Pass:
         else:
             title = "Hypothesis generation" if generated else "Reflection"
             detail = "No validated result. Consult the linked action for its state."
+        if scope == "legacy-account":
+            detail += " The historical account can include earlier work. Its balance is excluded from this pass."
+        elif scope == "unattributed":
+            detail += " Ledger charges could not be assigned to this invocation."
+        elif scope == "interrupted":
+            detail = "A dispatch was saved without its result. The call and cost are unknown. Check with the host before new work."
+        elif scope == "pending":
+            detail = "A metered action is pending. The runtime has no reply yet. Check with the host before retrying."
         self.add(
             "finding",
             title,
             detail,
             dict(
                 stage=role,
+                reasoning_usage_scope=scope,
                 child=self.child(suffix),
                 action_status=None if action is None else action.disposition,
                 failure_class=action.failure.classification if action and action.failure else None,
                 result_root=result.root if result else None,
-                request_root=result.request.root if result else None,
+                request_root=action.action.input_refs[0].root if action else None,
                 model_evidence=bool(action and action.metadata.get("model_receipt")),
                 uses_reflection=bool(
                     generated
@@ -533,9 +563,9 @@ class _Pass:
             training_failures=sum(
                 r.kind == "learning.measurement-failure" for r in self.row.measurements
             ),
-            reasoning_calls=self.calls,
+            reasoning_calls=None if self.interrupted else self.calls,
             model_receipts=self.routes,
-            provider_attempts=self.sends,
+            provider_attempts=None if self.interrupted else self.sends,
             unknown_charges=self.unknown,
             reflected=self.row.reflection is not None,
             independent_review=p.review.disposition if p.review else None,
@@ -566,6 +596,8 @@ class _Pass:
             limitation += " At least one backend invocation has no model receipt."
         if self.unknown:
             limitation += " Unknown usage can retain a full allowance."
+        if self.interrupted:
+            limitation += " A metered action lacks a confirmed result. Reconcile with the host before further work."
         if verification and repeat:
             limitation += f" Verification repeated {_count(repeat, 'shadow case')}."
         next_step = (

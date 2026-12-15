@@ -1117,6 +1117,56 @@ def followup(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def accounts(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    location = profiles(home, "accounts")
+    before = snapshot(location)
+    for name, scope, detail in [
+        ("large", "invocation", "9,007,199,254,740,993"),
+        ("old", "legacy-account", "Historical balance excluded"),
+        ("lost", "interrupted", "Call count and cost are unknown"),
+        ("ambiguous", "unattributed", "No separate debit could be assigned"),
+    ]:
+        with serve(binary, home, "--read-only", "--watch", str(location / name)) as url:
+            rows = page.request.get(url + "api/native").json()["journals"]
+            candidates = [
+                page.request.get(url + "api/runs/" + row["id"]).json()
+                for row in rows
+                if row["kind"] == "learning"
+            ]
+            [run] = [
+                r
+                for r in candidates
+                if any(e["evidence"].get("reasoning_usage_scope") == scope for e in r["events"])
+            ]
+            resize(page, 360 if name in ("large", "lost") else 1300)
+            visit(page, url, "run/" + run["id"])
+            if name != "large":
+                expect(page.locator(".traceHero")).to_contain_text(
+                    "A reasoning charge is uncertain"
+                )
+            click(page, "Costs & models")
+            expect(page.locator("#traceDetail")).to_contain_text(detail)
+            data, text = exports(page)
+            assert data["usage"] == run["usage"]
+            assert "reasoning usage scope " + scope in text
+            if name == "large":
+                expect(page.locator(".budget")).not_to_contain_text("740,992")
+                assert (
+                    data["usage"]["compute_units"] == 2**53 + 1 and data["usage"]["memory_mb"] == 7
+                )
+                assert "compute_units  9007199254740993" in text
+                click(page, "All resources")
+                expect(page.locator("dialog")).to_contain_text(detail)
+                page.keyboard.press("Escape")
+            else:
+                assert not data["usage"] and "Missing amounts are unknown" in text
+            shot(page, folder, "account-" + name)
+    assert snapshot(location) == before
+    print(
+        "Checked exact large integers, memory peak, shared historical balances, interruption and unknown charges"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -1130,6 +1180,7 @@ def main() -> None:
             "retrieval",
             "learning",
             "reasoning",
+            "accounts",
             "controllers",
             "intelligence",
             "branches",
@@ -1151,6 +1202,7 @@ def main() -> None:
                 retrieval,
                 learning,
                 reasoning,
+                accounts,
                 controllers,
                 intelligence,
                 branches,

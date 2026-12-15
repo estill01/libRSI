@@ -5,11 +5,13 @@ const trace = (() => {
   let section = "decision";
   const short = (root) => (typeof root === "string" ? root.slice(0, 12) : "Unknown");
   const num = (value) =>
-    Number.isFinite(value)
-      ? Math.abs(value) > 0 && Math.abs(value) < 1e-5
-        ? String(value)
-        : fmt(value, 6)
-      : "Unknown";
+    value instanceof RecordedQuantity
+      ? String(value)
+      : Number.isFinite(value)
+        ? Math.abs(value) > 0 && Math.abs(value) < 1e-5
+          ? String(value)
+          : fmt(value, 6)
+        : "Unknown";
   const count = (n, name, plural = name + "s") => num(n) + " " + (n === 1 ? name : plural);
   const signed = (value) => (Number.isFinite(value) && value > 0 ? "+" : "") + num(value);
   // Display values stay factual. Callers escape any HTML inserted in the right column.
@@ -25,7 +27,7 @@ const trace = (() => {
         ? "No"
         : value == null || value === ""
           ? absent
-          : typeof value === "number"
+          : value instanceof RecordedQuantity || typeof value === "number"
             ? num(value)
             : cap(value);
   const pairs = (entries) =>

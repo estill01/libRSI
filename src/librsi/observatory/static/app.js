@@ -68,12 +68,41 @@ const cap = (key) =>
   String(key || "")
     .replace(/[-_]+/g, " ")
     .replace(/^./, (c) => c.toUpperCase());
+// Python ledgers can exceed the exact integer range of a browser Number.
+// Keep the JSON token as evidence. Exclude it from graph arithmetic. Engines
+// without reviver source support must never show the rounded integer.
+class RecordedQuantity {
+  constructor(token) {
+    this.token = token;
+    Object.freeze(this);
+  }
+  toString() {
+    if (!this.token) return "See exact JSON export";
+    return /^-?\d+$/.test(this.token) ? BigInt(this.token).toLocaleString("en-US") : this.token;
+  }
+  valueOf() {
+    return NaN;
+  }
+  toJSON() {
+    return this.token && JSON.rawJSON ? JSON.rawJSON(this.token) : String(this);
+  }
+}
+function readSnapshot(text) {
+  return JSON.parse(text, (_key, value, context) =>
+    typeof value === "number" && Math.abs(value) > Number.MAX_SAFE_INTEGER
+      ? new RecordedQuantity(context?.source)
+      : value,
+  );
+}
 const fmt = (number, precision = 2) =>
-  Number.isFinite(number)
-    ? number.toLocaleString("en-US", { maximumFractionDigits: precision })
-    : "—";
+  number instanceof RecordedQuantity
+    ? String(number)
+    : Number.isFinite(number)
+      ? number.toLocaleString("en-US", { maximumFractionDigits: precision })
+      : "—";
 // A ceiling or debit must never round down to a smaller authorization.
 const money = (n) => {
+  if (n instanceof RecordedQuantity) return n.token ? "$" + String(n) : String(n);
   if (!Number.isFinite(n)) return "Unknown";
   const amount = n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 12 });
   return "$" + (Number(amount.replaceAll(",", "")) === n ? amount : String(n));
@@ -194,7 +223,7 @@ let playback = null,
   lastFinding = 0;
 let toastTimer, restoreFocus;
 const offline = document.getElementById("recordings")
-  ? JSON.parse($("#recordings").textContent)
+  ? readSnapshot($("#recordings").textContent)
   : null;
 // Each frame is a serialized public snapshot header. Keep the original
 // number spelling and event bytes when exporting independently verifiable JSON.
@@ -205,7 +234,7 @@ function exportText({ id, seq }) {
   );
 }
 const offlineRuns = (offline?.runs || []).map((r) =>
-  JSON.parse(exportText({ id: r.id, seq: r.frames.length })),
+  readSnapshot(exportText({ id: r.id, seq: r.frames.length })),
 );
 const dataPath = (id) => "/api/runs/" + encodeURIComponent(id);
 const urlFor = (id) => "run/" + encodeURIComponent(id);
@@ -249,7 +278,10 @@ async function api(path, payload) {
         : "No receipt. Check history before retrying. An operation may still be active.",
     );
   }
-  const data = await response.json().catch(() => null);
+  const data = await response
+    .text()
+    .then(readSnapshot)
+    .catch(() => null);
   if (!response.ok || !data)
     throw new ApiError(data?.error || "The service could not confirm this operation.");
   return data;
@@ -361,14 +393,13 @@ const resources = {
   memory_mb: "Memory (MB)",
 };
 const labelFor = (k) => obj(resources, k, cap(k));
-const valueFor = (k, v) =>
-  v == null
-    ? "Unknown"
-    : k.endsWith("_usd")
-      ? money(v)
-      : Number.isFinite(v) && v !== 0 && Math.abs(v) < 0.00001
-        ? String(v)
-        : fmt(v, 5);
+const exact = (v) => {
+  if (v instanceof RecordedQuantity) return String(v);
+  if (!Number.isFinite(v)) return "Unknown";
+  const pretty = fmt(v, 5);
+  return Number(pretty.replaceAll(",", "")) === v ? pretty : String(v);
+};
+const valueFor = (k, v) => (k.endsWith("_usd") ? money(v) : exact(v));
 const isLimit = (k, use) => k === "candidate_limit" && use[k] == null;
 const isFinding = (e) => ["finding", "decision", "result"].includes(e.kind);
 const isTrial = (e) => e.kind === "experiment" || e.sample;
@@ -810,7 +841,13 @@ function hover(point) {
 function budget(r) {
   const caps = r.plan.limits,
     used = r.usage;
-  const positive = Object.keys(caps).filter((k) => caps[k] > 0 && !isLimit(k, used));
+  const positive = Object.keys(caps).filter(
+    (k) =>
+      Number.isFinite(caps[k]) &&
+      caps[k] > 0 &&
+      (used[k] == null || Number.isFinite(used[k])) &&
+      !isLimit(k, used),
+  );
   const bars = positive
     .slice(0, 3)
     .map((k) => {
@@ -822,6 +859,7 @@ function budget(r) {
     .join("");
   return `<section class="card budget"><div class="cardTitle"><h2>Resource budget</h2>${btn("plan", "Method", "", "link")}</div>
   ${bars}
+  ${[...Object.values(caps), ...Object.values(used)].some((v) => v instanceof RecordedQuantity) ? '<p class="note">Large values are excluded from charts. Check the original figures in the JSON export.</p>' : ""}
   ${dl(
     [...new Set([...positive.slice(3), ...Object.keys(used), ...Object.keys(caps)])]
       .filter((k) => !positive.slice(0, 3).includes(k) && (k in used || k in caps))
@@ -1169,7 +1207,7 @@ function recording(id, n) {
   const full = offlineRuns.find((r) => r.id === id);
   if (!full) throw new ApiError("Choose a run included in this offline copy.");
   if (!n || n === full.seq) return full;
-  return JSON.parse(exportText({ id, seq: n }));
+  return readSnapshot(exportText({ id, seq: n }));
 }
 async function getRun(id, n) {
   const pin = n && id.startsWith("native-") ? "&revision=" + encodeURIComponent(latest.revision) : "";

@@ -14,7 +14,7 @@ from ..records import Metric, Observation, record_from_dict
 from ..rsi import RSIResult
 from ..runtime import ActionResult
 from .learning_host import case_from_record
-from .learning_reasoning import check_model_receipt
+from .learning_reasoning import check_model_receipt, dispatch_marker, usage_scope
 from .learning_records import TaskMeasurement, metric_binding
 from .learning_requests import proposal_request, reasoning_run, reflection_request
 from .learning_results import LearningResult, LearningTerminal, learning_result
@@ -103,6 +103,21 @@ class LearningAttempt:
 
     def report(self) -> FrozenMap:
         """Read-only operator evidence. Never include this projection in proposals."""
+        accounts = []
+        index = 0
+        for operation in self.operations:
+            if operation.action.kind != REASONING_ACTION_KIND:
+                continue
+            recorded = "reasoning_usage" in operation.metadata
+            accounts.append(
+                dict(
+                    request_root=operation.action.input_refs[0].root,
+                    scope=usage_scope(operation),
+                    calls=operation.resource_usage.get("calls"),
+                    usage_index=index if recorded else None,
+                )
+            )
+            index += int(recorded)
         native = self.result.native if self.result else None
         stages: list[dict[str, Any]] = []
         application = None
@@ -141,6 +156,7 @@ class LearningAttempt:
                 if self.result is None
                 else self.inputs.target_snapshot != self.result.strategy_after,
                 "rolled_back": application is not None and application.rollback is not None,
+                "reasoning_accounts": accounts,
                 "reasoning_usage": self._reasoning_metadata("reasoning_usage"),
                 "model_receipts": self._reasoning_metadata("model_receipt"),
                 "historical_only": True,
@@ -248,6 +264,10 @@ def attempt(store: LearningReader, inputs: Observation) -> LearningAttempt:
                 raise ValueError("historical proposal run does not match its frozen inputs")
             for operation in state.results:
                 check_model_receipt(operation, request)
+                if "reasoning_usage_scope" in operation.metadata:
+                    key, marker = dispatch_marker(inputs, operation.action, request.kind)
+                    if store.cached(pass_id, key) != marker:
+                        raise ValueError("reasoning account lacks its dispatch binding")
         operations.extend(state.results)
         if (
             suffix == "reflection"

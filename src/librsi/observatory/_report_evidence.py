@@ -11,7 +11,8 @@ def _value(value: Any) -> str:
     if type(value) is bool:
         return "yes" if value else "no"
     if type(value) is float:
-        return f"{value:.12g}"
+        short = f"{value:.12g}"
+        return short if float(short) == value else repr(value)
     return str(value) if type(value) in (int, str) else "unknown"
 
 
@@ -76,7 +77,12 @@ def _learn_stage(lines: list[str], row: Document) -> None:
         _row(lines, "Context", row, "follow_up_depth history_count feedback_count")
         _roots(lines, row, "predecessor predecessor_input input_root baseline_root")
     elif stage in {"reflection", "hypothesis-generation"}:
-        _row(lines, "Action", row, "action_status failure_class model_evidence uses_reflection")
+        _row(
+            lines,
+            "Action",
+            row,
+            "action_status failure_class model_evidence uses_reflection reasoning_usage_scope",
+        )
         _roots(lines, row, "request_root result_root")
         for i, root in enumerate(row.get("candidate_roots", []), start=1):
             lines.append(f"Candidate {i} root  {root}")

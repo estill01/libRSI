@@ -6,6 +6,7 @@ import math
 import time
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass, fields
 from decimal import Decimal, InvalidOperation, localcontext
 from threading import RLock
@@ -41,6 +42,7 @@ def _text(name: str) -> str:
 _COUNTS = ("evaluations", "model_calls", "tokens")
 _ADDITIVE = (*_COUNTS, "cost_usd", "compute_units")
 _METERED = (*_ADDITIVE, "memory_mb")
+_INVOKING: ContextVar[object | None] = ContextVar("ledger_invocation", default=None)
 
 
 @dataclass(frozen=True)
@@ -159,6 +161,7 @@ class Ledger:
         self._cancelled = False
         self._reserved_mb = Decimal(0)
         self._reservations = 0
+        self._invocations: dict[object, tuple[dict[str, Decimal], set[int]]] | None = None
 
     @property
     def budget(self) -> Budget:
@@ -199,6 +202,61 @@ class Ledger:
         """Read the display values and unrounded charges at the same instant."""
         with self._lock:
             return self.usage, self._total.copy()
+
+    @contextmanager
+    def _invocation_usage(self) -> Iterator[dict[str, int | float]]:
+        """Observe final postings on a reused request account without changing its caps.
+
+        The caller receives a populated report on exit only if there were
+        attributable postings and every reservation closed within the call.
+        The durable account retains all charges even if attribution fails.
+        """
+        key = object()
+        charges: dict[str, Decimal] = {}
+        pending: set[int] = set()
+        usage: dict[str, int | float] = {}
+        with self._lock:
+            start = self._clock()
+            if self._invocations is None:
+                self._invocations = {}
+            self._invocations[key] = charges, pending
+        token = _INVOKING.set(key)
+        try:
+            yield usage
+        finally:
+            _INVOKING.reset(token)
+            with self._lock:
+                if self._invocations.pop(key, None) is not None and charges and not pending:
+                    usage.update(_report(charges), seconds=self._clock() - start)
+
+    def _observe_posting(
+        self, amounts: dict[str, Decimal], reserve: bool, refund: dict[str, Decimal] | None
+    ) -> None:
+        # Called under the ledger lock and decimal context. An unscoped
+        # worker might belong to any current caller of this same account.
+        current = self._invocations
+        assert current is not None
+        key = _INVOKING.get()
+        if key is None or key not in current:
+            current.clear()
+            return
+        charges, pending = current[key]
+        if reserve:
+            pending.add(id(amounts))
+            return
+        if refund is not None:
+            # Each reservation retains this exact maximum until settlement.
+            if id(refund) not in pending:
+                # The hold came from another context. Neither party can
+                # attribute the settlement to its own call in isolation.
+                current.clear()
+                return
+            pending.remove(id(refund))
+        if not charges:
+            charges.update(_amounts())
+        for name in _ADDITIVE:
+            charges[name] += amounts[name]
+        charges["memory_mb"] = max(charges["memory_mb"], amounts["memory_mb"])
 
     def _remaining(self, meter: str) -> Decimal | None:
         with self._lock, localcontext(_ACCOUNTING):
@@ -295,6 +353,8 @@ class Ledger:
                 else:
                     # Concurrent reservations are upper bounds, not observations.
                     node._total["memory_mb"] = max(node._total["memory_mb"], amounts["memory_mb"])
+                if node._invocations:
+                    node._observe_posting(amounts, reserve, refund)
         return excess
 
     def charge(

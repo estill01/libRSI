@@ -530,9 +530,14 @@
       ],
       "acceptance": "A reused reasoning backend must not reassign an earlier charge to a new pass. Treat unconfirmed work separately from settled, pending and zero usage. Retain durable recovery semantics.",
       "verify": "Compare two charges from identical inputs across profiles with the underlying account. Check interrupted and repeated dispatch, shared accounting, concurrent callers and the existing provider adapter.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Two identical requests now report 7 + 7 against a ledger of 14. Concurrent settled and retained calls account for 31 + 100 tokens. Durable intent without a result prevents automatic redispatch. Earlier unmarked requests still depend on the host. Browser preserved 2⁵³ + 1 units and a 7 MB peak.",
+      "evidence": [
+        "docs/implementation/operations/accounting.md",
+        "tests/test_learning_ledger_scope.py",
+        "docs/implementation/operations/browser.py",
+        "tests/test_observe_decision_reports.py::test_retained_model_allowance_stays_unconfirmed"
+      ]
     },
     {
       "id": "D6",
@@ -551,7 +556,7 @@
       ],
       "acceptance": "Run an explicitly bounded local structured generation on synthetic observations. Use the existing validator, experiments and independent checks. Report a rejected proposal if the provider fails. Preserve earlier unstructured failures.",
       "verify": "Predeclare domain, permission, accounting, direct comparator and stop. Check model, proposal, training and verification receipts and confirm replay does no extra work.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },

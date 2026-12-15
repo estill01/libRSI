@@ -64,11 +64,13 @@ const workspace = (() => {
       "compute_units",
       "units",
     ]
-      .filter((k) => Number.isFinite(usage[k]) && usage[k] > 0)
+      .filter(
+        (k) => (Number.isFinite(usage[k]) && usage[k] > 0) || usage[k] instanceof RecordedQuantity,
+      )
       .map((k) =>
         k === "cost_usd" || k === "dollars"
           ? money(usage[k])
-          : fmt(usage[k], 3) +
+          : exact(usage[k]) +
             " " +
             (usage[k] === 1
               ? labelFor(k).toLowerCase().replace(/s$/, "")
