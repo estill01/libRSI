@@ -25,17 +25,17 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 796 distinct named checks, 468 appear in those reports. For 222 of 394 criteria, every named check has a record. For 84 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 802 distinct named checks, 468 appear in those reports. For 219 of 394 criteria, every named check has a record. For 77 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-12, E-13, H-39, H-41, H-42, R-10
+**Locally actionable** · D-12, E-13, H-39, H-42, R-10
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-12, E-13, H-39, H-41, H-42, R-10, X-03, X-04
+1. D-12, E-13, H-39, H-42, R-10, X-03, X-04
 2. R-13, X-05
 3. E-12, R-01, R-12
 4. R-02
@@ -116,7 +116,7 @@ Wave | Task | Needs | State | Effect
 5 | [E-07](#e-07) Trace two real selector adoptions on a favorable fixture | E-04 | measured | mixed
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [H-34](#h-34) Account for dispatch before abrupt process failure | H-33, H-02 | checked | not applicable
-5 | [H-41](#h-41) Count independent support across knowledge records | H-24 | active | not applicable
+5 | [H-41](#h-41) Count independent support across knowledge records | H-24 | checked | not applicable
 5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
@@ -127,7 +127,7 @@ Wave | Task | Needs | State | Effect
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
-7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | planned | not applicable
+7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | active | not applicable
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | active | not applicable
 9 | [R-13](#r-13) Freeze the candidate and compare independent builds | H-39, H-41, H-42, D-10, D-12, R-10, R-11, E-13 | planned | not applicable
 10 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
@@ -1529,9 +1529,20 @@ Related work includes ECO-001, ADP-014.
 
 Traverse evidence cited through previous findings and prevent common observations from buying extra replications. Check withdrawals and preserve independent outcomes.
 
-Different record keys cannot establish independence of hidden inputs.
+Typed support is traced across visible discoveries. Opaque imports and undisclosed correlations still need host review. Legacy transfer rows expose only whole-case digests.
 
 Related work includes KNW-004, KNW-007, KNW-008, KNW-010, KNW-014.
+
+- [`DiscoveryLibrary._replication`](../../../src/librsi/discovery/library.py#L310)
+- [`_claim_evidence`](../../../src/librsi/discovery/retrieval.py#L81)
+- [`DiscoveryLibrary.test_transfer`](../../../src/librsi/discovery/library.py#L374)
+- [`test_replicas_cannot_restate_their_source_or_a_withdrawn_peer`](../../../tests/test_discovery_support.py#L38)
+- [`test_visible_imports_and_active_peers_retain_their_shared_evidence`](../../../tests/test_discovery_support.py#L77)
+- [`test_consolidation_counts_support_once_including_the_rest_of_an_overlapping_row`](../../../tests/test_discovery_support.py#L95)
+- [`test_evidence_walk_handles_deep_and_cyclic_links_without_recursion`](../../../tests/test_discovery_support.py#L110)
+- [`test_transfer_rejects_known_case_reuse_before_spending_and_can_retry_a_failed_call`](../../../tests/test_discovery_support.py#L119)
+- [`test_old_measurements_with_the_same_case_digest_do_not_buy_extra_evidence`](../../../tests/test_discovery_support.py#L160)
+- [`discovery.md`](../../../docs/discovery.md)
 
 ### R-10
 

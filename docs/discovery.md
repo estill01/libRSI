@@ -63,9 +63,24 @@ with DiscoveryLibrary(context="review") as reviewer:
 
 The transfer test counterbalances arm order, stores paired results with
 case digests and reports the mean utility difference with its standard error.
-The host owns fresh sampling and the evaluator version. External experiments
-can use `replicate` with their gain, uncertainty, cost and typed evidence
-references. An exact retry of a recorded replication is idempotent.
+Before charging, `test_transfer` checks each case against its batch and
+the procedure's local measurements, including withdrawn attempts. It checks
+the whole case, a declared `case_id`, `task_id` or `id`, and the payload
+without cosmetic identifiers. Older measurements can establish only a
+whole-case match. A failed callback leaves no completed measurement and
+can be retried. Work already performed remains charged.
+
+For external experiments, `replicate` accepts a gain, uncertainty, cost and
+typed evidence references. It follows supporting evidence through visible
+discoveries and rejects reuse of a source or peer's observations. An exact
+retry of a recorded replication is idempotent. For a descriptive comparison
+on the original sample, use `record` and cite the prior measurement in
+`evidence` so consolidation can identify the overlap.
+
+The host owns fresh sampling, evaluator versioning and coordination between
+concurrent writers. Check independence when studies share related inputs,
+when imports omit underlying measurements, or when a run supplies no typed
+evidence. A new identifier alone cannot establish independence.
 
 ## Inspect history and apply limits
 
@@ -83,8 +98,10 @@ references. An exact retry of a recorded replication is idempotent.
 - `consolidate()` groups matching procedure identities, dependencies and
   requirements. It reports common features of successful runs, recurring
   failure counts, unresolved alternatives and sample statistics in the
-  supplied gain units. Duplicate runs and overlapping sources are flagged and
-  excluded from the pooled estimate. Only pool comparable utility scales.
+  supplied gain units. Within each group the first observation claims its
+  run and supporting inputs. A later row sharing any of them appears in
+  `overlapping` and contributes no gain or failure count. Its other inputs
+  also remain claimed. Only pool comparable utility scales.
 - `invalidate(entry_or_evidence_ref, reason=...)` excludes supporting evidence
   and every dependent conclusion in the current context. A fresh independent
   replication records its parent as lineage and can establish new evidence.

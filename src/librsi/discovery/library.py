@@ -11,18 +11,40 @@ from pathlib import Path
 from statistics import fmean, stdev
 from typing import Any
 
+from ..experimental.evidence import _case_identity
 from ..identity import FrozenMap, canonical_json, digest
 from ..knowledge import KnowledgeQuery, KnowledgeStore, KnowledgeWrite
 from ..records import Observation, RecordRef, deserialize_record, serialize_record
 from ..resources import Ledger
 from ..sqlite_knowledge import SQLiteKnowledgeStore
 from .records import DISCOVERY, Discovery, label, labels, number, subset
-from .retrieval import Generalization, consolidate, relevance
+from .retrieval import Generalization, _claim_evidence, consolidate, relevance
 
 _IMPORT = "discovery.import.v1"
 _INVALID = "discovery.invalidate.v1"
 _TRANSFER = "discovery.transfer.v1"
 _BUNDLE = "librsi.discovery.v1"
+type _Measurements = dict[RecordRef, tuple[RecordRef, ...]]
+
+
+def _fingerprints(case: FrozenMap) -> dict[str, str]:
+    root = digest(case)
+    identity, payload = _case_identity(case)
+    if identity == payload == root:
+        return {"case": root}
+    return {"case": root, "identity": identity, "payload": payload}
+
+
+def _case_refs(row: Mapping[str, Any]) -> tuple[RecordRef, ...]:
+    # Older measurements retain only the digest of the complete case.
+    whole = RecordRef("transfer.input", row["case"])
+    if "identity" not in row:
+        return (whole,)
+    return (
+        whole,
+        RecordRef("transfer.id", row["identity"]),
+        RecordRef("transfer.input", row["payload"]),
+    )
 
 
 def _read_discovery(text: str) -> Discovery:
@@ -58,8 +80,10 @@ class DiscoveryLibrary:
     def __exit__(self, *args: object) -> None:
         self.close()
 
-    def history(self, *, include_invalid: bool = False) -> tuple[Discovery, ...]:
-        """Inspect distinct attempts, including failures, in original recording order."""
+    def _inventory(
+        self, *, include_invalid: bool = True, measurements: _Measurements | None = None
+    ) -> tuple[dict[str, Discovery], set[RecordRef]]:
+        """Read visible discoveries and local withdrawals in the same store snapshot."""
         if type(self._store) is SQLiteKnowledgeStore:
             records = self._store._observations()
         else:
@@ -71,8 +95,13 @@ class DiscoveryLibrary:
             )
         entries: dict[str, Discovery] = {}
         invalid: set[RecordRef] = set()
-        dependents: dict[RecordRef, list[RecordRef]] = defaultdict(list)
         for record in records:
+            if record.kind == _TRANSFER and measurements is not None:
+                if record.value["context"] == self.context:
+                    measurements[record.ref] = tuple(
+                        ref for row in record.value["rows"] for ref in _case_refs(row)
+                    )
+                continue
             if record.kind not in {
                 DISCOVERY,
                 _IMPORT,
@@ -95,17 +124,24 @@ class DiscoveryLibrary:
             else:
                 entry = Discovery.from_record(record)
             entries[entry.root] = entry
-            for ref in entry.evidence:
-                dependents[ref].append(entry.record.ref)
         # Evidence dependencies invalidate transitively. A fresh independent
         # replication keeps its source as provenance, not supporting evidence.
-        if not include_invalid:
+        if not include_invalid and invalid:
+            dependents: dict[RecordRef, list[RecordRef]] = defaultdict(list)
+            for entry in entries.values():
+                for ref in entry.evidence:
+                    dependents[ref].append(entry.record.ref)
             pending = deque(invalid)
             while pending:
                 ref = pending.popleft()
                 if ref.record_type == "observation":
                     entries.pop(ref.root, None)
                 pending.extend(dependents.pop(ref, ()))
+        return entries, invalid
+
+    def history(self, *, include_invalid: bool = False) -> tuple[Discovery, ...]:
+        """Inspect distinct attempts, including failures, in original recording order."""
+        entries, _ = self._inventory(include_invalid=include_invalid)
         return tuple(entries.values())
 
     def get(self, root: str) -> Discovery:
@@ -182,7 +218,9 @@ class DiscoveryLibrary:
         return marker
 
     def consolidate(self) -> tuple[Generalization, ...]:
-        return consolidate(self.history())
+        measurements: _Measurements = {}
+        entries, _ = self._inventory(include_invalid=False, measurements=measurements)
+        return consolidate(tuple(entries.values()), measurements=measurements)
 
     def _applicable(
         self,
@@ -277,19 +315,25 @@ class DiscoveryLibrary:
         *,
         exact_root: str | None = None,
     ) -> None:
-        history = self.history(include_invalid=True)
-        if source not in history:
+        support: _Measurements = {}
+        entries, invalid = self._inventory(measurements=support if evidence else None)
+        if entries.get(source.root) != source:
             raise ValueError("unknown discovery in this context")
-        if any(
-            row.context == self.context
-            and row.run_id == run_id
-            and row.procedure_id == source.procedure_id
-            and row.root != exact_root
-            for row in history
+        if exact_root in entries:
+            return  # An exact retry supplies no new evidence and cannot undo withdrawal.
+        procedure = source.procedure_id
+        prior = [row for row in entries.values() if row.procedure_id == procedure]
+        if run_id == source.run_id or any(
+            row.context == self.context and row.run_id == run_id for row in prior
         ):
             raise ValueError("replication requires an independent run")
-        if run_id == source.run_id or set(evidence).intersection(source.evidence):
-            raise ValueError("replication requires independent evidence and a new run")
+        if evidence:
+            support.update((row.record.ref, row.evidence) for row in entries.values())
+            claimed: set[RecordRef] = set()
+            _claim_evidence((row.record.ref for row in prior), support, claimed)
+            claimed.update(invalid)
+            if _claim_evidence(evidence, support, claimed):
+                raise ValueError("replication requires independent, current evidence")
 
     def replicate(
         self,
@@ -324,7 +368,7 @@ class DiscoveryLibrary:
             cost=cost,
             uncertainty=uncertainty,
         )
-        self._replication(source, run_id, evidence, exact_root=entry.root)
+        self._replication(source, run_id, entry.evidence, exact_root=entry.root)
         return self._append(entry)
 
     def test_transfer(
@@ -341,14 +385,21 @@ class DiscoveryLibrary:
         dependencies: Mapping[str, str] | None = None,
     ) -> Discovery:
         """Measure matched downstream utility on fresh cases supplied by the host."""
-        self._replication(source, label(run_id), ())
         label(family)
         if not subset(source.requirements, features or {}):
             raise ValueError("transfer violates procedure requirements")
         control = FrozenMap(baseline)
         samples = tuple(FrozenMap(case) for case in cases)
-        if len(samples) < 2 or len({digest(case) for case in samples}) != len(samples):
+        if len(samples) < 2:
             raise ValueError("transfer requires distinct matched cases")
+        fingerprints = tuple(_fingerprints(case) for case in samples)
+        refs: set[RecordRef] = set()
+        for fingerprint in fingerprints:
+            marks = _case_refs(fingerprint)
+            if not refs.isdisjoint(marks):
+                raise ValueError("transfer requires distinct matched cases")
+            refs.update(marks)
+        self._replication(source, label(run_id), tuple(refs))
         if digest(control) == digest(source.procedure):
             raise ValueError("transfer needs a different baseline")
         tab = ledger.child(f"transfer:{run_id}")
@@ -363,7 +414,7 @@ class DiscoveryLibrary:
                 scores[name] = number(evaluate(procedure, case))
                 tab.check()
             deltas.append(scores["procedure"] - scores["baseline"])
-            rows.append({"case": digest(case), **scores})
+            rows.append({**fingerprints[index], **scores})
         measurement = Observation(
             kind=_TRANSFER,
             value={

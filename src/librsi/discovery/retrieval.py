@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter, defaultdict
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from statistics import fmean, stdev
 from typing import Any
@@ -78,13 +78,44 @@ class Generalization:
         return stdev(self.gains) / math.sqrt(len(self.gains)) if len(self.gains) > 1 else None
 
 
-def consolidate(entries: Sequence[Discovery]) -> tuple[Generalization, ...]:
+def _claim_evidence(
+    refs: Iterable[RecordRef],
+    support: Mapping[RecordRef, tuple[RecordRef, ...]],
+    claimed: set[RecordRef],
+) -> bool:
+    """Add all visible supporting references and flag overlap with previous claims.
+
+    An already claimed branch includes its ancestors. Traverse new branches
+    even when one overlaps so another record cannot reuse the remaining inputs.
+    Parent lineage describes what was replicated and supplies no measurements.
+    """
+    pending = list(refs)
+    seen: set[RecordRef] = set()
+    overlap = False
+    while pending:
+        ref = pending.pop()
+        if ref in claimed:
+            overlap = True
+        elif ref not in seen:
+            seen.add(ref)
+            pending.extend(support.get(ref, ()))
+    claimed.update(seen)
+    return overlap
+
+
+def consolidate(
+    entries: Sequence[Discovery],
+    *,
+    measurements: Mapping[RecordRef, tuple[RecordRef, ...]] | None = None,
+) -> tuple[Generalization, ...]:
     """Pool only matching implementations and dependency revisions.
 
     Count one outcome per independent run and evidence set. Keep overlapping
     evidence visible for inspection instead of increasing apparent sample size.
     """
     groups: dict[str, list[Discovery]] = defaultdict(list)
+    support = dict(measurements or {})
+    support.update((row.record.ref, row.evidence) for row in entries)
     for entry in entries:
         groups[digest((entry.procedure_id, entry.dependencies, entry.requirements))].append(entry)
     results = []
@@ -95,12 +126,12 @@ def consolidate(entries: Sequence[Discovery]) -> tuple[Generalization, ...]:
         overlapping = []
         for row in group:
             run = (row.context, row.run_id)
-            if run in runs or refs.intersection(row.evidence):
+            overlap = len(group) > 1 and _claim_evidence((row.record.ref,), support, refs)
+            if run in runs or overlap:
                 overlapping.append(row.root)
             else:
                 unique.append(row)
             runs.add(run)
-            refs.update(row.evidence)
         successes = [row for row in unique if row.promising]
         common = {
             k: v

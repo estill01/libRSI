@@ -2210,7 +2210,7 @@
         "H-34",
         "H-40"
       ],
-      "state": "planned",
+      "state": "active",
       "links": [
         "ADP-014",
         "AUD-009"
@@ -2296,7 +2296,7 @@
       "needs": [
         "H-24"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "KNW-004",
         "KNW-007",
@@ -2305,8 +2305,19 @@
         "KNW-014"
       ],
       "acceptance": "Traverse evidence cited through previous findings and prevent common observations from buying extra replications. Check withdrawals and preserve independent outcomes.",
-      "limit": "Different record keys cannot establish independence of hidden inputs.",
-      "refs": [],
+      "limit": "Typed support is traced across visible discoveries. Opaque imports and undisclosed correlations still need host review. Legacy transfer rows expose only whole-case digests.",
+      "refs": [
+        "src/librsi/discovery/library.py::DiscoveryLibrary._replication",
+        "src/librsi/discovery/retrieval.py::_claim_evidence",
+        "src/librsi/discovery/library.py::DiscoveryLibrary.test_transfer",
+        "tests/test_discovery_support.py::test_replicas_cannot_restate_their_source_or_a_withdrawn_peer",
+        "tests/test_discovery_support.py::test_visible_imports_and_active_peers_retain_their_shared_evidence",
+        "tests/test_discovery_support.py::test_consolidation_counts_support_once_including_the_rest_of_an_overlapping_row",
+        "tests/test_discovery_support.py::test_evidence_walk_handles_deep_and_cyclic_links_without_recursion",
+        "tests/test_discovery_support.py::test_transfer_rejects_known_case_reuse_before_spending_and_can_retry_a_failed_call",
+        "tests/test_discovery_support.py::test_old_measurements_with_the_same_case_digest_do_not_buy_extra_evidence",
+        "docs/discovery.md"
+      ],
       "effect": "not applicable"
     },
     "R-10": {
