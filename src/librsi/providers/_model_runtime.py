@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from decimal import Decimal, localcontext
 from typing import Any, cast
 
@@ -13,7 +14,7 @@ from ..identity import FrozenMap, _read_json, digest
 from ..reasoning import REASONING_KINDS, ReasoningRequest, ReasoningResult
 from ..reasoning.prompt import reasoning_prompt, reasoning_result_from_text
 from ..resources import Budget, BudgetExceeded, Cancelled, Ledger
-from ._model_sources import EFFORTS, Completion, Inference, Provider, Row
+from ._model_sources import EFFORTS, Completion, Inference, Provider, Row, _UsageConflict
 from .connections import _ROLES, Connections
 
 _SHAPE = "proposal-envelope-v1"
@@ -96,6 +97,7 @@ class Session:
         self._monitor = monitor
         self._policy = policy
         self._connections = state["connections"]
+        self._investigation = ledger
         self._ledger = ledger.child(
             "reasoning-" + revision,
             Budget(
@@ -303,9 +305,13 @@ class Session:
             ):
                 raise PermissionError("monitored selection changed, review the current policy")
 
-        def binding(expert: Expert, payload: FrozenMap, account: Ledger) -> Reply:
-            nonlocal proposed
-            source, row = eligible[expert.root]
+        # A Runtime executes these attempts sequentially. The pre-dispatch
+        # context and its settlement callback belong to this one request.
+        settle: Callable[..., None] | None = None
+
+        @contextmanager
+        def admission(expert: Expert, account: Ledger) -> Iterator[None]:
+            nonlocal settle
             try:
                 if attempts:
                     self._gate()
@@ -317,6 +323,19 @@ class Session:
             except Exception:
                 # A failed authorization check must never trigger a fallback.
                 raise Cancelled("model authorization unavailable") from None
+            cost = _charge(tokens, eligible[expert.root][1]["usd_per_million"])
+            with account.reserve(tokens=tokens, cost_usd=cost) as bill:
+                settle = bill.settle
+                try:
+                    yield
+                finally:
+                    settle = None
+
+        def binding(expert: Expert, payload: FrozenMap, account: Ledger) -> Reply:
+            nonlocal proposed
+            if settle is None:
+                raise RuntimeError("missing model reservation")
+            source, row = eligible[expert.root]
             cost = _charge(tokens, row["usd_per_million"])
             call = Inference(
                 source.id,
@@ -354,46 +373,59 @@ class Session:
                 cost_source="unknown",
                 status="interrupted",
             )
-            with account.reserve(tokens=tokens, cost_usd=cost) as bill:
-                attempts.append(log)
-                try:
-                    reply = source.invoke(call)
-                    if type(reply) is not Completion:
-                        raise TypeError("invalid completion")
-                except BudgetExceeded:
-                    raise
-                except Exception:
-                    # A failed transport may have incurred cost. Keep the full
-                    # reservation and stop rather than replay an ambiguous call.
-                    log["status"] = "unconfirmed"
-                    return Reply(False)
-                count = reply.tokens if reply.tokens is not None else tokens
-                paid = (
-                    reply.cost_usd
-                    if reply.cost_usd is not None
-                    else _charge(count, row["usd_per_million"])
-                )
-                log.update(
-                    reported=dict(
-                        provider=reply.provider,
-                        model=reply.model,
-                        revision=reply.revision,
-                        effort=reply.effort,
-                    ),
-                    completion_status=reply.status,
-                    tokens=reply.tokens,
-                    cost_usd=reply.cost_usd,
-                    token_source="measured" if reply.tokens is not None else "unknown",
-                    cost_source="measured"
-                    if reply.cost_usd is not None
-                    else "estimated"
-                    if reply.tokens is not None
-                    else "unknown",
-                    charged_tokens=count,
-                    charged_usd=paid,
-                    status="overrun",
-                )
-                bill.settle(tokens=count, cost_usd=paid)
+            attempts.append(log)
+            try:
+                reply = source.invoke(call)
+                if type(reply) is not Completion:
+                    raise TypeError("invalid completion")
+            except BudgetExceeded:
+                raise
+            except _UsageConflict as conflict:
+                count = max(tokens, conflict.largest)
+                paid = _charge(count, row["usd_per_million"])
+                log.update(status="inconsistent usage", charged_tokens=count, charged_usd=paid)
+                settle(tokens=count, cost_usd=paid)
+                return Reply(False)
+            except Exception:
+                # A failed transport may have incurred cost. Keep the full
+                # reservation and stop rather than replay an ambiguous call.
+                log["status"] = "unconfirmed"
+                return Reply(False)
+            count = (
+                reply.tokens if reply.tokens is not None else max(tokens, reply.output_tokens or 0)
+            )
+            paid = (
+                reply.cost_usd
+                if reply.cost_usd is not None
+                else _charge(count, row["usd_per_million"])
+            )
+            log.update(
+                reported=dict(
+                    provider=reply.provider,
+                    model=reply.model,
+                    revision=reply.revision,
+                    effort=reply.effort,
+                ),
+                completion_status=reply.status,
+                tokens=reply.tokens,
+                output_tokens=reply.output_tokens,
+                cost_usd=reply.cost_usd,
+                token_source="measured" if reply.tokens is not None else "unknown",
+                cost_source="measured"
+                if reply.cost_usd is not None
+                else "estimated"
+                if reply.tokens is not None
+                else "unknown",
+                charged_tokens=count,
+                charged_usd=paid,
+                status="overrun",
+            )
+            settle(tokens=count, cost_usd=paid)
+            if reply.output_tokens is not None and reply.output_tokens > output:
+                self._investigation.cancel()
+                raise BudgetExceeded("model exceeded the authorized output limit")
+            log["status"] = "interrupted"
+            account.check()
             if not _match(reply, call):
                 log["status"] = "identity mismatch"
                 return Reply(False)
@@ -402,6 +434,14 @@ class Session:
                 return Reply(False)
             if reply.model is None and source.source != "host":
                 log["status"] = "missing identity"
+                return Reply(False)
+            # Reconcile already incurred work even when permission changed in
+            # flight. Withhold the answer from the host's validation callback.
+            try:
+                self._catalog._pinned(self._revision)
+                check_policy()
+            except Exception:
+                log["status"] = "revoked"
                 return Reply(False)
             try:
                 proposed = parse(reply.text)
@@ -423,6 +463,7 @@ class Session:
             checks={
                 _SHAPE: lambda payload, value, account: proposed is not None and value is not False
             },
+            admission=admission,
         )
         # Refusal at the first checkpoint consumes no provider allowance.
         self._gate()
@@ -440,8 +481,9 @@ class Session:
         )
         try:
             decision = runtime.run(router, req)
-            self._records.append((req, decision))
             receipt.update(status=decision.status, usage=decision.usage)
+            if not decision.served:
+                self._records.append((req, decision))
             if decision.status == "cancelled":
                 raise Cancelled("model operation cancelled")
             if decision.status == "limit":
@@ -454,6 +496,9 @@ class Session:
                 raise
             if not decision.served or proposed is None:
                 raise RuntimeError("model did not produce an admissible proposal")
+            # A host validator can itself revoke authority. Only publish
+            # successful native observations after the final check.
+            self._records.append((req, decision))
             return proposed
         finally:
             self._receipts.append(FrozenMap(receipt))

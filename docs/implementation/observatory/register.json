@@ -371,7 +371,13 @@
         "tests/test_observe_connections_routing.py::test_revoke_before_or_during_dispatch_and_overruns_keep_actual_bill",
         "tests/test_observe_connections_routing.py::test_concurrent_sessions_share_one_budget_and_checkpoints_precede_calls",
         "tests/test_observe_connections_routing.py::test_http_nonanswers_retain_reported_usage_and_never_escalate",
-        "tests/test_observe_connections_routing.py::test_native_qualified_router_overrides_auto_prior_and_suspension_restores_incumbent"
+        "tests/test_observe_connections_routing.py::test_native_qualified_router_overrides_auto_prior_and_suspension_restores_incumbent",
+        "src/librsi/discovery/_routing_runtime.py",
+        "tests/test_observe_model_accounting.py::test_conflicting_counters_never_refund_or_escalate",
+        "tests/test_observe_model_accounting.py::test_output_overrun_inside_total_budget_bills_and_stops",
+        "tests/test_observe_model_accounting.py::test_revocation_blocks_validation_or_withholds_native_success",
+        "tests/test_observe_model_accounting.py::test_no_phantom_model_call_on_denied_fallback",
+        "tests/test_observe_model_accounting.py::test_native_admission_interruption_releases_invoice_and_preserves_exception"
       ]
     },
     {

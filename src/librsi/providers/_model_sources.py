@@ -21,6 +21,14 @@ EFFORTS = ("default", "low", "medium", "high")
 MAX_MODELS = 512
 
 
+class _UsageConflict(ValueError):
+    """Contradictory counters cannot justify a refund."""
+
+    def __init__(self, largest: int):
+        self.largest = largest
+        super().__init__("inconsistent token usage")
+
+
 def identifier(value: object) -> str:
     # IDs can become public in an authorized usage receipt. Reject arbitrary prose.
     if (
@@ -66,6 +74,7 @@ class Completion:
     tokens: int | None = None
     cost_usd: float | None = None
     status: str = "completed"
+    output_tokens: int | None = None
 
     def __post_init__(self) -> None:
         if self.status not in ("completed", "incomplete", "refused", "error"):
@@ -75,10 +84,11 @@ class Completion:
         for item in (self.provider, self.model, self.revision, self.effort):
             if item is not None:
                 identifier(item)
-        if self.tokens is not None and (
-            type(self.tokens) is not int or not 0 <= self.tokens <= 2**53
-        ):
-            raise ValueError("invalid response token count")
+        for count in (self.tokens, self.output_tokens):
+            if count is not None and (type(count) is not int or not 0 <= count <= 2**53):
+                raise ValueError("invalid response token count")
+        if self.tokens is not None and (self.output_tokens or 0) > self.tokens:
+            raise _UsageConflict(self.output_tokens or 0)
         if self.cost_usd is not None and (
             type(self.cost_usd) not in (int, float)
             or not math.isfinite(self.cost_usd)
@@ -210,23 +220,30 @@ def _fetch(
     return result
 
 
-def _tokens(data: Row, family: str) -> int | None:
+def _tokens(data: Row, family: str) -> tuple[int | None, int | None]:
+    """Read the total and output meters independently, including cache traffic."""
     usage = data.get("usage") or {}
-    if "total_tokens" in usage and family != "anthropic":
-        return usage["total_tokens"]
-    keys: tuple[str, ...] = (
+    if not isinstance(usage, dict):
+        raise ValueError("invalid usage document")
+    inputs, outputs = (
         ("prompt_tokens", "completion_tokens")
         if family == "compatible"
         else ("input_tokens", "output_tokens")
     )
-    if not all(key in usage for key in keys):
-        return None
+    keys: tuple[str, ...] = (inputs, outputs)
     if family == "anthropic":
         keys += ("cache_creation_input_tokens", "cache_read_input_tokens")
-    counts = [usage.get(k, 0) for k in keys]
-    if any(type(n) is not int or n < 0 for n in counts):
-        raise ValueError("invalid reported token count")
-    return sum(counts)
+    for key in (*keys, "total_tokens"):
+        if key in usage and (type(usage[key]) is not int or not 0 <= usage[key] <= 2**53):
+            raise ValueError("invalid reported token count")
+    subtotal = sum(usage.get(k, 0) for k in keys)
+    total = usage.get("total_tokens")
+    complete = inputs in usage and outputs in usage
+    if total is not None and (subtotal > total or (complete and subtotal != total)):
+        raise _UsageConflict(max(total, subtotal))
+    if total is None and complete:
+        total = subtotal
+    return total, usage.get(outputs)
 
 
 def _answer(data: Row, family: str) -> Completion:
@@ -238,20 +255,28 @@ def _answer(data: Row, family: str) -> Completion:
     )
 
     def result(text: str = "", status: str = "completed") -> Completion:
+        total, output = _tokens(data, family)
         return Completion(
             text,
             provider=data.get("provider"),
             model=data.get("model"),
             revision=data.get("model_revision"),
             effort=effort,
-            tokens=_tokens(data, family),
+            tokens=total,
             status=status,
+            output_tokens=output,
         )
 
     if data.get("error"):
         return result(status="error")
     if family == "openai":
-        if data.get("status") != "completed" or data.get("incomplete_details"):
+        if data.get("status") != "completed" or data.get("incomplete_details") is not None:
+            return result(status="incomplete")
+        if any(
+            item.get("type") not in {"reasoning", "message"}
+            or item.get("status") not in (None, "completed")
+            for item in data["output"]
+        ):
             return result(status="incomplete")
         outputs = [
             piece for msg in data["output"] if msg["type"] == "message" for piece in msg["content"]
@@ -274,7 +299,11 @@ def _answer(data: Row, family: str) -> Completion:
     (choice,) = data["choices"]
     if choice.get("finish_reason") == "content_filter" or choice["message"].get("refusal"):
         return result(status="refused")
-    if choice.get("finish_reason") != "stop" or choice["message"].get("tool_calls"):
+    if (
+        choice.get("finish_reason") != "stop"
+        or choice["message"].get("tool_calls")
+        or choice["message"].get("function_call")
+    ):
         return result(status="incomplete")
     return result(choice["message"]["content"])
 

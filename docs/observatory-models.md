@@ -79,8 +79,9 @@ unknown.
 
 Automatic escalation is optional. If the first answer fails the proposal
 contract, the native router can try one eligible fallback within the same
-limits. A refusal, a truncated HTTP response, a transport failure with an uncertain bill, a conflicting identity,
-a denied permission or an exhausted allowance stops further attempts.
+limits. A refusal, a truncated HTTP response, a transport failure with an
+uncertain bill, a conflicting identity, a denied permission or an exhausted
+allowance stops further attempts.
 Missing external evidence should stop model work altogether. Set
 `missing_evidence=True` on the Python call in that situation.
 
@@ -182,7 +183,9 @@ revision invalidates pending sessions. Do a fresh review instead of retrying
 an edit automatically. A host may pass `before_send` to check revocation or
 cancellation immediately before each attempt. Already-sent data and external
 work cannot be recalled. A stale result is withheld even if the call incurred
-charges.
+charges. If the settings change while the call is in flight, the validation
+callback gets no answer. A change during validation also prevents the result
+from being returned or entering `session.records` as a successful decision.
 
 A policy accepts up to 32 entries. Each has `provider`, `model` and optional
 `revision`, `effort`, `context`, `quality`, `reliability`, `latency_ms` and
@@ -209,6 +212,8 @@ An operator can register any bounded `Provider` in Python. Its callable
 receives an `Inference` with the approved model, effort, prompt, optional
 structured request, output limit, token and dollar ceilings and timeout.
 Return a `Completion` with only the metadata the service actually supplied.
+Use `tokens` for the total and `output_tokens` for its output component
+when the service reports it. Omit each unavailable counter.
 Use a fresh revision when the implementation changes. The host must enforce
 the deadline and the declared cost ceiling at the service boundary.
 
@@ -248,6 +253,12 @@ prompts, outputs, authorization headers and error bodies.
   and the full output allowance. This deliberately conservative estimate can
   reject a request that a provider's tokenizer would fit.
 - The ledger counts dispatch and verification work as well as model calls.
+  Before each attempt, the native router enters the host's optional
+  `admission(expert, ledger)` context. The model session uses it to check
+  permissions and reserve tokens and dollars. If entry fails, the fixed
+  call reservation is released. A denied fallback can therefore appear
+  in the native trace without a second provider call. Admission callbacks
+  must leave all provider work to the binding.
   Reopening a session on the same investigation ledger and settings revision
   cannot reset the allowance. The calling application owns any longer-term
   or cross-process budget.
@@ -256,6 +267,10 @@ prompts, outputs, authorization headers and error bodies.
   `estimated`. `charged_tokens` and `charged_usd` show the ledger debit.
   If the provider reports neither, the full reservation remains charged.
   A zero local rate does not establish that hardware or time is free.
+- Contradictory token counters invalidate the reply. The ledger keeps at
+  least the reservation and uses the larger count if the provider reports
+  more. A reported output count over the output limit stops the investigation
+  even when the combined token count fits. The actual invoice remains.
 - The provider remains responsible for enforcing the declared bounds.
   A reported overrun is recorded in full and cancels the ledger tree.
   A client timeout cannot prove that a remote service stopped work. Reconcile

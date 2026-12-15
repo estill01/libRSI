@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, ExitStack, contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -110,6 +110,7 @@ class HumanBudget:
 
 type Binding = Callable[[Expert, FrozenMap, Ledger], Reply]
 type Check = Callable[[FrozenMap, Any, Ledger], bool]
+type Admission = Callable[[Expert, Ledger], AbstractContextManager[None]]
 
 
 class Runtime:
@@ -117,6 +118,9 @@ class Runtime:
 
     Invoices are fixed per attempt. Extra variable work must use the supplied
     ledger. The host must enforce external deadlines and authenticate receipts.
+    An optional admission context may reserve variable costs before dispatch.
+    Its entry must not perform the operation. If entry fails, the fixed invoice
+    is released. Once admitted, an interruption retains the fixed charge.
     """
 
     def __init__(
@@ -129,6 +133,7 @@ class Runtime:
         budget: Budget | None = None,
         humans: HumanBudget | None = None,
         human_seconds: float = 0,
+        admission: Admission | None = None,
     ) -> None:
         self.ledger = ledger
         self.bindings = MappingProxyType(dict(bindings))
@@ -137,6 +142,7 @@ class Runtime:
         self.budget = budget
         self.humans = humans or HumanBudget(0)
         self.human_seconds = Decimal(str(number(human_seconds, positive=True)))
+        self.admission = admission
 
     def run_many(
         self, policy: Router, requests: Sequence[Request], *, workers: int = 1
@@ -169,14 +175,21 @@ class _Run:
 
     @contextmanager
     def pay(self, expert: Expert):
-        invoice = dict(expert.invoice)
+        invoice: dict[str, Any] = dict(expert.invoice)
         human = Decimal(str(invoice.pop("human_seconds", 0)))
         # This reservation holds peak memory for the full provider operation.
-        with self.ledger.reserve(**invoice) as work:
+        with self.ledger.reserve(**invoice) as work, ExitStack() as reservations:
             try:
+                if self.host.admission is not None:
+                    reservations.enter_context(self.host.admission(expert, self.ledger))
                 self.host.humans._charge(human, self.human, self.host.human_seconds)
-            except BudgetExceeded:
+            except BaseException as exc:
+                # No binding has run. In particular an exhausted variable
+                # allowance is not a dispatched model call.
                 work.settle()
+                if isinstance(exc, Exception) and not isinstance(exc, BudgetExceeded):
+                    # Admission failures have no authority to try a fallback.
+                    raise Cancelled("route admission failed") from exc
                 raise
             self.human += human
             yield
