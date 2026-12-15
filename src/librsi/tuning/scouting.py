@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import inspect
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -24,7 +25,7 @@ class NoEligibleControls(ValueError):
 
     def __init__(self, skipped: Mapping[str, str]) -> None:
         super().__init__(
-            "no eligible controls, inspect .skipped or register a space or alternatives with prepare"
+            "no eligible controls, inspect .skipped or supply spaces to scout or use prepare"
         )
         self.skipped = FrozenMap(skipped)
 
@@ -49,6 +50,31 @@ def _checked_controls(function: Fn, declaration: ast.arguments) -> FrozenMap:
     return options
 
 
+def _menu(sig: inspect.Signature, space: Mapping[str, Sequence[Any]]) -> FrozenMap:
+    """Freeze explicit choices before the workload can change its own authorization."""
+    if not isinstance(space, Mapping) or not 1 <= len(space) <= 32:
+        raise ValueError("supply one to 32 named controls per function")
+    choices = {}
+    for name, values in space.items():
+        parameter = sig.parameters.get(name)
+        if (
+            type(name) is not str
+            or parameter is None
+            or parameter.kind != parameter.KEYWORD_ONLY
+            or parameter.default is parameter.empty
+        ):
+            raise ValueError("scout controls require named keyword-only parameters with defaults")
+        if (
+            type(values) not in (list, tuple)
+            or not 2 <= len(values) <= 256
+            or any(type(v) not in (int, float, bool, str, type(None)) for v in values)
+        ):
+            raise ValueError("supply a list or tuple of 2 to 256 scalar choices per control")
+        choices[name] = tuple(values)
+    # The regular binder checks for duplicate choices and exact default membership.
+    return FrozenMap(choices)
+
+
 @dataclass(frozen=True, slots=True)
 class Scout:
     """A private ranking. No arguments or answers have been collected by this tool."""
@@ -60,6 +86,7 @@ class Scout:
     _project: Project = field(repr=False)
     _functions: Mapping[str, Fn] = field(repr=False)
     substitutes: FrozenMap = field(default_factory=lambda: FrozenMap({}))
+    _declarations: FrozenMap = field(default_factory=FrozenMap, repr=False)
 
     @property
     def lead(self) -> Opportunity | None:
@@ -88,8 +115,10 @@ class Scout:
                 current, _ = self._project._match(fn, inventory)
                 if current != name or not _fixed(fn, signature(fn)):
                     raise ValueError("implementation changed after profiling")
-        elif parameters(function) != self.controls[component]:
-            raise ValueError("registered controls changed after profiling")
+        else:
+            expected = self._declarations.get(component, self.controls[component])
+            if not _fixed(function, signature(function)) or parameters(function) != expected:
+                raise ValueError("registered controls changed after profiling")
         return capture(
             function,
             name=component,
@@ -107,6 +136,7 @@ def scout(
     workload: Fn | ProfileReport,
     *,
     allow: Sequence[Fn],
+    spaces: Mapping[Fn, Mapping[str, Sequence[Any]]] | None = None,
     match_tests: bool = False,
     minimum_calls: int = 3,
     minimum_time_coverage: float = 0.5,
@@ -114,7 +144,9 @@ def scout(
     """Run one authorized profile, or reuse one. Only allowlisted functions are eligible.
 
     A plain fixed-signature Python function is eligible when it matches the
-    approved project and exposes usable keyword-only Literal controls. With
+    approved project and exposes usable keyword-only Literal controls or a
+    host-supplied finite menu. An entry in spaces replaces all inferred
+    controls on that function and must include each selected default. With
     match_tests=True, also precheck control-specific assertions and compare
     functions without controls whose supported local tests and signatures
     match. This authorizes reading literal examples
@@ -125,6 +157,12 @@ def scout(
         raise TypeError("match_tests requires explicit permission to compare test inputs")
     if not isinstance(allow, Sequence) or not 1 <= len(allow) <= 64:
         raise ValueError("supply one to 64 trusted functions")
+    if spaces is None:
+        spaces = {}
+    if not isinstance(spaces, Mapping) or any(
+        not any(fn is allowed for allowed in allow) for fn in spaces
+    ):
+        raise ValueError("spaces must map only explicitly allowed functions to control menus")
     if type(minimum_time_coverage) not in (float, int) or not 0 <= minimum_time_coverage <= 1:
         raise ValueError("expected minimum time coverage between zero and one")
     if type(minimum_calls) is not int or minimum_calls < 1:
@@ -132,6 +170,7 @@ def scout(
     snapshot = project if isinstance(project, Project) else Project.inspect(project)
     inventory = snapshot._current()
     controls: dict[str, FrozenMap] = {}
+    declarations: dict[str, FrozenMap] = {}
     functions: dict[str, Fn] = {}
     skipped: dict[str, str] = {}
     unconfigured: dict[str, Fn] = {}
@@ -142,9 +181,14 @@ def scout(
             raise ValueError("register each operation once")
         sig = signature(function)
         if not _fixed(function, sig):
+            if function in spaces:
+                raise ValueError("scout controls require a plain function with a fixed signature")
             skipped[name] = "variable-signature"
             continue
         knobs = _checked_controls(function, declaration)
+        if function in spaces:
+            declarations[name] = knobs
+            knobs = _menu(sig, spaces[function])
         if not knobs:
             unconfigured[name] = function
             skipped[name] = "no-matching-tests" if match_tests else "no-literal-controls"
@@ -161,6 +205,7 @@ def scout(
         for name in sorted(incompatible):
             skipped[name] = "incompatible-project-tests"
             del controls[name], functions[name]
+            declarations.pop(name, None)
     for name, others in substitutes.items():
         function = unconfigured[name]
         controls[name] = FrozenMap({"method": ("current", *others)})
@@ -182,7 +227,7 @@ def scout(
     inventory = snapshot._current()
     for name, function in functions.items():
         component, declaration = snapshot._match(function, inventory)
-        expected = {} if name in substitutes else controls[name]
+        expected = {} if name in substitutes else declarations.get(name, controls[name])
         if (
             component != name
             or not _fixed(function, signature(function))
@@ -213,4 +258,5 @@ def scout(
         snapshot,
         MappingProxyType(functions),
         FrozenMap(substitutes),
+        FrozenMap(declarations),
     )

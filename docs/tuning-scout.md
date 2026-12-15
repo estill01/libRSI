@@ -94,7 +94,9 @@ else:
    and the map must cover at least half of observed self time. Use
    `minimum_calls` and `minimum_time_coverage` to set explicit thresholds.
    Inspect `ranking.controls` before replay. The allowed operations must
-   be safe across **all** declared choices. For functions without controls, see the
+   be safe across **all** approved choices. For unannotated keyword-only
+   defaults, [supply a menu](#approve-settings-without-changing-the-function).
+   For functions without controls, see the
    [implementation comparison](#find-another-implementation-without-adding-any-settings)
    or use [prepare](tuning.md) with a host-defined menu. When no controls
    are eligible, `scout` raises `NoEligibleControls` before profiling.
@@ -121,6 +123,43 @@ else:
    configurations each visit 8 development, 4 qualification and 8
    verification stores up to three times, giving at most 120 calls.
    The host owns both original replays and their separate costs.
+
+## Approve settings without changing the function
+
+Suppose your application already calls
+`pack(order, *, batch=1, compact=False)`. To compare a few batch sizes
+and explicitly opt into the existing compact mode, supply the imported
+function and the choices you have reviewed.
+
+```python
+ranking = scout(
+    "./app", initial_workload,
+    allow=[pack],
+    spaces={pack: {"batch": [1, 4, 8], "compact": [False, True]}},
+)
+if ranking.lead:
+    print(ranking.controls[ranking.lead.component])
+    window = ranking.capture()
+    print(window.collect(fresh_workload))
+    trial = window.prepare()
+    print(trial.plan["maximum_calls"])
+```
+
+Each menu **replaces** all inferred controls for that function. To vary
+only `batch`, omit `compact` from the menu. Unlisted parameters keep their
+observed values. Other functions in `allow` retain ordinary discovery.
+Scouting never infers boolean switches. Approve every combination and keep
+operational permissions outside the menu.
+
+Only functions in `allow` can have a menu. Choose 1–32 keyword-only
+parameters with literal defaults. For each, supply a list or tuple of
+2–256 distinct finite scalar values (strings, integers, floats, booleans
+or `None`). Include the original default with its exact type. For example,
+`0` cannot stand in for `False`. The menu is checked and frozen before
+profiling. Later edits to your lists have no effect. Project tests,
+source freshness and the separate approval for `trial.run()` still apply.
+Use [prepare](tuning.md) for positional-or-keyword settings, continuous
+ranges or controls that require an explicit initial configuration.
 
 ## Find another implementation without adding any settings
 
@@ -153,7 +192,7 @@ for the approved functions. The default is off. With this option enabled,
 scout also checks [control-specific tests](tuning-project.md#tests-that-select-a-control)
 before profiling and skips components with `incompatible-project-tests`.
 With it disabled, the control-specific check first runs when you open a
-project capture. For functions without Literal controls, the profiler
+project capture. For functions without inferred or approved controls, the profiler
 can rank an alternative implementation plan when all these conditions hold.
 
 * Both functions have the same argument names, positions, modes and defaults.

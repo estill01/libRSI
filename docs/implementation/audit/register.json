@@ -1148,6 +1148,7 @@
         "H-65",
         "H-66",
         "H-67",
+        "H-68",
         "R-01",
         "R-04",
         "R-05",
@@ -4305,7 +4306,7 @@
         "D-12",
         "D-17"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "DSC-016",
         "B36",
@@ -4313,8 +4314,15 @@
       ],
       "acceptance": "Accept a bounded menu of approved settings on a trusted function without a literal type annotation. Reject unapproved and unstable inputs before dispatch. Verify the chosen change against independent checks.",
       "limit": "Only fixed synchronous functions and approved defaulted keyword-only settings are eligible for automatic capture.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "docs/tuning-scout.md",
+        "src/librsi/tuning/scouting.py::_menu",
+        "tests/test_tuning_scout_spaces.py::test_frozen_explicit_switches_survive_profiling_collection_and_qualification",
+        "tests/test_tuning_scout_spaces.py::test_menu_replaces_only_its_function_controls_and_respects_project_tests",
+        "tests/test_tuning_scout_spaces.py::test_invalid_function_controls_defaults_and_choices_never_start_workload",
+        "tests/test_tuning_scout_spaces.py::test_explicit_menu_does_not_waive_source_and_default_checks"
+      ],
+      "effect": "not applicable"
     },
     "R-22": {
       "title": "Qualify the revised budget and onboarding paths in a fresh installation",
@@ -4324,6 +4332,7 @@
         "D-21",
         "H-66",
         "H-67",
+        "H-68",
         "E-33"
       ],
       "state": "planned",
@@ -4390,6 +4399,21 @@
       ],
       "acceptance": "Report the break-even count and preflight a proposed selector study against funded comparable searches. Check case granularity, probe depth, price and direct alternatives without giving unearned credit for adoption.",
       "limit": "An application call is not necessarily a search. The host must identify genuinely comparable future work. A plausible investment does not establish transfer.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "H-68": {
+      "title": "Check guardrails on the exact typed candidate",
+      "needs": [
+        "H-53"
+      ],
+      "state": "active",
+      "links": [
+        "EVA-012",
+        "LIF-008"
+      ],
+      "acceptance": "Avoid treating False, zero and other numerically equal but distinct settings as a shared baseline. Verify that a challenger violating a constraint on fresh observations cannot become active.",
+      "limit": "Preserving typed identities cannot establish that an external evaluator was correct or that its cases were independent.",
       "refs": [],
       "effect": "untested"
     }
