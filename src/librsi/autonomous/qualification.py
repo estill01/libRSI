@@ -45,6 +45,11 @@ class Survey:
 
     def sample(self, config: Config, case: Any, ledger: Ledger, *, development: bool) -> FrozenMap:
         ledger.charge(compute_units=1)
+        return self._evaluate(config, case, ledger, development=development)
+
+    def _evaluate(
+        self, config: Config, case: Any, ledger: Ledger, *, development: bool
+    ) -> FrozenMap:
         actual = self.request.target.execute(config, case, ledger)
         if development and isinstance(self.evaluator, CalibratedEvaluator):
             return self.evaluator.development(actual, case, ledger=ledger)
@@ -58,7 +63,8 @@ class Survey:
             account = journal.ledger.child(stage)
             if stage != "development":
                 account.charge(evaluations=1, operation_id=digest(["batch", stage, config]))
-            row = self.sample(config, case, account, development=stage == "development")
+            journal.issue(stage, key)
+            row = self._evaluate(config, case, account, development=stage == "development")
             journal.record(key, row)
         return row
 

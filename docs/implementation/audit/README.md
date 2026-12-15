@@ -25,13 +25,13 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 782 distinct named checks, 468 appear in those reports. For 226 of 394 criteria, every named check has a record. For 90 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 786 distinct named checks, 468 appear in those reports. For 226 of 394 criteria, every named check has a record. For 88 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. E-12, H-34, R-01, X-03, X-04
+1. E-12, E-13, H-39, R-01, R-09, X-03, X-04
 2. R-02, X-05
 3. R-03
 
@@ -86,6 +86,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-38](#h-38) Decline a search observation after branch cancellation | H-02 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
+3 | [R-09](#r-09) Recover the adaptive implementation and package history | A-05 | active | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
 4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | checked | not applicable
@@ -106,17 +107,19 @@ Wave | Task | Needs | State | Effect
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05, E-08, E-09, E-10 | measured | mixed
 5 | [E-07](#e-07) Trace two real selector adoptions on a favorable fixture | E-04 | measured | mixed
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
-5 | [H-34](#h-34) Account for dispatch before abrupt process failure | H-33, H-02 | planned | not applicable
+5 | [H-34](#h-34) Account for dispatch before abrupt process failure | H-33, H-02 | checked | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
 6 | [D-08](#d-08) Challenge recommendations on fresh workload and cost panels | D-04, E-05 | checked | not applicable
+6 | [E-13](#e-13) Bound the value of selector research for checkpoint recovery | H-27, E-09 | active | untested
+6 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
-8 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, E-02, E-04, E-05, E-06, E-07, E-11, E-12, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, R-01, R-04, R-05, R-06, R-07, R-08, X-01, X-02 | planned | not applicable
+8 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, R-01, R-04, R-05, R-06, R-07, R-08, R-09, X-01, X-02 | planned | not applicable
 9 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -1328,14 +1331,14 @@ Two order-reversed pairs at 300 cases per split averaged 2,488 to 992 ms CPU wit
 
 Related work includes AUD-009, ADP-014.
 
-- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L170)
+- [`Journal._body`](../../../src/librsi/autonomous/journal.py#L256)
 - [`EvidenceLedger._checkpoint_revision`](../../../src/librsi/experimental/evidence.py#L68)
 - [`journal.py`](../../../benchmarks/journal.py)
 - [`journal.md`](../../../docs/journal.md)
 - [`test_large_checkpoints_preserve_every_legacy_byte_and_refresh_evidence`](../../../tests/test_journal_checkpoints.py#L49)
-- [`test_large_interruption_resumes_across_writers`](../../../tests/test_journal_checkpoints.py#L83)
-- [`test_large_interrupted_evidence_is_verified_before_reuse`](../../../tests/test_journal_checkpoints.py#L98)
-- [`test_large_checkpoint_failure_rolls_back_sample_and_retains_attempt`](../../../tests/test_journal_checkpoints.py#L113)
+- [`test_large_interruption_resumes_across_writers`](../../../tests/test_journal_checkpoints.py#L86)
+- [`test_large_interrupted_evidence_is_verified_before_reuse`](../../../tests/test_journal_checkpoints.py#L101)
+- [`test_large_checkpoint_failure_rolls_back_sample_and_retains_attempt`](../../../tests/test_journal_checkpoints.py#L116)
 - [`journal-cache.json`](../../../docs/implementation/audit/evidence/journal-cache.json)
 
 ### H-34
@@ -1344,9 +1347,20 @@ Related work includes AUD-009, ADP-014.
 
 End a process between sample dispatch and result commit. Fail closed when callback cost is unknown. Never exceed the authorized budget on recovery.
 
-A durable record cannot cancel an external effect or prove what the host already did.
+Native case dispatch charges before host work. The owner must recover any missing host invoice. Previously untracked attempts, selector and monitoring protocols need independent review.
 
 Related work includes ECO-001, ADP-014.
+
+- [`Journal.issue`](../../../src/librsi/autonomous/journal.py#L427)
+- [`RSI.reconcile_measurement`](../../../src/librsi/autonomous/client.py#L290)
+- [`test_hard_exit_requires_exact_receipt_and_new_paid_attempt`](../../../tests/test_measurement_issuance.py#L87)
+- [`test_hard_exit_cannot_renew_exhausted_compute`](../../../tests/test_measurement_issuance.py#L134)
+- [`test_hard_exit_after_commit_replays_without_renewing_attempt`](../../../tests/test_measurement_issuance.py#L150)
+- [`test_reconciliation_records_actual_overrun_and_revokes_authority`](../../../tests/test_measurement_issuance.py#L159)
+- [`test_reconciliation_cannot_restore_stale_authority`](../../../tests/test_measurement_issuance.py#L180)
+- [`test_issue_failure_prevents_execution_and_releases_unused_charge`](../../../tests/test_measurement_issuance.py#L199)
+- [`journal.md`](../../../docs/journal.md)
+- [`journal-issuance.json`](../../../docs/implementation/audit/evidence/journal-issuance.json)
 
 ### H-35
 
@@ -1421,3 +1435,33 @@ Related work includes SRC-008, ECO-010.
 - [`test_final_score_from_a_stopped_strategy_is_neither_applied_nor_saved`](../../../tests/test_search_branch_completion.py#L20)
 - [`test_manual_tell_after_parent_cancellation_does_not_update_portfolio`](../../../tests/test_search_branch_completion.py#L67)
 - [`test_previously_saved_peer_answer_survives_later_branch_cancellation`](../../../tests/test_search_branch_completion.py#L80)
+
+### H-39
+
+**Avoid repeated writes of immutable split identities**
+
+Offer compact checkpoints while preserving exact request and exposure checks on resume. Exercise legacy replay and interrupted mixed-version readers. Measure writes, time and memory.
+
+Keep older readers on compatible profiles and preserve a pre-upgrade snapshot.
+
+Related work includes ADP-014, AUD-009.
+
+### E-13
+
+**Bound the value of selector research for checkpoint recovery**
+
+Price a minimum research invoice against an optimistic ceiling available from all legal intervals. Compare frozen direct choices with fair reinvestment under normal and adverse faults.
+
+A ceiling can rule out a pilot in scope. It cannot establish that a practical learned policy works.
+
+Related work includes E2E-009.
+
+### R-09
+
+**Recover the adaptive implementation and package history**
+
+Replay the preserved dependencies and five study inventories. Verify the handoff and rebuild the original wheel, installed examples, source archive and tracker identities where possible.
+
+A missing original compressed archive cannot be compared by unpacking newer files.
+
+Related work includes ADP-019, ADP-020.

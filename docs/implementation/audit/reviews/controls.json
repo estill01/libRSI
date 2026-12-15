@@ -308,7 +308,9 @@
       "src/librsi/resources/ledger.py::Ledger.resume",
       "src/librsi/resources/ledger.py::Ledger.account_result",
       "src/librsi/resources/ledger.py::Ledger.account_usage",
-      "src/librsi/distributed/queue.py::ExperimentQueue._settle"
+      "src/librsi/distributed/queue.py::ExperimentQueue._settle",
+      "src/librsi/autonomous/journal.py::Journal.issue",
+      "src/librsi/autonomous/client.py::RSI.reconcile_measurement"
     ],
     "tests": [
       "tests/test_resources.py::test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items",
@@ -319,10 +321,14 @@
       "tests/test_audit_invoices.py::test_overrun_blocks_authority_without_losing_other_meters",
       "tests/test_audit_invoices.py::test_concurrent_retries_do_not_reopen_a_late_invoice",
       "tests/test_audit_invoices.py::test_worker_failure_reconciles_overrun_and_freezes_siblings",
-      "tests/test_audit_invoices.py::test_replayed_overrun_failure_cannot_reopen_or_retry"
+      "tests/test_audit_invoices.py::test_replayed_overrun_failure_cannot_reopen_or_retry",
+      "tests/test_measurement_issuance.py::test_hard_exit_requires_exact_receipt_and_new_paid_attempt",
+      "tests/test_measurement_issuance.py::test_hard_exit_cannot_renew_exhausted_compute",
+      "tests/test_measurement_issuance.py::test_hard_exit_after_commit_replays_without_renewing_attempt",
+      "tests/test_measurement_issuance.py::test_reconciliation_records_actual_overrun_and_revokes_authority"
     ],
     "verdict": "covered",
-    "finding": "The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill.",
+    "finding": "The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill. An abrupt process exit inside a native case leaves a paid, unresolved attempt. A matching host receipt can settle missing usage once. A repeated call consumes a fresh unit and cannot renew exhausted compute.",
     "gap": ""
   },
   "ECO-002": {

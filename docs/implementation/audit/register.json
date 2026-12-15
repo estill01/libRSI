@@ -1038,6 +1038,7 @@
         "E-07",
         "E-11",
         "E-12",
+        "E-13",
         "H-10",
         "H-11",
         "H-12",
@@ -1067,12 +1068,14 @@
         "H-36",
         "H-37",
         "H-38",
+        "H-39",
         "R-01",
         "R-04",
         "R-05",
         "R-06",
         "R-07",
         "R-08",
+        "R-09",
         "X-01",
         "X-02"
       ],
@@ -2072,14 +2075,25 @@
         "H-33",
         "H-02"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "ECO-001",
         "ADP-014"
       ],
       "acceptance": "End a process between sample dispatch and result commit. Fail closed when callback cost is unknown. Never exceed the authorized budget on recovery.",
-      "limit": "A durable record cannot cancel an external effect or prove what the host already did.",
-      "refs": [],
+      "limit": "Native case dispatch charges before host work. The owner must recover any missing host invoice. Previously untracked attempts, selector and monitoring protocols need independent review.",
+      "refs": [
+        "src/librsi/autonomous/journal.py::Journal.issue",
+        "src/librsi/autonomous/client.py::RSI.reconcile_measurement",
+        "tests/test_measurement_issuance.py::test_hard_exit_requires_exact_receipt_and_new_paid_attempt",
+        "tests/test_measurement_issuance.py::test_hard_exit_cannot_renew_exhausted_compute",
+        "tests/test_measurement_issuance.py::test_hard_exit_after_commit_replays_without_renewing_attempt",
+        "tests/test_measurement_issuance.py::test_reconciliation_records_actual_overrun_and_revokes_authority",
+        "tests/test_measurement_issuance.py::test_reconciliation_cannot_restore_stale_authority",
+        "tests/test_measurement_issuance.py::test_issue_failure_prevents_execution_and_releases_unused_charge",
+        "docs/journal.md",
+        "docs/implementation/audit/evidence/journal-issuance.json"
+      ],
       "effect": "not applicable"
     },
     "H-35": {
@@ -2175,6 +2189,51 @@
         "tests/test_search_branch_completion.py::test_manual_tell_after_parent_cancellation_does_not_update_portfolio",
         "tests/test_search_branch_completion.py::test_previously_saved_peer_answer_survives_later_branch_cancellation"
       ],
+      "effect": "not applicable"
+    },
+    "H-39": {
+      "title": "Avoid repeated writes of immutable split identities",
+      "needs": [
+        "H-34"
+      ],
+      "state": "planned",
+      "links": [
+        "ADP-014",
+        "AUD-009"
+      ],
+      "acceptance": "Offer compact checkpoints while preserving exact request and exposure checks on resume. Exercise legacy replay and interrupted mixed-version readers. Measure writes, time and memory.",
+      "limit": "Keep older readers on compatible profiles and preserve a pre-upgrade snapshot.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "E-13": {
+      "title": "Bound the value of selector research for checkpoint recovery",
+      "needs": [
+        "H-27",
+        "E-09"
+      ],
+      "state": "active",
+      "links": [
+        "E2E-009"
+      ],
+      "acceptance": "Price a minimum research invoice against an optimistic ceiling available from all legal intervals. Compare frozen direct choices with fair reinvestment under normal and adverse faults.",
+      "limit": "A ceiling can rule out a pilot in scope. It cannot establish that a practical learned policy works.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "R-09": {
+      "title": "Recover the adaptive implementation and package history",
+      "needs": [
+        "A-05"
+      ],
+      "state": "active",
+      "links": [
+        "ADP-019",
+        "ADP-020"
+      ],
+      "acceptance": "Replay the preserved dependencies and five study inventories. Verify the handoff and rebuild the original wheel, installed examples, source archive and tracker identities where possible.",
+      "limit": "A missing original compressed archive cannot be compared by unpacking newer files.",
+      "refs": [],
       "effect": "not applicable"
     }
   }

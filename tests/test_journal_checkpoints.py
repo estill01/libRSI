@@ -68,7 +68,10 @@ def test_large_checkpoints_preserve_every_legacy_byte_and_refresh_evidence(tmp_p
         assert (body, root) == (canonical_json(expected), digest(expected))
         state = json.loads(body)
         assert state["evidence"]["version"] == 1
-        assert count == Ledger.resume(state["ledger"]).usage["compute_units"]
+        document = state["ledger"]
+        pending = int("issued_measurement_v1" in document)
+        account = Ledger.resume(document.get("checkpoint", document))
+        assert count + pending == account.usage["compute_units"]
         counts.add(count)
         roots.add(state["evidence"]["root"])
 

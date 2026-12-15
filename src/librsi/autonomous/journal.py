@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 from ..errors import MeasurementStorageError
 from ..experimental import EvidenceLedger
 from ..identity import FrozenMap, canonical_json, digest
-from ..resources import Ledger
+from ..resources import BudgetExceeded, Ledger
 from . import adaptation
 from .contracts import Request, Result, Target, label
 
@@ -66,6 +66,90 @@ def _checked(raw: str, expected: str) -> dict[str, Any]:
     return data
 
 
+class UnresolvedMeasurement(MeasurementStorageError):
+    """A case was authorized, but the process left no conclusive invoice."""
+
+    def __init__(self, run_id: str, stage: str, key: str, operation_id: str) -> None:
+        super().__init__(
+            f"unresolved {stage} measurement {operation_id}, reconcile its charges before retrying"
+        )
+        self.run_id = run_id
+        self.stage = stage
+        self.key = key
+        self.operation_id = operation_id
+
+
+def _account(state: dict[str, Any]) -> tuple[Ledger, UnresolvedMeasurement | None]:
+    document = state["ledger"]
+    if "issued_measurement_v1" not in document:
+        return Ledger.resume(document), None
+    issued = document["issued_measurement_v1"]
+    if "result" in state or set(document) != {"issued_measurement_v1", "checkpoint"}:
+        raise ValueError("invalid pending measurement")
+    stage, key = label(issued["stage"]), label(issued["key"])
+    account = Ledger.resume(document["checkpoint"])
+    if account.child(stage).usage["compute_units"] < 1:
+        raise ValueError("missing measurement authorization")
+    operation = digest([state["identity"], state["run_id"], document])
+    return account, UnresolvedMeasurement(state["run_id"], stage, key, operation)
+
+
+def reconcile_measurement(
+    db: sqlite3.Connection,
+    target: Target,
+    run_id: str,
+    operation_id: str,
+    additional_usage: Mapping[str, int | float],
+) -> None:
+    """Abandon one unobserved outcome and post its missing charges under the owner lease."""
+    if not isinstance(additional_usage, Mapping) or set(additional_usage) - {
+        "compute_units",
+        "model_calls",
+        "cost_usd",
+        "tokens",
+        "memory_mb",
+        "evaluations",
+    }:
+        raise ValueError("supply only missing measurement charges")
+    usage: dict[str, Any] = dict(additional_usage)
+    db.execute("BEGIN IMMEDIATE")
+    row = db.execute(
+        "SELECT body,root FROM runs WHERE id=? AND name=?", (run_id, target.name)
+    ).fetchone()
+    if row is None:
+        raise KeyError(run_id)
+    state = _checked(*row)
+    if (
+        state["run_id"] != run_id
+        or state["request"]["target"] != target.root
+        or digest(state["request"]) != state["identity"]
+    ):
+        raise ValueError("measurement belongs to another target or request")
+    receipts = state.setdefault("measurement_receipts_v1", {})
+    if operation_id in receipts:
+        if digest(receipts[operation_id]["additional_usage"]) != digest(usage):
+            raise ValueError("conflicting measurement charges")
+        return
+    account, pending = _account(state)
+    if pending is None or pending.operation_id != operation_id:
+        raise ValueError("no matching unresolved measurement")
+    # The native unit was already billed before dispatch. A real overrun
+    # must stay on the books even though it revokes all further authority.
+    failure = None
+    try:
+        account.child(pending.stage).account_usage(**usage)
+    except BudgetExceeded as error:
+        failure = error
+    receipts[operation_id] = dict(stage=pending.stage, key=pending.key, additional_usage=usage)
+    state["ledger"] = account.checkpoint()
+    db.execute(
+        "UPDATE runs SET body=?,root=? WHERE id=?", (canonical_json(state), digest(state), run_id)
+    )
+    db.commit()
+    if failure is not None:
+        raise failure
+
+
 def history(directory: Path, target: str | None = None) -> tuple[dict[str, Any], ...]:
     path = directory / "investigations.sqlite"
     if not path.exists():
@@ -114,6 +198,7 @@ class Journal:
         )
         self._cache_evidence = sum(map(len, rosters)) >= 64
         self._snapshot: _EvidenceSnapshot | None = None
+        self._issuing: dict[str, str] | None = None
         identity = digest(request.identity)
         db.execute("BEGIN IMMEDIATE")
         existing = db.execute("SELECT body,root FROM runs WHERE id=?", (run_id,)).fetchone()
@@ -158,9 +243,10 @@ class Journal:
             self.state = _checked(*existing)
             if self.state["identity"] != identity or self.state["run_id"] != run_id:
                 raise ValueError("run id already names a different objective, workload or policy")
-            self.ledger = Ledger.resume(self.state["ledger"])
-            saved = EvidenceLedger.from_dict(self.state["evidence"])
-            self.evidence = saved
+            self.evidence = EvidenceLedger.from_dict(self.state["evidence"])
+            self.ledger, pending = _account(self.state)
+            if pending is not None:
+                raise pending
         self.baseline = FrozenMap(self.state["baseline"])
 
     @property
@@ -194,6 +280,13 @@ class Journal:
 
     def save(self) -> None:
         self.state["ledger"] = self.ledger.checkpoint()
+        if self._issuing is not None:
+            # A prior reader must fail closed on an unfinished callback. A
+            # side field beside a valid ledger would let it retry blindly.
+            self.state["ledger"] = {
+                "issued_measurement_v1": self._issuing,
+                "checkpoint": self.state["ledger"],
+            }
         # identity.digest hashes canonical UTF-8. Reuse the exact body about
         # to be committed instead of encoding the entire run twice per case.
         body = self._body()
@@ -330,6 +423,22 @@ class Journal:
             return FrozenMap(value)
         except (sqlite3.Error, TypeError, ValueError) as exc:
             raise MeasurementStorageError("cannot recover recorded measurement") from exc
+
+    def issue(self, stage: str, key: str) -> None:
+        """Persist the attempt before handing control to the target or evaluator."""
+        previous = self.ledger.checkpoint()
+        self.ledger.child(stage).charge(compute_units=1)
+        self._issuing = {"stage": stage, "key": key}
+        try:
+            self.save()
+        except sqlite3.Error as exc:
+            self.db.rollback()
+            self.ledger = Ledger.resume(previous)
+            raise MeasurementStorageError("cannot authorize measurement") from exc
+        finally:
+            # A normal result or Python exception checkpoints the final
+            # local bill. Hard exits leave the issued envelope on disk.
+            self._issuing = None
 
     def record(self, key: str, value: FrozenMap) -> None:
         # Commit the measurement and the updated resource ledger together.
