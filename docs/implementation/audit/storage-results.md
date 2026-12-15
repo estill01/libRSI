@@ -123,3 +123,23 @@ python -IB "$a/profile_modes.py" --compare "$first"/dist/*.whl "$candidate"/dist
 
 This probe loads each verified wheel in its own directory and checks every imported
 libRSI module origin. It includes no large regression suite or remote calls.
+
+## Follow-up protocol for the replay regression
+
+The unmodified comparison found a slowdown in Discovery replay after a retry.
+To isolate that cost, [replay_cost.py](replay_cost.py) uses the same two
+builds (`f8d87c0` and `267148e`), dependency lock, 16-round fixture and
+baseline / candidate / candidate / baseline order. Within a block it uses
+four fresh profiles. Retain the first and evaluate the last three. In each
+profile time the original sequence through replay and count collections by
+generation. Then collect once, issue eight more replays of the unchanged state
+without any intervening retry, and require the same answers, bill and callback
+order. Leave automatic garbage collection enabled throughout. Summarize median
+elapsed and CPU time for the first and isolated operations separately.
+The extra series precedes restart. Do not compare restart times to the original
+sequence. A collection in a timer can explain variation without proving its origin.
+
+~~~sh
+python -IB docs/implementation/audit/replay_cost.py --candidate "$candidate" \
+    --cpu 0 --output "$candidate/replay-cost.json"
+~~~

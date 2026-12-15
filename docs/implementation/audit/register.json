@@ -1108,6 +1108,7 @@
         "R-12",
         "R-13",
         "R-14",
+        "R-15",
         "X-01",
         "X-02"
       ],
@@ -2872,6 +2873,23 @@
         "tests/test_audit_installed_candidate.py::test_installed_timing_and_decision_cannot_be_substituted"
       ],
       "effect": "not applicable"
+    },
+    "R-15": {
+      "title": "Separate Discovery replay latency from retry costs",
+      "needs": [
+        "R-14"
+      ],
+      "state": "active",
+      "links": [
+        "REV-3"
+      ],
+      "acceptance": "Record first and isolated replays with normal garbage collection, the same callback order, fresh profiles and unchanged results. Preserve adverse timings.",
+      "limit": "Repeating a read on a local profile cannot establish a latency guarantee for another installation.",
+      "refs": [
+        "docs/implementation/audit/storage-results.md",
+        "docs/implementation/audit/replay_cost.py::measure"
+      ],
+      "effect": "untested"
     }
   }
 }
