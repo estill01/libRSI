@@ -79,6 +79,11 @@ application is changed.
   with the baseline label `current`. The binder checks for inputs that become
   duplicates after each substitute applies its defaults. Persistent runs
   require the same parameter names, modes and defaults across alternatives.
+  The same applies to automatic frame capture. After a trial, use
+  `trial.choice_for(*args, **kwargs)` to check the recommendation for a
+  particular request. With different signatures this requires the same
+  positional count and keyword names as a development example.
+  See [conditional settings](tuning-route.md) to limit changes by size.
   Wrap an incompatible implementation behind that public signature.
   Use `Case.call((a, b), {"mode": 1},
   expected=answer)` for several arguments. Simple built-in literals,

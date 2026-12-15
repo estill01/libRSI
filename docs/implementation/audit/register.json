@@ -3340,7 +3340,11 @@
         "tests/test_tuning_routing.py::test_integer_route_can_reuse_a_prepared_alternative_with_explicit_maximum",
         "tests/test_tuning_routing.py::test_capture_route_enforces_reference_on_active_branch",
         "tests/test_tuning_routing.py::test_persistent_route_replay_binds_measurement_range_without_rebilling",
-        "tests/test_tuning_routing.py::test_support_formula_matches_group_enumeration_when_one_group_uses_both_routes"
+        "tests/test_tuning_routing.py::test_support_formula_matches_group_enumeration_when_one_group_uses_both_routes",
+        "tests/test_tuning_routing.py::test_live_call_must_fit_both_the_current_and_selected_signature",
+        "tests/test_tuning_routing.py::test_omitted_default_matches_frame_observations_and_ordinary_cases",
+        "tests/test_tuning_routing.py::test_unseen_forms_cannot_swap_inputs_or_change_an_omitted_default",
+        "tests/test_tuning_routing.py::test_automatic_frames_cannot_distinguish_changed_defaults_before_collection"
       ],
       "effect": "not applicable"
     },

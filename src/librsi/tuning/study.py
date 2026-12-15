@@ -26,7 +26,7 @@ from ..search.history import _check_names
 from ._binding import Binding, Fn, bind_function, signature, validate_calls
 from ._cases import Case, Roster, bind
 from .project import Project
-from .routing import Projection, Route, bind_route
+from .routing import Resolution, Route, bind_route
 
 type Measure = Callable[[Any, Case], Mapping[str, float]]
 type Check = Callable[[], None]
@@ -198,7 +198,7 @@ class Trial:
     _run: Callable[[], Result] = field(repr=False)
     _check: Check = field(repr=False)
     _attempt: _Attempt = field(repr=False)
-    _routing: Projection | None = field(repr=False, default=None)
+    _resolution: Resolution = field(repr=False)
 
     @property
     def available(self) -> bool:
@@ -242,9 +242,7 @@ class Trial:
     def choice_for(self, /, *args: Any, **kwargs: Any) -> FrozenMap:
         """Resolve the recommendation for a call without executing the application."""
         config = self.choice()
-        if self._routing is None:
-            return config
-        return self._routing.choice(config, args, kwargs)
+        return self._resolution.choice(config, args, kwargs)
 
 
 @dataclass(frozen=True, slots=True)
@@ -365,11 +363,13 @@ def prepare(
     validate_calls(
         binding, (*roster.cases.values(), *regressions), key=key, persistent=profile is not None
     )
+    original = binding
     projection = None
     if route is not None:
         routed = bind_route(route, binding, roster)
         projection = routed.projection
         binding = routed
+    resolution = Resolution.prepare(original, projection, roster)
     goal = _goal(objective, roster, measure)
     component = _name(name if name is not None else getattr(function, "__name__", "callable"))
     if search is None:
@@ -486,7 +486,7 @@ def prepare(
 
     if projection is not None:
         preview["routing"] = projection.record()
-    return Trial(FrozenMap(preview), execute, current, attempt, projection)
+    return Trial(FrozenMap(preview), execute, current, attempt, resolution)
 
 
 def tune(function: Fn, cases: Sequence[Case], **options: Any) -> Recommendation:

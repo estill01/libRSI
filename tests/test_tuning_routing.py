@@ -232,3 +232,150 @@ def test_support_formula_matches_group_enumeration_when_one_group_uses_both_rout
             on = {k for n, k in rows if start <= n <= maximum}
             off = {k for n, k in rows if not start <= n <= maximum}
             assert (lo <= start <= hi) == (len(on) >= 2 and len(off) >= 2)
+
+
+@pytest.mark.parametrize("conditional", [True, False])
+def test_live_call_must_fit_both_the_current_and_selected_signature(conditional):
+    def usual(customer, items, *, currency="USD"):
+        return 100
+
+    def indexed(customer, items, /):
+        return 20
+
+    trial = _compare(
+        usual,
+        route=Route("items", (8,)) if conditional else None,
+        alternatives={"index": indexed},
+    )
+    assert trial.run().config
+    assert trial.choice_for(21, [1] * 8) == {"method": "index"}
+    # Both forms are supported by usual. Neither works with indexed.
+    assert trial.choice_for(21, items=[1] * 8) == {"method": "current"}
+    assert trial.choice_for(21, [1] * 8, currency="USD") == {"method": "current"}
+
+
+def test_omitted_default_matches_frame_observations_and_ordinary_cases(tmp_path):
+    from types import ModuleType
+
+    from librsi.tuning import Project
+
+    code = """
+from typing import Literal
+seen = []
+def fee(site, *, count=8, speed: Literal["base", "fast"]="base"):
+    seen.append(speed)
+    return site * count
+def workload():
+    for site in range(8):
+        fee(site, count=1)
+        fee(site)
+"""
+    path = tmp_path / "sales.py"
+    path.write_text(code)
+    app = ModuleType("sales")
+    exec(compile(code, str(path), "exec", dont_inherit=True), vars(app))
+    window = capture(app.fee, group="site", project=Project.inspect(tmp_path), capacity=24)
+    assert window.collect(app.workload)["accepted"] == 16
+
+    def measure(value, case):
+        return {"work": 25 if app.seen[-1] == "fast" else 100}
+
+    route = Route("count", kind="integer")
+    trial = window.prepare(route=route, objective="minimize work", measure=measure)
+    assert trial.run().config
+    assert trial.choice_for(13) == trial.choice_for(13, count=8) == {"speed": "fast"}
+    assert trial.choice_for(14, count=1) == {"speed": "base"}
+
+    def cases(start):
+        return [
+            Case.call((i,), kw, group=str(i))
+            for i in range(start, start + 4)
+            for kw in ({}, {"count": 1})
+        ]
+
+    app.seen.clear()
+    same = prepare(
+        app.fee,
+        cases(20),
+        qualification=cases(30),
+        route=route,
+        objective="minimize work",
+        measure=measure,
+    )
+    assert same.run().config
+    assert app.seen.count("fast") == 8
+    assert same.choice_for(75) == {"speed": "fast"}
+
+
+@pytest.mark.parametrize("mismatch", ["positional", "default"])
+def test_unseen_forms_cannot_swap_inputs_or_change_an_omitted_default(mismatch):
+    seen = []
+
+    def base(order, qty=8):
+        seen.append(100)
+        return qty * 2
+
+    def swapped(qty, order):
+        seen.append(20)
+        return qty * 2
+
+    def default(order, qty=1):
+        seen.append(20)
+        return qty * 2
+
+    variant = swapped if mismatch == "positional" else default
+
+    def cases(start):
+        return [
+            # Positional calls were observed only on the unchanged branch.
+            Case.call((i, q), group=str(i), expected=q * 2)
+            if q == 1
+            else Case.call((), dict(order=i, qty=q), group=str(i), expected=q * 2)
+            for i in range(start, start + 4)
+            for q in (1, 8)
+        ]
+
+    trial = prepare(
+        base,
+        cases(0),
+        qualification=cases(10),
+        alternatives={"fast": variant},
+        route=Route("qty", kind="integer"),
+        measure=lambda result, case: {"work": seen[-1]},
+        objective="minimize work",
+    )
+    assert trial.run().config
+    assert trial.choice_for(order=30, qty=8) == {"method": "fast"}
+    assert trial.choice_for(qty=8, order=30) == {"method": "fast"}
+    assert trial.choice_for(30, 8) == {"method": "current"}
+    assert trial.choice_for(30) == {"method": "current"}
+    held = cases(20)
+    held[1] = Case.call((20, 8), group="20", expected=16)
+    with pytest.raises(ValueError, match="development call form"):
+        prepare(
+            base,
+            cases(0),
+            qualification=held,
+            alternatives={"fast": variant},
+            route=Route("qty", kind="integer"),
+        )
+
+
+def test_automatic_frames_cannot_distinguish_changed_defaults_before_collection(tmp_path):
+    from types import ModuleType
+
+    from librsi.tuning import Project
+
+    code = """
+def base(order, qty=8):
+    return 2*qty
+def index(order, qty=1):
+    return 2*qty
+"""
+    path = tmp_path / "orders.py"
+    path.write_text(code)
+    app = ModuleType("orders")
+    exec(compile(code, str(path), "exec", dont_inherit=True), vars(app))
+    window = capture(app.base, alternatives={"index": app.index}, project=Project.inspect(tmp_path))
+    with pytest.raises(ValueError, match="matching substitute signatures"):
+        window.collect(lambda: pytest.fail("ambiguous caller must never run"))

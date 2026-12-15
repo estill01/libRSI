@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1058 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1062 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. 4 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. 5 candidate inputs have changed. 3 criteria cite at least one such function.
 
 The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-checks-267148e.json) selections on `267148e` contain 59 passing cases on that earlier build. Across both wheels 35 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -460,7 +460,7 @@ Only registered, trusted pure callables. Cancellation fences later dispatch. Res
 Related work includes B4, B17, B19, B22.
 
 - [`tuning.md`](../../../docs/tuning.md)
-- [`prepare`](../../../src/librsi/tuning/study.py#L266)
+- [`prepare`](../../../src/librsi/tuning/study.py#L264)
 - [`test_plan_discovers_literal_choices_then_tests_only_a_frozen_winner_on_unseen_groups`](../../../tests/test_tuning_study.py#L16)
 - [`test_held_out_failure_retains_priced_incumbent_and_cannot_trigger_reranking`](../../../tests/test_tuning_study.py#L51)
 - [`test_defaults_time_exact_answers_on_copies_and_never_accept_a_fast_boolean`](../../../tests/test_tuning_study.py#L73)
@@ -1720,7 +1720,7 @@ CPython monitoring observes explicitly approved, synchronous module-level code. 
 Related work includes B36, B46.
 
 - [`scout`](../../../src/librsi/tuning/scouting.py#L95)
-- [`collect`](../../../src/librsi/tuning/_collection.py#L111)
+- [`collect`](../../../src/librsi/tuning/_collection.py#L120)
 - [`Capture.collect`](../../../src/librsi/tuning/capturing.py#L354)
 - [`run.py`](../../../examples/stockroom/run.py)
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
@@ -2319,7 +2319,7 @@ One explicit argument and a finite settings menu. A threshold interpolates betwe
 
 Related work includes EVA-011, EVA-012, DSC-089.
 
-- [`bind_route`](../../../src/librsi/tuning/routing.py#L195)
+- [`bind_route`](../../../src/librsi/tuning/routing.py#L293)
 - [`Trial.choice_for`](../../../src/librsi/tuning/study.py#L242)
 - [`tuning-route.md`](../../../docs/tuning-route.md)
 - [`test_cutoffs_only_from_development_and_charge_every_call_including_holds`](../../../tests/test_tuning_routing.py#L39)
@@ -2329,6 +2329,10 @@ Related work includes EVA-011, EVA-012, DSC-089.
 - [`test_capture_route_enforces_reference_on_active_branch`](../../../tests/test_tuning_routing.py#L167)
 - [`test_persistent_route_replay_binds_measurement_range_without_rebilling`](../../../tests/test_tuning_routing.py#L188)
 - [`test_support_formula_matches_group_enumeration_when_one_group_uses_both_routes`](../../../tests/test_tuning_routing.py#L219)
+- [`test_live_call_must_fit_both_the_current_and_selected_signature`](../../../tests/test_tuning_routing.py#L238)
+- [`test_omitted_default_matches_frame_observations_and_ordinary_cases`](../../../tests/test_tuning_routing.py#L257)
+- [`test_unseen_forms_cannot_swap_inputs_or_change_an_omitted_default`](../../../tests/test_tuning_routing.py#L311)
+- [`test_automatic_frames_cannot_distinguish_changed_defaults_before_collection`](../../../tests/test_tuning_routing.py#L364)
 
 ### E-23
 

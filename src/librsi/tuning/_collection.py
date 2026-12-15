@@ -13,6 +13,7 @@ from typing import Any
 
 from ..identity import FrozenMap
 from ..resources import Cancelled
+from ._binding import _shape, signature
 from .capturing import Capture
 from .profiling import _monitor, _validate_workload
 from .study import _same
@@ -35,6 +36,14 @@ class _Calls:
         function = window._binding.function
         if not _fixed(function, window._signature):
             raise ValueError("automatic collection needs a fixed, plain function signature")
+        if window._binding.options:
+            # Frames contain bound values, including default arguments.
+            # They lose whether callers used keywords or omitted a default.
+            shape = _shape(window._signature)
+            if any(
+                _shape(signature(variant)) != shape for variant in window._binding.options.values()
+            ):
+                raise ValueError("automatic collection requires matching substitute signatures")
         self.code = function.__code__
         self.namespace = function.__globals__
         self.thread = threading.get_ident()

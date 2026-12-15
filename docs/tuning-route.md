@@ -63,12 +63,24 @@ state and calls no application function. No global setting changes. Keep
 deployment authorization and live monitoring separate. An unqualified
 comparison returns the incumbent for all calls.
 
+A function substitute also has to accept that call. Prefer matching
+parameter names, order, modes and defaults. With different signatures,
+`choice_for` only offers the substitute for a positional count and keyword names
+observed on its active development branch. Keyword order matters when any
+registered function accepts `**kwargs`. A signature may
+bind successfully and still swap two arguments or change an omitted
+default. The planner rejects incompatible call forms in routed qualification
+or verification. Automatic frame capture requires matching signatures
+because it sees bound arguments alone. An observed call form still needs
+a separate correctness check on fresh inputs.
+
 ## How proposals are bounded
 
 - Name one ordinary argument. The default uses length on an exact built-in
   list, tuple, dictionary, string or bytes object. Use
   `Route("count", kind="integer")` for an integer value. Booleans do not
-  count as integers. Provide this argument explicitly on every case.
+  count as integers. If omitted, the incumbent’s declared default must
+  supply the same exact type. This applies to measurement and lookup.
 - The default proposal menu uses up to eight values from the development
   cases in increasing order. For a fixed scope use
   `Route("items", cutoffs=(3, 8), maximum=14)`. Both endpoints must occur in
@@ -78,7 +90,8 @@ comparison returns the incumbent for all calls.
 - Each setting is tried only between the proposed cutoff and the maximum.
   Outside the range the function receives its original settings. Each
   branch requires at least two groups in development, qualification and
-  any final verification collection. A group may have calls on both
+  the combined final verification set. An individual panel may test just
+  one branch. A group may have calls on both
   sides. A missing branch in a later split blocks the whole plan.
   The planner never derives new cutoffs from the held-out sets.
 - Provide a finite menu of up to 32 scalar configurations including the

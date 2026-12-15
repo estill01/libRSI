@@ -6,11 +6,12 @@ import inspect
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import islice
+from types import MappingProxyType
 from typing import Any, Literal
 
 from ..identity import FrozenMap, digest
 from ..search import Real, Space
-from ._binding import Binding, Fn, signature
+from ._binding import Binding, Fn, _shape, signature
 from ._cases import Roster
 
 __all__ = ["Route"]
@@ -65,21 +66,21 @@ class Projection:
     maximum: int
     cutoffs: tuple[int, ...]
     initial: FrozenMap
-    call: inspect.Signature = field(repr=False)
-    controls: tuple[str, ...]
+    default: Any = field(repr=False)
 
-    def accepts(self, args: tuple[Any, ...], kwargs: Mapping[str, Any], start: int) -> bool:
+    def value(self, args: tuple[Any, ...], kwargs: Mapping[str, Any]) -> int | None:
         """Never request the length of a custom object, iterator or other type."""
         if self.index is not None and self.index < len(args):
             if self.argument in kwargs:
-                return False
+                return None
             x = args[self.index]
         else:
-            x = kwargs.get(self.argument)
-        if type(x) is not self.expected:
-            return False
-        n = _size(x)
-        return bool(start <= n <= self.maximum)
+            x = kwargs.get(self.argument, self.default)
+        return _size(x) if type(x) is self.expected else None
+
+    def accepts(self, args: tuple[Any, ...], kwargs: Mapping[str, Any], start: int) -> bool:
+        n = self.value(args, kwargs)
+        return n is not None and start <= n <= self.maximum
 
     def record(self) -> FrozenMap:
         return FrozenMap(
@@ -97,19 +98,107 @@ class Projection:
     def choice(
         self, config: FrozenMap, args: tuple[Any, ...], kwargs: Mapping[str, Any]
     ) -> FrozenMap:
-        if any(key in kwargs for key in self.controls):
-            return self.initial
-        try:
-            supplied = self.call.bind_partial(*args, **kwargs)
-            if any(key in supplied.arguments for key in self.controls):
-                return self.initial
-            self.call.bind(*args, **kwargs, **{k: None for k in self.controls})
-        except TypeError:
-            return self.initial
         rule = config["route"]
         if rule["minimum"] is not None and self.accepts(args, kwargs, rule["minimum"]):
             return FrozenMap(rule["setting"])
         return self.initial
+
+
+def _form(
+    args: tuple[Any, ...], kwargs: Mapping[str, Any], ordered: bool
+) -> tuple[int, tuple[str, ...]]:
+    return len(args), tuple(kwargs if ordered else sorted(kwargs))
+
+
+@dataclass(frozen=True, slots=True)
+class Resolution:
+    """Prebind both sides of an advisory choice, including optional arguments."""
+
+    call: inspect.Signature
+    controls: tuple[str, ...]
+    substitutes: Mapping[str, inspect.Signature]
+    matching: frozenset[str]
+    ordered: bool
+    observed: Mapping[tuple[int, tuple[str, ...]], int]
+    initial: FrozenMap
+    projection: Projection | None
+
+    @classmethod
+    def prepare(cls, binding: Binding, projection: Projection | None, roster: Roster) -> Resolution:
+        call = signature(binding.function)
+        substitutes = {key: signature(fn) for key, fn in binding.options.items()}
+        ordered = any(
+            p.kind == p.VAR_KEYWORD for sig in substitutes.values() for p in sig.parameters.values()
+        )
+        matching = set()
+        observed: dict[tuple[int, tuple[str, ...]], int] = {}
+        if substitutes:
+            shape = _shape(call)
+            matching = {key for key, sig in substitutes.items() if _shape(sig) == shape}
+            if len(matching) < len(substitutes):
+                # Do not infer the meaning of previously unseen call forms.
+                # A successful bind can still swap positional values or
+                # silently apply a different default.
+                for token in roster.development:
+                    args, kwargs = roster.cases[token["case_id"]].arguments()
+                    key = _form(args, kwargs, ordered)
+                    if projection is None:
+                        observed[key] = 0
+                    else:
+                        value = projection.value(args, kwargs)
+                        if value is not None and value <= projection.maximum:
+                            observed[key] = max(value, observed.get(key, value))
+                # All measured settings must have the same behavior at
+                # verification and lookup. No held-out form can extend
+                # the permitted development menu, even for a single cut.
+                if projection is not None:
+                    for later in (*roster.qualification, *roster.verification):
+                        args, kwargs = roster.cases[later["case_id"]].arguments()
+                        upper = observed.get(_form(args, kwargs, ordered))
+                        if any(
+                            (upper is None or upper < cut) and projection.accepts(args, kwargs, cut)
+                            for cut in projection.cutoffs
+                        ):
+                            raise ValueError(
+                                "substitute needs a matching signature or observed development call form"
+                            )
+        return cls(
+            call,
+            () if binding.options else tuple(binding.domain),
+            MappingProxyType(substitutes),
+            frozenset(matching),
+            ordered,
+            MappingProxyType(observed),
+            binding.initial,
+            projection,
+        )
+
+    def choice(
+        self, config: FrozenMap, args: tuple[Any, ...], kwargs: Mapping[str, Any]
+    ) -> FrozenMap:
+        minimum = 0
+        if self.projection is not None:
+            minimum = config["route"]["minimum"]
+            config = self.projection.choice(config, args, kwargs)
+        try:
+            if self.substitutes:
+                # The observed call shapes can be only a subset of the
+                # legitimate calls accepted by the incumbent.
+                self.call.bind(*args, **kwargs)
+                name = config["method"]
+                self.substitutes[name].bind(*args, **kwargs)
+                if name not in self.matching:
+                    upper = self.observed.get(_form(args, kwargs, self.ordered))
+                    if upper is None or minimum is None or upper < minimum:
+                        return self.initial
+            else:
+                supplied = self.call.bind_partial(*args, **kwargs)
+                if any(key in supplied.arguments for key in self.controls):
+                    return self.initial
+                self.call.bind(*args, **kwargs, **config)
+        except TypeError:
+            return self.initial
+        return config
 
 
 @dataclass(frozen=True, slots=True)
@@ -153,14 +242,23 @@ def _settings(binding: Binding) -> list[FrozenMap]:
 
 
 def _extract(
-    roster: Roster, tokens: Sequence[FrozenMap], index: int | None, name: str, expected: type
+    roster: Roster,
+    tokens: Sequence[FrozenMap],
+    index: int | None,
+    name: str,
+    expected: type,
+    default: Any,
 ) -> list[tuple[int, str]]:
     values = []
     for token in tokens:
         args, kwargs = roster.cases[token["case_id"]].arguments()
-        value = args[index] if index is not None and index < len(args) else kwargs.get(name)
+        value = (
+            args[index] if index is not None and index < len(args) else kwargs.get(name, default)
+        )
         if type(value) is not expected:
-            raise ValueError("supply the routing argument explicitly with one consistent type")
+            raise ValueError(
+                "supply the routing argument with one consistent type, including defaults"
+            )
         number = _size(value)
         if abs(number) > _LIMIT:
             raise ValueError("route values must fit the safe integer range")
@@ -206,15 +304,15 @@ def bind_route(spec: Route, binding: Binding, roster: Roster) -> _Routed:
     index = None if param.kind == inspect.Parameter.KEYWORD_ONLY else list(params).index(name)
     sample = roster.cases[roster.development[0]["case_id"]]
     args, kwargs = sample.arguments()
-    example = args[index] if index is not None and index < len(args) else kwargs.get(name)
+    example = (
+        args[index] if index is not None and index < len(args) else kwargs.get(name, param.default)
+    )
     expected = type(example)
     if (spec.kind == "integer" and expected is not int) or (
         spec.kind == "length" and expected not in _LENGTHS
     ):
-        raise ValueError(
-            "route on an explicit integer or a built-in collection of the declared kind"
-        )
-    dev = _extract(roster, roster.development, index, name, expected)
+        raise ValueError("route on an integer or a built-in collection of the declared kind")
+    dev = _extract(roster, roster.development, index, name, expected, param.default)
     seen = {n for n, _ in dev}
     maximum = spec.maximum if spec.maximum is not None else max(seen)
     cuts = spec.cutoffs or _discover(dev, maximum)
@@ -224,15 +322,14 @@ def bind_route(spec: Route, binding: Binding, roster: Roster) -> _Routed:
         )
     for rows in (
         dev,
-        _extract(roster, roster.qualification, index, name, expected),
-        _extract(roster, roster.verification, index, name, expected),
+        _extract(roster, roster.qualification, index, name, expected, param.default),
+        _extract(roster, roster.verification, index, name, expected, param.default),
     ):
         if rows:
             lo, hi = _supported(rows, maximum)
             if min(cuts) < lo or max(cuts) > hi:
                 raise ValueError("each side of a route needs two independent groups in every phase")
-    controls = () if binding.options else tuple(binding.domain)
-    projection = Projection(name, index, expected, maximum, cuts, binding.initial, call, controls)
+    projection = Projection(name, index, expected, maximum, cuts, binding.initial, param.default)
     choices = _settings(binding)
     if len(choices) * len(cuts) > 128:
         raise ValueError("supply at most 128 combinations of setting and cutoff")
