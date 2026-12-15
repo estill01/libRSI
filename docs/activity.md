@@ -150,3 +150,29 @@ properties as well.
 * A cancellation, stale binding or rejection cannot promote the runner-up.
   The host can make a new decision with fresh information and the remaining
   budget. Neither the selected plan nor its result authorizes deployment.
+
+### Run a storage comparison on libRSI itself
+
+From a checkout or source distribution, try this [local example](../examples/tune_runtime.py).
+
+```sh
+python -I examples/tune_runtime.py --periods 1
+python -I examples/tune_runtime.py
+python -I examples/tune_runtime.py --target trace
+```
+
+Each command authorizes a separate investigation in temporary storage.
+The host registers the compression setting and measures actual SQLite
+file lengths, first for short answers and then for full search traces.
+One projected window is too short to justify either investigation.
+The default forecast uses 400 windows. `--target trace` considers only
+the trace trial. The script never replaces your storage defaults.
+
+Look at `decision.trials` for the forecast, `qualification` for the
+fresh comparison and `fresh` for six additional pairs if qualified.
+Each pair must restore identical results through the normal reader.
+`break_even_files` uses all database files created in the example and
+the mean byte reduction in those six pairs. It omits CPU cost, file
+retention, filesystem overhead and actual disk writes. See the
+[comparison protocol](implementation/audit/runtime-protocol.md) for
+the limits of this accounting model.

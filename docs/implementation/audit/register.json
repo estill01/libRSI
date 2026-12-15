@@ -1091,6 +1091,8 @@
         "E-31",
         "E-32",
         "E-33",
+        "E-34",
+        "E-35",
         "H-10",
         "H-11",
         "H-12",
@@ -4366,7 +4368,8 @@
         "H-74",
         "H-75",
         "H-76",
-        "D-22"
+        "D-22",
+        "E-34"
       ],
       "state": "planned",
       "links": [
@@ -4735,6 +4738,44 @@
         "docs/activity.md"
       ],
       "effect": "not applicable"
+    },
+    "E-34": {
+      "title": "Evaluate a local opportunity choice on the framework's own storage",
+      "needs": [
+        "D-22",
+        "H-72",
+        "H-73"
+      ],
+      "state": "reviewed",
+      "links": [
+        "ECO-008",
+        "AUD-009"
+      ],
+      "acceptance": "Freeze the same new search results for both archive types. Compare post-cost file volume with the strongest qualified alternative and keeping current storage.",
+      "limit": "Synthetic orders, local file lengths and three related interpreters cannot establish field usefulness or timing guarantees.",
+      "refs": [
+        "docs/implementation/audit/runtime-protocol.md",
+        "examples/tune_runtime.py::run",
+        "docs/activity.md",
+        "tests/test_runtime_storage_example.py::test_short_reuse_window_stops_after_sampling",
+        "tests/test_runtime_storage_example.py::test_actual_sqlite_files_restore_the_same_evidence_and_reconcile_the_trial"
+      ],
+      "effect": "untested"
+    },
+    "E-35": {
+      "title": "Compare measured storage returns and actual restoration on fresh search results",
+      "needs": [
+        "E-34"
+      ],
+      "state": "planned",
+      "links": [
+        "ECO-008",
+        "AUD-009"
+      ],
+      "acceptance": "Apply the frozen protocol to the installed candidate. Keep every loss, report file-volume break-even and compare the forecast to the alternative.",
+      "limit": "The benchmark prices final file bytes separately from noisy timing, without automatic adoption.",
+      "refs": [],
+      "effect": "untested"
     }
   }
 }
