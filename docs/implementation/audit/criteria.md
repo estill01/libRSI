@@ -236,7 +236,7 @@ Enable any eligible computational representation to become a recursive improveme
 
 A parameterized arithmetic procedure becomes a target versioned by its root. One recursive level evaluates two selector candidates under a 21-evaluation ceiling. A qualified offset remains a recommendation and the active implementation still runs unchanged. A procedure without tuning dimensions is refused.
 
-**Implementation** — [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L98), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L171), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L181)
+**Implementation** — [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L98), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L181)
 
 **Assertions** — [`test_parameterized_procedure_runs_a_bounded_recursive_comparison`](../../../tests/test_audit_core.py#L60), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133)
 
@@ -1440,7 +1440,7 @@ Implement continuous effectiveness assessment. Qualify, verify, roll back, monit
 
 Repeated host-scheduled checks accumulate fresh evidence under a rolling lifetime. Tests verify the next expiry after reopening, suspend on the first required review's expiry and recover a prior tick without restoring a now-suspended revision.
 
-**Implementation** — [`RSI.maintain`](../../../src/librsi/autonomous/client.py#L320), [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
+**Implementation** — [`RSI.maintain`](../../../src/librsi/autonomous/client.py#L324), [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
 
 **Assertions** — [`test_drift_retires_without_fallback_and_only_new_confirmations_restore_it`](../../../tests/test_managed_lifecycle.py#L125), [`test_reactivation_keeps_all_required_reviews_until_expiry`](../../../tests/test_audit_lifecycle.py#L38), [`test_acknowledged_decision_is_historical_even_after_a_later_suspension`](../../../tests/test_maintenance_recovery.py#L178)
 
@@ -1882,7 +1882,7 @@ Cumulative gain reports the accepted outer effect for one study and zero after r
 
 **Limit** — No assertion measures net downstream change over successive adopted selector generations against the same initial reference while accounting for each generation's cost.
 
-**Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L238), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`RSI.history`](../../../src/librsi/autonomous/client.py#L297)
+**Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L238), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`RSI.history`](../../../src/librsi/autonomous/client.py#L301)
 
 **Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427)
 
@@ -2156,7 +2156,7 @@ Support ongoing operation while improvement investigations execute. Test cancell
 
 A remote worker holds an experiment open while the active callable continues serving new inputs. Tests inspect its running state, cancel the investigation, reject the late result and confirm the serving configuration and profile history stayed unchanged.
 
-**Implementation** — [`run_one`](../../../src/librsi/distributed/workers.py#L48), [`ExperimentQueue.inspect`](../../../src/librsi/distributed/queue.py#L410), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L312)
+**Implementation** — [`run_one`](../../../src/librsi/distributed/workers.py#L48), [`ExperimentQueue.inspect`](../../../src/librsi/distributed/queue.py#L410), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L316)
 
 **Assertions** — [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246)
 
@@ -2184,7 +2184,7 @@ Provide a consolidated high-level Python interface. Run installed examples throu
 
 The public RSI profile prepares requests, qualifies recommendations, serves the active configuration and runs maintenance. The offline binding returns matching plans, results, history and monitoring responses through CLI, HTTP and MCP.
 
-**Implementation** — [`RSI.open`](../../../src/librsi/autonomous/client.py#L50), [`RSI.plan`](../../../src/librsi/autonomous/client.py#L132), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L171), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L312), [`RSI.maintain`](../../../src/librsi/autonomous/client.py#L320), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L120)
+**Implementation** — [`RSI.open`](../../../src/librsi/autonomous/client.py#L50), [`RSI.plan`](../../../src/librsi/autonomous/client.py#L132), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L316), [`RSI.maintain`](../../../src/librsi/autonomous/client.py#L324), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147)
 
 **Assertions** — [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
 
@@ -2236,7 +2236,7 @@ Provide inspectable experiment, discovery and decision histories. Run installed 
 
 History verifies saved run contents and returns the recorded trials, discoveries and decision. Reopening preserves the exact result, corruption is rejected and the three transport projections return one identical record after replay.
 
-**Implementation** — [`RSI.history`](../../../src/librsi/autonomous/client.py#L297), [`history`](../../../src/librsi/autonomous/journal.py#L68), [`Result.to_dict`](../../../src/librsi/autonomous/contracts.py#L376), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L120)
+**Implementation** — [`RSI.history`](../../../src/librsi/autonomous/client.py#L301), [`history`](../../../src/librsi/autonomous/journal.py#L68), [`Result.to_dict`](../../../src/librsi/autonomous/contracts.py#L376), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147)
 
 **Assertions** — [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
 
@@ -2248,7 +2248,7 @@ Expose equivalent CLI, HTTP and MCP operations. Run installed examples through t
 
 One registered dispatcher supplies the four shared operations. A single persisted offline run returns identical documents on CLI, authenticated HTTP and in-process MCP. Tests prohibit unprivileged adoption, inspect the MCP input schema and mask host failures.
 
-**Implementation** — [`registered`](../../../src/librsi/cli/autonomous.py#L36), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L120), [`create_http_app`](../../../src/librsi/http/app.py#L94), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44)
+**Implementation** — [`registered`](../../../src/librsi/cli/autonomous.py#L36), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147), [`create_http_app`](../../../src/librsi/http/app.py#L94), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44)
 
 **Assertions** — [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_mcp_and_http_use_the_same_registration_but_separate_authority`](../../../tests/test_autonomous_transports.py#L101), [`test_protected_http_maintenance_is_bound_and_host_errors_are_masked`](../../../tests/test_autonomous_transports.py#L164)
 
@@ -2262,7 +2262,7 @@ Dry-run planning bounds candidate and assessment work before storage opens. The 
 
 **Limit** — Only the Python interface accepts per-sample rates. The registered transport example checks a zero budget and cannot verify a nonzero estimated cost through all three projections.
 
-**Implementation** — [`RSI.plan`](../../../src/librsi/autonomous/client.py#L132), [`Request.plan`](../../../src/librsi/autonomous/contracts.py#L273), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L120)
+**Implementation** — [`RSI.plan`](../../../src/librsi/autonomous/client.py#L132), [`Request.plan`](../../../src/librsi/autonomous/contracts.py#L273), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147)
 
 **Assertions** — [`test_bound_planning_and_unknown_strategies_leave_no_profile`](../../../tests/test_autonomous.py#L294), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
 
@@ -2722,7 +2722,7 @@ Improve the search process itself. Reproduce the named demonstration with indepe
 
 The controlled two-probe family uses separate development, qualification and verification radii. Tests check a native receipt, a changed selector, reuse on a subsequent task, gain above 0.15 per probe and actual charges of 12 evaluations and 180 compute units. This is a narrow synthetic family.
 
-**Implementation** — [`run`](../../../examples/verified_selector.py#L39), [`RSI.search_selector`](../../../src/librsi/autonomous/client.py#L54), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L171), [`_selector`](../../../src/librsi/autonomous/engine.py#L43)
+**Implementation** — [`run`](../../../examples/verified_selector.py#L39), [`RSI.search_selector`](../../../src/librsi/autonomous/client.py#L54), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175), [`_selector`](../../../src/librsi/autonomous/engine.py#L43)
 
 **Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47)
 
@@ -4236,7 +4236,7 @@ The Python client derives an evaluator from literal tests, checks ten evaluation
 
 **Limit** — The source-tree tests do not establish that this exact project journey runs from a clean wheel of the current build.
 
-**Implementation** — [`Discovery.project`](../../../src/librsi/discovery/client.py#L41), [`read_project`](../../../src/librsi/discovery/project.py#L300), [`Project.bind`](../../../src/librsi/discovery/project.py#L201), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L171)
+**Implementation** — [`Discovery.project`](../../../src/librsi/discovery/client.py#L41), [`read_project`](../../../src/librsi/discovery/project.py#L300), [`Project.bind`](../../../src/librsi/discovery/project.py#L201), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175)
 
 **Assertions** — [`test_dsc_065_api`](../../../tests/test_dsc_interfaces.py#L66), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31)
 

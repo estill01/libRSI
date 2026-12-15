@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from decimal import Decimal
+from fractions import Fraction
 from itertools import islice
 from pathlib import Path
 from typing import Any
@@ -145,11 +145,15 @@ class RSI:
         plan = request.plan()
         rates = Budget(max_cost_usd=cost_per_sample_usd, model_calls=model_calls_per_sample)
         if rates.max_cost_usd is not None:
-            plan["cost_usd"] = rates.max_cost_usd * plan["planned_samples"]
+            # Match the ledger's decimal interpretation even when the host
+            # has lowered its decimal precision or enabled rounding traps.
+            rate = Fraction(str(rates.max_cost_usd))
+            try:
+                plan["cost_usd"] = float(rate * plan["planned_samples"])
+            except OverflowError as exc:
+                raise ValueError("estimated cost exceeds the finite reporting range") from exc
             cap = request.budget.max_cost_usd
-            if cap is not None and Decimal(str(rates.max_cost_usd)) * plan[
-                "minimum_samples"
-            ] > Decimal(str(cap)):
+            if cap is not None and rate * plan["minimum_samples"] > Fraction(str(cap)):
                 plan["blockers"].append("insufficient-estimated-cost-allowance")
         if rates.model_calls is not None:
             plan["model_calls"] = rates.model_calls * plan["planned_samples"]

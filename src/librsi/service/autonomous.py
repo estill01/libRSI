@@ -8,9 +8,10 @@ case sets, policies and budgets come from trusted process configuration.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 from ..errors import RSICapabilityError
@@ -20,6 +21,7 @@ from ..protocol import response_document
 if TYPE_CHECKING:
     from ..autonomous import Budget, ContextualPolicy, MaintenancePolicy, Objective, Target
     from ..recursion import RecursionPolicy
+    from ..search import Strategy
 
 OPERATIONS = ("plan", "improve", "history", "maintain")
 
@@ -36,7 +38,7 @@ class ImprovementBinding:
 
     name: str
     target: Target
-    objective: Objective
+    objective: Objective | str
     evaluator: Callable[..., Any]
     development_cases: Sequence[Any]
     qualification_cases: Sequence[Any]
@@ -48,6 +50,9 @@ class ImprovementBinding:
     contextual: ContextualPolicy | None = None
     transfer: bool = True
     search: str = "adaptive"
+    strategies: Mapping[str, Strategy] | None = None
+    cost_per_sample_usd: float | None = None
+    model_calls_per_sample: int | None = None
     seed: int = 0
     scorer_id: str = "1"
     group_key: str | None = None
@@ -61,6 +66,16 @@ class ImprovementBinding:
         _identifier(self.name)
         _identifier(self.scorer_id)
         _identifier(self.search)
+        if type(self.objective) is str:
+            # Free-form interpretation falls back to utility. A registration
+            # must never silently discard a direction or protected constraint.
+            if not re.fullmatch(
+                r"(maximize|minimize|increase|reduce|decrease)[ \t]+[a-z_][a-z0-9_.-]*",
+                self.objective,
+                re.ASCII | re.IGNORECASE,
+            ):
+                raise ValueError("bind a direction and one metric or an explicit Objective")
+            object.__setattr__(self, "objective", Objective.interpret(self.objective))
         if (
             type(self.target) is not Target
             or type(self.objective) is not Objective
@@ -82,6 +97,18 @@ class ImprovementBinding:
             raise TypeError("bind an integer seed and explicit boolean permissions")
         if self.group_key is not None:
             _identifier(self.group_key)
+        Budget(max_cost_usd=self.cost_per_sample_usd, model_calls=self.model_calls_per_sample)
+        if self.strategies is not None:
+            if not isinstance(self.strategies, Mapping):
+                raise TypeError("bind a mapping of strategy names to proposers")
+            methods = dict(self.strategies)
+            for name, method in methods.items():
+                _identifier(name)
+                if not callable(getattr(method, "propose", None)):
+                    raise TypeError("a bound search strategy must provide propose")
+            if methods and self.contextual is not None:
+                raise ValueError("contextual learning requires native strategies")
+            object.__setattr__(self, "strategies", MappingProxyType(methods))
         for key in (
             "development_cases",
             "validation_cases",
@@ -183,6 +210,7 @@ class RegisteredImprovements:
                     qualification_cases=binding.qualification_cases,
                     verification_cases=binding.verification_cases,
                     search=binding.search,
+                    strategies=binding.strategies,
                     recursive=binding.recursive,
                     contextual=binding.contextual,
                     seed=binding.seed,
@@ -193,11 +221,20 @@ class RegisteredImprovements:
                 )
                 if binding.recursion_policy is not None:
                     kwargs["recursion_policy"] = binding.recursion_policy
-                data = (
-                    profile.plan(**kwargs)
-                    if operation == "plan"
-                    else profile.improve(**kwargs, run_id=run_id).to_dict()
-                )
+                if (
+                    operation == "plan"
+                    or binding.cost_per_sample_usd is not None
+                    or binding.model_calls_per_sample is not None
+                ):
+                    data = profile.plan(
+                        **kwargs,
+                        cost_per_sample_usd=binding.cost_per_sample_usd,
+                        model_calls_per_sample=binding.model_calls_per_sample,
+                    )
+                    if operation == "improve" and not data["ready"]:
+                        raise RSICapabilityError("the bound plan exceeds the owner's allowance")
+                if operation == "improve":
+                    data = profile.improve(**kwargs, run_id=run_id).to_dict()
         except Exception as error:
             # A host exception can quote provider data, secrets or held-out cases.
             raise RSICapabilityError(
