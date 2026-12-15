@@ -870,7 +870,9 @@
       "title": "Evaluate applications",
       "needs": [
         "D-04",
-        "D-05"
+        "D-05",
+        "E-08",
+        "E-09"
       ],
       "state": "planned",
       "links": [
@@ -1647,6 +1649,40 @@
         "tests/test_tuning_profile.py::test_concurrent_measurement_cannot_steal_the_active_slot"
       ],
       "effect": "not applicable"
+    },
+    "E-08": {
+      "title": "Measure a ticket queue under a write surge",
+      "needs": [
+        "D-03"
+      ],
+      "state": "active",
+      "links": [
+        "B47",
+        "B48"
+      ],
+      "acceptance": "Use an independent oracle for query results and final state. Include index creation, updates, all development calls and a strong fixed control.",
+      "limit": "The measured unit is SQLite VM work in memory.",
+      "refs": [
+        "docs/sqlite-application.md"
+      ],
+      "effect": "untested"
+    },
+    "E-09": {
+      "title": "Measure crash recovery and checkpoint frequency",
+      "needs": [
+        "D-03"
+      ],
+      "state": "active",
+      "links": [
+        "B47",
+        "B48"
+      ],
+      "acceptance": "Independently verify exact rollups and include all replay, checkpoint, investigation and verification bytes on unseen logs.",
+      "limit": "Projected reuse is conditional on the observed workload distribution.",
+      "refs": [
+        "docs/batching-application.md"
+      ],
+      "effect": "untested"
     }
   }
 }

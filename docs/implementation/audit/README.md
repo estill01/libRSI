@@ -25,7 +25,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. D-04, D-05, X-03, X-04
+1. D-04, D-05, E-08, E-09, X-03, X-04
 2. E-05, R-01, X-05
 3. R-02
 4. R-03
@@ -79,12 +79,14 @@ Wave | Task | Needs | State | Effect
 4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | active | not applicable
 4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | active | not applicable
 4 | [E-04](#e-04) Measure the value of recursion | E-03 | measured | adverse
+4 | [E-08](#e-08) Measure a ticket queue under a write surge | D-03 | active | untested
+4 | [E-09](#e-09) Measure crash recovery and checkpoint frequency | D-03 | active | untested
 4 | [H-18](#h-18) Keep field evidence and authorization distinct | X-01 | checked | not applicable
 4 | [H-24](#h-24) Consolidate transfer evidence without hiding earlier losses | H-11 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
-5 | [E-05](#e-05) Evaluate applications | D-04, D-05 | planned | untested
+5 | [E-05](#e-05) Evaluate applications | D-04, D-05, E-08, E-09 | planned | untested
 5 | [E-07](#e-07) Trace two real selector adoptions on a favorable fixture | E-04 | measured | mixed
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
@@ -1008,3 +1010,27 @@ Related work includes DSC-012, DSC-013.
 - [`test_duplicate_code_aliases_and_stale_locations`](../../../tests/test_tuning_profile.py#L145)
 - [`test_leave_existing_cprofile_and_legacy_hooks_intact`](../../../tests/test_tuning_profile.py#L234)
 - [`test_concurrent_measurement_cannot_steal_the_active_slot`](../../../tests/test_tuning_profile.py#L323)
+
+### E-08
+
+**Measure a ticket queue under a write surge**
+
+Use an independent oracle for query results and final state. Include index creation, updates, all development calls and a strong fixed control.
+
+The measured unit is SQLite VM work in memory.
+
+Related work includes B47, B48.
+
+- [`sqlite-application.md`](../../../docs/sqlite-application.md)
+
+### E-09
+
+**Measure crash recovery and checkpoint frequency**
+
+Independently verify exact rollups and include all replay, checkpoint, investigation and verification bytes on unseen logs.
+
+Projected reuse is conditional on the observed workload distribution.
+
+Related work includes B47, B48.
+
+- [`batching-application.md`](../../../docs/batching-application.md)
