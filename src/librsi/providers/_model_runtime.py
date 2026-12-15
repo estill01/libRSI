@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
+from contextvars import ContextVar
 from decimal import Decimal, localcontext
 from typing import Any, cast
 
@@ -18,6 +19,9 @@ from ._model_sources import EFFORTS, Completion, Inference, Provider, Row, _Usag
 from .connections import _ROLES, Connections
 
 _SHAPE = "proposal-envelope-v1"
+_OBSERVING: ContextVar[tuple[object, ReasoningRequest, Callable[[FrozenMap], None]] | None] = (
+    ContextVar("observed_model_call", default=None)
+)
 
 
 def _charge(tokens: int, rate: float) -> float:
@@ -173,16 +177,43 @@ class _Menu:
         return Router(tuple(pool), (), pool[0].name, backup.name), eligible, basis
 
 
-def _size(prompt: str, output: int) -> int:
+def _features(role: str, prompt: str, complexity: float, output: int) -> tuple[Row, int]:
+    if (
+        not isinstance(prompt, str)
+        or not prompt.strip()
+        or type(complexity) not in (int, float)
+        or not 0 <= complexity <= 1
+    ):
+        raise ValueError("supply a prompt and complexity between zero and one")
+    size = len(prompt.encode())
+    features = {"role": role, "bytes": size, "complexity": complexity, "output_tokens": output}
     # One token per UTF-8 byte plus an envelope allowance. The provider
     # must independently enforce this bound and the declared rate.
-    return len(prompt.encode()) + 256 + output
+    return features, size + 256 + output
 
 
 def preview(catalog: Connections, state: Row, request: ReasoningRequest) -> Row:
+    if not isinstance(request, ReasoningRequest):
+        raise TypeError("preview_reasoning requires a ReasoningRequest")
+    return preview_prompt(catalog, state, request.kind, reasoning_prompt(request), typed=True)
+
+
+def preview_prompt(
+    catalog: Connections,
+    state: Row,
+    role: str,
+    prompt: str,
+    *,
+    typed: bool = False,
+    complexity: float = 0,
+) -> Row:
+    """Preview a single request using the same model menu and features as dispatch."""
+    if not isinstance(role, str) or role not in _ROLES or (role in REASONING_KINDS) != typed:
+        raise PermissionError("select a supported role for this type of request")
     policy = state["policy"]
     if policy["mode"] == "off":
         raise PermissionError("model use is off")
+    features, tokens = _features(role, prompt, complexity, policy["output_tokens"])
     menu = _Menu(
         catalog,
         state,
@@ -192,10 +223,9 @@ def preview(catalog: Connections, state: Row, request: ReasoningRequest) -> Row:
             )
         ),
     )
-    tokens = _size(reasoning_prompt(request), policy["output_tokens"])
-    router, eligible, basis = menu.route(request.kind, tokens, True, {"complexity": 0})
+    router, eligible, basis = menu.route(role, tokens, typed, features)
     indexes = {expert.name: i for i, expert in enumerate(menu.experts)}
-    selected = router.choose({"complexity": 0})
+    selected = router.choose(features)
     return dict(
         selection=basis,
         token_ceiling=tokens,
@@ -205,6 +235,23 @@ def preview(catalog: Connections, state: Row, request: ReasoningRequest) -> Row:
         else None,
         choices=[i for i, expert in enumerate(menu.experts) if expert.root in eligible],
     )
+
+
+def _operator_receipt(receipt: FrozenMap) -> FrozenMap:
+    """Keep binding and usage, without persisting host aliases in learning history."""
+    data = receipt.to_dict()
+    data["identity_format"] = "sha256"
+    for attempt in data["attempts"]:
+        for field in ("requested", "reported"):
+            identity = attempt[field]
+            if identity is None:
+                continue
+            for key in ("provider", "provider_revision", "model", "revision"):
+                if identity.get(key) is not None:
+                    identity[key] = digest(identity[key])
+            if identity.get("effort") not in EFFORTS:
+                identity["effort"] = None
+    return FrozenMap(data)
 
 
 class Session:
@@ -273,6 +320,17 @@ class Session:
         self._catalog._pinned(self._revision)
         self._ledger.check()
 
+    @contextmanager
+    def _capture_model_receipt(
+        self, request: ReasoningRequest, receive: Callable[[FrozenMap], None]
+    ) -> Iterator[None]:
+        """Observe one exact call without bypassing a host's respond method."""
+        token = _OBSERVING.set((self, request, receive))
+        try:
+            yield
+        finally:
+            _OBSERVING.reset(token)
+
     def respond(
         self,
         request: ReasoningRequest,
@@ -283,6 +341,12 @@ class Session:
         cluster: str | None = None,
     ) -> ReasoningResult:
         """Return only a validated native proposal with the original lineage."""
+        capture = _OBSERVING.get()
+        receive = None
+        if capture and capture[0] is self and capture[1] is request:
+            # Consume before any host checkpoint can enter another operation.
+            _OBSERVING.set(None)
+            receive = capture[2]
 
         def parse(text: str) -> ReasoningResult:
             _read_json(text)
@@ -297,6 +361,7 @@ class Session:
             missing_evidence,
             group,
             cluster,
+            receive,
         )
         return cast(ReasoningResult, result)
 
@@ -336,21 +401,13 @@ class Session:
         missing: bool,
         group: str,
         cluster: str | None,
+        receive: Callable[[FrozenMap], None] | None = None,
     ) -> Any:
         if role not in self._roles or missing is not False:
             raise PermissionError("role not authorized or independent evidence missing")
-        if (
-            not isinstance(prompt, str)
-            or not prompt.strip()
-            or type(complexity) not in (int, float)
-            or not 0 <= complexity <= 1
-        ):
-            raise ValueError("supply a prompt and complexity between zero and one")
-        self._ledger.check()
-        size = len(prompt.encode())
         output = self._policy["output_tokens"]
-        tokens = _size(prompt, output)
-        features = {"role": role, "bytes": size, "complexity": complexity, "output_tokens": output}
+        features, tokens = _features(role, prompt, complexity, output)
+        self._ledger.check()
         router, eligible, basis = self._menu.route(role, tokens, request is not None, features)
         req = Request(
             request.root if request else digest([role, prompt]),
@@ -542,6 +599,8 @@ class Session:
             status="interrupted",
             usage=None,
         )
+        if request is not None:
+            receipt["request_root"] = request.root
         try:
             decision = runtime.run(router, req)
             receipt.update(status=decision.status, usage=decision.usage)
@@ -564,4 +623,7 @@ class Session:
             self._records.append((req, decision))
             return proposed
         finally:
-            self._receipts.append(FrozenMap(receipt))
+            frozen = FrozenMap(receipt)
+            self._receipts.append(frozen)
+            if receive is not None:
+                receive(_operator_receipt(frozen))

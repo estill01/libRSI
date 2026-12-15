@@ -9,15 +9,16 @@ from typing import Any, cast
 from ..comparison import CandidateAssessment
 from ..identity import FrozenMap, thaw
 from ..improvement import ImprovementResult
-from ..reasoning import ReasoningResult, reasoning_result_from_action_result
+from ..reasoning import REASONING_ACTION_KIND, ReasoningResult, reasoning_result_from_action_result
 from ..records import Metric, Observation, record_from_dict
 from ..rsi import RSIResult
 from ..runtime import ActionResult
 from .learning_host import case_from_record
+from .learning_reasoning import check_model_receipt
 from .learning_records import TaskMeasurement, metric_binding
 from .learning_requests import proposal_request, reasoning_run, reflection_request
 from .learning_results import LearningResult, LearningTerminal, learning_result
-from .learning_store import LearningStore
+from .learning_store import LearningReader, LearningStore
 
 
 def _metrics(policy: Mapping[str, Any]) -> tuple[Metric, ...]:
@@ -91,6 +92,15 @@ class LearningAttempt:
     def disposition(self) -> str:
         return "pending" if self.result is None else self.result.disposition
 
+    def _reasoning_metadata(self, key: str) -> list[Any]:
+        # Only the direct reflection and proposal calls own these charges.
+        # Enclosing workflow actions can include the same work.
+        return [
+            op.metadata[key]
+            for op in self.operations
+            if op.action.kind == REASONING_ACTION_KIND and key in op.metadata
+        ]
+
     def report(self) -> FrozenMap:
         """Read-only operator evidence. Never include this projection in proposals."""
         native = self.result.native if self.result else None
@@ -131,11 +141,8 @@ class LearningAttempt:
                 if self.result is None
                 else self.inputs.target_snapshot != self.result.strategy_after,
                 "rolled_back": application is not None and application.rollback is not None,
-                "reasoning_usage": [
-                    op.metadata["reasoning_usage"]
-                    for op in self.operations
-                    if "reasoning_usage" in op.metadata
-                ],
+                "reasoning_usage": self._reasoning_metadata("reasoning_usage"),
+                "model_receipts": self._reasoning_metadata("model_receipt"),
                 "historical_only": True,
             }
         )
@@ -197,18 +204,14 @@ class LearningAttempt:
                 "failure_classes": sorted(
                     {item.failure.classification for item in self.operations if item.failure}
                 ),
-                "reasoning_usage": [
-                    op.metadata["reasoning_usage"]
-                    for op in self.operations
-                    if "reasoning_usage" in op.metadata
-                ],
+                "reasoning_usage": self._reasoning_metadata("reasoning_usage"),
                 "historical_only": True,
             },
             source_refs=tuple(refs),
         )
 
 
-def attempt(store: LearningStore, inputs: Observation) -> LearningAttempt:
+def attempt(store: LearningReader, inputs: Observation) -> LearningAttempt:
     pass_id = inputs.value["pass_id"]
     baseline = inputs.target_snapshot
     assert baseline is not None
@@ -243,6 +246,8 @@ def attempt(store: LearningStore, inputs: Observation) -> LearningAttempt:
             )
             if request is None or state.run != reasoning_run(request):
                 raise ValueError("historical proposal run does not match its frozen inputs")
+            for operation in state.results:
+                check_model_receipt(operation, request)
         operations.extend(state.results)
         if (
             suffix == "reflection"

@@ -350,6 +350,19 @@ class Connections:
 
         return preview(self, self._pinned(revision), request)
 
+    def preview_completion(
+        self, role: str, prompt: str, *, revision: str, complexity: float = 0
+    ) -> Row:
+        """Preview eligibility for an untyped text task without sending the prompt.
+
+        Indexes refer to this exact policy and its full initial budget. This
+        does not reserve funds or authorize disclosure. A later completion
+        needs a scoped session and its own acceptance check.
+        """
+        from ._model_runtime import preview_prompt
+
+        return preview_prompt(self, self._pinned(revision), role, prompt, complexity=complexity)
+
     def session(
         self,
         ledger: Ledger,

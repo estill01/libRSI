@@ -323,9 +323,12 @@
       ],
       "acceptance": "Record per-action provider identity and usage in learning history using an existing scoped session. Preserve backend compatibility and avoid leaking private text.",
       "verify": "Run a typed local provider through AdaptiveLoop. Verify the reported 128-token fixture and replay with one call, including failure and cancellation.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "One dispatch and 128 fixture tokens after crash and reopen, distinct 31/79 concurrent calls and 164-token reflection plus fallback. Host receipts are unsigned.",
+      "evidence": [
+        "docs/implementation/operations/provider.md",
+        "tests/test_learning_model_receipts.py"
+      ]
     },
     {
       "id": "D2",
@@ -340,9 +343,12 @@
       ],
       "acceptance": "Use the existing provider eligibility path for text completion preview. Check type, role, size and revision with zero disclosure or cost.",
       "verify": "Compare predicted and actual eligibility for offered roles. Reject stale revisions, insufficient budgets and wrong request kinds.",
-      "state": "planned",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Matched dispatch for all six text roles using a deterministic provider. Actual authorization remains a send-time check.",
+      "evidence": [
+        "docs/implementation/operations/provider.md",
+        "tests/test_provider_completion_preview.py"
+      ]
     },
     {
       "id": "D3",
@@ -360,7 +366,7 @@
       ],
       "acceptance": "Show actual attempts, role, provider, bill source, unknown amounts and disposition. Distinguish optional commentary from a tested proposal.",
       "verify": "Check concurrent and duplicate requests, fallback, replay and an uncertain result. A configured provider alone cannot earn proposal credit.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -379,7 +385,7 @@
       ],
       "acceptance": "Demonstrate governed generation and measured use through an established host contract. Keep planning pure. Settlement must survive retries and denial.",
       "verify": "Verify model-backed work and the direct control against actual receipts. Reopen without another send and withhold if the grant changes.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
