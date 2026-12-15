@@ -197,7 +197,8 @@
       "src/librsi/autonomous/ranking.py::ordinal",
       "src/librsi/objectives.py::Objective._rank",
       "src/librsi/objectives.py::Objective._request_mix",
-      "src/librsi/autonomous/ranking.py::Development.regresses"
+      "src/librsi/autonomous/ranking.py::Development.regresses",
+      "src/librsi/tuning/study.py::Trial.choice_for"
     ],
     "tests": [
       "tests/test_goal_contracts.py::test_combined_goals_share_an_executable_contract",
@@ -207,10 +208,12 @@
       "tests/test_development_ranking.py::test_exact_order_never_converts_hard_violations_to_eligibility",
       "tests/test_request_mix.py::test_repeated_traffic_vetoes_an_apparent_win_without_inflating_groups",
       "tests/test_request_mix.py::test_final_impact_panel_can_refuse_a_profitable_group_projection",
-      "tests/test_request_mix.py::test_exact_counts_reject_secondary_loss_masked_by_rounded_absolute_means"
+      "tests/test_request_mix.py::test_exact_counts_reject_secondary_loss_masked_by_rounded_absolute_means",
+      "tests/test_search_counts.py::test_reward_uses_first_changed_component_and_exact_mixed_endpoints",
+      "tests/test_tuning_routing.py::test_changed_traffic_vetoes_qualified_route_and_default_is_preserved"
     ],
     "verdict": "covered",
-    "finding": "Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail. Callable and operation investigations now apply the same equal-group means before and after freezing a candidate. An absolute constraint still excludes a single bad case. For supplied request counts, a per-request regression can now block a group-level win. Counts do not supply independent evidence.",
+    "finding": "Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail. Callable and operation investigations now apply the same equal-group means before and after freezing a candidate. An absolute constraint still excludes a single bad case. For supplied request counts, a per-request regression can now block a group-level win. Counts do not supply independent evidence. A first-difference reward preserves the priority of a higher-ranked component even for adjacent large counts. A separate routing check withholds a qualified policy after an adverse change of mix.",
     "gap": ""
   },
   "EVA-012": {
@@ -223,10 +226,11 @@
     "tests": [
       "tests/test_exchange_lifecycle.py::test_secondary_loss_never_earns_recursive_or_transfer_credit",
       "tests/test_recursive_optimization.py::test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged",
-      "tests/test_evaluators.py::test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined"
+      "tests/test_evaluators.py::test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined",
+      "tests/test_tuning_preflight.py::test_control_specific_contract_is_paid_per_candidate_and_can_veto"
     ],
     "verdict": "covered",
-    "finding": "Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes.",
+    "finding": "Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes. As a complementary local check, a setting that violates the supplied application contract can be rejected even if it would win on measured work.",
     "gap": ""
   },
   "EVA-013": {

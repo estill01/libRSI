@@ -1,0 +1,38 @@
+{
+  "tests": [
+    "tests/test_search_counts.py::test_reward_uses_first_changed_component_and_exact_mixed_endpoints",
+    "tests/test_search_counts.py::test_checkpoint_keeps_adjacent_counts_and_rejects_a_rounded_baseline",
+    "tests/test_search_counts.py::test_parallel_recovery_preserves_paid_integer_answer_behind_failed_peer",
+    "tests/test_search_counts.py::test_large_float_history_does_not_reverse_the_measured_integer_winner",
+    "tests/test_search_history.py::test_fallback_changes_order_and_parallel_target_can_lose_under_shift",
+    "tests/test_search_history.py::test_history_name_pins_resume_and_aliases_fail_before_work",
+    "tests/test_field_dispatch.py::test_each_uses_the_batch_report_and_checks_each_held_or_selected_family",
+    "tests/test_field_dispatch.py::test_first_loss_and_every_remaining_assignment_survive_a_stop[revocation]",
+    "tests/test_field_dispatch.py::test_first_loss_and_every_remaining_assignment_survive_a_stop[cancelled]",
+    "tests/test_field_dispatch.py::test_attempted_settlement_cannot_predate_dispatch",
+    "tests/test_field_dispatch.py::test_overrun_never_substitutes_a_cheaper_settlement_for_an_actual_result",
+    "tests/test_service_map.py::test_local_service_connects_entry_test_and_benchmark_to_real_work",
+    "tests/test_service_map.py::test_ambiguous_receivers_and_nonlocal_control_flow_stay_unresolved",
+    "tests/test_tuning_preflight.py::test_control_specific_contract_is_paid_per_candidate_and_can_veto[True]",
+    "tests/test_tuning_preflight.py::test_control_specific_contract_is_paid_per_candidate_and_can_veto[False]",
+    "tests/test_tuning_preflight.py::test_correcting_the_goal_reuses_the_unopened_window_without_new_calls",
+    "tests/test_tuning_preflight.py::test_all_skipped_controls_report_reason_before_profiling",
+    "tests/test_tuning_routing.py::test_cutoffs_only_from_development_and_charge_every_call_including_holds",
+    "tests/test_tuning_routing.py::test_changed_traffic_vetoes_qualified_route_and_default_is_preserved",
+    "tests/test_tuning_routing.py::test_persistent_route_replay_binds_measurement_range_without_rebilling",
+    "tests/test_tuning_routing.py::test_omitted_default_matches_frame_observations_and_ordinary_cases",
+    "tests/test_tuning_routing.py::test_unseen_forms_cannot_swap_inputs_or_change_an_omitted_default[positional]",
+    "tests/test_tuning_routing.py::test_unseen_forms_cannot_swap_inputs_or_change_an_omitted_default[default]",
+    "tests/test_tuning_batch.py::test_batch_uses_the_same_frozen_advice_with_two_inventory_checks",
+    "tests/test_tuning_batch.py::test_no_partial_advice_on_cancellation_or_source_change[cancel]",
+    "tests/test_tuning_batch.py::test_no_partial_advice_on_cancellation_or_source_change[source]"
+  ],
+  "fixtures": [
+    "pyproject.toml",
+    "tests/__init__.py",
+    "tests/conftest.py",
+    "tests/exchange_fixtures.py",
+    "tests/test_exchange_field.py",
+    "examples/learn_transfer_conditions.py"
+  ]
+}

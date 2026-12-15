@@ -107,13 +107,18 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
             assert any(node in observed.inner_text() for node in run["cases"])
             receipts.add(run["receipt"])
         layout()
-    assert len(receipts) == 3
-    page.locator("#archive").select_option("candidate")
-    current = installed["reports"][-1]
-    assert set(ids()) == {
-        k for k, v in data["items"].items() if set(v["tests"]) & current["tests"].keys()
-    }
-    assert "EVA-011" in ids() and "T-13" not in ids()
+    assert len(receipts) == 4
+    for revision in {r["revision"] for r in installed["reports"]}:
+        page.locator("#archive").select_option(
+            "candidate" if revision == installed["candidate"] else revision
+        )
+        names = {
+            ref for r in installed["reports"] if r["revision"] == revision for ref in r["tests"]
+        }
+        assert set(ids()) == {k for k, v in data["items"].items() if set(v["tests"]) & names}
+        if revision.startswith("deea5f9"):
+            assert {"EVA-011", "T-13", "DSC-011"} <= set(ids()) and "T-14" not in ids()
+        layout()
     archive = data["historical"]["items"]
     for selector in ("none", "all", "some", "same"):
         page.locator("#archive").select_option(selector)

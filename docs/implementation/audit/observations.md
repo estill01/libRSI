@@ -113,7 +113,30 @@ of cheaper direct alternatives. [All 27 passed](evidence/ranking-c5d2660.json)
 on CPython 3.12.14. The observer checked 366 installed package members,
 eight test inputs, 227 imported module paths and the package environment.
 The temporary workspace contains only the selected tests and fixtures.
-The earlier two reports apply to `267148e`. The graph's **Candidate wheel
-only** filter and `execution.py --id EVA-011` separate these observations.
+The earlier two reports apply to `267148e`. The graph's wheel filters
+and `execution.py --id EVA-011` separate these observations.
 See [the application evaluation](application-results.md) for the additional
 price checks on three base installations.
+
+## Routing, field collection and search on deea5f9
+
+Repeat the development consumer preparation above for [this pair](build-routing.md).
+Use the [selection](routing-selection.json) from the review checkout.
+
+~~~sh
+a=docs/implementation/audit
+"$P" -IB "$a/wheel_checks.py" "$candidate" "$a/routing-selection.json" "$candidate/installed.json"
+~~~
+
+The [receipt](evidence/installed-deea5f9.json) contains 26 passing cases
+from 22 functions. The observer required all 371 package members, checked
+the origins of 250 imported modules and recorded every fixture hash. The
+observations cover interrupted parallel search with large counts, history
+reuse, service calls, setting-specific project tests, conditional decisions,
+batch interruption and per-family study collection. All 26 ran with CPython
+3.12.14 on Linux. The host simulation distinguishes a withdrawn authorization
+from cancellation and checks that the first observed loss survives both.
+
+The [graph](graph.html#T-13) offers separate filters for each build.
+Each is a selection, with the case count, timestamp and identity of the
+tested distribution available even if the current source has changed.

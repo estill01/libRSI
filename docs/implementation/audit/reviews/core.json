@@ -826,10 +826,11 @@
     "tests": [
       "tests/test_search_engine.py::test_parallel_evaluations_accept_in_issue_order",
       "tests/test_search_engine.py::test_ticket_binding_manual_iteration_and_cancellation",
-      "tests/test_search_engine.py::test_resume_partly_completed_parallel_batch"
+      "tests/test_search_engine.py::test_resume_partly_completed_parallel_batch",
+      "tests/test_search_counts.py::test_parallel_recovery_preserves_paid_integer_answer_behind_failed_peer"
     ],
     "verdict": "covered",
-    "finding": "A two-worker barrier forces concurrent evaluation and assertions require results in issue order. Sequential ticket handling rejects out-of-order feedback. Restarting a partly observed batch restores the other three tickets and keeps the original four evaluation charges.",
+    "finding": "A two-worker barrier forces concurrent evaluation and assertions require results in issue order. Sequential ticket handling rejects out-of-order feedback. Restarting a partly observed batch restores the other three tickets and keeps the original four evaluation charges. The installed recovery check retains a paid answer above 2⁵³ when a parallel peer fails.",
     "gap": ""
   },
   "SRC-008": {
@@ -838,7 +839,8 @@
       "src/librsi/search/engine.py::SearchSession._restore",
       "src/librsi/search/engine.py::SearchSession._issue",
       "src/librsi/search/engine.py::SearchSession.ask",
-      "src/librsi/search/engine.py::SearchSession._completed"
+      "src/librsi/search/engine.py::SearchSession._completed",
+      "src/librsi/search/history.py::shortlist"
     ],
     "tests": [
       "tests/test_search_engine.py::test_checkpoint_recovery_rejects_drift_and_changed_observations",
@@ -847,10 +849,12 @@
       "tests/test_audit_controls.py::test_interrupted_search_never_reissues_work_from_a_stopped_branch",
       "tests/test_search_branch_completion.py::test_final_score_from_a_stopped_strategy_is_neither_applied_nor_saved",
       "tests/test_search_branch_completion.py::test_manual_tell_after_parent_cancellation_does_not_update_portfolio",
-      "tests/test_search_branch_completion.py::test_previously_saved_peer_answer_survives_later_branch_cancellation"
+      "tests/test_search_branch_completion.py::test_previously_saved_peer_answer_survives_later_branch_cancellation",
+      "tests/test_search_history.py::test_history_name_pins_resume_and_aliases_fail_before_work",
+      "tests/test_search_counts.py::test_checkpoint_keeps_adjacent_counts_and_rejects_a_rounded_baseline"
     ],
     "verdict": "covered",
-    "finding": "The continued search matches the uninterrupted result root. A pending paid proposal resumes with one model call and one evaluation. Cancellation stops new work, and a cancelled or expired child account cannot redispatch a restored ticket. Changed request identity or feedback invalidates the checkpoint. Search now rejects a late score from a cancelled or expired branch while preserving the charge and a previously saved peer answer.",
+    "finding": "The continued search matches the uninterrupted result root. A pending paid proposal resumes with one model call and one evaluation. Cancellation stops new work, and a cancelled or expired child account cannot redispatch a restored ticket. Changed request identity or feedback invalidates the checkpoint. Search now rejects a late score from a cancelled or expired branch while preserving the charge and a previously saved peer answer. History selection and the exact baseline are bound on resume. A rounded neighboring count cannot silently replace the baseline.",
     "gap": ""
   },
   "SRC-009": {
@@ -882,10 +886,12 @@
       "tests/test_search_engine.py::test_rederive_policy_and_forecast_even_after_outer_checksum_changes",
       "tests/test_search_engine.py::test_ticket_binding_manual_iteration_and_cancellation",
       "tests/test_development_ranking.py::test_large_integer_tie_survives_optimizer_restart_and_preserves_frontier",
-      "tests/test_development_ranking.py::test_exact_order_never_converts_hard_violations_to_eligibility"
+      "tests/test_development_ranking.py::test_exact_order_never_converts_hard_violations_to_eligibility",
+      "tests/test_search_counts.py::test_reward_uses_first_changed_component_and_exact_mixed_endpoints",
+      "tests/test_search_counts.py::test_large_float_history_does_not_reverse_the_measured_integer_winner"
     ],
     "verdict": "covered",
-    "finding": "The frontier retains incomparable configurations and both alternatives with equal nondominated scores. Dominated trials are removed and the lexicographic best is checked separately. Inconsistent score lengths fail both observation and Pareto ranking. A one-count gain above the exact integer range of search feedback used to disappear. Native investigations now recover the exact frontier of tried alternatives from the recorded development means, including on interrupted searches.",
+    "finding": "The frontier retains incomparable configurations and both alternatives with equal nondominated scores. Dominated trials are removed and the lexicographic best is checked separately. Inconsistent score lengths fail both observation and Pareto ranking. A one-count gain above the exact integer range of search feedback used to disappear. Native investigations now recover the exact frontier of tried alternatives from the recorded development means, including on interrupted searches. The search layer preserves integer results and mixed endpoints, including first-difference rewards and ordering of earlier results. This cannot recover precision lost before submission.",
     "gap": ""
   },
   "SRC-011": {

@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1092 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1094 distinct tests across the reviews and work register, including 377 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,29 +27,28 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. 11 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-deea5f9.json) on `deea5f9` contains 26 passing cases from 22 functions on CPython 3.12.14. The recorded candidate inputs match. 11 criteria cite at least one such function.
 
-The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-checks-267148e.json) selections on `267148e` contain 59 passing cases on that earlier build. Across both wheels 35 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
+Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json). Across all wheels 40 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
-[Candidate and hashes](build-current.md) · [Application measurements](application-results.md) · [Selection and rejected attempts](observations.md)
+[Candidate and hashes](build-routing.md) · [Application measurements](application-results.md) · [Selection and rejected attempts](observations.md)
 
 ## Historical test records
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 853 distinct named checks, 468 appear in those reports. For 211 of 394 criteria, every named check has a record. For 72 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 872 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 70 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-18
+**Locally actionable** · R-02
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-18, X-03, X-04
-2. R-02, X-05
-3. R-03
+1. R-02, X-03, X-04
+2. R-03, X-05
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -180,9 +179,10 @@ Wave | Task | Needs | State | Effect
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
 21 | [H-52](#h-52) Preserve large counts from proposal comparison through history replay | H-49, E-23 | checked | not applicable
-22 | [R-18](#r-18) Rebuild the public candidate after the field, search and application changes | R-16, H-51, H-52, D-16, D-17, E-24 | implemented | not applicable
-23 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
-24 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+22 | [R-18](#r-18) Rebuild the public candidate after the field, search and application changes | R-16, H-51, H-52, D-16, D-17, E-24 | checked | not applicable
+23 | [R-19](#r-19) Associate isolated field, history and application checks with their wheel | R-17, R-18 | checked | not applicable
+24 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+25 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -2498,3 +2498,22 @@ Related work includes DEP-004, REV-4.
 - [`run.sh`](../../../docs/implementation/audit/routing/run.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
 - [`test_new_case_list_and_distribution_cannot_be_swapped`](../../../tests/test_audit_ranking_observe.py#L15)
+- [`test_history_reconstructs_the_original_order_and_measured_outcomes`](../../../tests/test_audit_history.py#L8)
+
+### R-19
+
+**Associate isolated field, history and application checks with their wheel**
+
+Pin the selection and complete phases, reject changes, trace each variant to its wheel and filter by every reviewed build.
+
+This consumer exercised 26 cases from 22 functions on one Linux interpreter. It provides local checks for field handling and no external observations.
+
+Related work includes SRC-008, DSC-089, T-13, T-15, EVA-011.
+
+- [`wheel_checks.py`](../../../docs/implementation/audit/wheel_checks.py)
+- [`routing-selection.json`](../../../docs/implementation/audit/routing-selection.json)
+- [`installed-deea5f9.json`](../../../docs/implementation/audit/evidence/installed-deea5f9.json)
+- [`observations.md`](../../../docs/implementation/audit/observations.md)
+- [`executions.md`](../../../docs/implementation/audit/executions.md)
+- [`test_isolated_distribution_is_bound_to_the_selected_cases`](../../../tests/test_audit_wheel_checks.py#L15)
+- [`test_incomplete_or_changed_execution_is_rejected`](../../../tests/test_audit_wheel_checks.py#L48)

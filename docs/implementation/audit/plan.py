@@ -253,7 +253,14 @@ def installed_record() -> Row:
         HERE / "evidence/ranking-c5d2660.json",
         pin="0cbd422b377d6d4ebda5b35659401df74cade55091af4370ff7ca68378d3edf4",
     )
-    reports = [observation, transfer, ranking]
+    routing: Row = checker("wheel_checks").read_report(
+        ROOT,
+        HERE / "evidence/installed-deea5f9.json",
+        pin="a01aa9315e32897d32b069219dd26892be671fbb74f271b1e02715cd8f8802dd",
+        target=build.LATEST,
+        selection=HERE / "routing-selection.json",
+    )
+    reports = [observation, transfer, ranking, routing]
     check(
         all(observation[k] == transfer[k] for k in ("revision", "wheel", "python")),
         "different installed build",
@@ -261,7 +268,7 @@ def installed_record() -> Row:
     tests = {ref: n for run in reports for ref, n in run["tests"].items()}
     check(len(tests) == sum(len(run["tests"]) for run in reports), "repeated observation")
     return dict(
-        candidate=ranking["revision"],
+        candidate=routing["revision"],
         reports=reports,
         changes=sorted({name for run in reports for name in run["changes"]}),
         cases=[node for run in reports for node in run["cases"]],
@@ -436,16 +443,17 @@ def markdown(data: Row) -> str:
         f"{len(current['tests'])} functions on CPython {current['python']}. {drift} "
         f"{current_count} criteria cite at least one such function.",
         "",
-        f"The [focused](evidence/{Path(earlier[0]['receipt']).name}) and "
-        f"[transfer](evidence/{Path(earlier[1]['receipt']).name}) selections on "
-        f"`{earlier[0]['revision'][:7]}` contain {sum(len(r['cases']) for r in earlier)} "
-        "passing cases on that earlier build. "
-        f"Across both wheels {count} criteria cite at least one selected function. "
+        "Earlier selections include "
+        + ", ".join(
+            f"[{len(r['cases'])} passing cases on `{r['revision'][:7]}`](evidence/{Path(r['receipt']).name})"
+            for r in earlier
+        )
+        + f". Across all wheels {count} criteria cite at least one selected function. "
         "This does not establish full coverage of those criteria. "
         "Use the **Installed case recorded** filter in the graph or "
         "`python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.",
         "",
-        "[Candidate and hashes](build-current.md) · [Application measurements](application-results.md) · "
+        "[Candidate and hashes](build-routing.md) · [Application measurements](application-results.md) · "
         "[Selection and rejected attempts](observations.md)",
         "",
         "## Historical test records",

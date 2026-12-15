@@ -1137,6 +1137,7 @@
         "R-16",
         "R-17",
         "R-18",
+        "R-19",
         "X-01",
         "X-02",
         "X-06",
@@ -3546,7 +3547,7 @@
         "D-17",
         "E-24"
       ],
-      "state": "implemented",
+      "state": "checked",
       "links": [
         "DEP-004",
         "REV-4"
@@ -3560,7 +3561,35 @@
         "docs/implementation/audit/evidence/build-deea5f9.json",
         "docs/implementation/audit/routing/run.sh",
         "tests/test_audit_candidate.py::test_record_binds_sources_generated_members_and_both_wheels",
-        "tests/test_audit_ranking_observe.py::test_new_case_list_and_distribution_cannot_be_swapped"
+        "tests/test_audit_ranking_observe.py::test_new_case_list_and_distribution_cannot_be_swapped",
+        "tests/test_audit_history.py::test_history_reconstructs_the_original_order_and_measured_outcomes"
+      ],
+      "effect": "not applicable"
+    },
+    "R-19": {
+      "title": "Associate isolated field, history and application checks with their wheel",
+      "needs": [
+        "R-17",
+        "R-18"
+      ],
+      "state": "checked",
+      "links": [
+        "SRC-008",
+        "DSC-089",
+        "T-13",
+        "T-15",
+        "EVA-011"
+      ],
+      "acceptance": "Pin the selection and complete phases, reject changes, trace each variant to its wheel and filter by every reviewed build.",
+      "limit": "This consumer exercised 26 cases from 22 functions on one Linux interpreter. It provides local checks for field handling and no external observations.",
+      "refs": [
+        "docs/implementation/audit/wheel_checks.py",
+        "docs/implementation/audit/routing-selection.json",
+        "docs/implementation/audit/evidence/installed-deea5f9.json",
+        "docs/implementation/audit/observations.md",
+        "docs/implementation/audit/executions.md",
+        "tests/test_audit_wheel_checks.py::test_isolated_distribution_is_bound_to_the_selected_cases",
+        "tests/test_audit_wheel_checks.py::test_incomplete_or_changed_execution_is_rejected"
       ],
       "effect": "not applicable"
     }

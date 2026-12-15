@@ -86,6 +86,12 @@ function selectOptions(el,options){
   el.value=options[0][0];
 }
 $('objective').textContent=data.objective;
+const wheels=new Set(data.installed.reports.map(report=>report.revision));
+for(const revision of wheels){
+  if(revision===data.installed.candidate)continue;
+  text($('archive'),'option','Earlier wheel · '+revision.slice(0,7)).value=revision;
+}
+$('archive').querySelector('[value="candidate"]').textContent='Candidate wheel only · '+data.installed.candidate.slice(0,7);
 const profiles={A:'Audit',H:'Reliability',D:'Discovery',E:'Evaluation',X:'Transfer',R:'Release'};
 const codes={S:'Module',N:'Named case',R:'Discovery receipt',U:'Utility',B:'Benchmark',T:'Transfer',X:'Exchange'};
 const trialCases=new Set(criteria.flatMap(k=>items[k].tests||[]));
@@ -265,7 +271,8 @@ function matches(){
     if(scope&&(mode==='work'?k[0]:node.series)!==scope)return false;
     if(mode!=='work'&&archive){
       const {recorded,both_same}=historical.items[k], total=node.tests?.length||0;
-      if(archive==='candidate'&&!data.installed.reports.some(r=>r.revision===data.installed.candidate&&node.tests?.some(ref=>r.tests[ref])))return false;
+      const build=archive==='candidate'?data.installed.candidate:archive;
+      if(wheels.has(build)&&!data.installed.reports.some(r=>r.revision===build&&node.tests?.some(ref=>r.tests[ref])))return false;
       if(archive==='installed'&&!node.tests?.some(ref=>data.installed.tests[ref]))return false;
       if(archive==='same'&&(!total||both_same!==total))return false;
       if(archive==='all'&&(!total||recorded!==total))return false;

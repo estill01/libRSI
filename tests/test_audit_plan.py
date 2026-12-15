@@ -168,10 +168,11 @@ def test_installed_observations_resolve_to_exact_parameter_variants(data: plan.R
     record = data["installed"]
     assert "src/librsi/objectives.py" in record["changes"]
     assert set(record["changes"]) == {name for run in record["reports"] for name in run["changes"]}
-    assert len(record["cases"]) == 86 and len(record["tests"]) == 66
+    assert len(record["cases"]) == 112 and len(record["tests"]) == 88
     latest = record["reports"][-1]
-    assert latest["revision"] == record["candidate"] and not latest["changes"]
-    assert len(latest["cases"]) == 27 and len(latest["tests"]) == 21
+    assert latest["revision"] == record["candidate"]
+    assert len({r["revision"] for r in record["reports"]}) == 3
+    assert len(latest["cases"]) == 26 and len(latest["tests"]) == 22
     assert latest["wheel"] != record["reports"][0]["wheel"]
     assert latest["sha256"] in {
         r["sha256"] for r in plan.installed_cases(data, "EVA-011")["reports"]
@@ -190,7 +191,7 @@ def test_installed_observations_resolve_to_exact_parameter_variants(data: plan.R
         match = plan.installed_cases(data, k)
         assert record["reports"][1]["sha256"] in {run["sha256"] for run in match["reports"]}
     assert data["items"]["T-13"]["verdict"] == "external"
-    assert len(plan.installed_cases(data, "T-13")["cases"]) == 1
+    assert len(plan.installed_cases(data, "T-13")["cases"]) == 4
     # The set of archived reports remains independent of the installed roster.
     for run in record["reports"]:
         assert run["receipt"] not in json.dumps(data["historical"])
