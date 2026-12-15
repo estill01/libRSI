@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1504 distinct tests across the reviews and work register, including 586 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1512 distinct tests across the reviews and work register, including 586 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1172 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1180 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-39, H-94
+**Locally actionable** · E-39, E-40
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-39, H-94, X-03, X-04
+1. E-39, E-40, X-03, X-04
 2. R-24, X-05
 3. R-02
 4. R-03
@@ -232,7 +232,7 @@ Wave | Task | Needs | State | Effect
 21 | [H-52](#h-52) Preserve large counts from proposal comparison through history replay | H-49, E-23 | checked | not applicable
 21 | [H-93](#h-93) Propagate confirmed registry changes to matching recipient leases | H-92 | checked | not applicable
 22 | [H-55](#h-55) Settle recursive utility before rounding large observations | H-52, H-46 | checked | not applicable
-22 | [H-94](#h-94) Apply confirmed changes during an exact replay of the original screen | H-93 | planned | not applicable
+22 | [H-94](#h-94) Apply confirmed changes during an exact replay of the original screen | H-93 | checked | not applicable
 22 | [R-18](#r-18) Rebuild the public candidate after the field, search and application changes | R-16, H-51, H-52, D-16, D-17, E-24 | checked | not applicable
 23 | [E-25](#e-25) Compare serving costs to fixed and direct rules on fresh stores | E-24, R-18 | measured | mixed
 23 | [H-58](#h-58) Reject unsupported historical spending and preserve exact repayment limits | H-55, E-23 | checked | not applicable
@@ -247,6 +247,7 @@ Wave | Task | Needs | State | Effect
 26 | [H-82](#h-82) Price all measured pilot work in later evaluations | H-81, D-20 | checked | not applicable
 27 | [H-60](#h-60) Keep advice and actual dispatch identical for type-sensitive settings | D-20, H-59 | checked | not applicable
 27 | [H-91](#h-91) Settle direct and recursive probe differences before display rounding | E-38, H-75 | checked | not applicable
+28 | [E-40](#e-40) Check whether additional search can recover its cost on lossless release delivery | H-91, E-37 | planned | not applicable
 28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
 28 | [H-84](#h-84) Compare observable Python answers and defaults consistently | H-60, D-14 | checked | not applicable
 29 | [D-26](#d-26) Collect and price several approved operations in one fresh workflow | D-12, D-21, D-22, H-84, H-85, D-28 | checked | not applicable
@@ -264,7 +265,7 @@ Wave | Task | Needs | State | Effect
 33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, D-22, E-34 | checked | not applicable
 34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, H-77, R-22 | checked | not applicable
 35 | [R-25](#r-25) Check installed utility artifacts against approved digests | R-23 | checked | not applicable
-36 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | D-24, D-25, D-26, D-27, D-28, D-29, E-38, E-39, H-78, H-79, H-80, H-81, H-82, H-83, H-84, H-85, H-86, H-87, H-88, H-89, H-90, H-91, H-92, H-93, H-94, R-23, R-25, X-09, X-10, X-11, X-12, X-13, X-14, X-15, X-16 | planned | not applicable
+36 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | D-24, D-25, D-26, D-27, D-28, D-29, E-38, E-39, E-40, H-78, H-79, H-80, H-81, H-82, H-83, H-84, H-85, H-86, H-87, H-88, H-89, H-90, H-91, H-92, H-93, H-94, R-23, R-25, X-09, X-10, X-11, X-12, X-13, X-14, X-15, X-16 | planned | not applicable
 37 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 38 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -1327,7 +1328,7 @@ Previously granted remote advice can remain live until its next refresh. Local r
 Related work includes EX-5, T-08, T-09.
 
 - [`Recipient._require_owner`](../../../src/librsi/exchange/bridge.py#L398)
-- [`_StudyRecipient._require_owner`](../../../src/librsi/exchange/recipient/workflow.py#L218)
+- [`_StudyRecipient._require_owner`](../../../src/librsi/exchange/recipient/workflow.py#L219)
 - [`test_raw_trial_cannot_claim_a_screened_id_before_its_grant_or_upgrade_its_result`](../../../tests/test_audit_recipient_guard.py#L21)
 - [`test_direct_rebinding_cannot_restore_a_suspended_agent_route`](../../../tests/test_audit_recipient_guard.py#L49)
 - [`test_missing_original_grant_blocks_both_lease_paths`](../../../tests/test_audit_recipient_guard.py#L89)
@@ -1751,7 +1752,7 @@ Final reads and grant transactions check local authority. A remote change can st
 
 Related work includes EX-5, T-08, T-09.
 
-- [`Agent._finish`](../../../src/librsi/exchange/recipient/workflow.py#L664)
+- [`Agent._finish`](../../../src/librsi/exchange/recipient/workflow.py#L709)
 - [`Recipient.approve`](../../../src/librsi/exchange/bridge.py#L634)
 - [`Recipient.review`](../../../src/librsi/exchange/bridge.py#L608)
 - [`test_cancellation_during_final_refresh_cannot_authorize_advice`](../../../tests/test_exchange_live_revocation.py#L180)
@@ -4341,3 +4342,26 @@ On an authorized replay, immediately retire affected advice even if the immutabl
 Existing records remain immutable. Local permissions can block new dispatch, but in-flight work still needs cooperative cancellation.
 
 Related work includes EX-5, T-08, T-09.
+
+- [`workflow.py`](../../../src/librsi/exchange/recipient/workflow.py)
+- [`_corrections.py`](../../../src/librsi/exchange/recipient/_corrections.py)
+- [`test_exchange_screen_replay.py`](../../../tests/test_exchange_screen_replay.py)
+- [`exchange-recipient.md`](../../../docs/exchange-recipient.md)
+- [`test_a_rejected_exact_replay_records_one_correction_across_restarts`](../../../tests/test_exchange_screen_replay.py#L44)
+- [`test_conflicting_input_and_retired_request_have_no_refresh_authority`](../../../tests/test_exchange_screen_replay.py#L84)
+- [`test_unconfirmed_changes_cannot_use_replay_to_cancel_active_advice`](../../../tests/test_exchange_screen_replay.py#L107)
+- [`test_replaying_another_screen_has_no_power_over_a_separate_study`](../../../tests/test_exchange_screen_replay.py#L141)
+- [`test_local_graph_remains_independent_on_exact_replay`](../../../tests/test_exchange_screen_replay.py#L153)
+- [`test_an_identical_failure_after_an_actual_rebind_stops_only_the_new_lease`](../../../tests/test_exchange_screen_replay.py#L164)
+- [`test_new_lease_during_read_cannot_be_cancelled_by_older_replay`](../../../tests/test_exchange_screen_replay.py#L194)
+- [`test_approval_must_remain_active_throughout_the_read`](../../../tests/test_exchange_screen_replay.py#L239)
+
+### E-40
+
+**Check whether additional search can recover its cost on lossless release delivery**
+
+Replay actual encode, verify and read work against direct controls. Bound the gain of perfect one-, two- and three-probe selectors under declared delivery conditions. Stop before a terminal test if even the strongest adaptive policy is uneconomic.
+
+A development bound on measured full probes cannot establish a population effect, applicability to cheaper probes or performance under a different delivery model.
+
+Related work includes E2E-009, ECO-007, ECO-008.

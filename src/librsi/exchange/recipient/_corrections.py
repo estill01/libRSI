@@ -14,6 +14,25 @@ from ..registry import ExchangeError, Identity, Source
 from .choices import Candidate, Decision
 
 
+@dataclass(frozen=True, slots=True)
+class Approval:
+    """One approval and the last replay failure followed by a successful bind."""
+
+    root: str
+    release: str
+    expires_at: int
+    after: str | None
+
+
+def latest(approvals: dict[str, Row], renewals: dict[str, Row]) -> dict[str, Approval]:
+    """Use journal insertion order, including when the clock has not advanced."""
+    after = {item["trial"]: key for key, item in renewals.items()}
+    return {
+        a["trial"]: Approval(key, a["release"], a["expires_at"], after.get(a["trial"]))
+        for key, a in approvals.items()
+    }
+
+
 def published(source: Source, candidate: Candidate, release: Release, now: int) -> bool:
     lookup = getattr(source, "knowledge", None)
     if lookup is None:
@@ -34,6 +53,7 @@ class Snapshot:
     published_pin: str | None = None
     rejected_pin: str | None = None
     registered_candidate: str | None = None
+    status: int | None = None
 
     def change(self, prior: Decision, requires_publication: bool | None) -> str | None:
         if self.release is None:
@@ -56,6 +76,23 @@ class Snapshot:
         ):
             return "publication_changed"
         return None
+
+    def replay(self, original: Decision, approval: Approval, attempted: Decision) -> Row:
+        """Keep a correction receipt without replacing the screen it contradicted."""
+        proof = dict(
+            decision=original.root,
+            request=original.request,
+            approval=approval.root,
+            after=approval.after,
+            release=self.release,
+            published_pin=self.published_pin,
+            rejected_pin=self.rejected_pin,
+            status=self.status,
+        )
+        # The same observation can be replayed later with a different clock.
+        # Only another successful lease or a new observation needs a new stop.
+        key = digest(["exchange.screen-replay.v1", proof])
+        return dict(id=key, attempt=attempted.root, **proof)
 
 
 def _authority(source: Source, destination: str) -> Identity | None:
@@ -103,7 +140,7 @@ def fetch(
             item = source.get(key)
         except ExchangeError as error:
             if who and error.status == 410:
-                updates[key] = Snapshot(None)
+                updates[key] = Snapshot(None, status=410)
             continue
         except (OSError, TypeError, ValueError, sqlite3.Error):
             continue
@@ -118,7 +155,7 @@ def fetch(
             and item.submitted_at <= now < item.package.expires_at
             and all(r.submitted_at <= now for r in item.replications)
         )
-        accepted = rejected = None
+        accepted = rejected = status = None
         if candidate.registered:
             try:
                 if published(source, candidate, item, now):
@@ -129,6 +166,7 @@ def fetch(
                 # inaccessible package or a transient, inconsistent read.
                 if verified and error.status in (404, 409) and _same_parent(source, item):
                     rejected = candidate.expected_root
+                    status = error.status
             except (OSError, TypeError, ValueError, sqlite3.Error):
                 pass
         if verified:
@@ -137,12 +175,8 @@ def fetch(
                 accepted,
                 rejected,
                 candidate.root if candidate.registered else None,
+                status,
             )
     if who and _authority(source, destination) != who:
         updates.clear()
     return releases, publications, updates
-
-
-def latest(approvals: dict[str, Row]) -> dict[str, Row]:
-    """One current approval per trial in the journal's insertion order."""
-    return {item["trial"]: item for item in approvals.values()}

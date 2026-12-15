@@ -5193,6 +5193,7 @@
         "D-29",
         "E-38",
         "E-39",
+        "E-40",
         "H-78",
         "H-79",
         "H-80",
@@ -5998,7 +5999,7 @@
       "needs": [
         "H-93"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "EX-5",
         "T-08",
@@ -6006,6 +6007,36 @@
       ],
       "acceptance": "On an authorized replay, immediately retire affected advice even if the immutable decision prevents storing a new screen. Preserve separate audit evidence and deduplicate repeated notices. Distinguish transient failures and altered requests.",
       "limit": "Existing records remain immutable. Local permissions can block new dispatch, but in-flight work still needs cooperative cancellation.",
+      "refs": [
+        "src/librsi/exchange/recipient/workflow.py",
+        "src/librsi/exchange/recipient/_corrections.py",
+        "tests/test_exchange_screen_replay.py",
+        "docs/exchange-recipient.md",
+        "tests/test_exchange_screen_replay.py::test_a_rejected_exact_replay_records_one_correction_across_restarts",
+        "tests/test_exchange_screen_replay.py::test_conflicting_input_and_retired_request_have_no_refresh_authority",
+        "tests/test_exchange_screen_replay.py::test_unconfirmed_changes_cannot_use_replay_to_cancel_active_advice",
+        "tests/test_exchange_screen_replay.py::test_replaying_another_screen_has_no_power_over_a_separate_study",
+        "tests/test_exchange_screen_replay.py::test_local_graph_remains_independent_on_exact_replay",
+        "tests/test_exchange_screen_replay.py::test_an_identical_failure_after_an_actual_rebind_stops_only_the_new_lease",
+        "tests/test_exchange_screen_replay.py::test_new_lease_during_read_cannot_be_cancelled_by_older_replay",
+        "tests/test_exchange_screen_replay.py::test_approval_must_remain_active_throughout_the_read"
+      ],
+      "effect": "not applicable"
+    },
+    "E-40": {
+      "title": "Check whether additional search can recover its cost on lossless release delivery",
+      "needs": [
+        "H-91",
+        "E-37"
+      ],
+      "state": "planned",
+      "links": [
+        "E2E-009",
+        "ECO-007",
+        "ECO-008"
+      ],
+      "acceptance": "Replay actual encode, verify and read work against direct controls. Bound the gain of perfect one-, two- and three-probe selectors under declared delivery conditions. Stop before a terminal test if even the strongest adaptive policy is uneconomic.",
+      "limit": "A development bound on measured full probes cannot establish a population effect, applicability to cheaper probes or performance under a different delivery model.",
       "refs": [],
       "effect": "not applicable"
     }

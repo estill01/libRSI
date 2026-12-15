@@ -148,7 +148,8 @@
       "src/librsi/exchange/recipient/_archive.py::check_archive",
       "src/librsi/exchange/recipient/_archive.py::verify_supplement",
       "src/librsi/exchange/recipient/_corrections.py::fetch",
-      "src/librsi/exchange/recipient/workflow.py::Agent._reconcile"
+      "src/librsi/exchange/recipient/workflow.py::Agent._reconcile",
+      "src/librsi/exchange/recipient/workflow.py::Agent._issued"
     ],
     "tests": [
       "tests/test_exchange_recipient.py::test_prespecification_and_grants_are_independent_and_cannot_be_rebound",
@@ -179,10 +180,15 @@
       "tests/test_exchange_screen_updates.py::test_an_ambiguous_read_does_not_cancel_separate_authority",
       "tests/test_exchange_screen_updates.py::test_correction_is_scoped_to_exact_package_and_owner",
       "tests/test_exchange_screen_updates.py::test_reply_cannot_retroactively_cancel_a_new_approval",
-      "tests/test_exchange_screen_updates.py::test_identity_and_public_lookups_do_not_reveal_earlier_local_approval"
+      "tests/test_exchange_screen_updates.py::test_identity_and_public_lookups_do_not_reveal_earlier_local_approval",
+      "tests/test_exchange_screen_replay.py::test_conflicting_input_and_retired_request_have_no_refresh_authority",
+      "tests/test_exchange_screen_replay.py::test_unconfirmed_changes_cannot_use_replay_to_cancel_active_advice",
+      "tests/test_exchange_screen_replay.py::test_replaying_another_screen_has_no_power_over_a_separate_study",
+      "tests/test_exchange_screen_replay.py::test_new_lease_during_read_cannot_be_cancelled_by_older_replay",
+      "tests/test_exchange_screen_replay.py::test_approval_must_remain_active_throughout_the_read"
     ],
     "verdict": "covered",
-    "finding": "The grant binds the selected comparison, action, panel and expiry. Freshness checks include external and previously observed groups. A shared result of about 0.30 cannot outrank a local 0.375 merely because local uncertainty is larger. Revocation prevents new dispatch and retains prepaid usage. In-flight host calls need cooperative cancellation. An Agent screen reserves its trial identity before charging. Lost trial authority stops monitoring before prepayment. A cancellation during the last source read or a pending monitor during a renewal blocks new authority. Historical evidence alone is insufficient. Restarted trials check prior screen digests for local strata and unselected replications. The check happens at reservation time, leaving completed replay unchanged. A host cannot use one identical cohort for two disjoint local protections or omit recorded failures from the parent comparison. The host may reconstruct missing exclusion commitments from the original profile, alternatives and release snapshots. A supplement cannot renew authority or alter earlier study results. The authorization check precedes the host fact callback. An invalid request cannot trigger a refresh or invalidate another use. A separate authorized screen can retire prior advice when two stable source identities bracket confirmed registry changes. A timeout, changed membership or simultaneous newer approval does not invalidate another lease.",
+    "finding": "The grant binds the selected comparison, action, panel and expiry. Freshness checks include external and previously observed groups. A shared result of about 0.30 cannot outrank a local 0.375 merely because local uncertainty is larger. Revocation prevents new dispatch and retains prepaid usage. In-flight host calls need cooperative cancellation. An Agent screen reserves its trial identity before charging. Lost trial authority stops monitoring before prepayment. A cancellation during the last source read or a pending monitor during a renewal blocks new authority. Historical evidence alone is insufficient. Restarted trials check prior screen digests for local strata and unselected replications. The check happens at reservation time, leaving completed replay unchanged. A host cannot use one identical cohort for two disjoint local protections or omit recorded failures from the parent comparison. The host may reconstruct missing exclusion commitments from the original profile, alternatives and release snapshots. A supplement cannot renew authority or alter earlier study results. The authorization check precedes the host fact callback. An invalid request cannot trigger a refresh or invalidate another use. A separate authorized screen can retire prior advice when two stable source identities bracket confirmed registry changes. A timeout, changed membership or simultaneous newer approval does not invalidate another lease. An exact replay checks the original authorized request before fetching and at commit. A different slate, transient failure or an intervening renewal cannot cancel another decision.",
     "gap": ""
   },
   "T-09": {
@@ -198,7 +204,8 @@
       "src/librsi/exchange/recipient/workflow.py::_reuse_reason",
       "src/librsi/exchange/recipient/workflow.py::_Refresh.guard",
       "src/librsi/exchange/recipient/workflow.py::_Pinned.get",
-      "src/librsi/exchange/recipient/_corrections.py::Snapshot.change"
+      "src/librsi/exchange/recipient/_corrections.py::Snapshot.change",
+      "src/librsi/exchange/recipient/_corrections.py::Snapshot.replay"
     ],
     "tests": [
       "tests/test_exchange_recipient.py::test_advice_tracks_projected_vs_observed_effect_and_falls_back_on_rare_harm",
@@ -225,10 +232,13 @@
       "tests/test_exchange_screen_updates.py::test_confirmed_change_stops_older_leases_without_rewriting_the_trial",
       "tests/test_exchange_screen_updates.py::test_a_missing_registered_graph_does_not_end_an_independent_local_graph_lease",
       "tests/test_exchange_screen_updates.py::test_older_screen_requires_exact_candidate_to_establish_registration",
-      "tests/test_exchange_screen_updates.py::test_screen_and_invalidation_commit_together"
+      "tests/test_exchange_screen_updates.py::test_screen_and_invalidation_commit_together",
+      "tests/test_exchange_screen_replay.py::test_a_rejected_exact_replay_records_one_correction_across_restarts",
+      "tests/test_exchange_screen_replay.py::test_local_graph_remains_independent_on_exact_replay",
+      "tests/test_exchange_screen_replay.py::test_an_identical_failure_after_an_actual_rebind_stops_only_the_new_lease"
     ],
     "verdict": "covered",
-    "finding": "The recipient keeps a 0.12 forecast separate from the measured 0.76 gain, checks protected strata and withdraws even with a positive aggregate when urgent cases regress. A cancelled or unpaid follow-up cannot silently renew advice. The live lease consults local state at dispatch. Loss of a remote publication takes effect on refresh or lease expiry. A fresh standalone handle cannot renew an agent lease after a monitor stops, a pin is withdrawn or the advice grant expires. A monitor cannot extend a shorter advice approval or replay a withdrawn decision. Withdrawal at the last observation still retains its cost. A later monitoring panel cannot reintroduce a disclosed study under a stratum name. A local alternative reusing a recognized trial or monitor cannot silently change that measured aggregate or its recorded subset. Original records remain readable where subset membership cannot be recovered. An authorized refresh that fails now invalidates earlier leases across reopen, including on operational errors or cancellation. A later successful binding grants a new handle only. Corrections commit with a new screen and leave trial records intact. A graph withdrawal affects registration-dependent advice while independent local pins survive if the parent release remains current.",
+    "finding": "The recipient keeps a 0.12 forecast separate from the measured 0.76 gain, checks protected strata and withdraws even with a positive aggregate when urgent cases regress. A cancelled or unpaid follow-up cannot silently renew advice. The live lease consults local state at dispatch. Loss of a remote publication takes effect on refresh or lease expiry. A fresh standalone handle cannot renew an agent lease after a monitor stops, a pin is withdrawn or the advice grant expires. A monitor cannot extend a shorter advice approval or replay a withdrawn decision. Withdrawal at the last observation still retains its cost. A later monitoring panel cannot reintroduce a disclosed study under a stratum name. A local alternative reusing a recognized trial or monitor cannot silently change that measured aggregate or its recorded subset. Original records remain readable where subset membership cannot be recovered. An authorized refresh that fails now invalidates earlier leases across reopen, including on operational errors or cancellation. A later successful binding grants a new handle only. Corrections commit with a new screen and leave trial records intact. A graph withdrawal affects registration-dependent advice while independent local pins survive if the parent release remains current. A confirmed correction now stops affected advice even when the API rejects a conflicting replay. The original screen survives and the audit records one receipt across restarts until rebind.",
     "gap": ""
   },
   "T-10": {

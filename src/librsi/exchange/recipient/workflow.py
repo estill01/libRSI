@@ -51,6 +51,7 @@ from .choices import (
     _compare,
     _local_ceiling,
     _slate,
+    _slate_root,
 )
 from .impact import Impact, Pairs, _contrast, summarize
 from .schedule import FollowUp, schedule
@@ -348,12 +349,26 @@ class Agent(Journal):
         # Check the limit before fetching any package and serialize it again at commit.
         with self._db() as db:
             screens = self._rows(db, "exchange_screens")
-            slots.check(screens, int(self._now()))
-            issued = (
-                _corrections.latest(self._rows(db, "exchange_approvals"))
-                if candidates and screens
-                else {}
-            )
+            opened = int(self._now())
+            slots.check(screens, opened)
+            if study_id in screens:
+                # A caller cannot use a changed slate or a retired request
+                # to trigger a registry read or cancel another owner's lease.
+                original = Decision.from_dict(screens[study_id]["decision"])
+                request = _slate_root(
+                    digest([self.profile, host.root, study_id]),
+                    policy,
+                    profile,
+                    sorted(alternatives, key=lambda a: a.method),
+                    [c.root for c in sorted(candidates, key=lambda c: c.package)],
+                )
+                if (
+                    opened < original.screened_at
+                    or request != original.request
+                    or _trial_id(original) in self._rows(db, "exchange_revocations")
+                ):
+                    raise ValueError("conflicting or retired screen")
+            issued = self._issued(db) if candidates and screens else {}
         releases, publications, updates = _corrections.fetch(
             source, candidates, policy.destination, self._now
         )
@@ -390,53 +405,78 @@ class Agent(Journal):
                 previous = Decision.from_dict(screens[study_id]["decision"])
                 if (
                     now < previous.screened_at
-                    or replace(decision, screened_at=previous.screened_at).root != previous.root
-                    or screens[study_id].get("cohorts", cohorts) != cohorts
+                    or previous.request != decision.request
                     or _trial_id(previous) in self._rows(db, "exchange_revocations")
                 ):
                     raise ValueError("conflicting or retired screen")
-                return previous
-            if updates and issued:
-                self._reconcile(db, screens, issued, updates, policy.destination, decision)
-            registered = next(
-                (c.registered for c in candidates if c.package == decision.selected), None
-            )
-            self._append(
-                db,
-                "exchange_screens",
-                study_id,
-                dict(
-                    scope=slots.scope,
-                    **({"followup": slots.reservation} if slots.reservation else {}),
-                    host=host.root,
-                    profile=digest(profile.to_dict()),
-                    policy=policy.to_dict(),
-                    decision=decision.to_dict(),
-                    cohorts=cohorts,
-                    **({"requires_publication": registered} if registered is not None else {}),
-                    scenario=dict(
-                        uses=profile.uses,
-                        value_per_unit=profile.value_per_unit,
-                        trial_cost=profile.trial_cost,
-                        metric=profile.workload.metric,
-                        unit=profile.workload.unit,
-                        definition=profile.workload.definition,
+                if (
+                    replace(decision, screened_at=previous.screened_at).root == previous.root
+                    and screens[study_id].get("cohorts", cohorts) == cohorts
+                ):
+                    return previous
+                if updates and issued:
+                    self._reconcile(
+                        db,
+                        {study_id: screens[study_id]},
+                        issued,
+                        updates,
+                        policy.destination,
+                        decision,
+                        replay=True,
+                    )
+            else:
+                if updates and issued:
+                    self._reconcile(db, screens, issued, updates, policy.destination, decision)
+                registered = next(
+                    (c.registered for c in candidates if c.package == decision.selected), None
+                )
+                self._append(
+                    db,
+                    "exchange_screens",
+                    study_id,
+                    dict(
+                        scope=slots.scope,
+                        **({"followup": slots.reservation} if slots.reservation else {}),
+                        host=host.root,
+                        profile=digest(profile.to_dict()),
+                        policy=policy.to_dict(),
+                        decision=decision.to_dict(),
+                        cohorts=cohorts,
+                        **({"requires_publication": registered} if registered is not None else {}),
+                        scenario=dict(
+                            uses=profile.uses,
+                            value_per_unit=profile.value_per_unit,
+                            trial_cost=profile.trial_cost,
+                            metric=profile.workload.metric,
+                            unit=profile.workload.unit,
+                            definition=profile.workload.definition,
+                        ),
                     ),
-                ),
-            )
-        return decision
+                )
+                return decision
+
+        # Leave the transaction normally so that a confirmed invalidation
+        # survives rejection of the proposed replacement history.
+        raise ValueError("conflicting or retired screen")
+
+    def _issued(self, db: sqlite3.Connection | None) -> dict[str, _corrections.Approval]:
+        return _corrections.latest(
+            self._rows(db, "exchange_approvals"), self._rows(db, "exchange_replay_renewals")
+        )
 
     def _reconcile(
         self,
         db: sqlite3.Connection | None,
         screens: dict[str, Row],
-        issued: dict[str, Row],
+        issued: dict[str, _corrections.Approval],
         updates: dict[str, _corrections.Snapshot],
         destination: str,
         decision: Decision,
+        *,
+        replay: bool = False,
     ) -> None:
         """Retire affected leases atomically with the new evidence, without revoking trials."""
-        latest = _corrections.latest(self._rows(db, "exchange_approvals"))
+        latest = self._issued(db)
         revoked = self._rows(db, "exchange_revocations")
         for row in screens.values():
             package = row["decision"]["selected"]
@@ -449,18 +489,23 @@ class Agent(Journal):
                 key in revoked
                 or not approval
                 or latest.get(key) != approval
-                or approval["release"] != earlier.chosen.release
-                or not earlier.screened_at <= decision.screened_at < approval["expires_at"]
+                or approval.release != earlier.chosen.release
+                or not earlier.screened_at <= decision.screened_at < approval.expires_at
             ):
                 continue
             reason = updates[package].change(earlier, row.get("requires_publication"))
-            if reason:
-                self._append(
-                    db,
-                    "exchange_invalidations",
-                    secrets.token_hex(16),
-                    dict(trial=key, at=decision.screened_at, reason=reason, screen=decision.root),
-                )
+            if not reason:
+                continue
+            event: Row = dict(trial=key, at=decision.screened_at, reason=reason)
+            if replay:
+                event["replay"] = updates[package].replay(earlier, approval, decision)
+                receipt = event["replay"]["id"]
+                if receipt in self._rows(db, "exchange_invalidations"):
+                    continue
+            else:
+                event["screen"] = decision.root
+                receipt = secrets.token_hex(16)
+            self._append(db, "exchange_invalidations", receipt, event)
 
     def _screen(self, study_id: str) -> Row:
         with self._db() as db:
@@ -786,6 +831,12 @@ class Agent(Journal):
             with self._db() as db:
                 self._eligible(db, study, profile, int(self._now()))
                 failures = self._invalidations(db, key)
+                replay = next(
+                    (event["replay"]["id"] for event in reversed(failures) if "replay" in event),
+                    None,
+                )
+                if replay and replay in self._rows(db, "exchange_replay_renewals"):
+                    replay = None
             v1 = _StudyRecipient(self, study)
             approval = v1.approve(study.pinned, host, profile, trial_id=key, expires_at=study.until)
             bound = v1.bind(
@@ -799,6 +850,16 @@ class Agent(Journal):
             spec = bound.discovery
             assert spec is not None and spec.advice is not None
             advice = spec.advice
+            if replay and not study.pinned.refresh.failed and advice.permitted():
+                # Reusing exactly the same approval after a transient problem
+                # must not make its new lease immune to the same problem later.
+                # Write once per recovered replay failure, never per renewal.
+                with self._db(write=True) as db:
+                    if (
+                        self._invalidations(db, key) == failures
+                        and digest(v1._latest(db, key)) == approval
+                    ):
+                        self._append(db, "exchange_replay_renewals", replay, dict(trial=key))
 
         def permitted() -> bool:
             # Only local reads on the dispatch path. Registry state is rechecked on renewal.
