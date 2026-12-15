@@ -16,6 +16,8 @@ include src/librsi/observatory/static/models.js
 include src/librsi/observatory/static/workspace.js
 include src/librsi/observatory/static/reuse.json
 include src/librsi/observatory/static/lessons.js
+include src/librsi/observatory/static/retrieval.json
+include src/librsi/observatory/static/studies.js
 include src/librsi/observatory/static/history.js
 include src/librsi/observatory/static/goals.js
 include tools/check_install.py

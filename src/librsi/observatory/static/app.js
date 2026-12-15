@@ -1211,8 +1211,11 @@ async function navigate() {
 
   const [path, params] = location.hash.slice(1).split("?");
   const [page, id] = path.split("/");
-  route = ["run", "demo-history"].includes(page) || Object.hasOwn(pages, page) ? page : "overview";
-  if (offline && !["demos", "demo-history", "run"].includes(route)) route = "demos";
+  route =
+    ["run", "demo-history", "retrieval"].includes(page) || Object.hasOwn(pages, page)
+      ? page
+      : "overview";
+  if (offline && !["demos", "demo-history", "run", "retrieval"].includes(route)) route = "demos";
   if (route === "run" && !id) route = offline ? "demos" : "overview";
   window.scrollTo(0, 0);
   doc.innerHTML = '<div class="loading" role="status">Reading local evidence…</div>';
@@ -1263,6 +1266,7 @@ async function navigate() {
     if (["runs", "findings", "demo-history"].includes(route))
       library.page(new URLSearchParams(params));
     if (route === "demos") teaching.catalog();
+    if (route === "retrieval") await study.page(version, new URLSearchParams(params));
     if (route === "network") await networkView.read(version);
     if (route === "connections") {
       if (info.features.connections) await modelView.refresh(version);
@@ -1505,6 +1509,7 @@ document.addEventListener("change", (e) => {
   }
   if (route === "connections") modelView.field(e.target);
   const el = e.target;
+  if (el.id === "comparison" && route === "retrieval") study.compare(el.value);
   if (el.id === "metric") {
     metric = el.value;
     present();

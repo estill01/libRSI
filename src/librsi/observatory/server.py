@@ -26,6 +26,8 @@ ASSETS = {
     "workspace.js": "text/javascript",
     "reuse.json": "application/json",
     "lessons.js": "text/javascript",
+    "retrieval.json": "application/json",
+    "studies.js": "text/javascript",
     "history.js": "text/javascript",
     "goals.js": "text/javascript",
     "index.html": "text/html",

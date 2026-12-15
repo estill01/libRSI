@@ -569,9 +569,14 @@
       ],
       "acceptance": "Show the generated expression, measured judgments, fixed comparison, model usage and rejected meta change. Do not execute old stores or contact a model.",
       "verify": "Recompute all four sets of 300 query results, transcript binding and input hashes. Report paired losses as well as wins. Detect tampering.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "measured",
+      "effect": "Recomputed 1,200 ranking rows and all 4 paired comparisons. Generated formula 162 vs fixed BM25 with title bonus 151 top hits, reciprocal-rank wins/ties/losses 51/219/30. Both instruction attempts failed. Upstream labels and text reranking unavailable.",
+      "evidence": [
+        "docs/implementation/operations/retrieval/README.md",
+        "docs/implementation/operations/retrieval/build.py",
+        "tests/test_operations_retrieval.py",
+        "docs/implementation/operations/browser.py"
+      ]
     },
     {
       "id": "F3",

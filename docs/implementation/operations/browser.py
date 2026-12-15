@@ -207,19 +207,29 @@ def workspace(page: Page, binary: Path, home: Path, folder: Path) -> None:
         f"Verified workspace, history isolation and read-only navigation with {len(requests)} local requests, zero writes"
     )
     page.remove_listener("request", capture)
+    # Provide the secure context needed by Web Crypto. Intercept just the
+    # empty document, then load the unmodified archive and its inline CSP
+    # with networking turned off. No dependency on file: URL support.
+    blank = "http://127.0.0.1/empty-document"
+    page.route(
+        blank, lambda r: r.fulfill(body="<!doctype html>", content_type="text/html"), times=1
+    )
+    page.goto(blank)
+    assert page.evaluate("isSecureContext && !!crypto.subtle")
+    page.context.set_offline(True)
     requests.clear()
     page.on("request", capture)
-    # Use an isolated document so this check also works where the browser
-    # disables file: URLs. The HTML and its inline CSP are unmodified.
-    page.goto("about:blank")
     page.set_content((home / "offline.html").read_text(encoding="utf-8"))
     expect(page.locator("#pages>a")).to_have_count(1)
+    click(page, "How a model wrote a ranking formula", link=True)
+    expect(page.locator("#comparison")).to_have_value("1")
     page.evaluate("(id) => location.hash = 'run/' + id", recorded)
     expect(page.locator("h1")).to_have_text("Shrink log archives")
     expect(page.locator("main [data-act=demo]")).to_have_count(0)
     assert all(u.startswith(("file:", "data:")) for u in requests)
     page.remove_listener("request", capture)
-    print("Offline recording opened without HTTP")
+    page.context.set_offline(False)
+    print("Offline recording and study opened without HTTP")
 
 
 def lessons(page: Page, binary: Path, home: Path, folder: Path) -> None:
@@ -330,12 +340,61 @@ def lessons(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def retrieval(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    resize(page, 1360)
+    requests = []
+
+    def capture(req):
+        requests.append((req.method, req.url))
+
+    with serve(binary, home, "--workspace", str(home / "studies"), "--read-only") as url:
+        page.on("request", capture)
+        visit(page, url, "demos")
+        click(page, "How a model wrote a ranking formula", link=True)
+        expect(page.locator("#comparison")).to_have_value("1")
+        expect(page.locator(".stageRead")).to_have_count(3)
+        expect(page.locator(".stageRead").nth(1)).to_contain_text("Original instructions retained")
+        expect(page.locator("main")).to_contain_text("95,222 input")
+        expect(page.locator("main")).to_contain_text("Provider bill")
+        expect(page.locator(".studyLead pre")).to_have_text("idf*tf/(tf+0.3+0.9*length)")
+        assert page.locator(".studyRank progress").evaluate_all("els=>els.map(e=>e.value)") == [
+            9,
+            162,
+            151,
+            158,
+        ]
+        shot(page, folder, "retrieval")
+        for i, expected in enumerate(((214, 82, 4), (51, 219, 30), (19, 254, 27), (53, 217, 30))):
+            page.locator("#comparison").select_option(str(i))
+            assert list(map(int, page.locator("#paired .splitScore b").all_inner_texts())) == list(
+                expected
+            )
+        resize(page, 360)
+        page.reload()
+        expect(page.locator("#comparison")).to_have_value("3")
+        shot(page, folder, "retrieval-mobile")
+        assert all(m == "GET" and u.startswith(url) for m, u in requests)
+        assert not any("connections" in u or "network" in u and "/api/" in u for _, u in requests)
+        page.route(
+            "**/assets/retrieval.json",
+            lambda route: route.fulfill(
+                status=200, body='{"partial":true}', content_type="application/json"
+            ),
+            times=1,
+        )
+        page.reload()
+        expect(page.locator("#fault")).to_contain_text("could not be verified")
+        expect(page.locator(".studyRank")).to_have_count(0)
+        page.remove_listener("request", capture)
+    print("Verified all archived retrieval comparisons, mobile reload and failure on altered bytes")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
     parser.add_argument("--browser")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--only", choices=["workspace", "lessons"])
+    parser.add_argument("--only", choices=["workspace", "lessons", "retrieval"])
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as directory, sync_playwright() as pw:
@@ -344,7 +403,7 @@ def main() -> None:
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         try:
-            for check in (workspace, lessons):
+            for check in (workspace, lessons, retrieval):
                 if not args.only or check.__name__ == args.only:
                     check(page, args.cli.absolute(), Path(directory), args.output)
             assert not errors, errors

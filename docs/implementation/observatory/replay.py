@@ -54,7 +54,11 @@ def render(records: list[Document]) -> str:
         guidance=guidance(),
         features=dict(goals=False, native=False, connections=False, network=False),
     )
-    data = canonical(dict(info=info, runs=records)).decode().replace("<", r"\u003c")
+    data = (
+        canonical(dict(info=info, runs=records, retrieval=_asset("retrieval.json")))
+        .decode()
+        .replace("<", r"\u003c")
+    )
     html = _asset("index.html")
     css = _asset("app.css")
     html = html.replace('<link rel="stylesheet" href="/assets/app.css">', f"<style>{css}</style>")

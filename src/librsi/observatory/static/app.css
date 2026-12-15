@@ -1707,3 +1707,31 @@ dialog:has(.reviewFoot) {
 .tile > .between .tag {white-space:normal; text-align:right; overflow-wrap:anywhere}
 @media (max-width:970px){.lessonParts{grid-template-columns:1fr;gap:11px}}
 @media (max-width:540px){.lessonPanel .between {align-items:flex-start;flex-direction:column}.tile .actions {row-gap:8px}}
+
+/* The saved study compares the same inputs across four procedures. */
+.archiveStudy pre, .trace pre, .ruleText {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;background:#f4f4fc;color:#313854;padding:13px;border:1px solid #e9e8f8;border-radius:9px;margin:0;font:13px/1.6 var(--mono)}
+.studyLead {background:linear-gradient(112deg,#fff,#f3f2fe);border-color:#dbd7ff}
+.studyLead h2 {display:flex;align-items:center;gap:8px}
+.studyLead pre{font-size:clamp(14px,1.5vw,19px);background:transparent;color:#4132b3;border:none;padding:0}
+.studySplit,.studyColumns,.measureGrid,.splitScore {display:grid;gap:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.studySplit {align-items:stretch}
+.studyColumns {grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr);gap:32px}
+.studySplit>*,.measureGrid>*,.studyColumns>* {min-width:0;overflow-wrap:anywhere}
+.studySplit .stack {justify-content:flex-start}
+.studyRank {display:grid;gap:5px}
+.studyRank .bar {height:8px;margin:1px 0}
+.studyRank details {font-size:12px}
+.studyRank details pre {margin:9px 0}
+.studyRank summary,.archiveStudy summary {color:var(--purple)}
+.studySplit select {width:100%;max-width:100%;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.splitScore {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.splitScore > div,.measureGrid > div {padding:12px 15px;border-radius:10px;background:var(--soft);font-size:13px;display:grid;gap:3px}
+.splitScore > div:first-child {background:var(--mint);color:var(--green)}
+.splitScore > div:last-child {background:#fff1ec;color:var(--red)}
+.splitScore b {font-size:22px}
+.studyCandidate {display:grid;gap:7px}
+.measureGrid {grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin-top:9px}
+@media (max-width:1050px) {.studySplit,.studyColumns{grid-template-columns:minmax(0,1fr)}.studyColumns{gap:16px}}
+@media (max-width:520px) {.stageRead .between {align-items:flex-start;flex-direction:column}.splitScore>div{padding:9px}}
+
+.studyRank .bar {width:100%}

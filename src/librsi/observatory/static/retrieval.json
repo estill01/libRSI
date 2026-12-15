@@ -1,0 +1,450 @@
+{
+  "schema": "librsi.observatory.retrieval/v1",
+  "title": "Improve a scientific search engine",
+  "summary": "A model proposed ranking formulas from training feedback. The winning formula put relevant evidence first for 162 of 300 queries. Neither revision to the model’s instructions qualified.",
+  "date": "2026-11-11",
+  "queries": 300,
+  "documents": 5183,
+  "metric": "MRR@5 averages the reciprocal of the first relevant rank. First place earns 1, second earns ½, and a miss in the first five earns 0. A paired win means a higher score on the same query.",
+  "group_note": "Four consecutive batches of 75 in the official test order. These descriptive groups share a corpus, a model run and a selection decision.",
+  "systems": [
+    {
+      "id": "baseline",
+      "label": "Original term counts",
+      "formula": "tf",
+      "source": "Fixed starting rule in llm_search.py",
+      "mrr": 0.06305555555555556,
+      "top1": 9,
+      "rank_counts": [
+        9,
+        9,
+        5,
+        7,
+        10,
+        260
+      ]
+    },
+    {
+      "id": "ordinary",
+      "label": "Generated formula",
+      "formula": "idf*tf/(tf+0.3+0.9*length)",
+      "source": "Model turn 1, first proposal",
+      "mrr": 0.6217222222222222,
+      "top1": 162,
+      "rank_counts": [
+        162,
+        35,
+        14,
+        3,
+        8,
+        78
+      ]
+    },
+    {
+      "id": "fixed_bm25",
+      "label": "BM25 with title bonus",
+      "formula": "idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * length)) + 2 * idf * minimum(title_tf, 1)",
+      "source": "Fixed comparison in benchmark_llm_search.py",
+      "mrr": 0.5740555555555555,
+      "top1": 151,
+      "rank_counts": [
+        151,
+        27,
+        11,
+        9,
+        9,
+        93
+      ]
+    },
+    {
+      "id": "post_meta",
+      "label": "After the meta attempt",
+      "formula": "idf*sqrt(idf)*(tf/(tf+0.5+0.5*sqrt(length))+0.35*title_tf/(title_tf+1))",
+      "source": "Model turn 9, second proposal",
+      "mrr": 0.6139444444444444,
+      "top1": 158,
+      "rank_counts": [
+        158,
+        32,
+        19,
+        9,
+        8,
+        74
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "left": "ordinary",
+      "right": "baseline",
+      "queries": 300,
+      "delta": 0.5586666666666666,
+      "wins": 214,
+      "ties": 82,
+      "losses": 4,
+      "groups": [
+        {
+          "group": 1,
+          "queries": 75,
+          "delta": 0.6302222222222222,
+          "wins": 60,
+          "ties": 15,
+          "losses": 0
+        },
+        {
+          "group": 2,
+          "queries": 75,
+          "delta": 0.5262222222222223,
+          "wins": 48,
+          "ties": 26,
+          "losses": 1
+        },
+        {
+          "group": 3,
+          "queries": 75,
+          "delta": 0.5333333333333333,
+          "wins": 56,
+          "ties": 16,
+          "losses": 3
+        },
+        {
+          "group": 4,
+          "queries": 75,
+          "delta": 0.5448888888888889,
+          "wins": 50,
+          "ties": 25,
+          "losses": 0
+        }
+      ]
+    },
+    {
+      "left": "ordinary",
+      "right": "fixed_bm25",
+      "queries": 300,
+      "delta": 0.04766666666666667,
+      "wins": 51,
+      "ties": 219,
+      "losses": 30,
+      "groups": [
+        {
+          "group": 1,
+          "queries": 75,
+          "delta": 0.02822222222222222,
+          "wins": 12,
+          "ties": 55,
+          "losses": 8
+        },
+        {
+          "group": 2,
+          "queries": 75,
+          "delta": 0.049777777777777775,
+          "wins": 12,
+          "ties": 53,
+          "losses": 10
+        },
+        {
+          "group": 3,
+          "queries": 75,
+          "delta": 0.05644444444444444,
+          "wins": 14,
+          "ties": 54,
+          "losses": 7
+        },
+        {
+          "group": 4,
+          "queries": 75,
+          "delta": 0.05622222222222222,
+          "wins": 13,
+          "ties": 57,
+          "losses": 5
+        }
+      ]
+    },
+    {
+      "left": "post_meta",
+      "right": "ordinary",
+      "queries": 300,
+      "delta": -0.0077777777777777776,
+      "wins": 19,
+      "ties": 254,
+      "losses": 27,
+      "groups": [
+        {
+          "group": 1,
+          "queries": 75,
+          "delta": -0.008666666666666666,
+          "wins": 5,
+          "ties": 62,
+          "losses": 8
+        },
+        {
+          "group": 2,
+          "queries": 75,
+          "delta": 0.004222222222222222,
+          "wins": 5,
+          "ties": 65,
+          "losses": 5
+        },
+        {
+          "group": 3,
+          "queries": 75,
+          "delta": -0.0028888888888888888,
+          "wins": 3,
+          "ties": 67,
+          "losses": 5
+        },
+        {
+          "group": 4,
+          "queries": 75,
+          "delta": -0.023777777777777776,
+          "wins": 6,
+          "ties": 60,
+          "losses": 9
+        }
+      ]
+    },
+    {
+      "left": "post_meta",
+      "right": "fixed_bm25",
+      "queries": 300,
+      "delta": 0.03988888888888889,
+      "wins": 53,
+      "ties": 217,
+      "losses": 30,
+      "groups": [
+        {
+          "group": 1,
+          "queries": 75,
+          "delta": 0.019555555555555555,
+          "wins": 12,
+          "ties": 57,
+          "losses": 6
+        },
+        {
+          "group": 2,
+          "queries": 75,
+          "delta": 0.054,
+          "wins": 12,
+          "ties": 52,
+          "losses": 11
+        },
+        {
+          "group": 3,
+          "queries": 75,
+          "delta": 0.05355555555555556,
+          "wins": 15,
+          "ties": 54,
+          "losses": 6
+        },
+        {
+          "group": 4,
+          "queries": 75,
+          "delta": 0.03244444444444444,
+          "wins": 14,
+          "ties": 54,
+          "losses": 7
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "ordinary",
+      "label": "Generate a ranking formula",
+      "adopted": true,
+      "disposition": "verified",
+      "calls": 1,
+      "input_tokens": 10322,
+      "output_tokens": 397,
+      "seconds": 255.70444246008992,
+      "query_executions": 1260,
+      "strategy_root": "2c723e6785671d5c60b3b7626a2c8321bca2e42d81af8bbd00a2495000c2343c",
+      "result_root": "b7beb3e266e3ec2a4c421d66770609aab41cbe55a21299d39b2b12dbd3b35d2d",
+      "proposals": [
+        {
+          "formula": "idf*tf/(tf+0.3+0.9*length)",
+          "training_delta": 0.5472222222222223,
+          "training_lower": 0.5126480935944409,
+          "selected": true
+        },
+        {
+          "formula": "idf*idf/(1+idf)*(tf+2*title_tf)/(tf+2*title_tf+0.5+0.7*sqrt(length))",
+          "training_delta": 0.5408333333333333,
+          "training_lower": 0.508263765498141,
+          "selected": false
+        }
+      ],
+      "checks": [
+        {
+          "label": "Training",
+          "queries": 60,
+          "delta": 0.5472222222222223,
+          "lower": 0.5126480935944409,
+          "upper": 0.5817963508500037
+        },
+        {
+          "label": "Shadow",
+          "queries": 60,
+          "delta": 0.6397222222222223,
+          "lower": 0.5760286802893809,
+          "upper": 0.7034157641550637
+        },
+        {
+          "label": "Verification",
+          "queries": 60,
+          "delta": 0.5136111111111111,
+          "lower": 0.4501116943742156,
+          "upper": 0.5771105278480066
+        }
+      ]
+    },
+    {
+      "id": "meta",
+      "label": "Revise the proposer instructions",
+      "adopted": false,
+      "disposition": "no-supported-revision",
+      "calls": 7,
+      "input_tokens": 74578,
+      "output_tokens": 4909,
+      "seconds": 310.420977180358,
+      "query_executions": 3500,
+      "strategy_root": "5dbcdb5710df4dfb071ab0bd418649ce3e20b26fb435b89d8b14b2a1bbe89917",
+      "result_root": "b086ae72df99d81e1cde9e1ae4cb789996656a90643b80417a29e9cc376c44ac",
+      "proposals": [],
+      "checks": []
+    },
+    {
+      "id": "post_meta",
+      "label": "Generate again with unchanged instructions",
+      "adopted": true,
+      "disposition": "verified",
+      "calls": 1,
+      "input_tokens": 10322,
+      "output_tokens": 356,
+      "seconds": 222.5817511919886,
+      "query_executions": 1260,
+      "strategy_root": "087b8831b47f0c7b90306a60a65dcc819c3f002ac32846f87efe259cbc01c85f",
+      "result_root": "e604c1f5c8f82fec30642f0d87384429e0abd75c8e6b5f7b452052aed1885406",
+      "proposals": [
+        {
+          "formula": "idf*(tf+2*title_tf)/(tf+2*title_tf+1.2*(0.25+0.75*length))",
+          "training_delta": 0.5588888888888889,
+          "training_lower": 0.525380091444444,
+          "selected": false
+        },
+        {
+          "formula": "idf*sqrt(idf)*(tf/(tf+0.5+0.5*sqrt(length))+0.35*title_tf/(title_tf+1))",
+          "training_delta": 0.5558333333333333,
+          "training_lower": 0.5342147970482118,
+          "selected": true
+        }
+      ],
+      "checks": [
+        {
+          "label": "Training",
+          "queries": 60,
+          "delta": 0.5558333333333333,
+          "lower": 0.5342147970482118,
+          "upper": 0.5774518696184547
+        },
+        {
+          "label": "Shadow",
+          "queries": 60,
+          "delta": 0.6580555555555556,
+          "lower": 0.5926628277661704,
+          "upper": 0.7234482833449408
+        },
+        {
+          "label": "Verification",
+          "queries": 60,
+          "delta": 0.5255555555555556,
+          "lower": 0.4385867091396488,
+          "upper": 0.6125244019714623
+        }
+      ]
+    }
+  ],
+  "meta": [
+    {
+      "label": "Original instructions",
+      "scores": [
+        0.7116666666666667,
+        0.6556666666666666
+      ],
+      "delta": 0.0,
+      "outcome": "retained"
+    },
+    {
+      "label": "Controlled refinement and a distinct alternative",
+      "scores": [
+        0.7006666666666667,
+        0.6556666666666666
+      ],
+      "delta": -0.005500000000000005,
+      "outcome": "rejected"
+    },
+    {
+      "label": "Competing explanations for errors",
+      "scores": [
+        0.6916666666666668,
+        0.659
+      ],
+      "delta": -0.008333333333333248,
+      "outcome": "retired"
+    }
+  ],
+  "model": {
+    "name": "gpt-6-astra",
+    "provider": "OpenAI via Codex CLI",
+    "reasoning": "high",
+    "calls": 9,
+    "input_tokens": 95222,
+    "output_tokens": 5662,
+    "reasoning_tokens": 3147,
+    "provider_cost_usd": null,
+    "query_executions": 8420,
+    "seconds": 803.9527795161121
+  },
+  "guidance": [
+    {
+      "label": "What was fixed",
+      "text": "The host supplied SciFact relevance judgments, an arithmetic grammar, a two-proposal budget and fixed review rules. The original rule counts matches. The separate control adds a title bonus to BM25."
+    },
+    {
+      "label": "What the model supplied",
+      "text": "The model saw training scores and eight diagnostic examples, then wrote two formulas. The winning expression is BM25 up to a constant factor. The model generated it without selecting from a menu."
+    },
+    {
+      "label": "How to read the formula",
+      "text": "The ranker sums contributions from query terms. tf counts matches in the title and abstract, while title_tf counts title matches alone. idf favors rarer terms. length divides document length by the corpus mean. Repeated matches contribute progressively less."
+    },
+    {
+      "label": "How libRSI decided",
+      "text": "The loop ranked proposals by mean training gain minus one standard error across four batches. This rewarded consistency. The chosen formula passed separate shadow and verification checks. Retrieval and review used no model calls. Test scores came after selection."
+    },
+    {
+      "label": "Why the instructions stayed the same",
+      "text": "Two replacement instructions each generated formulas on two tasks. Each task used 50 queries to select a formula and 50 more to score it. Neither revision advanced. The last pass sampled new formulas under the original instructions."
+    },
+    {
+      "label": "What the costs cover",
+      "text": "Two model turns generated the main formulas. One proposed new instructions. Six tested instructions by generating more formulas. The separate authentication check is excluded. Reasoning tokens are part of output tokens. The provider did not report billed cost."
+    }
+  ],
+  "limitations": [
+    "One recorded run on one public corpus. The model alias does not identify immutable weights.",
+    "This archive checks recorded rankings and reciprocal credits. The corpus and complete relevance labels are unavailable for an independent reranking.",
+    "The final sample used unchanged instructions. Its score difference cannot establish a benefit from recursive improvement."
+  ],
+  "source": {
+    "revision": "e80034d34d6824f592460db1e21ddd4ef1c44a84",
+    "manifest_sha256": "29f37ce8ce9a0a73578dc75e30aba0c488e8c5e7816d7e0db3cc531fd9c7801b",
+    "report_sha256": "e05f42734610e4a246bde767fef688bc1f5b5243c180f1890b1340c1f8197b23",
+    "archive_sha256": "536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165",
+    "runtime_sha256": "c755f765553c21f755517b7bd917eb16d6ce21d0b5cf97f6feb5a588e16741db",
+    "runtime_revision": "2bf57b975128c5e083d3f097cc7e04f792c33173",
+    "protocol_sha256": "c46d20d274e4238baab22e4a50b5830e1fdf4c700f82109be0f87db86a23125b",
+    "transcripts_sha256": "152b0de72b43abde89bcc967488a24d077a9009aec8e7776ba279f18dedeb937",
+    "transcripts_uncompressed_sha256": "6fa993fef8fb0d94eb6e9134d2cc366c348332413c7aed485a33b4ead834b8bc"
+  }
+}
