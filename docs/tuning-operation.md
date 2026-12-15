@@ -166,6 +166,26 @@ fresh token for any relevant change. The operation receives the declared
   actual point of use as well, since deployment can change after any lookup.
   Reinspect and start a new activity window and study after a change.
 
+### Withdraw a study while checking a version
+
+Use `pilot.cancel()` to stop sampling, `trial.cancel()` to withdraw a
+trial, or `review.cancel()` to stop its follow-up and further advice
+through that review. Withdrawing any participating trial stops the pilot.
+Cancelling a pilot alone leaves the host free
+to authorize a main comparison separately.
+
+The framework rechecks cancellation after a local version read. If an
+owner cancels during that read, the next operation or advice handoff
+stops, including a request for previously priced advice. A call already
+running can finish. Historical receipts remain available for review,
+and the host remains responsible for any settings already in use.
+
+Inspect `pilot.report` or `trial.followup_record()` for interrupted work.
+A [persistent pilot](tuning-pilot.md#resume-a-pilot-after-a-restart)
+can record a dispatch before the final check. An unresolved reservation
+remains charged against the allowance even when the operation never ran.
+Use host records to reconcile the actual external bill.
+
 ## Use the same proposal sources as a Python study
 
 Pass `strategies`, `search` and an explicit `Budget` to use a host

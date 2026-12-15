@@ -108,10 +108,15 @@ class FollowUp:
         """Prevent further dispatch. Already executing host calls must return."""
         self._state.cancelled.set()
 
-    def _check(self) -> None:
+    def _check_owner(self) -> None:
         if self._state.cancelled.is_set():
             raise Cancelled("follow-up cancelled")
+
+    def _check(self) -> None:
+        self._check_owner()
         self._trial._attempt.check()
+        # The owner can cancel this review during the trial's version read.
+        self._check_owner()
 
     def _fresh(self) -> None:
         self._check()

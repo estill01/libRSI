@@ -226,7 +226,9 @@
       "src/librsi/tuning/scouting.py::scout",
       "src/librsi/tuning/_modules.py::members",
       "src/librsi/tuning/_modules.py::ModuleProject.check_members",
-      "src/librsi/tuning/_modules.py::ModuleProject.guard_for"
+      "src/librsi/tuning/_modules.py::ModuleProject.guard_for",
+      "src/librsi/tuning/pilot.py::PilotStudy._check",
+      "src/librsi/tuning/followup.py::FollowUp._check"
     ],
     "tests": [
       "tests/test_dsc_onboarding.py::test_dsc_016_baseline",
@@ -253,10 +255,15 @@
       "tests/test_tuning_scout_modules.py::test_changed_source_defaults_and_declarations_cannot_authorize_collection",
       "tests/test_tuning_scout_modules.py::test_rebinding_stops_the_next_authority_transition",
       "tests/test_tuning_scout_modules.py::test_rebinding_within_challenger_stops_further_calls_without_rescanning",
-      "tests/test_tuning_scout_modules.py::test_annotation_expressions_are_never_evaluated_during_discovery"
+      "tests/test_tuning_scout_modules.py::test_annotation_expressions_are_never_evaluated_during_discovery",
+      "tests/test_tuning_owner_cancel.py::test_cancel_pilot_during_final_read_preserves_only_issued_work",
+      "tests/test_tuning_owner_cancel.py::test_withdraw_another_pilot_member_during_the_dispatch_check",
+      "tests/test_tuning_owner_cancel.py::test_cancel_during_final_pilot_decision_retains_all_confirmed_work",
+      "tests/test_tuning_owner_cancel.py::test_cancel_followup_before_second_dispatch_retains_first_invoice",
+      "tests/test_tuning_owner_cancel.py::test_withdraw_followup_at_final_handoff_preserves_original_evidence"
     ],
     "verdict": "covered",
-    "finding": "Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target. A previously counted duplicate could alter the tie breaker under a substitute. Capture now drops the entire conflicting window. Qualification cannot project a gain on an unsupported live call form. A later serving comparison rejects old capture families, aliasing under a substitute function's defaults and underfunded panels before dispatch. A losing alternative can no longer veto a valid new keyword form. A direct control must bind every call it receives, and advice checks its code and defaults. Reopening completed work requires the original host time when priced. A changed series fails verification even under a new report digest. An explicit menu replaces automatic choices only for that function. Its project tests and typed defaults still have to match before a candidate can be compared. Optional profiling attributes only active segments of directly consumed generator expressions. The source site, consumer identity and synchronous caller must match. One economic use remains one outer invocation. An approved, already loaded Python module now supplies its own list of tunable definitions without imports or dynamic exports. Replacing the selected definition on callback five stops seven remaining calls. Collection, trial dispatch and use still require separate authority.",
+    "finding": "Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target. A previously counted duplicate could alter the tie breaker under a substitute. Capture now drops the entire conflicting window. Qualification cannot project a gain on an unsupported live call form. A later serving comparison rejects old capture families, aliasing under a substitute function's defaults and underfunded panels before dispatch. A losing alternative can no longer veto a valid new keyword form. A direct control must bind every call it receives, and advice checks its code and defaults. Reopening completed work requires the original host time when priced. A changed series fails verification even under a new report digest. An explicit menu replaces automatic choices only for that function. Its project tests and typed defaults still have to match before a candidate can be compared. Optional profiling attributes only active segments of directly consumed generator expressions. The source site, consumer identity and synchronous caller must match. One economic use remains one outer invocation. An approved, already loaded Python module now supplies its own list of tunable definitions without imports or dynamic exports. Replacing the selected definition on callback five stops seven remaining calls. Collection, trial dispatch and use still require separate authority. Cancellation during the final revision read formerly admitted a later dispatch or selected setting. A coordinated two-thread check now stops pilot and follow-up handoff across all three modes while retaining issued work. Existing measurements can be inspected after cancellation.",
     "gap": ""
   },
   "DSC-017": {

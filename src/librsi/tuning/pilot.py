@@ -74,20 +74,25 @@ class PilotStudy:
                 return self._state.decision.report
             return self._state.aborted
 
-    def _check(self, *, cancellation_only: bool = False) -> None:
+    def _check_owner(self) -> None:
         if self._state.cancelled.is_set():
             raise Cancelled("pilot cancelled")
+
+    def _check(self, *, cancellation_only: bool = False) -> None:
+        self._check_owner()
+        if not cancellation_only:
+            for item in self._items:
+                item.trial._attempt.check()
+                self._check_owner()
+        # A later adapter read can overlap withdrawal of an earlier member.
         for item in self._items:
-            attempt = item.trial._attempt
-            if cancellation_only:
-                attempt.check_cancelled()
-            else:
-                attempt.check()
+            item.trial._attempt.check_cancelled()
 
     def _fresh(self) -> None:
         self._check()
         for item in self._items:
             item.trial._check()
+            self._check_owner()
         self._check()
 
     def _sample(self, item: Item, ledger: Ledger, observed: Row, slot: Slot | None) -> None:
@@ -98,6 +103,8 @@ class PilotStudy:
             self._check()
             item.trial._check()
             ledger.check()
+            # Check every owner after the last host read without calling it again.
+            self._check(cancellation_only=True)
 
         def charge() -> None:
             ledger.charge(compute_units=1)

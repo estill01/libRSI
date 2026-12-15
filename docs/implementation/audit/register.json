@@ -6265,13 +6265,23 @@
         "H-95",
         "H-78"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "DSC-016"
       ],
       "acceptance": "Cancel pilots, later measurements and handoffs during the last host revision check. Count actual callbacks, retained intent and applied charges. Refuse stale candidate advice.",
       "limit": "A callback already in progress can finish. The application must check its own authority at use.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/pilot.py",
+        "src/librsi/tuning/followup.py",
+        "tests/test_tuning_owner_cancel.py",
+        "docs/tuning-operation.md",
+        "tests/test_tuning_owner_cancel.py::test_cancel_pilot_during_final_read_preserves_only_issued_work",
+        "tests/test_tuning_owner_cancel.py::test_withdraw_another_pilot_member_during_the_dispatch_check",
+        "tests/test_tuning_owner_cancel.py::test_cancel_during_final_pilot_decision_retains_all_confirmed_work",
+        "tests/test_tuning_owner_cancel.py::test_cancel_followup_before_second_dispatch_retains_first_invoice",
+        "tests/test_tuning_owner_cancel.py::test_withdraw_followup_at_final_handoff_preserves_original_evidence"
+      ],
       "effect": "not applicable"
     },
     "H-99": {
