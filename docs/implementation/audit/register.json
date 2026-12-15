@@ -5619,7 +5619,7 @@
       "needs": [
         "H-83"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "EX-5",
         "T-08",
@@ -5627,7 +5627,19 @@
       ],
       "acceptance": "Check local strata and competing release observations, including after restart and concurrent screening. Refuse to reauthorize a legacy decision with incomplete exposure records.",
       "limit": "Exact disclosed group commitments can catch reuse of the same cohort. They cannot establish the absence of private partial overlap.",
-      "refs": [],
+      "refs": [
+        "src/librsi/exchange/bridge.py",
+        "src/librsi/exchange/recipient/workflow.py",
+        "docs/exchange-recipient.md",
+        "tests/test_exchange_panel_cohorts.py",
+        "tests/test_exchange_panel_cohorts.py::test_restart_cannot_reuse_a_losing_options_subset_or_replication",
+        "tests/test_exchange_panel_cohorts.py::test_relabeling_a_screened_panel_as_one_monitor_stratum_does_not_restore_freshness",
+        "tests/test_exchange_panel_cohorts.py::test_earlier_screen_cannot_be_omitted_when_reserving_new_work",
+        "tests/test_exchange_panel_cohorts.py::test_disclosing_a_trial_later_does_not_change_its_completed_replay",
+        "tests/test_exchange_panel_cohorts.py::test_new_disclosure_during_registry_refresh_precedes_the_final_reservation",
+        "tests/test_exchange_panel_cohorts.py::test_standalone_recipient_checks_current_release_subsets_and_respects_owner_scope",
+        "tests/test_exchange_panel_cohorts.py::test_older_mixed_screen_preserves_audit_but_cannot_establish_freshness"
+      ],
       "effect": "not applicable"
     },
     "X-14": {

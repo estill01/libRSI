@@ -131,6 +131,18 @@ def _trial_id(decision: Decision) -> str:
     return digest(["exchange.recipient.trial.v1", decision.root])
 
 
+def _cohorts(releases: Sequence[Release], alternatives: Sequence[Alternative]) -> list[str]:
+    """Commit to every disclosed aggregate, including those that did not win."""
+    seen: set[str] = set()
+    for release in releases:
+        seen.add(release.package.evidence.cohort)
+        seen.update(r.evidence.cohort for r in release.replications)
+    for alternative in alternatives:
+        seen.add(alternative.evidence.cohort)
+        seen.update(study.cohort for _, study in alternative.strata)
+    return sorted(seen)
+
+
 @dataclass(frozen=True, slots=True)
 class _Study:
     study_id: str
@@ -328,6 +340,7 @@ class Agent(Journal):
             publications,
             repeats,
         )
+        cohorts = _cohorts(releases, alternatives)
         with self._db(write=True) as db:
             screens = self._rows(db, "exchange_screens")
             slots.check(screens, now)
@@ -336,6 +349,7 @@ class Agent(Journal):
                 if (
                     now < previous.screened_at
                     or replace(decision, screened_at=previous.screened_at).root != previous.root
+                    or screens[study_id].get("cohorts", cohorts) != cohorts
                     or _trial_id(previous) in self._rows(db, "exchange_revocations")
                 ):
                     raise ValueError("conflicting or retired screen")
@@ -351,6 +365,7 @@ class Agent(Journal):
                     profile=digest(profile.to_dict()),
                     policy=policy.to_dict(),
                     decision=decision.to_dict(),
+                    cohorts=cohorts,
                     scenario=dict(
                         uses=profile.uses,
                         value_per_unit=profile.value_per_unit,
@@ -402,6 +417,13 @@ class Agent(Journal):
             raise PermissionError("the proposed action, panel or binding differs from its grant")
         if not _active(host, self._now(), grant.expires_at):
             raise PermissionError("expired grant or changed transfer conditions")
+        # We can recover the selected release's reports from its pinned
+        # snapshot. Older mixed slates lack other replications or local strata.
+        if "cohorts" not in row and any(
+            o.kind == "local" or (o.release is not None and o.package != decision.selected)
+            for o in decision.options
+        ):
+            raise PermissionError("historical screen lacks complete cohort commitments")
         self._methods(host, profile, decision)
         if panel and cohort_root(panel.groups) in {
             o.evidence.cohort for o in decision.options if o.evidence
@@ -463,7 +485,7 @@ class Agent(Journal):
         study = self._open(source, host, profile, study_id, candidate, grant, "trial", panel)
         key = study.trial_id
         pairs = Pairs(panel, study.policy)
-        _fresh_panel(host, profile, study.release, panel)
+        cohorts = _fresh_panel(host, profile, study.release, panel)
         with self._db(write=True) as db:
             self._v1._still_open(db, key)
             now = int(self._now())
@@ -475,6 +497,7 @@ class Agent(Journal):
                 return completed
             if key in self._rows(db, "exchange_trials"):
                 raise ValueError("incomplete local reduction; inspect the study audit")
+            self._v1._require_unseen(db, cohorts)
             self._append(db, "exchange_trial_grants", key, grant.to_dict())
         assert grant.basis is not None
         sample = _StudyRecipient(self, study).trial(
@@ -670,7 +693,7 @@ class Agent(Journal):
         request = digest([key, grant.to_dict()])
         policy = study.policy
         pairs = Pairs(panel, policy)
-        _fresh_panel(host, profile, study.release, panel)
+        cohorts = _fresh_panel(host, profile, study.release, panel)
         configs = _validate(host, profile, study.decision.method, self.profile)
         ids = research_marks(panel)
         order = secrets.token_hex(16)
@@ -701,6 +724,7 @@ class Agent(Journal):
                 raise ValueError("monitor limit exhausted")
             if self._overlaps(db, ids) or self._overlaps_session(db, ids):
                 raise ValueError("monitor groups overlap previous research")
+            self._v1._require_unseen(db, cohorts)
             ledger.check()
             n = 2 * len(panel.cases)
             if not ledger.charge(

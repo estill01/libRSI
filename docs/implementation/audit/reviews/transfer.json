@@ -137,7 +137,9 @@
       "src/librsi/exchange/recipient/workflow.py::_StudyRecipient._require_owner",
       "src/librsi/exchange/recipient/workflow.py::Agent._finish",
       "src/librsi/exchange/bridge.py::Recipient.approve",
-      "src/librsi/exchange/bridge.py::Recipient.review"
+      "src/librsi/exchange/bridge.py::Recipient.review",
+      "src/librsi/exchange/recipient/workflow.py::_cohorts",
+      "src/librsi/exchange/recipient/workflow.py::Agent.screen"
     ],
     "tests": [
       "tests/test_exchange_recipient.py::test_prespecification_and_grants_are_independent_and_cannot_be_rebound",
@@ -151,10 +153,15 @@
       "tests/test_audit_recipient_guard.py::test_missing_original_grant_blocks_both_lease_paths",
       "tests/test_exchange_live_revocation.py::test_cancellation_during_final_refresh_cannot_authorize_advice",
       "tests/test_exchange_live_revocation.py::test_replay_does_not_recreate_missing_trial_authority",
-      "tests/test_exchange_live_revocation.py::test_pending_monitor_blocks_an_in_flight_advice_renewal"
+      "tests/test_exchange_live_revocation.py::test_pending_monitor_blocks_an_in_flight_advice_renewal",
+      "tests/test_exchange_panel_cohorts.py::test_restart_cannot_reuse_a_losing_options_subset_or_replication",
+      "tests/test_exchange_panel_cohorts.py::test_earlier_screen_cannot_be_omitted_when_reserving_new_work",
+      "tests/test_exchange_panel_cohorts.py::test_disclosing_a_trial_later_does_not_change_its_completed_replay",
+      "tests/test_exchange_panel_cohorts.py::test_new_disclosure_during_registry_refresh_precedes_the_final_reservation",
+      "tests/test_exchange_panel_cohorts.py::test_older_mixed_screen_preserves_audit_but_cannot_establish_freshness"
     ],
     "verdict": "covered",
-    "finding": "The grant binds the selected comparison, action, panel and expiry. Freshness checks include external and previously observed groups. A shared result of about 0.30 cannot outrank a local 0.375 merely because local uncertainty is larger. Revocation prevents new dispatch and retains prepaid usage. In-flight host calls need cooperative cancellation. An Agent screen reserves its trial identity before charging. Lost trial authority stops monitoring before prepayment. A cancellation during the last source read or a pending monitor during a renewal blocks new authority. Historical evidence alone is insufficient.",
+    "finding": "The grant binds the selected comparison, action, panel and expiry. Freshness checks include external and previously observed groups. A shared result of about 0.30 cannot outrank a local 0.375 merely because local uncertainty is larger. Revocation prevents new dispatch and retains prepaid usage. In-flight host calls need cooperative cancellation. An Agent screen reserves its trial identity before charging. Lost trial authority stops monitoring before prepayment. A cancellation during the last source read or a pending monitor during a renewal blocks new authority. Historical evidence alone is insufficient. Restarted trials check prior screen digests for local strata and unselected replications. The check happens at reservation time, leaving completed replay unchanged.",
     "gap": ""
   },
   "T-09": {
@@ -181,10 +188,12 @@
       "tests/test_audit_recipient_guard.py::test_missing_original_grant_blocks_both_lease_paths",
       "tests/test_exchange_live_revocation.py::test_monitor_cannot_outlive_earlier_advice_approval_at_refresh",
       "tests/test_exchange_live_revocation.py::test_monitor_replay_checks_withdrawal_after_refresh",
-      "tests/test_exchange_live_revocation.py::test_withdrawal_on_final_observation_retains_costs_and_vetoes_transfer"
+      "tests/test_exchange_live_revocation.py::test_withdrawal_on_final_observation_retains_costs_and_vetoes_transfer",
+      "tests/test_exchange_panel_cohorts.py::test_relabeling_a_screened_panel_as_one_monitor_stratum_does_not_restore_freshness",
+      "tests/test_exchange_panel_cohorts.py::test_standalone_recipient_checks_current_release_subsets_and_respects_owner_scope"
     ],
     "verdict": "covered",
-    "finding": "The recipient keeps a 0.12 forecast separate from the measured 0.76 gain, checks protected strata and withdraws even with a positive aggregate when urgent cases regress. A cancelled or unpaid follow-up cannot silently renew advice. The live lease consults local state at dispatch. Loss of a remote publication takes effect on refresh or lease expiry. A fresh standalone handle cannot renew an agent lease after a monitor stops, a pin is withdrawn or the advice grant expires. A monitor cannot extend a shorter advice approval or replay a withdrawn decision. Withdrawal at the last observation still retains its cost.",
+    "finding": "The recipient keeps a 0.12 forecast separate from the measured 0.76 gain, checks protected strata and withdraws even with a positive aggregate when urgent cases regress. A cancelled or unpaid follow-up cannot silently renew advice. The live lease consults local state at dispatch. Loss of a remote publication takes effect on refresh or lease expiry. A fresh standalone handle cannot renew an agent lease after a monitor stops, a pin is withdrawn or the advice grant expires. A monitor cannot extend a shorter advice approval or replay a withdrawn decision. Withdrawal at the last observation still retains its cost. A later monitoring panel cannot reintroduce a disclosed study under a stratum name.",
     "gap": ""
   },
   "T-10": {

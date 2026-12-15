@@ -168,7 +168,9 @@
       "src/librsi/discovery/_journal.py::Journal._overlaps",
       "src/librsi/exchange/bridge.py::Recipient._require_owner",
       "src/librsi/exchange/recipient/workflow.py::_StudyRecipient._require_owner",
-      "src/librsi/exchange/bridge.py::Recipient.review"
+      "src/librsi/exchange/bridge.py::Recipient.review",
+      "src/librsi/exchange/bridge.py::_fresh_panel",
+      "src/librsi/exchange/bridge.py::Recipient._require_unseen"
     ],
     "tests": [
       "tests/test_exchange_bridge.py::test_real_planner_uses_only_local_approved_funded_method_and_keeps_replay",
@@ -182,10 +184,12 @@
       "tests/test_audit_recipient_guard.py::test_standalone_recipient_still_supports_digest_ids_and_revocation",
       "tests/test_exchange_live_revocation.py::test_review_sees_local_revocation_committed_during_registry_lookup",
       "tests/test_exchange_live_revocation.py::test_replay_does_not_recreate_missing_trial_authority",
-      "tests/test_exchange_live_revocation.py::test_local_veto_arriving_during_registry_refresh_blocks_authority"
+      "tests/test_exchange_live_revocation.py::test_local_veto_arriving_during_registry_refresh_blocks_authority",
+      "tests/test_exchange_panel_cohorts.py::test_standalone_recipient_checks_current_release_subsets_and_respects_owner_scope",
+      "tests/test_exchange_panel_cohorts.py::test_earlier_screen_cannot_be_omitted_when_reserving_new_work"
     ],
     "verdict": "covered",
-    "finding": "The earlier 0.3.0 planner exercise records an approved change in first choice. The regression uses 256 groups and charges 512 evaluations once. Only a locally approved, funded peer can move ahead. Replay identifies the approval. Conflict, expiry, offline refresh or revocation removes permission. Session and research claims block reuse. A second handle can stop pending callbacks while the original prepayment remains charged. A standalone Recipient retains aggregate replay but cannot reserve or approve an Agent-owned trial. A source refresh that overlaps revocation or a local veto cannot supply approval. A repeated trial cannot recreate a missing grant.",
+    "finding": "The earlier 0.3.0 planner exercise records an approved change in first choice. The regression uses 256 groups and charges 512 evaluations once. Only a locally approved, funded peer can move ahead. Replay identifies the approval. Conflict, expiry, offline refresh or revocation removes permission. Session and research claims block reuse. A second handle can stop pending callbacks while the original prepayment remains charged. A standalone Recipient retains aggregate replay but cannot reserve or approve an Agent-owned trial. A source refresh that overlaps revocation or a local veto cannot supply approval. A repeated trial cannot recreate a missing grant. The host rejects reuse of disclosed commitment sets when reserving the panel, including named subsets and observations from prior screens under the same owner.",
     "gap": ""
   },
   "EX-6": {

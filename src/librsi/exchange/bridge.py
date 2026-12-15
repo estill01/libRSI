@@ -244,19 +244,29 @@ def _comparison(
     )
 
 
-def _fresh_panel(host: Host, profile: Profile, release: Release, panel: Cohort) -> None:
+def _fresh_panel(host: Host, profile: Profile, release: Release, panel: Cohort) -> set[str]:
+    # A disclosed cohort can also resurface as one named subset of a larger
+    # trial. Compare group commitments independent of label and row order.
+    strata: dict[str, list[str]] = {}
+    for case in panel.cases:
+        strata.setdefault(case.stratum, []).append(case.group)
+    cohorts = {cohort_root(panel.groups)}
+    if len(strata) > 1:
+        cohorts.update(cohort_root(groups) for groups in strata.values())
     if (
         len(panel.cases) != len(set(panel.groups))
         or len(panel.cases) < profile.min_groups
         or not identifiers(panel).isdisjoint(partitions(host.cohorts))
-        or cohort_root(panel.groups)
-        in {
-            release.package.evidence.cohort,
-            *(item.evidence.cohort for item in release.replications),
-        }
+        or not cohorts.isdisjoint(
+            {
+                release.package.evidence.cohort,
+                *(item.evidence.cohort for item in release.replications),
+            }
+        )
     ):
         raise ValueError("provide new independent groups outside all registered panels")
     _validate_panel(host, panel)
+    return cohorts
 
 
 def _measure(
@@ -355,6 +365,20 @@ class Recipient(Journal):
     def _still_open(self, db: sqlite3.Connection | None, trial_id: str) -> None:
         if trial_id in self._rows(db, "exchange_revocations"):
             raise PermissionError("study withdrawn")
+
+    def _require_unseen(self, db: sqlite3.Connection | None, cohorts: set[str]) -> None:
+        """Check all screens at reservation time, without disallowing later replay."""
+        for screen in self._rows(db, "exchange_screens").values():
+            recorded = screen.get("cohorts")
+            if recorded is None:
+                # Older journals retained only primary aggregate reports.
+                recorded = [
+                    option["evidence"]["cohort"]
+                    for option in screen["decision"]["options"]
+                    if option.get("evidence")
+                ]
+            if not cohorts.isdisjoint(recorded):
+                raise ValueError("use a fresh panel outside every screened comparison")
 
     def _require_owner(self, db: sqlite3.Connection | None, trial_id: str) -> None:
         """An Agent's v1 measurements cannot give a standalone Recipient authority."""
@@ -458,7 +482,7 @@ class Recipient(Journal):
             raise PermissionError("trial declined for " + ", ".join(verdict.reasons))
         method = release.package.method
         configs = _validate(host, profile, method, self.profile)
-        _fresh_panel(host, profile, release, panel)
+        cohorts = _fresh_panel(host, profile, release, panel)
         ids = research_marks(panel)
         comparison = _comparison(host, profile, method, configs)
         with self._db(write=True) as db:
@@ -477,6 +501,7 @@ class Recipient(Journal):
                 raise ValueError("one prespecified trial per local comparison")
             if self._overlaps(db, ids) or self._overlaps_session(db, ids):
                 raise ValueError("trial groups overlap previous research")
+            self._require_unseen(db, cohorts)
             now = int(self._now())
 
             def check_time() -> None:

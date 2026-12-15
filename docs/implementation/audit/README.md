@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1418 distinct tests across the reviews and work register, including 556 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1425 distinct tests across the reviews and work register, including 556 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 33 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 35 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,18 +37,18 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1092 distinct named checks, 468 appear in those reports. For 194 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1099 distinct named checks, 468 appear in those reports. For 194 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-28, H-88, H-89, R-25, X-11, X-12, X-13
+**Locally actionable** · D-28, H-88, H-89, R-25, X-11, X-12, X-14
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-28, H-88, H-89, R-25, X-03, X-04, X-11, X-12, X-13
-2. D-26, X-05, X-14
+1. D-28, H-88, H-89, R-25, X-03, X-04, X-11, X-12, X-14
+2. D-26, X-05
 3. R-24
 4. R-02
 5. R-03
@@ -217,7 +217,7 @@ Wave | Task | Needs | State | Effect
 16 | [H-80](#h-80) Isolate project regression families throughout a measured study | D-17, H-57 | checked | not applicable
 16 | [R-15](#r-15) Separate Discovery replay latency from retry costs | R-14 | measured | mixed
 16 | [R-16](#r-16) Identify the candidate after the independent application review | R-14, H-49, D-14, H-50 | checked | not applicable
-16 | [X-13](#x-13) Keep prior screen cohorts out of new recipient trials | H-83 | planned | not applicable
+16 | [X-13](#x-13) Keep prior screen cohorts out of new recipient trials | H-83 | checked | not applicable
 17 | [A-09](#a-09) Resolve each acceptance review to executed cases and accountable inputs | A-06, A-07, A-08 | checked | not applicable
 17 | [E-20](#e-20) Check a new application mix and include host preparation in repayment | D-14, R-14, R-16 | measured | mixed
 17 | [E-24](#e-24) Check conditional decisions under realistic serving costs | D-18, R-16 | reviewed | not applicable
@@ -1318,8 +1318,8 @@ Previously granted remote advice can remain live until its next refresh. Local r
 
 Related work includes EX-5, T-08, T-09.
 
-- [`Recipient._require_owner`](../../../src/librsi/exchange/bridge.py#L359)
-- [`_StudyRecipient._require_owner`](../../../src/librsi/exchange/recipient/workflow.py#L166)
+- [`Recipient._require_owner`](../../../src/librsi/exchange/bridge.py#L383)
+- [`_StudyRecipient._require_owner`](../../../src/librsi/exchange/recipient/workflow.py#L178)
 - [`test_raw_trial_cannot_claim_a_screened_id_before_its_grant_or_upgrade_its_result`](../../../tests/test_audit_recipient_guard.py#L21)
 - [`test_direct_rebinding_cannot_restore_a_suspended_agent_route`](../../../tests/test_audit_recipient_guard.py#L49)
 - [`test_missing_original_grant_blocks_both_lease_paths`](../../../tests/test_audit_recipient_guard.py#L89)
@@ -1743,9 +1743,9 @@ Final reads and grant transactions check local authority. A remote change can st
 
 Related work includes EX-5, T-08, T-09.
 
-- [`Agent._finish`](../../../src/librsi/exchange/recipient/workflow.py#L495)
-- [`Recipient.approve`](../../../src/librsi/exchange/bridge.py#L594)
-- [`Recipient.review`](../../../src/librsi/exchange/bridge.py#L568)
+- [`Agent._finish`](../../../src/librsi/exchange/recipient/workflow.py#L518)
+- [`Recipient.approve`](../../../src/librsi/exchange/bridge.py#L619)
+- [`Recipient.review`](../../../src/librsi/exchange/bridge.py#L593)
 - [`test_cancellation_during_final_refresh_cannot_authorize_advice`](../../../tests/test_exchange_live_revocation.py#L180)
 - [`test_monitor_cannot_outlive_earlier_advice_approval_at_refresh`](../../../tests/test_exchange_live_revocation.py#L225)
 - [`test_monitor_replay_checks_withdrawal_after_refresh`](../../../tests/test_exchange_live_revocation.py#L249)
@@ -4044,6 +4044,18 @@ Check local strata and competing release observations, including after restart a
 Exact disclosed group commitments can catch reuse of the same cohort. They cannot establish the absence of private partial overlap.
 
 Related work includes EX-5, T-08, T-09.
+
+- [`bridge.py`](../../../src/librsi/exchange/bridge.py)
+- [`workflow.py`](../../../src/librsi/exchange/recipient/workflow.py)
+- [`exchange-recipient.md`](../../../docs/exchange-recipient.md)
+- [`test_exchange_panel_cohorts.py`](../../../tests/test_exchange_panel_cohorts.py)
+- [`test_restart_cannot_reuse_a_losing_options_subset_or_replication`](../../../tests/test_exchange_panel_cohorts.py#L53)
+- [`test_relabeling_a_screened_panel_as_one_monitor_stratum_does_not_restore_freshness`](../../../tests/test_exchange_panel_cohorts.py#L83)
+- [`test_earlier_screen_cannot_be_omitted_when_reserving_new_work`](../../../tests/test_exchange_panel_cohorts.py#L102)
+- [`test_disclosing_a_trial_later_does_not_change_its_completed_replay`](../../../tests/test_exchange_panel_cohorts.py#L117)
+- [`test_new_disclosure_during_registry_refresh_precedes_the_final_reservation`](../../../tests/test_exchange_panel_cohorts.py#L128)
+- [`test_standalone_recipient_checks_current_release_subsets_and_respects_owner_scope`](../../../tests/test_exchange_panel_cohorts.py#L162)
+- [`test_older_mixed_screen_preserves_audit_but_cannot_establish_freshness`](../../../tests/test_exchange_panel_cohorts.py#L190)
 
 ### X-14
 
