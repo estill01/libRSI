@@ -5,12 +5,13 @@ const library = (()=>{
   let search, source, scope, native, rows, canPage, include, revision;
   const sort=(a,b)=>(b.started||"").localeCompare(a.started||"");
   const summary=(row,seq)=>urlFor(row.id)+(seq?"?inspect="+seq:"");
+  const evidence=r=>r.findings||findings(r.events||[]).filter(e=>e.kind!=="result");
   function group(r){
     const final=r.outcome;
-    const events=r.findings||findings(r.events||[]).filter(e=>e.kind!=="result");
+    const events=evidence(r);
     const title=final?.title||r.latest;
     const decision=final?.decision||r.state;
-    const matches=events.filter(f=>f.title!==title&&
+    const matches=events.filter(f=>!(final&&f.seq===r.seq-1&&f.title===title)&&
       (!search||[f.detail,f.title,f.actor,f.disposition,r.plan.title].join(" ").toLowerCase().includes(search)));
     if(!matches.length&&!final)return "";
     return `<article class="card stack findings">
@@ -25,7 +26,7 @@ const library = (()=>{
         ${f.disposition?statusTag(f.disposition):""}${ico("right")}</a>`).join("")}</div>`:""}
       ${r.finding_count>events.length?"<small>Showing the latest 16 findings and decisions. View the full run for earlier evidence.</small>":""}
       <div class="actions">${go(summary(r),"Open investigation","activity","btn sm")}
-      ${go(summary(r,r.seq),"Inspect evidence","eye","link")}</div></article>`;
+      ${go(summary(r,final?r.seq:matches.at(-1).seq),"Inspect evidence","eye","link")}</div></article>`;
   }
   function entry(r){
     if(r.state==="unavailable")return `<div class="listItem">${glyph("help","orange")}An observation is unavailable. Check an intact workspace backup.</div>`;
@@ -40,8 +41,8 @@ const library = (()=>{
     if(!$("#results"))return;
     const filtered=rows.filter(r=>(source==="all"||r.mode===source)
       &&(!search||[r.id,r.plan?.title,r.plan?.objective,r.latest,r.outcome?.title,r.outcome?.summary,r.outcome?.decision,
-        ...(r.findings||[]).map(f=>[f.title,f.detail,f.actor,f.disposition].join(" "))].join(" ").toLowerCase().includes(search)));
-    const items=filtered.filter(r=>!scope||r.plan&&(r.outcome||r.findings?.length)).map(scope?group:entry).join("");
+        ...evidence(r).map(f=>[f.title,f.detail,f.actor,f.disposition].join(" "))].join(" ").toLowerCase().includes(search)));
+    const items=filtered.filter(r=>!scope||r.plan&&(r.outcome||evidence(r).length)).map(scope?group:entry).join("");
     const none=search||source!=="all"?"Try another filter, search term or page.":"Start with an offline demo or a registered target. The bundled archive recording lives separately.";
     const older=canPage&&!offline?`<div class="line actions">${btn("older","Load earlier records","replay","sm")}<small>Searching loaded history</small></div>`:"";
     $("#results").innerHTML=(items||empty(scope?"findings":"runs",scope?"No matching findings":"No matching investigations",none,
@@ -56,8 +57,10 @@ const library = (()=>{
     }));
     if(captured!==generation)return;
     canPage=pages.some(p=>p.runs.length>=50);
-    rows.push(...pages.flatMap(p=>p.runs));
-    rows.sort(sort);
+    // A mixed page may have omitted a whole mode, or refreshed while loading.
+    const merged=new Map(pages.flatMap(p=>p.runs).map(r=>[r.id,r]));
+    for(const row of rows)merged.set(row.id,row);
+    rows=[...merged.values()].sort(sort);
     look();
   }
   function inventory(data) {

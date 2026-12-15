@@ -131,3 +131,22 @@ All decisions and counts agreed across the two runs. Archive CPU time
 varied. Each browser result reported zero provider calls and zero actual
 provider spend. No `work-*` directories remained. The two passes do not
 provide independent field evidence.
+
+## Prefix accuracy and offline replay
+
+A browser fixture supplied the actual event-16 archive prefix as the sole
+history row. The finding appeared before a terminal decision and linked back
+to event 16. Its gain chart listed compute units and evaluations, the two
+increasing resources recorded on comparable development samples. The
+[workspace check](../../../tests/test_observe_workspace.py) also covers a
+cleanup warning at completion without exposing it in the preceding prefix.
+
+The [standalone replay builder](replay.py) gets every prefix from a
+temporary supervisor, retaining the serialized numbers used for event digests.
+It accepts no personal history, provider configuration or registry URL.
+The browser used loopback to load the HTML once and then disabled networking.
+Opening **Export** while playing at 8× held the selected frame. The downloaded
+snapshot had four events, four recomputed matching SHA-256 revisions and no
+outcome. Findings search, the network trace and eight catalog links worked
+with zero subsequent HTTP requests. Direct file URLs are blocked by the
+test browser's managed policy, so the load check used the local HTTP path.

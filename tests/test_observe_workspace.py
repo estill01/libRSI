@@ -269,3 +269,20 @@ def test_cooperative_host_stop_and_missing_workspace(tmp_path: Path) -> None:
     with Observatory(tmp_path) as station:
         run = station.wait(station.submit(replace(DEMO, run=job), submission="stop"), timeout=5)
         assert run["state"] == "cancelled" and run["usage"] == {"evaluations": 1}
+
+
+def test_unclean_shutdown_warning_survives_a_successful_measurement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def deny(path: Path) -> None:
+        assert path.name.startswith("work-live-")
+        raise OSError("private host diagnostic")
+
+    with Observatory(tmp_path) as station, monkeypatch.context() as patch:
+        patch.setattr("librsi.observatory.supervisor.shutil.rmtree", deny)
+        job = replace(DEMO, run=lambda _: _DONE)
+        run = station.wait(station.submit(job, submission="finish"), timeout=5)
+        assert run["state"] == "completed"
+        assert "Temporary files" in report(run)
+        assert "private host diagnostic" not in report(run)
+        assert "Temporary files" not in report(station.read(run["id"], through=run["seq"] - 1))

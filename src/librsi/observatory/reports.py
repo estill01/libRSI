@@ -121,6 +121,8 @@ def report(run: Document) -> str:
                 run["events"][-1].get("detail", ""),
             ]
         )
+    if warning := run["events"][-1].get("cleanup"):
+        lines.extend(["", warning])
     lines.extend(["", "Usage and ceilings"])
     for key in dict.fromkeys([*meta["limits"], *run["usage"]]):
         units = run["usage"].get(key)

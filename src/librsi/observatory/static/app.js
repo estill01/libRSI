@@ -81,7 +81,13 @@ let info, route, historyRows=[], run, latest, generation=0, poll, subtitle, stal
 let playback=null, timer, speed=1, chartTab="measure", metric="", stream="all", seen=6, lastFinding=0;
 let toastTimer, restoreFocus;
 const offline = document.getElementById("recordings") ? JSON.parse($("#recordings").textContent) : null;
-const offlineRuns = offline?.runs || [];
+// Each frame is a serialized public snapshot header. Keep the original
+// number spelling and event bytes when exporting independently verifiable JSON.
+function exportText({id,seq}){
+  const source=offline.runs.find(r=>r.id===id);
+  return source.frames[seq-1].slice(0,-1)+',"events":['+source.events.slice(0,seq).join(",")+"]}";
+}
+const offlineRuns = (offline?.runs||[]).map(r=>JSON.parse(exportText({id:r.id,seq:r.frames.length})));
 const dataPath = id=>"/api/runs/"+encodeURIComponent(id);
 const urlFor = id=>"run/"+encodeURIComponent(id);
 function toast(message) {
@@ -111,6 +117,8 @@ async function api(path, payload) {
   return data;
 }
 function show(title,html) {
+  stopPlay();
+  if(run&&playback!=null)present();
   $("#popup").innerHTML=`<div class="dialogTitle"><h2 id="dialogTitle">${esc(title)}</h2>${iconBtn("close","close","Close")}</div><div class="dialogBody"><div hidden class="notice" role="alert" id="modalError"></div>${html}</div>`;
   if(!dialog.open) {
     restoreFocus=document.activeElement;
@@ -204,8 +212,12 @@ function stats(r){
 function chart(r){
   const samples=measurements(r), archive=r.plan.key==="archive", metrics=[...new Set(samples.map(e=>JSON.stringify([e.sample.metric,e.sample.unit,e.sample.direction])))];
   const budgets=[...new Set(["compute_units","evaluations","cost_usd","tokens","model_calls",...Object.keys(r.usage)])].filter(k=>r.events.some(e=>Number.isFinite(e.usage?.[k])));
+  const base=samples.find(e=>e.sample.phase==="baseline");
+  const peers=base?samples.filter(({sample:s,seq})=>seq>base.seq&&s.phase==="candidate"&&s.metric===base.sample.metric&&s.unit===base.sample.unit&&s.direction===base.sample.direction):[];
+  const axes=base?budgets.filter(k=>Number.isFinite(base.usage?.[k])&&peers.some(e=>e.usage?.[k]>base.usage[k])):[];
+  if(chartTab==="gain"&&!axes.length)chartTab="measure";
   if(r.mode==="native"&&!metrics.length&&budgets.length)chartTab="usage";
-  const choose=chartTab==="measure"?metrics:budgets;
+  const choose=chartTab==="measure"?metrics:chartTab==="gain"?axes:budgets;
   const selected=choose.includes(metric)?metric:choose[0];
   const groups=samples.filter(e=>JSON.stringify([e.sample.metric,e.sample.unit,e.sample.direction])===selected);
   const options=choose.length<2?"":`<select id="metric" aria-label="Plot series">${choose.map(k=>`<option value="${esc(k)}" ${selected===k?"selected":""}>${esc(chartTab==="measure"?JSON.parse(k)[0]:labelFor(k))}</option>`).join("")}</select>`;
@@ -224,11 +236,9 @@ function chart(r){
     subtitle=selected?labelFor(selected):"Usage";
     footer="Cumulative totals at each reported change";
   }else if(benefit){
-    const base=samples.find(e=>e.sample.phase==="baseline");
-    for(const e of samples){
+    for(const e of [base,...peers]){
+      if(!Number.isFinite(e.usage?.[selected]))continue;
       const s=e.sample;
-      if(!base||!Number.isFinite(e.usage?.[selected])||!["baseline","candidate"].includes(s.phase) ||
-        s.metric!==base.sample.metric||s.unit!==base.sample.unit||s.direction!==base.sample.direction)continue;
       const value=(s.value-base.sample.value)*(s.direction==="min"?-1:1);
       points.push({event:e,label:valueFor(selected,e.usage[selected]),caption:s.label+" · "+valueFor(selected,e.usage[selected])+" "+labelFor(selected).toLowerCase(),value,text:fmt(value)+" "+s.unit});
     }
@@ -248,7 +258,7 @@ function chart(r){
     footer=archive?"10 development files per level · Lower is better":m?(m.direction==="min"?"Lower":"Higher")+" is better · Observations in recorded order":"Recorded observations";
   }
   const modes=r.mode==="native"&&!metrics.length?[["usage","Resources"]]:[["measure","Performance"],["usage","Resources"]];
-  if(samples.some(e=>e.sample.phase==="baseline")&&budgets.length)modes.push(["gain","Gain vs. cost"]);
+  if(axes.length)modes.push(["gain","Gain vs. cost"]);
   const phase=points.length?`<div class="legend"><span class="pair tight"><i></i>${esc(subtitle)}</span>${baseline!=null?'<span class="pair tight"><i class="base"></i>Baseline</span>':""}</div>${options}
     <div id="plot"></div><div id="tip" class="tip" hidden></div>
     <div class="chartFoot"><small>${esc(footer)}</small>${btn("data","View data","layers","link")}</div>`:
@@ -443,8 +453,9 @@ function present(){
   const badge=snapshot||r.mode==="example"||!terminal(r.state)?"":statusTag(r.state);
   const observed=r.mode==="native"?`<p class="notice info">${esc(r.limitation||"Read-only native records. This view cannot control the host.")}</p><br>`:
     route==="overview"&&info.features.native?`<div class="between notice info"><span class="pair">${ico("eye")}A local workspace is attached.</span>${go("runs","Inspect journals","arrow","link")}</div><br>`:"";
-  const note=r.state==="interrupted"||r.state==="failed"||r.state==="cancelled"?
-    `<div class="notice">${esc(r.events.at(-1).detail||"Usage can be incomplete.")}</div><br>`:"";
+  const last=r.events.at(-1);
+  const note=[["interrupted","failed","cancelled"].includes(r.state)&&(last.detail||"Usage can be incomplete."),last.cleanup]
+    .filter(Boolean).map(message=>`<div class="notice">${esc(message)}</div><br>`).join("");
   const summary=heading(r.plan.title,displayObjective(r.plan.objective),runButtons(r),`<div class="row">${scope}${badge}</div>`);
   const plan=`<div class="between line"><div class="pair note">${ico("layers")}${esc(r.plan.workload)}</div>
     <div class="row">${btn("plan","Plan & limits","target","link")}${btn("export","Report","save","link")}</div></div>`;
@@ -457,7 +468,6 @@ function present(){
 function inspect(n) {
   const e=run.events.find(item=>item.seq===Number(n));
   if(!e)return;
-  if(timer){stopPlay();present();}
   const sample=e.sample, out=e.outcome;
   const summary=`<div class="row">${tag("#"+n+" · "+cap(e.kind))}${e.disposition?statusTag(e.disposition):""}${e.actor?tag(e.actor,"violet"):""}</div>
     <p>${esc(e.detail)}</p>
@@ -517,8 +527,10 @@ function tour(){
     </ol>
     <div class="actions foot">${go("demos","Demo catalog","demos")}${go(urlFor(info.recording),"Start tour","arrow","btn primary")}</div>`);
 }
+let exported;
 function exportRun(){
   const r=run;
+  exported=r;
   const link=style=>dataPath(r.id)+"/report?style="+style+"&through="+r.seq+"&revision="+encodeURIComponent(r.revision);
   const action=(style,title)=>offline?btn("download",title,"save","",style):`<a class="btn" href="${esc(link(style))}" download>${ico("save")}${title}</a>`;
   show("Export report",`<h3>${esc(r.plan.title)}</h3>
@@ -530,9 +542,7 @@ function recording(id,n){
   const full=offlineRuns.find(r=>r.id===id);
   if(!full)throw new ApiError("Choose a run included in this offline copy.");
   if(!n||n===full.seq)return full;
-  const events=full.events.slice(0,n),last=events.at(-1);
-  const usage=Object.assign({},...events.map(e=>e.usage||{}));
-  return {...full,seq:n,events,updated:last.at,state:last.state,outcome:last.outcome||null,revision:last.revision,usage};
+  return JSON.parse(exportText({id,seq:n}));
 }
 async function getRun(id,n) {
   const pin=n&&id.startsWith("native-")?"&revision="+encodeURIComponent(latest.revision):"";
@@ -543,18 +553,19 @@ async function getHistory() {
   return (await api("/api/runs")).runs;
 }
 function stopPlay(){
+  ++seekNumber;
   clearTimeout(timer);
   timer=null;
 }
 let seekNumber=0;
 async function seek(n,play=false) {
-  const seq=++seekNumber,version=generation;
   stopPlay();
-  playback=Math.max(1,Math.min(latest.seq,n));
-  const visible=await getRun(latest.id,playback);
+  const seq=seekNumber, version=generation;
+  const event=Math.max(1,Math.min(latest.seq,n));
+  const visible=await getRun(latest.id,event);
   if(seq!==seekNumber||version!==generation)return;
   run=visible;
-  const event=playback;
+  playback=event;
   if(play&&event<latest.seq)timer=setTimeout(()=>seek(event+1,true).catch(problem),1100/speed);
   history.replaceState(null,"","#"+urlFor(run.id)+"?at="+event);
   present();
@@ -660,8 +671,8 @@ async function action(name,value) {
     case "export":return exportRun();
     case "download":{
       const a=document.createElement("a");
-      a.href=URL.createObjectURL(new Blob([JSON.stringify(run,null,2)],{type:"application/json"}));
-      a.download=run.id+"-"+run.seq+".json";
+      a.href=URL.createObjectURL(new Blob([exportText(exported)],{type:"application/json"}));
+      a.download=exported.id+"-"+exported.seq+".json";
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return;
     }
     case "tour":return tour();

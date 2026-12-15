@@ -592,6 +592,8 @@ A later correction cannot edit an earlier snapshot.
 
 - [`history.js`](../../../src/librsi/observatory/static/history.js)
 - [`browser-notes.md`](browser-notes.md)
+- [`replay.py`](replay.py)
+- [`test_unclean_shutdown_warning_survives_a_successful_measurement`](../../../tests/test_observe_workspace.py)
 
 ### O-32
 
