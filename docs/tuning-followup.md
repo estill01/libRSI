@@ -57,7 +57,9 @@ assert result["costs"]["total"] == 36
 assert not result["accepted"]
 assert result["panels"]["all"]["baseline"]["projection"]["lower"] == 564
 assert result["panels"]["all"]["fixed"]["projection"]["lower"] == -36
-assert check.choice_for(410) == {"page": 1}
+priced = check.account(extra_per_use_cost=0.1)
+assert priced.report["worst"]["lower"] == -46
+assert priced.choice_for(410) == {"page": 1}
 assert trial.followup_record()["report"] == result
 verify_followup(original.result, check.plan, result)
 ```
@@ -67,7 +69,9 @@ six reads per use justifies those costs against the incumbent, but the
 direct setting saves the same six reads and needs no investigation. The
 later advisory handle therefore returns the incumbent. `trial.choice_for`
 still describes the earlier investigation and `original` is unchanged.
-When using a follow-up, consult the **follow-up handle** for advice.
+For later advice, use the **priced handle** so the application honors
+the later hold and the final calculation. The last ten units in this
+example cover one tenth of a unit per future use.
 
 ## Plan the comparison
 
@@ -139,6 +143,46 @@ have only their recorded usage, which can have rounded counters. No price
 can restore unreported costs. Charge the total once against each possible
 future, without adding projected gains across panels.
 
+## Include the whole cost before using advice
+
+Call `priced = check.account()` after `result = check.run()`. This reads
+the completed result and performs no more work on application inputs.
+It works with or without retained measurements. Use `priced.choice_for`
+or `priced.choices_for` as appropriate for the measured path. These keep
+the incumbent after a hold and honor source checks and cancellation.
+
+* At a positive clock price the handle includes the time for the original
+  `prepare_followup` and its first successful `run` on this handle.
+  Time between those calls, such as waiting for permission, is excluded.
+  A repeat call cannot replace the original time with a shorter replay.
+  The timer covers planning and execution through the final source check.
+  Extra review, integration and monitoring remain the host's responsibility.
+* To cover a wider interval use
+  `check.account(followup_seconds=seconds, extra_cost=additional_bill)`.
+  Supply the **entire later duration** including measurement. Only the
+  excess above its billed seconds is added. It cannot be shorter than
+  the locally observed time. Exclude time already charged for preparing
+  new data or any earlier study. `host_seconds` at planning refers to
+  the earlier study only. When the clock is unpriced, omit `followup_seconds`.
+* Use `extra_cost` for new one-time work in the same units, and
+  `extra_per_use_cost` for new recurring work. For example, when the score
+  counts reads, a separate operating cost for resolving advice can be
+  material. For elapsed time, avoid charging the timed lookup again.
+  Each call starts from the original receipt. Supply all extras together.
+* Inspect `priced.report` for the full upfront cost, each original and
+  adjusted projection, the lowest margin, the first whole use count
+  above the required margin, the original report root and any additional
+  holds. A favorable projection cannot clear an earlier veto. No result
+  changes the original investigation, persists these price assumptions
+  to the journal or grants adoption authority.
+
+Save `priced.report.to_dict()` alongside a trusted copy of the observations
+if you need to reproduce the decision. With a positive clock price a
+handle reopened from a journal requires the original inclusive
+`followup_seconds`. A saved receipt alone does not measure planning or
+post-processing. See the [measured application result](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/routing/serving-results.md)
+where this distinction affected a comparison.
+
 ## Review without calling the application
 
 Decide whether the reviewer can receive measurements **before** starting.
@@ -148,14 +192,22 @@ values and keep the report root separately in a trusted log.
 ```python
 import json
 from librsi.autonomous import Result
+from librsi.tuning import account_followup
 
 trusted = result["root"]  # In use, retain this outside the exported document.
 bundle = json.dumps([original.result.to_dict(), check.plan.to_dict(), result.to_dict()])
 source, plan, report = json.loads(bundle)
-verify_followup(Result.from_dict(source), plan, report, expected_root=trusted)
+prior = Result.from_dict(source)
+verify_followup(prior, plan, report, expected_root=trusted)
+account = account_followup(
+    prior, plan, report, expected_root=trusted,
+    followup_seconds=priced.report["followup_seconds"],
+    extra_per_use_cost=0.1,
+)
+assert account == priced.report
 ```
 
-The check returns `None` on success. It reconstructs the protected split,
+`verify_followup` returns `None` on success. It reconstructs the protected split,
 checks the comparison family and recomputes the original and new charges,
 effects and final decision. It raises `ValueError` if verification fails,
 including when measurements are absent. It can validate a hold. Keep the

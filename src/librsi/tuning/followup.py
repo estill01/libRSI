@@ -10,7 +10,7 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from fractions import Fraction
 from statistics import median
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from ..autonomous.impact import _comparisons
 from ..identity import FrozenMap, digest
@@ -20,6 +20,9 @@ from ._cases import Case
 from ._follow_journal import open_followup
 from ._follow_plan import Design, Dispatch
 from .study import Trial, _same
+
+if TYPE_CHECKING:
+    from .accounting import PricedAdvice
 
 __all__ = ["FollowUp"]
 
@@ -84,6 +87,7 @@ class _State:
     cancelled: threading.Event = field(default_factory=threading.Event)
     started: bool = False
     result: FrozenMap | None = None
+    measured_ns: int | None = None
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -92,6 +96,7 @@ class FollowUp:
 
     _trial: Trial
     _design: Design
+    _planning_ns: int
     _state: _State = field(default_factory=_State, init=False)
 
     @property
@@ -146,8 +151,31 @@ class FollowUp:
         self._check()
         return suggested if use else (self._trial._source.raw.initial,) * len(suggested)
 
+    def account(
+        self,
+        *,
+        followup_seconds: float | None = None,
+        extra_cost: float = 0.0,
+        extra_per_use_cost: float = 0.0,
+    ) -> PricedAdvice:
+        """Check the original advice after paying for planning, execution and host work.
+
+        A live check times planning and its first run, excluding any approval
+        wait. Supply the inclusive duration for a replay or a wider interval.
+        Additional costs can withhold advice and can never clear a prior hold.
+        """
+        from .accounting import PricedAdvice
+
+        return PricedAdvice(
+            self,
+            followup_seconds=followup_seconds,
+            extra_cost=extra_cost,
+            extra_per_use_cost=extra_per_use_cost,
+        )
+
     def run(self) -> FrozenMap:
         """Authorize this plan once, or read the outcome of this exact completed plan."""
+        started = time.perf_counter_ns()
         self._fresh()
         state = self._state
         with state.gate:
@@ -187,6 +215,8 @@ class FollowUp:
                 report = cached
         self._fresh()
         with state.gate:
+            if cached is None:
+                state.measured_ns = self._planning_ns + (time.perf_counter_ns() - started)
             state.result = report
         return report
 

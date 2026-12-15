@@ -205,7 +205,10 @@
       "src/librsi/tuning/_follow_verify.py::verify_followup",
       "src/librsi/tuning/followup.py::_Measurement.advice",
       "docs/implementation/audit/routing/review_serving.py::costs",
-      "docs/implementation/audit/routing/review_serving.py::follow"
+      "docs/implementation/audit/routing/review_serving.py::follow",
+      "src/librsi/tuning/accounting.py::account_followup",
+      "src/librsi/tuning/followup.py::FollowUp.account",
+      "src/librsi/autonomous/scenario.py::_project"
     ],
     "tests": [
       "tests/test_goal_contracts.py::test_combined_goals_share_an_executable_contract",
@@ -230,10 +233,13 @@
       "tests/test_tuning_follow_verify.py::test_equal_rounded_large_means_preserve_exact_matched_gain",
       "tests/test_tuning_followup.py::test_fallback_and_active_setting_keep_distinct_types_on_the_measured_path",
       "tests/test_audit_review_serving.py::test_same_answers_less_overhead_and_no_complete_win_against_direct_controls",
-      "tests/test_audit_review_serving.py::test_paid_groups_loss_and_exact_fraction_survive_the_reconstruction"
+      "tests/test_audit_review_serving.py::test_paid_groups_loss_and_exact_fraction_survive_the_reconstruction",
+      "tests/test_tuning_accounting.py::test_automatic_clock_prices_planning_and_first_execution_without_approval_wait",
+      "tests/test_tuning_accounting.py::test_extra_per_request_cost_recomputes_repayment_and_blocks_the_batch",
+      "tests/test_tuning_accounting.py::test_precise_ledger_and_clock_disallow_a_positive_rounded_tie"
     ],
     "verdict": "covered",
-    "finding": "Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail. Callable and operation investigations now apply the same equal-group means before and after freezing a candidate. An absolute constraint still excludes a single bad case. For supplied request counts, a per-request regression can now block a group-level win. Counts do not supply independent evidence. A first-difference reward preserves the priority of a higher-ranked component even for adjacent large counts. A separate routing check withholds a qualified policy after an adverse change of mix. One-use projections in a controlled case changed from +49 on qualification to −49 on a fresh comparison. Repricing the final review retains all controls and existing holds. The serving check charges the prior and later work together. A deterministic lookup charge changes the sign between individual and batched resolution. Out-of-range orders can lose to a fixed control despite gains against the incumbent. With explicit measurement retention, an offline consumer can replay held and accepted results, including fractional charges and all direct controls. Rounded means can be equal above 2^53 while paired observations preserve an exact gain of 15. Every applied raw setting uses the same typed identity as its count in the report. Six checks previously executed the challenger on fallback calls and falsely approved the change. The independent pilot distinguishes a correct result against scanning from value against stronger direct alternatives. Including final host work alone reversed the Python 3.12 margin against the ordinary scan.",
+    "finding": "Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail. Callable and operation investigations now apply the same equal-group means before and after freezing a candidate. An absolute constraint still excludes a single bad case. For supplied request counts, a per-request regression can now block a group-level win. Counts do not supply independent evidence. A first-difference reward preserves the priority of a higher-ranked component even for adjacent large counts. A separate routing check withholds a qualified policy after an adverse change of mix. One-use projections in a controlled case changed from +49 on qualification to −49 on a fresh comparison. Repricing the final review retains all controls and existing holds. The serving check charges the prior and later work together. A deterministic lookup charge changes the sign between individual and batched resolution. Out-of-range orders can lose to a fixed control despite gains against the incumbent. With explicit measurement retention, an offline consumer can replay held and accepted results, including fractional charges and all direct controls. Rounded means can be equal above 2^53 while paired observations preserve an exact gain of 15. Every applied raw setting uses the same typed identity as its count in the report. Six checks previously executed the challenger on fallback calls and falsely approved the change. The independent pilot distinguishes a correct result against scanning from value against stronger direct alternatives. Including final host work alone reversed the Python 3.12 margin against the ordinary scan. The live cost check prices planning and execution separately from any approval wait. A zero lower margin withholds advice, including a smaller loss rounded to an apparent tie.",
     "gap": ""
   },
   "EVA-012": {
@@ -244,7 +250,9 @@
       "src/librsi/evaluators.py::EvaluatorResult.measure",
       "src/librsi/tuning/followup.py::_Measurement.run",
       "src/librsi/tuning/_follow_verify.py::_verify",
-      "src/librsi/tuning/_follow_plan.py::_direct_key"
+      "src/librsi/tuning/_follow_plan.py::_direct_key",
+      "src/librsi/tuning/accounting.py::account_followup",
+      "src/librsi/tuning/followup.py::FollowUp.account"
     ],
     "tests": [
       "tests/test_exchange_lifecycle.py::test_secondary_loss_never_earns_recursive_or_transfer_credit",
@@ -258,10 +266,12 @@
       "tests/test_tuning_follow_verify.py::test_rejects_resealed_followup_that_conflicts_with_source_or_panel_design",
       "tests/test_tuning_followup.py::test_one_direct_path_cannot_be_billed_twice_as_callback_and_as_setting",
       "tests/test_tuning_followup.py::test_cannot_register_the_incumbent_twice_in_the_original_pricing",
-      "tests/test_tuning_followup.py::test_direct_function_with_implicit_defaults_duplicates_a_raw_control_only_at_those_defaults"
+      "tests/test_tuning_followup.py::test_direct_function_with_implicit_defaults_duplicates_a_raw_control_only_at_those_defaults",
+      "tests/test_tuning_accounting.py::test_pricing_a_hold_cannot_erase_reasons_or_change_the_frozen_comparisons",
+      "tests/test_tuning_accounting.py::test_archived_comparison_rejects_incomplete_clocks_or_invalid_prices"
     ],
     "verdict": "covered",
-    "finding": "Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes. As a complementary local check, a setting that violates the supplied application contract can be rejected even if it would win on measured work. Later incorrect answers or a failing direct method block a favorable serving comparison. Project checks are paid without increasing the number of independent observations. The verifier checks adverse panels and the original comparison family even after an internal hash has been recomputed. Reject billing the same direct function twice, including when one registration supplies default settings explicitly. Looking up the same setting through an advisory path remains a valid comparison.",
+    "finding": "Recursive selector trials retain the original objective and receive no gain for secondary losses or infeasible points. Tests check zero candidate and baseline utility under protected regression, charge failed trials and require direct values on protected proxy axes. As a complementary local check, a setting that violates the supplied application contract can be rejected even if it would win on measured work. Later incorrect answers or a failing direct method block a favorable serving comparison. Project checks are paid without increasing the number of independent observations. The verifier checks adverse panels and the original comparison family even after an internal hash has been recomputed. Reject billing the same direct function twice, including when one registration supplies default settings explicitly. Looking up the same setting through an advisory path remains a valid comparison. Inclusive repricing cannot restore held advice or deduct past expenditure.",
     "gap": ""
   },
   "EVA-013": {

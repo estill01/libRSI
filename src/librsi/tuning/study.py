@@ -280,6 +280,7 @@ class Trial:
         Every prior hold remains binding. The returned follow-up spends its
         own bounded allowance only when the host calls run().
         """
+        started = time.perf_counter_ns()
         from ._follow_plan import design
         from .followup import FollowUp
 
@@ -300,7 +301,7 @@ class Trial:
             retain_measurements=retain_measurements,
         )
         self._check()
-        return FollowUp(self, proposal)
+        return FollowUp(self, proposal, time.perf_counter_ns() - started)
 
     def followup_record(self) -> FrozenMap | None:
         """Read the local spending record even after cancellation. No application calls."""

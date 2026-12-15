@@ -218,7 +218,8 @@
       "src/librsi/tuning/routing.py::Resolution.prepare",
       "src/librsi/tuning/_follow_plan.py::_inputs",
       "src/librsi/tuning/_binding.py::distinct_calls",
-      "src/librsi/tuning/_follow_plan.py::_applicable"
+      "src/librsi/tuning/_follow_plan.py::_applicable",
+      "src/librsi/tuning/accounting.py::account_followup"
     ],
     "tests": [
       "tests/test_dsc_onboarding.py::test_dsc_016_baseline",
@@ -230,10 +231,11 @@
       "tests/test_tuning_followup.py::test_rechecks_capture_group_on_both_anonymous_and_renamed_families",
       "tests/test_tuning_followup.py::test_reject_a_direct_control_that_aliases_distinct_requests_before_dispatch",
       "tests/test_tuning_followup.py::test_only_validate_substitutes_on_new_calls_they_would_receive",
-      "tests/test_tuning_followup.py::test_an_advice_handle_checks_direct_defaults_too"
+      "tests/test_tuning_followup.py::test_an_advice_handle_checks_direct_defaults_too",
+      "tests/test_tuning_accounting.py::test_reopened_result_needs_a_saved_clock_and_exact_replay_before_repricing"
     ],
     "verdict": "covered",
-    "finding": "Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target. A previously counted duplicate could alter the tie breaker under a substitute. Capture now drops the entire conflicting window. Qualification cannot project a gain on an unsupported live call form. A later serving comparison rejects old capture families, aliasing under a substitute function's defaults and underfunded panels before dispatch. A losing alternative can no longer veto a valid new keyword form. A direct control must bind every call it receives, and advice checks its code and defaults.",
+    "finding": "Three repeated observations yield an interval around 0.11. Invalid references, changing dependencies, missing protection and contaminated splits prevent qualification. Exploratory output retains measured metrics and limitations. A missing usable control is reported before profiling. Correcting an invalid objective retains the unopened capture for the same target. A previously counted duplicate could alter the tie breaker under a substitute. Capture now drops the entire conflicting window. Qualification cannot project a gain on an unsupported live call form. A later serving comparison rejects old capture families, aliasing under a substitute function's defaults and underfunded panels before dispatch. A losing alternative can no longer veto a valid new keyword form. A direct control must bind every call it receives, and advice checks its code and defaults. Reopening completed work requires the original host time when priced. A changed series fails verification even under a new report digest.",
     "gap": ""
   },
   "DSC-017": {

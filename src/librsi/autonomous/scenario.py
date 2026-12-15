@@ -141,6 +141,21 @@ def _effect(pair: Record, metric: str, original: ImpactPolicy, cost: Fraction) -
     return effect
 
 
+def _project(
+    policy: ImpactPolicy, total: Fraction, additional: Fraction, effect: Row
+) -> tuple[Row, Fraction]:
+    """Price extra work at each use without adding it twice at break-even."""
+    projected = policy._project(total + policy.uses * additional, effect)
+    gain = (
+        _bound(effect, "lower") * _amount(policy.value_per_unit)
+        - _amount(policy.per_use_cost)
+        - additional
+    )
+    threshold = total + _amount(policy.minimum_net)
+    projected["first_passing_use"] = threshold // gain + 1 if gain > 0 else None
+    return projected, policy.uses * gain - total
+
+
 def _scenario(
     result: Result,
     uses: int | None,
@@ -197,12 +212,7 @@ def _scenario(
                 ),
                 "a vetoed comparison was accepted",
             )
-            # Apply the exact additional cost for all N calls. The crossover
-            # itself must use the per-call amount, independent of N.
-            projected = policy._project(total + policy.uses * additional, effect)
-            gain = _bound(effect, "lower") * _amount(policy.value_per_unit) - per_use
-            threshold = total + _amount(policy.minimum_net)
-            projected["first_passing_use"] = threshold // gain + 1 if gain > 0 else None
+            projected, net = _project(policy, total, additional, effect)
             rows[label] = {
                 **pair,
                 "original_projection": pair["projection"],
@@ -210,7 +220,7 @@ def _scenario(
             }
             if not projected["clears_net"]:
                 reasons.append(dict(panel=panel, control=label, reason="scenario-net"))
-            entry = (policy.uses * gain - total, panel, label)
+            entry = (net, panel, label)
             worst = entry if worst is None else min(worst, entry)
     assert worst is not None  # Every bound policy has a nonempty panel and a baseline.
     low, panel, label = worst

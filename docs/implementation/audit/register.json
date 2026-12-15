@@ -4139,7 +4139,7 @@
         "H-60",
         "H-61"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "EVA-011",
         "EVA-012",
@@ -4147,8 +4147,19 @@
       ],
       "acceptance": "Reconcile a later receipt with all elapsed time and explicit incremental costs. Never subtract previously recorded spend or reverse a hold. Make revised advice available locally and from saved evidence without dispatching the application.",
       "limit": "The host has to bound all unknown implementation costs and disclose which interval includes data preparation. Causal attribution remains outside this local comparison.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "src/librsi/tuning/accounting.py::account_followup",
+        "src/librsi/tuning/followup.py::FollowUp.account",
+        "src/librsi/autonomous/scenario.py::_project",
+        "docs/tuning-followup.md",
+        "tests/test_tuning_accounting.py::test_automatic_clock_prices_planning_and_first_execution_without_approval_wait",
+        "tests/test_tuning_accounting.py::test_extra_per_request_cost_recomputes_repayment_and_blocks_the_batch",
+        "tests/test_tuning_accounting.py::test_pricing_a_hold_cannot_erase_reasons_or_change_the_frozen_comparisons",
+        "tests/test_tuning_accounting.py::test_precise_ledger_and_clock_disallow_a_positive_rounded_tie",
+        "tests/test_tuning_accounting.py::test_archived_comparison_rejects_incomplete_clocks_or_invalid_prices",
+        "tests/test_tuning_accounting.py::test_reopened_result_needs_a_saved_clock_and_exact_replay_before_repricing"
+      ],
+      "effect": "not applicable"
     },
     "E-32": {
       "title": "Reconcile the three observed follow-up invoices with inclusive elapsed time",

@@ -64,7 +64,9 @@ Use `--include-small` to require a separate win on single-item orders.
 Use `--route` in a fresh run to try indexing only within a learned size
 range. This estimates an effect on a specific mix. Inspect the costs of
 [resolving recommendations](docs/tuning-route.md#resolve-a-batch) in your
-actual serving path before acting on the result.
+actual serving path before acting on the result. A
+[follow-up](docs/tuning-followup.md) can compare that path against a
+simpler alternative and include planning, execution and later review costs.
 
 For functions without tuning parameters, the [digit search example](examples/digit_search/lookup.py)
 finds two implementations with matching project tests and compares them
