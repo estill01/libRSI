@@ -31,6 +31,7 @@ DISCOVERY_SHA256 = "3090b8853a4042e9250e6371e56eee3de9aed065df00e1a19a5465ba1483
 EXCHANGE_ASSETS = ("static/index.html", "static/app.css", "static/app.js")
 OBSERVATORY_ASSETS = (
     "static/index.html",
+    "static/models.js",
     "static/history.js",
     "static/goals.js",
     "static/app.css",

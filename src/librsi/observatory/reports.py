@@ -56,6 +56,30 @@ def recording(through: int | None = None) -> Document:
     )
 
 
+def _model_receipt(evidence: Document) -> list[str]:
+    if evidence.get("schema") != "librsi.model-use/v1":
+        return []
+    lines = [
+        f"Model role  {evidence['role']} · selection  {evidence['selection']} · {evidence['status']}",
+        f"Eligible choices  {evidence['eligibility']['eligible']}",
+    ]
+    for index, attempt in enumerate(evidence["attempts"], start=1):
+        requested = attempt["requested"]
+        reported = attempt["reported"] or {}
+        lines.extend(
+            [
+                f"Attempt {index}  {attempt['status']}",
+                f"Requested  {requested['provider']} / {requested['model']} · revision {requested['revision'] or 'unpinned'} · effort {requested['effort']}",
+                f"Reported  {reported.get('provider') or 'unknown'} / {reported.get('model') or 'unknown'} · revision {reported.get('revision') or 'unknown'} · effort {reported.get('effort') or 'unknown'}",
+                f"Token debit  {attempt['charged_tokens']} · usage {attempt['token_source']}",
+                f"USD debit  {attempt['charged_usd']} · cost {attempt['cost_source']}",
+            ]
+        )
+        if "unknown" in (attempt["token_source"], attempt["cost_source"]):
+            lines.append("A retained allowance may differ from the final invoice.")
+    return lines
+
+
 def report(run: Document) -> str:
     meta = run["plan"]
     scope = {
@@ -101,8 +125,8 @@ def report(run: Document) -> str:
     for key in dict.fromkeys([*meta["limits"], *run["usage"]]):
         units = run["usage"].get(key)
         cap = meta["limits"].get(key)
-        used = "unknown" if units is None else f"{units:g}"
-        lines.append(f"{key}  {used}" + (f" of {cap:g}" if cap is not None else ""))
+        used = "unknown" if units is None else str(units)
+        lines.append(f"{key}  {used}" + (f" of {cap}" if cap is not None else ""))
     if run["state"] != "completed":
         lines.append("Usage may be incomplete. Check outstanding operations before retrying.")
     for event in run["events"]:
@@ -115,6 +139,8 @@ def report(run: Document) -> str:
             "checkpoint",
         }:
             lines.extend(["", f"{event['seq']}. {event['title']}", event["detail"]])
+            if event["kind"] == "routing":
+                lines.extend(_model_receipt(event.get("evidence") or {}))
             for field in ("limitation", "next_step", "source"):
                 if event.get(field):
                     lines.append(event[field])

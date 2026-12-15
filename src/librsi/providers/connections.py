@@ -34,6 +34,7 @@ from ._model_sources import (
 
 if TYPE_CHECKING:
     from ..discovery.routing import RouteMonitor
+    from ..reasoning import ReasoningRequest
     from ._model_runtime import Session
 
 __all__ = [
@@ -246,7 +247,12 @@ class Connections:
             )
         return dict(
             revision=self._revision(state),
-            providers=[p.public() for p in self.providers.values()],
+            providers=[
+                dict(p.public(), fixed_model=p.fixed_model, typed_only=p.typed_only)
+                for p in self.providers.values()
+            ],
+            roles=sorted(_ROLES),
+            typed_roles=sorted(REASONING_KINDS),
             connections=rows,
             policy=state["policy"],
         )
@@ -326,6 +332,17 @@ class Connections:
                 (canonical_json(state), digest(state)),
             )
         return self._project(state)
+
+    def preview_reasoning(self, request: ReasoningRequest, *, revision: str) -> Row:
+        """Check initial eligibility for one typed task. No session, grant or dispatch.
+
+        Choice indexes refer to the pinned policy. This uses its full initial
+        budget and default complexity. The actual request, parent ledger and
+        settings must still pass admission at dispatch.
+        """
+        from ._model_runtime import preview
+
+        return preview(self, self._pinned(revision), request)
 
     def session(
         self,

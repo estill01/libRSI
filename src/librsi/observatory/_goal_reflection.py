@@ -23,6 +23,22 @@ _FOLLOW_UP = {
 }
 
 
+def _request(projection: Document) -> ReasoningRequest:
+    public = Observation(kind="comparison.summary", value=projection)
+    return ReasoningRequest(
+        request_id=public.root,
+        kind="reflection",
+        input_refs=(public.ref,),
+        lineage=(public.ref,),
+        instruction=(
+            "Suggest one follow-up for this completed comparison. Return one code in summary "
+            f"from {', '.join(_FOLLOW_UP)}. Include one supporting observation. "
+            "The first check is the objective and any others are protections. No deployment is authorized."
+        ),
+        context=projection,
+    )
+
+
 def authorize(book: Connections | None, preview: Document) -> None:
     if book is None:
         raise IntakeNeedsInformation(
@@ -34,6 +50,24 @@ def authorize(book: Connections | None, preview: Document) -> None:
         raise IntakeNeedsInformation(
             "Can you review current model settings or turn off reflection?"
         )
+    # Allow for all checks and a three-digit pair count. No examples,
+    # scores or user text are needed to check the size of the fixed envelope.
+    template = _request(
+        dict(
+            decision="qualified",
+            checks=[dict(result="inconclusive", pairs=128) for _ in preview["measurements"]],
+        )
+    )
+    try:
+        preview["model_check"] = book.preview_reasoning(template, revision=view["revision"])
+    except BudgetExceeded:
+        raise IntakeNeedsInformation(
+            "Can you review the token and spending limits in Connections or turn off the suggestion?"
+        ) from None
+    except PermissionError:
+        raise IntakeNeedsInformation(
+            "No approved model fits this task. Can you check availability, role pins, context size, rate and preferences in Connections or turn off the suggestion?"
+        ) from None
     preview["permissions"].append(
         "After measurement, share only the decision, check statuses and pair counts with the selected model. "
         "It may suggest a next step. Preview uses no model calls."
@@ -62,19 +96,7 @@ def suggest(
             for c in outcome.evidence.get("criteria", ())
         ],
     )
-    public = Observation(kind="comparison.summary", value=projection)
-    request = ReasoningRequest(
-        request_id=public.root,
-        kind="reflection",
-        input_refs=(public.ref,),
-        lineage=(public.ref,),
-        instruction=(
-            "Suggest one follow-up for this completed comparison. Return one code in summary "
-            f"from {', '.join(_FOLLOW_UP)}. Include one supporting observation. "
-            "The first check is the objective and any others are protections. No deployment is authorized."
-        ),
-        context=projection,
-    )
+    request = _request(projection)
     ctx.emit(
         "routing",
         "Request a follow-up suggestion",

@@ -47,7 +47,7 @@ const iconBtn = (action,name,label,disabled=false) => `<button type="button" dat
 const go = (route,label,icon="",style="btn") => `<a href="#${esc(route)}" class="${style}">${ico(icon)}${esc(label)}</a>`;
 const cap = key => String(key||"").replace(/[-_]+/g," ").replace(/^./, c=>c.toUpperCase());
 const fmt = (number,precision=2) => Number.isFinite(number)? number.toLocaleString("en-US",{maximumFractionDigits:precision}):"—";
-const money = n => Number.isFinite(n) ? "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:7}) : "Unknown";
+const money = n => Number.isFinite(n) ? n>0&&n<0.0000001 ? "‹ $0.0000001" : "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:7}) : "Unknown";
 const date = stamp => stamp?new Date(stamp).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Time unavailable";
 const elapsed = (end,begin) => {
   if (!end || !begin) return "—";
@@ -172,8 +172,9 @@ function stats(r){
   const evals=usage.evaluations, calls=usage.model_calls;
   const stat=(icon,label,value,unit,note,css="")=>`<div class="stat"><span class="pair">${ico(icon)}${esc(label)}</span><b class="${css}">${value}${unit?` <em>${esc(unit)}</em>`:""}</b><small>${esc(note)}</small></div>`;
   const time=stat("clock","Elapsed time",elapsed(r.updated,r.started),"",terminal(r.state)?"Recorded duration":"At last observation");
-  const cost=stat("coin","Cost recorded",usage.cost_usd!=null?money(usage.cost_usd):limit.cost_usd===0?"$0 cap":"—","",
-    calls!=null ? fmt(calls)+" model call"+(calls===1?"":"s"):limit.model_calls===0?"No inference authorized":"Usage unconfirmed");
+  const use=modelUse(r);
+  const cost=stat("coin",use?.charges==="unknown"?"Cost reserved":use?.charges==="estimated"?"Estimated cost":"Cost recorded",usage.cost_usd!=null?money(usage.cost_usd):limit.cost_usd===0?"$0 cap":"—","",
+    use?.charges==="unknown"?"Actual charge unknown":calls!=null ? fmt(calls)+" model call"+(calls===1?"":"s"):limit.model_calls===0?"No inference authorized":"Usage unconfirmed");
   const checks=evals!=null||limit.evaluations!=null?stat("runs","Evaluations",fmt(evals),limit.evaluations?" / "+fmt(limit.evaluations):"",elapsed(r.updated,r.started)+" elapsed"):
     stat("runs","Experiments",fmt(r.events.filter(isTrial).length),"","Observed so far");
   const qual=r.plan.key==="archive"&&out?.evidence?.qualification;
@@ -448,7 +449,7 @@ function present(){
     <div class="row">${btn("plan","Plan & limits","target","link")}${btn("export","Report","save","link")}</div></div>`;
   preserve(summary+(snapshot?playbar():"")+observed+note+stats(r)+`<div class="dashboard">
     ${chart(r)}${decision(r)}${activity(r)}
-    <div class="stack loose">${budget(r)}${r.outcome?`<section class="card stack"><h2>Next step</h2><p>${esc(r.outcome.next_step)}</p><small>${esc(r.outcome.limitation)}</small></section>`:""}</div>
+    <div class="stack loose">${modelPanel(r)}${budget(r)}${r.outcome?`<section class="card stack"><h2>Next step</h2><p>${esc(r.outcome.next_step)}</p><small>${esc(r.outcome.limitation)}</small></section>`:""}</div>
     </div>`+plan);
   document.title=r.plan.title+" · libRSI Observatory";
 }
@@ -462,7 +463,8 @@ function inspect(n) {
     ${sample?dl([["Measurement",sample.metric],["Setting",sample.label],["Value",fmt(sample.value,7)+" "+sample.unit],["Panel",cap(sample.phase)]]):""}
     ${out?dl([["Baseline",out.baseline],["Best observed",out.observed],["Verified",out.verified],["Approval",out.approved],["Active",out.active]]):""}
     ${sub("Limitations",e.limitation||out?.limitation)}${sub("Next step",e.next_step||out?.next_step)}
-    ${Object.keys(e.usage||{}).length?`<div class="stack"><h4>Reported totals</h4>${dl(Object.entries(e.usage).map(([k,v])=>[labelFor(k),valueFor(k,v)]),"compact")}</div>`:""}
+    ${Object.keys(e.usage||{}).length?`<div class="stack"><h4>Ledger totals</h4>${dl(Object.entries(e.usage).map(([k,v])=>[labelFor(k),valueFor(k,v)]),"compact")}</div>`:""}
+    ${receiptView(out?.evidence?.model_receipt||(e.evidence?.schema==="librsi.model-use/v1"?e.evidence:null))}
     <div class="stack line">${dl([["Source",e.source||out?.source||"Local supervisor"],["Observed",e.at],["State",cap(e.state)],["Run",run.recorded_run||run.id]])}</div>
     ${Object.keys(out?.evidence||e.evidence||{}).length?raw("Supporting evidence",out?.evidence||e.evidence):""}
     ${raw("Event record",e)}
@@ -610,11 +612,9 @@ async function navigate(){
     if(route==="runs"||route==="findings")library.page();
     if(route==="demos")catalog();
     if(route==="network")networkPage();
-    if(route==="connections"&&info.features.connections) {
-      const settings=await api("/api/connections");
-      if(version===generation)doc.innerHTML=heading("Connections","Optional registered model providers.")+
-        '<section class="card stack">'+dl(settings.providers.map(p=>[p.label,p.ready?"Registered":"Source missing"]))+
-        raw("Current policy",settings.policy)+"</section>";
+    if(route==="connections"){
+      if(info.features.connections)await modelView.refresh(version);
+      else doc.innerHTML=empty("connections","Model connections are disabled","The host must enable this integration at startup.",go("overview","Return to overview"));
     }
   } catch(e) {
     if(version!==generation)return;
@@ -639,6 +639,7 @@ async function submit(request) {
 async function action(name,value) {
   switch(name){
     case "new":return goalsView.open();
+    case "modelReceipt":return inspect(value);
     case "startGoal":return goalsView.start();
     case "editGoal":return goalsView.edit();
     case "suggest":return goalsView.suggest(value);
@@ -648,7 +649,7 @@ async function action(name,value) {
     case "demo":return submit({demo:value});
     case "detail":return viewPlan(info.demos.find(d=>d.key===value),true);
     case "plan":return viewPlan(run.plan);
-    case "bill":return show("Resource use",`<p>Reported totals and authorized ceilings at event ${run.seq}. A missing measurement is unknown.</p>${dl(spendRows(run),"compact")}${raw("Usage record",run.usage)}`);
+    case "bill":return show("Resource use",`<p>Ledger totals and authorized ceilings at event ${run.seq}. A missing measurement is unknown. Allowances may be retained when the provider does not report usage.</p>${dl(spendRows(run),"compact")}${receiptView(modelUse(run)?.receipt)}${raw("Usage record",run.usage)}`);
     case "event":return inspect(value);
     case "export":return exportRun();
     case "download":{
@@ -683,6 +684,7 @@ async function action(name,value) {
       }
       return;
     }
+    default:if(route==="connections")return modelView.command(name,value);
   }
 }
 async function dispatch(button){
@@ -728,9 +730,11 @@ document.addEventListener("input",e=>{
 document.addEventListener("submit",e=>{
   e.preventDefault();
   if(e.target.id==="goalForm")goalsView.preview(e).catch(problem);
+  if(["choiceForm","policyForm"].includes(e.target.id))modelView.save(e.target.id).catch(problem);
 });
 document.addEventListener("change",e=>{
   if(e.target.id==="target"){goalsView.form(e.target.value);return;}
+  if(route==="connections")modelView.field(e.target);
   const el=e.target;
   if(el.id==="metric"){metric=el.value;present();}
   if(el.id==="scrub")seek(Number(el.value)).catch(problem);

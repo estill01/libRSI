@@ -40,3 +40,32 @@ alternative. The event retained all 64 losses. **View at this point** showed
 already incurred, and no terminal outcome. Reloading restored that position.
 Exiting playback exposed the later decision for 32 lookups. Earlier rejection
 and later qualification apply to different circumstances.
+
+## Optional model connections
+
+For a repeatable local protocol check run from the checkout with the server
+extra installed, using a fresh private workspace.
+
+```sh
+PYTHONPATH=docs/implementation/observatory librsi observe --workspace ./fixture-history --provider-factory fixture_models:register
+```
+
+1. In **Connections**, add **Local fixture**. Request **Check models**.
+   The three identifiers are synthetic. Choose `alpha`, high effort and
+   save the manual policy. Reload. **New investigation** can now offer
+   a separate suggestion after the classifier comparison.
+2. Check the suggestion option, preview and explicitly start. Chromium
+   showed 18 scores, 20 compute units, one attempt, 42 reported tokens,
+   revision `alpha-1` and a reported $0. The model response itself was
+   absent from the browser. Only a fixed unverified follow-up was shown.
+3. Edit the policy. Add `beta` with a token rate of 3 per million and a
+   quality estimate of 0.9. Select automatic mode, maximum quality and
+   a $0.04 cap. Reloading retained the selection without inference.
+   A new classifier preview identified two eligible choices. The second
+   run requested `beta`. Its reported cost was unknown. The ledger and
+   receipt showed an **estimated** $0.000126 for 42 reported tokens.
+4. At 380 × 812, pin reflection to the first model. Disable the source
+   and retry the preview. It asked for corrected settings or removal of
+   the suggestion. Re-enable, remove and check the policy is off. No
+   credential was supplied. Only the classifier comparison, settings
+   and protocol were exercised. The quality estimates are fixture inputs.

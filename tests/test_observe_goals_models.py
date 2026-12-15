@@ -8,6 +8,7 @@ import pytest
 
 from librsi.observatory.contracts import Context
 from librsi.observatory.goals import DEMO, Goals
+from librsi.observatory.reports import _model_receipt
 from librsi.providers.connections import Completion, Connections, Provider
 
 _REPLY = (
@@ -108,3 +109,38 @@ def test_optional_reflection_sees_only_approved_aggregates_and_never_changes_res
         assert result.evidence["model_proposal"].startswith("Add fresh cases")
     receipt = result.evidence["model_receipt"]
     assert receipt["role"] == "reflection" and receipt["attempts"][0]["charged_tokens"] == 42
+    text = "\n".join(_model_receipt(receipt))
+    assert "selection  manual" in text and "Requested  fixture / test" in text
+    assert "Token debit  42 · usage measured" in text and "cost measured" in text
+    assert "model-only-text" not in text
+
+
+@pytest.mark.parametrize("block", ["disabled", "insufficient", "quality", "context"])
+def test_preview_checks_actual_model_menu_without_disclosure(tmp_path, block):
+    book = _book(tmp_path, lambda _: pytest.fail("unexpected inference"))
+    host = Goals(tmp_path, connections=book)
+    state = book.view()
+    payload = dict(goal=DEMO.objective, reflect=True, revision=state["revision"])
+    preflight = host.preview(payload)
+    assert preflight["model_check"]["choices"] == [0]
+    assert preflight["model_check"]["selection"] == "manual"
+    assert preflight["model_check"]["token_ceiling"] > 512
+    assert book.view() == state
+    if block == "disabled":
+        changed = book.update(
+            dict(action="disable", provider="fixture", revision=state["revision"])
+        )
+    else:
+        policy = state["policy"]
+        if block == "insufficient":
+            policy["tokens"] = 800
+        elif block == "quality":
+            policy["minimum_quality"] = 0.9
+        else:
+            policy["models"][0]["context"] = 512
+        changed = book.update(dict(action="configure", revision=state["revision"], policy=policy))
+    payload["revision"] = changed["revision"]
+    denied = host.preview(payload)
+    assert not denied["ready"] and "Connections" in denied["questions"][0]
+    assert host.preview(dict(payload, reflect=False))["ready"]
+    assert book.view() == changed

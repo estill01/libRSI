@@ -64,74 +64,21 @@ def _order(row: Row, preference: str, complexity: float) -> tuple[float, ...]:
     return price, quality, latency
 
 
-class Session:
-    """One scoped ReasoningBackend. Host-provided outcomes stay independent."""
+class _Menu:
+    """Pure model and effort eligibility shared by preview and dispatch."""
 
     def __init__(
-        self,
-        connections: Connections,
-        ledger: Ledger,
-        *,
-        revision: str,
-        roles: Sequence[str],
-        disclosure: bool,
-        before_send: Callable[[], None] | None,
-        monitor: RouteMonitor | None,
-    ) -> None:
-        if (
-            type(disclosure) is not bool
-            or not disclosure
-            or isinstance(roles, str)
-            or not roles
-            or not set(roles) <= _ROLES
-        ):
-            raise PermissionError("explicit disclosure and supported roles are required")
-        state = connections._pinned(revision)
-        policy = state["policy"]
-        if policy["mode"] == "off":
-            raise PermissionError("model use is off")
-        self._catalog = connections
-        self._revision = revision
-        self._roles = frozenset(roles)
-        self._before_send = before_send
-        self._monitor = monitor
-        self._policy = policy
+        self, catalog: Connections, state: Row, ledger: Ledger, monitor: RouteMonitor | None = None
+    ):
+        self._catalog = catalog
         self._connections = state["connections"]
-        self._investigation = ledger
-        self._ledger = ledger.child(
-            "reasoning-" + revision,
-            Budget(
-                model_calls=policy["calls"], tokens=policy["tokens"], max_cost_usd=policy["max_usd"]
-            ),
-        )
-        self._experts = tuple(
+        self._policy = policy = state["policy"]
+        self._ledger = ledger
+        self._monitor = monitor
+        self.experts = tuple(
             _expert(i, m, self._connections[m["provider"]]["identity"], policy["output_tokens"])
             for i, m in enumerate(policy["models"])
         )
-        self._receipts: list[FrozenMap] = []
-        self._records: list[tuple[Request, Decision]] = []
-
-    @property
-    def receipts(self) -> tuple[Row, ...]:
-        """Safe projections, without prompts, completions, hosts or exception text."""
-        return tuple(row.to_dict() for row in self._receipts)
-
-    @property
-    def records(self) -> tuple[tuple[Request, Decision], ...]:
-        """Private native records for host-supplied monitoring and qualification."""
-        return tuple(self._records)
-
-    @property
-    def experts(self) -> tuple[Expert, ...]:
-        """Expert roots to bind when learning and qualifying a policy."""
-        return self._experts
-
-    def _gate(self) -> None:
-        self._ledger.check()
-        if self._before_send is not None:
-            self._before_send()
-        self._catalog._pinned(self._revision)
-        self._ledger.check()
 
     def _eligible(self, provider: Provider | None, row: Row, tokens: int, typed: bool) -> str:
         entry = self._connections[row["provider"]]
@@ -163,7 +110,7 @@ class Session:
             return "budget"
         return ""
 
-    def _route(
+    def route(
         self, role: str, tokens: int, typed: bool, features: Row
     ) -> tuple[Router, dict[str, tuple[Provider, Row]], str]:
         policy = self._policy
@@ -171,7 +118,7 @@ class Session:
         eligible = {}
         pool = []
         blocks = []
-        for i, (expert, row) in enumerate(zip(self._experts, policy["models"], strict=True)):
+        for i, (expert, row) in enumerate(zip(self.experts, policy["models"], strict=True)):
             if pin is not None and i != pin:
                 continue
             provider = self._catalog.providers.get(row["provider"])
@@ -207,6 +154,100 @@ class Session:
             else preference
         )
         return Router(tuple(pool), (), pool[0].name, backup.name), eligible, basis
+
+
+def _size(prompt: str, output: int) -> int:
+    # One token per UTF-8 byte plus an envelope allowance. The provider
+    # must independently enforce this bound and the declared rate.
+    return len(prompt.encode()) + 256 + output
+
+
+def preview(catalog: Connections, state: Row, request: ReasoningRequest) -> Row:
+    policy = state["policy"]
+    if policy["mode"] == "off":
+        raise PermissionError("model use is off")
+    menu = _Menu(
+        catalog,
+        state,
+        Ledger(
+            Budget(
+                tokens=policy["tokens"], model_calls=policy["calls"], max_cost_usd=policy["max_usd"]
+            )
+        ),
+    )
+    tokens = _size(reasoning_prompt(request), policy["output_tokens"])
+    _, eligible, basis = menu.route(request.kind, tokens, True, {"complexity": 0})
+    return dict(
+        selection=basis,
+        token_ceiling=tokens,
+        choices=[i for i, expert in enumerate(menu.experts) if expert.root in eligible],
+    )
+
+
+class Session:
+    """One scoped ReasoningBackend. Host-provided outcomes stay independent."""
+
+    def __init__(
+        self,
+        connections: Connections,
+        ledger: Ledger,
+        *,
+        revision: str,
+        roles: Sequence[str],
+        disclosure: bool,
+        before_send: Callable[[], None] | None,
+        monitor: RouteMonitor | None,
+    ) -> None:
+        if (
+            type(disclosure) is not bool
+            or not disclosure
+            or isinstance(roles, str)
+            or not roles
+            or not set(roles) <= _ROLES
+        ):
+            raise PermissionError("explicit disclosure and supported roles are required")
+        state = connections._pinned(revision)
+        policy = state["policy"]
+        if policy["mode"] == "off":
+            raise PermissionError("model use is off")
+        self._catalog = connections
+        self._revision = revision
+        self._roles = frozenset(roles)
+        self._before_send = before_send
+        self._monitor = monitor
+        self._policy = policy
+        self._investigation = ledger
+        self._ledger = ledger.child(
+            "reasoning-" + revision,
+            Budget(
+                model_calls=policy["calls"], tokens=policy["tokens"], max_cost_usd=policy["max_usd"]
+            ),
+        )
+        self._menu = _Menu(connections, state, self._ledger, monitor)
+        self._receipts: list[FrozenMap] = []
+        self._records: list[tuple[Request, Decision]] = []
+
+    @property
+    def receipts(self) -> tuple[Row, ...]:
+        """Safe projections, without prompts, completions, hosts or exception text."""
+        return tuple(row.to_dict() for row in self._receipts)
+
+    @property
+    def records(self) -> tuple[tuple[Request, Decision], ...]:
+        """Private native records for host-supplied monitoring and qualification."""
+        return tuple(self._records)
+
+    @property
+    def experts(self) -> tuple[Expert, ...]:
+        """Expert roots to bind when learning and qualifying a policy."""
+        return self._menu.experts
+
+    def _gate(self) -> None:
+        self._ledger.check()
+        if self._before_send is not None:
+            self._before_send()
+        self._catalog._pinned(self._revision)
+        self._ledger.check()
 
     def respond(
         self,
@@ -282,13 +323,11 @@ class Session:
         ):
             raise ValueError("supply a prompt and complexity between zero and one")
         self._ledger.check()
-        # Reserve one token per UTF-8 input byte plus an envelope allowance.
-        # A server must independently enforce this bound and the declared rate.
         size = len(prompt.encode())
         output = self._policy["output_tokens"]
-        tokens = size + 256 + output
+        tokens = _size(prompt, output)
         features = {"role": role, "bytes": size, "complexity": complexity, "output_tokens": output}
-        router, eligible, basis = self._route(role, tokens, request is not None, features)
+        router, eligible, basis = self._menu.route(role, tokens, request is not None, features)
         req = Request(
             request.root if request else digest([role, prompt]),
             features,

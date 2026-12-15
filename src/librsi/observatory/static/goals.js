@@ -75,7 +75,8 @@ librsi observe --watch ./my-profile</pre>
       const amount=`${fmt(caps.evaluations)} scores · ${fmt(caps.compute_units)} compute units`;
       const model=plan.reflect?`<div class="notice stack tight"><b>Optional model use · charges possible</b>
         <span>Up to ${fmt(caps.model_calls)} calls, ${fmt(caps.tokens)} tokens and ${money(caps.cost_usd)} per investigation.</span>
-        <span>${esc(cap(settings.policy.mode))} selection · ${settings.policy.models.map(m=>esc(m.provider+" / "+m.model)).join(", ")}</span>
+        <span>${esc(cap(settings.policy.mode))} selection · ${settings.policy.models.map(m=>esc(m.provider+" / "+m.model+" · "+m.effort)).join(", ")}</span>
+        <span>${fmt(plan.model_check.choices.length)} eligible for a representative envelope of ${fmt(plan.model_check.token_ceiling)} tokens · ${esc(cap(plan.model_check.selection))}. The host checks actual inputs again.</span>
         <small>Only a suggestion can result. No new investigation will start.</small></div>`:"";
       show("Review investigation",`<div class="row">${tag(plan.title,"violet","target")}${tag(plan.mode==="demo"?"Example":"Registered target")}</div>
         <div class="stack tight"><h3>${esc(plan.goal)}</h3><p>${esc(displayObjective(plan.objective))}</p></div>

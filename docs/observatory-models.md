@@ -20,7 +20,11 @@ and monitor with synthetic responses. It needs no account.
    per million tokens and a dollar cap. Use an operator-approved rate that
    covers every billable token type. Check the current provider terms.
 4. On a target that permits reflection, review the disclosure in the goal
-   preview. Starting that investigation with reflection enabled **can incur
+   preview. The host checks the current settings against a representative
+   typed request using `book.preview_reasoning(request, revision=...)`.
+   This performs local eligibility checks without starting a session.
+   The actual inputs and remaining budget must still pass admission.
+   Starting that investigation with reflection enabled **can incur
    model charges**. After measurement the model may suggest a follow-up.
    The task includes the decision, check outcomes and pair counts with a
    fixed instruction and proposal schema. Raw examples, the goal text and
@@ -207,6 +211,11 @@ proposal. Keep labels, independent scoring and change approval outside the
 model.
 
 ## Register a host backend
+
+Use `librsi observe --provider-factory my_app.models:register` with a
+trusted importable factory returning a `Provider`. See the
+[local fixture](implementation/observatory/fixture_models.py) and
+[browser walkthrough](implementation/observatory/browser-notes.md#optional-model-connections).
 
 An operator can register any bounded `Provider` in Python. Its callable
 receives an `Inference` with the approved model, effort, prompt, optional

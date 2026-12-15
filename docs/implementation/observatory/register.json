@@ -527,11 +527,17 @@
         "O-21",
         "O-23"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Offer a simple connection flow, discovery, spending controls, defaults and advanced overrides. Show health, refusals and actual charges.",
       "verify": "Configure a fixture in the browser and verify passive refresh and secret exclusion.",
       "limit": "Users supply provider access outside the dashboard.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/static/models.js",
+        "src/librsi/providers/_model_runtime.py",
+        "docs/implementation/observatory/browser-notes.md",
+        "tests/test_observe_goals_models.py",
+        "docs/observatory-models.md"
+      ]
     },
     {
       "id": "O-29",
