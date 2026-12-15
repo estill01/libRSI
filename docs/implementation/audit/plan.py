@@ -454,7 +454,7 @@ def markdown(data: Row) -> str:
         "`python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.",
         "",
         "[Candidate and hashes](build-routing.md) · [Application measurements](application-results.md) · "
-        "[Selection and rejected attempts](observations.md)",
+        "[Serving costs](routing/README.md) · [Selection and rejected attempts](observations.md)",
         "",
         "## Historical test records",
         "",

@@ -42,8 +42,14 @@ def checked(path: Path, pin: str) -> Row:
 
 @cache
 def critical(n: int, alpha: float) -> float:
-    """Invert the Student density via x=sqrt(df)*tan(theta), avoiding a library quantile."""
     require(n in {4, 8} and alpha in {0.025, 0.05}, "unexpected confidence design")
+    return even_critical(n, alpha)
+
+
+@cache
+def even_critical(n: int, alpha: float) -> float:
+    """Invert the Student density via x=sqrt(df)*tan(theta), avoiding a library quantile."""
+    require(n >= 2 and n % 2 == 0 and 0 < alpha < 1, "expected even sample and tail probability")
 
     def integral(t: float) -> float:
         # The density in theta is proportional to cos(theta)**(df - 1).

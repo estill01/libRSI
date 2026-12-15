@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1106 distinct tests across the reviews and work register, including 377 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1110 distinct tests across the reviews and work register, including 377 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -31,13 +31,13 @@ The [candidate selection](evidence/installed-deea5f9.json) on `deea5f9` contains
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json). Across all wheels 40 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
-[Candidate and hashes](build-routing.md) · [Application measurements](application-results.md) · [Selection and rejected attempts](observations.md)
+[Candidate and hashes](build-routing.md) · [Application measurements](application-results.md) · [Serving costs](routing/README.md) · [Selection and rejected attempts](observations.md)
 
 ## Historical test records
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 877 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 70 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 879 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 70 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
@@ -182,8 +182,9 @@ Wave | Task | Needs | State | Effect
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
 21 | [H-52](#h-52) Preserve large counts from proposal comparison through history replay | H-49, E-23 | checked | not applicable
 22 | [R-18](#r-18) Rebuild the public candidate after the field, search and application changes | R-16, H-51, H-52, D-16, D-17, E-24 | checked | not applicable
+23 | [E-25](#e-25) Compare serving costs to fixed and direct rules on fresh stores | E-24, R-18 | measured | mixed
 23 | [R-19](#r-19) Associate isolated field, history and application checks with their wheel | R-17, R-18 | checked | not applicable
-24 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+24 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 25 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -2191,7 +2192,7 @@ Related work includes DSC-089, DSC-084.
 - [`main`](../../../examples/digit_search/lookup.py#L66)
 - [`measure_apps.sh`](../../../docs/implementation/audit/measure_apps.sh)
 - [`application-results.md`](../../../docs/implementation/audit/application-results.md)
-- [`verify`](../../../docs/implementation/audit/application_costs.py#L241)
+- [`verify`](../../../docs/implementation/audit/application_costs.py#L247)
 - [`applications-c5d2660.json`](../../../docs/implementation/audit/evidence/applications-c5d2660.json)
 - [`test_all_three_installations_preserve_the_demand_reversal_and_charge_the_host`](../../../tests/test_audit_application_costs.py#L10)
 - [`test_strict_breakeven_and_independent_student_critical_values`](../../../tests/test_audit_application_costs.py#L25)
@@ -2559,3 +2560,23 @@ Related work includes DSC-011, DSC-089.
 - [`test_changed_content_policy_invalidates_unchanged_bytes`](../../../tests/test_tuning_screen.py#L128)
 - [`test_screen_reuse_never_bypasses_descriptor_or_size_checks`](../../../tests/test_tuning_screen.py#L141)
 - [`test_concurrent_project_checks_share_no_mutable_file_state`](../../../tests/test_tuning_screen.py#L159)
+
+### E-25
+
+**Compare serving costs to fixed and direct rules on fresh stores**
+
+Check installed package and history receipts. Reconstruct all 77,760 serving answers by block, preserve the 135 paired comparisons and price investigation, lookup and full pilot costs.
+
+Against scanning on mixed orders, resolving once repaid even pilot cost, batch advice repaid investigation on two interpreters and individual calls lost on all three. No path cleared all three direct controls. Synthetic cases on one host.
+
+Related work includes EVA-011, EVA-012, DSC-089.
+
+- [`README.md`](../../../docs/implementation/audit/routing/README.md)
+- [`assemble.py`](../../../docs/implementation/audit/routing/assemble.py)
+- [`verify`](../../../docs/implementation/audit/routing/analyze.py#L375)
+- [`routing-deea5f9.json`](../../../docs/implementation/audit/evidence/routing-deea5f9.json)
+- [`results.csv`](../../../docs/implementation/audit/routing/results.csv)
+- [`test_paid_gain_against_scan_never_clears_all_direct_policies`](../../../tests/test_audit_serving.py#L12)
+- [`test_strict_whole_request_threshold_uses_paired_blocks_and_all_135_contrasts`](../../../tests/test_audit_serving.py#L51)
+- [`test_changed_installation_bills_inputs_and_witnesses_are_rejected`](../../../tests/test_audit_serving.py#L83)
+- [`test_retained_files_round_trip_and_duplicate_keys_are_refused`](../../../tests/test_audit_serving.py#L124)

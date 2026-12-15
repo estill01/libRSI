@@ -1078,6 +1078,7 @@
         "E-22",
         "E-23",
         "E-24",
+        "E-25",
         "H-10",
         "H-11",
         "H-12",
@@ -3648,6 +3649,33 @@
         "tests/test_tuning_screen.py::test_concurrent_project_checks_share_no_mutable_file_state"
       ],
       "effect": "not applicable"
+    },
+    "E-25": {
+      "title": "Compare serving costs to fixed and direct rules on fresh stores",
+      "needs": [
+        "E-24",
+        "R-18"
+      ],
+      "state": "measured",
+      "links": [
+        "EVA-011",
+        "EVA-012",
+        "DSC-089"
+      ],
+      "acceptance": "Check installed package and history receipts. Reconstruct all 77,760 serving answers by block, preserve the 135 paired comparisons and price investigation, lookup and full pilot costs.",
+      "limit": "Against scanning on mixed orders, resolving once repaid even pilot cost, batch advice repaid investigation on two interpreters and individual calls lost on all three. No path cleared all three direct controls. Synthetic cases on one host.",
+      "refs": [
+        "docs/implementation/audit/routing/README.md",
+        "docs/implementation/audit/routing/assemble.py",
+        "docs/implementation/audit/routing/analyze.py::verify",
+        "docs/implementation/audit/evidence/routing-deea5f9.json",
+        "docs/implementation/audit/routing/results.csv",
+        "tests/test_audit_serving.py::test_paid_gain_against_scan_never_clears_all_direct_policies",
+        "tests/test_audit_serving.py::test_strict_whole_request_threshold_uses_paired_blocks_and_all_135_contrasts",
+        "tests/test_audit_serving.py::test_changed_installation_bills_inputs_and_witnesses_are_rejected",
+        "tests/test_audit_serving.py::test_retained_files_round_trip_and_duplicate_keys_are_refused"
+      ],
+      "effect": "mixed"
     }
   }
 }
