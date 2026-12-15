@@ -116,6 +116,8 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
             ref for r in installed["reports"] if r["revision"] == revision for ref in r["tests"]
         }
         assert set(ids()) == {k for k, v in data["items"].items() if set(v["tests"]) & names}
+        if revision.startswith("3239f26"):
+            assert {"DSC-016", "EVA-011", "EVA-012"} <= set(ids())
         if revision.startswith("bab6fae"):
             assert {"DSC-011", "DSC-016", "DSC-084", "EVA-011", "E2E-009", "SRC-010"} <= set(ids())
         if revision.startswith("deea5f9"):

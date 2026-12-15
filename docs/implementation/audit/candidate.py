@@ -93,7 +93,7 @@ ROUTING = Target(
 )
 
 
-LATEST = Target(
+FOLLOWUP = Target(
     "bab6faedf4b6448391ebf2ae77cec086270d63a3",
     "530ada1944c32c9b3d5716879659251f37934b7ecde81e654c29ca2c53fe49d5",
     {
@@ -105,7 +105,20 @@ LATEST = Target(
     HERE / "evidence/build-bab6fae.json",
     "e1513978a387230535a9272e8e2b9aaac54febde3ac74d7443f74df9ec78372a",
 )
-TARGETS = {item.revision[:7]: item for item in (LATEST, ROUTING, CURRENT, PREVIOUS)}
+
+LATEST = Target(
+    "3239f2614018182f8032aa145992b4bcbf6b7982",
+    "aedd414bf0fcf81f329ececf9028fdcb399fd0232fd5f9997917b6b8c81d299b",
+    {
+        WHEEL: "5c9d203b412a2465bbc8e87ef4e33f8396884fc00ff3aa7b4c1e0dd9fcc5cd7a",
+        SDIST: "833a728518fd299536bfff243ec0464ebd50fb48e349fabd16dee98ba2b5eea5",
+    },
+    377,
+    918,
+    HERE / "evidence/build-3239f26.json",
+    "e7590a247703041c880039ab0fcbcbcb26503fbe154fd5b7973c987564860683",
+)
+TARGETS = {item.revision[:7]: item for item in (LATEST, FOLLOWUP, ROUTING, CURRENT, PREVIOUS)}
 
 
 def require(condition: object, reason: str) -> None:

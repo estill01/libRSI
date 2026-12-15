@@ -12,7 +12,7 @@ python -IB docs/implementation/audit/execution.py --all
 ~~~
 
 Each of the 394 reviewed criteria has **at least one** named passing execution
-in the [historical reports](historical-cases.md) or the five
+in the [historical reports](historical-cases.md) or the six
 [installed selections](observations.md). Most are observations on earlier code.
 A criterion can require several assertions, integration paths and measurements.
 A test can also be relevant to several criteria.
@@ -24,10 +24,11 @@ Original module references | 196 | 196 | 13 | 13 | 84
 
 A column counts criteria with at least one corresponding citation except where
 marked **all**. The 20 with only installed results are the transfer tasks. The installed
-counts include observations on four distinct wheels. Six criteria cite
-checks from the selection on `bab6fae`, covering later use of advice,
-resource accounting, exact prices and fixed-pair comparisons. Previous
-selections remain attached to `deea5f9`, `267148e` and `c5d2660`.
+counts include observations on five distinct wheels. Three criteria cite
+checks from `3239f26`, covering the final cost and refusal decision.
+Six cite checks on `bab6fae`, including later use of advice, resource
+accounting and fixed-pair comparisons. Earlier selections remain attached
+to `deea5f9`, `267148e` and `c5d2660`.
 In particular, a test showing that the API refuses an unjustified field claim
 does not establish the claim. Earlier and current statuses remain separate.
 

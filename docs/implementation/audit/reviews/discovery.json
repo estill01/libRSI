@@ -1300,7 +1300,9 @@
       "docs/implementation/audit/wheel_checks.py::collect",
       "docs/implementation/audit/routing/analyze.py::verify",
       "docs/implementation/audit/routing/review_serving.py::blocks",
-      "docs/implementation/audit/routing/serving-results.md"
+      "docs/implementation/audit/routing/serving-results.md",
+      "docs/implementation/audit/routing/price_consumer.py::installed",
+      "docs/implementation/audit/routing/review_prices.py::verify"
     ],
     "tests": [
       "tests/test_dsc_release.py::test_dsc_089_distribution",
@@ -1317,10 +1319,11 @@
       "tests/test_audit_serving.py::test_paid_gain_against_scan_never_clears_all_direct_policies",
       "tests/test_audit_serving.py::test_changed_installation_bills_inputs_and_witnesses_are_rejected",
       "tests/test_audit_review_serving.py::test_same_answers_less_overhead_and_no_complete_win_against_direct_controls",
-      "tests/test_audit_review_serving.py::test_wrong_branch_unmatched_work_and_missing_measurement_cannot_keep_the_result"
+      "tests/test_audit_review_serving.py::test_wrong_branch_unmatched_work_and_missing_measurement_cannot_keep_the_result",
+      "tests/test_audit_price_consumer.py::test_saved_replays_identify_all_wheels_and_reject_one_dissenting_result"
     ],
     "verdict": "covered",
-    "finding": "The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records. The interim build passed planning, completion, stale denial, measured regression rejection, pause and resume, HTTP and MCP reads, including a denied read-only mutation. At 22ee979 all 365 packaged runtime members matched the Git export, including the CLI, schemas and web assets. The three base installs, five alternate resolutions and isolated consumer workflows passed. The public file list, MIT audit and bounded text scan establish only their stated coverage. On three isolated interpreters the installed comparison recommended an index for bulk queries and withheld the global replacement after eight single-item losses in each two-panel study. The decision and internal and host time estimates are independently reconstructed. On deea5f9 an isolated consumer ran the selected persistent routing and cancellation cases. The installed observer checked imports and all package bytes independently of the source path. On three base installations of that wheel, a scheduling replay recovered the two-rule order. The mixed-order trial passed against scanning. Resolving advice per request cost more than scanning on every fresh mixed block. Matching two isolated wheels on 288 fresh stores preserved every choice and answer, with lower overhead on both mixes. No path cleared all three direct controls.",
+    "finding": "The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records. The interim build passed planning, completion, stale denial, measured regression rejection, pause and resume, HTTP and MCP reads, including a denied read-only mutation. At 22ee979 all 365 packaged runtime members matched the Git export, including the CLI, schemas and web assets. The three base installs, five alternate resolutions and isolated consumer workflows passed. The public file list, MIT audit and bounded text scan establish only their stated coverage. On three isolated interpreters the installed comparison recommended an index for bulk queries and withheld the global replacement after eight single-item losses in each two-panel study. The decision and internal and host time estimates are independently reconstructed. On deea5f9 an isolated consumer ran the selected persistent routing and cancellation cases. The installed observer checked imports and all package bytes independently of the source path. On three base installations of that wheel, a scheduling replay recovered the two-rule order. The mixed-order trial passed against scanning. Resolving advice per request cost more than scanning on every fresh mixed block. Matching two isolated wheels on 288 fresh stores preserved every choice and answer, with lower overhead on both mixes. No path cleared all three direct controls. Three installations of 3239f26 independently reconciled every saved host bill. All nine replays retained the original holds.",
     "gap": ""
   },
   "DSC-090": {

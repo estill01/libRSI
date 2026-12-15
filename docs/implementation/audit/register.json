@@ -4167,20 +4167,24 @@
         "R-21",
         "E-28"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "EVA-011",
         "DSC-089"
       ],
       "acceptance": "Use installed code and the frozen measurements. Match the independent host-only reversal on Python 3.12 without changing the statistical interval. Preserve every original hold.",
-      "limit": "Uses the existing receipts. No new application observations, field qualification or claims of realized benefit.",
+      "limit": "All nine replays matched their input records, including one reversal against scanning. The host checks used three saved receipts. No new application observations, field qualification or realized benefit.",
       "refs": [
         "docs/implementation/audit/routing/price_consumer.py::review",
         "docs/implementation/audit/routing/price_consumer.py::compare",
         "tests/test_audit_price_consumer.py::test_full_clock_alone_erases_one_gain_without_changing_an_overall_hold",
-        "tests/test_audit_price_consumer.py::test_rehashed_price_cannot_hide_double_charging_or_changing_the_interval"
+        "tests/test_audit_price_consumer.py::test_rehashed_price_cannot_hide_double_charging_or_changing_the_interval",
+        "docs/implementation/audit/build-accounting.md",
+        "docs/implementation/audit/routing/review_prices.py::verify",
+        "docs/implementation/audit/evidence/price-3239f26.json",
+        "tests/test_audit_price_consumer.py::test_saved_replays_identify_all_wheels_and_reject_one_dissenting_result"
       ],
-      "effect": "untested"
+      "effect": "not applicable"
     },
     "R-21": {
       "title": "Verify the host accounting interface in an isolated install",
@@ -4188,14 +4192,14 @@
         "R-20",
         "H-62"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "DEP-004",
         "REV-4",
         "DSC-089"
       ],
       "acceptance": "Reproduce the public wheel and source distribution and exercise the new interface outside the checkout. Keep the earlier wheel and measurements independently traceable.",
-      "limit": "Focused local installation checks leave integrated coverage, CI, distribution to a registry and deployment open.",
+      "limit": "The repeat build matched. All 13 selected cases passed on the development install. Three Linux base installs replayed the earlier receipts. Full regression, coverage, CI and release to a registry remain open.",
       "refs": [
         "docs/implementation/audit/price-selection.json",
         "tests/test_tuning_accounting.py::test_automatic_clock_prices_planning_and_first_execution_without_approval_wait",
@@ -4207,9 +4211,14 @@
         "tests/test_impact_scenarios.py::test_short_horizon_reverses_the_verification_projection_without_another_call",
         "tests/test_impact_scenarios.py::test_original_vetoes_survive_improving_prices",
         "tests/test_impact_scenarios.py::test_exact_group_bound_and_extra_per_use_cost_preserve_strict_ties",
-        "tests/test_impact_scenarios.py::test_exact_prior_bill_survives_round_trip_and_low_decimal_precision"
+        "tests/test_impact_scenarios.py::test_exact_prior_bill_survives_round_trip_and_low_decimal_precision",
+        "docs/implementation/audit/build-accounting.md",
+        "docs/implementation/audit/candidate.py",
+        "docs/implementation/audit/rebuild.sh",
+        "docs/implementation/audit/evidence/build-3239f26.json",
+        "docs/implementation/audit/evidence/installed-3239f26.json"
       ],
-      "effect": "untested"
+      "effect": "not applicable"
     }
   }
 }

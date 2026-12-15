@@ -62,3 +62,23 @@ def test_rehashed_price_cannot_hide_double_charging_or_changing_the_interval(acc
         row["root"] = root(row)
         with pytest.raises(ValueError):
             consumer.compare(row, original, checked)
+
+
+def test_saved_replays_identify_all_wheels_and_reject_one_dissenting_result(accounts):
+    from docs.implementation.audit.routing import review_prices
+
+    doc = review_prices.read()
+    summary = review_prices.verify(doc)
+    assert {k: row["repay"] for k, row in summary.items()} == {
+        "312": 52380,
+        "313": 40208,
+        "314": 42875,
+    }
+    assert all(item["accounts"] == accounts for item in doc["price"].values())
+    wrong = deepcopy(doc)
+    wrong["price"]["313"]["wheel"] = "0" * 64
+    with pytest.raises(ValueError, match="installation"):
+        review_prices.verify(wrong)
+    doc["price"]["314"]["accounts"]["312"]["accepted"] = True
+    with pytest.raises(ValueError, match="different results"):
+        review_prices.verify(doc)

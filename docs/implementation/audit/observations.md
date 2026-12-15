@@ -158,3 +158,13 @@ the [previous collector](https://github.com/estill01/libRSI/blob/9c76cb14971ddc1
 The current runner uses an explicit inventory of reviewed builds.
 A successful observation requires the same concrete cases in order
 and a passing setup, call and teardown for each.
+
+## Inclusive cost checks on 3239f26
+
+The [13 cases](price-selection.json) from ten functions checked strict
+repayment thresholds, earlier holds, invalid prices, journal recovery,
+replay with a trusted digest and host time with a pause for approval.
+The [receipt](evidence/installed-3239f26.json) records a pass on each case.
+[Build and replay instructions](build-accounting.md) also cover the separate
+measurements of compatibility across three interpreter versions. These
+replays do not count towards the 155 cases across six selections.
