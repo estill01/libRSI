@@ -5,6 +5,19 @@ not been published or tagged by this tracker run.
 
 ## 0.3.0 - Unreleased
 
+### Observatory
+
+- Launch an optional [local dashboard](docs/observatory.md) with `librsi observe`
+  using the existing `server` extra. Run bounded examples with `librsi demo`.
+  Seven work with the base installation. The two-instance HTTP demonstration
+  also needs `server`.
+- Inspect live journals and replay history. Compare evidence and export a
+  point-in-time report. [Register an application](docs/observatory-goals.md)
+  to investigate a goal under the host's authority.
+- Add [model connections](docs/observatory-models.md) and
+  [network participation](docs/observatory-network.md) explicitly. Neither
+  integration is required for local comparisons.
+
 ### Upgrading a working profile
 
 Stop all writers, reconcile outstanding effects and back up the whole profile

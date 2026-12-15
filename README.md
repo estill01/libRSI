@@ -31,6 +31,17 @@ and checks the winner on fresh files. **Replay** inspects the evidence without
 running anything. No account or model is needed. Press Ctrl+C to stop the server.
 To stay in the terminal, run `librsi demo --list` and `librsi demo archive`.
 
+Follow the [seven-minute tour](docs/observatory.md#give-a-seven-minute-tour)
+or [browse all eight demos](examples/README.md). Try **New investigation** to
+describe a goal, or **Network → Run network demo** to watch two applications
+test the same discovery. The [agent example](examples/observatory_agent.py)
+can request a comparison and retrieve a report without a browser.
+
+[Connect an application](docs/observatory-goals.md) ·
+[Watch a workspace](docs/observatory-native.md) ·
+[Configure models](docs/observatory-models.md) ·
+[Join a network](docs/observatory-network.md)
+
 ## Where to start
 
 | What you have | First step |

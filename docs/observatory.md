@@ -86,3 +86,122 @@ fresh isolated study. Use `librsi demo --report RUN_ID` for a text report or
 append `--json` for the event snapshot. Replace `RUN_ID` with the printed ID.
 Read the **Details** for local limits. Evaluation units are defined by each
 demo, so counts alone cannot compare the cost of different workloads.
+
+## Pick a workspace and an authority
+
+- Use **New investigation** to try a goal. **Message classification** includes
+  a baseline, two alternative procedures and independent messages. Preview
+  asks for clarification when the host cannot protect the requested outcome.
+  If the plan fits, **Start investigation** authorizes the bounded comparison.
+  Read the [integration guide](observatory-goals.md) to register your own scorer.
+- To inspect existing work use `librsi observe --read-only --watch ./profile`.
+  The [native journal reader](observatory-native.md) recognizes supported
+  runtime, session and investigation stores. Without `--watch` the launcher
+  looks in the ordinary `.librsi` data directory, if present. Select
+  **Investigations** to open a journal. A native record has no control buttons.
+- **Connections** is optional. Review [credential sources, costs and disclosure](observatory-models.md)
+  before adding a model. Pass `--no-models` to disable that integration for the
+  entire process. The [routing study](observatory-routing.md) remains available.
+- **Network** lets you see two instances exchange a packing strategy on the
+  same machine. Participating in a real registry [requires a startup registration](observatory-network.md)
+  and an explicit connection. The demo never uses those credentials.
+
+The default workspace is `$XDG_DATA_HOME/librsi/observatory` when
+`XDG_DATA_HOME` is absolute, otherwise `~/.local/share/librsi/observatory`.
+Use `--workspace DIR` on either command to choose a different directory.
+Keep it private, on local storage, outside the source being evaluated.
+Use a fresh directory for a clean presentation. Leave your application's
+history intact. A new profile does not turn old cases into fresh evidence.
+
+The writer keeps separate `demo/` and `live/` journals. It admits up to 16
+jobs including the one running. Requests execute one at a time. Each run
+uses a new scratch directory that is removed at the end. A warning indicates
+a cleanup failure. Permanent history is retained until the owner archives or
+removes it. Back up the whole workspace with all writers stopped. Preserve
+case registrations, host profiles and pending receipts together. To retire
+an isolated presentation, stop its server, keep any desired exports and
+remove only that dedicated workspace.
+
+## Read a result
+
+1. Open **Investigations** or search **Findings**. Select a finding to see its
+   supporting event. Some early findings are provisional. Read the conclusion
+   and check whether later evidence narrowed or overturned the claim.
+2. **Performance** shows measured outcomes. In the archive example the curve
+   shows development measurements. The top row reports a separate comparison
+   on fresh files. **Resources** plots cumulative charges. **Gain vs. cost**
+   appears where baseline and candidate measurements share a unit and a meter.
+3. **Inspect evidence** separates the observed candidate, independent result,
+   approval and active setting. A qualified alternative can stay unused.
+   A hold or a counterexample can save an unnecessary rollout.
+4. **Replay** steps through recorded events. Use the slider, speed selector
+   and step controls to inspect an earlier decision. **Export** while paused
+   limits the text or JSON to that point. Reporting the past never reissues
+   an action. Review the content before sharing it.
+
+**Pause** and **Cancel** act at cooperative boundaries. An operation already
+under way can finish and be charged. **Resume** continues a paused run in
+the same process. A fast comparison may finish between screen updates. A
+lost connection leaves the last observation stale. Reopen the investigation
+before acting on it. On the next writable startup, unfinished work left by
+a previous owner is marked interrupted. Treat the last confirmed total as a
+lower bound. Check provider receipts and host state before starting another
+study. A cancelled or interrupted investigation is never restarted by replay.
+
+## Use an agent over loopback
+
+Start `librsi observe`. From a second terminal in the checkout, run this
+[standard-library client](../examples/observatory_agent.py). Substitute
+the port printed by the launcher.
+
+```sh
+python examples/observatory_agent.py --port 7331 --submission inbox-1
+```
+
+The example approves one synthetic classification task with a ceiling of
+18 evaluations, zero inference and zero dollars. It checks the preview,
+submits the exact plan, polls for a terminal record and exports the report
+at that revision. Retry the same command for the same result. A polling
+timeout leaves the job under supervision. Inspect it before choosing a new ID.
+
+The local service is for a trusted single-user machine. Keep the listener
+on loopback. Each write needs a JSON object up to 32 KiB, the
+`Content-Type: application/json` header and the current `X-Observatory`
+value from `GET /api/status` (`action_key`). This per-process value guards
+browser actions. Anyone able to contact the local service directly can
+read the key and operate registered controls. Keep it out of logs. For
+passive viewing only, start with `--read-only`. It accepts no writes and
+loads no provider, application or registry factory.
+
+| Request | What the caller receives or authorizes |
+| --- | --- |
+| `GET /api/status` | Workspace label, read-only flag, enabled features, demo catalog with prerequisites and ceilings, and the example recording ID. |
+| `GET /api/runs?mode=live&limit=20` | Recent summaries. For older entries choose `live` or `demo` and pass the last row's `cursor` as `before`. The page limit is 200. |
+| `GET /api/native` | Scoped journal inventory, unavailable entries and scan limits. |
+| `GET /api/runs/ID` | A `librsi.observatory/v1` snapshot with events, sequence, mode, plan, usage and current outcome if any. Add `through=N` to inspect a prefix starting at event 1. |
+| `GET /api/runs/ID/report?style=json` | The same snapshot. Use `style=text` for a readable summary. Pass both `through` and `revision` from the snapshot to pin either export. |
+| `GET /api/goals` | Registered targets, examples and allowed ceilings. |
+| `POST /api/goals/preview` | Send `target`, `goal`, `max_units` and `reflect: false`. A ready response includes the plan and its `root`. An incomplete request returns focused questions. No scorer or provider is called. |
+| `POST /api/runs` | Supply `submission` and exactly one of `demo` (catalog key), `goal` (the original preview inputs plus `root`) or `network` (the reviewed verification request). Returns the run `id`. |
+| `POST /api/runs/ID/control` | Send `{"action":"pause"}`, `resume` or `cancel` in the same form. Inspect the resulting state before continuing. |
+| `GET /api/connections` and `GET /api/network` | Local settings and most recent known network status, when enabled. Discovery and publication use separate explicit actions. |
+
+Use a stable submission ID of 1–120 letters, digits, dots, underscores or
+hyphens. Retain the exact authorized request for retries. A different request
+using the same ID within the same mode conflicts. An HTTP 409 can also mean
+a stale plan, stale record or full queue. Read the current state before
+deciding whether the previous approval still applies. A 403 can mean lost
+authority or a restarted server. Never retry with broader permissions.
+
+The same projections and operations are available from
+[`Service`](../src/librsi/observatory/service.py) in process. A custom host
+can use [`Observatory`](../src/librsi/observatory/supervisor.py) with a
+[`Demo` callback, `Context` and `Outcome`](../src/librsi/observatory/contracts.py).
+Bind the complete host approval and scorer version with `binding=`. Use the
+application's own authorization, budget reservations and deadlines **before**
+dispatch. Call `ctx.checkpoint()` before callbacks and `ctx.emit(...)` with
+safe public aggregates and cumulative meters as work progresses. The local
+journal detects inconsistent use and records failures. It cannot sandbox a
+trusted Python function, infer an undisclosed cost or retract an external
+effect. Keep ordinary application consumption independent of dashboard
+startup.

@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-31, O-32
+**Frontier** O-32, O-33
 
 ```mermaid
 flowchart TD
@@ -150,7 +150,7 @@ Wave | Work | Owner | Needs | Status
 5 | [O-07](#o-07) Watch a first investigation | Interface | O-05 | checked
 5 | [O-23](#o-23) Use a provider in a real workflow | Models | O-14, O-21 | checked
 5 | [O-30](#o-30) Curate and present the catalog | Demos | O-04, O-15, O-16, O-17, O-18, O-19, O-22, O-24 | measured
-5 | [O-31](#o-31) Document first use and extension | Integration | O-05, O-12, O-14, O-25 | active
+5 | [O-31](#o-31) Document first use and extension | Integration | O-05, O-12, O-14, O-25 | checked
 6 | [O-09](#o-09) Compare measurements and cost | Interface | O-07 | checked
 6 | [O-10](#o-10) Replay history without new work | Interface | O-07, O-08 | checked
 6 | [O-26](#o-26) Launch from a stated goal | Interface | O-07, O-14, O-15 | checked
@@ -512,6 +512,17 @@ Update the README, inventory existing examples, and document installation, appli
 **Verification** · Follow the public commands outside the source tree and read a report.
 
 No claim of publication to an index.
+
+- [`README.md`](../../../README.md)
+- [`README.md`](../../../examples/README.md)
+- [`observatory_agent.py`](../../../examples/observatory_agent.py)
+- [`observatory.md`](../../observatory.md)
+- [`observatory-goals.md`](../../observatory-goals.md)
+- [`observatory-native.md`](../../observatory-native.md)
+- [`observatory-models.md`](../../observatory-models.md)
+- [`observatory-network.md`](../../observatory-network.md)
+- [`browser-notes.md`](browser-notes.md)
+- [`test_cli_reports_are_read_only_and_idempotent`](../../../tests/test_observe_http.py)
 
 ### O-09
 

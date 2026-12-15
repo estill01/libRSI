@@ -168,3 +168,30 @@ a reported overrun. The final record kept the requested identity, 6 output
 tokens and the reported $0.25 charge even though the grant was zero.
 [Routing scope](../../../tests/test_observe_connections_routing.py) covers a
 shorter final request that would otherwise admit a second model.
+
+## Installed client and Python project
+
+A clean install from source at `c9aa53d` in a Python 3.12.14 virtual
+environment used `python -m pip install '.[server]'`. The installed
+launcher started from an unrelated working directory with a fresh home,
+no credentials and no checkout on the module path. Chromium 156.0.8078.79
+opened the recording, refreshed without producing a run, started an archive
+comparison, paused, resumed, then cancelled a new one. Reopening the same
+workspace recovered both the completed and cancelled records.
+
+A second launch used `--factory user_app:register --project application`.
+The working directory contained only a copy of the example adapter, the
+generated selector and its literal tests. The host put its factory on the
+import path with `PYTHONPATH=.`. The browser launched the project comparison
+and batch comparison. An independent read with `Discovery.report` found
+80.8 versus 23 comparisons per call on five verification cases and 81.6
+versus 23 on five other audit cases. The second project submission consumed
+zero evaluations. Both application files retained their hashes. The display
+now labels the two panels separately and explains the evidence hold.
+
+The [agent example](../../../examples/observatory_agent.py) used an installed
+Python interpreter outside the checkout. Two requests with the same submission
+ID returned the same report. With the launcher at `c6830e4`, this was
+byte-identical to `librsi demo --report`. The single stored comparison had
+32 events and 18 scores. Its three held-out pairs averaged eight rule lookups
+for a scan and one for the index, with matching answers and no model calls.

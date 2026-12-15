@@ -82,6 +82,11 @@ from the checkout in a POSIX shell. Select **Batch processing**.
 [observatory_batch.py](observatory_batch.py) supplies synthetic duration and
 memory traces. Inspect the memory constraint before starting a comparison.
 
+For an independent HTTP client, start `librsi observe` and run
+`python examples/observatory_agent.py --port 7331` in another terminal
+using the printed port. The [agent](observatory_agent.py) only accepts a
+bounded demo plan. See the [API walkthrough](../docs/observatory.md#use-an-agent-over-loopback).
+
 ### Discover and verify a change
 
 | Start here | What to look for |

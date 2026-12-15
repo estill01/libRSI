@@ -601,11 +601,22 @@
         "O-14",
         "O-25"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Update the README, inventory existing examples, and document installation, application registration, provider configuration, agent access, network participation and local control.",
       "verify": "Follow the public commands outside the source tree and read a report.",
       "limit": "No claim of publication to an index.",
-      "evidence": []
+      "evidence": [
+        "README.md",
+        "examples/README.md",
+        "examples/observatory_agent.py",
+        "docs/observatory.md",
+        "docs/observatory-goals.md",
+        "docs/observatory-native.md",
+        "docs/observatory-models.md",
+        "docs/observatory-network.md",
+        "docs/implementation/observatory/browser-notes.md",
+        "tests/test_observe_http.py::test_cli_reports_are_read_only_and_idempotent"
+      ]
     },
     {
       "id": "O-32",
