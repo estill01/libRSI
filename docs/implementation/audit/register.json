@@ -2472,13 +2472,19 @@
       "needs": [
         "H-41"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "KNW-014"
       ],
       "acceptance": "Prevent two SQLite-backed reviewers of the same procedure and context from paying simultaneously for overlapping local cases. Release on failure without holding the state store during callbacks.",
-      "limit": "External work and stores without native leases remain the host's responsibility.",
-      "refs": [],
+      "limit": "A sidecar lease coordinates native SQLite writers per context and procedure. Custom stores, direct writes, imports and external invoices after a crash remain host responsibilities.",
+      "refs": [
+        "src/librsi/sqlite_knowledge.py::SQLiteKnowledgeStore._replication_owner",
+        "src/librsi/discovery/library.py::DiscoveryLibrary._owner",
+        "tests/test_discovery_support.py::test_transfer_checks_and_publishes_under_one_scoped_owner",
+        "tests/test_discovery_support.py::test_custom_store_keeps_its_own_coordination",
+        "docs/discovery.md"
+      ],
       "effect": "not applicable"
     },
     "H-44": {
@@ -2486,14 +2492,20 @@
       "needs": [
         "H-01"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "DSC-056",
         "DSC-057"
       ],
       "acceptance": "Withdraw a source or refuse measurement during a running comparison. Prevent further callbacks, preserve reservations and withhold eligibility.",
-      "limit": "Local screening only observes committed withdrawals. A host owns any already running operation.",
-      "refs": [],
+      "limit": "A restricted panel retains its reserved bill and discards its effects. The host must stop in-flight work. The next invocation is blocked after detected withdrawal, refusal or lost issuer access.",
+      "refs": [
+        "src/librsi/discovery/knowledge.py::Catalog.replicate",
+        "tests/test_dsc_transfer_authority.py::test_source_withdrawal_during_transfer_blocks_the_next_arm_and_late_result",
+        "tests/test_dsc_transfer_authority.py::test_permission_refusal_is_terminal_but_an_ordinary_failure_is_local",
+        "tests/test_dsc_transfer_authority.py::test_issuer_permission_loss_during_first_arm_stops_imported_transfer",
+        "docs/discovery.md"
+      ],
       "effect": "not applicable"
     }
   }

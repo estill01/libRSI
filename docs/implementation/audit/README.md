@@ -25,17 +25,17 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 813 distinct named checks, 468 appear in those reports. For 219 of 394 criteria, every named check has a record. For 77 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 818 distinct named checks, 468 appear in those reports. For 217 of 394 criteria, every named check has a record. For 77 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-12, H-43, H-44
+**Locally actionable** · D-12
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-12, H-43, H-44, X-03, X-04
+1. D-12, X-03, X-04
 2. R-13, X-05
 3. E-12, R-01, R-12
 4. R-02
@@ -89,7 +89,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-31](#h-31) Keep screened advice bound to its owner | H-01 | checked | not applicable
 3 | [H-37](#h-37) Prevent trivial aliases from counting as replication | A-02 | checked | not applicable
 3 | [H-38](#h-38) Decline a search observation after branch cancellation | H-02 | checked | not applicable
-3 | [H-44](#h-44) Stop catalog replication when authority ends | H-01 | active | not applicable
+3 | [H-44](#h-44) Stop catalog replication when authority ends | H-01 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
 3 | [R-09](#r-09) Recover the adaptive implementation and package history | A-03 | checked | not applicable
@@ -124,7 +124,7 @@ Wave | Task | Needs | State | Effect
 6 | [D-08](#d-08) Challenge recommendations on fresh workload and cost panels | D-04, E-05 | checked | not applicable
 6 | [E-13](#e-13) Bound the value of selector research for checkpoint recovery | H-27, E-09 | measured | mixed
 6 | [H-40](#h-40) Settle interrupted monitoring and selector spending | H-34 | checked | not applicable
-6 | [H-43](#h-43) Reserve independent local transfer work across writers | H-41 | active | not applicable
+6 | [H-43](#h-43) Reserve independent local transfer work across writers | H-41 | checked | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
@@ -1551,9 +1551,9 @@ Typed support is traced across visible discoveries. Opaque imports and undisclos
 
 Related work includes KNW-004, KNW-007, KNW-008, KNW-010, KNW-014.
 
-- [`DiscoveryLibrary._replication`](../../../src/librsi/discovery/library.py#L310)
+- [`DiscoveryLibrary._replication`](../../../src/librsi/discovery/library.py#L316)
 - [`_claim_evidence`](../../../src/librsi/discovery/retrieval.py#L81)
-- [`DiscoveryLibrary.test_transfer`](../../../src/librsi/discovery/library.py#L374)
+- [`DiscoveryLibrary.test_transfer`](../../../src/librsi/discovery/library.py#L381)
 - [`test_replicas_cannot_restate_their_source_or_a_withdrawn_peer`](../../../tests/test_discovery_support.py#L38)
 - [`test_visible_imports_and_active_peers_retain_their_shared_evidence`](../../../tests/test_discovery_support.py#L77)
 - [`test_consolidation_counts_support_once_including_the_rest_of_an_overlapping_row`](../../../tests/test_discovery_support.py#L95)
@@ -1654,9 +1654,15 @@ Related work includes REV-4, DSC-089.
 
 Prevent two SQLite-backed reviewers of the same procedure and context from paying simultaneously for overlapping local cases. Release on failure without holding the state store during callbacks.
 
-External work and stores without native leases remain the host's responsibility.
+A sidecar lease coordinates native SQLite writers per context and procedure. Custom stores, direct writes, imports and external invoices after a crash remain host responsibilities.
 
 Related work includes KNW-014.
+
+- [`SQLiteKnowledgeStore._replication_owner`](../../../src/librsi/sqlite_knowledge.py#L77)
+- [`DiscoveryLibrary._owner`](../../../src/librsi/discovery/library.py#L311)
+- [`test_transfer_checks_and_publishes_under_one_scoped_owner`](../../../tests/test_discovery_support.py#L187)
+- [`test_custom_store_keeps_its_own_coordination`](../../../tests/test_discovery_support.py#L246)
+- [`discovery.md`](../../../docs/discovery.md)
 
 ### H-44
 
@@ -1664,6 +1670,12 @@ Related work includes KNW-014.
 
 Withdraw a source or refuse measurement during a running comparison. Prevent further callbacks, preserve reservations and withhold eligibility.
 
-Local screening only observes committed withdrawals. A host owns any already running operation.
+A restricted panel retains its reserved bill and discards its effects. The host must stop in-flight work. The next invocation is blocked after detected withdrawal, refusal or lost issuer access.
 
 Related work includes DSC-056, DSC-057.
+
+- [`Catalog.replicate`](../../../src/librsi/discovery/knowledge.py#L568)
+- [`test_source_withdrawal_during_transfer_blocks_the_next_arm_and_late_result`](../../../tests/test_dsc_transfer_authority.py#L31)
+- [`test_permission_refusal_is_terminal_but_an_ordinary_failure_is_local`](../../../tests/test_dsc_transfer_authority.py#L70)
+- [`test_issuer_permission_loss_during_first_arm_stops_imported_transfer`](../../../tests/test_dsc_transfer_authority.py#L111)
+- [`discovery.md`](../../../docs/discovery.md)

@@ -181,3 +181,85 @@ def test_old_measurements_with_the_same_case_digest_do_not_buy_extra_evidence() 
         with pytest.raises(ValueError, match="independent"):
             lib.test_transfer(source, run_id="new", cases=batch, **settings)
         assert ledger.usage["evaluations"] == 4
+
+
+@pytest.mark.parametrize("in_memory", (False, True))
+def test_transfer_checks_and_publishes_under_one_scoped_owner(
+    tmp_path: Path, in_memory: bool
+) -> None:
+    path = tmp_path / "knowledge.sqlite"
+    with SQLiteKnowledgeStore(":memory:" if in_memory else path) as store:
+        if in_memory:
+            other = DiscoveryLibrary(store, context="lab")
+        else:
+            alias = tmp_path / "alias.sqlite"
+            try:
+                alias.symlink_to(path)
+            except OSError:
+                subdir = tmp_path / "subdir"
+                subdir.mkdir()
+                alias = subdir / ".." / path.name
+            other = DiscoveryLibrary(alias, context="lab")
+        with DiscoveryLibrary(store, context="lab") as first, other:
+            source = _record(first, "initial")
+            paid = Ledger(Budget(evaluations=4))
+            denied = Ledger(Budget(evaluations=4))
+            options: dict[str, Any] = dict(
+                family="curve", baseline={"a": 1}, cases=({"x": 1}, {"x": 2})
+            )
+
+            def try_again() -> None:
+                other.test_transfer(
+                    source,
+                    run_id="second",
+                    evaluate=lambda p, c: p["a"] * c["x"],
+                    ledger=denied,
+                    **options,
+                )
+
+            def measure(config: FrozenMap, case: FrozenMap) -> float:
+                if paid.usage["evaluations"] == 1:
+                    with pytest.raises(RuntimeError, match="another replication"):
+                        try_again()
+                    with pytest.raises(RuntimeError, match="another replication"):
+                        other.replicate(source, family="curve", run_id="peer", gain=2)
+                    # The state database and other scopes remain writable.
+                    independent = _record(other, "unrelated", method=3)
+                    other.replicate(independent, family="curve", run_id="peer", gain=3)
+                return config["a"] * case["x"]
+
+            result = first.test_transfer(
+                source, run_id="first", evaluate=measure, ledger=paid, **options
+            )
+            assert result.gain == 1.5 and other.get(result.root) == result
+            with pytest.raises(ValueError, match="independent"):
+                try_again()
+            assert paid.usage["evaluations"] == 4 and denied.usage["evaluations"] == 0
+            assert [row.run_id for row in first.history()] == [
+                "initial",
+                "unrelated",
+                "peer",
+                "first",
+            ]
+
+
+def test_custom_store_keeps_its_own_coordination(tmp_path: Path) -> None:
+    class Custom(SQLiteKnowledgeStore):
+        pass
+
+    with (
+        Custom(tmp_path / "custom.sqlite") as store,
+        DiscoveryLibrary(store, context="lab") as library,
+    ):
+        source = _record(library, "initial")
+        result = library.test_transfer(
+            source,
+            run_id="first",
+            family="curve",
+            cases=[{"x": 1}, {"x": 2}],
+            baseline={"a": 1},
+            evaluate=lambda config, case: config["a"] * case["x"],
+            ledger=Ledger(Budget(evaluations=4)),
+        )
+        assert result.gain == 1.5
+        assert not list(tmp_path.glob("*.owner"))

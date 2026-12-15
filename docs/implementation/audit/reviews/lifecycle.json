@@ -473,7 +473,9 @@
       "src/librsi/discovery/library.py::DiscoveryLibrary.export",
       "src/librsi/discovery/library.py::DiscoveryLibrary.import_bundle",
       "src/librsi/discovery/library.py::DiscoveryLibrary.replicate",
-      "src/librsi/discovery/library.py::DiscoveryLibrary.test_transfer"
+      "src/librsi/discovery/library.py::DiscoveryLibrary.test_transfer",
+      "src/librsi/sqlite_knowledge.py::SQLiteKnowledgeStore._replication_owner",
+      "src/librsi/discovery/library.py::DiscoveryLibrary._owner"
     ],
     "tests": [
       "tests/test_discovery.py::test_import_permissions_atomic_failure_and_safe_reopen",
@@ -481,10 +483,12 @@
       "tests/test_discovery.py::test_matched_transfer_charges_each_case_and_suppresses_negative_transfer",
       "tests/test_discovery_support.py::test_replicas_cannot_restate_their_source_or_a_withdrawn_peer",
       "tests/test_discovery_support.py::test_visible_imports_and_active_peers_retain_their_shared_evidence",
-      "tests/test_discovery_support.py::test_transfer_rejects_known_case_reuse_before_spending_and_can_retry_a_failed_call"
+      "tests/test_discovery_support.py::test_transfer_rejects_known_case_reuse_before_spending_and_can_retry_a_failed_call",
+      "tests/test_discovery_support.py::test_transfer_checks_and_publishes_under_one_scoped_owner",
+      "tests/test_discovery_support.py::test_custom_store_keeps_its_own_coordination"
     ],
     "verdict": "covered",
-    "finding": "A canonical bundle produces a scoped import receipt. Tests verify the digest, reject noncanonical content, recover the same record after a duplicate import and restart, then record fresh negative evidence that changes only the recipient family's recommendation. Replication rejects cited aliases and previously measured local inputs before spending. The host remains responsible for overlap hidden by external receipts.",
+    "finding": "A canonical bundle produces a scoped import receipt. Tests verify the digest, reject noncanonical content, recover the same record after a duplicate import and restart, then record fresh negative evidence that changes only the recipient family's recommendation. Replication rejects cited aliases and previously measured local inputs before spending. The host remains responsible for overlap hidden by external receipts. A second SQLite handle for the same local replication scope now fails before spending. Custom stores retain host coordination.",
     "gap": ""
   },
   "LIF-001": {

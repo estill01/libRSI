@@ -743,10 +743,12 @@
       "src/librsi/discovery/knowledge.py::Catalog.disposition"
     ],
     "tests": [
-      "tests/test_dsc_knowledge.py::test_dsc_056_replicate"
+      "tests/test_dsc_knowledge.py::test_dsc_056_replicate",
+      "tests/test_dsc_transfer_authority.py::test_source_withdrawal_during_transfer_blocks_the_next_arm_and_late_result",
+      "tests/test_dsc_transfer_authority.py::test_permission_refusal_is_terminal_but_an_ordinary_failure_is_local"
     ],
     "verdict": "covered",
-    "finding": "A compatible family qualifies against direct and reuse controls. Invalid recipients are declined without work. Source descendants and previously exposed cases are excluded. A reversal records twelve harms and recovery requires a fresh comparison.",
+    "finding": "A compatible family qualifies against direct and reuse controls. Invalid recipients are declined without work. Source descendants and previously exposed cases are excluded. A reversal records twelve harms and recovery requires a fresh comparison. A refusal on the first invocation stops the remaining arms while retaining the quoted cost. Actual callback count and charged evaluations are distinct report fields.",
     "gap": ""
   },
   "DSC-057": {
@@ -757,10 +759,12 @@
       "src/librsi/discovery/knowledge.py::Catalog.import_bundle"
     ],
     "tests": [
-      "tests/test_dsc_knowledge.py::test_dsc_057_invalidate"
+      "tests/test_dsc_knowledge.py::test_dsc_057_invalidate",
+      "tests/test_dsc_transfer_authority.py::test_source_withdrawal_during_transfer_blocks_the_next_arm_and_late_result",
+      "tests/test_dsc_transfer_authority.py::test_issuer_permission_loss_during_first_arm_stops_imported_transfer"
     ],
     "verdict": "covered",
-    "finding": "Changing a model pin retires related claims and restricts the dependent candidate while preserving historical and independent findings. A revoked share disappears at read time. A foreign profile and a tampered archive are rejected.",
+    "finding": "Changing a model pin retires related claims and restricts the dependent candidate while preserving historical and independent findings. A revoked share disappears at read time. A foreign profile and a tampered archive are rejected. Source withdrawal or loss of issuer permission during assessment now discards the pending effect and prevents further calls. Restoring availability cannot reopen that panel.",
     "gap": ""
   },
   "DSC-058": {

@@ -7,6 +7,7 @@ import json
 import math
 from collections import defaultdict, deque
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 from statistics import fmean, stdev
 from typing import Any
@@ -307,6 +308,11 @@ class DiscoveryLibrary:
         )
         return tuple(ranked[:limit])
 
+    def _owner(self, source: Discovery) -> AbstractContextManager[None]:
+        if type(self._store) is SQLiteKnowledgeStore:
+            return self._store._replication_owner(self.context, source.procedure_id)
+        return nullcontext()
+
     def _replication(
         self,
         source: Discovery,
@@ -368,8 +374,9 @@ class DiscoveryLibrary:
             cost=cost,
             uncertainty=uncertainty,
         )
-        self._replication(source, run_id, entry.evidence, exact_root=entry.root)
-        return self._append(entry)
+        with self._owner(source):
+            self._replication(source, run_id, entry.evidence, exact_root=entry.root)
+            return self._append(entry)
 
     def test_transfer(
         self,
@@ -399,50 +406,53 @@ class DiscoveryLibrary:
             if not refs.isdisjoint(marks):
                 raise ValueError("transfer requires distinct matched cases")
             refs.update(marks)
-        self._replication(source, label(run_id), tuple(refs))
-        if digest(control) == digest(source.procedure):
-            raise ValueError("transfer needs a different baseline")
-        tab = ledger.child(f"transfer:{run_id}")
-        rows = []
-        deltas = []
-        for index, case in enumerate(samples):
-            scores = {}
-            # Counterbalance arm order across successive cases.
-            arms = (("baseline", control), ("procedure", source.procedure))
-            for name, procedure in arms if index % 2 == 0 else reversed(arms):
-                tab.charge(evaluations=1)
-                scores[name] = number(evaluate(procedure, case))
-                tab.check()
-            deltas.append(scores["procedure"] - scores["baseline"])
-            rows.append({**fingerprints[index], **scores})
-        measurement = Observation(
-            kind=_TRANSFER,
-            value={
-                "context": self.context,
-                "run_id": run_id,
-                "control": control,
-                "rows": rows,
-                "family": family,
-            },
-            lineage=(source.record.ref,),
-        )
-        entry = Discovery(
-            context=self.context,
-            kind=source.kind,
-            family=family,
-            run_id=run_id,
-            procedure=source.procedure,
-            gain=fmean(deltas),
-            parent=source.record.ref,
-            dependencies=source.dependencies if dependencies is None else FrozenMap(dependencies),
-            features=FrozenMap(features),
-            requirements=source.requirements,
-            limitations=source.limitations,
-            description=source.description,
-            evidence=(measurement.ref,),
-            uncertainty=stdev(deltas) / math.sqrt(len(deltas)),
-        )
-        return self._append(entry, measurement=measurement)
+        with self._owner(source):
+            self._replication(source, label(run_id), tuple(refs))
+            if digest(control) == digest(source.procedure):
+                raise ValueError("transfer needs a different baseline")
+            tab = ledger.child(f"transfer:{run_id}")
+            rows = []
+            deltas = []
+            for index, case in enumerate(samples):
+                scores = {}
+                # Counterbalance arm order across successive cases.
+                arms = (("baseline", control), ("procedure", source.procedure))
+                for name, procedure in arms if index % 2 == 0 else reversed(arms):
+                    tab.charge(evaluations=1)
+                    scores[name] = number(evaluate(procedure, case))
+                    tab.check()
+                deltas.append(scores["procedure"] - scores["baseline"])
+                rows.append({**fingerprints[index], **scores})
+            measurement = Observation(
+                kind=_TRANSFER,
+                value={
+                    "context": self.context,
+                    "run_id": run_id,
+                    "control": control,
+                    "rows": rows,
+                    "family": family,
+                },
+                lineage=(source.record.ref,),
+            )
+            entry = Discovery(
+                context=self.context,
+                kind=source.kind,
+                family=family,
+                run_id=run_id,
+                procedure=source.procedure,
+                gain=fmean(deltas),
+                parent=source.record.ref,
+                dependencies=source.dependencies
+                if dependencies is None
+                else FrozenMap(dependencies),
+                features=FrozenMap(features),
+                requirements=source.requirements,
+                limitations=source.limitations,
+                description=source.description,
+                evidence=(measurement.ref,),
+                uncertainty=stdev(deltas) / math.sqrt(len(deltas)),
+            )
+            return self._append(entry, measurement=measurement)
 
     def export(self, roots: Sequence[str], *, destination: str) -> str:
         """Export only explicitly granted entries owned by this context."""

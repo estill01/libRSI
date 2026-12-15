@@ -585,7 +585,12 @@ class Catalog(Journal):
         minimum_gain: float = 0,
         alpha: float = 0.05,
     ) -> Row:
-        """Measure a recipient on a matched panel against direct search and simple reuse."""
+        """Measure a recipient on a matched panel against direct search and simple reuse.
+
+        The panel reserves all quoted arms. Loss of source access or a host
+        permission refusal stops further dispatch and invalidates the comparison.
+        A completed report distinguishes the charged slots from actual callbacks.
+        """
         label(evaluation_id)
         conditions = context(features)
         if not self._valid(template, family, conditions, dependencies):
@@ -657,12 +662,41 @@ class Catalog(Journal):
                 ),
             )
 
+        sources = frozenset(template.principle.sources)
+        restriction: str | None = None
+        callbacks = 0
+
+        def require_sources() -> None:
+            nonlocal restriction
+            if restriction is None:
+                # Check current local and issuer permissions, including ancestry.
+                # No journal transaction spans a host call.
+                try:
+                    _, readable = self._snapshot(screening=True)
+                except Exception:
+                    restriction = "source_unavailable"
+                    raise
+                if not sources.issubset(readable):
+                    restriction = "withdrawn_during_assessment"
+            if restriction is not None:
+                # compare accounts for every quoted slot, including missing scores.
+                raise PermissionError("transfer authorization ended")
+
         def measure(index: int, arm: str, account: Ledger) -> float:
-            value, checks = evaluate(
-                panel[index], candidate if arm == "candidate" else arm, account
-            )
-            if any(checks.get(k) is not True for k in template.minimum_tests):
-                raise ValueError("missing or failed required checks")
+            nonlocal callbacks, restriction
+            require_sources()
+            account.check()
+            callbacks += 1
+            try:
+                value, checks = evaluate(
+                    panel[index], candidate if arm == "candidate" else arm, account
+                )
+                if any(checks.get(k) is not True for k in template.minimum_tests):
+                    raise ValueError("missing or failed required checks")
+            except PermissionError:
+                restriction = "permission_refused"
+                raise
+            require_sources()
             return value
 
         report = compare(
@@ -687,12 +721,17 @@ class Catalog(Journal):
             features=conditions,
             request=request,
             attempt=attempt,
+            callbacks=callbacks,
+            charged_evaluations=sum(len(quote) for quote in costs),
         )
-        if not self._valid(template, family, conditions, dependencies):
+        if restriction is None and not self._valid(template, family, conditions, dependencies):
+            restriction = "withdrawn_during_assessment"
+        if restriction is not None:
             report.update(
-                status="restricted", reason="withdrawn_during_assessment", qualified=False
+                status="restricted", reason=restriction, valid=False, qualified=False, effects={}
             )
         with self._db(write=True) as db:
+            ledger.check()
             self._append(db, "transfers", evaluation_id, report)
         return FrozenMap(report).to_dict()
 

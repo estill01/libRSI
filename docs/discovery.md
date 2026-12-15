@@ -77,10 +77,24 @@ retry of a recorded replication is idempotent. For a descriptive comparison
 on the original sample, use `record` and cite the prior measurement in
 `evidence` so consolidation can identify the overlap.
 
-The host owns fresh sampling, evaluator versioning and coordination between
-concurrent writers. Check independence when studies share related inputs,
-when imports omit underlying measurements, or when a run supplies no typed
-evidence. A new identifier alone cannot establish independence.
+For native SQLite stores, `replicate` and `test_transfer` reserve the
+context and procedure from the independence check through publication.
+A competing attempt raises `RuntimeError` before any evaluations. Try again
+after the owner exits to check the newly recorded evidence. Other procedures
+and contexts can still write during a callback. In-memory stores coordinate
+callers sharing that store. File-backed stores keep one empty
+`.librsi-<digest>.owner` SQLite lock file beside the database per used scope.
+Keep these files in place while writers are active. Use a local filesystem
+with SQLite locking and a single database path or symlinks to it.
+
+An exception or process exit releases the lock. After a crash, reconcile
+any unrecorded external work before retrying. The lock cannot provide
+exactly-once billing. Hosts using custom stores, importing records or
+writing directly must coordinate concurrent updates themselves. Hosts
+also own fresh sampling and evaluator versioning. Check independence when
+studies share related inputs, when imports omit underlying measurements,
+or when a run supplies no typed evidence. A new identifier alone cannot
+establish independence.
 
 ## Inspect history and apply limits
 
@@ -161,3 +175,18 @@ context has no automatic effect on a previously exported copy.
 
 Run `python -m pytest tests/test_discovery.py` for transfer, disagreement,
 permission and requalification tests.
+
+## Withdraw a catalog comparison
+
+The separate `librsi.discovery.knowledge.Catalog.replicate` workflow
+reserves a complete comparison before opening its protected panel.
+Withdrawing a source, losing access to a required issuer or raising
+`PermissionError` during measurement stops further host callbacks. The
+pending callback must return before the library can discard its result.
+A restricted report carries no effects or qualification.
+
+`callbacks` counts actual host invocations. `charged_evaluations` counts
+the reserved slots, including unusable ones. Withdrawal does not refund
+the reservation or turn exposed cases into a fresh panel. Retrying the same
+completed request reads its previous outcome. Review new authority and
+independent measurements before attempting another comparison.

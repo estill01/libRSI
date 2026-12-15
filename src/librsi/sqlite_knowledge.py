@@ -5,10 +5,12 @@ from __future__ import annotations
 import sqlite3
 from collections.abc import Iterator, Sequence
 from contextlib import closing, contextmanager
+from os.path import normcase
 from pathlib import Path
 from threading import RLock
 
 from ._operation import decoding_scope
+from .identity import digest
 from .knowledge import (
     KnowledgeQuery,
     KnowledgeWrite,
@@ -50,6 +52,7 @@ class SQLiteKnowledgeStore:
         if not isinstance(path, (str, Path)):
             raise TypeError("SQLite knowledge path must be text or a Path")
         self._lock = RLock()
+        self._memory_owners: set[tuple[str, str]] = set()
         self._connection = sqlite3.connect(str(path), check_same_thread=False)
         self._connection.row_factory = sqlite3.Row
         self._closed = False
@@ -69,6 +72,40 @@ class SQLiteKnowledgeStore:
     def _ensure_open(self) -> None:
         if self._closed:
             raise RuntimeError("SQLite knowledge store is closed")
+
+    @contextmanager
+    def _replication_owner(self, context: str, procedure: str) -> Iterator[None]:
+        """Fence a check, host evaluation and append without locking the state DB."""
+        scope = context, procedure
+        busy = "another replication owns this context and procedure"
+        with self._lock:
+            self._ensure_open()
+            # SQLite supplies the absolute path actually opened, even after chdir.
+            filename = self._connection.execute("PRAGMA database_list").fetchone()["file"]
+            if not filename:
+                if scope in self._memory_owners:
+                    raise RuntimeError(busy)
+                self._memory_owners.add(scope)
+        if not filename:
+            try:
+                yield
+            finally:
+                with self._lock:
+                    self._memory_owners.remove(scope)
+            return
+        # Keep each sidecar in place. Unlinking a live lock could admit another
+        # writer on a different inode. Closing the connection releases ownership.
+        path = Path(filename).resolve()
+        key = digest((normcase(path.name), scope))
+        sidecar = path.with_name(f".librsi-{key}.owner")
+        with closing(sqlite3.connect(sidecar, timeout=0)) as owner:
+            try:
+                owner.execute("BEGIN IMMEDIATE")
+            except sqlite3.OperationalError as error:
+                if error.sqlite_errorcode in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                    raise RuntimeError(busy) from error
+                raise
+            yield
 
     @contextmanager
     def _rows(self, sql: str, args: tuple[str, ...] = ()) -> Iterator[sqlite3.Cursor]:
