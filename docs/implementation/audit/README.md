@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1582 distinct tests across the reviews and work register, including 609 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1584 distinct tests across the reviews and work register, including 609 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,20 +37,19 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1239 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1241 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-42
+**Locally actionable** · R-24
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-42, X-03, X-04
-2. R-24, X-05
-3. R-02
-4. R-03
+1. R-24, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -254,7 +253,7 @@ Wave | Task | Needs | State | Effect
 28 | [H-99](#h-99) Compare recursion against direct options with different setup and per-job work | H-50, H-91 | checked | not applicable
 29 | [D-26](#d-26) Collect and price several approved operations in one fresh workflow | D-12, D-21, D-22, H-84, H-85, D-28 | checked | not applicable
 29 | [D-27](#d-27) Handle local integer-indexed records with stable evidence identities | H-84 | checked | not applicable
-29 | [E-42](#e-42) Bound the gains needed to recover failed recursive investment | E-01, H-99 | planned | not applicable
+29 | [E-42](#e-42) Bound the gains needed to recover failed recursive investment | E-01, H-99 | measured | inconclusive
 29 | [H-90](#h-90) Avoid durable disk traffic for a disposable comparison | H-83, H-84 | checked | not applicable
 29 | [H-95](#h-95) Bind external operation advice to a live host revision | D-25, H-84 | checked | not applicable
 29 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, H-58, H-59, H-60, H-61, D-20, E-30, R-19 | checked | not applicable
@@ -4642,3 +4641,10 @@ Count two attempts within one independent stream, price the complete historical 
 Historical generators, equal mixture and the observed invoice are a planning scenario. A new selector or new population needs its own qualification.
 
 Related work includes E2E-009.
+
+- [`revision_cost.py`](../../../docs/implementation/audit/revision_cost.py)
+- [`test_audit_revision_cost.py`](../../../tests/test_audit_revision_cost.py)
+- [`revision-cost.md`](../../../docs/implementation/audit/revision-cost.md)
+- [`reuse-direct.md`](../../../docs/reuse-direct.md)
+- [`test_price_each_stream_once_and_compare_both_scenarios`](../../../tests/test_audit_revision_cost.py#L13)
+- [`test_one_success_or_repeated_history_invalidates_the_zero_event_claim`](../../../tests/test_audit_revision_cost.py#L51)

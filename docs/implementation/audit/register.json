@@ -6384,14 +6384,21 @@
         "E-01",
         "H-99"
       ],
-      "state": "planned",
+      "state": "measured",
       "links": [
         "E2E-009"
       ],
       "acceptance": "Count two attempts within one independent stream, price the complete historical setup bill and compute an explicit sensitivity for favorable revision frequency. Specify a veto before authorizing any new field study.",
       "limit": "Historical generators, equal mixture and the observed invoice are a planning scenario. A new selector or new population needs its own qualification.",
-      "refs": [],
-      "effect": "not applicable"
+      "refs": [
+        "docs/implementation/audit/revision_cost.py",
+        "tests/test_audit_revision_cost.py",
+        "docs/implementation/audit/revision-cost.md",
+        "docs/reuse-direct.md",
+        "tests/test_audit_revision_cost.py::test_price_each_stream_once_and_compare_both_scenarios",
+        "tests/test_audit_revision_cost.py::test_one_success_or_repeated_history_invalidates_the_zero_event_claim"
+      ],
+      "effect": "inconclusive"
     }
   }
 }
