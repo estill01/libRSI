@@ -1070,6 +1070,7 @@
         "E-18",
         "E-19",
         "E-20",
+        "E-21",
         "H-10",
         "H-11",
         "H-12",
@@ -3263,6 +3264,27 @@
         "tests/test_audit_subgroup.py::test_full_receipts_match_enumeration_and_original_controls",
         "tests/test_audit_subgroup.py::test_revised_scope_invalidates_unchanged_arithmetic_and_withholds_bad_counts",
         "tests/test_audit_subgroup.py::test_compare_changed_dependencies_even_when_receipt_id_matches"
+      ],
+      "effect": "not applicable"
+    },
+    "E-21": {
+      "title": "Freeze a test of a learned two-probe search on larger schedules",
+      "needs": [
+        "E-06",
+        "E-20"
+      ],
+      "state": "reviewed",
+      "links": [
+        "E2E-009",
+        "DSC-084"
+      ],
+      "acceptance": "Predeclare source and protected panels, complete solution witnesses, quality gates, rejected attempts, conditional and screened effects, per-arm accounting and equal-budget reinvestment before measuring the 50 larger problems.",
+      "limit": "This benchmark can test a change in how the solver searches. It cannot establish a population of independent production environments.",
+      "refs": [
+        "docs/implementation/audit/scheduling/protocol.md",
+        "docs/implementation/audit/scheduling/collect.py",
+        "docs/implementation/audit/scheduling/estimate.py",
+        "tests/test_audit_dispatch.py::test_negative_pilot_pays_full_setup_and_uses_fallback_even_after_rejection"
       ],
       "effect": "not applicable"
     }
