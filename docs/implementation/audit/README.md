@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 372 | 192
-partial | 13 | 3
+covered | 378 | 195
+partial | 7 | 0
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -94,8 +94,10 @@ Wave | Task | Needs | State | Effect
 5 | [E-07](#e-07) Trace two real selector adoptions on a favorable fixture | E-04 | measured | mixed
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
+5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
+5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, D-06, D-07, E-02, E-04, E-05, E-06, E-07, E-11, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, R-01, R-04, R-05, R-06, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, D-06, D-07, E-02, E-04, E-05, E-06, E-07, E-11, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, R-01, R-04, R-05, R-06, R-07, R-08, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -1158,3 +1160,36 @@ Related work includes B36, B46.
 - [`test_registration_refuses_lossy_baselines_and_invalid_proposers_before_any_calls`](../../../tests/test_tuning_study.py#L332)
 - [`test_persistent_comparisons_share_one_unambiguous_exposure_definition`](../../../tests/test_tuning_study.py#L370)
 - [`test_timed_repeats_isolate_mutable_knobs_and_require_boolean_authority`](../../../tests/test_tuning_study.py#L278)
+
+### R-07
+
+**Install direct minima and alternate backend combinations**
+
+Verify resolved distributions against supported interpreter minors and execute backend calculations outside the checkout.
+
+Five pinned Linux x86-64 configurations, with the full minimum vector on all three supported interpreter minors.
+
+Related work includes DEP-005, DEP-006, DEP-008.
+
+- [`README.md`](../../../docs/implementation/audit/ranges/README.md)
+- [`main`](../../../docs/implementation/audit/ranges/check_ranges.py#L70)
+- [`ranges-15e7674.json`](../../../docs/implementation/audit/evidence/ranges-15e7674.json)
+- [`check_ranges`](../../../docs/implementation/audit/installed_results.py#L28)
+- [`test_lower_bounds_check_every_backend_and_keep_distinct_resolutions`](../../../tests/test_audit_installed_results.py#L14)
+
+### R-08
+
+**Measure guided and manual registration on the same new project**
+
+Verify and undo a packaged example and generated local project. Compare setup effort, measurements, authority and charged units.
+
+The generated task checks novelty against shipped examples only. Two isolated runs of one project do not measure general ease of use.
+
+Related work includes DSC-065, DSC-069, DSC-078, DSC-089.
+
+- [`installation-notes.md`](../../../docs/implementation/audit/installation-notes.md)
+- [`discovery-runtime-15e7674.json`](../../../docs/implementation/audit/evidence/discovery-runtime-15e7674.json)
+- [`check_discovery`](../../../docs/implementation/audit/installed_results.py#L80)
+- [`verify`](../../../docs/implementation/audit/verify_discovery_runtime.py#L550)
+- [`test_guided_and_manual_binding_compare_same_work_and_independent_undo`](../../../tests/test_audit_installed_results.py#L26)
+- [`test_incomplete_services_different_artifacts_and_unaccounted_resume_are_rejected`](../../../tests/test_audit_installed_results.py#L36)

@@ -1059,6 +1059,8 @@
         "R-04",
         "R-05",
         "R-06",
+        "R-07",
+        "R-08",
         "X-01",
         "X-02"
       ],
@@ -1833,6 +1835,52 @@
         "tests/test_tuning_study.py::test_registration_refuses_lossy_baselines_and_invalid_proposers_before_any_calls",
         "tests/test_tuning_study.py::test_persistent_comparisons_share_one_unambiguous_exposure_definition",
         "tests/test_tuning_study.py::test_timed_repeats_isolate_mutable_knobs_and_require_boolean_authority"
+      ],
+      "effect": "not applicable"
+    },
+    "R-07": {
+      "title": "Install direct minima and alternate backend combinations",
+      "needs": [
+        "R-04"
+      ],
+      "state": "checked",
+      "links": [
+        "DEP-005",
+        "DEP-006",
+        "DEP-008"
+      ],
+      "acceptance": "Verify resolved distributions against supported interpreter minors and execute backend calculations outside the checkout.",
+      "limit": "Five pinned Linux x86-64 configurations, with the full minimum vector on all three supported interpreter minors.",
+      "refs": [
+        "docs/implementation/audit/ranges/README.md",
+        "docs/implementation/audit/ranges/check_ranges.py::main",
+        "docs/implementation/audit/evidence/ranges-15e7674.json",
+        "docs/implementation/audit/installed_results.py::check_ranges",
+        "tests/test_audit_installed_results.py::test_lower_bounds_check_every_backend_and_keep_distinct_resolutions"
+      ],
+      "effect": "not applicable"
+    },
+    "R-08": {
+      "title": "Measure guided and manual registration on the same new project",
+      "needs": [
+        "R-05"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-065",
+        "DSC-069",
+        "DSC-078",
+        "DSC-089"
+      ],
+      "acceptance": "Verify and undo a packaged example and generated local project. Compare setup effort, measurements, authority and charged units.",
+      "limit": "The generated task checks novelty against shipped examples only. Two isolated runs of one project do not measure general ease of use.",
+      "refs": [
+        "docs/implementation/audit/installation-notes.md",
+        "docs/implementation/audit/evidence/discovery-runtime-15e7674.json",
+        "docs/implementation/audit/installed_results.py::check_discovery",
+        "docs/implementation/audit/verify_discovery_runtime.py::verify",
+        "tests/test_audit_installed_results.py::test_guided_and_manual_binding_compare_same_work_and_independent_undo",
+        "tests/test_audit_installed_results.py::test_incomplete_services_different_artifacts_and_unaccounted_resume_are_rejected"
       ],
       "effect": "not applicable"
     }

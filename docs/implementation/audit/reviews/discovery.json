@@ -863,15 +863,20 @@
       "src/librsi/discovery/client.py::Discovery.project",
       "src/librsi/discovery/project.py::read_project",
       "src/librsi/discovery/project.py::Project.bind",
-      "src/librsi/autonomous/client.py::RSI.improve"
+      "src/librsi/autonomous/client.py::RSI.improve",
+      "docs/implementation/audit/evidence/discovery-runtime-15e7674.json",
+      "docs/implementation/audit/installed_results.py::check_discovery",
+      "docs/implementation/audit/verify_discovery_runtime.py::_probe",
+      "docs/implementation/audit/verify_discovery_runtime.py::_legacy"
     ],
     "tests": [
       "tests/test_dsc_interfaces.py::test_dsc_065_api",
-      "tests/test_autonomous.py::test_recommendation_budget_freeze_and_exact_replay"
+      "tests/test_autonomous.py::test_recommendation_budget_freeze_and_exact_replay",
+      "tests/test_audit_installed_results.py::test_guided_and_manual_binding_compare_same_work_and_independent_undo"
     ],
-    "verdict": "partial",
-    "finding": "The Python client derives an evaluator from literal tests, checks ten evaluations, reopens the result and asks for missing trusted measurements. A separate legacy improve call retains its prior replay semantics.",
-    "gap": "The source-tree tests do not establish that this exact project journey runs from a clean wheel of the current build."
+    "verdict": "covered",
+    "finding": "The Python client derives an evaluator from literal tests, checks ten evaluations, reopens the result and asks for missing trusted measurements. A separate legacy improve call retains its prior replay semantics. From an isolated 15e7674 installation the documented example completed, missing measures elicited questions and legacy replay required no new evaluations.",
+    "gap": ""
   },
   "DSC-066": {
     "source": [
@@ -922,14 +927,20 @@
     "source": [
       "docs/discovery-guide.md",
       "examples/discovery_project.py::run",
-      "src/librsi/discovery/consumer.py::reproduce"
+      "src/librsi/discovery/consumer.py::reproduce",
+      "docs/implementation/audit/evidence/discovery-runtime-15e7674.json",
+      "docs/implementation/audit/installed_results.py::check_discovery",
+      "docs/implementation/audit/verify_discovery_runtime.py::_observation",
+      "docs/implementation/audit/verify_discovery_runtime.py::consume",
+      "docs/implementation/audit/installation-notes.md"
     ],
     "tests": [
-      "tests/test_dsc_interfaces.py::test_dsc_069_docs"
+      "tests/test_dsc_interfaces.py::test_dsc_069_docs",
+      "tests/test_audit_installed_results.py::test_guided_and_manual_binding_compare_same_work_and_independent_undo"
     ],
-    "verdict": "partial",
-    "finding": "The guide snippet runs against a freshly constructed temperature project and reproduces and reverses its patch. Removing tests elicits a request for measurements. The example counts mandatory host fields, bindings, time and spend.",
-    "gap": "The test executes one snippet inside pytest. It does not execute the guide set in a clean installation or directly compare measured setup effort for both workflows."
+    "verdict": "covered",
+    "finding": "The guide snippet runs against a freshly constructed temperature project and reproduces and reverses its patch. Removing tests elicits a request for measurements. The example counts mandatory host fields, bindings, time and spend. Guided and manual hosts on the same new 16-case project used ten evaluations each and matched the verification effect. The guide avoided 45 lines and two callbacks in this comparison. Observed elapsed times include different isolation costs and exclude writing code.",
+    "gap": ""
   },
   "DSC-070": {
     "source": [
@@ -1066,14 +1077,20 @@
     "source": [
       "examples/discovery_project.py::run",
       "src/librsi/discovery/project.py::read_project",
-      "src/librsi/discovery/consumer.py::reproduce"
+      "src/librsi/discovery/consumer.py::reproduce",
+      "docs/implementation/audit/evidence/discovery-runtime-15e7674.json",
+      "docs/implementation/audit/installed_results.py::check_discovery",
+      "docs/implementation/audit/verify_discovery_runtime.py::project",
+      "docs/implementation/audit/verify_discovery_runtime.py::_missing",
+      "docs/implementation/audit/verify_discovery_runtime.py::consume"
     ],
     "tests": [
-      "tests/test_dsc_scenarios.py::test_dsc_078_project"
+      "tests/test_dsc_scenarios.py::test_dsc_078_project",
+      "tests/test_audit_installed_results.py::test_guided_and_manual_binding_compare_same_work_and_independent_undo"
     ],
-    "verdict": "partial",
-    "finding": "The project scenario derives a maximum operation from a sorted lookup. The consumer checks twenty cases, restores the original root and rejects unsupported work with two questions and no profile creation.",
-    "gap": "The scenario test imports the checkout example. It does not itself prove clean-wheel isolation or exclusion of the project from all prior examples."
+    "verdict": "covered",
+    "finding": "The project scenario derives a maximum operation from a sorted lookup. The consumer checks twenty cases, restores the original root and rejects unsupported work with two questions and no profile creation. A separate 15e7674 consumer verified and undid the generated selector patch in fresh processes. The input was screened against 44 shipped examples. This does not establish novelty against all external training sources.",
+    "gap": ""
   },
   "DSC-079": {
     "source": [
@@ -1223,16 +1240,24 @@
     "source": [
       "tests/block26_release_audit.py::_audit_payloads",
       "tests/block26_release_audit.py::_validate_record",
-      "tools/check_install.py::installed_files"
+      "tools/check_install.py::installed_files",
+      "docs/implementation/audit/evidence/discovery-runtime-15e7674.json",
+      "docs/implementation/audit/installed_results.py::check_discovery",
+      "docs/implementation/audit/verify_discovery_runtime.py::stage",
+      "docs/implementation/audit/verify_discovery_runtime.py::verify",
+      "docs/implementation/audit/verify_discovery_runtime.py::scan",
+      "tools/qualify_discovery.py::exercise",
+      "tools/qualify_discovery.py::reject_regression"
     ],
     "tests": [
       "tests/test_dsc_release.py::test_dsc_089_distribution",
       "tests/test_dsc_release.py::test_installed_record_detects_changed_or_extra_modules",
-      "tests/test_dsc_release.py::test_wheel_record_includes_each_payload_once"
+      "tests/test_dsc_release.py::test_wheel_record_includes_each_payload_once",
+      "tests/test_audit_installed_results.py::test_incomplete_services_different_artifacts_and_unaccounted_resume_are_rejected"
     ],
     "verdict": "partial",
-    "finding": "The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records.",
-    "gap": "Archive mutation tests alone do not establish a reproducible current distribution or all planned, completed, rejected and resumed paths outside the checkout."
+    "finding": "The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records. The interim build passed planning, completion, stale denial, measured regression rejection, pause and resume, HTTP and MCP reads, including a denied read-only mutation.",
+    "gap": "15e7674 is an intermediate build. Repeat the artifact and consumer checks on the integrated candidate."
   },
   "DSC-090": {
     "source": [

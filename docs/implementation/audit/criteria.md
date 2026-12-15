@@ -58,31 +58,27 @@ The project and lock specify CPython 3.12 through 3.14. The audit rejects a lowe
 
 ### DEP-005
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Introduce reproducible dependency resolution and tested version ranges. Artifact audit and installed smoke tests pass on supported interpreters
 
-The public resolution pins artifact hashes and the release builders. The verifier checks registry URLs and hashes, rejects a locked JAZ version outside its range and requires an exact project entry. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.
+The public resolution pins artifact hashes and the release builders. The verifier checks registry URLs and hashes, rejects a locked JAZ version outside its range and requires an exact project entry. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. The MIT-audited 15e7674 wheel passed five isolated Linux dependency configurations, including the ten direct minima on all three Python minors and two additional resolutions on 3.12. This evidence covers the tested versions only.
 
-**Limit** — The matrix exercises the locked resolution only. Compatibility of unmeasured versions within the declared ranges remains uncertain.
+**Implementation** — [`pyproject.toml`](../../../pyproject.toml), [`uv.lock`](../../../uv.lock), [`validate_lock`](../../../tests/block26_release_audit.py#L157), [`validate_project_document`](../../../tests/block26_release_audit.py#L218), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`main`](../../../docs/implementation/audit/ranges/check_ranges.py#L70), [`ranges-15e7674.json`](../../../docs/implementation/audit/evidence/ranges-15e7674.json), [`check_ranges`](../../../docs/implementation/audit/installed_results.py#L28)
 
-**Implementation** — [`pyproject.toml`](../../../pyproject.toml), [`uv.lock`](../../../uv.lock), [`validate_lock`](../../../tests/block26_release_audit.py#L157), [`validate_project_document`](../../../tests/block26_release_audit.py#L218), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659)
-
-**Assertions** — [`test_lock_rejects_unqualified_dependency`](../../../tests/test_block26_release_gate.py#L107), [`test_release_gate_rejects_interpreter_and_dependency_range_drift`](../../../tests/test_block26_release_gate.py#L164), [`test_release_gate_rejects_unpinned_builder_and_incomplete_lock`](../../../tests/test_block26_release_gate.py#L116), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33)
+**Assertions** — [`test_lock_rejects_unqualified_dependency`](../../../tests/test_block26_release_gate.py#L107), [`test_release_gate_rejects_interpreter_and_dependency_range_drift`](../../../tests/test_block26_release_gate.py#L164), [`test_release_gate_rejects_unpinned_builder_and_incomplete_lock`](../../../tests/test_block26_release_gate.py#L116), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_lower_bounds_check_every_backend_and_keep_distinct_resolutions`](../../../tests/test_audit_installed_results.py#L14)
 
 ### DEP-006
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Audit existing custom computational implementations against mature alternatives. Artifact audit and installed smoke tests pass on supported interpreters
 
-The computation review selects SciPy while retaining the earlier Student interval for historical replay. Tests compare lower bounds for two sample sizes, round-trip the legacy assessment and exercise SciPy, Z3 and Optuna on bounded problems. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. The computational review maps ten dependencies and the alternatives to retained algorithms. NetworkX verifies graph order, Optuna confirms Pareto ties, and NumPy and SciPy check p95, standard errors, information gain and the saturation fit. Standard-library topological ordering preserves the search grid.
+The computation review selects SciPy while retaining the earlier Student interval for historical replay. Tests compare lower bounds for two sample sizes, round-trip the legacy assessment and exercise SciPy, Z3 and Optuna on bounded problems. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. The computational review maps ten dependencies and the alternatives to retained algorithms. NetworkX verifies graph order, Optuna confirms Pareto ties, and NumPy and SciPy check p95, standard errors, information gain and the saturation fit. Standard-library topological ordering preserves the search grid. The MIT-audited 15e7674 wheel passed five isolated Linux dependency configurations, including the ten direct minima on all three Python minors and two additional resolutions on 3.12. This evidence covers the tested versions only.
 
-**Limit** — The newly added host interfaces still need a current artifact audit and installed smoke tests on all supported interpreters.
+**Implementation** — [`dependencies.md`](../../../docs/dependencies.md), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`_legacy_multiplier`](../../../src/librsi/comparison/paired.py#L34), [`Quadratic.propose`](../../../src/librsi/search/strategies.py#L145), [`Bayesian.propose`](../../../src/librsi/search/strategies.py#L97), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`computation-review.md`](../../../docs/computation-review.md), [`Space.__init__`](../../../src/librsi/search/space.py#L172), [`pareto`](../../../src/librsi/search/records.py#L60), [`BayesianDesign.information_gain`](../../../src/librsi/experimental/design.py#L84), [`_fit`](../../../src/librsi/sessions/forecast.py#L210), [`Estimator.estimate`](../../../src/librsi/sessions/_estimation.py#L94), [`main`](../../../docs/implementation/audit/ranges/check_ranges.py#L70), [`ranges-15e7674.json`](../../../docs/implementation/audit/evidence/ranges-15e7674.json), [`check_ranges`](../../../docs/implementation/audit/installed_results.py#L28)
 
-**Implementation** — [`dependencies.md`](../../../docs/dependencies.md), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`_legacy_multiplier`](../../../src/librsi/comparison/paired.py#L34), [`Quadratic.propose`](../../../src/librsi/search/strategies.py#L145), [`Bayesian.propose`](../../../src/librsi/search/strategies.py#L97), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`computation-review.md`](../../../docs/computation-review.md), [`Space.__init__`](../../../src/librsi/search/space.py#L172), [`pareto`](../../../src/librsi/search/records.py#L60), [`BayesianDesign.information_gain`](../../../src/librsi/experimental/design.py#L84), [`_fit`](../../../src/librsi/sessions/forecast.py#L210), [`Estimator.estimate`](../../../src/librsi/sessions/_estimation.py#L94)
-
-**Assertions** — [`test_student_v1_preserves_old_bytes_while_scipy_has_matching_inference`](../../../tests/test_paired_comparison.py#L344), [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_space_order_matches_networkx_generations_and_preserves_condition_checks`](../../../tests/test_audit_computation.py#L46), [`test_information_gain_matches_scipy_entropy_with_dependent_probes`](../../../tests/test_audit_computation.py#L71), [`test_pareto_front_keeps_equal_scores_like_optuna`](../../../tests/test_audit_computation.py#L301), [`test_session_saturation_amplitude_and_next_increment_match_scipy_nnls`](../../../tests/test_audit_computation.py#L318), [`test_independent_sem_and_cluster_quantile_match_mature_point_references`](../../../tests/test_audit_computation.py#L337)
+**Assertions** — [`test_student_v1_preserves_old_bytes_while_scipy_has_matching_inference`](../../../tests/test_paired_comparison.py#L344), [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_space_order_matches_networkx_generations_and_preserves_condition_checks`](../../../tests/test_audit_computation.py#L46), [`test_information_gain_matches_scipy_entropy_with_dependent_probes`](../../../tests/test_audit_computation.py#L71), [`test_pareto_front_keeps_equal_scores_like_optuna`](../../../tests/test_audit_computation.py#L301), [`test_session_saturation_amplitude_and_next_increment_match_scipy_nnls`](../../../tests/test_audit_computation.py#L318), [`test_independent_sem_and_cluster_quantile_match_mature_point_references`](../../../tests/test_audit_computation.py#L337), [`test_lower_bounds_check_every_backend_and_keep_distinct_resolutions`](../../../tests/test_audit_installed_results.py#L14)
 
 ### DEP-007
 
@@ -98,17 +94,15 @@ The installed check times root import, rejects eager backends, imports all ten c
 
 ### DEP-008
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Preserve replaceable interfaces for all major computational dependencies. Artifact audit and installed smoke tests pass on supported interpreters
 
-Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. JAZ, DSPy and a host provider preserve request lineage. Seven strategies share scoring. Identified solvers can replace proxy or polynomial fitting without held-out data. Malformed responses fail and an unsafe simplification fails the independent domain check. Historical statistics, exact expression construction and proof replay retain their pinned semantics.
+Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. JAZ, DSPy and a host provider preserve request lineage. Seven strategies share scoring. Identified solvers can replace proxy or polynomial fitting without held-out data. Malformed responses fail and an unsafe simplification fails the independent domain check. Historical statistics, exact expression construction and proof replay retain their pinned semantics. The MIT-audited 15e7674 wheel passed five isolated Linux dependency configurations, including the ten direct minima on all three Python minors and two additional resolutions on 3.12. This evidence covers the tested versions only.
 
-**Limit** — The newly added host interfaces still need a current artifact audit and installed smoke tests on all supported interpreters.
+**Implementation** — [`ReasoningBackend`](../../../src/librsi/reasoning/adapters.py#L14), [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61), [`Strategy`](../../../src/librsi/search/records.py#L97), [`Environment`](../../../src/librsi/representations/procedure.py#L47), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`computation-review.md`](../../../docs/computation-review.md), [`LinearSolver.coefficients`](../../../src/librsi/fitting.py#L35), [`develop_evaluator`](../../../src/librsi/evaluators.py#L330), [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L76), [`Expression.simplify`](../../../src/librsi/symbolic/algebra.py#L235), [`main`](../../../docs/implementation/audit/ranges/check_ranges.py#L70), [`ranges-15e7674.json`](../../../docs/implementation/audit/evidence/ranges-15e7674.json), [`check_ranges`](../../../docs/implementation/audit/installed_results.py#L28)
 
-**Implementation** — [`ReasoningBackend`](../../../src/librsi/reasoning/adapters.py#L14), [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61), [`Strategy`](../../../src/librsi/search/records.py#L97), [`Environment`](../../../src/librsi/representations/procedure.py#L47), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`computation-review.md`](../../../docs/computation-review.md), [`LinearSolver.coefficients`](../../../src/librsi/fitting.py#L35), [`develop_evaluator`](../../../src/librsi/evaluators.py#L330), [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L76), [`Expression.simplify`](../../../src/librsi/symbolic/algebra.py#L235)
-
-**Assertions** — [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_host_and_two_program_backends_return_the_same_native_proposal`](../../../tests/test_audit_computation.py#L226), [`test_search_swaps_library_program_and_host_strategies_under_one_scoring_contract`](../../../tests/test_audit_computation.py#L247), [`test_host_proxy_replaces_numpy_fit_but_never_sees_held_out_rows`](../../../tests/test_audit_computation.py#L111), [`test_invalid_solver_cannot_open_protected_splits`](../../../tests/test_audit_computation.py#L137), [`test_host_polynomial_fit_matches_sklearn_and_preserves_rank_error_and_budget`](../../../tests/test_audit_computation.py#L149), [`test_custom_rewrite_must_pass_grammar_and_separate_domain_proof`](../../../tests/test_audit_computation.py#L208)
+**Assertions** — [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_host_and_two_program_backends_return_the_same_native_proposal`](../../../tests/test_audit_computation.py#L226), [`test_search_swaps_library_program_and_host_strategies_under_one_scoring_contract`](../../../tests/test_audit_computation.py#L247), [`test_host_proxy_replaces_numpy_fit_but_never_sees_held_out_rows`](../../../tests/test_audit_computation.py#L111), [`test_invalid_solver_cannot_open_protected_splits`](../../../tests/test_audit_computation.py#L137), [`test_host_polynomial_fit_matches_sklearn_and_preserves_rank_error_and_budget`](../../../tests/test_audit_computation.py#L149), [`test_custom_rewrite_must_pass_grammar_and_separate_domain_proof`](../../../tests/test_audit_computation.py#L208), [`test_lower_bounds_check_every_backend_and_keep_distinct_resolutions`](../../../tests/test_audit_installed_results.py#L14)
 
 ## B1 · Versioned procedures
 
@@ -4182,17 +4176,15 @@ Three approved generations survive intervening restarts on newly identified task
 
 ### DSC-065
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 From an installed package, run the documented local-project example without writing a custom evaluator when usable tests exist. Missing trusted measurements return questions. Legacy improve calls remain valid.
 
-The Python client derives an evaluator from literal tests, checks ten evaluations, reopens the result and asks for missing trusted measurements. A separate legacy improve call retains its prior replay semantics.
+The Python client derives an evaluator from literal tests, checks ten evaluations, reopens the result and asks for missing trusted measurements. A separate legacy improve call retains its prior replay semantics. From an isolated 15e7674 installation the documented example completed, missing measures elicited questions and legacy replay required no new evaluations.
 
-**Limit** — The source-tree tests do not establish that this exact project journey runs from a clean wheel of the current build.
+**Implementation** — [`Discovery.project`](../../../src/librsi/discovery/client.py#L44), [`read_project`](../../../src/librsi/discovery/project.py#L300), [`Project.bind`](../../../src/librsi/discovery/project.py#L201), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175), [`discovery-runtime-15e7674.json`](../../../docs/implementation/audit/evidence/discovery-runtime-15e7674.json), [`check_discovery`](../../../docs/implementation/audit/installed_results.py#L80), [`_probe`](../../../docs/implementation/audit/verify_discovery_runtime.py#L347), [`_legacy`](../../../docs/implementation/audit/verify_discovery_runtime.py#L288)
 
-**Implementation** — [`Discovery.project`](../../../src/librsi/discovery/client.py#L44), [`read_project`](../../../src/librsi/discovery/project.py#L300), [`Project.bind`](../../../src/librsi/discovery/project.py#L201), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175)
-
-**Assertions** — [`test_dsc_065_api`](../../../tests/test_dsc_interfaces.py#L66), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31)
+**Assertions** — [`test_dsc_065_api`](../../../tests/test_dsc_interfaces.py#L66), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_guided_and_manual_binding_compare_same_work_and_independent_undo`](../../../tests/test_audit_installed_results.py#L26)
 
 ### DSC-066
 
@@ -4232,17 +4224,15 @@ A no-change handoff exposes blockers and next steps. Qualified material is bound
 
 ### DSC-069
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 Run the guides in a clean environment on a previously unseen example. Report actual setup steps and required host code against the existing workflow. A project with no evaluable outcome asks for the missing input.
 
-The guide snippet runs against a freshly constructed temperature project and reproduces and reverses its patch. Removing tests elicits a request for measurements. The example counts mandatory host fields, bindings, time and spend.
+The guide snippet runs against a freshly constructed temperature project and reproduces and reverses its patch. Removing tests elicits a request for measurements. The example counts mandatory host fields, bindings, time and spend. Guided and manual hosts on the same new 16-case project used ten evaluations each and matched the verification effect. The guide avoided 45 lines and two callbacks in this comparison. Observed elapsed times include different isolation costs and exclude writing code.
 
-**Limit** — The test executes one snippet inside pytest. It does not execute the guide set in a clean installation or directly compare measured setup effort for both workflows.
+**Implementation** — [`discovery-guide.md`](../../../docs/discovery-guide.md), [`run`](../../../examples/discovery_project.py#L43), [`reproduce`](../../../src/librsi/discovery/consumer.py#L17), [`discovery-runtime-15e7674.json`](../../../docs/implementation/audit/evidence/discovery-runtime-15e7674.json), [`check_discovery`](../../../docs/implementation/audit/installed_results.py#L80), [`_observation`](../../../docs/implementation/audit/verify_discovery_runtime.py#L265), [`consume`](../../../docs/implementation/audit/verify_discovery_runtime.py#L499), [`installation-notes.md`](../../../docs/implementation/audit/installation-notes.md)
 
-**Implementation** — [`discovery-guide.md`](../../../docs/discovery-guide.md), [`run`](../../../examples/discovery_project.py#L43), [`reproduce`](../../../src/librsi/discovery/consumer.py#L17)
-
-**Assertions** — [`test_dsc_069_docs`](../../../tests/test_dsc_interfaces.py#L341)
+**Assertions** — [`test_dsc_069_docs`](../../../tests/test_dsc_interfaces.py#L341), [`test_guided_and_manual_binding_compare_same_work_and_independent_undo`](../../../tests/test_audit_installed_results.py#L26)
 
 ## B47 · Seven independent workload suites
 
@@ -4346,17 +4336,15 @@ In the offline simulation two prompt trials stall at 80%. A retrieval interventi
 
 ### DSC-078
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 Run from a clean wheel against a project absent from the training examples. A consumer validates the patch and undoes it. An unsupported project produces a bounded request for missing information without side effects.
 
-The project scenario derives a maximum operation from a sorted lookup. The consumer checks twenty cases, restores the original root and rejects unsupported work with two questions and no profile creation.
+The project scenario derives a maximum operation from a sorted lookup. The consumer checks twenty cases, restores the original root and rejects unsupported work with two questions and no profile creation. A separate 15e7674 consumer verified and undid the generated selector patch in fresh processes. The input was screened against 44 shipped examples. This does not establish novelty against all external training sources.
 
-**Limit** — The scenario test imports the checkout example. It does not itself prove clean-wheel isolation or exclusion of the project from all prior examples.
+**Implementation** — [`run`](../../../examples/discovery_project.py#L43), [`read_project`](../../../src/librsi/discovery/project.py#L300), [`reproduce`](../../../src/librsi/discovery/consumer.py#L17), [`discovery-runtime-15e7674.json`](../../../docs/implementation/audit/evidence/discovery-runtime-15e7674.json), [`check_discovery`](../../../docs/implementation/audit/installed_results.py#L80), [`project`](../../../docs/implementation/audit/verify_discovery_runtime.py#L167), [`_missing`](../../../docs/implementation/audit/verify_discovery_runtime.py#L319), [`consume`](../../../docs/implementation/audit/verify_discovery_runtime.py#L499)
 
-**Implementation** — [`run`](../../../examples/discovery_project.py#L43), [`read_project`](../../../src/librsi/discovery/project.py#L300), [`reproduce`](../../../src/librsi/discovery/consumer.py#L17)
-
-**Assertions** — [`test_dsc_078_project`](../../../tests/test_dsc_scenarios.py#L121)
+**Assertions** — [`test_dsc_078_project`](../../../tests/test_dsc_scenarios.py#L121), [`test_guided_and_manual_binding_compare_same_work_and_independent_undo`](../../../tests/test_audit_installed_results.py#L26)
 
 ### DSC-079
 
@@ -4494,13 +4482,13 @@ Independent inspection of the historical XML counts 2,034 cases and zero failure
 
 A clean consumer reproduces the planned, completed, rejected and resumed paths without checkout imports. The packaged modules and schemas match the tested sources. No sensitive data or unlicensed inputs ship.
 
-The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records.
+The distribution tests use synthetic wheels and source archives to reject altered modules, schemas, unreviewed files, links and unexpected package content. The installation checker compares installed members with wheel records. The interim build passed planning, completion, stale denial, measured regression rejection, pause and resume, HTTP and MCP reads, including a denied read-only mutation.
 
-**Limit** — Archive mutation tests alone do not establish a reproducible current distribution or all planned, completed, rejected and resumed paths outside the checkout.
+**Limit** — 15e7674 is an intermediate build. Repeat the artifact and consumer checks on the integrated candidate.
 
-**Implementation** — [`_audit_payloads`](../../../tests/block26_release_audit.py#L593), [`_validate_record`](../../../tests/block26_release_audit.py#L332), [`installed_files`](../../../tools/check_install.py#L30)
+**Implementation** — [`_audit_payloads`](../../../tests/block26_release_audit.py#L593), [`_validate_record`](../../../tests/block26_release_audit.py#L332), [`installed_files`](../../../tools/check_install.py#L30), [`discovery-runtime-15e7674.json`](../../../docs/implementation/audit/evidence/discovery-runtime-15e7674.json), [`check_discovery`](../../../docs/implementation/audit/installed_results.py#L80), [`stage`](../../../docs/implementation/audit/verify_discovery_runtime.py#L116), [`verify`](../../../docs/implementation/audit/verify_discovery_runtime.py#L550), [`scan`](../../../docs/implementation/audit/verify_discovery_runtime.py#L80), [`exercise`](../../../tools/qualify_discovery.py#L163), [`reject_regression`](../../../tools/qualify_discovery.py#L133)
 
-**Assertions** — [`test_dsc_089_distribution`](../../../tests/test_dsc_release.py#L172), [`test_installed_record_detects_changed_or_extra_modules`](../../../tests/test_dsc_release.py#L407), [`test_wheel_record_includes_each_payload_once`](../../../tests/test_dsc_release.py#L472)
+**Assertions** — [`test_dsc_089_distribution`](../../../tests/test_dsc_release.py#L172), [`test_installed_record_detects_changed_or_extra_modules`](../../../tests/test_dsc_release.py#L407), [`test_wheel_record_includes_each_payload_once`](../../../tests/test_dsc_release.py#L472), [`test_incomplete_services_different_artifacts_and_unaccounted_resume_are_rejected`](../../../tests/test_audit_installed_results.py#L36)
 
 ### DSC-090
 

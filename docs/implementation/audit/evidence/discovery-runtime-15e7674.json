@@ -1,0 +1,446 @@
+{
+  "binding_conforms": true,
+  "consumer": {
+    "cli_completed": true,
+    "extra_local_evaluations": 16,
+    "operator_cli_plan": "e8dd2983d323668e89176ac652a5e0699a37500b4bf59cd34b52f97c7a319ae9",
+    "undo": {
+      "checks": [
+        {
+          "cases": 4,
+          "group": "development",
+          "saved": 145
+        },
+        {
+          "cases": 4,
+          "group": "confirmation",
+          "saved": 145
+        },
+        {
+          "cases": 4,
+          "group": "verification",
+          "saved": 149
+        },
+        {
+          "cases": 4,
+          "group": "audit",
+          "saved": 153
+        }
+      ],
+      "root": "a3bfc95f95281632b9c88c2446dd106812a79d5dd33058084df30c128c822f47",
+      "source_root": "f07a88a8dffa4d40e65bc49b32edce86c080821d37c98bfe15cf91903f717abd",
+      "status": "restored"
+    },
+    "verify": {
+      "checks": [
+        {
+          "cases": 4,
+          "group": "development",
+          "saved": 145
+        },
+        {
+          "cases": 4,
+          "group": "confirmation",
+          "saved": 145
+        },
+        {
+          "cases": 4,
+          "group": "verification",
+          "saved": 149
+        },
+        {
+          "cases": 4,
+          "group": "audit",
+          "saved": 153
+        }
+      ],
+      "root": "5adf4b26a34379810f656622a91b5c3a3bae42b432edbd4349f2f3af7ceaf95c",
+      "source_root": "d70a42c2d4274e9a1dbcce43122e349372119a53c317daa7e73fc3d5eb62f549",
+      "status": "verified"
+    }
+  },
+  "documented_example": {
+    "active": {
+      "selector": "sorted"
+    },
+    "baseline": 80.8,
+    "behavior": 1.0,
+    "bundle_root": "e138a3415974fe84abc8a45f15f7f1cff0315c063f31a6dc5bfed5afa6aa81c6",
+    "change": {
+      "selector": "max"
+    },
+    "consumer": {
+      "checks": [
+        {
+          "cases": 5,
+          "group": "development",
+          "saved": 290
+        },
+        {
+          "cases": 5,
+          "group": "confirmation",
+          "saved": 285
+        },
+        {
+          "cases": 5,
+          "group": "verification",
+          "saved": 289
+        },
+        {
+          "cases": 5,
+          "group": "audit",
+          "saved": 293
+        }
+      ],
+      "root": "ebf1d78ab4e602cd5087cccf6fd38327c0e727e1129b0c813fc1a28b8f89fd56",
+      "source_root": "ada569aa781a3ff126d7a364b23f267896976ca521e6c00dd7ecbf867edffdb6",
+      "status": "verified"
+    },
+    "entry_points": [
+      "demand:peak"
+    ],
+    "existing_host_required_fields": [
+      "target_id",
+      "initial",
+      "scope",
+      "cohorts",
+      "evaluate",
+      "metrics",
+      "caps",
+      "costs"
+    ],
+    "first_verified_seconds": 1.5200679579993448,
+    "goal": "Reduce comparisons. Preserve existing behavior.",
+    "manual_bindings": 0,
+    "outcome_root": "1df1fdb1b20fbd6d5a17067f6b0e3f8b6343d29bd6249ea3a0e96e33c2386f20",
+    "qualification": true,
+    "questions": 0,
+    "recommended": 23.0,
+    "rollback": {
+      "checks": [
+        {
+          "cases": 5,
+          "group": "development",
+          "saved": 290
+        },
+        {
+          "cases": 5,
+          "group": "confirmation",
+          "saved": 285
+        },
+        {
+          "cases": 5,
+          "group": "verification",
+          "saved": 289
+        },
+        {
+          "cases": 5,
+          "group": "audit",
+          "saved": 293
+        }
+      ],
+      "root": "cc55e1b2c963912e09eced0aa7129d25f57b2ab466825b7e1ede466677d2b276",
+      "source_root": "535810873b86726782db74409c2fbab65f5f112cd1423b50fb07a92bc84165c5",
+      "status": "restored"
+    },
+    "scope": "Finite supplied regression tests, comparison counts only. Consumer replay used 16 additional local panel evaluations.",
+    "setup_steps": [
+      "Install wheel with dependencies on a Linux host with libseccomp.",
+      "Point Discovery.project at a state directory and the authorized source.",
+      "Preview the request and run under the returned plan root."
+    ],
+    "source_root": "535810873b86726782db74409c2fbab65f5f112cd1423b50fb07a92bc84165c5",
+    "spent": {
+      "dollars": 0,
+      "evaluations": 10
+    },
+    "status": "completed"
+  },
+  "guided": {
+    "active": {
+      "selector": "sorted"
+    },
+    "adoption_denied": true,
+    "behavior": 1.0,
+    "bundle": "5f88e89b03dec1f8bcc8b6a9f5eded1c9e6ef3300700383f6e62cde45121a5f7",
+    "callbacks": [],
+    "candidate": "5adf4b26a34379810f656622a91b5c3a3bae42b432edbd4349f2f3af7ceaf95c",
+    "comparisons": {
+      "baseline": 54.25,
+      "candidate": 17.0,
+      "count": 4,
+      "unit": "integer comparisons"
+    },
+    "custom_host_lines": 0,
+    "entry": "sluice_8e8a5f587634fef9:lowest_8e8a5f587634fef9",
+    "host_fields": [],
+    "invoice": "609836008b30826551ec773345b4f8eb9a4c22fac1e5489143423362d968766d",
+    "outcome": "2d3e8b7f46a8e671763b7d0b2c50a77d42be767c5ff144978b697d75c4e3b360",
+    "plan": "2f72671a33fb1e5075d6fe45bd90037dd3a22deb87ace078b9e87bfc2adc9950",
+    "questions": 0,
+    "receipts": "ab891ed17cd6e2e5be7bd8309bf9d1cf05e879bcd548d23cddc2cbb1617e15b4",
+    "seconds_through_audit": 1.5959568399994168,
+    "setup": [
+      "Point Discovery.project at state and source",
+      "Preview the goal",
+      "Run the approved plan"
+    ],
+    "source": "f07a88a8dffa4d40e65bc49b32edce86c080821d37c98bfe15cf91903f717abd",
+    "spent": {
+      "dollars": 0,
+      "evaluations": 10
+    },
+    "tampering_rejected": true
+  },
+  "installation_seconds": 2.244970051000564,
+  "installed": {
+    "members": 356,
+    "modules_checked": 231,
+    "origin": "lib/python3.12/site-packages/librsi",
+    "python": "3.12.14",
+    "schemas": {
+      "conformance/shared-utilities.json": "51f975656fa0816ab6ecaa3f26959c9fe5dca6f7cad95ba08c880f0fe2c90e53",
+      "providers/compatibility.json": "df25fa8457e13cb4c0b448291cd354e702da879144f323450b97ea7887cd1499"
+    },
+    "version": "0.3.0"
+  },
+  "legacy": {
+    "active": {
+      "bias": 0
+    },
+    "disposition": "qualified",
+    "replayed_without_evaluation": true
+  },
+  "limits": [
+    "The generated entry and case set were checked against bundled examples only.",
+    "The manual host directly implements the selectors. The guided path also isolates execution.",
+    "Times cover one local run. Code counts describe the chosen registration. Authoring effort was not timed.",
+    "The audit checks the approved payload and license pins. The text scan covers private key envelopes, bearer literals and URL passwords only.",
+    "HTTP and MCP are in-process. Costs are simulated. No serving version was changed."
+  ],
+  "manual": {
+    "active": {
+      "selector": "sorted"
+    },
+    "behavior": 1.0,
+    "callbacks": [
+      "prepare",
+      "evaluate"
+    ],
+    "comparisons": {
+      "baseline": 54.25,
+      "candidate": 17.0,
+      "count": 4,
+      "unit": "integer comparisons"
+    },
+    "custom_host_lines": 45,
+    "host_fields": [
+      "target_id",
+      "initial",
+      "scope",
+      "cohorts",
+      "evaluate",
+      "metrics",
+      "caps",
+      "costs"
+    ],
+    "outcome": "d1249750ac1e1c45201638a5c4391c99812c4470ff174baf8926834b0b67785d",
+    "plan": "e8dd2983d323668e89176ac652a5e0699a37500b4bf59cd34b52f97c7a319ae9",
+    "questions": 0,
+    "seconds_through_audit": 0.14467505299944605,
+    "setup": [
+      "Prepare owner cases and panels",
+      "Register evaluator, baseline checks, metrics and caps",
+      "Bind the host to Discovery",
+      "Preview the goal",
+      "Run the approved plan"
+    ],
+    "spent": {
+      "dollars": 0,
+      "evaluations": 10
+    }
+  },
+  "missing": {
+    "no_tests": [
+      "Which trusted tests or independent reference measure the requested behavior?"
+    ],
+    "unsupported": [
+      "Which module:function is the authorized application entry point?",
+      "Which trusted tests or independent reference measure the requested behavior?"
+    ]
+  },
+  "project": {
+    "cases": 16,
+    "cases_sha256": "8ae480d3f3e58d90710a8e96346f1b90b17686750e1d34124572344bc3f57d4a",
+    "entry": "sluice_8e8a5f587634fef9:lowest_8e8a5f587634fef9",
+    "examples_checked": 44,
+    "seed": "8e8a5f587634fef9"
+  },
+  "qualification": {
+    "cli": {
+      "root": "a7267c1b7e09e0e73415670dbc8a4f8e5464a19e9832d99b4b42e3b2db12c1bd",
+      "spent": {
+        "dollars": 83
+      },
+      "status": "paused"
+    },
+    "completed": "fc39a1eaefdb71fd93b7d7c6748bfecc43c4ee2f4a163dbec50c715fea984683",
+    "isolated": true,
+    "planned": "b875d7e3f8ee4d967b2af4d1f6db779e20e334f7e109052c6e4143fbe5ee421a",
+    "project": {
+      "active": {
+        "selector": "sorted"
+      },
+      "baseline": 80.2,
+      "behavior": 1.0,
+      "bundle_root": "f973f43cb82900e3d2a7b93c1c631663bf9b3df8ca8bb6fde6f0c649622b7cae",
+      "change": {
+        "selector": "max"
+      },
+      "consumer": {
+        "checks": [
+          {
+            "cases": 5,
+            "group": "development",
+            "saved": 286
+          },
+          {
+            "cases": 5,
+            "group": "confirmation",
+            "saved": 290
+          },
+          {
+            "cases": 5,
+            "group": "verification",
+            "saved": 286
+          },
+          {
+            "cases": 5,
+            "group": "audit",
+            "saved": 288
+          }
+        ],
+        "root": "ebf1d78ab4e602cd5087cccf6fd38327c0e727e1129b0c813fc1a28b8f89fd56",
+        "source_root": "2e8746ed4b1bca15affcca74a6f2c3947113a10c938c563b9c8be364db0adf9a",
+        "status": "verified"
+      },
+      "entry_points": [
+        "demand:peak"
+      ],
+      "existing_host_required_fields": [
+        "target_id",
+        "initial",
+        "scope",
+        "cohorts",
+        "evaluate",
+        "metrics",
+        "caps",
+        "costs"
+      ],
+      "first_verified_seconds": 1.7179801589991257,
+      "goal": "Reduce comparisons. Preserve existing behavior.",
+      "manual_bindings": 0,
+      "outcome_root": "4689e9754ab13688b57445fe3caa2982361b41442b7bd6e4b6237b5c652176c4",
+      "qualification": true,
+      "questions": 0,
+      "recommended": 23.0,
+      "rollback": {
+        "checks": [
+          {
+            "cases": 5,
+            "group": "development",
+            "saved": 286
+          },
+          {
+            "cases": 5,
+            "group": "confirmation",
+            "saved": 290
+          },
+          {
+            "cases": 5,
+            "group": "verification",
+            "saved": 286
+          },
+          {
+            "cases": 5,
+            "group": "audit",
+            "saved": 288
+          }
+        ],
+        "root": "cc55e1b2c963912e09eced0aa7129d25f57b2ab466825b7e1ede466677d2b276",
+        "source_root": "ad8aab8e75282bf46bf6664991275d73382b3e34506a55b57ae64f130e87641d",
+        "status": "restored"
+      },
+      "scope": "Finite supplied regression tests, comparison counts only. Consumer replay used 16 additional local panel evaluations.",
+      "seed": 4223219,
+      "setup_steps": [
+        "Install wheel with dependencies on a Linux host with libseccomp.",
+        "Point Discovery.project at a state directory and the authorized source.",
+        "Preview the request and run under the returned plan root."
+      ],
+      "source_root": "ad8aab8e75282bf46bf6664991275d73382b3e34506a55b57ae64f130e87641d",
+      "spent": {
+        "dollars": 0,
+        "evaluations": 10
+      },
+      "status": "completed"
+    },
+    "python": "3.12.14",
+    "regression": {
+      "before_ms": 204.0,
+      "rejected_ms": 289.0,
+      "root": "b4b7ca85ed2f79dc770e41d3087450821ed4f8905620ec77d07c27d269969182",
+      "spent": {
+        "dollars": 4
+      }
+    },
+    "rejected": "stale approval before effects",
+    "resumed": {
+      "amount": 13,
+      "invoice_root": "b527cad92eed69a06f45b4bdf0c3e0f33b3562dcf4efd4cca56c94bf6065bf64",
+      "spent": {
+        "dollars": 96
+      }
+    },
+    "scope": "Offline finite examples. No remote operations, serving changes or field claims.",
+    "service": {
+      "http": 200,
+      "mcp": "matched",
+      "read": "matched",
+      "read_only": 403
+    },
+    "version": "0.3.0"
+  },
+  "sensitive_text_scan": {
+    "sdist_text_under_8_mib": 622,
+    "wheel_members": 362
+  },
+  "sha256": {
+    "artifacts": {
+      "librsi-0.3.0-py3-none-any.whl": "7eaa171c4c71c2ae9f4ccaef7c2d91df315780eb95667184d3cae1d4be3731c3",
+      "librsi-0.3.0.tar.gz": "9606a981002b2dcacd40ac271de9d78167e354e0e7127b0fe20347e7d139b4ea"
+    },
+    "auditor": "8793cb48a434d9941e26746132b5d6645773b38a3f5caf8b2284e4b46cea32e6",
+    "benchmark_license": "f668208af306779b5a02edf16e60706b2f95419301ceeac1187a1f168a6f52c4",
+    "helper": "733d905384c68f055a85ad77f133a65c75966f536c9c0203e8dbc56b6ee0fc4a",
+    "license": "83ba752879e330acb6fdb036472873f1ee0620f9220516885894d39f1a72c5f7",
+    "staged": {
+      "docs/discovery-guide.md": "c0aee1bef82c88b067d324bc474f0029708349dd0c516736243a2fc31ee6d72a",
+      "examples/discovery_project.py": "eebbbf09be08da66faad60979f9b85241df80b56812dbeee7c84dbe205d3b420",
+      "examples/session_support.py": "d1832289071485b04d5838df6274059a17aff3a400ee2d351ac695df6c71d562",
+      "pyproject.toml": "9199ea284c41efee84df0ab090792460efe7865c9eb90b0da9fd980eb3b36a81",
+      "tools/check_install.py": "7708730678b312e749e77d6bd86363575a9b9b9dd398d8ca78ee063258626fb8",
+      "tools/qualify_discovery.py": "94f7c6b04ff92df8aaa54f9e9be831a3aa093d8075bc2d9509cf6dd888dd422e",
+      "uv.lock": "35d28342b28011e86435a45e112d14c53b95fe88c323cfd1bf9dda223553bc47"
+    }
+  },
+  "stages": [
+    "Audit wheel, source distribution, MIT and benchmark inventory",
+    "Install frozen service extra and wheel offline",
+    "Construct owner project",
+    "Run guide, adapter and manual registration",
+    "Verify and undo in fresh processes",
+    "Replay operator CLI and packaged scenarios"
+  ],
+  "uv": "uv 0.13.9 (x86_64-unknown-linux-gnu)"
+}

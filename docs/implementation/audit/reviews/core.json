@@ -85,17 +85,21 @@
       "tests/block26_release_audit.py::validate_project_document",
       "docs/implementation/audit/evidence/installed-345ed81.json",
       "tools/check_install.py::main",
-      "tests/block26_release_audit.py::audit_distributions"
+      "tests/block26_release_audit.py::audit_distributions",
+      "docs/implementation/audit/ranges/check_ranges.py::main",
+      "docs/implementation/audit/evidence/ranges-15e7674.json",
+      "docs/implementation/audit/installed_results.py::check_ranges"
     ],
     "tests": [
       "tests/test_block26_release_gate.py::test_lock_rejects_unqualified_dependency",
       "tests/test_block26_release_gate.py::test_release_gate_rejects_interpreter_and_dependency_range_drift",
       "tests/test_block26_release_gate.py::test_release_gate_rejects_unpinned_builder_and_incomplete_lock",
-      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends"
+      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends",
+      "tests/test_audit_installed_results.py::test_lower_bounds_check_every_backend_and_keep_distinct_resolutions"
     ],
-    "verdict": "partial",
-    "finding": "The public resolution pins artifact hashes and the release builders. The verifier checks registry URLs and hashes, rejects a locked JAZ version outside its range and requires an exact project entry. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.",
-    "gap": "The matrix exercises the locked resolution only. Compatibility of unmeasured versions within the declared ranges remains uncertain."
+    "verdict": "covered",
+    "finding": "The public resolution pins artifact hashes and the release builders. The verifier checks registry URLs and hashes, rejects a locked JAZ version outside its range and requires an exact project entry. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. The MIT-audited 15e7674 wheel passed five isolated Linux dependency configurations, including the ten direct minima on all three Python minors and two additional resolutions on 3.12. This evidence covers the tested versions only.",
+    "gap": ""
   },
   "DEP-006": {
     "source": [
@@ -112,7 +116,10 @@
       "src/librsi/search/records.py::pareto",
       "src/librsi/experimental/design.py::BayesianDesign.information_gain",
       "src/librsi/sessions/forecast.py::_fit",
-      "src/librsi/sessions/_estimation.py::Estimator.estimate"
+      "src/librsi/sessions/_estimation.py::Estimator.estimate",
+      "docs/implementation/audit/ranges/check_ranges.py::main",
+      "docs/implementation/audit/evidence/ranges-15e7674.json",
+      "docs/implementation/audit/installed_results.py::check_ranges"
     ],
     "tests": [
       "tests/test_paired_comparison.py::test_student_v1_preserves_old_bytes_while_scipy_has_matching_inference",
@@ -122,11 +129,12 @@
       "tests/test_audit_computation.py::test_information_gain_matches_scipy_entropy_with_dependent_probes",
       "tests/test_audit_computation.py::test_pareto_front_keeps_equal_scores_like_optuna",
       "tests/test_audit_computation.py::test_session_saturation_amplitude_and_next_increment_match_scipy_nnls",
-      "tests/test_audit_computation.py::test_independent_sem_and_cluster_quantile_match_mature_point_references"
+      "tests/test_audit_computation.py::test_independent_sem_and_cluster_quantile_match_mature_point_references",
+      "tests/test_audit_installed_results.py::test_lower_bounds_check_every_backend_and_keep_distinct_resolutions"
     ],
-    "verdict": "partial",
-    "finding": "The computation review selects SciPy while retaining the earlier Student interval for historical replay. Tests compare lower bounds for two sample sizes, round-trip the legacy assessment and exercise SciPy, Z3 and Optuna on bounded problems. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. The computational review maps ten dependencies and the alternatives to retained algorithms. NetworkX verifies graph order, Optuna confirms Pareto ties, and NumPy and SciPy check p95, standard errors, information gain and the saturation fit. Standard-library topological ordering preserves the search grid.",
-    "gap": "The newly added host interfaces still need a current artifact audit and installed smoke tests on all supported interpreters."
+    "verdict": "covered",
+    "finding": "The computation review selects SciPy while retaining the earlier Student interval for historical replay. Tests compare lower bounds for two sample sizes, round-trip the legacy assessment and exercise SciPy, Z3 and Optuna on bounded problems. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. The computational review maps ten dependencies and the alternatives to retained algorithms. NetworkX verifies graph order, Optuna confirms Pareto ties, and NumPy and SciPy check p95, standard errors, information gain and the saturation fit. Standard-library topological ordering preserves the search grid. The MIT-audited 15e7674 wheel passed five isolated Linux dependency configurations, including the ten direct minima on all three Python minors and two additional resolutions on 3.12. This evidence covers the tested versions only.",
+    "gap": ""
   },
   "DEP-007": {
     "source": [
@@ -159,7 +167,10 @@
       "src/librsi/fitting.py::LinearSolver.coefficients",
       "src/librsi/evaluators.py::develop_evaluator",
       "src/librsi/symbolic/discovery.py::fit_polynomial",
-      "src/librsi/symbolic/algebra.py::Expression.simplify"
+      "src/librsi/symbolic/algebra.py::Expression.simplify",
+      "docs/implementation/audit/ranges/check_ranges.py::main",
+      "docs/implementation/audit/evidence/ranges-15e7674.json",
+      "docs/implementation/audit/installed_results.py::check_ranges"
     ],
     "tests": [
       "tests/test_dspy.py::test_dspy_uses_existing_typed_backend_and_preserves_native_lineage",
@@ -171,11 +182,12 @@
       "tests/test_audit_computation.py::test_host_proxy_replaces_numpy_fit_but_never_sees_held_out_rows",
       "tests/test_audit_computation.py::test_invalid_solver_cannot_open_protected_splits",
       "tests/test_audit_computation.py::test_host_polynomial_fit_matches_sklearn_and_preserves_rank_error_and_budget",
-      "tests/test_audit_computation.py::test_custom_rewrite_must_pass_grammar_and_separate_domain_proof"
+      "tests/test_audit_computation.py::test_custom_rewrite_must_pass_grammar_and_separate_domain_proof",
+      "tests/test_audit_installed_results.py::test_lower_bounds_check_every_backend_and_keep_distinct_resolutions"
     ],
-    "verdict": "partial",
-    "finding": "Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. JAZ, DSPy and a host provider preserve request lineage. Seven strategies share scoring. Identified solvers can replace proxy or polynomial fitting without held-out data. Malformed responses fail and an unsafe simplification fails the independent domain check. Historical statistics, exact expression construction and proof replay retain their pinned semantics.",
-    "gap": "The newly added host interfaces still need a current artifact audit and installed smoke tests on all supported interpreters."
+    "verdict": "covered",
+    "finding": "Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10. JAZ, DSPy and a host provider preserve request lineage. Seven strategies share scoring. Identified solvers can replace proxy or polynomial fitting without held-out data. Malformed responses fail and an unsafe simplification fails the independent domain check. Historical statistics, exact expression construction and proof replay retain their pinned semantics. The MIT-audited 15e7674 wheel passed five isolated Linux dependency configurations, including the ten direct minima on all three Python minors and two additional resolutions on 3.12. This evidence covers the tested versions only.",
+    "gap": ""
   },
   "REP-001": {
     "source": [
