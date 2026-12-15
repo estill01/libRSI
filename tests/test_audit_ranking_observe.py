@@ -16,7 +16,10 @@ def test_new_case_list_and_distribution_cannot_be_swapped(tmp_path: Path) -> Non
     root = observer.HERE.parents[2]
     run = observer.read_report(root, PATH, PIN)
     assert run["revision"] == candidate.CURRENT.revision
-    assert not run["changes"] and run["wheel"] == candidate.CURRENT.digests[candidate.WHEEL]
+    assert run["wheel"] == candidate.CURRENT.digests[candidate.WHEEL]
+    assert run["wheel"] != candidate.LATEST.digests[candidate.WHEEL]
+    assert run["changes"] == candidate.changed(root, json.loads(PATH.read_bytes())["inputs"])
+    assert "src/librsi/tuning/study.py" in run["changes"]
     assert len(run["cases"]) == 27 and len(run["tests"]) == 21
     altered = tmp_path / "copy.json"
     altered.write_bytes(PATH.read_bytes() + b" ")

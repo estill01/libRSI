@@ -180,7 +180,7 @@ Wave | Task | Needs | State | Effect
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
 21 | [H-52](#h-52) Preserve large counts from proposal comparison through history replay | H-49, E-23 | checked | not applicable
-22 | [R-18](#r-18) Rebuild the public candidate after the field, search and application changes | R-16, H-51, H-52, D-16, D-17, E-24 | planned | not applicable
+22 | [R-18](#r-18) Rebuild the public candidate after the field, search and application changes | R-16, H-51, H-52, D-16, D-17, E-24 | implemented | not applicable
 23 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 24 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -1755,10 +1755,10 @@ Related work includes REV-4, DSC-089.
 
 - [`build.md`](../../../docs/implementation/audit/build.md)
 - [`build-22ee979.json`](../../../docs/implementation/audit/evidence/build-22ee979.json)
-- [`assemble`](../../../docs/implementation/audit/candidate.py#L153)
+- [`assemble`](../../../docs/implementation/audit/candidate.py#L167)
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
-- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L44)
+- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L55)
 - [`build-267148e.json`](../../../docs/implementation/audit/evidence/build-267148e.json)
 
 ### H-43
@@ -2206,11 +2206,11 @@ The local c5d2660 build retains version 0.3.0. Identify development products by 
 Related work includes REV-4, DEP-004, DSC-090.
 
 - [`build-current.md`](../../../docs/implementation/audit/build-current.md)
-- [`validate`](../../../docs/implementation/audit/candidate.py#L240)
+- [`validate`](../../../docs/implementation/audit/candidate.py#L254)
 - [`build-c5d2660.json`](../../../docs/implementation/audit/evidence/build-c5d2660.json)
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
-- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L44)
+- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L55)
 
 ### R-17
 
@@ -2227,7 +2227,7 @@ Related work includes DSC-090, EVA-011, SRC-010, E2E-009.
 - [`observations.md`](../../../docs/implementation/audit/observations.md)
 - [`ranking-selection.json`](../../../docs/implementation/audit/ranking-selection.json)
 - [`test_new_case_list_and_distribution_cannot_be_swapped`](../../../tests/test_audit_ranking_observe.py#L15)
-- [`test_incomplete_or_unrelated_ranking_run_is_rejected`](../../../tests/test_audit_ranking_observe.py#L28)
+- [`test_incomplete_or_unrelated_ranking_run_is_rejected`](../../../tests/test_audit_ranking_observe.py#L31)
 - [`test_real_fees_stress_and_protected_losses_still_apply`](../../../tests/test_reuse_capped.py#L38)
 - [`test_bad_direct_telemetry_cannot_supply_a_receipt`](../../../tests/test_reuse_capped.py#L126)
 - [`test_budget_classes_are_disjoint_and_all_streams_must_match`](../../../tests/test_reuse_capped.py#L89)
@@ -2493,3 +2493,8 @@ Related work includes DEP-004, REV-4.
 
 - [`candidate.py`](../../../docs/implementation/audit/candidate.py)
 - [`history.py`](../../../docs/implementation/audit/scheduling/history.py)
+- [`build-routing.md`](../../../docs/implementation/audit/build-routing.md)
+- [`build-deea5f9.json`](../../../docs/implementation/audit/evidence/build-deea5f9.json)
+- [`run.sh`](../../../docs/implementation/audit/routing/run.sh)
+- [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
+- [`test_new_case_list_and_distribution_cannot_be_swapped`](../../../tests/test_audit_ranking_observe.py#L15)

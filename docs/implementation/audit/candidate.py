@@ -65,6 +65,7 @@ class Target(NamedTuple):
 
 # Keep the original Python defaults for callers checking historical observations.
 PREVIOUS = Target(REVISION, SOURCE, DIGESTS, 365, 902, RECEIPT, PIN)
+# The pinned ranking runner uses this historical name for its own candidate.
 CURRENT = Target(
     "c5d26605f8cd8fe6e29583e8fcfc829fe052d2c6",
     "eda39dd6cefbe8c98d97ed619254a8cc20924e969a78e6de77dfa4cf66bc4597",
@@ -76,6 +77,19 @@ CURRENT = Target(
     903,
     HERE / "evidence/build-c5d2660.json",
     "a59cda8feed863613da01e69f9da6a5a7f31094fcbbbd2a298e39b3dda6b1870",
+)
+
+LATEST = Target(
+    "deea5f98106de96dcb836ead30ddfb41552be548",
+    "a39ac7785a66de9c7f613c29eee6af03a836b356da38a0e04683d206e541c183",
+    {
+        WHEEL: "6ce55aade7979386535f82f5b2a0872455751c04a1666979737c8e9b56ea4260",
+        SDIST: "21f3fc319972b9103e5d693fe3d258935205cd533ed4bd26b67cdf6f296bf64a",
+    },
+    371,
+    911,
+    HERE / "evidence/build-deea5f9.json",
+    "ea4b65a6569d594989fc14a3c161e5933dd6fa72b90320b98d73b478dc1e8612",
 )
 
 
@@ -282,8 +296,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assemble", type=Path)
     parser.add_argument("--dist", type=Path, help="also verify a rebuilt or copied pair")
-    targets = {item.revision[:7]: item for item in (CURRENT, PREVIOUS)}
-    parser.add_argument("--build", choices=targets, default=CURRENT.revision[:7])
+    targets = {item.revision[:7]: item for item in (LATEST, CURRENT, PREVIOUS)}
+    parser.add_argument("--build", choices=targets, default=LATEST.revision[:7])
     parser.add_argument(
         "--receipt-only",
         action="store_true",

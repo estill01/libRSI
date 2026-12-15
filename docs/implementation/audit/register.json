@@ -3546,7 +3546,7 @@
         "D-17",
         "E-24"
       ],
-      "state": "planned",
+      "state": "implemented",
       "links": [
         "DEP-004",
         "REV-4"
@@ -3555,7 +3555,12 @@
       "limit": "Local qualification only. No registry publication, CI run, comprehensive suite or production readiness is implied.",
       "refs": [
         "docs/implementation/audit/candidate.py",
-        "docs/implementation/audit/scheduling/history.py"
+        "docs/implementation/audit/scheduling/history.py",
+        "docs/implementation/audit/build-routing.md",
+        "docs/implementation/audit/evidence/build-deea5f9.json",
+        "docs/implementation/audit/routing/run.sh",
+        "tests/test_audit_candidate.py::test_record_binds_sources_generated_members_and_both_wheels",
+        "tests/test_audit_ranking_observe.py::test_new_case_list_and_distribution_cannot_be_swapped"
       ],
       "effect": "not applicable"
     }

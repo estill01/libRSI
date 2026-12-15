@@ -1,4 +1,6 @@
-# Current local candidate
+# Ranking candidate at c5d2660
+
+See the [later routing build](build-routing.md) for the next candidate.
 
 This identifies the [reviewed source](https://github.com/estill01/libRSI/tree/c5d26605f8cd8fe6e29583e8fcfc829fe052d2c6)
 and the [receipt](evidence/build-c5d2660.json). The version field remains
@@ -31,7 +33,7 @@ products in a new directory. Use an empty, private parent directory.
 ~~~sh
 candidate=$(mktemp -d)/export
 sh docs/implementation/audit/rebuild.sh "$candidate" c5d2660
-python -IB docs/implementation/audit/candidate.py --dist "$candidate/dist"
+python -IB docs/implementation/audit/candidate.py --build c5d2660 --receipt-only --dist "$candidate/dist"
 ~~~
 
 Omit `--dist` to check the pinned receipt and input bytes alone.

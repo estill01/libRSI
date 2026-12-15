@@ -16,10 +16,21 @@ def test_record_binds_sources_generated_members_and_both_wheels() -> None:
     receipt = c.reviewed()
     changes = c.changed(c.ROOT, receipt["inputs"])
     assert "src/librsi/objectives.py" in changes
-    latest = c.reviewed(c.CURRENT)
+    ranking = c.reviewed(c.CURRENT)
+    assert ranking["members"] == 366 and ranking["sdist_files"] == 911
+    assert len(ranking["inputs"]) == 905
+    assert "src/librsi/tuning/study.py" in c.changed(c.ROOT, ranking["inputs"])
+    latest = c.reviewed(c.LATEST)
     assert not c.changed(c.ROOT, latest["inputs"])
-    assert latest["members"] == 366 and latest["sdist_files"] == 911
-    assert len(latest["inputs"]) == 905
+    assert latest["members"] == 371 and latest["sdist_files"] == 919
+    assert len(latest["inputs"]) == 913
+    assert {
+        "src/librsi/search/history.py",
+        "src/librsi/tuning/routing.py",
+        "docs/tuning-service.md",
+    } <= latest["inputs"].keys() - ranking["inputs"].keys()
+    with pytest.raises(ValueError, match="wrong candidate"):
+        c.validate(ranking, c.LATEST)
     with pytest.raises(ValueError, match="wrong candidate"):
         c.validate(latest)
     with pytest.raises(ValueError, match="wrong candidate"):
@@ -27,7 +38,7 @@ def test_record_binds_sources_generated_members_and_both_wheels() -> None:
     mixed = deepcopy(latest)
     mixed["artifacts"] = receipt["artifacts"]
     with pytest.raises(ValueError, match="disagreement"):
-        c.validate(mixed, c.CURRENT)
+        c.validate(mixed, c.LATEST)
     assert receipt["members"] == 365 and receipt["sdist_files"] == 910
     assert len(receipt["inputs"]) == 904
     for key in (c.WHEEL, c.SDIST):
