@@ -304,17 +304,24 @@
       "src/librsi/resources/ledger.py::Budget.runtime_budget",
       "src/librsi/resources/ledger.py::Ledger._apply",
       "src/librsi/resources/ledger.py::Ledger.resume",
-      "src/librsi/resources/ledger.py::Ledger.account_result"
+      "src/librsi/resources/ledger.py::Ledger.account_result",
+      "src/librsi/resources/ledger.py::Ledger.account_usage",
+      "src/librsi/distributed/queue.py::ExperimentQueue._settle"
     ],
     "tests": [
       "tests/test_resources.py::test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items",
       "tests/test_resources.py::test_nested_caps_rollback_and_durable_deduplication",
       "tests/test_resources.py::test_one_shared_budget_across_concurrent_nested_model_invocations",
-      "tests/test_audit_controls.py::test_meter_totals_and_caps_are_independent_of_host_decimal_precision"
+      "tests/test_audit_controls.py::test_meter_totals_and_caps_are_independent_of_host_decimal_precision",
+      "tests/test_audit_invoices.py::test_late_action_is_recorded_once_before_stopping",
+      "tests/test_audit_invoices.py::test_overrun_blocks_authority_without_losing_other_meters",
+      "tests/test_audit_invoices.py::test_concurrent_retries_do_not_reopen_a_late_invoice",
+      "tests/test_audit_invoices.py::test_worker_failure_reconciles_overrun_and_freezes_siblings",
+      "tests/test_audit_invoices.py::test_replayed_overrun_failure_cannot_reopen_or_retry"
     ],
-    "verdict": "partial",
-    "finding": "The runtime bridge projects additive caps and imports a native action invoice by root. Shared ledger checks precede mutation of every ancestor. Tests exhaust a concurrent parent cap, preserve child limits on restart and reject an extra fractional charge even under low host decimal precision.",
-    "gap": "The legacy native import calls the pre-dispatch charge path for work already performed. A cancelled or expired account or an over-cap invoice can reject that cost before recording it. The tested native import covers only in-budget settlement."
+    "verdict": "covered",
+    "finding": "The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill.",
+    "gap": ""
   },
   "ECO-002": {
     "source": [

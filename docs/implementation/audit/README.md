@@ -10,12 +10,12 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 308 | 170
-partial | 48 | 24
+covered | 320 | 171
+partial | 47 | 23
 gap | 0 | 0
-inconclusive | 2 | 0
+inconclusive | 3 | 0
 external | 4 | 2
-unreviewed | 32 | 0
+unreviewed | 20 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority. Follow the linked test body to inspect the assertion. An assertion reference alone does not mean it was rerun.
 
@@ -25,9 +25,9 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. A-04, A-05, D-01, D-02, E-03, H-09, X-01, X-04
-2. D-03, E-04, X-03
-3. D-04, D-05, X-05
+1. A-05, D-02, E-03, X-03, X-04
+2. D-03, E-04, X-05
+3. D-04, D-05
 4. E-05, R-01
 5. R-02
 6. R-03
@@ -37,9 +37,9 @@ Wave | Task | Needs | State | Effect
 1 | [A-01](#a-01) Preserve the baseline | – | reviewed | not applicable
 2 | [A-02](#a-02) Verify module-level claims | A-01 | reviewed | not applicable
 2 | [A-03](#a-03) Audit the other original claims | A-01 | reviewed | not applicable
-2 | [A-04](#a-04) Audit Exchange | A-01 | active | not applicable
+2 | [A-04](#a-04) Audit Exchange | A-01 | reviewed | not applicable
 2 | [A-05](#a-05) Audit transfer | A-01 | active | not applicable
-2 | [D-01](#d-01) Understand an existing project | A-01 | active | not applicable
+2 | [D-01](#d-01) Understand an existing project | A-01 | checked | not applicable
 2 | [D-02](#d-02) Observe and set objectives | A-01 | active | not applicable
 2 | [E-01](#e-01) Recompute recursive results | A-01 | measured | inconclusive
 2 | [E-02](#e-02) Recompute discovery results | A-01 | measured | mixed
@@ -54,9 +54,12 @@ Wave | Task | Needs | State | Effect
 2 | [H-10](#h-10) Incremental durable reads | A-01 | measured | benefit
 3 | [D-03](#d-03) Run an independent comparison | D-02, H-02, H-03 | planned | not applicable
 3 | [E-03](#e-03) Freeze recursion comparison | E-01 | planned | not applicable
-3 | [H-09](#h-09) Settle late native invoices | H-02 | planned | not applicable
+3 | [H-09](#h-09) Settle late native invoices | H-02 | checked | not applicable
+3 | [H-11](#h-11) Reject reused cohorts and conflicting reports | A-04 | checked | not applicable
+3 | [H-12](#h-12) Limit exported inputs to approved content | A-03 | checked | not applicable
+3 | [H-13](#h-13) Test transitions and direct reinvestment | A-03 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
-3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | active | not applicable
+3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
 4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | planned | not applicable
 4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | planned | not applicable
@@ -138,6 +141,10 @@ Check all 12 handoffs against actual publication, transport, local adoption, per
 Imported measurements retain their original environment.
 
 Review [all 12 criteria](graph.html#A-04) in this group.
+
+- [`exchange.json`](../../../docs/implementation/audit/reviews/exchange.json)
+- [`test_exchange_crosswalk_resolves_the_archived_program_and_its_measured_cases`](../../../tests/test_audit_exchange.py#L23)
+- [`test_live_package_responses_match_their_advertised_schema`](../../../tests/test_audit_exchange.py#L146)
 
 ### A-05
 
@@ -268,6 +275,15 @@ A local ledger needs the actual authoritative receipt.
 
 Related work includes ECO-001.
 
+- [`resources.md`](../../../docs/resources.md)
+- [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L320)
+- [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L286)
+- [`test_late_action_is_recorded_once_before_stopping`](../../../tests/test_audit_invoices.py#L31)
+- [`test_overrun_blocks_authority_without_losing_other_meters`](../../../tests/test_audit_invoices.py#L55)
+- [`test_concurrent_retries_do_not_reopen_a_late_invoice`](../../../tests/test_audit_invoices.py#L75)
+- [`test_worker_failure_reconciles_overrun_and_freezes_siblings`](../../../tests/test_audit_invoices.py#L94)
+- [`test_replayed_overrun_failure_cannot_reopen_or_retry`](../../../tests/test_audit_invoices.py#L135)
+
 ### H-10
 
 **Incremental durable reads**
@@ -293,6 +309,14 @@ Map multiple components, tests, calls and static opportunities without executing
 Static costs are hypotheses. Resolve ambiguous evidence with the host.
 
 Related work includes B36, DSC-012.
+
+- [`understand.md`](../../../docs/understand.md)
+- [`understand`](../../../src/librsi/discovery/understand/__init__.py#L357)
+- [`literal_examples`](../../../src/librsi/discovery/understand/__init__.py#L362)
+- [`test_multiple_scripts_aliases_graph_and_measurement_priorities`](../../../tests/test_understand.py#L95)
+- [`test_cli_offers_read_only_json_and_measurement_summary`](../../../tests/test_understand.py#L542)
+- [`test_untrusted_sources_never_execute_or_leak_values`](../../../tests/test_understand.py#L285)
+- [`test_conflicts_use_parameter_binding_and_reject_invalid_calls`](../../../tests/test_understand.py#L448)
 
 ### D-02
 
@@ -400,6 +424,14 @@ Synthetic checks cannot establish a field result.
 
 Related work includes T-13, T-15.
 
+- [`exchange-field.md`](../../../docs/exchange-field.md)
+- [`Ledger.register`](../../../src/librsi/exchange/field/_ledger.py#L73)
+- [`project`](../../../src/librsi/exchange/field/_analysis.py#L49)
+- [`test_worked_generated_lookup_study_cannot_grant_scope`](../../../tests/test_exchange_field.py#L407)
+- [`test_pre_enrollment_projection_exposes_infeasible_mix_and_exact_power_threshold`](../../../tests/test_exchange_field.py#L516)
+- [`test_sealed_panel_uses_strongest_feasible_local_and_replays_after_restart`](../../../tests/test_exchange_field.py#L211)
+- [`test_protected_loss_cannot_be_pooled_away`](../../../tests/test_exchange_field.py#L262)
+
 ### X-02
 
 **Challenge the portable contract**
@@ -489,3 +521,50 @@ Related work includes ADP-018, B15.
 - [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
 - [`test_packaged_examples`](../../../tests/test_adaptive_program.py#L94)
 - [`installed-8cf4dd4.json`](../../../docs/implementation/audit/evidence/installed-8cf4dd4.json)
+
+### H-11
+
+**Reject reused cohorts and conflicting reports**
+
+Preserve expiry and disclosure scopes across metadata revisions. Prevent inactive cohorts from returning as independent support.
+
+Two different identifiers can still refer to partially overlapping cases.
+
+Related work includes EX-2, EX-3.
+
+- [`Release.__post_init__`](../../../src/librsi/exchange/contracts.py#L434)
+- [`registry.py`](../../../src/librsi/exchange/registry.py)
+- [`test_inactive_publisher_cohort_cannot_reappear_as_outside_evidence`](../../../tests/test_audit_exchange.py#L201)
+- [`test_attributed_direct_report_matches_origin_contract`](../../../tests/test_audit_exchange.py#L274)
+- [`test_preexisting_duplicate_report_becomes_a_blocking_gap_on_read`](../../../tests/test_audit_exchange.py#L308)
+
+### H-12
+
+**Limit exported inputs to approved content**
+
+Exclude unregistered files, verify approved bytes and require current permission to resolve a restricted reference.
+
+Only the trusted host can supply restricted content and authorization. The export test runs zero benchmark attempts.
+
+Related work includes DSC-010.
+
+- [`test_export_never_copies_unregistered_private_inputs`](../../../tests/test_audit_journey.py#L36)
+- [`test_export_rejects_substituted_public_input`](../../../tests/test_audit_journey.py#L64)
+- [`test_private_reference_requires_host_permission_and_unchanged_bytes`](../../../tests/test_audit_journey.py#L82)
+- [`prepare`](../../../benchmarks/discovery/archive.py#L133)
+- [`resolve_input`](../../../benchmarks/discovery/archive.py#L237)
+- [`RestrictedInput.resolve`](../../../benchmarks/discovery/evidence.py#L65)
+
+### H-13
+
+**Test transitions and direct reinvestment**
+
+Retain prior evidence during transitions, requalify changed goals and spend the capacity released by rejecting reuse.
+
+Fresh groups and transfer horizons come from the registered applications.
+
+Related work includes DSC-026, DSC-031, DSC-062.
+
+- [`test_plateau_through_controller_keeps_goal_and_prior_results`](../../../tests/test_audit_journey.py#L162)
+- [`test_changed_contract_requires_a_separate_qualified_comparison`](../../../tests/test_audit_journey.py#L254)
+- [`test_low_reuse_returns_shared_capacity_to_direct_work`](../../../tests/test_audit_journey.py#L327)

@@ -1,0 +1,268 @@
+{
+  "REV-1": {
+    "source": [
+      "docs/implementation/verify_predecessor.py::inventory",
+      "docs/implementation/verify_predecessor.py::reconstruct",
+      "docs/implementation/discovery_evidence.py::measured",
+      "docs/implementation/exchange/reconcile.py::trace"
+    ],
+    "tests": [
+      "tests/test_audit_exchange.py::test_exchange_crosswalk_resolves_the_archived_program_and_its_measured_cases",
+      "tests/test_exchange_release.py::test_verified_inputs_and_original_coverage_are_immutable",
+      "tests/test_exchange_release.py::test_original_copy_never_replaces_history_or_new_modules",
+      "tests/test_dsc_release.py::test_dsc_090_evidence"
+    ],
+    "verdict": "covered",
+    "finding": "The earlier 0.3.0 Exchange review mapped the Discovery predecessor to 362 items in 51 blocks. The archive check resolves those IDs, verifies linked source hashes, matches selectors to the 2,034 saved cases and checks five studies against their raw and summary hashes. Only 90 items carry Discovery task receipts. The original recursive advantage result remains inconclusive.",
+    "gap": ""
+  },
+  "REV-2": {
+    "source": [
+      "src/librsi/autonomous/engine.py::_development",
+      "src/librsi/autonomous/maintenance.py::monitor",
+      "src/librsi/lifecycle/controller.py::Lifecycle.monitor",
+      "src/librsi/discovery/_journal.py::Journal._reserve_session",
+      "src/librsi/discovery/economics.py::static_paths",
+      "src/librsi/discovery/decisions.py::decide",
+      "src/librsi/sessions/planning.py::plan"
+    ],
+    "tests": [
+      "tests/test_exchange_lifecycle.py::test_secondary_loss_never_earns_recursive_or_transfer_credit",
+      "tests/test_exchange_lifecycle.py::test_failing_fallback_is_withdrawn_before_serving_and_on_reopen",
+      "tests/test_exchange_eligibility.py::test_exchange_and_session_panel_claims_are_reciprocal",
+      "tests/test_discovery_paths.py::test_shared_prerequisite_paid_once_and_repriced_after_each_step",
+      "tests/test_discovery_paths.py::test_each_leg_needs_independent_scope_consent",
+      "tests/test_discovery_paths.py::test_one_preparation_and_one_audit_before_spending",
+      "tests/test_exchange_sessions.py::test_manual_pause_prices_match_approval_after_reopen",
+      "tests/test_exchange_scope.py::test_concurrent_review_does_not_buy_unusable_evidence"
+    ],
+    "verdict": "covered",
+    "finding": "The earlier 0.3.0 integration receipts cover the host and session paths. The regression assertions give no recursive or transfer reward after a secondary loss, refuse a failed fallback after interruption and block reused trial groups in both directions. Scope approvals price setup and replacement separately, spend 13 dollars including audit and recheck funding after another session claims the evidence.",
+    "gap": ""
+  },
+  "REV-3": {
+    "source": [
+      "tests/exchange_baseline.py::Probe.time",
+      "tests/exchange_baseline.py::Probe.catalog",
+      "docs/implementation/exchange/reconcile.py::times",
+      "src/librsi/autonomous/journal.py::Journal.save",
+      "src/librsi/sessions/_session_db.py::_encoded",
+      "src/librsi/discovery/knowledge.py::Catalog._snapshot",
+      "src/librsi/discovery/library.py::DiscoveryLibrary.history",
+      "src/librsi/sqlite_knowledge.py::SQLiteKnowledgeStore._observations"
+    ],
+    "tests": [
+      "tests/test_audit_exchange.py::test_earlier_exchange_corrections_and_timings_keep_distinct_builds",
+      "tests/test_exchange_journal.py::test_each_checkpoint_encodes_once_and_retains_legacy_body_and_root",
+      "tests/test_exchange_journal.py::test_qualification_restart_preserves_attempts_and_invoices",
+      "tests/test_exchange_session_codec.py::test_session_envelope_previous_account_and_receipt_resume",
+      "tests/test_exchange_catalog.py::test_exchange_batch_issuer_scans_recheck_and_restart",
+      "tests/test_discovery_library_reads.py::test_native_reader_respects_rollback_closed_store_and_prior_encodings",
+      "tests/test_discovery_library_reads.py::test_external_import_and_invalidation_follow_typed_evidence"
+    ],
+    "verdict": "partial",
+    "finding": "The archived comparison used Discovery and the first 0.3.0 Exchange build f20b6b96f78c. Its probe retains first and repeated CPU and wall samples across 24 operations. The reader matches order, disclosure commitments and invoices. The final correction repeats only two improvement timings. Legacy checkpoint tests preserve 13 charged callbacks across restart and verify immediate removal of invalidated observations.",
+    "gap": "The current source has no paired installed timing run against that baseline. Historical costs and timings cannot establish a present speedup."
+  },
+  "EX-1": {
+    "source": [
+      "src/librsi/exchange/contracts.py::Package.__post_init__",
+      "src/librsi/exchange/contracts.py::Evidence.from_pairs",
+      "src/librsi/exchange/contributions.py::_reduce",
+      "src/librsi/exchange/contributions.py::Contribution.prepare",
+      "src/librsi/exchange/contributions.py::Contribution._check",
+      "src/librsi/exchange/contributions.py::Contribution.reconcile",
+      "src/librsi/discovery/knowledge.py::Catalog.shared"
+    ],
+    "tests": [
+      "tests/test_exchange_bridge.py::test_catalog_requires_explicit_context_consistent_grants_and_propagates_revocation",
+      "tests/test_exchange_contracts.py::test_wire_roundtrip_typed_features_and_uncertain_results",
+      "tests/test_exchange_contracts.py::test_grouped_estimates_are_local_directional_and_non_executable",
+      "tests/test_exchange_catalog.py::test_exchange_batch_ancestry_and_expiries",
+      "tests/test_exchange_registry.py::test_public_catalog_prevents_unreviewed_read_and_self_approval"
+    ],
+    "verdict": "covered",
+    "finding": "The earlier 0.3.0 embedded example published bounded aggregates. The current contribution checks reject raw and opaque ancestry overlap, omitted intermediates, wrong dependencies, short grants and altered aggregates. Two measured groups yield a mean gain of 0.2, with one failed arm and all five cost units retained. Disclosure is mandatory and a revoked source grant leads to withdrawal on reconciliation.",
+    "gap": ""
+  },
+  "EX-2": {
+    "source": [
+      "src/librsi/exchange/scoring.py::_mismatches",
+      "src/librsi/exchange/scoring.py::interval",
+      "src/librsi/exchange/scoring.py::assess",
+      "src/librsi/exchange/contracts.py::Release.__post_init__"
+    ],
+    "tests": [
+      "tests/test_exchange_contracts.py::test_only_compatible_conservative_cases_can_enter_an_explicit_trial",
+      "tests/test_exchange_contracts.py::test_contrary_replications_and_repeated_local_evidence_cannot_be_outvoted",
+      "tests/test_exchange_contracts.py::test_each_study_declares_the_source_of_the_measured_gain",
+      "tests/test_exchange_eligibility.py::test_exact_break_even_never_earns_positive_net_authority",
+      "tests/test_audit_exchange.py::test_direct_replication_must_be_measured_after_submission",
+      "tests/test_audit_exchange.py::test_metadata_revision_preserves_earlier_report_without_resetting_its_age",
+      "tests/test_audit_exchange.py::test_attributed_direct_report_matches_origin_contract",
+      "tests/test_audit_exchange.py::test_inherited_report_retains_original_distribution_scope"
+    ],
+    "verdict": "covered",
+    "finding": "The earlier 0.3.0 HTTP example recorded a hold on contrary evidence. The assessor uses the lowest study bound and tests reject mismatched contracts, insufficient groups, missing replications, excess costs, latency and exact break-even. New wire checks reject measurements before submission and altered direct terms or expiry. A valid inherited study keeps its original age and restrictions across revisions.",
+    "gap": ""
+  },
+  "EX-3": {
+    "source": [
+      "src/librsi/exchange/registry.py::Access.submit",
+      "src/librsi/exchange/registry.py::Access.review",
+      "src/librsi/exchange/registry.py::Access.replicate",
+      "src/librsi/exchange/registry.py::Access._expand",
+      "src/librsi/exchange/registry.py::Access.browse",
+      "src/librsi/exchange/_database.py::Database.verify_log",
+      "src/librsi/exchange/_database.py::Database.backup"
+    ],
+    "tests": [
+      "tests/test_exchange_registry.py::test_concurrent_publishers_and_reviewers_preserve_one_head",
+      "tests/test_exchange_registry.py::test_unchanged_comparison_cannot_erase_unfavorable_reports",
+      "tests/test_exchange_registry.py::test_private_siblings_share_results_without_claiming_independent_replication",
+      "tests/test_exchange_registry.py::test_private_membership_rechecked_on_rotation_expiry_backup_and_restart",
+      "tests/test_exchange_registry.py::test_public_catalog_prevents_unreviewed_read_and_self_approval",
+      "tests/test_exchange_registry.py::test_report_origin_disagreement_withdrawal_and_duplicate_controls",
+      "tests/test_audit_exchange.py::test_inactive_publisher_cohort_cannot_reappear_as_outside_evidence",
+      "tests/test_audit_exchange.py::test_preexisting_duplicate_report_becomes_a_blocking_gap_on_read"
+    ],
+    "verdict": "covered",
+    "finding": "The earlier 0.3.0 registry exercised publication and retraction. Tests check one concurrent head, hidden pending work, persistent adverse reports, separate sibling and outside counts and a restored event chain that detects edits. New checks prevent reuse of a publisher cohort after withdrawal, rejection or expiry. A legacy duplicate now appears as missing evidence in detail, batch and listing views. It blocks eligibility without erasing history.",
+    "gap": ""
+  },
+  "EX-4": {
+    "source": [
+      "src/librsi/exchange/api.py::create_app",
+      "src/librsi/exchange/_openapi.py::describe",
+      "src/librsi/exchange/client.py::Client.identity",
+      "src/librsi/exchange/client.py::Client.get",
+      "src/librsi/exchange/client.py::Client.evidence",
+      "src/librsi/exchange/registry.py::Access.evidence",
+      "src/librsi/exchange/bridge.py::shortlist"
+    ],
+    "tests": [
+      "tests/test_exchange_http.py::test_client_pins_private_audience_for_review_and_version_changes",
+      "tests/test_exchange_http.py::test_public_read_and_explicit_assessment_track_all_replications",
+      "tests/test_exchange_http.py::test_request_boundaries_return_only_safe_explanations",
+      "tests/test_exchange_http.py::test_openapi_documents_visibility_and_typed_contracts",
+      "tests/test_exchange_http.py::test_schema_accepts_real_wire_inputs_and_documents_restrictions",
+      "tests/test_exchange_http.py::test_batched_lookup_finds_older_applicable_results_without_sending_the_profile",
+      "tests/test_audit_exchange.py::test_live_package_responses_match_their_advertised_schema"
+    ],
+    "verdict": "covered",
+    "finding": "The earlier 0.3.0 packing example used embedded and loopback transports. Current tests refuse mismatched audience pins, compare HTTP and embedded results, inspect health and readiness, and limit ranking requests to family, page size and cursor. The new schema check validates actual package responses through review, assessment, retraction and withdrawal, including hidden and unavailable releases.",
+    "gap": ""
+  },
+  "EX-5": {
+    "source": [
+      "src/librsi/exchange/bridge.py::Recipient.trial",
+      "src/librsi/exchange/bridge.py::Recipient._dispatch_guard",
+      "src/librsi/exchange/bridge.py::Recipient.approve",
+      "src/librsi/exchange/bridge.py::Recipient.bind",
+      "src/librsi/exchange/bridge.py::Recipient.revoke",
+      "src/librsi/discovery/decisions.py::_research",
+      "src/librsi/discovery/decisions.py::learn",
+      "src/librsi/discovery/_journal.py::Journal._reserve_session",
+      "src/librsi/discovery/_journal.py::Journal._overlaps"
+    ],
+    "tests": [
+      "tests/test_exchange_bridge.py::test_real_planner_uses_only_local_approved_funded_method_and_keeps_replay",
+      "tests/test_exchange_bridge.py::test_trial_requires_prespecified_eligible_fresh_groups_and_honors_local_veto",
+      "tests/test_exchange_bridge.py::test_failure_is_preserved_and_can_be_reported_without_authorizing_use",
+      "tests/test_exchange_bridge.py::test_refresh_offline_and_revocation_preserve_history_but_drop_permission",
+      "tests/test_exchange_eligibility.py::test_exchange_and_session_panel_claims_are_reciprocal",
+      "tests/test_exchange_lineage.py::test_protected_exchange_panel_withholds_automatic_retraining",
+      "tests/test_exchange_live_revocation.py::test_committed_revocation_stops_remaining_callbacks_across_handles"
+    ],
+    "verdict": "covered",
+    "finding": "The earlier 0.3.0 planner exercise records an approved change in first choice. The regression uses 256 groups and charges 512 evaluations once. Only a locally approved, funded peer can move ahead. Replay identifies the approval. Conflict, expiry, offline refresh or revocation removes permission. Session and research claims block reuse. A second handle can stop pending callbacks while the original prepayment remains charged.",
+    "gap": ""
+  },
+  "EX-6": {
+    "source": [
+      "src/librsi/exchange/static/index.html",
+      "src/librsi/exchange/static/app.js",
+      "src/librsi/exchange/static/app.css",
+      "src/librsi/exchange/api.py::create_app",
+      "tests/exchange_browser.py::verify"
+    ],
+    "tests": [
+      "tests/test_exchange_operator.py::test_server_assets_and_sample_are_explicit",
+      "tests/test_exchange_release.py::test_only_reviewed_exchange_assets_ship",
+      "tests/test_exchange_http.py::test_public_read_and_explicit_assessment_track_all_replications",
+      "tests/test_audit_exchange.py::test_restored_server_and_public_exercise_used_the_earlier_exchange_kit"
+    ],
+    "verdict": "partial",
+    "finding": "The Chromium receipt belongs to the earlier 0.3.0 server bundle. Its browser script checks mobile navigation, search, family filters, version downloads against the API, fit changes after repricing, visible contrary studies and contributor and curator actions. Pytest checks the three served assets, sample counterexamples and package inclusion.",
+    "gap": "The current checkout has no fresh installed browser run for the mobile, contributor and curator interactions. Asset and response checks leave rendering and interaction unverified."
+  },
+  "EX-7": {
+    "source": [
+      "src/librsi/exchange/__main__.py::_run",
+      "src/librsi/exchange/_database.py::Database.backup",
+      "src/librsi/exchange/_database.py::Database.verify_log",
+      "docs/exchange-operations.md",
+      "deploy/exchange/librsi-exchange.service",
+      "docs/implementation/exchange/guide_check.py::check",
+      "docs/implementation/exchange/host.py::dependencies",
+      "docs/implementation/exchange/host.py::package",
+      "docs/implementation/exchange/host_check.py::Kit.run"
+    ],
+    "tests": [
+      "tests/test_exchange_operator.py::test_operator_initialization_rotation_and_snapshot",
+      "tests/test_exchange_operator.py::test_server_assets_and_sample_are_explicit",
+      "tests/test_exchange_registry.py::test_private_membership_rechecked_on_rotation_expiry_backup_and_restart",
+      "tests/test_exchange_release.py::test_published_guides_link_only_to_shipped_files",
+      "tests/test_audit_exchange.py::test_restored_server_and_public_exercise_used_the_earlier_exchange_kit"
+    ],
+    "verdict": "partial",
+    "finding": "Operator tests create a private registry, issue and revoke a key, check redaction, verify the log and restore a snapshot. The archived 0.3.0 server f6d7013c4b5e records restored service on Python 3.12, 3.13 and 3.14 with 14 packages. The packaging script explicitly checks the original candidate wheel and source hashes.",
+    "gap": "The earlier bundle cannot certify this source. Guide execution, unit syntax, a fresh isolated build and running restores on the three interpreters remain unverified for this revision."
+  },
+  "EX-8": {
+    "source": [
+      "examples/shared_learning.py::demonstrate",
+      "examples/shared_learning.py::compare_recommendations",
+      "src/librsi/exchange/bridge.py::shortlist",
+      "src/librsi/exchange/bridge.py::Recipient.bind",
+      "tests/exchange_performance.py::measure",
+      "docs/implementation/exchange/packing_check.py::score",
+      "docs/implementation/exchange/followup.py::pilot",
+      "docs/implementation/exchange/followup.py::reserve_study",
+      "docs/implementation/exchange/reconcile.py::selection",
+      "docs/implementation/exchange/public_check.py::validate"
+    ],
+    "tests": [
+      "tests/test_exchange_example.py::test_packing_uses_exact_scores_and_honors_the_counterexample",
+      "tests/test_exchange_bridge.py::test_refresh_offline_and_revocation_preserve_history_but_drop_permission",
+      "tests/test_exchange_http.py::test_batched_lookup_finds_older_applicable_results_without_sending_the_profile",
+      "tests/test_audit_exchange.py::test_earlier_exchange_pilots_keep_losses_and_the_cost_of_local_screening",
+      "tests/test_audit_exchange.py::test_restored_server_and_public_exercise_used_the_earlier_exchange_kit"
+    ],
+    "verdict": "inconclusive",
+    "finding": "The packing test checks 512 shifted losses, disagreement and withdrawal. Prior 0.3.0 receipts show 2 and 20 batched requests for 24 and 240 releases. Recalculation from build f20b6b96f78c gives tied packing quality and a 22.36 percentage point scheduling loss after the shift. On mixed scheduling, build d7885dd84b28 tied local quality with a reserve costing 9.90 dollars more.",
+    "gap": "Six campaign pairs per setting and eight triples per load used generated tasks and simulated charges. The reserve improved on extra publisher data but its campaign interval spans zero. No incremental advantage over local screening or current installed transfer performance is established."
+  },
+  "REV-4": {
+    "source": [
+      "docs/implementation/exchange/verify.py::verify_dist",
+      "docs/implementation/exchange/verify.py::summarize",
+      "docs/implementation/exchange/reconcile.py::full",
+      "docs/implementation/exchange/reconcile.py::installed",
+      "docs/implementation/exchange/followup.py::add_passes",
+      "docs/implementation/exchange/followup.py::coverage",
+      "tests/block26_release_audit.py::audit_distributions",
+      "tools/check_install.py::installed_files"
+    ],
+    "tests": [
+      "tests/test_exchange_release.py::test_only_reviewed_exchange_assets_ship",
+      "tests/test_exchange_release.py::test_verified_inputs_and_original_coverage_are_immutable",
+      "tests/test_block26_release_gate.py::test_source_tree_metadata_exports_and_license_gate_are_exact",
+      "tests/test_block26_release_gate.py::test_source_distribution_requires_the_exact_reviewed_lock",
+      "tests/test_audit_exchange.py::test_earlier_exchange_corrections_and_timings_keep_distinct_builds"
+    ],
+    "verdict": "partial",
+    "finding": "The archived 0.3.0 final wheel 64a55c850e7a belongs to inventory f61c5c20468e. Checks match both recorded builds at each stage and retain the two original failures. The combined 2,226 cases include focused corrective runs and eight new controls. The archived coverage calculation replaces counts for the two corrected modules. Source tests verify the license, exports, locked dependencies and static assets.",
+    "gap": "Those receipts combine earlier builds. The present checkout has no matching repeated builds, independent installation, installed examples or complete coverage and case inventory under this release gate."
+  }
+}

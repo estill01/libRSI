@@ -1588,17 +1588,15 @@ Deletion candidates report quality gain separately from cost savings and must pa
 
 ### ECO-001
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Extend existing runtime budgets to support hierarchical resource accounting. Nested accounting reconciles after restart without exceeding caps
 
-The runtime bridge projects additive caps and imports a native action invoice by root. Shared ledger checks precede mutation of every ancestor. Tests exhaust a concurrent parent cap, preserve child limits on restart and reject an extra fractional charge even under low host decimal precision.
+The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill.
 
-**Limit** — The legacy native import calls the pre-dispatch charge path for work already performed. A cancelled or expired account or an over-cap invoice can reject that cost before recording it. The tested native import covers only in-budget settlement.
+**Implementation** — [`Budget.runtime_budget`](../../../src/librsi/resources/ledger.py#L75), [`Ledger._apply`](../../../src/librsi/resources/ledger.py#L261), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L414), [`Ledger.account_result`](../../../src/librsi/resources/ledger.py#L350), [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L320), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L286)
 
-**Implementation** — [`Budget.runtime_budget`](../../../src/librsi/resources/ledger.py#L75), [`Ledger._apply`](../../../src/librsi/resources/ledger.py#L261), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L388), [`Ledger.account_result`](../../../src/librsi/resources/ledger.py#L324)
-
-**Assertions** — [`test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items`](../../../tests/test_resources.py#L166), [`test_nested_caps_rollback_and_durable_deduplication`](../../../tests/test_resources.py#L47), [`test_one_shared_budget_across_concurrent_nested_model_invocations`](../../../tests/test_resources.py#L25), [`test_meter_totals_and_caps_are_independent_of_host_decimal_precision`](../../../tests/test_audit_controls.py#L67)
+**Assertions** — [`test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items`](../../../tests/test_resources.py#L166), [`test_nested_caps_rollback_and_durable_deduplication`](../../../tests/test_resources.py#L47), [`test_one_shared_budget_across_concurrent_nested_model_invocations`](../../../tests/test_resources.py#L25), [`test_meter_totals_and_caps_are_independent_of_host_decimal_precision`](../../../tests/test_audit_controls.py#L67), [`test_late_action_is_recorded_once_before_stopping`](../../../tests/test_audit_invoices.py#L31), [`test_overrun_blocks_authority_without_losing_other_meters`](../../../tests/test_audit_invoices.py#L55), [`test_concurrent_retries_do_not_reopen_a_late_invoice`](../../../tests/test_audit_invoices.py#L75), [`test_worker_failure_reconciles_overrun_and_freezes_siblings`](../../../tests/test_audit_invoices.py#L94), [`test_replayed_overrun_failure_cannot_reopen_or_retry`](../../../tests/test_audit_invoices.py#L135)
 
 ### ECO-002
 
@@ -1608,7 +1606,7 @@ Track model calls, tokens, execution time, monetary cost, memory and computation
 
 The ledger sums calls, tokens, evaluations, compute and cost, tracks the largest reported working set and measures elapsed wall time once. Tests settle concurrent reservations, preserve all billed costs on a late reply and keep an expired fractional deadline closed after the clock origin changes.
 
-**Implementation** — [`Ledger._apply`](../../../src/librsi/resources/ledger.py#L261), [`Ledger._duration`](../../../src/librsi/resources/ledger.py#L192), [`_Reservation.settle`](../../../src/librsi/resources/ledger.py#L127), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L388)
+**Implementation** — [`Ledger._apply`](../../../src/librsi/resources/ledger.py#L261), [`Ledger._duration`](../../../src/librsi/resources/ledger.py#L192), [`_Reservation.settle`](../../../src/librsi/resources/ledger.py#L127), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L414)
 
 **Assertions** — [`test_provider_reservations_include_simultaneous_work_and_settle_once`](../../../tests/test_resources.py#L110), [`test_ledger_clock_checkpoints_and_cancellation`](../../../tests/test_resources.py#L73), [`test_ext_021_fixed`](../../../tests/test_spending_policies.py#L49), [`test_resume_preserves_elapsed_interval_when_clock_origin_changes`](../../../tests/test_audit_controls.py#L84), [`test_model_settles_the_entire_invoice_before_reporting_failure`](../../../tests/test_audit_controls.py#L13)
 
@@ -1632,7 +1630,7 @@ Prevent duplicated accounting of shared computations. Nested accounting reconcil
 
 The first operation ID pays once across sibling accounts and conflicting duplicate amounts fail. Tests replay the invoice after restart, restore an interrupted ticket without another model charge and prevent a paid ticket from authorizing a new callback on a stopped branch.
 
-**Implementation** — [`Ledger.charge`](../../../src/librsi/resources/ledger.py#L292), [`Ledger.account_result`](../../../src/librsi/resources/ledger.py#L324), [`Ledger.checkpoint`](../../../src/librsi/resources/ledger.py#L362), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L388), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L280)
+**Implementation** — [`Ledger.charge`](../../../src/librsi/resources/ledger.py#L298), [`Ledger.account_result`](../../../src/librsi/resources/ledger.py#L350), [`Ledger.checkpoint`](../../../src/librsi/resources/ledger.py#L388), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L414), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L280)
 
 **Assertions** — [`test_nested_caps_rollback_and_durable_deduplication`](../../../tests/test_resources.py#L47), [`test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items`](../../../tests/test_resources.py#L166), [`test_interrupt_pending_provider_restores_exact_ticket_and_last_charge`](../../../tests/test_search_engine.py#L421), [`test_interrupted_search_never_reissues_work_from_a_stopped_branch`](../../../tests/test_audit_controls.py#L117)
 
@@ -1704,7 +1702,7 @@ Support checkpointing and continuation of valuable incomplete investigations. Ne
 
 Search recovery replays observations and restores pending tickets under the original invoices. Tests complete a partially observed parallel batch without new charges, reject work on stopped branches and resume a qualified selector decision from its saved digest with an exact evaluation count.
 
-**Implementation** — [`Ledger.checkpoint`](../../../src/librsi/resources/ledger.py#L362), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L388), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L157), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L280), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L148)
+**Implementation** — [`Ledger.checkpoint`](../../../src/librsi/resources/ledger.py#L388), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L414), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L157), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L280), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L148)
 
 **Assertions** — [`test_interrupt_pending_provider_restores_exact_ticket_and_last_charge`](../../../tests/test_search_engine.py#L421), [`test_resume_partly_completed_parallel_batch`](../../../tests/test_search_engine.py#L455), [`test_interrupted_search_never_reissues_work_from_a_stopped_branch`](../../../tests/test_audit_controls.py#L117), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24)
 
@@ -2054,7 +2052,7 @@ Implement durable experiment queues and resource-aware scheduling. Test cancella
 
 SQLite persists prioritized work and the coordinator checks capabilities, live resource use and reserved budgets. Tests cover reopened jobs, cancelled reservations, exact fractional limits and a second capability becoming eligible after a refund.
 
-**Implementation** — [`ExperimentQueue.submit`](../../../src/librsi/distributed/queue.py#L119), [`ExperimentQueue.claim`](../../../src/librsi/distributed/queue.py#L220), [`ExperimentQueue._available`](../../../src/librsi/distributed/queue.py#L177), [`ExperimentQueue._affordable`](../../../src/librsi/distributed/queue.py#L188), [`run_workers`](../../../src/librsi/distributed/workers.py#L105)
+**Implementation** — [`ExperimentQueue.submit`](../../../src/librsi/distributed/queue.py#L123), [`ExperimentQueue.claim`](../../../src/librsi/distributed/queue.py#L224), [`ExperimentQueue._available`](../../../src/librsi/distributed/queue.py#L181), [`ExperimentQueue._affordable`](../../../src/librsi/distributed/queue.py#L192), [`run_workers`](../../../src/librsi/distributed/workers.py#L105)
 
 **Assertions** — [`test_scheduler_uses_capabilities_priority_and_concurrent_capacity`](../../../tests/test_distributed.py#L105), [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_fractional_concurrent_capacity_is_exact_at_the_limit`](../../../tests/test_audit_runtime.py#L156), [`test_heterogeneous_workers_revisit_work_blocked_by_a_reservation`](../../../tests/test_audit_runtime.py#L119), [`test_deadlines_expiration_and_cancellation_fence_results`](../../../tests/test_distributed.py#L150), [`test_host_decimal_precision_cannot_overbook_workers_or_investigations`](../../../tests/test_audit_runtime.py#L294)
 
@@ -2066,7 +2064,7 @@ Support parallel candidate evaluation and independent investigations. Test cance
 
 Two synchronized slots measure ten configurations across two investigations. Tests check one result per job, separate usage totals and progress reads. Heterogeneous workers recheck eligibility after the other worker settles a temporary reservation.
 
-**Implementation** — [`run_workers`](../../../src/librsi/distributed/workers.py#L105), [`run_one`](../../../src/librsi/distributed/workers.py#L48), [`ExperimentQueue.usage`](../../../src/librsi/distributed/queue.py#L375)
+**Implementation** — [`run_workers`](../../../src/librsi/distributed/workers.py#L105), [`run_one`](../../../src/librsi/distributed/workers.py#L48), [`ExperimentQueue.usage`](../../../src/librsi/distributed/queue.py#L397)
 
 **Assertions** — [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_heterogeneous_workers_revisit_work_blocked_by_a_reservation`](../../../tests/test_audit_runtime.py#L119), [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218)
 
@@ -2078,7 +2076,7 @@ Implement worker capability discovery. Test cancellation, failure, duplicate and
 
 Claim and renewal register a worker document and last-seen time. Tests verify age filtering, refusal of a changed capacity under the same identity, scoped assignments and matching across distinct environments.
 
-**Implementation** — [`ExperimentQueue._register`](../../../src/librsi/distributed/queue.py#L155), [`ExperimentQueue.workers`](../../../src/librsi/distributed/queue.py#L165), [`Worker._accepts`](../../../src/librsi/distributed/contracts.py#L68)
+**Implementation** — [`ExperimentQueue._register`](../../../src/librsi/distributed/queue.py#L159), [`ExperimentQueue.workers`](../../../src/librsi/distributed/queue.py#L169), [`Worker._accepts`](../../../src/librsi/distributed/contracts.py#L68)
 
 **Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_scheduler_uses_capabilities_priority_and_concurrent_capacity`](../../../tests/test_distributed.py#L105), [`test_authorized_investigation_scope_filters_claims`](../../../tests/test_distributed.py#L415), [`test_input_validation_and_idempotent_ownership`](../../../tests/test_distributed.py#L368), [`test_remote_assignment_is_checked_against_capacity_and_authorized_scope`](../../../tests/test_audit_runtime.py#L51)
 
@@ -2102,7 +2100,7 @@ Preserve exact execution identities and experimental environments. Test cancella
 
 The experiment digest covers the inputs, budget and environment. Lease lookup checks worker, job, token and attempt. Tests reject forged inputs and identities, boolean or fractional generations, invalid expiries and corrupted stored results.
 
-**Implementation** — [`Experiment.root`](../../../src/librsi/distributed/contracts.py#L142), [`Lease.__post_init__`](../../../src/librsi/distributed/contracts.py#L155), [`ExperimentQueue._lookup`](../../../src/librsi/distributed/queue.py#L255), [`_check_assignment`](../../../src/librsi/distributed/workers.py#L21)
+**Implementation** — [`Experiment.root`](../../../src/librsi/distributed/contracts.py#L142), [`Lease.__post_init__`](../../../src/librsi/distributed/contracts.py#L155), [`ExperimentQueue._lookup`](../../../src/librsi/distributed/queue.py#L259), [`_check_assignment`](../../../src/librsi/distributed/workers.py#L21)
 
 **Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_remote_rpc_round_trip_and_identity`](../../../tests/test_distributed.py#L263), [`test_invalid_remote_lease_fields_do_not_authorize_work`](../../../tests/test_audit_runtime.py#L95), [`test_remote_assignment_is_checked_against_capacity_and_authorized_scope`](../../../tests/test_audit_runtime.py#L51), [`test_tampering_and_invalid_schema_are_detected`](../../../tests/test_distributed.py#L319)
 
@@ -2114,7 +2112,7 @@ Implement worker failure detection, retries and recovery. Test cancellation, fai
 
 Expiry charges the lost attempt at its ceiling and can requeue the same experiment under a fresh token. Tests reopen the database, reject late results, retry a timeout, terminate on invalid output and enforce the attempt cap.
 
-**Implementation** — [`ExperimentQueue._recover`](../../../src/librsi/distributed/queue.py#L362), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L282), [`ExperimentQueue.renew`](../../../src/librsi/distributed/queue.py#L271), [`run_one`](../../../src/librsi/distributed/workers.py#L48)
+**Implementation** — [`ExperimentQueue._recover`](../../../src/librsi/distributed/queue.py#L384), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L286), [`ExperimentQueue.renew`](../../../src/librsi/distributed/queue.py#L275), [`run_one`](../../../src/librsi/distributed/workers.py#L48)
 
 **Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218), [`test_deadlines_expiration_and_cancellation_fence_results`](../../../tests/test_distributed.py#L150), [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207)
 
@@ -2126,7 +2124,7 @@ Support coordinated cancellation and hierarchical budgets. Test cancellation, fa
 
 A group ledger reserves each concurrent attempt, reconciles actual usage and charges revoked attempts conservatively. Tests check nested costs and token limits, simultaneous memory at the decimal cap, deadline expiry and heartbeat cancellation reaching a child ledger. A low-precision host cannot overbook either memory or worker capacity.
 
-**Implementation** — [`ExperimentQueue._affordable`](../../../src/librsi/distributed/queue.py#L188), [`ExperimentQueue._stop`](../../../src/librsi/distributed/queue.py#L345), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L282), [`run_one`](../../../src/librsi/distributed/workers.py#L48)
+**Implementation** — [`ExperimentQueue._affordable`](../../../src/librsi/distributed/queue.py#L192), [`ExperimentQueue._stop`](../../../src/librsi/distributed/queue.py#L367), [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L286), [`run_one`](../../../src/librsi/distributed/workers.py#L48)
 
 **Assertions** — [`test_concurrent_reservations_account_for_nested_spend_and_refund`](../../../tests/test_distributed.py#L124), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239), [`test_deadlines_expiration_and_cancellation_fence_results`](../../../tests/test_distributed.py#L150), [`test_fractional_concurrent_capacity_is_exact_at_the_limit`](../../../tests/test_audit_runtime.py#L156), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246), [`test_host_decimal_precision_cannot_overbook_workers_or_investigations`](../../../tests/test_audit_runtime.py#L294)
 
@@ -2138,7 +2136,7 @@ Implement distributed persistence with concurrency and transaction guarantees. T
 
 The coordinator opens an immediate SQLite transaction per operation. Eight independently opened coordinators produce one claimant. Tests retry a rejected invoice, acknowledge an identical outcome after reopening and detect damaged records and a changed schema.
 
-**Implementation** — [`ExperimentQueue._transaction`](../../../src/librsi/distributed/queue.py#L81), [`ExperimentQueue.claim`](../../../src/librsi/distributed/queue.py#L220), [`ExperimentQueue.finish`](../../../src/librsi/distributed/queue.py#L312), [`initialize`](../../../src/librsi/distributed/schema.py#L37)
+**Implementation** — [`ExperimentQueue._transaction`](../../../src/librsi/distributed/queue.py#L85), [`ExperimentQueue.claim`](../../../src/librsi/distributed/queue.py#L224), [`ExperimentQueue.finish`](../../../src/librsi/distributed/queue.py#L334), [`initialize`](../../../src/librsi/distributed/schema.py#L37)
 
 **Assertions** — [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207), [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_concurrent_reservations_account_for_nested_spend_and_refund`](../../../tests/test_distributed.py#L124), [`test_tampering_and_invalid_schema_are_detected`](../../../tests/test_distributed.py#L319)
 
@@ -2152,7 +2150,7 @@ The queue accepts one exact published outcome and fences each native target snap
 
 **Limit** — The fence covers coordinator publication. A lost attempt can execute again, so external effects still rely on a pure evaluator or a host idempotency barrier keyed by the experiment root.
 
-**Implementation** — [`ExperimentQueue.finish`](../../../src/librsi/distributed/queue.py#L312), [`ExperimentQueue.begin_application`](../../../src/librsi/distributed/queue.py#L436), [`ExperimentQueue.finish_application`](../../../src/librsi/distributed/queue.py#L463)
+**Implementation** — [`ExperimentQueue.finish`](../../../src/librsi/distributed/queue.py#L334), [`ExperimentQueue.begin_application`](../../../src/librsi/distributed/queue.py#L458), [`ExperimentQueue.finish_application`](../../../src/librsi/distributed/queue.py#L485)
 
 **Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207), [`test_application_fence_requires_native_resolution_across_process_restart`](../../../tests/test_distributed.py#L340), [`test_failed_application_needs_current_state_before_releasing_the_fence`](../../../tests/test_distributed.py#L437)
 
@@ -2164,7 +2162,7 @@ Support ongoing operation while improvement investigations execute. Test cancell
 
 A remote worker holds an experiment open while the active callable continues serving new inputs. Tests inspect its running state, cancel the investigation, reject the late result and confirm the serving configuration and profile history stayed unchanged.
 
-**Implementation** — [`run_one`](../../../src/librsi/distributed/workers.py#L48), [`ExperimentQueue.inspect`](../../../src/librsi/distributed/queue.py#L388), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L312)
+**Implementation** — [`run_one`](../../../src/librsi/distributed/workers.py#L48), [`ExperimentQueue.inspect`](../../../src/librsi/distributed/queue.py#L410), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L312)
 
 **Assertions** — [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246)
 
@@ -3108,7 +3106,7 @@ Four isolated profiles yield identical goal, metric, policy and outcome roots. P
 
 **Limit** — The trusted Python controller intentionally returns provider evidence containing the fixture label. Public transport checks establish redaction only at the service boundary.
 
-**Implementation** — [`Sessions.report`](../../../src/librsi/sessions/controller.py#L261), [`RegisteredSessions.request`](../../../src/librsi/service/sessions.py#L424), [`_view`](../../../src/librsi/service/sessions.py#L85), [`_run`](../../../src/librsi/cli/main.py#L91), [`create_http_app`](../../../src/librsi/http/app.py#L94), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44)
+**Implementation** — [`Sessions.report`](../../../src/librsi/sessions/controller.py#L261), [`RegisteredSessions.request`](../../../src/librsi/service/sessions.py#L424), [`_view`](../../../src/librsi/service/sessions.py#L85), [`_run`](../../../src/librsi/cli/main.py#L96), [`create_http_app`](../../../src/librsi/http/app.py#L94), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44)
 
 **Assertions** — [`test_ext_027_interfaces`](../../../tests/test_improvement_sessions.py#L33), [`test_independent_transport_runs_share_the_mixed_contract`](../../../tests/test_improvement_sessions.py#L365), [`test_legacy_risk_fields_preserve_exact_actions_and_semantic_roots`](../../../tests/test_historical_actions.py#L14)
 
@@ -3526,7 +3524,7 @@ Shared baselines and paired workload IDs match. A cost mismatch, free training s
 
 Comparator checks reject unmatched baselines, access, billing, free fitting and a missing timeout. A three-arm hand calculation checks equal starting quality and retained quality at each actual cost, including setup and a timeout.
 
-**Implementation** — [`audit`](../../../benchmarks/discovery/evidence.py#L74), [`_check_selection`](../../../benchmarks/discovery/results.py#L31), [`_panel`](../../../benchmarks/discovery/results.py#L186)
+**Implementation** — [`audit`](../../../benchmarks/discovery/evidence.py#L129), [`_check_selection`](../../../benchmarks/discovery/results.py#L31), [`_panel`](../../../benchmarks/discovery/results.py#L186)
 
 **Assertions** — [`test_dsc_007_comparisons`](../../../tests/test_dsc_design.py#L82), [`test_common_checkpoints_bill_setup_and_timeouts`](../../../tests/test_audit_discovery.py#L71)
 
@@ -3538,7 +3536,7 @@ On a hand-calculated panel, a failed arm stays in the denominator. Correlated se
 
 One failure in two observations gives quality 0.4 and target success 0.5. Two seeds per entity still count as 20 groups. Adjusted intervals distinguish benefit, harm, practical equivalence and uncertainty.
 
-**Implementation** — [`quality`](../../../benchmarks/discovery/evidence.py#L164), [`paired`](../../../benchmarks/discovery/evidence.py#L125)
+**Implementation** — [`quality`](../../../benchmarks/discovery/evidence.py#L219), [`paired`](../../../benchmarks/discovery/evidence.py#L180)
 
 **Assertions** — [`test_dsc_008_estimands`](../../../tests/test_dsc_design.py#L103)
 
@@ -3556,17 +3554,15 @@ Admission blocks a residual feature, an altered outcome and a reused audit. Fixe
 
 ### DSC-010
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 Rebuild a summary from raw records in a clean process. A removed failed run, altered price or modified input fails reconciliation. Restricted data stays private behind a resolvable manifest.
 
-A fresh Python process verifies the file manifest and reconstructs the failed count. Replacing the raw bundle with different costs, attempts or panels fails the digest check.
+A fresh Python process verifies the file manifest and reconstructs the failed count. Replacing the raw bundle with different costs, attempts or panels fails the digest check. The exporter copies only the four pinned public files. A zero-attempt archive verifies without private access. The keyed reference requires host permission, the correct release root and matching bytes. Tests reject substitutions, links and revoked access.
 
-**Limit** — The fixture contains only public records. It never resolves a restricted reference under authorization or checks that private data stays outside the bundle.
+**Implementation** — [`manifest`](../../../benchmarks/discovery/evidence.py#L85), [`verify`](../../../benchmarks/discovery/evidence.py#L95), [`audit`](../../../benchmarks/discovery/evidence.py#L129), [`prepare`](../../../benchmarks/discovery/archive.py#L133), [`resolve_input`](../../../benchmarks/discovery/archive.py#L237), [`RestrictedInput.resolve`](../../../benchmarks/discovery/evidence.py#L65)
 
-**Implementation** — [`manifest`](../../../benchmarks/discovery/evidence.py#L33), [`verify`](../../../benchmarks/discovery/evidence.py#L41), [`audit`](../../../benchmarks/discovery/evidence.py#L74)
-
-**Assertions** — [`test_dsc_010_archive`](../../../tests/test_dsc_design.py#L144)
+**Assertions** — [`test_dsc_010_archive`](../../../tests/test_dsc_design.py#L144), [`test_export_never_copies_unregistered_private_inputs`](../../../tests/test_audit_journey.py#L36), [`test_export_rejects_substituted_public_input`](../../../tests/test_audit_journey.py#L64), [`test_private_reference_requires_host_permission_and_unchanged_bytes`](../../../tests/test_audit_journey.py#L82)
 
 ## B36 · System onboarding and isolated execution
 
@@ -3758,17 +3754,15 @@ Unobserved rejected actions retain null rewards and regret. Three fully observed
 
 ### DSC-026
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 A parameter-only run remains in its scope. A plateau with broader permission proposes the next useful space. A low-cost direct route can skip a level. Each change retains original goals and previous results.
 
-A parameter-only menu blocks architecture. Plateau advice changes to implementation or a cheaper direct architecture route. History fingerprints and version-specific coverage preserve prior observations.
+A parameter-only menu blocks architecture. Plateau advice changes to implementation or a cheaper direct architecture route. History fingerprints and version-specific coverage preserve prior observations. A host callback responds to measured plateaus in a complete controller run. The checkpoint preserves the goal, prior rounds and receipts when staying at parameters, crossing all four levels or skipping implementation for a cheaper architecture.
 
-**Limit** — The test checks recommendations and a history digest. It does not execute each transition through the controller and verify retained results and goal identity at every level.
+**Implementation** — [`recommend_space`](../../../src/librsi/discovery/_spaces.py#L51), [`Authority.decide`](../../../src/librsi/discovery/_spaces.py#L217), [`extend`](../../../src/librsi/discovery/decisions.py#L51), [`decide_review`](../../../src/librsi/discovery/consent.py#L116)
 
-**Implementation** — [`recommend_space`](../../../src/librsi/discovery/_spaces.py#L51), [`Authority.decide`](../../../src/librsi/discovery/_spaces.py#L217)
-
-**Assertions** — [`test_dsc_026_levels`](../../../tests/test_dsc_invention.py#L28), [`test_dsc_031_scope`](../../../tests/test_dsc_invention.py#L506)
+**Assertions** — [`test_dsc_026_levels`](../../../tests/test_dsc_invention.py#L28), [`test_dsc_031_scope`](../../../tests/test_dsc_invention.py#L506), [`test_plateau_through_controller_keeps_goal_and_prior_results`](../../../tests/test_audit_journey.py#L162)
 
 ### DSC-027
 
@@ -3820,17 +3814,15 @@ An isolated worker measures the baseline and candidate. An explicit write to a c
 
 ### DSC-031
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 Denial retains the best qualified result. A replayed expansion cannot grant more spend. Changed objective or evaluator triggers a separately qualified comparison and cannot borrow stale approval.
 
-Denial retains the incumbent. Replaying consent preserves the ledger and allowance, and changing the goal, evaluator or checkpoint invalidates approval.
+Denial retains the incumbent. Replaying consent preserves the ledger and allowance, and changing the goal, evaluator or checkpoint invalidates approval. Changes to the evaluator or objective invalidate earlier consent. Fresh confirmation, verification and audit panels have distinct exposures. Both invoices replay and repeated consent adds no spend.
 
-**Limit** — The scope test stops at rejection. It does not follow the revised objective or evaluator through an independently qualified replacement comparison.
+**Implementation** — [`Authority.decide`](../../../src/librsi/discovery/_spaces.py#L217), [`decide_review`](../../../src/librsi/discovery/consent.py#L116), [`admit`](../../../src/librsi/sessions/planning.py#L825), [`Sessions.review_scope`](../../../src/librsi/sessions/controller.py#L553)
 
-**Implementation** — [`Authority.decide`](../../../src/librsi/discovery/_spaces.py#L217), [`decide_review`](../../../src/librsi/discovery/consent.py#L116), [`admit`](../../../src/librsi/sessions/planning.py#L825)
-
-**Assertions** — [`test_dsc_031_scope`](../../../tests/test_dsc_invention.py#L506), [`test_dsc_051_interrupt`](../../../tests/test_dsc_controller.py#L527), [`test_dsc_002_contract`](../../../tests/test_dsc_contracts.py#L66)
+**Assertions** — [`test_dsc_031_scope`](../../../tests/test_dsc_invention.py#L506), [`test_dsc_051_interrupt`](../../../tests/test_dsc_controller.py#L527), [`test_dsc_002_contract`](../../../tests/test_dsc_contracts.py#L66), [`test_changed_contract_requires_a_separate_qualified_comparison`](../../../tests/test_audit_journey.py#L254)
 
 ## B40 · Information, labels and preferences
 
@@ -4208,17 +4200,15 @@ Wide and narrow contexts select different generators at the same unit budget. Th
 
 ### DSC-062
 
-**partial** · Earlier register verified · Evidence class R
+**covered** · Earlier register verified · Evidence class R
 
 Compare stable, shifted, delayed and exhausted streams. Report missed breakthroughs, wasted spend, realized reuse and lost opportunities. A low-reuse veto returns unused budget to direct work.
 
-The synthetic streams distinguish stable reuse, switching, waiting, buying information and stopping. Comparable metrics count reuse, missed targets, wasted expenditure and opportunity gaps. At low reuse the policy chooses direct work.
+The synthetic streams distinguish stable reuse, switching, waiting, buying information and stopping. Comparable metrics count reuse, missed targets, wasted expenditure and opportunity gaps. At low reuse the policy chooses direct work. With twelve units, one expected use leads to four additional direct evaluations. Ten uses fund reuse and leave no balance. Replaying either comparison adds no charge.
 
-**Limit** — The low-reuse check ends at the recommendation. It does not verify actual budget release and subsequent direct spending on a shared account.
+**Implementation** — [`ResearchPolicy.choose`](../../../src/librsi/discovery/_policy.py#L343), [`Governance.qualify`](../../../src/librsi/discovery/_research_control.py#L160), [`comparison_metrics`](../../../src/librsi/discovery/learning.py#L95), [`compare`](../../../src/librsi/discovery/_comparison.py#L46), [`Ledger.charge`](../../../src/librsi/resources/ledger.py#L298)
 
-**Implementation** — [`ResearchPolicy.choose`](../../../src/librsi/discovery/_policy.py#L343), [`Governance.qualify`](../../../src/librsi/discovery/_research_control.py#L160), [`comparison_metrics`](../../../src/librsi/discovery/learning.py#L95)
-
-**Assertions** — [`test_dsc_062_persistence`](../../../tests/test_dsc_learning.py#L299)
+**Assertions** — [`test_dsc_062_persistence`](../../../tests/test_dsc_learning.py#L299), [`test_low_reuse_returns_shared_capacity_to_direct_work`](../../../tests/test_audit_journey.py#L327)
 
 ### DSC-063
 
@@ -4270,7 +4260,7 @@ The four clients return the same normalized report and one four-dollar bill for 
 
 **Limit** — The CLI negatives exercise stale plans only. A foreign profile and an unauthorized path are not each tested through every transport.
 
-**Implementation** — [`RegisteredDiscovery._dispatch`](../../../src/librsi/service/discovery.py#L164), [`main`](../../../src/librsi/cli/main.py#L158), [`create_http_app`](../../../src/librsi/http/app.py#L94), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44)
+**Implementation** — [`RegisteredDiscovery._dispatch`](../../../src/librsi/service/discovery.py#L164), [`main`](../../../src/librsi/cli/main.py#L168), [`create_http_app`](../../../src/librsi/http/app.py#L94), [`create_mcp_server`](../../../src/librsi/mcp/server.py#L44)
 
 **Assertions** — [`test_dsc_066_transports`](../../../tests/test_dsc_interfaces.py#L106)
 
@@ -4346,7 +4336,7 @@ An independent checker validates equivalent outputs and catches a planted cancel
 
 The numerical checker catches cancellation and nonfinite output against reference values. It checks 128 scalar operations, compilation and repeated warm timing. The retained hardware record and seven batches per case support the archived latency and error summaries.
 
-**Implementation** — [`Kernel.evaluate`](../../../benchmarks/discovery/computation.py#L72), [`equivalent`](../../../benchmarks/discovery/computation.py#L40), [`_timed`](../../../benchmarks/discovery/computation.py#L28), [`_host`](../../../benchmarks/discovery/archive.py#L65)
+**Implementation** — [`Kernel.evaluate`](../../../benchmarks/discovery/computation.py#L72), [`equivalent`](../../../benchmarks/discovery/computation.py#L40), [`_timed`](../../../benchmarks/discovery/computation.py#L28), [`_host`](../../../benchmarks/discovery/archive.py#L72)
 
 **Assertions** — [`test_dsc_072_math`](../../../tests/test_dsc_workloads.py#L97), [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
 
@@ -4358,7 +4348,7 @@ Apply each artifact to a clean tree. Reproduce functional tests, throughput, tai
 
 Each software build copies the pinned package into a fresh directory and checks normalization and error behavior. A broken fast implementation fails. Repeated interleaved records expose throughput, p95 and peak Python allocation. The retained cache matched the adaptive choice.
 
-**Implementation** — [`build`](../../../benchmarks/discovery/computation.py#L132), [`Software.evaluate`](../../../benchmarks/discovery/computation.py#L215), [`_collect`](../../../benchmarks/discovery/archive.py#L221), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L166)
+**Implementation** — [`build`](../../../benchmarks/discovery/computation.py#L132), [`Software.evaluate`](../../../benchmarks/discovery/computation.py#L215), [`_collect`](../../../benchmarks/discovery/archive.py#L284), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L166)
 
 **Assertions** — [`test_dsc_073_software`](../../../tests/test_dsc_workloads.py#L112), [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
 
@@ -4384,7 +4374,7 @@ The fitted pipeline is tied to training identities. The fixture detects an alter
 
 **Limit** — The comparison code forbids tuning after final exposure, but the ML test does not inject final-split tuning and verify that the run is invalidated.
 
-**Implementation** — [`Predictive.fit`](../../../benchmarks/discovery/applications.py#L266), [`verify_training`](../../../benchmarks/discovery/measurements.py#L110), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L166), [`audit`](../../../benchmarks/discovery/evidence.py#L74)
+**Implementation** — [`Predictive.fit`](../../../benchmarks/discovery/applications.py#L266), [`verify_training`](../../../benchmarks/discovery/measurements.py#L110), [`diagnostics`](../../../benchmarks/discovery/measurements.py#L166), [`audit`](../../../benchmarks/discovery/evidence.py#L129)
 
 **Assertions** — [`test_dsc_075_ml`](../../../tests/test_dsc_workloads.py#L150), [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
 
@@ -4478,7 +4468,7 @@ Both historical archives independently reconcile 9,987 attempts each across seve
 
 **Limit** — No fresh run of the current candidate is established by the archives. A genuine recorded observation cannot be distinguished from one fabricated with valid-looking provenance solely by recomputing its score.
 
-**Implementation** — [`_recompute`](../../../benchmarks/discovery/archive.py#L331), [`check`](../../../benchmarks/discovery/archive.py#L423), [`score`](../../../benchmarks/discovery/results.py#L302), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L37)
+**Implementation** — [`_recompute`](../../../benchmarks/discovery/archive.py#L394), [`check`](../../../benchmarks/discovery/archive.py#L486), [`score`](../../../benchmarks/discovery/results.py#L302), [`verify_observation`](../../../benchmarks/discovery/measurements.py#L37)
 
 **Assertions** — [`test_dsc_082_run`](../../../tests/test_dsc_outcomes.py#L55)
 
@@ -4518,7 +4508,7 @@ A clean rerun on frozen records reproduces the scorecard. A new version with a p
 
 The offline fixture blocks socket connections while rebuilding the scorecard. A planted failure marks retrieval replication as regressed. A new seed changes the protocol root and the frozen archive rejects overwrites.
 
-**Implementation** — [`check`](../../../benchmarks/discovery/archive.py#L423), [`compare`](../../../benchmarks/discovery/archive.py#L430), [`prepare`](../../../benchmarks/discovery/archive.py#L104)
+**Implementation** — [`check`](../../../benchmarks/discovery/archive.py#L486), [`compare`](../../../benchmarks/discovery/archive.py#L493), [`prepare`](../../../benchmarks/discovery/archive.py#L133)
 
 **Assertions** — [`test_dsc_085_recurring`](../../../tests/test_dsc_outcomes.py#L188)
 
@@ -4594,75 +4584,157 @@ The validator binds discovery criteria to executed node variants, evidence diges
 
 ### REV-1
 
-**unreviewed** · Earlier register verified · Evidence class X
+**covered** · Earlier register verified · Evidence class X
 
 Every predecessor block and ID resolves. Preserve original input hashes, receipts, study outcomes and all test cases.
 
+The earlier 0.3.0 Exchange review mapped the Discovery predecessor to 362 items in 51 blocks. The archive check resolves those IDs, verifies linked source hashes, matches selectors to the 2,034 saved cases and checks five studies against their raw and summary hashes. Only 90 items carry Discovery task receipts. The original recursive advantage result remains inconclusive.
+
+**Implementation** — [`inventory`](../../../docs/implementation/verify_predecessor.py#L50), [`reconstruct`](../../../docs/implementation/verify_predecessor.py#L115), [`measured`](../../../docs/implementation/discovery_evidence.py#L114), [`trace`](../../../docs/implementation/exchange/reconcile.py#L112)
+
+**Assertions** — [`test_exchange_crosswalk_resolves_the_archived_program_and_its_measured_cases`](../../../tests/test_audit_exchange.py#L23), [`test_verified_inputs_and_original_coverage_are_immutable`](../../../tests/test_exchange_release.py#L53), [`test_original_copy_never_replaces_history_or_new_modules`](../../../tests/test_exchange_release.py#L68), [`test_dsc_090_evidence`](../../../tests/test_dsc_release.py#L334)
+
 ### REV-2
 
-**unreviewed** · Earlier register verified · Evidence class X
+**covered** · Earlier register verified · Evidence class X
 
 The host respects local losses and independent claims, profiles survive restart and funding matches quoted prerequisites, scope and audit costs.
 
+The earlier 0.3.0 integration receipts cover the host and session paths. The regression assertions give no recursive or transfer reward after a secondary loss, refuse a failed fallback after interruption and block reused trial groups in both directions. Scope approvals price setup and replacement separately, spend 13 dollars including audit and recheck funding after another session claims the evidence.
+
+**Implementation** — [`_development`](../../../src/librsi/autonomous/engine.py#L156), [`monitor`](../../../src/librsi/autonomous/maintenance.py#L230), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L330), [`Journal._reserve_session`](../../../src/librsi/discovery/_journal.py#L236), [`static_paths`](../../../src/librsi/discovery/economics.py#L147), [`decide`](../../../src/librsi/discovery/decisions.py#L115), [`plan`](../../../src/librsi/sessions/planning.py#L687)
+
+**Assertions** — [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L425), [`test_failing_fallback_is_withdrawn_before_serving_and_on_reopen`](../../../tests/test_exchange_lifecycle.py#L62), [`test_exchange_and_session_panel_claims_are_reciprocal`](../../../tests/test_exchange_eligibility.py#L70), [`test_shared_prerequisite_paid_once_and_repriced_after_each_step`](../../../tests/test_discovery_paths.py#L367), [`test_each_leg_needs_independent_scope_consent`](../../../tests/test_discovery_paths.py#L327), [`test_one_preparation_and_one_audit_before_spending`](../../../tests/test_discovery_paths.py#L300), [`test_manual_pause_prices_match_approval_after_reopen`](../../../tests/test_exchange_sessions.py#L127), [`test_concurrent_review_does_not_buy_unusable_evidence`](../../../tests/test_exchange_scope.py#L29)
+
 ### REV-3
 
-**unreviewed** · Earlier register verified · Evidence class X
+**partial** · Earlier register verified · Evidence class X
 
 Retain first and repeated CPU and wall samples, operation counts, disclosure roots and invoices. Check earlier storage formats and invalidate promptly.
 
+The archived comparison used Discovery and the first 0.3.0 Exchange build f20b6b96f78c. Its probe retains first and repeated CPU and wall samples across 24 operations. The reader matches order, disclosure commitments and invoices. The final correction repeats only two improvement timings. Legacy checkpoint tests preserve 13 charged callbacks across restart and verify immediate removal of invalidated observations.
+
+**Limit** — The current source has no paired installed timing run against that baseline. Historical costs and timings cannot establish a present speedup.
+
+**Implementation** — [`Probe.time`](../../../tests/exchange_baseline.py#L50), [`Probe.catalog`](../../../tests/exchange_baseline.py#L59), [`times`](../../../docs/implementation/exchange/reconcile.py#L227), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L148), [`_encoded`](../../../src/librsi/sessions/_session_db.py#L36), [`Catalog._snapshot`](../../../src/librsi/discovery/knowledge.py#L232), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L61), [`SQLiteKnowledgeStore._observations`](../../../src/librsi/sqlite_knowledge.py#L273)
+
+**Assertions** — [`test_earlier_exchange_corrections_and_timings_keep_distinct_builds`](../../../tests/test_audit_exchange.py#L86), [`test_each_checkpoint_encodes_once_and_retains_legacy_body_and_root`](../../../tests/test_exchange_journal.py#L17), [`test_qualification_restart_preserves_attempts_and_invoices`](../../../tests/test_exchange_journal.py#L60), [`test_session_envelope_previous_account_and_receipt_resume`](../../../tests/test_exchange_session_codec.py#L79), [`test_exchange_batch_issuer_scans_recheck_and_restart`](../../../tests/test_exchange_catalog.py#L84), [`test_native_reader_respects_rollback_closed_store_and_prior_encodings`](../../../tests/test_discovery_library_reads.py#L60), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33)
+
 ### EX-1
 
-**unreviewed** · Earlier register verified · Evidence class X
+**covered** · Earlier register verified · Evidence class X
 
 Aggregate eligible development groups only. Retain failures, require disclosure and recheck origin grants. Preserve raw and opaque lineage across releases.
 
+The earlier 0.3.0 embedded example published bounded aggregates. The current contribution checks reject raw and opaque ancestry overlap, omitted intermediates, wrong dependencies, short grants and altered aggregates. Two measured groups yield a mean gain of 0.2, with one failed arm and all five cost units retained. Disclosure is mandatory and a revoked source grant leads to withdrawal on reconciliation.
+
+**Implementation** — [`Package.__post_init__`](../../../src/librsi/exchange/contracts.py#L351), [`Evidence.from_pairs`](../../../src/librsi/exchange/contracts.py#L277), [`_reduce`](../../../src/librsi/exchange/contributions.py#L44), [`Contribution.prepare`](../../../src/librsi/exchange/contributions.py#L123), [`Contribution._check`](../../../src/librsi/exchange/contributions.py#L176), [`Contribution.reconcile`](../../../src/librsi/exchange/contributions.py#L198), [`Catalog.shared`](../../../src/librsi/discovery/knowledge.py#L498)
+
+**Assertions** — [`test_catalog_requires_explicit_context_consistent_grants_and_propagates_revocation`](../../../tests/test_exchange_bridge.py#L24), [`test_wire_roundtrip_typed_features_and_uncertain_results`](../../../tests/test_exchange_contracts.py#L23), [`test_grouped_estimates_are_local_directional_and_non_executable`](../../../tests/test_exchange_contracts.py#L93), [`test_exchange_batch_ancestry_and_expiries`](../../../tests/test_exchange_catalog.py#L42), [`test_public_catalog_prevents_unreviewed_read_and_self_approval`](../../../tests/test_exchange_registry.py#L66)
+
 ### EX-2
 
-**unreviewed** · Earlier register verified · Evidence class X
+**covered** · Earlier register verified · Evidence class X
 
 Mismatched contracts abstain. Conflicting, missing, outdated or underpowered studies and exact break-even cannot grant trial authority.
 
+The earlier 0.3.0 HTTP example recorded a hold on contrary evidence. The assessor uses the lowest study bound and tests reject mismatched contracts, insufficient groups, missing replications, excess costs, latency and exact break-even. New wire checks reject measurements before submission and altered direct terms or expiry. A valid inherited study keeps its original age and restrictions across revisions.
+
+**Implementation** — [`_mismatches`](../../../src/librsi/exchange/scoring.py#L133), [`interval`](../../../src/librsi/exchange/scoring.py#L115), [`assess`](../../../src/librsi/exchange/scoring.py#L169), [`Release.__post_init__`](../../../src/librsi/exchange/contracts.py#L434)
+
+**Assertions** — [`test_only_compatible_conservative_cases_can_enter_an_explicit_trial`](../../../tests/test_exchange_contracts.py#L118), [`test_contrary_replications_and_repeated_local_evidence_cannot_be_outvoted`](../../../tests/test_exchange_contracts.py#L155), [`test_each_study_declares_the_source_of_the_measured_gain`](../../../tests/test_exchange_contracts.py#L211), [`test_exact_break_even_never_earns_positive_net_authority`](../../../tests/test_exchange_eligibility.py#L223), [`test_direct_replication_must_be_measured_after_submission`](../../../tests/test_audit_exchange.py#L231), [`test_metadata_revision_preserves_earlier_report_without_resetting_its_age`](../../../tests/test_audit_exchange.py#L250), [`test_attributed_direct_report_matches_origin_contract`](../../../tests/test_audit_exchange.py#L274), [`test_inherited_report_retains_original_distribution_scope`](../../../tests/test_audit_exchange.py#L286)
+
 ### EX-3
 
-**unreviewed** · Earlier register verified · Evidence class X
+**covered** · Earlier register verified · Evidence class X
 
 One head per publisher and name. Keep unfavorable reports across metadata revisions. Count sibling trials separately from outside groups. Verify the event chain and restore a snapshot.
 
+The earlier 0.3.0 registry exercised publication and retraction. Tests check one concurrent head, hidden pending work, persistent adverse reports, separate sibling and outside counts and a restored event chain that detects edits. New checks prevent reuse of a publisher cohort after withdrawal, rejection or expiry. A legacy duplicate now appears as missing evidence in detail, batch and listing views. It blocks eligibility without erasing history.
+
+**Implementation** — [`Access.submit`](../../../src/librsi/exchange/registry.py#L304), [`Access.review`](../../../src/librsi/exchange/registry.py#L371), [`Access.replicate`](../../../src/librsi/exchange/registry.py#L418), [`Access._expand`](../../../src/librsi/exchange/registry.py#L538), [`Access.browse`](../../../src/librsi/exchange/registry.py#L616), [`Database.verify_log`](../../../src/librsi/exchange/_database.py#L316), [`Database.backup`](../../../src/librsi/exchange/_database.py#L299)
+
+**Assertions** — [`test_concurrent_publishers_and_reviewers_preserve_one_head`](../../../tests/test_exchange_registry.py#L184), [`test_unchanged_comparison_cannot_erase_unfavorable_reports`](../../../tests/test_exchange_registry.py#L210), [`test_private_siblings_share_results_without_claiming_independent_replication`](../../../tests/test_exchange_registry.py#L262), [`test_private_membership_rechecked_on_rotation_expiry_backup_and_restart`](../../../tests/test_exchange_registry.py#L16), [`test_public_catalog_prevents_unreviewed_read_and_self_approval`](../../../tests/test_exchange_registry.py#L66), [`test_report_origin_disagreement_withdrawal_and_duplicate_controls`](../../../tests/test_exchange_registry.py#L153), [`test_inactive_publisher_cohort_cannot_reappear_as_outside_evidence`](../../../tests/test_audit_exchange.py#L201), [`test_preexisting_duplicate_report_becomes_a_blocking_gap_on_read`](../../../tests/test_audit_exchange.py#L308)
+
 ### EX-4
 
-**unreviewed** · Earlier register verified · Evidence class X
+**covered** · Earlier register verified · Evidence class X
 
 Exercise HTTP and embedded clients on pinned audiences. Validate OpenAPI against actual responses. Keep the recipient profile local during ranking.
 
+The earlier 0.3.0 packing example used embedded and loopback transports. Current tests refuse mismatched audience pins, compare HTTP and embedded results, inspect health and readiness, and limit ranking requests to family, page size and cursor. The new schema check validates actual package responses through review, assessment, retraction and withdrawal, including hidden and unavailable releases.
+
+**Implementation** — [`create_app`](../../../src/librsi/exchange/api.py#L126), [`describe`](../../../src/librsi/exchange/_openapi.py#L61), [`Client.identity`](../../../src/librsi/exchange/client.py#L130), [`Client.get`](../../../src/librsi/exchange/client.py#L181), [`Client.evidence`](../../../src/librsi/exchange/client.py#L211), [`Access.evidence`](../../../src/librsi/exchange/registry.py#L519), [`shortlist`](../../../src/librsi/exchange/bridge.py#L83)
+
+**Assertions** — [`test_client_pins_private_audience_for_review_and_version_changes`](../../../tests/test_exchange_http.py#L70), [`test_public_read_and_explicit_assessment_track_all_replications`](../../../tests/test_exchange_http.py#L130), [`test_request_boundaries_return_only_safe_explanations`](../../../tests/test_exchange_http.py#L194), [`test_openapi_documents_visibility_and_typed_contracts`](../../../tests/test_exchange_http.py#L243), [`test_schema_accepts_real_wire_inputs_and_documents_restrictions`](../../../tests/test_exchange_http.py#L386), [`test_batched_lookup_finds_older_applicable_results_without_sending_the_profile`](../../../tests/test_exchange_http.py#L349), [`test_live_package_responses_match_their_advertised_schema`](../../../tests/test_audit_exchange.py#L146)
+
 ### EX-5
 
-**unreviewed** · Earlier register verified · Evidence class X
+**covered** · Earlier register verified · Evidence class X
 
 A conflict, revocation or expired lease restores ordinary ordering. Replay identifies the approval. Prove the same evidence cannot enter independent trials or research twice.
 
+The earlier 0.3.0 planner exercise records an approved change in first choice. The regression uses 256 groups and charges 512 evaluations once. Only a locally approved, funded peer can move ahead. Replay identifies the approval. Conflict, expiry, offline refresh or revocation removes permission. Session and research claims block reuse. A second handle can stop pending callbacks while the original prepayment remains charged.
+
+**Implementation** — [`Recipient.trial`](../../../src/librsi/exchange/bridge.py#L393), [`Recipient._dispatch_guard`](../../../src/librsi/exchange/bridge.py#L360), [`Recipient.approve`](../../../src/librsi/exchange/bridge.py#L563), [`Recipient.bind`](../../../src/librsi/exchange/bridge.py#L621), [`Recipient.revoke`](../../../src/librsi/exchange/bridge.py#L614), [`_research`](../../../src/librsi/discovery/decisions.py#L276), [`learn`](../../../src/librsi/discovery/decisions.py#L353), [`Journal._reserve_session`](../../../src/librsi/discovery/_journal.py#L236), [`Journal._overlaps`](../../../src/librsi/discovery/_journal.py#L222)
+
+**Assertions** — [`test_real_planner_uses_only_local_approved_funded_method_and_keeps_replay`](../../../tests/test_exchange_bridge.py#L192), [`test_trial_requires_prespecified_eligible_fresh_groups_and_honors_local_veto`](../../../tests/test_exchange_bridge.py#L247), [`test_failure_is_preserved_and_can_be_reported_without_authorizing_use`](../../../tests/test_exchange_bridge.py#L297), [`test_refresh_offline_and_revocation_preserve_history_but_drop_permission`](../../../tests/test_exchange_bridge.py#L321), [`test_exchange_and_session_panel_claims_are_reciprocal`](../../../tests/test_exchange_eligibility.py#L70), [`test_protected_exchange_panel_withholds_automatic_retraining`](../../../tests/test_exchange_lineage.py#L136), [`test_committed_revocation_stops_remaining_callbacks_across_handles`](../../../tests/test_exchange_live_revocation.py#L39)
+
 ### EX-6
 
-**unreviewed** · Earlier register verified · Evidence class X
+**partial** · Earlier register verified · Evidence class X
 
 Exercise mobile and desktop browsing and the contributor and curator paths against the installed package. Include visible counterexamples and downloadable release details.
 
+The Chromium receipt belongs to the earlier 0.3.0 server bundle. Its browser script checks mobile navigation, search, family filters, version downloads against the API, fit changes after repricing, visible contrary studies and contributor and curator actions. Pytest checks the three served assets, sample counterexamples and package inclusion.
+
+**Limit** — The current checkout has no fresh installed browser run for the mobile, contributor and curator interactions. Asset and response checks leave rendering and interaction unverified.
+
+**Implementation** — [`index.html`](../../../src/librsi/exchange/static/index.html), [`app.js`](../../../src/librsi/exchange/static/app.js), [`app.css`](../../../src/librsi/exchange/static/app.css), [`create_app`](../../../src/librsi/exchange/api.py#L126), [`verify`](../../../tests/exchange_browser.py#L79)
+
+**Assertions** — [`test_server_assets_and_sample_are_explicit`](../../../tests/test_exchange_operator.py#L73), [`test_only_reviewed_exchange_assets_ship`](../../../tests/test_exchange_release.py#L25), [`test_public_read_and_explicit_assessment_track_all_replications`](../../../tests/test_exchange_http.py#L130), [`test_restored_server_and_public_exercise_used_the_earlier_exchange_kit`](../../../tests/test_audit_exchange.py#L131)
+
 ### EX-7
 
-**unreviewed** · Earlier register verified · Evidence class X
+**partial** · Earlier register verified · Evidence class X
 
 Check documentation snippets, serve a private group and a public sample on loopback, check backup continuity and verify the unit syntax. Boot the bundle and recover a running backup with only the 14 locked web dependencies on Python 3.12, 3.13 and 3.14.
 
+Operator tests create a private registry, issue and revoke a key, check redaction, verify the log and restore a snapshot. The archived 0.3.0 server f6d7013c4b5e records restored service on Python 3.12, 3.13 and 3.14 with 14 packages. The packaging script explicitly checks the original candidate wheel and source hashes.
+
+**Limit** — The earlier bundle cannot certify this source. Guide execution, unit syntax, a fresh isolated build and running restores on the three interpreters remain unverified for this revision.
+
+**Implementation** — [`_run`](../../../src/librsi/exchange/__main__.py#L81), [`Database.backup`](../../../src/librsi/exchange/_database.py#L299), [`Database.verify_log`](../../../src/librsi/exchange/_database.py#L316), [`exchange-operations.md`](../../../docs/exchange-operations.md), [`librsi-exchange.service`](../../../deploy/exchange/librsi-exchange.service), [`check`](../../../docs/implementation/exchange/guide_check.py#L68), [`dependencies`](../../../docs/implementation/exchange/host.py#L35), [`package`](../../../docs/implementation/exchange/host.py#L83), [`Kit.run`](../../../docs/implementation/exchange/host_check.py#L90)
+
+**Assertions** — [`test_operator_initialization_rotation_and_snapshot`](../../../tests/test_exchange_operator.py#L18), [`test_server_assets_and_sample_are_explicit`](../../../tests/test_exchange_operator.py#L73), [`test_private_membership_rechecked_on_rotation_expiry_backup_and_restart`](../../../tests/test_exchange_registry.py#L16), [`test_published_guides_link_only_to_shipped_files`](../../../tests/test_exchange_release.py#L97), [`test_restored_server_and_public_exercise_used_the_earlier_exchange_kit`](../../../tests/test_audit_exchange.py#L131)
+
 ### EX-8
 
-**unreviewed** · Earlier register verified · Evidence class X
+**inconclusive** · Earlier register verified · Evidence class X
 
 Match embedded and HTTP results, cross-check gains independently and compare identical rankings on two catalog sizes. Measure incremental value against a similarly funded local screen on stable and shifted packing and scheduling tasks. Separately compare a local reserve after a statistical hold with two alternative uses of the same allowance. Demonstrate a fresh recipient, restored standalone server and outside reports in public-read mode on loopback.
 
+The packing test checks 512 shifted losses, disagreement and withdrawal. Prior 0.3.0 receipts show 2 and 20 batched requests for 24 and 240 releases. Recalculation from build f20b6b96f78c gives tied packing quality and a 22.36 percentage point scheduling loss after the shift. On mixed scheduling, build d7885dd84b28 tied local quality with a reserve costing 9.90 dollars more.
+
+**Limit** — Six campaign pairs per setting and eight triples per load used generated tasks and simulated charges. The reserve improved on extra publisher data but its campaign interval spans zero. No incremental advantage over local screening or current installed transfer performance is established.
+
+**Implementation** — [`demonstrate`](../../../examples/shared_learning.py#L427), [`compare_recommendations`](../../../examples/shared_learning.py#L235), [`shortlist`](../../../src/librsi/exchange/bridge.py#L83), [`Recipient.bind`](../../../src/librsi/exchange/bridge.py#L621), [`measure`](../../../tests/exchange_performance.py#L148), [`score`](../../../docs/implementation/exchange/packing_check.py#L29), [`pilot`](../../../docs/implementation/exchange/followup.py#L334), [`reserve_study`](../../../docs/implementation/exchange/followup.py#L364), [`selection`](../../../docs/implementation/exchange/reconcile.py#L288), [`validate`](../../../docs/implementation/exchange/public_check.py#L246)
+
+**Assertions** — [`test_packing_uses_exact_scores_and_honors_the_counterexample`](../../../tests/test_exchange_example.py#L12), [`test_refresh_offline_and_revocation_preserve_history_but_drop_permission`](../../../tests/test_exchange_bridge.py#L321), [`test_batched_lookup_finds_older_applicable_results_without_sending_the_profile`](../../../tests/test_exchange_http.py#L349), [`test_earlier_exchange_pilots_keep_losses_and_the_cost_of_local_screening`](../../../tests/test_audit_exchange.py#L114), [`test_restored_server_and_public_exercise_used_the_earlier_exchange_kit`](../../../tests/test_audit_exchange.py#L131)
+
 ### REV-4
 
-**unreviewed** · Earlier register verified · Evidence class X
+**partial** · Earlier register verified · Evidence class X
 
 Recheck the predecessor, recompute coverage from all modules, compare repeated builds, run installed examples and account for all tracked checks.
+
+The archived 0.3.0 final wheel 64a55c850e7a belongs to inventory f61c5c20468e. Checks match both recorded builds at each stage and retain the two original failures. The combined 2,226 cases include focused corrective runs and eight new controls. The archived coverage calculation replaces counts for the two corrected modules. Source tests verify the license, exports, locked dependencies and static assets.
+
+**Limit** — Those receipts combine earlier builds. The present checkout has no matching repeated builds, independent installation, installed examples or complete coverage and case inventory under this release gate.
+
+**Implementation** — [`verify_dist`](../../../docs/implementation/exchange/verify.py#L59), [`summarize`](../../../docs/implementation/exchange/verify.py#L331), [`full`](../../../docs/implementation/exchange/reconcile.py#L520), [`installed`](../../../docs/implementation/exchange/reconcile.py#L324), [`add_passes`](../../../docs/implementation/exchange/followup.py#L112), [`coverage`](../../../docs/implementation/exchange/followup.py#L203), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`installed_files`](../../../tools/check_install.py#L30)
+
+**Assertions** — [`test_only_reviewed_exchange_assets_ship`](../../../tests/test_exchange_release.py#L25), [`test_verified_inputs_and_original_coverage_are_immutable`](../../../tests/test_exchange_release.py#L53), [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_source_distribution_requires_the_exact_reviewed_lock`](../../../tests/test_block26_release_gate.py#L138), [`test_earlier_exchange_corrections_and_timings_keep_distinct_builds`](../../../tests/test_audit_exchange.py#L86)
 
 ## Transfer · Follow-up
 

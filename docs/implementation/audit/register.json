@@ -421,7 +421,7 @@
       "needs": [
         "A-01"
       ],
-      "state": "active",
+      "state": "reviewed",
       "links": [
         "REV-1",
         "REV-2",
@@ -438,7 +438,11 @@
       ],
       "acceptance": "Check all 12 handoffs against actual publication, transport, local adoption, persistence and study behavior.",
       "limit": "Imported measurements retain their original environment.",
-      "refs": [],
+      "refs": [
+        "docs/implementation/audit/reviews/exchange.json",
+        "tests/test_audit_exchange.py::test_exchange_crosswalk_resolves_the_archived_program_and_its_measured_cases",
+        "tests/test_audit_exchange.py::test_live_package_responses_match_their_advertised_schema"
+      ],
       "effect": "not applicable"
     },
     "A-05": {
@@ -630,13 +634,22 @@
       "needs": [
         "H-02"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "ECO-001"
       ],
       "acceptance": "Distinguish admission from accounting for a completed action. Charge late usage exactly once, then report authority failures.",
       "limit": "A local ledger needs the actual authoritative receipt.",
-      "refs": [],
+      "refs": [
+        "docs/resources.md",
+        "src/librsi/resources/ledger.py::Ledger.account_usage",
+        "src/librsi/distributed/queue.py::ExperimentQueue._settle",
+        "tests/test_audit_invoices.py::test_late_action_is_recorded_once_before_stopping",
+        "tests/test_audit_invoices.py::test_overrun_blocks_authority_without_losing_other_meters",
+        "tests/test_audit_invoices.py::test_concurrent_retries_do_not_reopen_a_late_invoice",
+        "tests/test_audit_invoices.py::test_worker_failure_reconciles_overrun_and_freezes_siblings",
+        "tests/test_audit_invoices.py::test_replayed_overrun_failure_cannot_reopen_or_retry"
+      ],
       "effect": "not applicable"
     },
     "H-10": {
@@ -665,14 +678,22 @@
       "needs": [
         "A-01"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "B36",
         "DSC-012"
       ],
       "acceptance": "Map multiple components, tests, calls and static opportunities without executing or exporting project code.",
       "limit": "Static costs are hypotheses. Resolve ambiguous evidence with the host.",
-      "refs": [],
+      "refs": [
+        "docs/understand.md",
+        "src/librsi/discovery/understand/__init__.py::understand",
+        "src/librsi/discovery/understand/__init__.py::literal_examples",
+        "tests/test_understand.py::test_multiple_scripts_aliases_graph_and_measurement_priorities",
+        "tests/test_understand.py::test_cli_offers_read_only_json_and_measurement_summary",
+        "tests/test_understand.py::test_untrusted_sources_never_execute_or_leak_values",
+        "tests/test_understand.py::test_conflicts_use_parameter_binding_and_reject_invalid_calls"
+      ],
       "effect": "not applicable"
     },
     "D-02": {
@@ -830,14 +851,22 @@
         "H-01",
         "H-07"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "T-13",
         "T-15"
       ],
       "acceptance": "Freeze independent families, strongest feasible local choices, protections, uncertainty, costs and stopping rules before reading outcomes.",
       "limit": "Synthetic checks cannot establish a field result.",
-      "refs": [],
+      "refs": [
+        "docs/exchange-field.md",
+        "src/librsi/exchange/field/_ledger.py::Ledger.register",
+        "src/librsi/exchange/field/_analysis.py::project",
+        "tests/test_exchange_field.py::test_worked_generated_lookup_study_cannot_grant_scope",
+        "tests/test_exchange_field.py::test_pre_enrollment_projection_exposes_infeasible_mix_and_exact_power_threshold",
+        "tests/test_exchange_field.py::test_sealed_panel_uses_strongest_feasible_local_and_replays_after_restart",
+        "tests/test_exchange_field.py::test_protected_loss_cannot_be_pooled_away"
+      ],
       "effect": "not applicable"
     },
     "X-02": {
@@ -979,6 +1008,68 @@
         "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp",
         "tests/test_adaptive_program.py::test_packaged_examples",
         "docs/implementation/audit/evidence/installed-8cf4dd4.json"
+      ],
+      "effect": "not applicable"
+    },
+    "H-11": {
+      "title": "Reject reused cohorts and conflicting reports",
+      "needs": [
+        "A-04"
+      ],
+      "state": "checked",
+      "links": [
+        "EX-2",
+        "EX-3"
+      ],
+      "acceptance": "Preserve expiry and disclosure scopes across metadata revisions. Prevent inactive cohorts from returning as independent support.",
+      "limit": "Two different identifiers can still refer to partially overlapping cases.",
+      "refs": [
+        "src/librsi/exchange/contracts.py::Release.__post_init__",
+        "src/librsi/exchange/registry.py",
+        "tests/test_audit_exchange.py::test_inactive_publisher_cohort_cannot_reappear_as_outside_evidence",
+        "tests/test_audit_exchange.py::test_attributed_direct_report_matches_origin_contract",
+        "tests/test_audit_exchange.py::test_preexisting_duplicate_report_becomes_a_blocking_gap_on_read"
+      ],
+      "effect": "not applicable"
+    },
+    "H-12": {
+      "title": "Limit exported inputs to approved content",
+      "needs": [
+        "A-03"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-010"
+      ],
+      "acceptance": "Exclude unregistered files, verify approved bytes and require current permission to resolve a restricted reference.",
+      "limit": "Only the trusted host can supply restricted content and authorization. The export test runs zero benchmark attempts.",
+      "refs": [
+        "tests/test_audit_journey.py::test_export_never_copies_unregistered_private_inputs",
+        "tests/test_audit_journey.py::test_export_rejects_substituted_public_input",
+        "tests/test_audit_journey.py::test_private_reference_requires_host_permission_and_unchanged_bytes",
+        "benchmarks/discovery/archive.py::prepare",
+        "benchmarks/discovery/archive.py::resolve_input",
+        "benchmarks/discovery/evidence.py::RestrictedInput.resolve"
+      ],
+      "effect": "not applicable"
+    },
+    "H-13": {
+      "title": "Test transitions and direct reinvestment",
+      "needs": [
+        "A-03"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-026",
+        "DSC-031",
+        "DSC-062"
+      ],
+      "acceptance": "Retain prior evidence during transitions, requalify changed goals and spend the capacity released by rejecting reuse.",
+      "limit": "Fresh groups and transfer horizons come from the registered applications.",
+      "refs": [
+        "tests/test_audit_journey.py::test_plateau_through_controller_keeps_goal_and_prior_results",
+        "tests/test_audit_journey.py::test_changed_contract_requires_a_separate_qualified_comparison",
+        "tests/test_audit_journey.py::test_low_reuse_returns_shared_capacity_to_direct_work"
       ],
       "effect": "not applicable"
     }

@@ -409,6 +409,24 @@ shared reservation store, and register a new design before measurement.
 Keep all earlier evidence intact. A new machine without the earlier
 reservation store needs its own verified exposure inventory.
 
+### Referencing restricted inputs
+
+The exporter copies only the four public files pinned in
+`benchmarks.discovery.archive.PUBLIC_INPUTS`. Keep private material in host
+storage. To record an additional source, create a
+`benchmarks.discovery.evidence.RestrictedInput(key, permitted, read)` with
+a separate random key of at least 32 bytes for that source. The host binds
+`permitted()` to the authenticated reader and `read()` to the exact source
+bytes. Keep the key and both callbacks private.
+
+Pass the binding to `archive.prepare(output, restricted=(binding,))` and
+retain the returned `root` independently. The bundle contains only a keyed
+identifier and commitment for that source. After `archive.run(output)`,
+`archive.resolve_input(output, binding, expected_root=root)` checks the
+archive, current permission and original bytes before returning them in
+memory. Ordinary replay needs no private access. Registering a reference
+does not run a benchmark on the private data.
+
 ## Field handoff
 
 The installed module `librsi.discovery.field` exposes `Comparison` and

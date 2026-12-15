@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import math
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from statistics import fmean
 from typing import Any
@@ -20,6 +21,57 @@ type Record = dict[str, Any]
 type View = Mapping[str, Any]
 
 
+class RestrictedInput:
+    """A private host binding for one source. Only the keyed commitments travel.
+
+    Use a separate random secret per input. The host binds both callbacks to
+    that source and the current authenticated principal. No path, callback,
+    credential or access decision comes from a bundle.
+    """
+
+    __slots__ = ("_secret", "_permitted", "_read")
+
+    def __init__(
+        self, secret: bytes, permitted: Callable[[], bool], read: Callable[[], bytes]
+    ) -> None:
+        if type(secret) is not bytes or len(secret) < 32:
+            raise ValueError("supply a host-held random key of at least 32 bytes")
+        if not callable(permitted) or not callable(read):
+            raise TypeError("supply host permission and input callbacks")
+        self._secret = secret
+        self._permitted = permitted
+        self._read = read
+
+    @property
+    def identifier(self) -> str:
+        return hmac.digest(self._secret, b"discovery.input.id.v1", "sha256").hex()
+
+    def _load(self) -> bytes:
+        if self._permitted() is not True:
+            raise PermissionError("restricted input access denied")
+        data = self._read()
+        if type(data) is not bytes:
+            raise TypeError("the host must supply exact input bytes")
+        return data
+
+    def _commitment(self, data: bytes) -> str:
+        mac = hmac.new(self._secret, b"discovery.input.contents.v1\0", "sha256")
+        mac.update(data)
+        return mac.hexdigest()
+
+    def commitment(self) -> str:
+        return self._commitment(self._load())
+
+    def resolve(self, references: Mapping[str, str]) -> bytes:
+        expected = references.get(self.identifier)
+        if expected is None:
+            raise PermissionError("unregistered restricted input")
+        data = self._load()
+        if not hmac.compare_digest(self._commitment(data), expected):
+            raise ValueError("restricted input changed")
+        return data
+
+
 def checksum(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
@@ -31,16 +83,19 @@ def write(path: Path, body: Any) -> None:
 
 
 def manifest(path: Path) -> dict[str, str]:
-    return {
-        f.relative_to(path).as_posix(): checksum(f)
-        for f in sorted(path.rglob("*"))
-        if f.is_file() and f != path / "manifest.json"
-    }
+    entries = {}
+    for f in sorted(path.rglob("*")):
+        if f.is_symlink():
+            raise ValueError("links are not evidence bundle members")
+        if f.is_file() and f != path / "manifest.json":
+            entries[f.relative_to(path).as_posix()] = checksum(f)
+    return entries
 
 
 def verify(path: Path) -> None:
+    actual = manifest(path)
     expected = json.loads((path / "manifest.json").read_bytes())
-    if manifest(path) != expected:
+    if actual != expected:
         raise ValueError("incomplete or altered evidence bundle")
 
 

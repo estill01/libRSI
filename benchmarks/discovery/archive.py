@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import importlib.metadata as metadata
 import json
 import os
 import platform
-import shutil
 import signal
 import sys
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -20,7 +20,7 @@ from typing import Any
 from librsi.identity import canonical_json, digest
 
 from .controls import adverse
-from .evidence import Record, View, checksum, manifest, record, verify, write
+from .evidence import Record, RestrictedInput, View, checksum, manifest, record, verify, write
 from .investigate import Investigation
 from .measurements import match
 from .protocol import (
@@ -42,6 +42,13 @@ from .results import PRICE, SECONDARY, score
 from .sources import LOADERS, Source, topics
 
 ROOT = Path(__file__).resolve().parents[2]
+# Deliberately independent of both the source directory and destination manifest.
+PUBLIC_INPUTS = {
+    "LICENSE.md": "f668208af306779b5a02edf16e60706b2f95419301ceeac1187a1f168a6f52c4",
+    "README.md": "f0db87f82c61125fdb657a34ae147a0db87eed17574ec339005551f0c15a766d",
+    "jobshop.json.gz": "bec705c49d7731cb5cd38b1f32c4ef5b43046244c2950f015b2d9533ed0dd386",
+    "names.json": "d728e09a7198042dc72b2d84aaeeef6ed3f7f9cbca9259c03ee1ca62acb880ce",
+}
 PACKAGES = ("numpy", "scipy", "scikit-learn", "packaging")
 THREADS = ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS", "NUMEXPR_NUM_THREADS")
 PROCEDURE = {
@@ -101,22 +108,65 @@ def _available(wheel: Path) -> bool:
     return wheel.is_file() and checksum(wheel) == WHEEL
 
 
-def prepare(destination: Path, *, seed: int = REFERENCE, wheel: Path = DEFAULT_WHEEL) -> Record:
-    """Freeze source, configuration, sources and permissions before any trial."""
+def _public_inputs() -> dict[str, bytes]:
+    """Copy only the exact bytes reviewed for publication, without walking local data."""
+    bodies = {}
+    source = ARCHIVE / "inputs"
+    for name, expected in PUBLIC_INPUTS.items():
+        file = source / name
+        if source.is_symlink() or file.is_symlink() or not file.is_file():
+            raise ValueError("missing or linked public input")
+        body = file.read_bytes()
+        if hashlib.sha256(body).hexdigest() != expected:
+            raise ValueError("public input changed")
+        bodies[name] = body
+    return bodies
+
+
+def _check_inputs(destination: Path) -> None:
+    directory = destination / "inputs"
+    if directory.is_symlink() or {p.name for p in directory.iterdir()} != PUBLIC_INPUTS.keys():
+        raise ValueError("unexpected evidence input inventory")
+    match(manifest(directory), PUBLIC_INPUTS)
+
+
+def prepare(
+    destination: Path,
+    *,
+    seed: int = REFERENCE,
+    wheel: Path = DEFAULT_WHEEL,
+    restricted: Sequence[RestrictedInput] = (),
+) -> Record:
+    """Freeze inputs before a trial. Optional restricted references stay host-resolved."""
     if type(seed) is not int or seed < 0:
         raise ValueError("a nonnegative integer seed is required")
+    references: dict[str, str] = {}
     canonical = destination.resolve() == ARCHIVE.resolve()
     if canonical:
-        if seed != REFERENCE or set(destination.iterdir()) != {
-            ARCHIVE / "inputs",
-            ARCHIVE / "protocol.json",
-        }:
+        if (
+            restricted
+            or seed != REFERENCE
+            or set(destination.iterdir())
+            != {
+                ARCHIVE / "inputs",
+                ARCHIVE / "protocol.json",
+            }
+        ):
             raise ValueError("registered evidence is immutable")
+        _check_inputs(destination)
     elif destination.resolve().is_relative_to(ARCHIVE.resolve()):
         raise ValueError("new results require a separate archive")
     else:
+        public = _public_inputs()
+        for source in restricted:
+            if type(source) is not RestrictedInput or source.identifier in references:
+                raise ValueError("supply distinct private host bindings")
+            references[source.identifier] = source.commitment()
         destination.mkdir(parents=True, exist_ok=False)
-        shutil.copytree(ARCHIVE / "inputs", destination / "inputs")
+        (destination / "inputs").mkdir()
+        for name, body in public.items():
+            with (destination / "inputs" / name).open("xb") as stream:
+                stream.write(body)
     original = read_protocol()
     studies = {}
     unavailable = {}
@@ -161,6 +211,8 @@ def prepare(destination: Path, *, seed: int = REFERENCE, wheel: Path = DEFAULT_W
         scope="registered" if canonical else "public-regression",
         command=f"python -m benchmarks.discovery --run --seed {seed} --model-calls 0 --output DIRECTORY",
     )
+    if references:
+        record["restricted_inputs"] = references
     release = {**record, "root": digest(record)}
     write(destination / "frozen.json", release)
     return release
@@ -172,13 +224,24 @@ def _binding(path: Path) -> tuple[Record, Record]:
     match(release["root"], digest({k: v for k, v in release.items() if k != "root"}))
     match(release["limits"], CAPS)
     match(release["procedure"], PROCEDURE)
-    match(release["inputs"], manifest(path / "inputs"))
+    match(release["inputs"], PUBLIC_INPUTS)
+    _check_inputs(path)
     match(release["release"], digest(release["sources"]))
     match(release["protocol"], protocol["root"])
     match(release["prior_wheel"], WHEEL)
     if release["scope"] == "registered":
         match(protocol["root"], REGISTERED)
     return release, protocol
+
+
+def resolve_input(path: Path, source: RestrictedInput, *, expected_root: str) -> bytes:
+    """Resolve one source in memory after checking the independently retained release root."""
+    if type(source) is not RestrictedInput:
+        raise TypeError("supply a private host binding")
+    verify(path)
+    release, _ = _binding(path)
+    match(release["root"], expected_root)
+    return source.resolve(release.get("restricted_inputs", {}))
 
 
 class _Deadline(RuntimeError):

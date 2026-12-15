@@ -125,14 +125,20 @@
     "source": [
       "benchmarks/discovery/evidence.py::manifest",
       "benchmarks/discovery/evidence.py::verify",
-      "benchmarks/discovery/evidence.py::audit"
+      "benchmarks/discovery/evidence.py::audit",
+      "benchmarks/discovery/archive.py::prepare",
+      "benchmarks/discovery/archive.py::resolve_input",
+      "benchmarks/discovery/evidence.py::RestrictedInput.resolve"
     ],
     "tests": [
-      "tests/test_dsc_design.py::test_dsc_010_archive"
+      "tests/test_dsc_design.py::test_dsc_010_archive",
+      "tests/test_audit_journey.py::test_export_never_copies_unregistered_private_inputs",
+      "tests/test_audit_journey.py::test_export_rejects_substituted_public_input",
+      "tests/test_audit_journey.py::test_private_reference_requires_host_permission_and_unchanged_bytes"
     ],
-    "verdict": "partial",
-    "finding": "A fresh Python process verifies the file manifest and reconstructs the failed count. Replacing the raw bundle with different costs, attempts or panels fails the digest check.",
-    "gap": "The fixture contains only public records. It never resolves a restricted reference under authorization or checks that private data stays outside the bundle."
+    "verdict": "covered",
+    "finding": "A fresh Python process verifies the file manifest and reconstructs the failed count. Replacing the raw bundle with different costs, attempts or panels fails the digest check. The exporter copies only the four pinned public files. A zero-attempt archive verifies without private access. The keyed reference requires host permission, the correct release root and matching bytes. Tests reject substitutions, links and revoked access.",
+    "gap": ""
   },
   "DSC-011": {
     "source": [
@@ -324,15 +330,18 @@
   "DSC-026": {
     "source": [
       "src/librsi/discovery/_spaces.py::recommend_space",
-      "src/librsi/discovery/_spaces.py::Authority.decide"
+      "src/librsi/discovery/_spaces.py::Authority.decide",
+      "src/librsi/discovery/decisions.py::extend",
+      "src/librsi/discovery/consent.py::decide_review"
     ],
     "tests": [
       "tests/test_dsc_invention.py::test_dsc_026_levels",
-      "tests/test_dsc_invention.py::test_dsc_031_scope"
+      "tests/test_dsc_invention.py::test_dsc_031_scope",
+      "tests/test_audit_journey.py::test_plateau_through_controller_keeps_goal_and_prior_results"
     ],
-    "verdict": "partial",
-    "finding": "A parameter-only menu blocks architecture. Plateau advice changes to implementation or a cheaper direct architecture route. History fingerprints and version-specific coverage preserve prior observations.",
-    "gap": "The test checks recommendations and a history digest. It does not execute each transition through the controller and verify retained results and goal identity at every level."
+    "verdict": "covered",
+    "finding": "A parameter-only menu blocks architecture. Plateau advice changes to implementation or a cheaper direct architecture route. History fingerprints and version-specific coverage preserve prior observations. A host callback responds to measured plateaus in a complete controller run. The checkpoint preserves the goal, prior rounds and receipts when staying at parameters, crossing all four levels or skipping implementation for a cheaper architecture.",
+    "gap": ""
   },
   "DSC-027": {
     "source": [
@@ -391,16 +400,18 @@
     "source": [
       "src/librsi/discovery/_spaces.py::Authority.decide",
       "src/librsi/discovery/consent.py::decide_review",
-      "src/librsi/sessions/planning.py::admit"
+      "src/librsi/sessions/planning.py::admit",
+      "src/librsi/sessions/controller.py::Sessions.review_scope"
     ],
     "tests": [
       "tests/test_dsc_invention.py::test_dsc_031_scope",
       "tests/test_dsc_controller.py::test_dsc_051_interrupt",
-      "tests/test_dsc_contracts.py::test_dsc_002_contract"
+      "tests/test_dsc_contracts.py::test_dsc_002_contract",
+      "tests/test_audit_journey.py::test_changed_contract_requires_a_separate_qualified_comparison"
     ],
-    "verdict": "partial",
-    "finding": "Denial retains the incumbent. Replaying consent preserves the ledger and allowance, and changing the goal, evaluator or checkpoint invalidates approval.",
-    "gap": "The scope test stops at rejection. It does not follow the revised objective or evaluator through an independently qualified replacement comparison."
+    "verdict": "covered",
+    "finding": "Denial retains the incumbent. Replaying consent preserves the ledger and allowance, and changing the goal, evaluator or checkpoint invalidates approval. Changes to the evaluator or objective invalidate earlier consent. Fresh confirmation, verification and audit panels have distinct exposures. Both invoices replay and repeated consent adds no spend.",
+    "gap": ""
   },
   "DSC-032": {
     "source": [
@@ -799,14 +810,17 @@
     "source": [
       "src/librsi/discovery/_policy.py::ResearchPolicy.choose",
       "src/librsi/discovery/_research_control.py::Governance.qualify",
-      "src/librsi/discovery/learning.py::comparison_metrics"
+      "src/librsi/discovery/learning.py::comparison_metrics",
+      "src/librsi/discovery/_comparison.py::compare",
+      "src/librsi/resources/ledger.py::Ledger.charge"
     ],
     "tests": [
-      "tests/test_dsc_learning.py::test_dsc_062_persistence"
+      "tests/test_dsc_learning.py::test_dsc_062_persistence",
+      "tests/test_audit_journey.py::test_low_reuse_returns_shared_capacity_to_direct_work"
     ],
-    "verdict": "partial",
-    "finding": "The synthetic streams distinguish stable reuse, switching, waiting, buying information and stopping. Comparable metrics count reuse, missed targets, wasted expenditure and opportunity gaps. At low reuse the policy chooses direct work.",
-    "gap": "The low-reuse check ends at the recommendation. It does not verify actual budget release and subsequent direct spending on a shared account."
+    "verdict": "covered",
+    "finding": "The synthetic streams distinguish stable reuse, switching, waiting, buying information and stopping. Comparable metrics count reuse, missed targets, wasted expenditure and opportunity gaps. At low reuse the policy chooses direct work. With twelve units, one expected use leads to four additional direct evaluations. Ten uses fund reuse and leave no balance. Replaying either comparison adds no charge.",
+    "gap": ""
   },
   "DSC-063": {
     "source": [
