@@ -421,6 +421,10 @@ A result may support a narrow setting while leaving the general question open.
 
 Related work includes E2E-009, RSI-013, RSI-014, AUD-011.
 
+- [`execute`](../../../benchmarks/recursion/run.py#L156)
+- [`test_protocol_has_no_repeated_sample_seeds_across_partitions`](../../../tests/test_audit_reuse.py#L13)
+- [`test_reuse_payments_match_and_memory_flows_from_development_only`](../../../tests/test_audit_reuse.py#L34)
+
 ### E-05
 
 **Evaluate applications**

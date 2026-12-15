@@ -835,7 +835,11 @@
       ],
       "acceptance": "Run the actual selector and direct optimizer on matched workloads. Report uncertainty, failures, setup, verification and fallback costs.",
       "limit": "A result may support a narrow setting while leaving the general question open.",
-      "refs": [],
+      "refs": [
+        "benchmarks/recursion/run.py::execute",
+        "tests/test_audit_reuse.py::test_protocol_has_no_repeated_sample_seeds_across_partitions",
+        "tests/test_audit_reuse.py::test_reuse_payments_match_and_memory_flows_from_development_only"
+      ],
       "effect": "untested"
     },
     "E-05": {

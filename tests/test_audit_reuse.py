@@ -1,0 +1,66 @@
+"""Small unregistered exercises of the two-generation accounting and split controls."""
+
+from __future__ import annotations
+
+import pytest
+
+from benchmarks.recursion.run import ARMS, HORIZONS, learn, panel
+from benchmarks.recursion.workloads import BASE, DOMAINS, REGIMES, STAGES, sample, seed
+from librsi.identity import digest
+from librsi.search import selector_defaults
+
+
+def test_protocol_has_no_repeated_sample_seeds_across_partitions():
+    instances: set[str] = set()
+    for domain in DOMAINS:
+        for i in range(12):
+            stream = f"{domain}/{i}"
+            for g in (1, 2):
+                for kind, count in (("develop", 2), ("qualify", 3)):
+                    instances.update(f"{stream}/source/{g}/{kind}/{j}" for j in range(count))
+            for regime in REGIMES:
+                instances.update(f"{stream}/downstream/{regime}/{j}" for j in range(max(HORIZONS)))
+    assert len(instances) == 36 * (10 + 32)
+    used = [
+        seed(x, label)
+        for x in instances
+        for label in ("instance", "search", *STAGES)
+        if "/source/" not in x or label not in STAGES[1:]
+    ]
+    assert len(used) == len(set(used))
+
+
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_reuse_payments_match_and_memory_flows_from_development_only(domain):
+    stream = "smoke/" + domain
+    first, second = learn(domain, stream)
+    assert {k: first["selector"][k] for k in second["level"]["original"]} == second["level"][
+        "original"
+    ]
+    assert set(first["level"]["training"]).isdisjoint(second["level"]["training"])
+    for row in (first, second):
+        assert row["setup"] == row["level"]["cost"]["evaluations"]
+        assert row["setup"] == (122 if "baseline" in row["level"] else 62)
+    # Exercise remainder allocation without running a registered panel.
+    panels = {arm: panel(domain, stream, "ordinary", 3, arm, second, 8) for arm in ARMS}
+    assert {arm: s["invoice"] for arm, s in panels.items()} == {
+        "recursive": 50,
+        "original": 42,
+        "memory": 50,
+        "reinvest": 50,
+    }
+    memory = panels["memory"]["jobs"]
+    assert [j["trials"] for j in memory] == [13, 13, 12]
+    assert memory[0]["incoming"] == digest(selector_defaults())
+    assert memory[1]["incoming"] == memory[0]["outgoing"]
+    assert memory[0]["outgoing"] == panels["reinvest"]["jobs"][0]["outgoing"]
+    for i, row in enumerate(memory):
+        assert panels["reinvest"]["jobs"][i]["incoming"] == digest(selector_defaults())
+        assert panels["recursive"]["jobs"][i]["incoming"] == digest(second["selector"])
+        check = sample(domain, row["task"], "monitoring")
+        assert row["monitoring"] == [check(BASE), check(row["winner"])]
+        reference, proposed = row["verification"]
+        assert row["switch"] == (proposed[0] > reference[0] and proposed[1] >= reference[1])
+        assert row["rollback"] == (
+            row["switch"] and row["monitoring"][1][1] < row["monitoring"][0][1]
+        )
