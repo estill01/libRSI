@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import secrets
 import sqlite3
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -143,6 +143,33 @@ def _cohorts(releases: Sequence[Release], alternatives: Sequence[Alternative]) -
     return sorted(seen)
 
 
+def _reuse_reason(offer: Alternative | Evidence, observed: Row, impact: Row | None) -> str | None:
+    """Check assertions about a known trial or monitor against its private record."""
+    aggregate = offer.evidence if isinstance(offer, Alternative) else offer
+    if aggregate.cohort != observed["cohort"]:
+        return None
+    if Evidence.from_dict(observed) != aggregate:
+        return "conflicting_evidence"
+    if not impact or not isinstance(offer, Alternative) or not offer.strata:
+        return None
+    prior = {row["stratum"]: row for row in impact["strata"]}
+    labels = {row["cohort"]: key for key, row in prior.items() if row.get("cohort")}
+    for key, subset in offer.strata:
+        if labels.get(subset.cohort, key) != key:
+            return "conflicting_evidence"
+        entry = prior.get(key)
+        if entry and (
+            entry["groups"] != subset.groups
+            or entry["attempted"] != subset.groups + subset.failures
+            or entry["gain"] != subset.gain
+            or entry.get("cohort", subset.cohort) != subset.cohort
+        ):
+            return "conflicting_evidence"
+    if len(labels) != len(prior):
+        return "unverified_stratum"
+    return None
+
+
 @dataclass(frozen=True, slots=True)
 class _Study:
     study_id: str
@@ -210,7 +237,7 @@ class Agent(Journal):
         host: Host,
         profile: Profile,
         methods: set[str],
-        local: dict[str, Evidence],
+        local: Mapping[str, Alternative | Evidence],
         prior: str | None,
     ) -> tuple[dict[str, str], frozenset[str]]:
         """Separate the one-trial rule from vetoes on using an existing local result."""
@@ -237,11 +264,14 @@ class Agent(Journal):
             grants = self._rows(db, "exchange_trial_grants")
             effects = self._rows(db, "exchange_impacts")
             monitors = self._rows(db, "exchange_monitors")
-        pending = {
-            row["trial"]
-            for key, row in monitors.items()
-            if effects.get(key, {}).get("status") != "retain"
-        }
+        pending = set()
+        retained: dict[str, list[Row]] = {}
+        for window, row in monitors.items():
+            effect = effects.get(window)
+            if effect and effect["status"] == "retain":
+                retained.setdefault(row["trial"], []).append(effect)
+            else:
+                pending.add(row["trial"])
         for key, method in tested.items():
             if method not in local:
                 continue
@@ -256,11 +286,14 @@ class Agent(Journal):
                 or result["gain"] <= 0
             ):
                 blocked[method] = "prior_veto"
-            elif (
-                result["cohort"] == local[method].cohort
-                and Evidence.from_dict(result) != local[method]
-            ):
-                blocked[method] = "conflicting_evidence"
+                continue
+            reason = _reuse_reason(local[method], result, effects.get(key))
+            for window_effect in retained.get(key, ()):
+                reason = reason or _reuse_reason(
+                    local[method], window_effect["observed"], window_effect
+                )
+            if reason:
+                blocked[method] = reason
         return blocked, repeats
 
     def _methods(self, host: Host, profile: Profile, decision: Decision) -> None:
@@ -322,7 +355,7 @@ class Agent(Journal):
             host,
             profile,
             {r.package.method for r in releases},
-            {a.method: a.evidence for a in alternatives},
+            {a.method: a for a in alternatives},
             prior,
         )
         now = int(self._now())

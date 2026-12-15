@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1451 distinct tests across the reviews and work register, including 569 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1454 distinct tests across the reviews and work register, including 569 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 40 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 41 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1122 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1125 distinct named checks, 468 appear in those reports. For 191 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-26, R-25, X-11, X-12
+**Locally actionable** · D-26, R-25, X-11, X-12, X-16
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-26, R-25, X-03, X-04, X-11, X-12
+1. D-26, R-25, X-03, X-04, X-11, X-12, X-16
 2. R-24, X-05
 3. R-02
 4. R-03
@@ -223,7 +223,9 @@ Wave | Task | Needs | State | Effect
 17 | [X-14](#x-14) Check consistency of local stratum evidence | X-13 | checked | not applicable
 18 | [E-21](#e-21) Freeze a test of a learned two-probe search on larger schedules | E-06, E-20 | reviewed | not applicable
 18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
+18 | [X-15](#x-15) Bind prior local evidence to retained trial and monitoring records | X-14 | checked | not applicable
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
+19 | [X-16](#x-16) Recover missing exposure commitments from a matching historical slate | X-13, X-15 | planned | not applicable
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
 21 | [E-29](#e-29) Check whether a simple direct policy already chooses the proposed actions | E-22, E-23 | reviewed | not applicable
 21 | [H-52](#h-52) Preserve large counts from proposal comparison through history replay | H-49, E-23 | checked | not applicable
@@ -255,7 +257,7 @@ Wave | Task | Needs | State | Effect
 33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, D-22, E-34 | checked | not applicable
 34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, H-77, R-22 | checked | not applicable
 35 | [R-25](#r-25) Check installed utility artifacts against approved digests | R-23 | planned | not applicable
-36 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | D-24, D-25, D-26, D-27, D-28, E-38, H-78, H-79, H-80, H-81, H-82, H-83, H-84, H-85, H-86, H-87, H-88, H-89, R-23, R-25, X-09, X-10, X-11, X-12, X-13, X-14 | planned | not applicable
+36 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | D-24, D-25, D-26, D-27, D-28, E-38, H-78, H-79, H-80, H-81, H-82, H-83, H-84, H-85, H-86, H-87, H-88, H-89, R-23, R-25, X-09, X-10, X-11, X-12, X-13, X-14, X-15, X-16 | planned | not applicable
 37 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 38 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -1318,7 +1320,7 @@ Previously granted remote advice can remain live until its next refresh. Local r
 Related work includes EX-5, T-08, T-09.
 
 - [`Recipient._require_owner`](../../../src/librsi/exchange/bridge.py#L383)
-- [`_StudyRecipient._require_owner`](../../../src/librsi/exchange/recipient/workflow.py#L178)
+- [`_StudyRecipient._require_owner`](../../../src/librsi/exchange/recipient/workflow.py#L205)
 - [`test_raw_trial_cannot_claim_a_screened_id_before_its_grant_or_upgrade_its_result`](../../../tests/test_audit_recipient_guard.py#L21)
 - [`test_direct_rebinding_cannot_restore_a_suspended_agent_route`](../../../tests/test_audit_recipient_guard.py#L49)
 - [`test_missing_original_grant_blocks_both_lease_paths`](../../../tests/test_audit_recipient_guard.py#L89)
@@ -1742,7 +1744,7 @@ Final reads and grant transactions check local authority. A remote change can st
 
 Related work includes EX-5, T-08, T-09.
 
-- [`Agent._finish`](../../../src/librsi/exchange/recipient/workflow.py#L518)
+- [`Agent._finish`](../../../src/librsi/exchange/recipient/workflow.py#L551)
 - [`Recipient.approve`](../../../src/librsi/exchange/bridge.py#L619)
 - [`Recipient.review`](../../../src/librsi/exchange/bridge.py#L593)
 - [`test_cancellation_during_final_refresh_cannot_authorize_advice`](../../../tests/test_exchange_live_revocation.py#L180)
@@ -4120,3 +4122,31 @@ Reconstruct the three pinned artifacts locally, compare full archive digests and
 This supplies no CI result or attestation of the source checkout.
 
 Related work includes AUD-007.
+
+### X-15
+
+**Bind prior local evidence to retained trial and monitoring records**
+
+Reject altered estimates, labels and memberships for prior local trials and monitors. Preserve legacy records without inferring missing digests.
+
+Hosts still attest to the truth of independent new studies.
+
+Related work includes T-07, T-08, T-09.
+
+- [`workflow.py`](../../../src/librsi/exchange/recipient/workflow.py)
+- [`impact.py`](../../../src/librsi/exchange/recipient/impact.py)
+- [`exchange-recipient.md`](../../../docs/exchange-recipient.md)
+- [`test_exchange_prior_observations.py`](../../../tests/test_exchange_prior_observations.py)
+- [`test_earlier_trial_stratum_cannot_be_rewritten_after_a_change_of_policy`](../../../tests/test_exchange_prior_observations.py#L47)
+- [`test_retained_monitor_can_supply_truthful_evidence_without_allowing_relabeling`](../../../tests/test_exchange_prior_observations.py#L80)
+- [`test_old_impact_preserves_original_record_without_certifying_missing_provenance`](../../../tests/test_exchange_prior_observations.py#L102)
+
+### X-16
+
+**Recover missing exposure commitments from a matching historical slate**
+
+Use original retained host inputs to reconstruct only the missing exact cohort commitments. Verify each input and keep historical authorizations, expiries and outcomes unchanged.
+
+Recovery needs original inputs. An unknown original cannot establish a fresh cohort.
+
+Related work includes EX-5, T-08, T-09.

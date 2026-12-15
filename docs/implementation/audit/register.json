@@ -5210,7 +5210,9 @@
         "X-11",
         "X-12",
         "X-13",
-        "X-14"
+        "X-14",
+        "X-15",
+        "X-16"
       ],
       "state": "planned",
       "links": [
@@ -5718,6 +5720,47 @@
       ],
       "acceptance": "Reconstruct the three pinned artifacts locally, compare full archive digests and installed record hashes and document missing rebuild inputs.",
       "limit": "This supplies no CI result or attestation of the source checkout.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "X-15": {
+      "title": "Bind prior local evidence to retained trial and monitoring records",
+      "needs": [
+        "X-14"
+      ],
+      "state": "checked",
+      "links": [
+        "T-07",
+        "T-08",
+        "T-09"
+      ],
+      "acceptance": "Reject altered estimates, labels and memberships for prior local trials and monitors. Preserve legacy records without inferring missing digests.",
+      "limit": "Hosts still attest to the truth of independent new studies.",
+      "refs": [
+        "src/librsi/exchange/recipient/workflow.py",
+        "src/librsi/exchange/recipient/impact.py",
+        "docs/exchange-recipient.md",
+        "tests/test_exchange_prior_observations.py",
+        "tests/test_exchange_prior_observations.py::test_earlier_trial_stratum_cannot_be_rewritten_after_a_change_of_policy",
+        "tests/test_exchange_prior_observations.py::test_retained_monitor_can_supply_truthful_evidence_without_allowing_relabeling",
+        "tests/test_exchange_prior_observations.py::test_old_impact_preserves_original_record_without_certifying_missing_provenance"
+      ],
+      "effect": "not applicable"
+    },
+    "X-16": {
+      "title": "Recover missing exposure commitments from a matching historical slate",
+      "needs": [
+        "X-13",
+        "X-15"
+      ],
+      "state": "planned",
+      "links": [
+        "EX-5",
+        "T-08",
+        "T-09"
+      ],
+      "acceptance": "Use original retained host inputs to reconstruct only the missing exact cohort commitments. Verify each input and keep historical authorizations, expiries and outcomes unchanged.",
+      "limit": "Recovery needs original inputs. An unknown original cannot establish a fresh cohort.",
       "refs": [],
       "effect": "not applicable"
     }

@@ -179,7 +179,8 @@
       "src/librsi/exchange/recipient/workflow.py::Agent.revoke",
       "src/librsi/exchange/bridge.py::Recipient._require_owner",
       "src/librsi/exchange/recipient/workflow.py::_StudyRecipient._require_owner",
-      "src/librsi/exchange/recipient/workflow.py::Agent._finish"
+      "src/librsi/exchange/recipient/workflow.py::Agent._finish",
+      "src/librsi/exchange/recipient/workflow.py::_reuse_reason"
     ],
     "tests": [
       "tests/test_exchange_recipient.py::test_advice_tracks_projected_vs_observed_effect_and_falls_back_on_rare_harm",
@@ -196,10 +197,13 @@
       "tests/test_exchange_live_revocation.py::test_monitor_replay_checks_withdrawal_after_refresh",
       "tests/test_exchange_live_revocation.py::test_withdrawal_on_final_observation_retains_costs_and_vetoes_transfer",
       "tests/test_exchange_panel_cohorts.py::test_relabeling_a_screened_panel_as_one_monitor_stratum_does_not_restore_freshness",
-      "tests/test_exchange_panel_cohorts.py::test_standalone_recipient_checks_current_release_subsets_and_respects_owner_scope"
+      "tests/test_exchange_panel_cohorts.py::test_standalone_recipient_checks_current_release_subsets_and_respects_owner_scope",
+      "tests/test_exchange_prior_observations.py::test_earlier_trial_stratum_cannot_be_rewritten_after_a_change_of_policy",
+      "tests/test_exchange_prior_observations.py::test_retained_monitor_can_supply_truthful_evidence_without_allowing_relabeling",
+      "tests/test_exchange_prior_observations.py::test_old_impact_preserves_original_record_without_certifying_missing_provenance"
     ],
     "verdict": "covered",
-    "finding": "The recipient keeps a 0.12 forecast separate from the measured 0.76 gain, checks protected strata and withdraws even with a positive aggregate when urgent cases regress. A cancelled or unpaid follow-up cannot silently renew advice. The live lease consults local state at dispatch. Loss of a remote publication takes effect on refresh or lease expiry. A fresh standalone handle cannot renew an agent lease after a monitor stops, a pin is withdrawn or the advice grant expires. A monitor cannot extend a shorter advice approval or replay a withdrawn decision. Withdrawal at the last observation still retains its cost. A later monitoring panel cannot reintroduce a disclosed study under a stratum name.",
+    "finding": "The recipient keeps a 0.12 forecast separate from the measured 0.76 gain, checks protected strata and withdraws even with a positive aggregate when urgent cases regress. A cancelled or unpaid follow-up cannot silently renew advice. The live lease consults local state at dispatch. Loss of a remote publication takes effect on refresh or lease expiry. A fresh standalone handle cannot renew an agent lease after a monitor stops, a pin is withdrawn or the advice grant expires. A monitor cannot extend a shorter advice approval or replay a withdrawn decision. Withdrawal at the last observation still retains its cost. A later monitoring panel cannot reintroduce a disclosed study under a stratum name. A local alternative reusing a recognized trial or monitor cannot silently change that measured aggregate or its recorded subset. Original records remain readable where subset membership cannot be recovered.",
     "gap": ""
   },
   "T-10": {

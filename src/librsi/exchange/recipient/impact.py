@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 import math
-from collections import Counter
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from ...sessions.inputs import Case, Cohort
-from ..contracts import Evidence, Record, Release, bounded_mean, nested
+from ..contracts import (
+    Evidence,
+    Record,
+    Release,
+    Row,
+    bounded_mean,
+    cohort_root,
+    fingerprint,
+    nested,
+)
 from ..scoring import Profile, assess
 from .choices import Decision, Policy, _amount, _best_ceiling, _bounds, _value
 
@@ -22,6 +30,18 @@ class Stratum(Record):
     lower: float
     upper: float
     passed: bool
+    cohort: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.cohort is not None:
+            fingerprint(self.cohort)
+
+    def to_dict(self) -> Row:
+        # Preserve historical receipts without fabricating a membership digest.
+        row = Record.to_dict(self)
+        if self.cohort is None:
+            del row["cohort"]
+        return row
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -57,9 +77,14 @@ class Pairs:
     """Apply registered guards to the same complete pairs used in the aggregate."""
 
     def __init__(self, panel: Cohort, policy: Policy):
-        self.counts = Counter(case.stratum for case in panel.cases)
+        groups: dict[str, list[str]] = {g.stratum: [] for g in policy.protections}
+        for case in panel.cases:
+            if case.stratum in groups:
+                groups[case.stratum].append(case.group)
+        self.counts = {key: len(ids) for key, ids in groups.items()}
         if any(self.counts[g.stratum] < g.min_groups for g in policy.protections):
             raise ValueError("insufficient prespecified groups for a protected stratum")
+        self.cohorts = {key: cohort_root(ids) for key, ids in groups.items()}
         self.policy = policy
         self.effects: dict[str, list[float]] = {g.stratum: [] for g in policy.protections}
         self.groups = 0
@@ -80,6 +105,7 @@ class Pairs:
             results.append(
                 Stratum(
                     stratum=key,
+                    cohort=self.cohorts[key],
                     attempted=self.counts[key],
                     groups=n,
                     gain=gain if n else None,
