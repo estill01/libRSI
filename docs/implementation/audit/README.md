@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1216 distinct tests across the reviews and work register, including 423 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1223 distinct tests across the reviews and work register, including 429 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 5 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 12 candidate inputs have changed. 3 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 943 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 949 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-33, H-65, H-67, H-68
+**Locally actionable** · E-33, H-67, H-68
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-33, H-65, H-67, H-68, X-03, X-04
+1. E-33, H-67, H-68, X-03, X-04
 2. R-22, X-05
 3. R-02
 4. R-03
@@ -143,7 +143,7 @@ Wave | Task | Needs | State | Effect
 6 | [H-40](#h-40) Settle interrupted monitoring and selector spending | H-34 | checked | not applicable
 6 | [H-43](#h-43) Reserve independent local transfer work across writers | H-41 | checked | not applicable
 6 | [H-51](#h-51) Stop field measurements at a family boundary and reconcile the full roster | H-18, X-07 | checked | not applicable
-6 | [H-65](#h-65) Carry a remaining resource cap through the improvement workflow | H-64 | planned | untested
+6 | [H-65](#h-65) Carry a remaining resource cap through the improvement workflow | H-64 | checked | not applicable
 6 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18, X-07 | external | untested
 6 | [X-04](#x-04) Obtain independent review | X-02, X-06, X-08 | external | not applicable
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
@@ -3002,8 +3002,8 @@ Older operation records that rounded their amount require the original bills. To
 Related work includes ECO-001, ECO-002, ECO-004, ECO-010.
 
 - [`resources.md`](../../../docs/resources.md)
-- [`display`](../../../src/librsi/_metering.py#L27)
-- [`available`](../../../src/librsi/_metering.py#L34)
+- [`display`](../../../src/librsi/_metering.py#L31)
+- [`available`](../../../src/librsi/_metering.py#L38)
 - [`test_named_charges_round_trip_without_hiding_a_unit_or_billing_twice`](../../../tests/test_ledger_invoices.py#L15)
 - [`test_metered_overrun_remains_stopped_and_deduplicated_after_owner_recovery`](../../../tests/test_ledger_invoices.py#L37)
 - [`test_spendable_remainder_never_rounds_past_a_parent_limit`](../../../tests/test_ledger_invoices.py#L49)
@@ -3039,9 +3039,24 @@ Related work includes ECO-001, ECO-002, ECO-004.
 
 Apply the same comparison at admission, when allocating attempts and when checking returned charges. Reconcile the final workflow bill through restart.
 
-A provider is responsible for limiting physical consumption and reporting actual costs.
+The host supplies actual invoices and limits physical execution. Version 1 quotes retain their original rounding and may not leave room for every retry. Exact runtime admission applies to both versions.
 
 Related work includes ECO-001, ECO-002, B20.
+
+- [`resources.md`](../../../docs/resources.md)
+- [`ImprovementBudget._allocation`](../../../src/librsi/improvement/records.py#L103)
+- [`ImprovementWorkflow.run_managed`](../../../src/librsi/improvement/workflow.py#L279)
+- [`next_improvement_action`](../../../src/librsi/improvement/replay.py#L21)
+- [`_within_limits`](../../../src/librsi/protocol/controller.py#L78)
+- [`_limits`](../../../src/librsi/protocol/records.py#L152)
+- [`number`](../../../src/librsi/_metering.py#L13)
+- [`test_three_full_quotes_fit_and_survive_each_retry`](../../../tests/test_improvement_amounts.py#L32)
+- [`test_prior_quoted_attempt_remains_identifiable_and_replayable`](../../../tests/test_improvement_amounts.py#L66)
+- [`test_managed_provider_cannot_round_its_claim_down_to_match_the_authorized_cap`](../../../tests/test_improvement_amounts.py#L94)
+- [`test_controller_checks_distinct_large_amounts_before_creating_a_run`](../../../tests/test_improvement_amounts.py#L116)
+- [`test_resource_names_cannot_mask_a_limit`](../../../tests/test_improvement_amounts.py#L146)
+- [`test_second_cycle_takes_its_remainder_from_real_charges`](../../../tests/test_improvement_amounts.py#L156)
+- [`test_decimal_exponent_does_not_grant_extra_units_at_admission`](../../../tests/test_improvement_amounts.py#L185)
 
 ### D-21
 

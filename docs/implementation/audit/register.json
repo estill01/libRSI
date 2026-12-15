@@ -4289,16 +4289,31 @@
       "needs": [
         "H-64"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "ECO-001",
         "ECO-002",
         "B20"
       ],
       "acceptance": "Apply the same comparison at admission, when allocating attempts and when checking returned charges. Reconcile the final workflow bill through restart.",
-      "limit": "A provider is responsible for limiting physical consumption and reporting actual costs.",
-      "refs": [],
-      "effect": "untested"
+      "limit": "The host supplies actual invoices and limits physical execution. Version 1 quotes retain their original rounding and may not leave room for every retry. Exact runtime admission applies to both versions.",
+      "refs": [
+        "docs/resources.md",
+        "src/librsi/improvement/records.py::ImprovementBudget._allocation",
+        "src/librsi/improvement/workflow.py::ImprovementWorkflow.run_managed",
+        "src/librsi/improvement/replay.py::next_improvement_action",
+        "src/librsi/protocol/controller.py::_within_limits",
+        "src/librsi/protocol/records.py::_limits",
+        "src/librsi/_metering.py::number",
+        "tests/test_improvement_amounts.py::test_three_full_quotes_fit_and_survive_each_retry",
+        "tests/test_improvement_amounts.py::test_prior_quoted_attempt_remains_identifiable_and_replayable",
+        "tests/test_improvement_amounts.py::test_managed_provider_cannot_round_its_claim_down_to_match_the_authorized_cap",
+        "tests/test_improvement_amounts.py::test_controller_checks_distinct_large_amounts_before_creating_a_run",
+        "tests/test_improvement_amounts.py::test_resource_names_cannot_mask_a_limit",
+        "tests/test_improvement_amounts.py::test_second_cycle_takes_its_remainder_from_real_charges",
+        "tests/test_improvement_amounts.py::test_decimal_exponent_does_not_grant_extra_units_at_admission"
+      ],
+      "effect": "not applicable"
     },
     "D-21": {
       "title": "Find settings in existing functions with an explicit menu",

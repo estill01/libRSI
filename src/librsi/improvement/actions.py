@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Protocol, runtime_checkable
 
+from .._metering import number
 from .._operation import action_record
 from ..records import record_from_dict
 from ..runtime import Action, ActionResult, RuntimeFailure
@@ -83,7 +84,7 @@ def make_cycle_result(
     if (
         isinstance(resource_units, bool)
         or not isinstance(resource_units, (int, float))
-        or float(resource_units) > request.resource_units_per_attempt
+        or number(resource_units, "resource units") > request.resource_units_per_attempt
     ):
         raise ValueError("cycle resource usage exceeds its pre-authorized allowance")
     return ActionResult(
@@ -107,7 +108,7 @@ def make_cycle_failure(
     if (
         isinstance(resource_units, bool)
         or not isinstance(resource_units, (int, float))
-        or float(resource_units) > request.resource_units_per_attempt
+        or number(resource_units, "resource units") > request.resource_units_per_attempt
     ):
         raise ValueError("cycle failure resources exceed the pre-authorized allowance")
     failure = RuntimeFailure(

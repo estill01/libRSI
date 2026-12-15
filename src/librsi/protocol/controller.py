@@ -81,10 +81,12 @@ def _within_limits(budget: RunBudget, admission: TargetAdmission) -> None:
         "max_actions": budget.max_actions,
         "max_failures": budget.max_failures,
         "max_retries": budget.max_retries,
-        **dict(budget.resource_limits),
     }
+    # A similarly named meter must not replace an action or retry limit.
     if any(
-        name not in limits or float(value) > float(limits[name]) for name, value in values.items()
+        name not in limits or value > limits[name]
+        for group in (values, budget.resource_limits)
+        for name, value in group.items()
     ):
         raise ValueError("workflow run budget exceeds its target admission")
 

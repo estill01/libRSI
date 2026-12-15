@@ -27,8 +27,7 @@ def next_improvement_action(
 
     number = len(iterations) + 1
     directive = next_search_directive(iterations[-1] if iterations else None)
-    remaining_resources = request.budget.max_resource_units - state.resource_usage.get("units", 0.0)
-    remaining_attempts = request.budget.max_retries - state.retry_count + 1
+    remaining_resources, price = request.budget._allocation(state)
     cycle = ImprovementCycleRequest(
         improvement=request,
         directive=directive,
@@ -36,7 +35,7 @@ def next_improvement_action(
             request.budget.max_experiments - improvement_experiment_count(iterations)
         ),
         remaining_resource_units=remaining_resources,
-        resource_units_per_attempt=remaining_resources / remaining_attempts,
+        resource_units_per_attempt=price,
         lineage=(request.ref, directive.ref),
     )
     return Action(
@@ -70,7 +69,7 @@ def replay_improvement_state(
                 improvement_stop_reason(
                     request,
                     iterations,
-                    resource_units=replay.resource_usage.get("units", 0.0),
+                    state=replay,
                 )
                 is not None
             ):

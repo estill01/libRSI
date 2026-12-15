@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import ClassVar
 
+from .._metering import number
 from ..capabilities import CAPABILITY_FAMILIES, CAPABILITY_POSTURES, CapabilityRoute
 from ..governance import ApplicationGovernanceRequirement
 from ..identity import FrozenMap
@@ -155,12 +155,9 @@ def _limits(value: Mapping[str, float]) -> FrozenMap:
     normalized: dict[str, float] = {}
     for key, raw in value.items():
         name = _text(key, "resource limit name")
-        if isinstance(raw, bool) or not isinstance(raw, (int, float)):
-            raise TypeError("resource limits must be numeric")
-        number = float(raw)
-        if not math.isfinite(number) or number < 0.0:
-            raise ValueError("resource limits must be finite and nonnegative")
-        normalized[name] = number
+        if name in normalized:
+            raise ValueError("duplicate resource limit name")
+        normalized[name] = number(raw, "resource limits")
     if not _REQUIRED_RESOURCE_LIMITS.issubset(normalized):
         raise ValueError("resource limits require max_actions, max_failures, and max_retries")
     return FrozenMap(normalized)

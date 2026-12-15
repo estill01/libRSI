@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from ..comparison import ComparativeSelectionPolicy
 from ..intent import OperationalizationPolicy
 from ..records import RecordRef
+from ..runtime import RunState
 from .directives import next_search_directive
 from .records import (
     ImprovementCycleProposal,
@@ -39,8 +40,7 @@ def validate_cycle_admissibility(proposal: ImprovementCycleProposal) -> None:
         raise ValueError("first cycle must expose the complete resource allowance")
     if (
         proposal.request.directive.iteration == 1
-        and proposal.request.resource_units_per_attempt
-        != request.budget.max_resource_units / (request.budget.max_retries + 1)
+        and proposal.request.resource_units_per_attempt != request.budget._allocation()[1]
     ):
         raise ValueError("first cycle per-attempt resources must preserve every retry")
     supported = tuple(
@@ -143,6 +143,7 @@ def improvement_stop_reason(
     iterations: Sequence[ImprovementIteration],
     *,
     resource_units: float = 0.0,
+    state: RunState | None = None,
 ) -> str | None:
     """Return the unique workflow-precedence stop projection."""
 
@@ -156,7 +157,9 @@ def improvement_stop_reason(
     experiments = sum(item.proposal.experiment_count for item in items)
     if experiments >= request.budget.max_experiments:
         return "experiment budget exhausted"
-    if resource_units >= request.budget.max_resource_units:
+    if (state is not None and request.budget._allocation(state)[1] <= 0) or (
+        state is None and resource_units >= request.budget.max_resource_units
+    ):
         return "resource budget exhausted"
     if len(items) >= request.budget.diminishing_return_patience:
         return "diminishing returns"

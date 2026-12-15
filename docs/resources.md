@@ -93,6 +93,29 @@ is inadmissible. Do not retry work just because a transition was rejected.
 Old runs whose acceptance depended on rounding away an overrun may fail
 replay. Retain the original events and reconcile them before further work.
 
+## Budget an improvement cycle
+
+A new `ImprovementBudget` uses `allocation_version=2`. It divides the
+remaining amount among the initial attempt and all still-permitted retries,
+using the original decimal prices from each settled result. For 10 units
+and two retries, each attempt may spend at most `3.333333333333333`.
+Rounding up would promise more than the cap. At the start of the next
+cycle the planner deducts actual expenditure, including failed attempts.
+If the unit is too small for even one positive share, rescale it.
+
+A managed provider must quote the exact reserved amount before execution.
+The provider can report a lower actual charge. Preserve the complete
+`ActionResult` when crossing a process boundary. Use the same unit and
+the same decimal interpretation at admission and dispatch. A large number
+written as `1e25` means the stated decimal value. For consecutive integer
+counts send integers using a transport that can preserve them.
+
+Old records without the version field retain their original v1 quote
+calculation and identity. Their forecasts could round upward and leave
+insufficient funds for a retry. The exact native cap still applies. Never
+edit the version on a pending request. Start a new request to change the
+allocation rule.
+
 ## Choose the next investigation or stop
 
 ```python

@@ -317,7 +317,11 @@
       "src/librsi/autonomous/engine.py::_selector",
       "src/librsi/runtime/engine.py::RuntimeEngine.request",
       "src/librsi/runtime/engine.py::RuntimeEngine.submit",
-      "src/librsi/runtime/engine.py::RuntimeEngine._assert_resource_budget"
+      "src/librsi/runtime/engine.py::RuntimeEngine._assert_resource_budget",
+      "src/librsi/improvement/records.py::ImprovementBudget._allocation",
+      "src/librsi/improvement/workflow.py::ImprovementWorkflow.run_managed",
+      "src/librsi/improvement/replay.py::next_improvement_action",
+      "src/librsi/protocol/controller.py::_within_limits"
     ],
     "tests": [
       "tests/test_resources.py::test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items",
@@ -339,10 +343,14 @@
       "tests/test_runtime_amounts.py::test_parallel_charges_and_owner_restart_share_the_decimal_limit",
       "tests/test_runtime_amounts.py::test_neither_pending_nor_reported_work_can_round_below_the_cap",
       "tests/test_runtime_amounts.py::test_retry_is_issued_at_exact_limit_and_refused_one_increment_above",
-      "tests/test_runtime_amounts.py::test_budget_and_bills_reject_colliding_normalized_names"
+      "tests/test_runtime_amounts.py::test_budget_and_bills_reject_colliding_normalized_names",
+      "tests/test_improvement_amounts.py::test_three_full_quotes_fit_and_survive_each_retry",
+      "tests/test_improvement_amounts.py::test_managed_provider_cannot_round_its_claim_down_to_match_the_authorized_cap",
+      "tests/test_improvement_amounts.py::test_controller_checks_distinct_large_amounts_before_creating_a_run",
+      "tests/test_improvement_amounts.py::test_decimal_exponent_does_not_grant_extra_units_at_admission"
     ],
     "verdict": "covered",
-    "finding": "The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill. An abrupt process exit inside a native case leaves a paid, unresolved attempt. A matching host receipt can settle missing usage once. A repeated call consumes a fresh unit and cannot renew exhausted compute. Fresh selector and monitoring callbacks now retain precharges and halt after an unresolved hard exit. A one-unit overrun beyond 2^53 now survives a restart and keeps sibling work cancelled. Native admission and retries now sum result and pending amounts as decimals. Tests reject a charge of one beyond 2^53, allow concurrent reservations of 0.1 and 0.2 at a 0.3 cap, and charge a failed attempt before considering a retry.",
+    "finding": "The shared ledger checks every ancestor before dispatch and deduplicates native receipts by action root. Cancelled and late invoices remain charged on restart. Actual overruns block the tree. Failed worker receipts preserve the bill and fence outstanding reservations. Tests cover concurrent retries, edited checkpoints and exact settlement under reduced host decimal precision. A host must report a genuine bill. An abrupt process exit inside a native case leaves a paid, unresolved attempt. A matching host receipt can settle missing usage once. A repeated call consumes a fresh unit and cannot renew exhausted compute. Fresh selector and monitoring callbacks now retain precharges and halt after an unresolved hard exit. A one-unit overrun beyond 2^53 now survives a restart and keeps sibling work cancelled. Native admission and retries now sum result and pending amounts as decimals. Tests reject a charge of one beyond 2^53, allow concurrent reservations of 0.1 and 0.2 at a 0.3 cap, and charge a failed attempt before considering a retry. The improvement workflow rounds a quote down to fit every permitted retry. A one-unit change beyond the float integer range cannot pass a tighter target admission or provider check.",
     "gap": ""
   },
   "ECO-002": {
@@ -491,7 +499,9 @@
       "src/librsi/search/engine.py::SearchSession._restore",
       "src/librsi/search/engine.py::SearchSession._issue",
       "src/librsi/autonomous/journal.py::Journal.save",
-      "src/librsi/search/engine.py::SearchSession._completed"
+      "src/librsi/search/engine.py::SearchSession._completed",
+      "src/librsi/improvement/records.py::ImprovementBudget._allocation",
+      "src/librsi/improvement/replay.py::next_improvement_action"
     ],
     "tests": [
       "tests/test_search_engine.py::test_interrupt_pending_provider_restores_exact_ticket_and_last_charge",
@@ -501,10 +511,12 @@
       "tests/test_search_branch_completion.py::test_final_score_from_a_stopped_strategy_is_neither_applied_nor_saved",
       "tests/test_search_branch_completion.py::test_manual_tell_after_parent_cancellation_does_not_update_portfolio",
       "tests/test_search_branch_completion.py::test_previously_saved_peer_answer_survives_later_branch_cancellation",
-      "tests/test_ledger_invoices.py::test_named_charges_round_trip_without_hiding_a_unit_or_billing_twice"
+      "tests/test_ledger_invoices.py::test_named_charges_round_trip_without_hiding_a_unit_or_billing_twice",
+      "tests/test_improvement_amounts.py::test_prior_quoted_attempt_remains_identifiable_and_replayable",
+      "tests/test_improvement_amounts.py::test_second_cycle_takes_its_remainder_from_real_charges"
     ],
     "verdict": "covered",
-    "finding": "Search recovery replays observations and restores pending tickets under the original invoices. Tests complete a partially observed parallel batch without new charges, reject work on stopped branches and resume a qualified selector decision from its saved digest with an exact evaluation count. Search now rejects a late score from a cancelled or expired branch while preserving the charge and a previously saved peer answer.",
+    "finding": "Search recovery replays observations and restores pending tickets under the original invoices. Tests complete a partially observed parallel batch without new charges, reject work on stopped branches and resume a qualified selector decision from its saved digest with an exact evaluation count. Search now rejects a late score from a cancelled or expired branch while preserving the charge and a previously saved peer answer. Replay preserves earlier attempt identities. A second cycle uses only the unspent actual balance.",
     "gap": ""
   },
   "ECO-011": {

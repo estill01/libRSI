@@ -6,6 +6,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from .._metering import number
 from .._operation import decoding_scope
 from ..records import EvidenceRef, Outcome, TargetSnapshot
 from ..runtime import ActionResult, Run, RunState, RuntimeEngine, Transition
@@ -123,7 +124,7 @@ class ImprovementWorkflow:
                 "iterations": len(iterations),
                 "experiments": improvement_experiment_count(iterations),
                 "retries": state.retry_count,
-                "resource_units": state.resource_usage.get("units", 0.0),
+                "resource_units": request.budget._settled(state),
             },
             lineage=(
                 request.ref,
@@ -206,7 +207,7 @@ class ImprovementWorkflow:
         stop_reason = improvement_stop_reason(
             request,
             iterations,
-            resource_units=state.resource_usage.get("units", 0.0),
+            state=state,
         )
         if stop_reason is None:
             action = next_improvement_action(request, state, iterations)
@@ -306,11 +307,11 @@ class ImprovementWorkflow:
                 isinstance(claim, bool)
                 or not isinstance(claim, (int, float))
                 or not math.isfinite(float(claim))
-                or float(claim) != action.budget_reservation.get("units", 0.0)
+                or number(claim, "resource claim") != action.budget_reservation.get("units", 0.0)
             ):
                 raise ValueError("provider resource claim must equal the persisted per-attempt cap")
             result = provider.improve_cycle(action)
-            if result.resource_usage.get("units", 0.0) > float(claim):
+            if result.resource_usage.get("units", 0.0) > action.budget_reservation["units"]:
                 raise ValueError("provider exceeded its declared resource claim")
             update = self.submit(
                 current,

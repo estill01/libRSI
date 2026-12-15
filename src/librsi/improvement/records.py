@@ -5,8 +5,10 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from decimal import Decimal, localcontext
 from typing import ClassVar, TypeVar
 
+from .._metering import ACCOUNTING, available, display, number
 from ..comparison import CandidateTrialBatch, RiskPolicy, SelectionDecision
 from ..governance import ApplicationGovernanceRequirement
 from ..identity import FrozenMap
@@ -71,6 +73,7 @@ class ImprovementBudget(SemanticRecord):
     max_retries: int = 2
     max_resource_units: float = 100.0
     diminishing_return_patience: int = 2
+    allocation_version: int = field(default=2, metadata={"legacy_default": 1})
 
     def __post_init__(self) -> None:
         for name in (
@@ -87,11 +90,35 @@ class ImprovementBudget(SemanticRecord):
             self.max_resource_units, (int, float)
         ):
             raise TypeError("max_resource_units must be numeric")
-        units = float(self.max_resource_units)
+        if type(self.allocation_version) is not int or self.allocation_version not in (1, 2):
+            raise ValueError("unsupported resource allocation version")
+        units = number(self.max_resource_units, "max_resource_units")
         if units <= 0.0:
             raise ValueError("max_resource_units must be positive")
         object.__setattr__(self, "max_resource_units", units)
+        if self.allocation_version == 2 and not self._allocation()[1]:
+            raise ValueError("no representable per-attempt allowance, rescale resource units")
         super().__post_init__()
+
+    def _allocation(self, state: RunState | None = None) -> tuple[float, float]:
+        """Return unspent units and a per-attempt price that fits all remaining retries."""
+        attempts = self.max_retries + 1 - (state.retry_count if state else 0)
+        if attempts <= 0:
+            raise ValueError("invalid retry count for this budget")
+        if self.allocation_version == 1:
+            # Legacy quotes are part of the persisted request and action identities.
+            past = state.resource_usage.get("units", 0.0) if state else 0.0
+            left = self.max_resource_units - past
+            return left, left / attempts
+        with localcontext(ACCOUNTING):
+            paid = state.exact_resource_usage.get("units", Decimal(0)) if state else Decimal(0)
+            left = available(Decimal(str(self.max_resource_units)) - paid)
+            return left, available(Decimal(str(left)) / attempts)
+
+    def _settled(self, state: RunState) -> float:
+        if self.allocation_version == 1:
+            return state.resource_usage.get("units", 0.0)
+        return display(state.exact_resource_usage.get("units", Decimal(0)))
 
 
 @register_record_type
@@ -297,7 +324,7 @@ class ImprovementCycleRequest(SemanticRecord):
             self.remaining_resource_units, (int, float)
         ):
             raise TypeError("remaining resource units must be numeric")
-        units = float(self.remaining_resource_units)
+        units = number(self.remaining_resource_units, "remaining resource units")
         if not math.isfinite(units) or units <= 0.0:
             raise ValueError("remaining resource units must be finite and positive")
         if units > self.improvement.budget.max_resource_units:
@@ -307,7 +334,7 @@ class ImprovementCycleRequest(SemanticRecord):
             self.resource_units_per_attempt, (int, float)
         ):
             raise TypeError("per-attempt resource units must be numeric")
-        per_attempt = float(self.resource_units_per_attempt)
+        per_attempt = number(self.resource_units_per_attempt, "per-attempt resource units")
         if not math.isfinite(per_attempt) or per_attempt <= 0.0 or per_attempt > units:
             raise ValueError(
                 "per-attempt resource units must be finite, positive, and within remaining"
@@ -568,7 +595,7 @@ class ImprovementResult(SemanticRecord):
         expected_stop_reason = improvement_stop_reason(
             self.request,
             iterations,
-            resource_units=self.settled_state.resource_usage.get("units", 0.0),
+            state=self.settled_state,
         )
         if stop_reason != expected_stop_reason:
             raise ValueError("improvement result stop reason is not the exact policy projection")
@@ -590,7 +617,7 @@ class ImprovementResult(SemanticRecord):
             raise ValueError("improvement result contains unauthorized resource dimensions")
         if usage["retries"] != self.settled_state.retry_count or usage[
             "resource_units"
-        ] != self.settled_state.resource_usage.get("units", 0.0):
+        ] != self.request.budget._settled(self.settled_state):
             raise ValueError("improvement retry or resource usage is not runtime derived")
         if (
             usage["retries"] > self.request.budget.max_retries
