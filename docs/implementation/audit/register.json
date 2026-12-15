@@ -1150,6 +1150,11 @@
         "H-67",
         "H-68",
         "H-69",
+        "H-70",
+        "H-71",
+        "H-72",
+        "H-73",
+        "H-74",
         "R-01",
         "R-04",
         "R-05",
@@ -4350,7 +4355,12 @@
         "H-67",
         "H-68",
         "E-33",
-        "H-69"
+        "H-69",
+        "H-70",
+        "H-71",
+        "H-72",
+        "H-73",
+        "H-74"
       ],
       "state": "planned",
       "links": [
@@ -4493,6 +4503,90 @@
         "docs/resources.md"
       ],
       "effect": "not applicable"
+    },
+    "H-70": {
+      "title": "Order measured opportunities before rounding display shares",
+      "needs": [
+        "D-11",
+        "D-09"
+      ],
+      "state": "active",
+      "links": [
+        "B36",
+        "B46"
+      ],
+      "acceptance": "For coincident floating-point shares, choose the largest exact measured share. Apply coverage gates to the raw totals.",
+      "limit": "Aggregate counters are observations of this window. Their relative size does not predict savings.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "H-71": {
+      "title": "Keep final cases out of optimizer reflections",
+      "needs": [
+        "H-19",
+        "H-37"
+      ],
+      "state": "active",
+      "links": [
+        "DSP-008",
+        "EVA-010"
+      ],
+      "acceptance": "For a registered GEPA proposer, check the actual examples available to its reflection callback against the declared development cases. Stop overlap before exposing any data.",
+      "limit": "A host still has to attest to example ancestry and the internals of third-party adapters.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "H-72": {
+      "title": "Honor historical terminal decisions and exact native accounting together",
+      "needs": [
+        "H-64"
+      ],
+      "state": "active",
+      "links": [
+        "ECO-001",
+        "ECO-002",
+        "ECO-004"
+      ],
+      "acceptance": "Replay prior large amounts and terminal retry refusals with exact identity. Reconcile mixed large integer totals and later fractional charges without granting extra work.",
+      "limit": "Overdrawn histories require reconciliation. Displayed totals alone cannot support another admission.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "H-73": {
+      "title": "Serialize transactions on a shared runtime store",
+      "needs": [
+        "H-10"
+      ],
+      "state": "checked",
+      "links": [
+        "AUD-009",
+        "REV-3"
+      ],
+      "acceptance": "Share one SQLite runtime store across reader and writer threads without nested transactions. Check separate connections and committed visibility as well.",
+      "limit": "SQLite contention and external side effects are still host responsibilities.",
+      "refs": [
+        "src/librsi/runtime/sqlite.py::SQLiteRuntimeStore.append",
+        "src/librsi/runtime/sqlite.py::SQLiteRuntimeStore._read_history",
+        "src/librsi/runtime/sqlite.py::SQLiteRuntimeStore.close",
+        "tests/test_runtime_concurrency.py::test_shared_connection_waits_for_the_complete_transaction",
+        "tests/test_runtime_concurrency.py::test_independent_handles_recover_an_interrupted_writer_and_serialize_competitors"
+      ],
+      "effect": "not applicable"
+    },
+    "H-74": {
+      "title": "Continue constrained search past ineligible models",
+      "needs": [
+        "H-38"
+      ],
+      "state": "active",
+      "links": [
+        "SRC-006",
+        "SRC-009"
+      ],
+      "acceptance": "Apply feasibility and equivalence filters to successive satisfying integer models for a registered constraint strategy. Bound the search, retain cancellation and charge only for issued evaluations.",
+      "limit": "A finite scan can miss eligible models. Host predicates must be stable and the external proposer budget cannot expand.",
+      "refs": [],
+      "effect": "untested"
     }
   }
 }

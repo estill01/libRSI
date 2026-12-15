@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1247 distinct tests across the reviews and work register, including 442 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1249 distinct tests across the reviews and work register, including 444 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 21 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 22 candidate inputs have changed. 3 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,19 +37,20 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 966 distinct named checks, 468 appear in those reports. For 204 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 968 distinct named checks, 468 appear in those reports. For 204 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-22
+**Locally actionable** · H-70, H-71, H-72, H-74
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-22, X-03, X-04
-2. R-02, X-05
-3. R-03
+1. H-70, H-71, H-72, H-74, X-03, X-04
+2. R-22, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -101,6 +102,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-38](#h-38) Decline a search observation after branch cancellation | H-02 | checked | not applicable
 3 | [H-44](#h-44) Stop catalog replication when authority ends | H-01 | checked | not applicable
 3 | [H-66](#h-66) Bind the incumbent to the actual procedure the host serves | A-02 | checked | not applicable
+3 | [H-73](#h-73) Serialize transactions on a shared runtime store | H-10 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
 3 | [R-09](#r-09) Recover the adaptive implementation and package history | A-03 | checked | not applicable
@@ -121,6 +123,8 @@ Wave | Task | Needs | State | Effect
 4 | [H-36](#h-36) Carry calibrated custom fits into native evaluation | H-30 | checked | not applicable
 4 | [H-42](#h-42) Recheck authority through the final Exchange refresh | H-31, H-01 | checked | not applicable
 4 | [H-63](#h-63) Keep exact named amounts across owner recovery | H-09 | checked | not applicable
+4 | [H-71](#h-71) Keep final cases out of optimizer reflections | H-19, H-37 | active | untested
+4 | [H-74](#h-74) Continue constrained search past ineligible models | H-38 | active | untested
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [R-10](#r-10) Make current source releases repeatable | R-09 | checked | not applicable
@@ -143,6 +147,7 @@ Wave | Task | Needs | State | Effect
 6 | [H-43](#h-43) Reserve independent local transfer work across writers | H-41 | checked | not applicable
 6 | [H-51](#h-51) Stop field measurements at a family boundary and reconcile the full roster | H-18, X-07 | checked | not applicable
 6 | [H-65](#h-65) Carry a remaining resource cap through the improvement workflow | H-64 | checked | not applicable
+6 | [H-72](#h-72) Honor historical terminal decisions and exact native accounting together | H-64 | active | untested
 6 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18, X-07 | external | untested
 6 | [X-04](#x-04) Obtain independent review | X-02, X-06, X-08 | external | not applicable
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
@@ -156,6 +161,7 @@ Wave | Task | Needs | State | Effect
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
 8 | [E-14](#e-14) Screen the best possible return before spending | E-13, H-35 | checked | not applicable
 8 | [H-56](#h-56) Reprice the final independent evidence with the original invoice | D-08, H-35 | checked | not applicable
+8 | [H-70](#h-70) Order measured opportunities before rounding display shares | D-11, D-09 | active | untested
 9 | [E-15](#e-15) Specify order-aware direct controls for the 512-use result | E-01, E-14 | reviewed | not applicable
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
 9 | [H-49](#h-49) Use the review population and exact values to freeze finalists | D-12, H-19 | checked | not applicable
@@ -213,8 +219,8 @@ Wave | Task | Needs | State | Effect
 31 | [H-62](#h-62) Settle a serving recommendation against the complete host clock | E-28, H-59, H-60, H-61 | checked | not applicable
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
-33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69 | planned | untested
-34 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74 | planned | untested
+34 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 35 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -3186,3 +3192,59 @@ Related work includes AUD-002, AUD-010.
 - [`improve`](../../../src/librsi/facade/learning_workflows.py#L160)
 - [`test_resume_after_receipt_requires_the_original_improvement_request`](../../../tests/test_learning_quote_recovery.py#L24)
 - [`resources.md`](../../../docs/resources.md)
+
+### H-70
+
+**Order measured opportunities before rounding display shares**
+
+For coincident floating-point shares, choose the largest exact measured share. Apply coverage gates to the raw totals.
+
+Aggregate counters are observations of this window. Their relative size does not predict savings.
+
+Related work includes B36, B46.
+
+### H-71
+
+**Keep final cases out of optimizer reflections**
+
+For a registered GEPA proposer, check the actual examples available to its reflection callback against the declared development cases. Stop overlap before exposing any data.
+
+A host still has to attest to example ancestry and the internals of third-party adapters.
+
+Related work includes DSP-008, EVA-010.
+
+### H-72
+
+**Honor historical terminal decisions and exact native accounting together**
+
+Replay prior large amounts and terminal retry refusals with exact identity. Reconcile mixed large integer totals and later fractional charges without granting extra work.
+
+Overdrawn histories require reconciliation. Displayed totals alone cannot support another admission.
+
+Related work includes ECO-001, ECO-002, ECO-004.
+
+### H-73
+
+**Serialize transactions on a shared runtime store**
+
+Share one SQLite runtime store across reader and writer threads without nested transactions. Check separate connections and committed visibility as well.
+
+SQLite contention and external side effects are still host responsibilities.
+
+Related work includes AUD-009, REV-3.
+
+- [`SQLiteRuntimeStore.append`](../../../src/librsi/runtime/sqlite.py#L281)
+- [`SQLiteRuntimeStore._read_history`](../../../src/librsi/runtime/sqlite.py#L434)
+- [`SQLiteRuntimeStore.close`](../../../src/librsi/runtime/sqlite.py#L467)
+- [`test_shared_connection_waits_for_the_complete_transaction`](../../../tests/test_runtime_concurrency.py#L76)
+- [`test_independent_handles_recover_an_interrupted_writer_and_serialize_competitors`](../../../tests/test_runtime_concurrency.py#L110)
+
+### H-74
+
+**Continue constrained search past ineligible models**
+
+Apply feasibility and equivalence filters to successive satisfying integer models for a registered constraint strategy. Bound the search, retain cancellation and charge only for issued evaluations.
+
+A finite scan can miss eligible models. Host predicates must be stable and the external proposer budget cannot expand.
+
+Related work includes SRC-006, SRC-009.

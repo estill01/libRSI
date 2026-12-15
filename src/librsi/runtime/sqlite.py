@@ -5,6 +5,7 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
+from threading import RLock
 from typing import TypeVar
 
 from .._storage import decode_text, encode_text
@@ -112,7 +113,11 @@ class _RecordCodec:
 
 
 class SQLiteRuntimeStore:
-    """Zero-service append-only runtime storage with replay-checked materialization."""
+    """Replay-checked runtime storage with one transaction at a time per handle.
+
+    Threads may share a handle. Independent handles use SQLite's transaction
+    isolation, so a reader sees one committed prefix throughout its replay.
+    """
 
     SCHEMA_VERSION = RUNTIME_SCHEMA_VERSION
 
@@ -122,6 +127,7 @@ class SQLiteRuntimeStore:
         self._compress = compress
         if not isinstance(path, (str, Path)):
             raise TypeError("SQLite runtime path must be text or a Path")
+        self._lock = RLock()
         self._connection = sqlite3.connect(str(path), check_same_thread=False)
         self._connection.row_factory = sqlite3.Row
         self._closed = False
@@ -135,14 +141,15 @@ class SQLiteRuntimeStore:
 
     @property
     def schema_version(self) -> int:
-        self._ensure_open()
-        row = self._connection.execute(
-            "SELECT version FROM runtime_schema WHERE component = ?",
-            (RUNTIME_SCHEMA_COMPONENT,),
-        ).fetchone()
-        if row is None:
-            raise ValueError("SQLite runtime schema metadata is missing")
-        return int(row[0])
+        with self._lock:
+            self._ensure_open()
+            row = self._connection.execute(
+                "SELECT version FROM runtime_schema WHERE component = ?",
+                (RUNTIME_SCHEMA_COMPONENT,),
+            ).fetchone()
+            if row is None:
+                raise ValueError("SQLite runtime schema metadata is missing")
+            return int(row[0])
 
     def _ensure_open(self) -> None:
         if self._closed:
@@ -272,6 +279,10 @@ class SQLiteRuntimeStore:
         return _RuntimeHistory(run, events, states, transitions)
 
     def append(self, transition: Transition) -> RunState:
+        with self._lock:
+            return self._append_locked(transition)
+
+    def _append_locked(self, transition: Transition) -> RunState:
         self._ensure_open()
         if not isinstance(transition, Transition):
             raise TypeError("runtime append requires a Transition")
@@ -421,17 +432,18 @@ class SQLiteRuntimeStore:
             raise ValueError("SQLite runtime transition append failed") from error
 
     def _read_history(self, run_id: str) -> _RuntimeHistory | None:
-        self._ensure_open()
-        run_id = _require_run_id(run_id)
-        self._connection.execute("BEGIN")
-        try:
-            validate_runtime_schema(self._connection)
-            history = self._history_locked(run_id)
-            self._connection.commit()
-            return history
-        except BaseException:
-            self._connection.rollback()
-            raise
+        with self._lock:
+            self._ensure_open()
+            run_id = _require_run_id(run_id)
+            self._connection.execute("BEGIN")
+            try:
+                validate_runtime_schema(self._connection)
+                history = self._history_locked(run_id)
+                self._connection.commit()
+                return history
+            except BaseException:
+                self._connection.rollback()
+                raise
 
     def load(self, run_id: str) -> RunState | None:
         """Load current state only after validating and replaying its entire history."""
@@ -453,13 +465,15 @@ class SQLiteRuntimeStore:
         return self.load(run_id)
 
     def close(self) -> None:
-        if not self._closed:
-            self._connection.close()
-            self._closed = True
+        with self._lock:
+            if not self._closed:
+                self._connection.close()
+                self._closed = True
 
     def __enter__(self) -> SQLiteRuntimeStore:
-        self._ensure_open()
-        return self
+        with self._lock:
+            self._ensure_open()
+            return self
 
     def __exit__(self, exc_type, exc_value, traceback) -> None:
         self.close()
