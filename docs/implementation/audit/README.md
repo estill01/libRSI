@@ -25,8 +25,8 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. D-02, E-03, X-03, X-04
-2. D-03, E-04, X-05
+1. D-02, E-04, X-03, X-04
+2. D-03, X-05
 3. D-04, D-05
 4. E-05, R-01
 5. R-02
@@ -53,7 +53,7 @@ Wave | Task | Needs | State | Effect
 2 | [H-08](#h-08) Recover interrupted application | A-01 | checked | not applicable
 2 | [H-10](#h-10) Incremental durable reads | A-01 | measured | benefit
 3 | [D-03](#d-03) Run an independent comparison | D-02, H-02, H-03 | planned | not applicable
-3 | [E-03](#e-03) Freeze recursion comparison | E-01 | planned | not applicable
+3 | [E-03](#e-03) Freeze recursion comparison | E-01 | reviewed | not applicable
 3 | [E-06](#e-06) Repeat the contextual routing study | H-01, A-05 | measured | adverse
 3 | [H-09](#h-09) Settle late native invoices | H-02 | checked | not applicable
 3 | [H-11](#h-11) Reject reused cohorts and conflicting reports | A-04 | checked | not applicable
@@ -69,7 +69,7 @@ Wave | Task | Needs | State | Effect
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
 4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | planned | not applicable
 4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | planned | not applicable
-4 | [E-04](#e-04) Measure the value of recursion | E-03 | planned | untested
+4 | [E-04](#e-04) Measure the value of recursion | E-03 | active | untested
 4 | [H-18](#h-18) Keep field evidence and authorization distinct | X-01 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
@@ -407,6 +407,8 @@ An analytic break-even is conditional on future workload volume.
 
 Related work includes E2E-009, B11.
 
+- [`recursion-protocol.md`](../../../docs/implementation/audit/recursion-protocol.md)
+
 ### E-04
 
 **Measure the value of recursion**
@@ -415,7 +417,7 @@ Run the actual selector and direct optimizer on matched workloads. Report uncert
 
 A result may support a narrow setting while leaving the general question open.
 
-Related work includes E2E-009.
+Related work includes E2E-009, RSI-013, RSI-014, AUD-011.
 
 ### E-05
 

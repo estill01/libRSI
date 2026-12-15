@@ -809,14 +809,16 @@
       "needs": [
         "E-01"
       ],
-      "state": "planned",
+      "state": "reviewed",
       "links": [
         "E2E-009",
         "B11"
       ],
       "acceptance": "Specify independent tasks, caps, net utility, direct controls, reuse horizons, adverse shift and the avoidance rule before evaluation.",
       "limit": "An analytic break-even is conditional on future workload volume.",
-      "refs": [],
+      "refs": [
+        "docs/implementation/audit/recursion-protocol.md"
+      ],
       "effect": "not applicable"
     },
     "E-04": {
@@ -824,9 +826,12 @@
       "needs": [
         "E-03"
       ],
-      "state": "planned",
+      "state": "active",
       "links": [
-        "E2E-009"
+        "E2E-009",
+        "RSI-013",
+        "RSI-014",
+        "AUD-011"
       ],
       "acceptance": "Run the actual selector and direct optimizer on matched workloads. Report uncertainty, failures, setup, verification and fallback costs.",
       "limit": "A result may support a narrow setting while leaving the general question open.",
