@@ -29,6 +29,15 @@ calls. Use a fresh directory to see the interruption again.
 
 ## Investigate an application
 
+[Map a Python project](docs/understand.md) before running anything. From a
+trusted installation, ask for entry points, test and benchmark links and
+ranked measurement ideas. Omit `--human` for JSON. The map is local and
+includes relative paths and identifiers. Review it before sharing.
+
+```bash
+python -I -m librsi inspect ./project --human
+```
+
 The [discovery guide](docs/discovery-guide.md) starts with a project folder
 and a short request. Preview the plan, approve a bounded investigation, then
 inspect the independent measurements and reversible handoff. The built-in
@@ -67,7 +76,10 @@ The [recipient agent](docs/exchange-recipient.md) compares them with local
 options and monitors protected groups. [Learn a condition](docs/exchange-conditions.md)
 on one set of project families and challenge it on fresh ones. The
 [routing study](docs/recipient-benchmark.md) shows how a rule can avoid
-a wasted test and still miss an improvement.
+a wasted test and still miss an improvement. The
+[field study guide](docs/exchange-field.md) explains how to reserve new
+populations, compare the rule to local alternatives and withhold a decision
+if there is too little independent evidence.
 
 From a checkout or extracted source distribution, start with the
 [three-application packing example](examples/shared_learning.py). It serves

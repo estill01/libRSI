@@ -23,6 +23,11 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--data-dir", default=".librsi", help="durable local state directory")
     commands = parser.add_subparsers(dest="command", required=True)
 
+    inspect = commands.add_parser("inspect", help="Map local Python code without running it")
+    inspect.add_argument("directory", help="An authorized local project directory")
+    inspect.add_argument("--exclude", action="append", default=[], help="Exclude a relative glob")
+    inspect.add_argument("--human", action="store_true", help="Show a short measurement plan")
+
     autonomous = commands.add_parser(
         "autonomous", help="Investigate a registered target or run the bundled offline example"
     )
@@ -89,6 +94,11 @@ def _record(path: str) -> SemanticRecord:
 
 
 def _run(args: argparse.Namespace) -> dict[str, object]:
+    if args.command == "inspect":
+        from ..discovery.understand import understand
+
+        application = understand(args.directory, exclude=args.exclude)
+        return {"root": application.root, "map": application.to_dict()}
     if args.command == "autonomous":
         from .autonomous import registered
 
@@ -162,7 +172,25 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as error:
         sys.stderr.write(serialize_response(error_document(error)) + "\n")
         return 2
-    if args.command in ("session", "discovery") and args.human:
+    if args.command == "inspect" and args.human:
+        view = document["map"]
+        assert isinstance(view, dict)
+        print(f"Project {document['root']}")
+        print(
+            f"{len(view['components'])} components, {len(view['tests'])} tests, "
+            f"{len(view['benchmarks'])} benchmarks"
+        )
+        if view["entry_points"]:
+            print("Entry points", ", ".join(view["entry_points"][:10]))
+        for lead in view["opportunities"][:10]:
+            print(f"{lead['rank']}. {lead['component']} ({lead['path']} line {lead['line']})")
+            print(f"   {lead['reason']} Measure {lead['unit']}.")
+        if not view["opportunities"]:
+            print("No supported measurement leads. Supply representative cases or observations.")
+        for question in view["questions"][:5]:
+            print(question)
+        print("Static analysis only. No application code was run and no effect was measured.")
+    elif args.command in ("session", "discovery") and args.human:
         data = document["data"]
         assert isinstance(data, dict)
         sys.stdout.write(data["summary"] + "\n")
