@@ -2358,7 +2358,7 @@
         "ADP-020"
       ],
       "acceptance": "Build twice, compare all source payloads, normalize variable archive metadata in a separate artifact and rebuild the wheel from it. Keep upstream build products unchanged.",
-      "limit": "Checkouts 57a8392 and 6dd322a produced byte-identical wheel pairs with umask 022. Use the same pinned build tools, zlib, epoch and executable bits. The historical archive remains unresolved. Repeat on the frozen candidate.",
+      "limit": "57a8392, 6dd322a and 22ee979 reproduced with umask 022. Toolchain, zlib, epoch and file modes matter. The earlier historical archive remains unavailable.",
       "refs": [
         "tools/reproducible_sdist.py::normalize",
         "docs/reproducible-builds.md",
@@ -2366,7 +2366,8 @@
         "tests/test_reproducible_sdist.py::test_reject_unsafe_or_ambiguous_members_before_publishing",
         "tests/test_reproducible_sdist.py::test_require_consistent_filename_project_and_package_identities",
         "tests/test_reproducible_sdist.py::test_check_gzip_footer_and_trailing_tar_data_and_refuse_overwrite",
-        "tests/test_reproducible_sdist.py::test_require_one_explicit_epoch"
+        "tests/test_reproducible_sdist.py::test_require_one_explicit_epoch",
+        "docs/implementation/audit/build.md"
       ],
       "effect": "not applicable"
     },
@@ -2495,14 +2496,21 @@
         "R-10",
         "R-11"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "REV-4",
         "DSC-089"
       ],
       "acceptance": "Bind a clean public Git tree to repeatable source and wheel digests before running independent experiments, registrations and smoke tests. Verify public package boundaries.",
-      "limit": "Changes to implementation, shipped guides or included benchmarks require another build.",
-      "refs": [],
+      "limit": "At 22ee979 the 902 shipped source files agree with Git. Two raw tarballs differ in metadata. All four wheels and both separately normalized tarballs matched, including on replay. Changes to any shipped inputs need a new build.",
+      "refs": [
+        "docs/implementation/audit/build.md",
+        "docs/implementation/audit/evidence/build-22ee979.json",
+        "docs/implementation/audit/candidate.py::assemble",
+        "docs/implementation/audit/rebuild.sh",
+        "tests/test_audit_candidate.py::test_record_binds_sources_generated_members_and_both_wheels",
+        "tests/test_audit_candidate.py::test_one_replaced_member_cannot_pass_as_an_independent_rebuild"
+      ],
       "effect": "not applicable"
     },
     "H-43": {

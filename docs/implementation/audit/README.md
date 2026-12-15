@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 962 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 964 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -33,14 +33,13 @@ Of 827 distinct named checks, 468 appear in those reports. For 217 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-13
+**Locally actionable** · E-12, R-01, R-12
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-13, X-03, X-04
-2. E-12, R-01, R-12, X-05
-3. R-02
-4. R-03
+1. E-12, R-01, R-12, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -139,7 +138,7 @@ Wave | Task | Needs | State | Effect
 10 | [D-13](#d-13) Find substitutes for functions without tuning parameters | H-45, D-12, D-09 | checked | not applicable
 10 | [E-16](#e-16) Test whether the long-horizon result beats simpler policies | E-15 | measured | mixed
 11 | [H-46](#h-46) Challenge contextual proposals against direct policies before use | E-16, H-40 | checked | not applicable
-12 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, H-46, R-10, R-11 | planned | not applicable
+12 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, H-46, R-10, R-11 | checked | not applicable
 13 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
 13 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
 13 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | implemented | not applicable
@@ -1579,7 +1578,7 @@ Related work includes KNW-004, KNW-007, KNW-008, KNW-010, KNW-014.
 
 Build twice, compare all source payloads, normalize variable archive metadata in a separate artifact and rebuild the wheel from it. Keep upstream build products unchanged.
 
-Checkouts 57a8392 and 6dd322a produced byte-identical wheel pairs with umask 022. Use the same pinned build tools, zlib, epoch and executable bits. The historical archive remains unresolved. Repeat on the frozen candidate.
+57a8392, 6dd322a and 22ee979 reproduced with umask 022. Toolchain, zlib, epoch and file modes matter. The earlier historical archive remains unavailable.
 
 Related work includes REV-4, ADP-020.
 
@@ -1590,6 +1589,7 @@ Related work includes REV-4, ADP-020.
 - [`test_require_consistent_filename_project_and_package_identities`](../../../tests/test_reproducible_sdist.py#L143)
 - [`test_check_gzip_footer_and_trailing_tar_data_and_refuse_overwrite`](../../../tests/test_reproducible_sdist.py#L163)
 - [`test_require_one_explicit_epoch`](../../../tests/test_reproducible_sdist.py#L185)
+- [`build.md`](../../../docs/implementation/audit/build.md)
 
 ### H-42
 
@@ -1677,9 +1677,16 @@ Related work includes B36, B46.
 
 Bind a clean public Git tree to repeatable source and wheel digests before running independent experiments, registrations and smoke tests. Verify public package boundaries.
 
-Changes to implementation, shipped guides or included benchmarks require another build.
+At 22ee979 the 902 shipped source files agree with Git. Two raw tarballs differ in metadata. All four wheels and both separately normalized tarballs matched, including on replay. Changes to any shipped inputs need a new build.
 
 Related work includes REV-4, DSC-089.
+
+- [`build.md`](../../../docs/implementation/audit/build.md)
+- [`build-22ee979.json`](../../../docs/implementation/audit/evidence/build-22ee979.json)
+- [`assemble`](../../../docs/implementation/audit/candidate.py#L123)
+- [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
+- [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
+- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L31)
 
 ### H-43
 
