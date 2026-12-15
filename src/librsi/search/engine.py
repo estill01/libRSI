@@ -19,7 +19,7 @@ from ..resources import Ledger
 from .portfolio import Portfolio, reward
 from .records import Proposal, SearchContext, SearchResult, Strategy, Trial, scores
 from .space import Dimension, Space, _decode_dimensions
-from .strategies import BUILTINS, Grid
+from .strategies import BUILTINS, Grid, OrderedProbe
 
 type Config = Mapping[str, Any]
 type InputSpace = Space | Mapping[str, Dimension | Sequence[Any]]
@@ -401,7 +401,7 @@ class SearchSession:
                     retry,
                 )
                 point: Mapping[str, Any] | Proposal | None
-                if isinstance(method, Grid):
+                if isinstance(method, Grid | OrderedProbe):
                     # Stream past arbitrary infeasible or equivalent proposals without
                     # materializing a Cartesian product or imposing a hidden retry cutoff.
                     point = method.first_eligible(context, self._eligible)

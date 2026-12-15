@@ -11,6 +11,7 @@ from .strategies import (
     Evolution,
     Grid,
     Local,
+    OrderedProbe,
     Quadratic,
     RandomSearch,
 )
@@ -28,6 +29,7 @@ __all__ = [
     "Hybrid",
     "Integer",
     "Local",
+    "OrderedProbe",
     "Proposal",
     "Quadratic",
     "RandomSearch",

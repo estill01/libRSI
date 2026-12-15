@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 954 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 962 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 824 distinct named checks, 468 appear in those reports. For 217 of 394 criteria, every named check has a record. For 77 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 827 distinct named checks, 468 appear in those reports. For 217 of 394 criteria, every named check has a record. For 74 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
@@ -138,12 +138,13 @@ Wave | Task | Needs | State | Effect
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
 10 | [D-13](#d-13) Find substitutes for functions without tuning parameters | H-45, D-12, D-09 | checked | not applicable
 10 | [E-16](#e-16) Test whether the long-horizon result beats simpler policies | E-15 | measured | mixed
-11 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, R-10, R-11 | planned | not applicable
-12 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
-12 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
-12 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | implemented | not applicable
-13 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
-14 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+11 | [H-46](#h-46) Challenge contextual proposals against direct policies before use | E-16, H-40 | checked | not applicable
+12 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, H-46, R-10, R-11 | planned | not applicable
+13 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
+13 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
+13 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | implemented | not applicable
+14 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
+15 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -1542,7 +1543,7 @@ Related work includes ECO-001, ADP-014.
 
 - [`RSI.reconcile_monitoring`](../../../src/librsi/autonomous/client.py#L330)
 - [`MonitoringJournal.reconcile`](../../../src/librsi/autonomous/monitoring_journal.py#L54)
-- [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L354)
+- [`reconcile`](../../../src/librsi/autonomous/adaptation.py#L358)
 - [`_selector`](../../../src/librsi/autonomous/engine.py#L46)
 - [`test_hard_exit_blocks_unpaid_retries_across_native_callbacks`](../../../tests/test_callback_issuance.py#L120)
 - [`test_monitoring_receipt_retains_charge_and_permits_funded_retry`](../../../tests/test_callback_issuance.py#L162)
@@ -1817,3 +1818,27 @@ Related work includes E2E-009.
 - [`test_observed_action_failure_budget_and_stage_receipts_cannot_be_substituted`](../../../tests/test_audit_direct_controls.py#L28)
 - [`test_every_paired_effect_and_volume_uses_an_independent_stream`](../../../tests/test_audit_direct_controls.py#L48)
 - [`test_new_actions_agree_with_the_original_task_implementation_for_all_streams`](../../../tests/test_audit_direct_controls.py#L92)
+
+### H-46
+
+**Challenge contextual proposals against direct policies before use**
+
+Opt into paid direct arms, declare the full quote in advance, reject a development tie, require adjusted wins against all controls twice, and check repayment against actual charges. Preserve prior default behavior and profile recovery.
+
+The controls compare per-task caps. A full lifetime claim also requires including direct reinvestment of saved setup expenditure and all unpriced costs. No authorization to deploy or general gain is implied.
+
+Related work includes E2E-009.
+
+- [`contextual-recursion.md`](../../../docs/contextual-recursion.md)
+- [`evaluate_direct`](../../../src/librsi/recursion.py#L165)
+- [`optimize_contextual`](../../../src/librsi/contextual.py#L386)
+- [`OrderedProbe`](../../../src/librsi/search/strategies.py#L35)
+- [`ContextualPolicy`](../../../src/librsi/autonomous/adaptation.py#L26)
+- [`test_ordered_probe_follows_the_stronger_end_without_reading_hidden_options`](../../../tests/test_contextual_controls.py#L22)
+- [`test_direct_control_stops_after_development_without_reopening_the_panel`](../../../tests/test_contextual_controls.py#L45)
+- [`test_protected_control_can_veto_a_positive_incumbent_contrast`](../../../tests/test_contextual_controls.py#L74)
+- [`test_unrecovered_comparison_cost_cannot_be_hidden_by_optimistic_history`](../../../tests/test_contextual_controls.py#L102)
+- [`test_direct_controls_require_a_supported_task_and_honor_cancellation`](../../../tests/test_contextual_controls.py#L131)
+- [`test_direct_veto_and_committed_invoice_survive_profile_reopen`](../../../tests/test_contextual_controls.py#L153)
+- [`test_interrupted_direct_attempt_is_billed_without_opening_later_stages`](../../../tests/test_contextual_controls.py#L191)
+- [`test_direct_method_respects_excluded_points_and_hard_constraints`](../../../tests/test_contextual_controls.py#L216)

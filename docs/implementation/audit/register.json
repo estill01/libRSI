@@ -1082,6 +1082,7 @@
         "H-43",
         "H-44",
         "H-45",
+        "H-46",
         "R-01",
         "R-04",
         "R-05",
@@ -2490,6 +2491,7 @@
         "H-43",
         "H-44",
         "H-45",
+        "H-46",
         "R-10",
         "R-11"
       ],
@@ -2677,6 +2679,35 @@
         "tests/test_audit_direct_controls.py::test_new_actions_agree_with_the_original_task_implementation_for_all_streams"
       ],
       "effect": "mixed"
+    },
+    "H-46": {
+      "title": "Challenge contextual proposals against direct policies before use",
+      "needs": [
+        "E-16",
+        "H-40"
+      ],
+      "state": "checked",
+      "links": [
+        "E2E-009"
+      ],
+      "acceptance": "Opt into paid direct arms, declare the full quote in advance, reject a development tie, require adjusted wins against all controls twice, and check repayment against actual charges. Preserve prior default behavior and profile recovery.",
+      "limit": "The controls compare per-task caps. A full lifetime claim also requires including direct reinvestment of saved setup expenditure and all unpriced costs. No authorization to deploy or general gain is implied.",
+      "refs": [
+        "docs/contextual-recursion.md",
+        "src/librsi/recursion.py::evaluate_direct",
+        "src/librsi/contextual.py::optimize_contextual",
+        "src/librsi/search/strategies.py::OrderedProbe",
+        "src/librsi/autonomous/adaptation.py::ContextualPolicy",
+        "tests/test_contextual_controls.py::test_ordered_probe_follows_the_stronger_end_without_reading_hidden_options",
+        "tests/test_contextual_controls.py::test_direct_control_stops_after_development_without_reopening_the_panel",
+        "tests/test_contextual_controls.py::test_protected_control_can_veto_a_positive_incumbent_contrast",
+        "tests/test_contextual_controls.py::test_unrecovered_comparison_cost_cannot_be_hidden_by_optimistic_history",
+        "tests/test_contextual_controls.py::test_direct_controls_require_a_supported_task_and_honor_cancellation",
+        "tests/test_contextual_controls.py::test_direct_veto_and_committed_invoice_survive_profile_reopen",
+        "tests/test_contextual_controls.py::test_interrupted_direct_attempt_is_billed_without_opening_later_stages",
+        "tests/test_contextual_controls.py::test_direct_method_respects_excluded_points_and_hard_constraints"
+      ],
+      "effect": "not applicable"
     }
   }
 }

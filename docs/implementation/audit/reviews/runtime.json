@@ -903,7 +903,11 @@
       "docs/implementation/audit/direct-results.md",
       "docs/implementation/audit/direct_controls.py::block",
       "docs/implementation/audit/evidence/direct-controls.json",
-      "docs/implementation/audit/evidence/direct-controls.json.gz"
+      "docs/implementation/audit/evidence/direct-controls.json.gz",
+      "src/librsi/recursion.py::evaluate_direct",
+      "src/librsi/contextual.py::optimize_contextual",
+      "src/librsi/search/strategies.py::OrderedProbe",
+      "src/librsi/autonomous/adaptation.py::ContextualPolicy"
     ],
     "tests": [
       "tests/test_qualification_benchmark.py::test_retained_qualification_replays_all_scores_and_paired_costs",
@@ -924,10 +928,13 @@
       "tests/test_audit_direct_controls.py::test_responsive_policy_only_needs_observed_probes_and_stops_at_its_budget",
       "tests/test_audit_direct_controls.py::test_observed_action_failure_budget_and_stage_receipts_cannot_be_substituted",
       "tests/test_audit_direct_controls.py::test_every_paired_effect_and_volume_uses_an_independent_stream",
-      "tests/test_audit_direct_controls.py::test_new_actions_agree_with_the_original_task_implementation_for_all_streams"
+      "tests/test_audit_direct_controls.py::test_new_actions_agree_with_the_original_task_implementation_for_all_streams",
+      "tests/test_contextual_controls.py::test_direct_control_stops_after_development_without_reopening_the_panel",
+      "tests/test_contextual_controls.py::test_protected_control_can_veto_a_positive_incumbent_contrast",
+      "tests/test_contextual_controls.py::test_unrecovered_comparison_cost_cannot_be_hidden_by_optimistic_history"
     ],
     "verdict": "inconclusive",
-    "finding": "The original 1,344-row study averages 14 synthetic families within eight paired seeds. Recalculation gives a recursive minus adaptive mean of −0.00127 and an adjusted interval of [−0.00635, 0.00381]. No candidate selector qualified. The registered fresh comparison tested 36 independent streams, two horizons, two generations and shifted inputs. No revision cleared qualification. Against the original, gross effects were zero. The 5,904 setup units made all eight net upper bounds negative at the registered price. Repricing paired gains and charges using the submitted decimal amounts prevented false positives at break-even. Rechecking all 32 original comparisons changed no decision. An independent checker reconstructs 2,240 measured checkpoint calls. Even perfect interval choices before faults could not repay the specified selector comparison at 2,048 ordinary uses. The frequent-fault bound leaves that horizon unresolved. A preflight now reproduces the checkpoint study's 32 optimistic net bounds and 16 thresholds. It can rule out an investment, but cannot infer a positive effect from a possible window. A secondary 512-use analysis reconciled 923,136 stored target probes. The learned procedure beat adaptive search on stable rankings by 0.904 units per use at matched cap, but lost 2.462 to a prefix rule. Probing both ends and following the stronger one outperformed the trained procedure in both orderings on average. No condition cleared all eight alternatives.",
+    "finding": "The original 1,344-row study averages 14 synthetic families within eight paired seeds. Recalculation gives a recursive minus adaptive mean of −0.00127 and an adjusted interval of [−0.00635, 0.00381]. No candidate selector qualified. The registered fresh comparison tested 36 independent streams, two horizons, two generations and shifted inputs. No revision cleared qualification. Against the original, gross effects were zero. The 5,904 setup units made all eight net upper bounds negative at the registered price. Repricing paired gains and charges using the submitted decimal amounts prevented false positives at break-even. Rechecking all 32 original comparisons changed no decision. An independent checker reconstructs 2,240 measured checkpoint calls. Even perfect interval choices before faults could not repay the specified selector comparison at 2,048 ordinary uses. The frequent-fault bound leaves that horizon unresolved. A preflight now reproduces the checkpoint study's 32 optimistic net bounds and 16 thresholds. It can rule out an investment, but cannot infer a positive effect from a possible window. A secondary 512-use analysis reconciled 923,136 stored target probes. The learned procedure beat adaptive search on stable rankings by 0.904 units per use at matched cap, but lost 2.462 to a prefix rule. Probing both ends and following the stronger one outperformed the trained procedure in both orderings on average. No condition cleared all eight alternatives. The opt-in second contextual protocol now requires wins over each registered direct policy and doing nothing, followed by a repayment check. The fixture that previously qualified a learned grid preference stops on a tie with grid search.",
     "gap": "The decision to try recursion lost value under these conditions. The incremental effect of an actually qualified revision is unidentified on this panel. There is no evidence for general transfer."
   },
   "E2E-010": {

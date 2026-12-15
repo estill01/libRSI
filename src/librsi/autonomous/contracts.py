@@ -10,7 +10,7 @@ from typing import Any
 from ..experimental import EvidenceLedger
 from ..identity import FrozenMap, digest, freeze
 from ..objectives import Objective
-from ..recursion import COMPONENTS, RecursionPolicy, _minimum_cost
+from ..recursion import COMPONENTS, RecursionPolicy, _minimum_cost, _support
 from ..representations import Environment, Procedure
 from ..resources import Budget, Ledger
 from ..search import Space
@@ -213,6 +213,7 @@ class Request:
                 raise ValueError("contextual comparisons need a direct development evaluator")
             if not isinstance(self.contextual, ContextualPolicy):
                 raise TypeError("supply a contextual policy")
+            _support(self.target.domain, self.contextual.direct_controls)
             if (
                 not self.transfer
                 or (self.recursive and self.search != "adaptive")
@@ -362,6 +363,21 @@ class Request:
                 "minimum_groups": minimum,
                 "minimum_evaluations": price,
                 "ready": not blockers and extra >= price,
+            }
+        elif self.recursive and self.contextual and self.contextual.direct_controls:
+            # This is an ex ante quote, not a decision to open the panels.
+            width = max(independent, minimum)
+            training = width - 2 * self.contextual.panel_size
+            trials = self.recursion_policy.downstream_trials
+            comparison = len(self.contextual.direct_controls) * width * trials
+            one = comparison + 2 * width * trials
+            plan["recursion"] = {
+                "independent_groups": independent,
+                "minimum_groups": minimum,
+                "direct_evaluations": comparison,
+                "minimum_evaluations": one,
+                "maximum_quote": one + (self.recursion_policy.trials - 1) * training * trials,
+                "ready": not blockers and independent >= minimum and extra >= one,
             }
         return plan
 

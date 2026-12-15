@@ -15,7 +15,14 @@ from .experimental import EvidenceLedger, paired_effect
 from .experimental.evidence import _name
 from .experimental.statistics import _number
 from .identity import FrozenMap, digest
-from .recursion import Configuration, SelectorProblem, evaluate_selector
+from .recursion import (
+    Configuration,
+    SelectorProblem,
+    _controls,
+    _support,
+    evaluate_direct,
+    evaluate_selector,
+)
 from .resources import Budget, Cancelled, Ledger
 
 if TYPE_CHECKING:
@@ -109,7 +116,7 @@ class ContextualStudy:
     def to_dict(self) -> dict[str, Any]:
         return FrozenMap(
             {
-                "schema": 1,
+                "schema": self.plan["schema"],
                 "selector": self.selector,
                 "qualified": self.qualified,
                 "stop_reason": self.stop_reason,
@@ -161,6 +168,13 @@ def _tasks(tasks: Sequence[SelectorProblem]) -> tuple[list[str], list[dict[str, 
     return ids, descriptors
 
 
+def _net(value: float, effort: float) -> float:
+    # A few rounding units in a product such as 3 × 0.10 must never
+    # turn a break-even comparison into authorization to spend.
+    difference = value - effort
+    return 0.0 if abs(difference) <= 4 * max(math.ulp(value), math.ulp(effort)) else difference
+
+
 def _forecast(
     proposals: Sequence[SelectorRevision],
     economics: ReuseEconomics,
@@ -169,6 +183,7 @@ def _forecast(
     protected: int,
     alpha: float,
     minimum_gain: float,
+    controls: int = 0,
 ) -> tuple[dict[str, Any], tuple[SelectorRevision, ...]]:
     """Require every funded candidate to cover the whole proposed comparison."""
     estimates: list[dict[str, Any]] = []
@@ -198,19 +213,13 @@ def _forecast(
             supported.append((value, revision))
 
     def quote(count: int) -> int:
-        return (count + 1) * development + 2 * protected
-
-    def net(value: float, effort: float) -> float:
-        # A few rounding units in a product such as 3 × 0.10 must never
-        # turn a break-even comparison into authorization to spend.
-        difference = value - effort
-        return 0.0 if abs(difference) <= 4 * max(math.ulp(value), math.ulp(effort)) else difference
+        return (count + 1 + controls) * development + (2 + controls) * protected
 
     # Rank entirely from the frozen historical forecasts. A weak additional
     # arm must not make a smaller, worthwhile comparison unaffordable.
     eligible: list[SelectorRevision] = []
     for value, revision in sorted(supported, key=lambda row: (-row[0], row[1].root)):
-        if net(value, economics.effort(quote(len(eligible) + 1))) <= 0:
+        if _net(value, economics.effort(quote(len(eligible) + 1))) <= 0:
             break
         eligible.append(revision)
     required = quote(max(1, len(eligible)))
@@ -231,9 +240,21 @@ def _forecast(
         "required_evaluations": required,
         "effort_cost": effort,
         "benefit": benefit,
-        "expected_net": None if benefit is None else net(benefit, effort),
+        "expected_net": None if benefit is None else _net(benefit, effort),
         "eligible": eligible_roots,
     }, tuple(eligible)
+
+
+def _contrasts(
+    direct: Mapping[str, str], rows: Mapping[str, list[dict[str, Any]]], winner: str
+) -> dict[str, list[float]]:
+    """Every control faces the same frozen finalist on the same tasks."""
+    changes = {
+        name: [a["utility"] - b["utility"] for a, b in zip(rows[winner], rows[root], strict=True)]
+        for root, name in direct.items()
+    }
+    changes["unchanged"] = [a["utility"] for a in rows[winner]]
+    return changes
 
 
 class _Comparison:
@@ -258,9 +279,13 @@ class _Comparison:
     ) -> bool:
         train = stage == "development"
         reservation = f"{stage}:{digest(self.plan)}"
+        direct = {
+            digest(["direct-search/v1", method]): method
+            for method in self.plan.get("direct_controls", ())
+        }
         seal = self.registry.seal(
             reservation,
-            candidates=[digest(self.initial), *(r.root for r in revisions)],
+            candidates=[digest(self.initial), *(r.root for r in revisions), *direct],
             scorer=digest(self.plan),
         )
         self.registry.expose(
@@ -275,18 +300,26 @@ class _Comparison:
             "cost": 0,
             "observations": rows,
         }
+        if direct:
+            report["direct"] = {k: v for v, k in direct.items()}
         self.reports[stage] = report
         owner = self.account.child(stage)
         arms = [(digest(self.initial), self.initial), *((r.root, r.selector) for r in revisions)]
+        arms.extend((root, self.initial) for root in direct)
         for root, selector in arms:
             samples: list[dict[str, Any]] = []
             rows[root] = samples
             for problem in tasks:
                 arm = owner.child(root).child(problem.name, Budget(evaluations=problem.maximum))
                 try:
-                    result = evaluate_selector(
-                        selector, problem, ledger=arm, family=self.plan["native_family"]
-                    )
+                    if root in direct:
+                        result = evaluate_direct(
+                            direct[root], problem, ledger=arm, family=self.plan["native_family"]
+                        )
+                    else:
+                        result = evaluate_selector(
+                            selector, problem, ledger=arm, family=self.plan["native_family"]
+                        )
                     arm.check()
                     _number(result["utility"])
                 except Cancelled:
@@ -322,13 +355,31 @@ class _Comparison:
         }
         report["deltas"] = deltas
         if train:
-            report["means"] = {k: fmean(v) for k, v in deltas.items()}
+            means = {k: fmean(v) for k, v in deltas.items()}
+            report["means"] = means
+            if direct:
+                # The difference between two finalists is invariant to a
+                # common comparator. Never use a protected row to pick one.
+                winner = max(means, key=lambda k: means[k])
+                peers = _contrasts(direct, rows, winner)
+                report["direct_means"] = {k: fmean(v) for k, v in peers.items()}
         else:
-            effect = paired_effect(
-                deltas[revisions[0].root], alpha=self.plan["alpha"], comparisons=2
+            finalist = revisions[0].root
+            contrasts = {"incumbent": deltas[finalist]}
+            if direct:
+                contrasts.update(_contrasts(direct, rows, finalist))
+            effects = {
+                k: paired_effect(
+                    v, alpha=self.plan["alpha"], comparisons=2 * len(contrasts)
+                ).to_dict()
+                for k, v in contrasts.items()
+            }
+            report["effect"] = effects["incumbent"]
+            if direct:
+                report["effects"] = effects
+            report["accepted"] = all(
+                e["lower"] > self.plan["minimum_gain"] for e in effects.values()
             )
-            report["effect"] = effect.to_dict()
-            report["accepted"] = effect.lower > self.plan["minimum_gain"]
         return True
 
 
@@ -349,6 +400,7 @@ def optimize_contextual(
     features: Mapping[str, Any] | None = None,
     native_family: str = "",
     evidence: EvidenceLedger | None = None,
+    direct_controls: Sequence[str] = (),
 ) -> ContextualStudy:
     """Choose one finalist using development and require two downstream wins.
 
@@ -377,6 +429,13 @@ def optimize_contextual(
         "confirmation": tuple(confirmation),
     }
     workloads = {k: _tasks(v) for k, v in groups.items()}
+    controls = _controls(direct_controls)
+    if controls:
+        for problems in groups.values():
+            for problem in problems:
+                if problem.child is not None:
+                    raise ValueError("direct controls need point-level search problems")
+                _support(problem.space, controls)
     ids = [task for keys, _ in workloads.values() for task in keys]
     if len(ids) != len(set(ids)):
         raise ValueError("downstream tasks must have unique disjoint identities across all splits")
@@ -402,7 +461,8 @@ def optimize_contextual(
             del training_keys[key]
     plan = FrozenMap(
         {
-            "schema": 1,
+            "schema": 2 if controls else 1,
+            **({"direct_controls": controls} if controls else {}),
             "initial": incumbent,
             "family": family,
             "version": version,
@@ -476,6 +536,7 @@ def optimize_contextual(
         ),
         alpha=alpha,
         minimum_gain=minimum_gain,
+        controls=len(controls),
     )
     if not eligible:
         return finish("insufficient-support" if forecast["benefit"] is None else "not-worthwhile")
@@ -508,11 +569,33 @@ def optimize_contextual(
             selected = max(eligible, key=lambda r: means[r.root])
             if means[selected.root] <= minimum_gain:
                 return finish("no-development-gain")
+            if (
+                controls
+                and min(comparison.reports["development"]["direct_means"].values()) <= minimum_gain
+            ):
+                return finish("direct-control")
             for stage in ("qualification", "confirmation"):
                 if not comparison.measure(stage, groups[stage], (selected,)):
                     return finish("evaluation-failed")
                 if not comparison.reports[stage]["accepted"]:
                     return finish(stage + "-failed")
+            if controls:
+                floor = min(
+                    effect["lower"]
+                    for stage in ("qualification", "confirmation")
+                    for effect in comparison.reports[stage]["effects"].values()
+                )
+                cost = economics.effort(int(account.usage["evaluations"]))
+                benefit = economics.benefit(floor)
+                net = _net(benefit, cost)
+                comparison.reports["confirmation"]["repayment"] = dict(
+                    gain_lower=floor,
+                    benefit=benefit,
+                    effort=cost,
+                    net=net,
+                )
+                if net <= 0:
+                    return finish("unrecovered-cost")
             return finish("qualified")
         finally:
             if protected is not None:

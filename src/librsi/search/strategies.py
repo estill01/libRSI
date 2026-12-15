@@ -32,6 +32,51 @@ class Grid:
         return None
 
 
+class OrderedProbe:
+    """Compare both ends of a single ranked choice, then follow the better end.
+
+    Register explicitly. Only the ordering and ordinary observed scores are
+    available. The first end wins ties. Use sequential proposals to observe
+    both endpoints before deciding on a direction.
+    """
+
+    def propose(self, context: SearchContext) -> FrozenMap | None:
+        seen = {digest(item) for item in context.seen}
+        return self.first_eligible(context, lambda point: digest(point) not in seen)
+
+    def first_eligible(
+        self, context: SearchContext, eligible: Callable[[FrozenMap], bool]
+    ) -> FrozenMap | None:
+        if len(context.space) != 1:
+            raise ValueError("ordered probing requires a single Choice")
+        key, dim = next(iter(context.space.items()))
+        if not isinstance(dim, Choice):
+            raise ValueError("ordered probing requires a single Choice")
+        excluded = {digest(item) for item in context.excluded}
+        scores = {digest(trial.config): trial.scores for trial in context.trials}
+
+        def probe(reverse: bool) -> tuple[tuple[float, ...] | None, FrozenMap | None]:
+            endpoint = None
+            for value in reversed(dim.values) if reverse else iter(dim.values):
+                context.ledger.check()
+                config = FrozenMap({key: value})
+                identity = digest(config)
+                if identity in excluded:
+                    continue
+                if identity in scores:
+                    if endpoint is None:
+                        endpoint = scores[identity]
+                elif eligible(config):
+                    return endpoint, config
+            return endpoint, None
+
+        first, left = probe(False)
+        if first is None or left is None:
+            return left
+        last, right = probe(True)
+        return right if last is None or last > first else left
+
+
 class RandomSearch:
     def propose(self, context: SearchContext) -> Mapping[str, Any]:
         return context.space.sample(context.seed)

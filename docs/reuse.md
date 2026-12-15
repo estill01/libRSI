@@ -22,7 +22,8 @@ simply testing the first two options beat the learned procedure in every
 stable stream. When ordering reversed, checking both ends and following
 the stronger one did better. Domain knowledge can change the comparison
 substantially. Include a cheap policy that uses the same information as
-the proposed optimizer whenever feasible.
+the proposed optimizer whenever feasible. Use [direct controls](contextual-recursion.md#require-a-stronger-direct-comparison)
+to require those comparisons before accepting a selector in a local run.
 
 ## Decide from a matched pilot
 

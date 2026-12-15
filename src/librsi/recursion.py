@@ -11,7 +11,7 @@ from typing import Any
 from .experimental import paired_effect
 from .identity import FrozenMap, digest
 from .resources import Budget, Ledger
-from .search import Space, Strategy, search, selector_defaults, selector_space
+from .search import Choice, OrderedProbe, Space, Strategy, search, selector_defaults, selector_space
 
 # These are tuning surfaces, never the authorization, qualification, or
 # accounting code. A host binds a real implementation and downstream workload.
@@ -132,10 +132,49 @@ def _knobs(selector: Configuration) -> Configuration:
     return {key: selector[key] for key in selector_space()}
 
 
+def _controls(names: Sequence[str]) -> tuple[str, ...]:
+    if (
+        not isinstance(names, Sequence)
+        or isinstance(names, str | bytes)
+        or any(
+            type(k) is not str or k not in {"grid", "random", "local", "evolution", "ordered"}
+            for k in names
+        )
+        or len(names) != len(set(names))
+    ):
+        raise ValueError(
+            "supply unique direct controls from grid, random, local, evolution and ordered"
+        )
+    return tuple(names)
+
+
+def _support(space: Space, controls: Sequence[str]) -> None:
+    if "ordered" in controls and (
+        len(space) != 1 or not isinstance(next(iter(space.values())), Choice)
+    ):
+        raise ValueError("ordered probing requires a single Choice")
+
+
 def evaluate_selector(
     selector: Configuration, problem: SelectorProblem, *, ledger: Ledger, family: str = ""
 ) -> dict[str, float]:
     """Return realized downstream gain and invoice, including unsuccessful work."""
+    return _measure_method(selector, problem, ledger, family, "adaptive")
+
+
+def evaluate_direct(
+    method: str, problem: SelectorProblem, *, ledger: Ledger, family: str = ""
+) -> dict[str, float]:
+    """Run one fixed search with the same target, exclusion and gain accounting."""
+    _support(problem.space, _controls((method,)))
+    if problem.child is not None:
+        raise ValueError("direct controls need point-level search problems")
+    return _measure_method({}, problem, ledger, family, method)
+
+
+def _measure_method(
+    selector: Configuration, problem: SelectorProblem, ledger: Ledger, family: str, method: str
+) -> dict[str, float]:
     if ledger.remaining_evaluations < problem.maximum:
         from .resources import BudgetExceeded
 
@@ -164,15 +203,19 @@ def evaluate_selector(
         )
         return (score["gain"],)
 
+    strategies = dict(target.strategies) if target else None
+    if method != "adaptive":
+        strategies = {"ordered": OrderedProbe()} if method == "ordered" else None
     experiment = search(
         problem.space,
         evaluate,
         ledger=account,
         seed=problem.seed,
         family=family,
-        strategies=dict(target.strategies) if target else None,
+        strategy=method,
+        strategies=strategies,
         exclude=target.exclude if target else (),
-        selector=selector,
+        selector=selector if method == "adaptive" else None,
         baseline=problem.baseline,
         max_trials=problem.trials,
     )

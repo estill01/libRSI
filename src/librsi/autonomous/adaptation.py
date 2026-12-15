@@ -10,7 +10,7 @@ from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from ..identity import FrozenMap, canonical_json, digest
-from ..recursion import SelectorProblem, _TargetSearch
+from ..recursion import SelectorProblem, _controls, _TargetSearch
 from ..resources import Budget, BudgetExceeded, Ledger
 from ..search import Space
 
@@ -38,6 +38,7 @@ class ContextualPolicy:
     history_limit: int = 32
     panel_size: int = 2
     alpha: float = 0.05
+    direct_controls: Sequence[str] = ()
 
     def __post_init__(self) -> None:
         from ..contextual import ReuseEconomics
@@ -64,10 +65,12 @@ class ContextualPolicy:
         ):
             raise ValueError("declare finite numeric features before observing any outcomes")
         object.__setattr__(self, "features", FrozenMap(self.features))
+        object.__setattr__(self, "direct_controls", _controls(self.direct_controls))
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "schema": 1,
+            "schema": 2 if self.direct_controls else 1,
+            **({"direct_controls": list(self.direct_controls)} if self.direct_controls else {}),
             "pool": self.pool,
             "features": dict(self.features),
             "history_limit": self.history_limit,
@@ -329,6 +332,7 @@ def select(
         proposals=proposals,
         ledger=account,
         economics=settings.economics,
+        direct_controls=settings.direct_controls,
         minimum_gain=request.recursion_policy.minimum_gain,
         alpha=settings.alpha,
         **context,
