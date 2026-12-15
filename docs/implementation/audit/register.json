@@ -1061,6 +1061,11 @@
         "H-30",
         "H-31",
         "H-32",
+        "H-33",
+        "H-34",
+        "H-35",
+        "H-36",
+        "H-37",
         "R-01",
         "R-04",
         "R-05",
@@ -1999,14 +2004,21 @@
         "D-06",
         "D-04"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "B36",
         "B46"
       ],
       "acceptance": "Prioritize registered, affordable targets by self time and block selection from another inventory or a poorly covered workload.",
-      "limit": "Host sampling, unobserved work and timing noise limit inference.",
-      "refs": [],
+      "limit": "By default at least half of all observed self time must map to the inspected application. Shares describe the observed window and cannot predict gains.",
+      "refs": [
+        "src/librsi/tuning/profiling.py::ProfileReport.rank",
+        "src/librsi/tuning/selection.py::select",
+        "docs/tuning-profile.md",
+        "tests/test_tuning_profile.py::test_choose_measured_profile_under_budget_before_running",
+        "tests/test_tuning_profile.py::test_profile_selection_requires_the_same_source_inventory",
+        "tests/test_tuning_profile.py::test_coverage_uses_all_frames_and_rejects_malformed_profile_totals"
+      ],
       "effect": "not applicable"
     },
     "E-12": {
@@ -2023,6 +2035,84 @@
       "limit": "The panels are public regression material. New field effects require genuinely independent inputs.",
       "refs": [],
       "effect": "untested"
+    },
+    "H-33": {
+      "title": "Avoid repeated serialization of unchanged evidence",
+      "needs": [
+        "H-10",
+        "H-29"
+      ],
+      "state": "active",
+      "links": [
+        "AUD-009",
+        "ADP-014"
+      ],
+      "acceptance": "Validate unchanged durable checkpoints across rollback, replay and historical consumers. Measure cost against the same work without caching.",
+      "limit": "Whole checkpoint writes can still dominate large investigations.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-34": {
+      "title": "Account for dispatch before abrupt process failure",
+      "needs": [
+        "H-33",
+        "H-02"
+      ],
+      "state": "planned",
+      "links": [
+        "ECO-001",
+        "ADP-014"
+      ],
+      "acceptance": "End a process between sample dispatch and result commit. Fail closed when callback cost is unknown. Never exceed the authorized budget on recovery.",
+      "limit": "A durable record cannot cancel an external effect or prove what the host already did.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-35": {
+      "title": "Preserve strict economic comparisons at break-even",
+      "needs": [
+        "H-27",
+        "D-08"
+      ],
+      "state": "active",
+      "links": [
+        "E2E-009",
+        "AUD-011",
+        "B48"
+      ],
+      "acceptance": "Test exact ties, large offsets, grouped outcomes and hard limits. Block recommendations when a rounded comparison would turn a loss into a gain.",
+      "limit": "Exact arithmetic cannot repair inaccurate input measurements.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-36": {
+      "title": "Carry calibrated custom fits into native evaluation",
+      "needs": [
+        "H-30"
+      ],
+      "state": "active",
+      "links": [
+        "DEP-008",
+        "EVA-009"
+      ],
+      "acceptance": "Run a supplied solver through development, qualification and reuse by an evaluator. Recheck the exposure, solver and challenger identities.",
+      "limit": "The host remains responsible for fit quality and independent task selection.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-37": {
+      "title": "Prevent trivial aliases from counting as replication",
+      "needs": [
+        "A-02"
+      ],
+      "state": "active",
+      "links": [
+        "EXP-016"
+      ],
+      "acceptance": "Treat repeated direct, bound, callable and partial references to one implementation as one source. Preserve distinct configured methods.",
+      "limit": "Code identity is insufficient to establish independent evidence.",
+      "refs": [],
+      "effect": "not applicable"
     }
   }
 }

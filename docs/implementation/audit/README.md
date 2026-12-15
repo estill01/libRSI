@@ -31,9 +31,10 @@ Of 773 distinct named checks, 468 appear in those reports. For 227 of 394 criter
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. D-11, E-12, R-01, X-03, X-04
-2. R-02, X-05
-3. R-03
+1. E-12, H-33, H-35, H-36, H-37, R-01, X-03, X-04
+2. H-34, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -82,6 +83,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-29](#h-29) Keep large session history off the billing write path | H-08 | measured | mixed
 3 | [H-30](#h-30) Review and exercise replaceable computational operations | A-02 | checked | not applicable
 3 | [H-31](#h-31) Keep screened advice bound to its owner | H-01 | checked | not applicable
+3 | [H-37](#h-37) Prevent trivial aliases from counting as replication | A-02 | active | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
@@ -95,13 +97,16 @@ Wave | Task | Needs | State | Effect
 4 | [H-18](#h-18) Keep field evidence and authorization distinct | X-01 | checked | not applicable
 4 | [H-24](#h-24) Consolidate transfer evidence without hiding earlier losses | H-11 | checked | not applicable
 4 | [H-32](#h-32) Bind repeated inputs, substitutes and exact baseline prices | D-03 | checked | not applicable
+4 | [H-33](#h-33) Avoid repeated serialization of unchanged evidence | H-10, H-29 | active | not applicable
+4 | [H-36](#h-36) Carry calibrated custom fits into native evaluation | H-30 | active | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
-5 | [D-11](#d-11) Pick a comparison directly from a workload profile | D-06, D-04 | planned | not applicable
+5 | [D-11](#d-11) Pick a comparison directly from a workload profile | D-06, D-04 | checked | not applicable
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05, E-08, E-09, E-10 | measured | mixed
 5 | [E-07](#e-07) Trace two real selector adoptions on a favorable fixture | E-04 | measured | mixed
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
+5 | [H-34](#h-34) Account for dispatch before abrupt process failure | H-33, H-02 | planned | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
@@ -110,7 +115,8 @@ Wave | Task | Needs | State | Effect
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
-8 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, E-02, E-04, E-05, E-06, E-07, E-11, E-12, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, R-01, R-04, R-05, R-06, R-07, R-08, X-01, X-02 | planned | not applicable
+7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | active | not applicable
+8 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, E-02, E-04, E-05, E-06, E-07, E-11, E-12, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, R-01, R-04, R-05, R-06, R-07, R-08, X-01, X-02 | planned | not applicable
 9 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -413,7 +419,7 @@ Related work includes B36, B46.
 
 - [`tuning-project.md`](../../../docs/tuning-project.md)
 - [`Project.bind`](../../../src/librsi/tuning/project.py#L70)
-- [`select`](../../../src/librsi/tuning/selection.py#L24)
+- [`select`](../../../src/librsi/tuning/selection.py#L26)
 - [`test_a_faster_incompatible_method_is_not_efficacy_evidence`](../../../tests/test_tuning_project.py#L47)
 - [`test_contracts_cannot_become_holdouts_or_bypass_the_call_cap`](../../../tests/test_tuning_project.py#L125)
 - [`test_registration_rejects_source_drift_before_running_a_single_callback`](../../../tests/test_tuning_project.py#L103)
@@ -1288,9 +1294,16 @@ Related work includes B36, B46.
 
 Prioritize registered, affordable targets by self time and block selection from another inventory or a poorly covered workload.
 
-Host sampling, unobserved work and timing noise limit inference.
+By default at least half of all observed self time must map to the inspected application. Shares describe the observed window and cannot predict gains.
 
 Related work includes B36, B46.
+
+- [`ProfileReport.rank`](../../../src/librsi/tuning/profiling.py#L77)
+- [`select`](../../../src/librsi/tuning/selection.py#L26)
+- [`tuning-profile.md`](../../../docs/tuning-profile.md)
+- [`test_choose_measured_profile_under_budget_before_running`](../../../tests/test_tuning_profile.py#L405)
+- [`test_profile_selection_requires_the_same_source_inventory`](../../../tests/test_tuning_profile.py#L425)
+- [`test_coverage_uses_all_frames_and_rejects_malformed_profile_totals`](../../../tests/test_tuning_profile.py#L453)
 
 ### E-12
 
@@ -1301,3 +1314,53 @@ Compare the candidate against the exact prior distribution and independently rec
 The panels are public regression material. New field effects require genuinely independent inputs.
 
 Related work includes DSC-082, DSC-084.
+
+### H-33
+
+**Avoid repeated serialization of unchanged evidence**
+
+Validate unchanged durable checkpoints across rollback, replay and historical consumers. Measure cost against the same work without caching.
+
+Whole checkpoint writes can still dominate large investigations.
+
+Related work includes AUD-009, ADP-014.
+
+### H-34
+
+**Account for dispatch before abrupt process failure**
+
+End a process between sample dispatch and result commit. Fail closed when callback cost is unknown. Never exceed the authorized budget on recovery.
+
+A durable record cannot cancel an external effect or prove what the host already did.
+
+Related work includes ECO-001, ADP-014.
+
+### H-35
+
+**Preserve strict economic comparisons at break-even**
+
+Test exact ties, large offsets, grouped outcomes and hard limits. Block recommendations when a rounded comparison would turn a loss into a gain.
+
+Exact arithmetic cannot repair inaccurate input measurements.
+
+Related work includes E2E-009, AUD-011, B48.
+
+### H-36
+
+**Carry calibrated custom fits into native evaluation**
+
+Run a supplied solver through development, qualification and reuse by an evaluator. Recheck the exposure, solver and challenger identities.
+
+The host remains responsible for fit quality and independent task selection.
+
+Related work includes DEP-008, EVA-009.
+
+### H-37
+
+**Prevent trivial aliases from counting as replication**
+
+Treat repeated direct, bound, callable and partial references to one implementation as one source. Preserve distinct configured methods.
+
+Code identity is insufficient to establish independent evidence.
+
+Related work includes EXP-016.

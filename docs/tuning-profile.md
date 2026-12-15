@@ -17,7 +17,7 @@ saved profile.
 from pathlib import Path
 
 from librsi.discovery.understand import understand
-from librsi.tuning.profiling import profile_workload
+from librsi.tuning import profile_workload
 from selection import highest
 
 project = Path(__file__).resolve().parent
@@ -43,6 +43,59 @@ again after the callback returns and rejects changed inventory, a replaced
 project directory or changed component files. Replacing a file with an
 identical copy also invalidates the window. A failed callback propagates
 its exception after monitoring cleanup. No partial report is published.
+
+## Turn measured demand into a local comparison
+
+Continue in the same driver. Bind a registered option to its source. This
+example restricts inputs to nonempty integer lists and gives the trial
+independent reference answers. The profiler sees the original workload
+only. Its timings never count as qualification data.
+
+```python
+from librsi.tuning import Case, Project, prepare, select
+
+
+def scan(values):
+    return max(values)
+
+
+snapshot = Project.inspect(project)
+trial = prepare(
+    highest,
+    [Case([1, 8, 2], 8), Case([9, 8, 7], 9), Case([4, 4], 4), Case([-5, -1], -1)],
+    qualification=[Case([5, 3, 7], 7), Case([0], 0)],
+    alternatives={"scan": scan},
+    project=snapshot,
+)
+plan = select(
+    report, [trial], application=snapshot.application,
+    maximum_calls=40, minimum_time_coverage=0.5,
+)
+if plan:
+    print(plan.lead.component, plan.lead.share, plan.trial.plan["maximum_calls"])
+    outcome = plan.run()  # authorize the selected comparison only
+    print(outcome.result.disposition, plan.trial.choice())
+```
+
+With multiple registered trials the default is to choose the one accounting
+for the largest share of mapped self time among affordable candidates.
+Supply `focus="errors"` to prioritize exceptional exits. The profile has
+no work units or tail samples. Use [Activity](activity.md) for those.
+
+Selection rechecks the component inventory and recomputes shares using
+**all** matched time in the denominator, including work outside the eligible
+list. Each trial must be prepared with its inspected project. Use
+`report.rank(application=snapshot.application)` to inspect the ranking
+without authorizing a trial. The default threshold requires at least half
+of measured self time to map to the application. It applies even if the
+filtered list happens to account for all mapped time. An empty or poorly
+covered window yields no selection. Changing the floor alters the evidence
+digest. It cannot turn unsampled work into evidence.
+
+The small cases demonstrate the interface. Timings of short functions
+are noisy. Test representative sizes and orders, decide what to do with
+empty inputs, and check the proposed change outside the profiler before
+adoption. `plan.run()` leaves the application unchanged.
 
 ## Read the numbers
 

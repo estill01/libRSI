@@ -87,6 +87,10 @@ The five checks can veto a result. They contribute no extra sample size.
 The nested ranges illustrate the mechanics. Measure representative,
 independently sampled groups to estimate a real benefit.
 
+For an application with many potential targets, pass a [workload
+profile](tuning-profile.md) in place of the activity meter to select
+among registered trials by self time and check measurement coverage.
+
 ## 3. Control authority and inspect the outcome
 
 * Pass several prepared trials to `select` for autonomous prioritization.

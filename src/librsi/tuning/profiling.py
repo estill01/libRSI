@@ -5,7 +5,7 @@ from __future__ import annotations
 import inspect
 import sys
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from sys import monitoring
 from threading import get_ident
@@ -13,7 +13,8 @@ from time import perf_counter_ns
 from types import CodeType
 
 from ..discovery.understand import ApplicationMap, understand
-from .activity import Activity, Opportunity
+from ..identity import digest
+from .activity import _MAX, Activity, Opportunity
 
 __all__ = ["FunctionProfile", "ProfileReport", "profile_workload"]
 
@@ -72,6 +73,88 @@ class ProfileReport:
     def time_coverage(self) -> float | None:
         elapsed = self.matched_self_ns + self.unmapped_self_ns
         return self.matched_self_ns / elapsed if elapsed else None
+
+    def rank(
+        self,
+        *,
+        application: ApplicationMap,
+        focus: str = "time",
+        minimum_calls: int = 3,
+        minimum_time_coverage: float = 0.5,
+        components: Sequence[str] | None = None,
+    ) -> tuple[Opportunity, ...]:
+        """Rank measured work within the original map. Ignore any precomputed hotspots.
+
+        Coverage refers to all mapped self time before filtering by component.
+        An absent denominator or too little mapped time gives no recommendation.
+        """
+        if not isinstance(application, ApplicationMap) or application.root != self.application_root:
+            raise ValueError("supply the same inspected application as the profile")
+        if focus not in ("auto", "time", "errors"):
+            raise ValueError("workload profiles measure self time and exceptional exits only")
+        if type(minimum_time_coverage) not in (int, float) or not 0 <= minimum_time_coverage <= 1:
+            raise ValueError("expected minimum time coverage between zero and one")
+        if (
+            type(self.functions) is not tuple
+            or any(
+                type(v) is not int or not 0 <= v <= _MAX
+                for v in (self.unmapped_calls, self.unmapped_self_ns, self.wall_ns)
+            )
+            or (not self.unmapped_calls and self.unmapped_self_ns)
+        ):
+            raise ValueError("invalid profile totals")
+        targets = {c["id"] for c in application.components if not c["decorated"] and not c["async"]}
+        activity = Activity(limit=max(1, len(self.functions)))
+        measured = self.unmapped_self_ns
+        longest = 0
+        observed = []
+        for row in self.functions:
+            if (
+                type(row) is not FunctionProfile
+                or type(row.component) is not str
+                or row.component not in targets
+                or type(row.calls) is not int
+                or type(row.recursive_calls) is not int
+                or not 0 <= row.recursive_calls < row.calls
+                or type(row.self_ns) is not int
+                or type(row.total_ns) is not int
+                or not 0 <= row.self_ns <= row.total_ns <= self.wall_ns
+            ):
+                raise ValueError("invalid or duplicate profiled function")
+            targets.remove(row.component)
+            if not activity.record_total(
+                row.component,
+                calls=row.calls,
+                elapsed_ns=row.self_ns,
+                failures=row.exceptional_exits,
+            ):
+                raise OverflowError("profile exceeds activity counter limits")
+            measured += row.self_ns
+            longest = max(longest, row.total_ns)
+            observed.append((row.component, row.recursive_calls, row.total_ns))
+        if not longest <= measured <= self.wall_ns:
+            raise ValueError("inconsistent profiled durations")
+        leads = activity.rank(
+            application=application,
+            focus="time" if focus == "auto" else focus,
+            minimum_calls=minimum_calls,
+            components=components,
+        )
+        coverage = self.time_coverage
+        if not leads or coverage is None or coverage < minimum_time_coverage:
+            return ()
+        root = digest(
+            [
+                "librsi.profile/v1",
+                leads[0].evidence_root,
+                self.unmapped_calls,
+                self.unmapped_self_ns,
+                self.wall_ns,
+                sorted(observed),
+                float(minimum_time_coverage),
+            ]
+        )
+        return tuple(replace(lead, evidence_root=root) for lead in leads)
 
 
 @dataclass(slots=True)
@@ -202,19 +285,15 @@ class _Window:
             for row in self.targets.values()
             if row.calls
         )
-        activity = Activity(limit=max(1, len(functions)))
-        for row in functions:
-            if not activity.record_total(
-                row.component,
-                calls=row.calls,
-                elapsed_ns=row.self_ns,
-                failures=row.exceptional_exits,
-            ):
-                raise OverflowError("profile exceeds activity counter limits")
-        hotspots = activity.rank(application=application, focus="time", minimum_calls=minimum_calls)
-        return ProfileReport(
-            application.root, functions, self.other.calls, self.other.self_ns, elapsed, hotspots
+        report = ProfileReport(
+            application.root, functions, self.other.calls, self.other.self_ns, elapsed, ()
         )
+        # Publish all measured hotspots for inspection, even when coverage is
+        # too low to authorize selection using the default policy.
+        hotspots = report.rank(
+            application=application, minimum_calls=minimum_calls, minimum_time_coverage=0
+        )
+        return replace(report, hotspots=hotspots)
 
 
 def profile_workload(

@@ -368,3 +368,129 @@ def test_decorators_coroutines_and_resumptions_stay_unmapped(tmp_path: Path) -> 
     assert report.matched_calls == 1 and report.unmapped_calls == 5
     assert report.call_coverage == 1 / 6
     assert report.functions[0].total_ns == report.matched_self_ns + report.unmapped_self_ns
+
+
+def _profile_trial(tmp_path: Path):
+    from librsi.tuning import Case, Project, prepare
+
+    module = _module(
+        tmp_path / "engine.py",
+        """
+        from __future__ import annotations
+        from typing import Literal
+        calls = []
+        def pages(items, *, batch: Literal[1, 8] = 1):
+            calls.append(batch)
+            return (items + batch - 1) // batch
+        def replay():
+            for items in (10, 15, 22, 30):
+                assert pages(items) == items
+        """,
+    )
+    project = Project.inspect(tmp_path)
+    report = profile_workload(
+        tmp_path, module.replay, application=project.application, minimum_calls=10
+    )
+    cases = [Case(size) for size in (41, 54, 67, 80, 93, 106)]
+    trial = prepare(
+        module.pages,
+        cases,
+        project=project,
+        objective="minimize pages",
+        measure=lambda value, case: {"pages": value},
+    )
+    return module, project, report, trial
+
+
+def test_choose_measured_profile_under_budget_before_running(tmp_path: Path) -> None:
+    from librsi.tuning import select
+
+    host, project, report, trial = _profile_trial(tmp_path)
+    app = project.application
+    assert report.time_coverage == 1 and not report.hotspots
+    calls = trial.plan["maximum_calls"]
+    assert select(report, [trial], application=app, maximum_calls=calls - 1) is None
+    assert select(report, [trial], application=app, minimum_calls=5) is None
+    plan = select(report, [trial], application=app, maximum_calls=calls)
+    assert host.calls == [1] * 4 and plan and not plan.alternatives
+    assert plan.lead.component == "engine:pages" and plan.lead.focus == "time"
+    row = next(f for f in report.functions if f.component == plan.lead.component)
+    assert plan.lead.share == row.self_ns / report.matched_self_ns
+    assert plan.lead.observed["elapsed_ns"] == row.self_ns
+    assert plan.run().config == {"batch": 8}
+    assert len(host.calls) == 4 + calls
+    assert select(report, [trial], application=app) is None
+
+
+def test_profile_selection_requires_the_same_source_inventory(tmp_path: Path) -> None:
+    from librsi.tuning import Case, Project, prepare, select
+
+    host, project, report, trial = _profile_trial(tmp_path)
+    unbound = prepare(
+        host.pages,
+        [Case(n) for n in range(12, 20)],
+        name="engine:pages",
+        objective="minimize pages",
+        measure=lambda v, case: {"pages": v},
+    )
+    with pytest.raises(ValueError, match="inspected project"):
+        select(report, [unbound], application=project.application)
+    with pytest.raises(ValueError, match="inspected application"):
+        select(report, [trial])
+    (tmp_path / "new.py").write_text("def other(): return True")
+    changed = Project.inspect(tmp_path)
+    with pytest.raises(ValueError, match="same inspected application"):
+        select(report, [], application=changed.application)
+    with pytest.raises(ValueError, match="same inspected application"):
+        select(report, [trial], application=changed.application)
+    plan = select(report, [trial], application=project.application)
+    assert plan
+    with pytest.raises(ValueError, match="changed"):
+        plan.run()
+    assert host.calls == [1] * 4
+
+
+def test_coverage_uses_all_frames_and_rejects_malformed_profile_totals(tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    from librsi.tuning import Activity, FunctionProfile, select
+
+    host, project, report, trial = _profile_trial(tmp_path)
+    app = project.application
+    rows = (
+        FunctionProfile("engine:pages", 20, 2, 1, 30, 39),
+        FunctionProfile("engine:replay", 2, 0, 0, 10, 60),
+    )
+    adjusted = replace(report, functions=rows, unmapped_calls=2, unmapped_self_ns=60, wall_ns=120)
+    assert adjusted.time_coverage == 0.4 and adjusted.call_coverage == 22 / 24
+    assert select(adjusted, [trial], application=app) is None
+    selected = select(adjusted, [trial], application=app, minimum_time_coverage=0.4)
+    assert selected and selected.lead.share == 0.75
+    stored = replace(adjusted, hotspots=(selected.lead,))
+    assert select(stored, [trial], application=app) is None
+    errors = select(adjusted, [trial], application=app, minimum_time_coverage=0.4, focus="errors")
+    assert errors and errors.lead.focus == "errors" and errors.lead.share == 1
+    assert errors.lead.evidence_root != selected.lead.evidence_root
+    for updated in (replace(adjusted, unmapped_self_ns=59), replace(adjusted, wall_ns=119)):
+        lead = select(updated, [trial], application=app, minimum_time_coverage=0.4)
+        assert lead and lead.lead.evidence_root != selected.lead.evidence_root
+    for broken in (
+        replace(adjusted, wall_ns=99),
+        replace(adjusted, unmapped_calls=-1),
+        replace(adjusted, functions=rows[:1] * 2),
+        replace(adjusted, functions=(replace(rows[0], component="absent"),)),
+        replace(adjusted, functions=(replace(rows[0], recursive_calls=20),)),
+        replace(adjusted, functions=(replace(rows[0], total_ns=110),)),
+        replace(adjusted, functions=(replace(rows[0], exceptional_exits=21),)),
+    ):
+        with pytest.raises(ValueError):
+            select(broken, [trial], application=app)
+    for invalid in (1.1, -0.1, True, float("nan")):
+        with pytest.raises(ValueError, match="time coverage"):
+            select(adjusted, [trial], application=app, minimum_time_coverage=invalid)
+    for unsupported in ("work", "tail"):
+        with pytest.raises(ValueError, match="self time"):
+            select(adjusted, [trial], application=app, focus=unsupported)
+    with pytest.raises(ValueError, match="time coverage"):
+        select(Activity(), [trial], application=app, minimum_time_coverage=0.2)
+    assert host.calls == [1] * 4
