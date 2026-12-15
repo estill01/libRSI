@@ -1100,6 +1100,7 @@
         "H-47",
         "H-48",
         "H-49",
+        "H-50",
         "R-01",
         "R-04",
         "R-05",
@@ -3020,6 +3021,31 @@
         "tests/test_request_mix.py::test_exact_counts_reject_secondary_loss_masked_by_rounded_absolute_means",
         "tests/test_request_mix.py::test_invalid_split_counts_and_unreviewed_automatic_use_stop_before_dispatch",
         "docs/tuning-capture.md"
+      ],
+      "effect": "not applicable"
+    },
+    "H-50": {
+      "title": "Compare recursive investment to direct methods that stop early",
+      "needs": [
+        "E-14",
+        "E-16"
+      ],
+      "state": "checked",
+      "links": [
+        "E2E-009"
+      ],
+      "acceptance": "Keep the original and equal-effort controls. Charge each cheaper comparator on actual receipts, enforce the common job assignment and per-stream cap, test all contrasts jointly, and preserve exact large-offset differences.",
+      "limit": "The caller must predeclare stopping rules and verify each receipt. An aggregate decision supplies no live budget or proof of attribution.",
+      "refs": [
+        "src/librsi/reuse.py::assess_reuse",
+        "src/librsi/reuse.py::ReuseDecision.to_dict",
+        "docs/reuse.md",
+        "tests/test_reuse_capped.py::test_returned_calls_reverse_the_decision_and_count_in_the_comparison_family",
+        "tests/test_reuse_capped.py::test_budget_declaration_binds_even_at_full_spend_and_old_roots_survive",
+        "tests/test_reuse_capped.py::test_each_stream_pays_its_own_bill_and_each_cap_is_bound_in_v3",
+        "tests/test_reuse_capped.py::test_ceiling_checks_the_direct_option_at_actual_spend",
+        "tests/test_reuse_capped.py::test_large_common_gain_cannot_hide_stream_variation",
+        "tests/test_reuse_capped.py::test_finite_mean_despite_overflowing_sum_and_reject_unreportable_bounds"
       ],
       "effect": "not applicable"
     }

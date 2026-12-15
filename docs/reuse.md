@@ -87,11 +87,16 @@ doing nothing to the host.
   samples. Use separate comparisons for changed traffic, objectives,
   implementation versions or reuse horizon. For a robustness claim,
   require the same revision to pass every relevant regime.
-* Evidence version 2 uses integer receipts and the submitted decimal
-  representation of each float to settle bills, paired gains and means.
+* The pilot uses integer receipts and the submitted decimal representation
+  of each float to settle bills, paired gains and means.
   For example, an extra 0.1 of benefit exactly offset by a 0.1 cost
-  cannot justify recursion. Student bounds are approximate. Both the exact
-  means and the reported limits must clear the decision thresholds.
+  cannot justify recursion. It centers paired differences before rounding
+  so a large shared gain cannot hide variation between streams. Student
+  bounds are approximate. Both the exact means and the reported limits
+  must clear the decision thresholds. If a displayed value loses precision,
+  `ratios` can preserve the numerator and denominator of the computed mean
+  or limit. Rescale the utility unit if results fall outside the finite
+  reporting range.
 * The evidence root identifies the supplied values and plan. Keep raw
   receipts for an independent auditor. A digest does not certify authorship.
   The original study report retains its historical rounding for its
@@ -100,6 +105,54 @@ doing nothing to the host.
 The [three-domain experiment](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/recursion-results.md)
 shows why to account for failed attempts even when every proposed revision
 is declined.
+
+## Let a direct rule return unused calls
+
+Use `capped_controls` for a direct rule that can finish early. Freeze its
+name and stopping rule before collecting results. On **each stream** the
+rule must cover the same jobs, with at least one evaluation per job, zero
+setup evaluations and at most the recursive arm's total calls. Include
+failures, checks and any extra costs. Charge only actual calls. Unused
+calls return to the host and cannot offset an overrun on another stream.
+The pilot calculates costs and makes no changes to a live budget.
+
+In this fabricated two-job pilot the recursive arm gains 10 points per job
+and pays for eight calls, including four for setup. It nets 9 points per
+job. A direct rule gains only 9.5 points per job, but two calls suffice
+for the stream. Its net of 9.25 beats recursion.
+
+```python
+from librsi.reuse import ReuseOutcome, assess_reuse
+
+scope = "routing/v2"
+roster = {"north": ("a", "b"), "south": ("c", "d"), "west": ("e", "f")}
+rows = [
+    ReuseOutcome(scope, stream, arm, dict.fromkeys(jobs, gain), calls, setup)
+    for stream, jobs in roster.items()
+    for arm, gain, calls, setup in (
+        ("original", 6, 4, 0),
+        ("reinvest", 8, 8, 0),
+        ("recursive", 10, 8, 4),
+        ("first", 9.5, 2, 0),
+    )
+]
+decision = assess_reuse(
+    rows, scope=scope, assignments=roster, price=0.25, capped_controls=("first",)
+)
+assert decision.effects["first"]["mean"] == -0.25
+assert decision.reasons == ("insufficient-net-gain/first",)
+assert decision.to_dict()["capped_controls"] == ["first"]
+```
+
+The original arm still matches recursive calls excluding setup. Reinvestment
+and extra `controls` must spend the full recursive total. Keep the two lists
+disjoint and supply one receipt per arm per stream. Every capped arm counts
+in the comparison family and needs its own bounds when using a ceiling.
+
+Version 3 evidence binds the ordered `capped_controls` declaration even if
+the direct rules use every available call. Omitting it or supplying an empty
+sequence keeps version 2 evidence roots. `decision.to_dict()` exports an
+aggregate summary. Keep the plan and all receipts to reproduce the decision.
 
 ## Check the most a new selector could save
 

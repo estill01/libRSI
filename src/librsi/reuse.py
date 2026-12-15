@@ -15,15 +15,20 @@ from typing import Any
 from ._reuse_ceiling import ReuseBounds as ReuseBounds
 from ._reuse_ceiling import ReuseCeiling as ReuseCeiling
 from ._reuse_ceiling import screen_reuse as screen_reuse
-from .experimental import paired_effect
 from .experimental.evidence import _name
-from .experimental.statistics import _number
 from .identity import FrozenMap, digest
+from .objectives import _bound, _number, _paired, _reported
 
 
 def _amount(value: float) -> Fraction:
     """Read validated charges and gains as their published decimal amounts."""
     return Fraction(str(value))
+
+
+def _controls(names: Sequence[str]) -> tuple[str, ...]:
+    if isinstance(names, (str, bytes)) or not isinstance(names, Sequence):
+        raise ValueError("supply an ordered sequence of controls")
+    return tuple(_name(name) for name in names)
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,7 +90,7 @@ class ReuseOutcome:
         if _number(price) < 0:
             raise ValueError("negative evaluation price")
         net = self._net(_amount(price))
-        return _number(float(net - self._stress() if stress else net))
+        return float(_reported(net - self._stress() if stress else net))
 
     def _record(self) -> dict[str, Any]:
         return dict(
@@ -112,9 +117,23 @@ class ReuseDecision:
     effects: FrozenMap
     violations: int
     reasons: tuple[str, ...]
+    capped_controls: tuple[str, ...] = ()
 
     def supports(self, scope: str, *, jobs: int) -> bool:
         return type(jobs) is int and self.scope == scope and self.jobs == jobs and not self.reasons
+
+    def to_dict(self) -> dict[str, Any]:
+        """Export the aggregate recommendation. Keep the original receipts for replay."""
+        return dict(
+            scope=self.scope,
+            jobs=self.jobs,
+            streams=self.streams,
+            evidence_root=self.evidence_root,
+            effects=self.effects.to_dict(),
+            violations=self.violations,
+            reasons=list(self.reasons),
+            capped_controls=list(self.capped_controls),
+        )
 
 
 def assess_reuse(
@@ -123,7 +142,8 @@ def assess_reuse(
     scope: str,
     assignments: Mapping[str, Sequence[str]],
     price: float,
-    controls: tuple[str, ...] = (),
+    controls: Sequence[str] = (),
+    capped_controls: Sequence[str] = (),
     settings: int = 1,
     alpha: float = 0.05,
     minimum_net: float = 0.0,
@@ -132,6 +152,9 @@ def assess_reuse(
     """Compare to ordinary search, equal-effort reinvestment and doing nothing.
 
     Supply the *predeclared* stream roster and any other matched controls.
+    Extra controls match recursive evaluations exactly. Capped direct controls
+    use no setup evaluations and may return unused calls on each stream.
+    Only actual evaluations and additional receipts enter each bill.
     Settings counts all planned horizons, regimes, generations and looks.
     Repeated jobs within a stream contribute only one paired observation.
     This fixed-sample Student analysis assumes independent stream means.
@@ -150,9 +173,9 @@ def assess_reuse(
         or settings < 1
     ):
         raise ValueError("invalid price, minimum or testing plan")
-    if isinstance(controls, str):
-        raise ValueError("supply a sequence of controls")
-    arms = ("recursive", "original", "reinvest", *(_name(k) for k in controls))
+    equal = ("reinvest", *_controls(controls))
+    capped = _controls(capped_controls)
+    arms = ("recursive", "original", *equal, *capped)
     if len(set(arms)) != len(arms) or "unchanged" in arms:
         raise ValueError("duplicate or reserved control")
     if not isinstance(assignments, Mapping) or len(assignments) < 2:
@@ -207,9 +230,11 @@ def assess_reuse(
             matched["original"].evaluations != recursive.evaluations - recursive.setup
             or matched["original"].setup != 0
             or matched["reinvest"].setup != 0
-            or any(matched[k].evaluations != recursive.evaluations for k in arms[2:])
+            or any(matched[k].evaluations != recursive.evaluations for k in equal)
         ):
             raise ValueError("original and reinvesting controls must match measured effort")
+        if any(matched[k].setup or matched[k].evaluations > recursive.evaluations for k in capped):
+            raise ValueError("capped controls require zero setup and at most the recursive effort")
 
     comparisons = settings * len(arms)
     effects = {}
@@ -239,26 +264,20 @@ def assess_reuse(
             reference, extra = bill.get(control, (Fraction(), Fraction()))
             differences.append(current - reference)
             adverse.append(current - reference - surcharge + extra)
-        nominal, stressed = mean(differences), mean(adverse)
-        estimate = paired_effect(
-            list(map(float, differences)), alpha=alpha, comparisons=comparisons
-        )
-        # Even the floating mean of three identical 0.1 differences can exceed
-        # 0.1. Center the Student interval on the once-rounded exact mean.
-        center, stress = float(nominal), float(stressed)
-        shift = center - estimate.mean
-        result = estimate.to_dict()
-        result.update(
-            mean=center, lower=estimate.lower + shift, upper=estimate.upper + shift, stress=stress
-        )
+        # Center exact differences before rounding so a large common gain
+        # cannot erase uncertainty. Keep the decision an aggregate report.
+        result = _paired(differences, alpha=alpha, comparisons=comparisons)
+        del result["deltas"]
+        stressed = mean(adverse)
+        result["stress"] = _reported(stressed)
         effects[control] = result
-        if nominal <= minimum or _number(result["lower"]) <= minimum_net:
+        if _bound(result, "lower") <= minimum or result["lower"] <= minimum_net:
             reasons.append("insufficient-net-gain/" + control)
-        elif stressed <= minimum or _number(stress) <= minimum_net:
+        elif stressed <= minimum or result["stress"] <= minimum_net:
             reasons.append("cost-risk/" + control)
     root = digest(
         dict(
-            version=2,
+            version=3 if capped else 2,
             scope=scope,
             assignments=roster,
             price=price,
@@ -266,10 +285,11 @@ def assess_reuse(
             settings=settings,
             minimum_net=minimum_net,
             arms=arms,
+            **({"capped_controls": capped} if capped else {}),
             outcomes=[m[k]._record() for m in panel.values() for k in arms],
             **({"ceiling": ceiling.evidence_root} if ceiling is not None else {}),
         )
     )
     return ReuseDecision(
-        scope, horizon, len(panel), root, FrozenMap(effects), violations, tuple(reasons)
+        scope, horizon, len(panel), root, FrozenMap(effects), violations, tuple(reasons), capped
     )
