@@ -641,8 +641,11 @@
       "acceptance": "Let an authorized user or agent inspect observed demand, alternatives, ranking evidence, cost, fresh comparison and scope of adoption in the same interface.",
       "verify": "Compare explicit and autonomous starts on fresh inputs. Confirm a denied grant has no experimental effect and host reports match the operator view.",
       "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "Host adapter checked on live, denied and held work including interrupted calls and segmented evidence. Browser integration pending.",
+      "evidence": [
+        "docs/implementation/operations/applications/observer.md",
+        "tests/test_observe_opportunities.py"
+      ]
     },
     {
       "id": "G4",
@@ -752,9 +755,14 @@
       ],
       "acceptance": "Recheck local field capacity, withdrawal rules, expression scope and the independent review packet. Keep observation separate from consent.",
       "verify": "Verify infeasible effects are withheld and replay refuses changed mappings. Identify the precise inputs missing for a new design.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Capacity and blind response checks only. Target 55 cannot clear the arithmetic screen. Target 30 first fits at 1,028 families and 67,848 probes. No independent evidence collected.",
+      "evidence": [
+        "docs/implementation/operations/transfer/README.md",
+        "docs/implementation/operations/transfer/readiness.json",
+        "docs/implementation/operations/transfer/review.py",
+        "tests/test_transfer_readiness.py"
+      ]
     },
     {
       "id": "I2",

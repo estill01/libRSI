@@ -1,0 +1,253 @@
+{
+  "authorized": false,
+  "field": {
+    "adjacent": {
+      "1026": {
+        "groups": [
+          {
+            "blockers": [
+              "power"
+            ],
+            "projection": {
+              "best_possible": 64,
+              "families": 1026,
+              "population": "pilot",
+              "radius": 17,
+              "reasons": [
+                "power"
+              ],
+              "required_effect": 31,
+              "selected": 513,
+              "stratum": null
+            },
+            "vs_blanket_ceiling": 33,
+            "vs_local_ceiling": 63
+          },
+          {
+            "blockers": [
+              "power"
+            ],
+            "projection": {
+              "best_possible": 64,
+              "families": 1026,
+              "population": "pilot",
+              "radius": 17,
+              "reasons": [
+                "power"
+              ],
+              "required_effect": 31,
+              "selected": 513,
+              "stratum": "small"
+            },
+            "vs_blanket_ceiling": 33,
+            "vs_local_ceiling": 63
+          }
+        ],
+        "possible": false,
+        "projection": "20f5e583afc3cbf84948aeefe324e82c56dc7de582d868f357ff57f0c06ea112",
+        "reservation": 67716
+      },
+      "1028": {
+        "groups": [
+          {
+            "blockers": [],
+            "projection": {
+              "best_possible": 64,
+              "families": 1028,
+              "population": "pilot",
+              "radius": 16,
+              "reasons": [],
+              "required_effect": 30,
+              "selected": 514,
+              "stratum": null
+            },
+            "vs_blanket_ceiling": 33,
+            "vs_local_ceiling": 63
+          },
+          {
+            "blockers": [],
+            "projection": {
+              "best_possible": 64,
+              "families": 1028,
+              "population": "pilot",
+              "radius": 16,
+              "reasons": [],
+              "required_effect": 30,
+              "selected": 514,
+              "stratum": "small"
+            },
+            "vs_blanket_ceiling": 33,
+            "vs_local_ceiling": 63
+          }
+        ],
+        "possible": true,
+        "projection": "eddb4f6078c0d74a5167057bfef6e6332035a8524bce1af73ebfb2f49b9c9b39",
+        "reservation": 67848
+      }
+    },
+    "original": {
+      "any_mix_ceiling": 43,
+      "assignment_cost_floor": 66,
+      "authorized": false,
+      "first_size": null,
+      "groups": [
+        {
+          "blockers": [
+            "held_loss"
+          ],
+          "projection": {
+            "best_possible": 64,
+            "families": 320,
+            "population": "pilot",
+            "radius": 29,
+            "reasons": [],
+            "required_effect": 53,
+            "selected": 160,
+            "stratum": null
+          },
+          "vs_blanket_ceiling": 33,
+          "vs_local_ceiling": 63
+        },
+        {
+          "blockers": [
+            "held_loss"
+          ],
+          "projection": {
+            "best_possible": 64,
+            "families": 320,
+            "population": "pilot",
+            "radius": 29,
+            "reasons": [],
+            "required_effect": 53,
+            "selected": 160,
+            "stratum": "small"
+          },
+          "vs_blanket_ceiling": 33,
+          "vs_local_ceiling": 63
+        }
+      ],
+      "plan": "30849555fc6ecff3a3e6a4bf25e441ee985fb2b761d36731b68b979a69d4d09d",
+      "possible": false,
+      "projection": "8f8ebc491f699a19e9316f5159c4b6df9cf417000c06b15a23fff927daff4de5",
+      "reservation": 21120,
+      "scope": []
+    },
+    "sensitivity": {
+      "any_mix_ceiling": 43,
+      "assignment_cost_floor": 66,
+      "authorized": false,
+      "first_size": {
+        "cells": [
+          {
+            "families": 1028,
+            "population": "pilot",
+            "selected": 514,
+            "stratum": "small"
+          }
+        ],
+        "families": 1028,
+        "projection": "eddb4f6078c0d74a5167057bfef6e6332035a8524bce1af73ebfb2f49b9c9b39",
+        "reservation": 67848
+      },
+      "groups": [
+        {
+          "blockers": [
+            "power"
+          ],
+          "projection": {
+            "best_possible": 64,
+            "families": 320,
+            "population": "pilot",
+            "radius": 29,
+            "reasons": [
+              "power"
+            ],
+            "required_effect": 53,
+            "selected": 160,
+            "stratum": null
+          },
+          "vs_blanket_ceiling": 33,
+          "vs_local_ceiling": 63
+        },
+        {
+          "blockers": [
+            "power"
+          ],
+          "projection": {
+            "best_possible": 64,
+            "families": 320,
+            "population": "pilot",
+            "radius": 29,
+            "reasons": [
+              "power"
+            ],
+            "required_effect": 53,
+            "selected": 160,
+            "stratum": "small"
+          },
+          "vs_blanket_ceiling": 33,
+          "vs_local_ceiling": 63
+        }
+      ],
+      "plan": "30849555fc6ecff3a3e6a4bf25e441ee985fb2b761d36731b68b979a69d4d09d",
+      "possible": false,
+      "projection": "d4965a8e38de70f2f1dddef8c6bdd3994318ef81537f4f6cfe1f9672fe72e9f1",
+      "reservation": 21120,
+      "scope": []
+    }
+  },
+  "gates": {
+    "T-13": "external",
+    "T-14": "external",
+    "T-15": "awaiting T-13 and T-14"
+  },
+  "kind": "synthetic",
+  "scope": [],
+  "scoped": {
+    "local_reply_sha256": "80af731d96058861351f2b681e23215fb32fc07d26c73e58d1ab56bced83d332",
+    "matches": 33,
+    "original_receipt_replays": {
+      "adverse-damaged": false,
+      "adverse-short-window": false,
+      "adverse-two-failures": false,
+      "alternate-namespace": false,
+      "confirming-source": false,
+      "conflict-overrides-exclusion": false,
+      "corrected-window": false,
+      "different-source-same-values": false,
+      "excluded-missing-assumption": false,
+      "failed-goal-missing-failure": false,
+      "false-assumption": false,
+      "missing-failure": false,
+      "overflow": false,
+      "pending-scope": false,
+      "published-cooling": true,
+      "rebound-mapping": false,
+      "reordered-observations": false,
+      "same-values-new-revision": false,
+      "sources-disagree": false,
+      "subgroup-all": false,
+      "subgroup-at-bound": false,
+      "subgroup-cannot-infer": false,
+      "subgroup-different-subset": false,
+      "subgroup-just-short": false,
+      "threshold": false,
+      "true-failure-missing-goal": false,
+      "wide-intermediate": false
+    },
+    "packet_sha256": "6dba284c9589450fa977c79f813ad28e6292c2a471c8f729ae064d3b8574b1c0",
+    "refusals": {
+      "binding_measure": 2,
+      "claim_pin": 1,
+      "expansion": 1,
+      "operation": 1,
+      "version": 1
+    }
+  },
+  "subgroup": {
+    "local_reply_sha256": "bfcf402d0bae8e85b595c7c5cba28e9035308f519e2c82bdf681a45594a9fbbc",
+    "matches": 23,
+    "packet_sha256": "1f10c5542c994ba3356907b71b43c84fc58b7fd8f39948d1b14dcb21fefd862c",
+    "refusals": {}
+  }
+}
