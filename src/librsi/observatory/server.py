@@ -10,6 +10,7 @@ from importlib.resources import files
 from typing import Any
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse, Response
 
@@ -19,7 +20,12 @@ from .reports import report
 from .service import RequestError, Service
 
 LIMIT = 32768
-ASSETS = {"index.html": "text/html", "app.js": "text/javascript", "app.css": "text/css"}
+ASSETS = {
+    "goals.js": "text/javascript",
+    "index.html": "text/html",
+    "app.js": "text/javascript",
+    "app.css": "text/css",
+}
 
 
 def _unique(pairs: list[tuple[str, Any]]) -> Document:
@@ -126,6 +132,10 @@ def create_app(service: Service, *, port: int, origin: str | None = None) -> Fas
         )
         return response
 
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, exc: RequestValidationError) -> Response:
+        return _error("Check the requested pagination or replay position.", 422)
+
     @app.get("/")
     def home() -> Response:
         return asset("index.html")
@@ -147,12 +157,14 @@ def create_app(service: Service, *, port: int, origin: str | None = None) -> Fas
         return {"runs": service.supervisor.history(mode=mode, before=before, limit=limit)}
 
     @app.get("/api/runs/{run_id}")
-    def read(run_id: str, through: int | None = None) -> Document:
-        return service.read(run_id, through=through)
+    def read(run_id: str, through: int | None = None, revision: str | None = None) -> Document:
+        return service.read(run_id, through=through, revision=revision)
 
     @app.get("/api/runs/{run_id}/report")
-    def export(run_id: str, style: str = "text", through: int | None = None) -> Response:
-        run = service.read(run_id, through=through)
+    def export(
+        run_id: str, style: str = "text", through: int | None = None, revision: str | None = None
+    ) -> Response:
+        run = service.read(run_id, through=through, revision=revision)
         if style not in ("text", "json"):
             raise RequestError("Choose text or JSON.")
         ext = "txt" if style == "text" else "json"
@@ -171,5 +183,15 @@ def create_app(service: Service, *, port: int, origin: str | None = None) -> Fas
     @app.post("/api/runs/{run_id}/control")
     async def control(run_id: str, request: Request) -> Document:
         return await run_in_threadpool(service.control, run_id, await _body(request))
+
+    @app.get("/api/{kind}")
+    def resource(kind: str) -> Document:
+        return service.resources(kind)
+
+    @app.post("/api/{kind:path}")
+    async def configure(request: Request, kind: str) -> Document:
+        if kind not in {"network", "connections", "goals/preview"}:
+            raise KeyError("Unknown operation")
+        return await run_in_threadpool(service.update, kind, await _body(request))
 
     return app

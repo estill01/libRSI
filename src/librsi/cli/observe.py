@@ -9,10 +9,17 @@ import json
 import os
 import signal
 import socket
+import sqlite3
 import sys
 import threading
+from collections.abc import Mapping
+from contextlib import ExitStack
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from ..observatory.service import Service
+    from ..observatory.supervisor import Observatory
 
 
 def parsers(commands: Any) -> None:
@@ -35,6 +42,43 @@ def parsers(commands: Any) -> None:
         "--read-only",
         action="store_true",
         help="Observe an existing history without a writer or controls",
+    )
+    host = launch.add_argument_group("optional host integrations")
+    host.add_argument(
+        "--watch",
+        type=Path,
+        metavar="DIRECTORY",
+        help="Read existing journals in one scope (default: .librsi when present)",
+    )
+    host.add_argument(
+        "--project",
+        type=Path,
+        metavar="DIRECTORY",
+        help="Inspect an authorized project for measurement opportunities",
+    )
+    host.add_argument(
+        "--factory", metavar="MODULE:CALLABLE", help="Load trusted application targets at startup"
+    )
+    host.add_argument(
+        "--connection-file",
+        type=Path,
+        metavar="FILE",
+        help="Operator-owned compatible provider registry",
+    )
+    host.add_argument(
+        "--provider-factory",
+        metavar="MODULE:CALLABLE",
+        help="Register trusted custom intelligence adapters",
+    )
+    host.add_argument(
+        "--network-factory",
+        metavar="MODULE:CALLABLE",
+        help="Load a trusted Exchange configuration, initially disconnected",
+    )
+    host.add_argument(
+        "--no-models",
+        action="store_true",
+        help="Leave model integrations disabled for this process",
     )
     actions = demo.add_mutually_exclusive_group()
     actions.add_argument("key", nargs="?", help="Demo name from --list (default: archive)")
@@ -108,6 +152,90 @@ def _bind(listener: socket.socket, port: int) -> int:
     return int(listener.getsockname()[1])
 
 
+class _Configuration(ValueError):
+    pass
+
+
+def _factory(key: str, flag: str) -> Any:
+    module, _, member = key.partition(":")
+    if not member.isidentifier() or not all(p.isidentifier() for p in module.split(".")):
+        raise _Configuration(f"Use an importable module:callable for {flag}.")
+    try:
+        return getattr(importlib.import_module(module), member)()
+    except Exception:
+        raise _Configuration(f"Check the import and startup configuration for {flag}.") from None
+
+
+def _configured(station: Observatory, args: argparse.Namespace, stack: ExitStack) -> Service:
+    from ..observatory.goals import Goals
+    from ..observatory.native import Native
+    from ..observatory.network import Network
+    from ..observatory.service import Service
+    from ..providers.connections import Connections, Provider, load_providers
+
+    watch = args.watch or Path(args.data_dir)
+    if args.watch is not None and not watch.is_dir():
+        raise _Configuration("Select an existing directory for --watch.")
+    native = Native(watch.expanduser()) if watch.is_dir() else None
+    if args.read_only:
+        if any(
+            (
+                args.project,
+                args.factory,
+                args.network_factory,
+                args.connection_file,
+                args.provider_factory,
+            )
+        ):
+            raise _Configuration(
+                "Read-only mode supports saved history and --watch. Run trusted integrations on the owning supervisor."
+            )
+        return Service(station, native=native)
+
+    book = None
+    if args.no_models and (args.connection_file or args.provider_factory):
+        raise _Configuration("Remove model registrations when using --no-models.")
+    if not args.no_models:
+        providers: dict[str, Provider] = {}
+        if args.connection_file:
+            try:
+                providers.update(load_providers(args.connection_file))
+            except (OSError, ValueError, TypeError):
+                raise _Configuration(
+                    "Check --connection-file schema, destinations and ownership."
+                ) from None
+        if args.provider_factory:
+            more = _factory(args.provider_factory, "--provider-factory")
+            if isinstance(more, Provider):
+                more = {more.id: more}
+            if not isinstance(more, Mapping) or providers.keys() & more.keys():
+                raise _Configuration(
+                    "Return a Provider or a mapping of distinct IDs to Provider instances."
+                )
+            providers.update(more)
+        book = Connections(station.root / "connections.sqlite3", providers=providers)
+
+    if args.project and (
+        not args.project.is_dir() or station.root.resolve().is_relative_to(args.project.resolve())
+    ):
+        raise _Configuration(
+            "Choose an existing --project and a separate --workspace outside the application."
+        )
+    try:
+        goals = Goals(station.root, project=args.project, factory=args.factory, connections=book)
+    except Exception:
+        raise _Configuration(
+            "Check the target factory and project permissions. Use an importable module:callable returning registered targets."
+        ) from None
+    network = None
+    if args.network_factory:
+        network = _factory(args.network_factory, "--network-factory")
+        if not isinstance(network, Network):
+            raise _Configuration("Return a configured Network from --network-factory.")
+        stack.callback(network.close)
+    return Service(station, goals=goals, connections=book, native=native, network=network)
+
+
 def _launch(path: Path, args: argparse.Namespace) -> int:
     if not 0 <= args.port <= 65535:
         print("Use a port from 0 to 65535.", file=sys.stderr)
@@ -122,12 +250,14 @@ def _launch(path: Path, args: argparse.Namespace) -> int:
     import uvicorn
 
     from ..observatory.server import create_app
-    from ..observatory.service import Service
     from ..observatory.supervisor import Observatory
 
-    with socket.socket() as listener, Observatory(path, readonly=args.read_only) as station:
+    with socket.socket() as listener, ExitStack() as stack:
         port = _bind(listener, args.port)
-        service = Service(station)
+        if args.project and path.resolve().is_relative_to(args.project.resolve()):
+            raise _Configuration("Choose a --workspace outside the project before starting.")
+        station = stack.enter_context(Observatory(path, readonly=args.read_only))
+        service = _configured(station, args, stack)
         site = create_app(service, port=port)
         address = f"http://127.0.0.1:{port}/"
         config = uvicorn.Config(
@@ -184,9 +314,18 @@ def execute(args: argparse.Namespace) -> int:
         return _launch(path, args) if args.command == "observe" else _demonstrate(path, args)
     except KeyboardInterrupt:
         return 130
-    except (Conflict, CorruptHistory) as exc:
+    except (Conflict, CorruptHistory, _Configuration) as exc:
         print(str(exc), file=sys.stderr)
-    except (PermissionError, KeyError, OSError, ValueError, OverflowError, ImportError):
+    except (
+        PermissionError,
+        KeyError,
+        OSError,
+        ValueError,
+        TypeError,
+        OverflowError,
+        ImportError,
+        sqlite3.Error,
+    ):
         print(
             "Check the selected workspace, command options, dependencies and permissions.",
             file=sys.stderr,

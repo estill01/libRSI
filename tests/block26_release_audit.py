@@ -29,7 +29,13 @@ PYTHON_RANGE = SpecifierSet(">=3.12,<3.15")
 HISTORY_SHA256 = "e2a61f8b18f9e95a7a7e767270230432f48ec822fbdc7350ce08ee87f15f71f0"
 DISCOVERY_SHA256 = "3090b8853a4042e9250e6371e56eee3de9aed065df00e1a19a5465ba1483d45d"
 EXCHANGE_ASSETS = ("static/index.html", "static/app.css", "static/app.js")
-OBSERVATORY_ASSETS = ("static/index.html", "static/app.css", "static/app.js", "static/example.json")
+OBSERVATORY_ASSETS = (
+    "static/index.html",
+    "static/goals.js",
+    "static/app.css",
+    "static/app.js",
+    "static/example.json",
+)
 BUILD_SYSTEM = {
     "requires": ["setuptools==84.2.1", "wheel==0.48.0"],
     "build-backend": "setuptools.build_meta",

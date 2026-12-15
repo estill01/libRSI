@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-06, O-09, O-10, O-11, O-26, O-28, O-29, O-30, O-31
+**Frontier** O-09, O-10, O-11, O-26, O-28, O-29, O-30, O-31
 
 ```mermaid
 flowchart TD
@@ -146,18 +146,18 @@ Wave | Work | Owner | Needs | Status
 4 | [O-14](#o-14) Run a bounded host investigation | Integration | O-13, O-03 | checked
 4 | [O-15](#o-15) Show autonomous exploration | Demos | O-04, O-13 | measured
 4 | [O-22](#o-22) Test learned routing and fallback | Models | O-02, O-21 | measured
-5 | [O-06](#o-06) Separate observation from authority | Runtime | O-05 | active
+5 | [O-06](#o-06) Separate observation from authority | Runtime | O-05 | checked
 5 | [O-07](#o-07) Watch a first investigation | Interface | O-05 | checked
 5 | [O-23](#o-23) Use a provider in a real workflow | Models | O-14, O-21 | checked
 5 | [O-30](#o-30) Curate and present the catalog | Demos | O-04, O-15, O-16, O-17, O-18, O-19, O-22, O-24 | active
 5 | [O-31](#o-31) Document first use and extension | Integration | O-05, O-12, O-14, O-25 | active
 6 | [O-09](#o-09) Compare measurements and cost | Interface | O-07 | active
 6 | [O-10](#o-10) Replay history without new work | Interface | O-07, O-08 | active
-6 | [O-26](#o-26) Launch from a stated goal | Interface | O-07, O-14, O-15 | planned
-6 | [O-28](#o-28) Configure models with explicit scope | Interface | O-07, O-20, O-21, O-23 | planned
-6 | [O-29](#o-29) See what crosses the network | Interface | O-07, O-24, O-25 | planned
+6 | [O-26](#o-26) Launch from a stated goal | Interface | O-07, O-14, O-15 | active
+6 | [O-28](#o-28) Configure models with explicit scope | Interface | O-07, O-20, O-21, O-23 | active
+6 | [O-29](#o-29) See what crosses the network | Interface | O-07, O-24, O-25 | active
 6 | [O-33](#o-33) Rebuild and verify the installed experience | Release | O-30, O-31 | planned
-7 | [O-27](#o-27) Make findings discoverable | Interface | O-09, O-10, O-11 | planned
+7 | [O-27](#o-27) Make findings discoverable | Interface | O-09, O-10, O-11 | active
 8 | [O-32](#o-32) Check usability at two widths | Release | O-26, O-27, O-28, O-29, O-30 | planned
 9 | [O-34](#o-34) Assess maintenance readiness | Release | O-06, O-08, O-12, O-32, O-33 | planned
 10 | [O-36](#o-36) Qualify production deployment | Evidence | O-34 | external
@@ -456,6 +456,10 @@ Keep reads passive. Require explicit same-origin writes, scope projects at start
 Loopback does not isolate a compromised operating system.
 
 - [`test_passive_views_and_control_scope`](../../../tests/test_observe_http.py)
+- [`test_http_preview_is_free_and_retry_never_reopens_used_cases`](../../../tests/test_observe_service.py)
+- [`test_existing_runtime_and_redacted_checked_exports`](../../../tests/test_observe_service.py)
+- [`test_explicit_provider_listing_and_stale_settings`](../../../tests/test_observe_service.py)
+- [`test_explicit_registry_discovery_charges_once_and_disconnects`](../../../tests/test_observe_service.py)
 
 ### O-07
 
@@ -521,6 +525,9 @@ Show available targets, interpreted goal, expected measurements, strategy, limit
 **Verification** · Drive the goal form in a browser from initial entry to inspection of a result.
 
 Host authorities and configured adapters determine available controls.
+
+- [`goals.js`](../../../src/librsi/observatory/static/goals.js)
+- [`test_http_preview_is_free_and_retry_never_reopens_used_cases`](../../../tests/test_observe_service.py)
 
 ### O-28
 

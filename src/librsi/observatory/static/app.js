@@ -66,6 +66,7 @@ const tone = status => {
 const statusTag = state => tag(cap(state),tone(state),state==="completed"?"check":"dot");
 const modeName = mode => obj({example:"Recorded demo",demo:"Local demo",live:"Application",native:"Observed workspace"},mode,"Recording");
 const demoIcon = key => obj({archive:"box",context:"layers",network:"network",discovery:"target",routing:"cpu",economics:"coin",recursion:"replay",recovery:"shield"},key,"runs");
+const displayObjective = value=>String(value).replace(/\b\d+\.\d{7,}\b/g,m=>fmt(Number(m),5));
 const heading = (title,description,actions="",tags="") => `<section class="heading"><div><div class="title"><h1>${esc(title)}</h1>${tags}</div>${description?`<p>${esc(description)}</p>`:""}</div>${actions?`<div class="actions">${actions}</div>`:""}</section>`;
 const empty = (name,title,detail,actions="") => `<div class="empty">${glyph(name,"large")}<h3>${esc(title)}</h3><p>${esc(detail)}</p>${actions?`<div class="actions">${actions}</div>`:""}</div>`;
 const dl = (rows,extra="") => `<dl class="details ${extra}">${rows.filter(r=>r&&r[1]!==undefined&&r[1]!==null&&r[1]!=="").map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
@@ -229,7 +230,8 @@ function chart(r){
       points.push({event:e,label:s.label,caption:s.label+" · "+cap(s.phase),value:archive?s.value/1000:s.value,text:fmt(s.value)+" "+s.unit});
     }
     if(archive&&baseline!=null)baseline/=1000;
-    subtitle=m?m.metric+(m.unit?" ("+(archive?"kB":m.unit)+")":""):"Measurements";
+    else if(!archive)baseline=undefined;
+    subtitle=m?cap(m.metric)+(m.unit?" ("+(archive?"kB":m.unit)+")":""):"Measurements";
     footer=archive?"10 development files per level · Lower is better":m?(m.direction==="min"?"Lower":"Higher")+" is better · Observations in recorded order":"Recorded observations";
   }
   const modes=[["measure","Performance"],["usage","Resources"]];
@@ -238,17 +240,45 @@ function chart(r){
     <div id="plot"></div><div id="tip" class="tip" hidden></div>
     <div class="chartFoot"><small>${esc(footer)}</small>${btn("data","View data","layers","link")}</div>`:
     empty(invoice?"cpu":"chart",terminal(r.state)?"No comparable series":"Waiting for measurements",invoice?"No resource totals are available in this snapshot.":"Select an activity below to inspect the available evidence.",r.usage&&Object.keys(r.usage).length&&!invoice?btn("chart","See resource use","cpu","sm","usage"):"");
-  plotState={points,baseline,subtitle,invoice,benefit,archive};
+  plotState={points,baseline,subtitle,invoice,benefit,archive,selected};
   return `<section class="card chart" aria-label="Investigation plot"><div class="cardTitle"><h2>${invoice?"Resource use":benefit?"Gain by cost":"Experiment results"}</h2>${tabs("chart",modes,chartTab,"Chart view")}</div>${phase}</section>`;
 }
 let plotState;
+function comparisons({points},target){
+  const min=Math.min(0,...points.map(p=>p.value)),max=Math.max(0,...points.map(p=>p.value));
+  // Use a common zero for all bars, preserving the sign of observed changes.
+  const at=value=>Math.max(0,Math.min(100,(value-min)/(max-min||1)*100));
+  const zero=at(0);
+  const outcomes=new Map(run.events.filter(e=>e.evidence?.alternative).map(e=>[e.evidence.alternative,e]));
+  target.innerHTML=`<div class="comparisons">${points.map(p=>{
+    const x=at(p.value), stage=p.event.sample.phase;
+    const finding=stage==="candidate"&&outcomes.get(p.label);
+    const denied=finding?.disposition==="rejected";
+    const phase=obj({baseline:"Development",candidate:"Candidate",qualification:"Qualification",monitor:"Monitoring"},stage,"Observed");
+    const color=denied?"#b95b23":x<zero?"#c64e63":stage==="baseline"?"#919cb4":"#705ce6";
+    const note=finding?.disposition?cap(finding.disposition):phase;
+    return `<div class="compare">
+      <button class="measure" data-act="event" data-v="${p.event.seq}">
+      <span><b>${esc(p.label)}</b><small>${esc(note)}</small></span>
+      <svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="0" y="3" width="100" height="8" rx="2" fill="#f1f2f8"/>
+        <rect x="${Math.min(x,zero)}" y="3" width="${Math.abs(x-zero)}" height="8" rx="1.7" fill="${color}"/>
+        <path d="M${zero} 1v12" stroke="#7b839a" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      </svg><b>${esc(fmt(p.value,2))}</b>
+      </button>
+      ${denied?btn("event","Why it failed","help","link",finding.seq):""}
+    </div>`;
+  }).join("")}</div>`;
+}
 function draw(){
   const target=$("#plot");
   if(!target||!plotState)return;
   const {points,baseline,subtitle,archive,invoice,benefit}=plotState;
+  if(!archive&&!invoice&&!benefit){comparisons(plotState,target);return;}
   const w=Math.max(target.clientWidth,226), h=w<410?190:w<560?205:225;
   const values=points.map(p=>p.value);
   if(baseline!=null)values.push(baseline);
+  if(invoice)values.push(0);
   const bottom=Math.min(...values),top=Math.max(...values);
   const delta=top-bottom || Math.abs(top)*.25||1, raw=delta/4, factor=10**Math.floor(Math.log10(raw));
   const step=([1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(v=>v*factor>=raw)||10)*factor;
@@ -258,11 +288,16 @@ function draw(){
   const left=Math.min(w*.25,Math.max(28,Math.max(...ticks.map(v=>num(v).length))*7+10));
   const right=w-(invoice?18:archive&&!benefit?23:27);
   const y=v=>16+(h-54)*(hi-v)/(hi-lo);
-  const x=i=>points.length===1?(left+right)/2:left+(right-left)*i/(points.length-1);
-  const path=points.map((p,i)=>`${i?"L":"M"}${x(i)} ${y(p.value)}`).join(" ");
+  const axis=points.map((p,i)=>benefit?p.event.usage[selectedMetric()]:invoice?p.event.seq:i);
+  function selectedMetric(){return plotState.selected;}
+  const scaled=axis.at(-1)>axis[0]&&axis.every((n,i)=>i===0||n>axis[i-1]);
+  if(!scaled&&benefit){comparisons(plotState,target);return;}
+  const x=i=>points.length===1?(left+right)/2:left+(right-left)*(scaled?(axis[i]-axis[0])/(axis.at(-1)-axis[0]):i/(points.length-1));
+  const path=points.map((p,i)=>invoice&&i?`H${x(i)}V${y(p.value)}`:`${i?"L":"M"}${x(i)} ${y(p.value)}`).join(" ");
   const every=Math.ceil(points.length/(Math.max(2,Math.floor((right-left)/(archive?43:72))+1)));
   const skip=Math.max(every,1);
-  const line=archive||invoice;
+  let lastLabel=-Infinity;
+  const line=archive||invoice||benefit;
   target.innerHTML=`<svg class="plot" viewBox="0 0 ${w} ${h}" role="group" aria-label="${esc(subtitle)}">
   <defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
     <stop offset="0%" stop-color="#7561ee" stop-opacity=".22"/><stop offset="100%" stop-color="#7561ee" stop-opacity=".015"/>
@@ -274,7 +309,9 @@ function draw(){
     const tx=x(i),ty=y(p.value), label=archive&&!invoice&&!benefit?p.label.replace("Level ","L"):p.label;
     const selected=i===points.length-1;
     const name=label.length>(w<520?7:11)?("#"+p.event.seq):label;
-    const showLabel=selected||(!(i%skip)&&i+skip<points.length);
+    const spacing=archive&&!invoice?28:58;
+    const showLabel=selected||(!(i%skip)&&tx>lastLabel+spacing&&tx<right-spacing);
+    if(showLabel)lastLabel=tx;
     return `<g class="point" data-act="event" data-v="${p.event.seq}" tabindex="0" role="button" aria-label="${esc(p.caption+" · "+p.text)}">
       ${!line?`<path d="M${tx} ${y(Math.min(hi,Math.max(lo,0)))}V${ty}" stroke="#dfdbfd" stroke-width="${Math.min((right-left)/points.length*.36,30)}"/>`:""}
       <circle class="halo" cx="${tx}" cy="${ty}" r="10" fill="#e6e1ff" opacity="${selected?1:0}"/>
@@ -393,7 +430,7 @@ function present(){
   const badge=snapshot||r.mode==="example"||!terminal(r.state)?"":statusTag(r.state);
   const note=r.state==="interrupted"||r.state==="failed"||r.state==="cancelled"?
     `<div class="notice">${esc(r.events.at(-1).detail||"Usage can be incomplete.")}</div><br>`:"";
-  const summary=heading(r.plan.title,r.plan.objective,runButtons(r),scope+badge);
+  const summary=heading(r.plan.title,displayObjective(r.plan.objective),runButtons(r),scope+badge);
   const plan=`<div class="between line"><div class="pair note">${ico("layers")}${esc(r.plan.workload)}</div>
     <div class="row">${btn("plan","Plan & limits","target","link")}${btn("export","Report","save","link")}</div></div>`;
   preserve(summary+(snapshot?playbar():"")+note+stats(r)+`<div class="dashboard">
@@ -577,6 +614,12 @@ async function navigate(){
     if(route==="runs"||route==="findings")library();
     if(route==="demos")catalog();
     if(route==="network")networkPage();
+    if(route==="connections"&&info.features.connections) {
+      const settings=await api("/api/connections");
+      if(version===generation)doc.innerHTML=heading("Connections","Optional registered model providers.")+
+        '<section class="card stack">'+dl(settings.providers.map(p=>[p.label,p.ready?"Registered":"Source missing"]))+
+        raw("Current policy",settings.policy)+"</section>";
+    }
   } catch(e) {
     if(version!==generation)return;
     problem(e);
@@ -599,6 +642,10 @@ async function submit(request) {
 }
 async function action(name,value) {
   switch(name){
+    case "new":return goalsView.open();
+    case "startGoal":return goalsView.start();
+    case "editGoal":return goalsView.edit();
+    case "suggest":return goalsView.suggest(value);
     case "retry":return navigate();
     case "menu":return menu();
     case "close":return dialog.close();
@@ -680,7 +727,12 @@ document.addEventListener("input",e=>{
   if(e.target.id==="search"){query=e.target.value;$("#results").innerHTML=filteredRows();}
   if(e.target.id==="scrub")stopPlay();
 });
+document.addEventListener("submit",e=>{
+  e.preventDefault();
+  if(e.target.id==="goalForm")goalsView.preview(e).catch(problem);
+});
 document.addEventListener("change",e=>{
+  if(e.target.id==="target"){goalsView.form(e.target.value);return;}
   const el=e.target;
   if(el.id==="metric"){metric=el.value;present();}
   if(el.id==="scrub")seek(Number(el.value)).catch(problem);

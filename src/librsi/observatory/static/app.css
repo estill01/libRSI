@@ -308,3 +308,29 @@ dialog::backdrop {background:#171e3c57}
   :root {--block:13px;--space:10px}
 }
 @media (prefers-reduced-motion:reduce){ * {animation-duration:.01ms!important;transition:none!important;scroll-behavior:auto!important} }
+
+.goalLimit input {width:82px}
+.dialogBody form {gap:18px}
+.dialogBody ul {margin:5px 0;font-size:13.5px;color:var(--sub)}
+.dialogBody label.pair input {margin-top:3px}
+.dialogBody .notice ul {color:inherit}
+button[aria-busy="true"] {opacity:.68;cursor:progress}
+
+.comparisons {margin:8px 0 11px;max-height:365px;overflow:auto}
+.compare {padding:8px 1px;border-bottom:1px solid #eff0f6}
+.compare:last-child {border-bottom:0}
+.measure {display:grid;grid-template-columns:minmax(120px,38%) 1fr minmax(59px,auto);gap:14px;align-items:center;font-size:13px;width:100%}
+.measure svg {width:100%;height:17px}
+.measure>b {text-align:right;min-width:56px;font-weight:600}
+.measure small {font-size:11.5px}
+.measure:hover {color:var(--purple)}
+.compare .link {margin-top:3px;font-size:12px}
+.chart select {font-size:12px;width:auto;padding:5px 10px;margin:8px 0}
+dialog:has(.reviewFoot) {width:min(690px,calc(100vw - 26px))}
+.dialogBody:has(.reviewFoot) {gap:14px}
+.dialogBody .reviewFoot {position:sticky;bottom:0;background:white;margin:0 -23px -23px;padding:13px 23px 16px}
+@media(max-width:620px){
+  .measure {gap:10px;font-size:12px;grid-template-columns:minmax(95px,40%) 1fr minmax(48px,auto)}
+  .measure>b {min-width:45px}
+  .dialogBody .reviewFoot {margin:0 -17px -17px;padding:12px 17px}
+}

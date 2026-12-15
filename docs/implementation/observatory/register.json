@@ -106,12 +106,16 @@
       "depends_on": [
         "O-05"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Keep reads passive. Require explicit same-origin writes, scope projects at startup, deny arbitrary paths and isolate live work from examples.",
       "verify": "Record journal, callback and provider state across read requests. Exercise invalid origins and revoked authority.",
       "limit": "Loopback does not isolate a compromised operating system.",
       "evidence": [
-        "tests/test_observe_http.py::test_passive_views_and_control_scope"
+        "tests/test_observe_http.py::test_passive_views_and_control_scope",
+        "tests/test_observe_service.py::test_http_preview_is_free_and_retry_never_reopens_used_cases",
+        "tests/test_observe_service.py::test_existing_runtime_and_redacted_checked_exports",
+        "tests/test_observe_service.py::test_explicit_provider_listing_and_stale_settings",
+        "tests/test_observe_service.py::test_explicit_registry_discovery_charges_once_and_disconnects"
       ]
     },
     {
@@ -474,11 +478,14 @@
         "O-14",
         "O-15"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Show available targets, interpreted goal, expected measurements, strategy, limits, missing information and start or control a real comparison.",
       "verify": "Drive the goal form in a browser from initial entry to inspection of a result.",
       "limit": "Host authorities and configured adapters determine available controls.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/static/goals.js",
+        "tests/test_observe_service.py::test_http_preview_is_free_and_retry_never_reopens_used_cases"
+      ]
     },
     {
       "id": "O-27",
@@ -489,7 +496,7 @@
         "O-10",
         "O-11"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Provide navigable history, finding details, linked experiments and human and machine reports without replaying work.",
       "verify": "Inspect a negative result, link back to a trial and retrieve exports.",
       "limit": "A later correction cannot edit an earlier snapshot.",
@@ -505,7 +512,7 @@
         "O-21",
         "O-23"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Offer a simple connection flow, discovery, spending controls, defaults and advanced overrides. Show health, refusals and actual charges.",
       "verify": "Configure a fixture in the browser and verify passive refresh and secret exclusion.",
       "limit": "Users supply provider access outside the dashboard.",
@@ -520,7 +527,7 @@
         "O-24",
         "O-25"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Display separate instances, disclosed evidence, local assessments, changes and withdrawals. Offer explicit connection and disconnection actions.",
       "verify": "Walk through the network demo and inspect the public aggregates and local results.",
       "limit": "External organizations keep their own governance.",
