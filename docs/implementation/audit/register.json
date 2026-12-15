@@ -1000,6 +1000,7 @@
         "A-04",
         "A-05",
         "D-06",
+        "D-07",
         "E-02",
         "E-04",
         "E-05",
@@ -1683,6 +1684,28 @@
         "docs/batching-application.md"
       ],
       "effect": "untested"
+    },
+    "D-07": {
+      "title": "Inspect mixed projects without running application code",
+      "needs": [
+        "D-01",
+        "D-02"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-012",
+        "B37"
+      ],
+      "acceptance": "Read Python, Node, Cargo and Go declarations in one bounded pass. Expose stable activity names and a metadata-only mode. Refuse changed descriptors, secrets and unsupported files.",
+      "limit": "Static manifests declare potential entry points. Source coverage and behavior require runtime measurements. Descriptor-safe traversal needs platform support.",
+      "refs": [
+        "docs/tuning-workspace.md",
+        "tests/test_tuning_workspace.py::test_mixed_workspace_ranks_python_and_named_foreign_targets_on_one_window",
+        "tests/test_tuning_workspace.py::test_manifest_only_opens_no_source_lockfile_secret_or_link",
+        "tests/test_tuning_workspace.py::test_replaced_manifest_descriptor_is_rejected_before_read",
+        "tests/test_tuning_workspace.py::test_cli_mixed_and_metadata_only_projections_do_not_expose_or_execute_scripts"
+      ],
+      "effect": "not applicable"
     }
   }
 }

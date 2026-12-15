@@ -52,6 +52,7 @@ Wave | Task | Needs | State | Effect
 2 | [H-10](#h-10) Incremental durable reads | A-01 | measured | benefit
 3 | [D-03](#d-03) Run an independent comparison | D-02, H-02, H-03 | checked | not applicable
 3 | [D-06](#d-06) Locate hotspots in an existing trusted workload | D-01, D-02 | checked | not applicable
+3 | [D-07](#d-07) Inspect mixed projects without running application code | D-01, D-02 | checked | not applicable
 3 | [E-03](#e-03) Freeze recursion comparison | E-01 | reviewed | not applicable
 3 | [E-06](#e-06) Repeat the contextual routing study | H-01, A-05 | measured | adverse
 3 | [H-09](#h-09) Settle late native invoices | H-02 | checked | not applicable
@@ -91,7 +92,7 @@ Wave | Task | Needs | State | Effect
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, D-06, E-02, E-04, E-05, E-06, E-07, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, R-01, R-04, R-05, R-06, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, D-06, D-07, E-02, E-04, E-05, E-06, E-07, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, R-01, R-04, R-05, R-06, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -1034,3 +1035,19 @@ Projected reuse is conditional on the observed workload distribution.
 Related work includes B47, B48.
 
 - [`batching-application.md`](../../../docs/batching-application.md)
+
+### D-07
+
+**Inspect mixed projects without running application code**
+
+Read Python, Node, Cargo and Go declarations in one bounded pass. Expose stable activity names and a metadata-only mode. Refuse changed descriptors, secrets and unsupported files.
+
+Static manifests declare potential entry points. Source coverage and behavior require runtime measurements. Descriptor-safe traversal needs platform support.
+
+Related work includes DSC-012, B37.
+
+- [`tuning-workspace.md`](../../../docs/tuning-workspace.md)
+- [`test_mixed_workspace_ranks_python_and_named_foreign_targets_on_one_window`](../../../tests/test_tuning_workspace.py#L28)
+- [`test_manifest_only_opens_no_source_lockfile_secret_or_link`](../../../tests/test_tuning_workspace.py#L137)
+- [`test_replaced_manifest_descriptor_is_rejected_before_read`](../../../tests/test_tuning_workspace.py#L328)
+- [`test_cli_mixed_and_metadata_only_projections_do_not_expose_or_execute_scripts`](../../../tests/test_tuning_workspace.py#L364)

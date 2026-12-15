@@ -23,10 +23,18 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--data-dir", default=".librsi", help="durable local state directory")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    inspect = commands.add_parser("inspect", help="Map local Python code without running it")
+    inspect = commands.add_parser("inspect", help="Map a local application without running it")
     inspect.add_argument("directory", help="An authorized local project directory")
     inspect.add_argument("--exclude", action="append", default=[], help="Exclude a relative glob")
     inspect.add_argument("--human", action="store_true", help="Show a short measurement plan")
+    inspect.add_argument(
+        "--workspace", action="store_true", help="Include Node, Cargo and Go project declarations"
+    )
+    inspect.add_argument(
+        "--manifests-only",
+        action="store_true",
+        help="Look for Node, Cargo and Go declarations without reading Python files",
+    )
 
     autonomous = commands.add_parser(
         "autonomous", help="Investigate a registered target or run the bundled offline example"
@@ -95,6 +103,13 @@ def _record(path: str) -> SemanticRecord:
 
 def _run(args: argparse.Namespace) -> dict[str, object]:
     if args.command == "inspect":
+        if args.workspace or args.manifests_only:
+            from ..tuning import workspace
+
+            projects = workspace(
+                args.directory, exclude=args.exclude, python=not args.manifests_only
+            )
+            return {"root": projects.root, "map": projects.to_dict()}
         from ..discovery.understand import understand
 
         application = understand(args.directory, exclude=args.exclude)
@@ -176,19 +191,30 @@ def main(argv: list[str] | None = None) -> int:
         view = document["map"]
         assert isinstance(view, dict)
         print(f"Project {document['root']}")
-        print(
-            f"{len(view['components'])} components, {len(view['tests'])} tests, "
-            f"{len(view['benchmarks'])} benchmarks"
-        )
-        if view["entry_points"]:
-            print("Entry points", ", ".join(view["entry_points"][:10]))
-        for lead in view["opportunities"][:10]:
-            print(f"{lead['rank']}. {lead['component']} ({lead['path']} line {lead['line']})")
+        if "projects" in view:
+            print(
+                f"{len(view['projects'])} project manifests, {len(view['targets'])} declared targets"
+            )
+            for target in view["targets"][:10]:
+                print(f"  {target['id']} ({target['path']})")
+        application = view.get("application", view)
+        if application is not None:
+            print(
+                f"{len(application['components'])} components, {len(application['tests'])} tests, "
+                f"{len(application['benchmarks'])} benchmarks"
+            )
+            if application["entry_points"]:
+                print("Entry points", ", ".join(application["entry_points"][:10]))
+        for rank, lead in enumerate(view["opportunities"][:10], 1):
+            location = f" line {lead['line']}" if "line" in lead else ""
+            print(f"{rank}. {lead['component']} ({lead['path']}{location})")
             print(f"   {lead['reason']} Measure {lead['unit']}.")
         if not view["opportunities"]:
             print("No supported measurement leads. Supply representative cases or observations.")
         for question in view["questions"][:5]:
             print(question)
+        for limitation in view["limits"][:5]:
+            print(limitation)
         print("Static analysis only. No application code was run and no effect was measured.")
     elif args.command in ("session", "discovery") and args.human:
         data = document["data"]
