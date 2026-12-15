@@ -123,3 +123,8 @@ dependency. Version changes explicitly and review them before registration.
 
 Find candidates with [application inspection](understand.md),
 [local activity](activity.md) and [workload profiles](tuning-profile.md).
+
+See the [replaceable provider example](tuning-providers.md) for local
+proposals from typed computations, a model and a worker using the same
+independent qualification. [Mixed workspace inspection](tuning-workspace.md)
+can locate named operations outside Python.

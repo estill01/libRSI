@@ -25,7 +25,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. D-04, D-05, E-08, E-09, X-03, X-04
+1. D-04, E-08, E-09, X-03, X-04
 2. E-05, R-01, X-05
 3. R-02
 4. R-03
@@ -78,7 +78,7 @@ Wave | Task | Needs | State | Effect
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
 4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | active | not applicable
-4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | active | not applicable
+4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | checked | not applicable
 4 | [E-04](#e-04) Measure the value of recursion | E-03 | measured | adverse
 4 | [E-08](#e-08) Measure a ticket queue under a write surge | D-03 | active | untested
 4 | [E-09](#e-09) Measure crash recovery and checkpoint frequency | D-03 | active | untested
@@ -399,9 +399,19 @@ Related work includes B36, B46.
 
 Exercise optional intelligence, computational knowledge and remote execution through host-controlled interfaces without a required endpoint.
 
-An external provider cannot authorize a change or issue its own budget.
+Synthetic data and simulated inference charges. The transports are host adapters on one machine. External providers cannot authorize changes or spend beyond the host allowance.
 
 Related work includes B2, B14, T-01.
+
+- [`tuning-providers.md`](../../../docs/tuning-providers.md)
+- [`build`](../../../examples/provider_tuning.py#L162)
+- [`test_host_qualifies_three_sources_and_rejects_after_drift`](../../../tests/test_tuning_providers.py#L17)
+- [`test_replacing_or_disabling_the_model_preserves_host_checks`](../../../tests/test_tuning_providers.py#L67)
+- [`test_model_cannot_grant_authority_or_change_the_menu`](../../../tests/test_tuning_providers.py#L117)
+- [`test_model_reservation_precedes_inference`](../../../tests/test_tuning_providers.py#L123)
+- [`test_defective_calibration_cannot_supply_a_candidate`](../../../tests/test_tuning_providers.py#L142)
+- [`test_worker_output_cannot_raise_its_allocation`](../../../tests/test_tuning_providers.py#L149)
+- [`test_worker_overrun_fails_without_retry`](../../../tests/test_tuning_providers.py#L162)
 
 ### E-01
 

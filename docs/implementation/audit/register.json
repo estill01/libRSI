@@ -774,15 +774,25 @@
         "D-03",
         "H-05"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "B2",
         "B14",
         "T-01"
       ],
       "acceptance": "Exercise optional intelligence, computational knowledge and remote execution through host-controlled interfaces without a required endpoint.",
-      "limit": "An external provider cannot authorize a change or issue its own budget.",
-      "refs": [],
+      "limit": "Synthetic data and simulated inference charges. The transports are host adapters on one machine. External providers cannot authorize changes or spend beyond the host allowance.",
+      "refs": [
+        "docs/tuning-providers.md",
+        "examples/provider_tuning.py::build",
+        "tests/test_tuning_providers.py::test_host_qualifies_three_sources_and_rejects_after_drift",
+        "tests/test_tuning_providers.py::test_replacing_or_disabling_the_model_preserves_host_checks",
+        "tests/test_tuning_providers.py::test_model_cannot_grant_authority_or_change_the_menu",
+        "tests/test_tuning_providers.py::test_model_reservation_precedes_inference",
+        "tests/test_tuning_providers.py::test_defective_calibration_cannot_supply_a_candidate",
+        "tests/test_tuning_providers.py::test_worker_output_cannot_raise_its_allocation",
+        "tests/test_tuning_providers.py::test_worker_overrun_fails_without_retry"
+      ],
       "effect": "not applicable"
     },
     "E-01": {
