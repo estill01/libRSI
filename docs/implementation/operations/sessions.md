@@ -37,6 +37,13 @@ for item in reader.view()["journals"]:
   The latest policy decision has its own forecast and up to six price estimates.
   These may concern continuing after that selection. A zero-spend comparison
   and a forecast with insufficient data are distinct.
+* New Discovery intents seal an optional `construction` record in their
+  existing v1 digest. The read view exposes `selected.origin` (a supplied
+  menu, metered preparation, native search or a proposal hook), the registered
+  change `level` and the `basis` of its estimate. A menu duplicate returned
+  by the hook keeps its original source. Existing intents retain their old
+  identities, including while paused. Their missing fields remain unknown.
+  An allowed level alone does not establish which operations the host ran.
 * Baseline and observed values come from the last selection's primary
   **development** comparison. A proxy can improve while independent tests fail.
   The view shows confirmation and verification through qualification status,

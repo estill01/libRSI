@@ -56,6 +56,9 @@ def test_three_discovery_outcomes_from_dsc_048(tmp_path):
             assert decision["recommendation_round"] == decision["first_hit_round"] == 3
             assert decision["first_hit_usage"]["dollars"] == spent - 1
             assert decision["eligible_count"] == 2
+            assert decision["selected"]["origin"] == "proposal"
+            assert decision["selected"]["basis"] == "matched_development"
+            assert decision["selected"]["level"] == ("parameter" if i == 0 else "architecture")
             assert decision["selected"]["expected_gain"] == pytest.approx(0.14)
             assert decision["development"]["gain"] == pytest.approx(0.14)
             [alternative] = decision["alternatives"]
@@ -122,6 +125,7 @@ def test_session_decline_prices_next_attempt_separately_from_sunk_costs(tmp_path
         report = session.public_report(_PRIVATE)
     record, decision = _read(tmp_path)
     assert decision["workflow"] == "session"
+    assert decision["selected"]["origin"] == "supplied"
     assert decision["reason"] == report["reason"] == "low_value"
     assert decision["target_met"] and decision["audit_supported"]
     assert decision["eligible_count"] is decision["alternatives"] is None
@@ -215,3 +219,81 @@ def test_pending_charge_survives_cancellation_and_late_reconciliation(tmp_path):
         assert settled["invoice"]["complete"] and settled["invoice"]["failed"] == 1
         assert settled["invoice"]["spent"] == {"dollars": 2}
         assert len(calls) == 1 and settled["recommendation_round"] is None
+
+
+@pytest.mark.parametrize("origin", ["search", "preparation", "supplied", "proposal"])
+def test_discovery_choice_seals_the_origin_even_for_a_duplicate_offer(tmp_path, origin):
+    from librsi.discovery import Action, DiscoverySpec, Proposal
+
+    def propose(view):
+        return [Proposal({"variant": 1}, Route("search"))]
+
+    base = _host((0.8, 0.94))
+    spec = DiscoverySpec(
+        "app",
+        "operator",
+        actions={"search": Action("invention", level="implementation")},
+        propose=propose if origin in ("supplied", "proposal") else None,
+    )
+    host = replace(
+        base,
+        discovery=spec,
+        candidates=base.candidates if origin == "supplied" else (),
+        routes=(Route("search"),) if origin == "supplied" else (),
+        prepare=(lambda: {"candidates": [{"variant": 1}]}) if origin == "preparation" else None,
+        costs={**base.costs, "preparation": {"dollars": 2}},
+        policy=Policy(on_target="stop"),
+    )
+    with Sessions(tmp_path, host) as session:
+        report = session.start("s", Request())
+        [intent] = session.replay("s")["decisions"]
+        assert intent["construction"] == dict(
+            origin=origin, level="implementation", basis="assumed"
+        )
+        assert report["rounds"][0]["intent"]["id"] == intent["id"]
+        _, view = _read(tmp_path)
+        assert view["selected"]["origin"] == origin
+        assert view["selected"]["level"] == "implementation"
+        assert view["eligible_count"] == 1
+        account = session.store.load("s")
+        account["state"]["rounds"][0]["intent"]["construction"]["level"] = "architecture"
+        session.store.cas("s", account["revision"], account["state"])
+        with pytest.raises(ValueError, match="altered decision"):
+            session.replay("s")
+        with pytest.raises(ValueError):
+            _read(tmp_path)
+
+
+def test_pre_extension_pending_intent_reopens_without_relabeling(tmp_path, monkeypatch):
+    from librsi.discovery import journal
+
+    original = journal.intent
+
+    def historical(token, options, index, point, decision):
+        # Issue the original sealed v1 body, including its old identity.
+        previous = [
+            {k: v for k, v in opt.items() if k not in ("origin", "level")} for opt in options
+        ]
+        return original(token, previous, index, point, decision)
+
+    with monkeypatch.context() as patch, Sessions(tmp_path, dsc._scoped()) as session:
+        patch.setattr(journal, "intent", historical)
+        paused = session.start("s", Request())
+        old = session.replay("s")["decisions"]
+        assert all("construction" not in item for item in old)
+    with Sessions(tmp_path, dsc._scoped()) as session:
+        assert session.replay("s")["decisions"] == old
+        _, saved = _read(tmp_path)
+        assert saved["selected"]["origin"] is saved["selected"]["level"] is None
+        assert saved["scope"]["level"] == "architecture"
+        session.review_scope(
+            "s",
+            plan=paused["discovery"]["scope_review"]["plan"],
+            checkpoint=paused["checkpoint"],
+            approval_id="allow",
+            accept=True,
+        )
+        after = session.replay("s")["decisions"]
+        assert [item["id"] for item in after] == [item["id"] for item in old]
+        assert all("construction" not in item for item in after)
+        assert _read(tmp_path)[1]["scope"]["status"] == "accepted"

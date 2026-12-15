@@ -119,6 +119,16 @@ def intent(
         policy=decision.get("research"),
     )
     ranking = decision["discovery"]
+    selected = options[index]
+    if "origin" in selected:
+        # Optional within v1. Historical intent IDs cover exactly their
+        # original fields. No backfill, host callbacks or inferred lineage.
+        estimate = ranking["estimates"][selected["name"]]
+        body["construction"] = dict(
+            origin=selected["origin"],
+            level=selected["level"],
+            basis="information" if "information" in estimate else estimate["quality"],
+        )
     if ranking["choice"] != ranking["route"]:
         # Preserve the reason to fund a prerequisite without representing
         # a terminal forecast as that first step's measured reward.

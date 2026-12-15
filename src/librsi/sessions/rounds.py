@@ -242,6 +242,17 @@ class Investigation(Actions):
                             continue
                         features["acquisition"] = dict(inquiry.maximum)
                     operation = spec.actions.get(route.method)
+                    # extend() only appends. A duplicate proposed by the hook
+                    # retains the original slot, origin and route permissions.
+                    if spec.propose and i >= len(state["proposals"]):
+                        origin = "proposal"
+                    elif generated:
+                        origin = "search"
+                    else:
+                        # Preparation cannot replace a host-supplied menu.
+                        origin = "supplied" if self.host.candidates else "preparation"
+                    features["origin"] = origin
+                    features["level"] = operation.level if operation else "parameter"
                     if operation and operation.diagnostic:
                         features["diagnostic"] = True
                 if route.development_groups is not None or route.confirmation_groups is not None:

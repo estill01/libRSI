@@ -42,6 +42,7 @@ _KINDS = {
     "architecture",
 }
 _REASONS = {
+    "preparation_failed": "Candidate preparation failed",
     "target_reached": "Direct checks confirmed the target",
     "search_exhausted": "No candidate left in the authorized search",
     "insufficient_information": "Missing evidence for a priced decision",
@@ -209,6 +210,9 @@ def _choice(row: Document, pending: bool) -> Document:
         pending=pending,
         diagnostic=row.get("diagnostic") is True,
         kind="search",
+        origin=None,
+        level=None,
+        basis=None,
         advice=None,
         expected_gain=None,
         quoted_dollars=None,
@@ -228,6 +232,17 @@ def _choice(row: Document, pending: bool) -> Document:
         )
 
     selected.update(quote(chosen))
+    if construction := intent.get("construction"):
+        selected.update(
+            origin=_code(
+                construction.get("origin"), {"supplied", "preparation", "proposal", "search"}
+            ),
+            level=_code(construction.get("level"), _LEVELS),
+            basis=_code(
+                construction.get("basis"),
+                {"assumed", "development", "matched_development", "information"},
+            ),
+        )
     if policy := intent.get("policy"):
         source = policy.get("source")
         selected["advice"] = (
@@ -322,11 +337,21 @@ def _decision(account: Document, receipts: list[Document]) -> Document:
             )
     audit = audits[-1] if audits else None
     linked = bool(best and audit and audit["round"] == best["index"])
-    choices = (
+    choices: Document = (
         _choice(latest, "pending" in state)
         if latest
         else dict(selected=None, eligible_count=None, alternatives=None)
     )
+    if latest and "discovery_schema" not in state:
+        prepared = any(
+            r["stage"] == "preparation"
+            and r["status"] == "settled"
+            and r["result"].get("candidates")
+            for r in receipts
+        )
+        choices["selected"]["origin"] = (
+            "preparation" if prepared else "supplied" if state.get("proposals") else "search"
+        )
     # Use the service's read role on retained report fields. Rebuilding a full
     # report could run the host's proposal hook, inspect grants or open stores.
     retained = dict(
@@ -419,6 +444,18 @@ def finish(
         if selected["advice"]:
             line += " with " + selected["advice"].replace("_", " ") + " advice"
         lines.append(line + ".")
+        origin = {
+            "supplied": "a supplied candidate",
+            "preparation": "a candidate from metered preparation",
+            "proposal": "a new proposal from the registered hook",
+            "search": "a native search candidate",
+        }.get(selected["origin"])
+        if origin:
+            level = selected["level"]
+            scope = f" at the {level} level" if level else ""
+            lines.append(f"The controller selected {origin}{scope}.")
+        if selected["basis"] == "matched_development":
+            lines.append("Matched development probes informed the estimate.")
         if selected["expected_gain"] is not None:
             lines.append(f"Expected gain {selected['expected_gain']:+.6g}.")
     baseline = observed = ""
