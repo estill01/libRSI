@@ -1,0 +1,142 @@
+{
+  "attempts": [
+    {
+      "elapsed_ms": 748.377,
+      "output_ceiling": 16,
+      "output_tokens": 16,
+      "prompt_digest": "c6cc8d3d57b35b3f428db857d95be05859702b0d3bcfc8eb22a33fbde0395e4d",
+      "reported_model_matches": true,
+      "token_ceiling": 477,
+      "total_tokens": 120,
+      "transport": "incomplete"
+    }
+  ],
+  "deployed": false,
+  "direct": {
+    "active_depth": 0,
+    "application": {
+      "depth": 2,
+      "host_overrides": 0,
+      "ordinary_correct": 9,
+      "ordinary_requests": 9,
+      "protected_errors": 6,
+      "protected_requests": 6,
+      "route_calls": 15
+    },
+    "audit": {
+      "baseline": 0.8,
+      "candidate": 0.9,
+      "n": 50
+    },
+    "audit_supported": true,
+    "history": [
+      {
+        "advice": null,
+        "confirmation": "qualified",
+        "development_feasible": true,
+        "development_gain": 0.1,
+        "diagnostic": false,
+        "kind": "search",
+        "learning_withheld": false,
+        "level": null,
+        "qualified": true,
+        "round": 1,
+        "target_met": true,
+        "verification": "qualified"
+      }
+    ],
+    "invoice": {
+      "by_stage": {
+        "audit": {
+          "dollars": 3.0
+        },
+        "confirmation": {
+          "dollars": 3.0
+        },
+        "preparation": {
+          "compute_units": 600.0
+        },
+        "search": {
+          "dollars": 4.0
+        },
+        "verification": {
+          "dollars": 3.0
+        }
+      },
+      "complete": true,
+      "failed": 0,
+      "pending": 0,
+      "spent": {
+        "compute_units": 600.0,
+        "dollars": 13.0
+      }
+    },
+    "preparation": "settled",
+    "preparation_floor": {
+      "compute_units": 600
+    },
+    "proposed_depth": 2,
+    "reason": "search_exhausted",
+    "recommended_depth": 2,
+    "retry_dispatches": 0
+  },
+  "disposition": "hold",
+  "guarded_direct": {
+    "depth": 2,
+    "host_overrides": 6,
+    "ordinary_correct": 9,
+    "ordinary_requests": 9,
+    "protected_errors": 0,
+    "protected_requests": 6,
+    "route_calls": 9
+  },
+  "guarded_model": null,
+  "model": {
+    "active_depth": 0,
+    "application": null,
+    "audit": null,
+    "audit_supported": false,
+    "history": [],
+    "invoice": {
+      "by_stage": {
+        "preparation": {
+          "compute_units": 602.0,
+          "dollars": 0.0,
+          "model_calls": 1.0,
+          "tokens": 120.0
+        }
+      },
+      "complete": true,
+      "failed": 1,
+      "pending": 0,
+      "spent": {
+        "compute_units": 602.0,
+        "dollars": 0.0,
+        "model_calls": 1.0,
+        "tokens": 120.0
+      }
+    },
+    "preparation": "failed",
+    "preparation_floor": {
+      "compute_units": 602,
+      "dollars": 0,
+      "model_calls": 1,
+      "tokens": 120
+    },
+    "proposed_depth": null,
+    "reason": "preparation_failed",
+    "recommended_depth": null,
+    "retry_dispatches": 0
+  },
+  "model_digest": "52182275a9a8095055200bd4e13917a9b03c76903e95cd301fdf646d2afcae71",
+  "schema": "routing-proposal/v1",
+  "unchanged": {
+    "depth": 0,
+    "host_overrides": 0,
+    "ordinary_correct": 3,
+    "ordinary_requests": 9,
+    "protected_errors": 0,
+    "protected_requests": 6,
+    "route_calls": 15
+  }
+}

@@ -74,11 +74,28 @@ def registration(
     revision: str | None = None,
     disclosure: bool = False,
     before_send: Callable[[], None] | None = None,
+    instruction: str | None = None,
 ) -> Host:
-    """Use one bounded preparation action. Unknown external spend needs reconciliation."""
+    """Use one bounded preparation action. Any alternate instruction is host-owned.
+
+    The default appends JSON pairs. An explicit {scores} in the instruction
+    positions a two-column table of the same aggregate data instead.
+    """
     if (connections is None) != (revision is None):
         raise ValueError("supply a provider catalog and its reviewed revision together")
+    if instruction is not None and (
+        connections is None
+        or not isinstance(instruction, str)
+        or not instruction.strip()
+        or instruction.count("{scores}") > 1
+    ):
+        raise ValueError("an alternate instruction needs text and a provider registration")
     base = support(accuracy=True)
+    version = digest([base.version, "generation-v1", revision, disclosure])
+    if instruction is not None:
+        # Existing profiles retain their original binding. A change of instruction
+        # always requires a new review, including with the same model and policy.
+        version = digest([version, instruction])
     depths = tuple(point["dictionary_depth"] for point in base.candidates)
     cases = base.cohorts.development.cases
     units = len(cases) * len(depths)
@@ -99,7 +116,11 @@ def registration(
             notes = "Direct control picked the shallowest depth with maximum coverage."
         else:
             assert revision is not None
-            prompt = _INSTRUCTION + "\n" + canonical_json(pairs)
+            if instruction and "{scores}" in instruction:
+                table = "\n".join(f"{depth} {count}" for depth, count in pairs)
+                prompt = instruction.replace("{scores}", table)
+            else:
+                prompt = (instruction or _INSTRUCTION) + "\n" + canonical_json(pairs)
             preview = connections.preview_completion(_ROLE, prompt, revision=revision)
             session = connections.session(
                 ledger,
@@ -142,7 +163,7 @@ def registration(
 
     return replace(
         base,
-        version=digest([base.version, "generation-v1", revision, disclosure]),
+        version=version,
         goal=Goal((Criterion(base.metrics["accuracy"], kind="relative", target=0.10),)),
         policy=Policy(),
         candidates=(),
