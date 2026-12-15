@@ -987,6 +987,7 @@
         "A-03",
         "A-04",
         "A-05",
+        "D-06",
         "E-02",
         "E-04",
         "E-05",
@@ -1612,6 +1613,30 @@
         "docs/implementation/audit/compare_exchange.py::check"
       ],
       "effect": "mixed"
+    },
+    "D-06": {
+      "title": "Locate hotspots in an existing trusted workload",
+      "needs": [
+        "D-01",
+        "D-02"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-012",
+        "DSC-013"
+      ],
+      "acceptance": "Map calling-thread execution to inspected source. Separate inclusive and exclusive time, retain unmapped coverage, and restore the profiler on failure or contention.",
+      "limit": "Profiler overhead changes timings. Coverage excludes suspended frames and unrelated threads. File identity alone cannot prove a running import is fresh.",
+      "refs": [
+        "docs/tuning-profile.md",
+        "tests/test_tuning_profile.py::test_nested_self_time_recursion_and_static_leads",
+        "tests/test_tuning_profile.py::test_unmapped_coverage_no_import_or_values",
+        "tests/test_tuning_profile.py::test_changed_or_replaced_files_and_exclusions",
+        "tests/test_tuning_profile.py::test_duplicate_code_aliases_and_stale_locations",
+        "tests/test_tuning_profile.py::test_leave_existing_cprofile_and_legacy_hooks_intact",
+        "tests/test_tuning_profile.py::test_concurrent_measurement_cannot_steal_the_active_slot"
+      ],
+      "effect": "not applicable"
     }
   }
 }

@@ -9,14 +9,21 @@ from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from functools import wraps
-from typing import Any
+from typing import Any, Protocol
 
-from ..discovery.understand import ApplicationMap
 from ..experimental.evidence import _name
 from ..identity import FrozenMap, digest
 
 _MAX = (1 << 63) - 1
 _SIGNALS = ("time", "work", "errors", "tail")
+
+
+class _Application(Protocol):
+    @property
+    def root(self) -> str: ...
+
+    @property
+    def opportunities(self) -> tuple[FrozenMap, ...]: ...
 
 
 def _label(name: str) -> str:
@@ -205,7 +212,7 @@ class Activity:
     def rank(
         self,
         *,
-        application: ApplicationMap | None = None,
+        application: _Application | None = None,
         focus: str = "auto",
         minimum_calls: int = 3,
         components: Sequence[str] | None = None,

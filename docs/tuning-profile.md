@@ -1,0 +1,99 @@
+# Profile a trusted workload locally
+
+Use `profile_workload` to find which functions in a [mapped Python
+application](understand.md) spend the most time doing their own work.
+It runs one synchronous callback in your process. Choose a representative
+replay or benchmark that you already trust to execute with your current
+permissions. The callback keeps its normal side effects. The profiler
+provides no isolation, timeout, permission grant or rollback.
+
+For the `selection.py` example in the mapping guide, put the following
+driver beside that module and run it in the trusted application environment.
+The host imports the application and supplies the inputs. The profiler
+does not import the inspected project, execute code from a path or open a
+saved profile.
+
+```python
+from pathlib import Path
+
+from librsi.discovery.understand import understand
+from librsi.tuning.profiling import profile_workload
+from selection import highest
+
+project = Path(__file__).resolve().parent
+reviewed = understand(project)
+samples = [list(range(n, 0, -1)) for n in (100, 1_000, 10_000)]
+
+
+def replay():
+    for values in samples:
+        assert highest(values) == values[0]
+
+
+report = profile_workload(project, replay, application=reviewed)
+print(report.matched_calls, report.unmapped_calls, report.time_coverage)
+for lead in report.hotspots:
+    print(lead.component, lead.observed["calls"], lead.share, lead.leads)
+```
+
+For an initial measurement you can omit `application`. To bind execution to
+a prior inspection, pass the reviewed `ApplicationMap` and the same
+`exclude` patterns. A different map stops execution. The adapter scans
+again after the callback returns and rejects changed inventory, a replaced
+project directory or changed component files. Replacing a file with an
+identical copy also invalidates the window. A failed callback propagates
+its exception after monitoring cleanup. No partial report is published.
+
+## Read the numbers
+
+* `report.functions` contains one immutable `FunctionProfile` per matched
+  component, including those below the ranking threshold. `calls` includes
+  `recursive_calls`. `exceptional_exits` counts stack unwinds even when a
+  caller later handles the exception.
+* `self_ns` is elapsed time in the function excluding other observed
+  Python frames. It can include native computation, I/O, scheduling delay
+  and waits. `total_ns` also includes child frames. For recursive calls
+  only the outermost active invocation contributes inclusive time. Adding
+  inclusive times across different functions double counts nested work.
+* `report.hotspots` uses `Activity.record_total` and `Activity.rank` on
+  measured self time. The default `minimum_calls=3` filters the list.
+  A lead's `share` uses all matched self time, including filtered functions.
+  Its `leads` tuple links static suggestions from the same application map.
+  A share describes this window and makes no prediction about savings.
+  Aggregates have no per-call tail measurement. `p95_floor_ns` is `None`.
+* `call_coverage` is `matched_calls` divided by matched plus unmapped calls.
+  Each Python frame entry or resumption counts once. `time_coverage` uses
+  the same fraction over `matched_self_ns` and `unmapped_self_ns`. A
+  missing denominator gives `None`. When coverage is low, inspect the
+  workload boundary before acting on a large share.
+* `wall_ns` covers the callback including instrumentation. Frame timings
+  omit most callback bookkeeping. Dispatch costs still affect short
+  functions. The clock reports nanoseconds and its actual resolution can
+  be coarser. Validate improvements with independent, unprofiled workloads.
+
+## Scope and limitations
+
+The profiler uses CPython's `sys.monitoring` profiler slot. An occupied
+slot or a current-thread `sys.setprofile` hook prevents execution.
+Monitoring is enabled interpreter-wide for this window, so other threads
+can experience overhead. Only the calling thread contributes measurements.
+Do not change profiling hooks during the run. A callback must consume any
+streams or awaitables itself. Use explicit `Activity` instrumentation when
+you need per-call samples, asynchronous spans or worker-thread work.
+
+A match requires the absolute filename under the inspected project, the
+definition line, the qualified name and the short name. Different code
+objects claiming one location in the same window invalidate the report.
+Relative and symlink aliases, ambiguous static definitions, decorated
+functions, generators, async functions, names over 256 characters and
+out-of-project frames remain unmapped. Built-ins create no Python frame.
+Native work inside a Python function is charged to that function. A
+native-only callback can therefore yield an empty report.
+
+These checks assume a stable trusted checkout and a fresh import of its
+code. The map covers only files admitted by the static inventory. Matching
+locations cannot detect a stale import with identical metadata, forged
+code locations or every transient file change. Restart the host after
+editing its source. Keep sensitive directories excluded and review names
+and static leads before sharing a report. The result contains no source,
+absolute project path, argument values, return values or raw frames.

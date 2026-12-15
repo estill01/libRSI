@@ -52,6 +52,7 @@ Wave | Task | Needs | State | Effect
 2 | [H-08](#h-08) Recover interrupted application | A-01 | checked | not applicable
 2 | [H-10](#h-10) Incremental durable reads | A-01 | measured | benefit
 3 | [D-03](#d-03) Run an independent comparison | D-02, H-02, H-03 | active | not applicable
+3 | [D-06](#d-06) Locate hotspots in an existing trusted workload | D-01, D-02 | checked | not applicable
 3 | [E-03](#e-03) Freeze recursion comparison | E-01 | reviewed | not applicable
 3 | [E-06](#e-06) Repeat the contextual routing study | H-01, A-05 | measured | adverse
 3 | [H-09](#h-09) Settle late native invoices | H-02 | checked | not applicable
@@ -89,7 +90,7 @@ Wave | Task | Needs | State | Effect
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, E-07, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, R-01, R-04, R-05, R-06, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, D-06, E-02, E-04, E-05, E-06, E-07, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, R-01, R-04, R-05, R-06, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -354,7 +355,7 @@ Labels and aggregates may be sensitive. Shares are leads within the observed win
 Related work includes DSC-012, DSC-013, B37.
 
 - [`activity.md`](../../../docs/activity.md)
-- [`Activity.rank`](../../../src/librsi/tuning/activity.py#L205)
+- [`Activity.rank`](../../../src/librsi/tuning/activity.py#L212)
 - [`test_observed_bottlenecks_support_automatic_and_targeted_discovery`](../../../tests/test_tuning_activity.py#L12)
 - [`test_decorators_count_awaited_time_and_propagate_the_original_private_failure`](../../../tests/test_tuning_activity.py#L38)
 - [`test_rotation_concurrency_and_tail_rank_are_bounded`](../../../tests/test_tuning_activity.py#L69)
@@ -980,3 +981,21 @@ Related work includes REV-3, EX-6, EX-7.
 - [`exchange-runtime-ecc6adf.json`](../../../docs/implementation/audit/evidence/exchange-runtime-ecc6adf.json)
 - [`verify`](../../../docs/implementation/audit/verify_exchange_runtime.py#L401)
 - [`check`](../../../docs/implementation/audit/compare_exchange.py#L348)
+
+### D-06
+
+**Locate hotspots in an existing trusted workload**
+
+Map calling-thread execution to inspected source. Separate inclusive and exclusive time, retain unmapped coverage, and restore the profiler on failure or contention.
+
+Profiler overhead changes timings. Coverage excludes suspended frames and unrelated threads. File identity alone cannot prove a running import is fresh.
+
+Related work includes DSC-012, DSC-013.
+
+- [`tuning-profile.md`](../../../docs/tuning-profile.md)
+- [`test_nested_self_time_recursion_and_static_leads`](../../../tests/test_tuning_profile.py#L28)
+- [`test_unmapped_coverage_no_import_or_values`](../../../tests/test_tuning_profile.py#L72)
+- [`test_changed_or_replaced_files_and_exclusions`](../../../tests/test_tuning_profile.py#L115)
+- [`test_duplicate_code_aliases_and_stale_locations`](../../../tests/test_tuning_profile.py#L145)
+- [`test_leave_existing_cprofile_and_legacy_hooks_intact`](../../../tests/test_tuning_profile.py#L234)
+- [`test_concurrent_measurement_cannot_steal_the_active_slot`](../../../tests/test_tuning_profile.py#L323)
