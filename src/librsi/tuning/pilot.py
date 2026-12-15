@@ -40,7 +40,7 @@ def _claim(items: tuple[Item, ...]) -> Iterator[None]:
     with ExitStack() as stack:
         for attempt in sorted((i.trial._attempt for i in items), key=id):
             stack.enter_context(attempt.gate)
-            attempt.check()
+            attempt.check_cancelled()
             if attempt.started or attempt.sampling or attempt.pilot is not None:
                 raise RuntimeError("trial already started or sampled")
         for item in items:
@@ -74,11 +74,15 @@ class PilotStudy:
                 return self._state.decision.report
             return self._state.aborted
 
-    def _check(self) -> None:
+    def _check(self, *, cancellation_only: bool = False) -> None:
         if self._state.cancelled.is_set():
             raise Cancelled("pilot cancelled")
         for item in self._items:
-            item.trial._attempt.check()
+            attempt = item.trial._attempt
+            if cancellation_only:
+                attempt.check_cancelled()
+            else:
+                attempt.check()
 
     def _fresh(self) -> None:
         self._check()
@@ -146,7 +150,9 @@ class PilotStudy:
         self._fresh()
 
         def admit() -> None:
-            self._check()
+            # Admission can run in a journal write transaction. Full freshness
+            # checks surround the claim and run again before each dispatch.
+            self._check(cancellation_only=True)
             ledger.check()
             calls = ledger.remaining_compute_units
             if (

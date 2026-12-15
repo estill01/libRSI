@@ -6118,7 +6118,7 @@
         "D-25",
         "H-84"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "B2",
         "B14",
@@ -6129,7 +6129,19 @@
       ],
       "acceptance": "Provide a host freshness check for foreign code, configuration and manifest revisions. Refuse stale or unavailable advice, including queued work and replay, without further application calls.",
       "limit": "The host must identify all relevant inputs and enforce remote deadlines. A snapshot by itself cannot establish freshness.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/operation.py",
+        "src/librsi/tuning/pilot.py",
+        "src/librsi/tuning/study.py",
+        "tests/test_tuning_operation_revision.py",
+        "docs/tuning-operation.md",
+        "tests/test_tuning_operation_revision.py::test_changed_deployment_blocks_queued_work_and_checked_advice",
+        "tests/test_tuning_operation_revision.py::test_invalid_or_unavailable_local_version_never_invokes_operation",
+        "tests/test_tuning_operation_revision.py::test_drift_in_flight_discards_output_before_scoring_and_stops_dispatch",
+        "tests/test_tuning_operation_revision.py::test_cancellation_prevents_later_version_reads_and_dispatch",
+        "tests/test_tuning_operation_revision.py::test_durable_replay_cannot_weaken_or_replace_the_guard",
+        "tests/test_tuning_operation_revision.py::test_local_reads_outside_pilot_gates_ledger_locks_and_data_transactions"
+      ],
       "effect": "not applicable"
     },
     "E-41": {

@@ -104,11 +104,11 @@ a callable for that ID and supplies cases with expected answers.
 ```python
 from librsi.tuning import prepare_operation, select, workspace
 
-def choose_check(root, activity, cases, invoke):
+def choose_check(root, activity, cases, invoke, *, current_version=None):
     report = workspace(root, python=False)
     trial = prepare_operation(
         "node:web:script:test:unit", cases, workspace=report,
-        version="unit-check-7", invoke=invoke,
+        version="unit-check-7", current_version=current_version, invoke=invoke,
         initial={"workers": 1}, space={"workers": [1, 2, 4]},
     )
     return select(activity, [trial], application=report, focus="time")
@@ -119,6 +119,52 @@ The host records actual observations with `Activity.record` or
 plan before calling `run()`. Inspection supplies a name and a report
 fingerprint. It neither runs the manifest command nor establishes which
 foreign binary handled a request.
+
+## Withhold advice when a deployment changes
+
+A workspace report captures one inspection. By default `prepare_operation`
+binds this snapshot, the declared version and visible callback code.
+It does not watch the filesystem or check which build is serving traffic.
+The host must invalidate queued studies and advice when a deployment changes.
+
+If a local deployment manager already tracks the active version, supply
+`current_version` to compare it with the reviewed version. In this example
+the host updates a local record when it switches builds.
+
+```python
+active = {"unit-check": "unit-check-7"}
+selected = choose_check(
+    root, activity, cases, invoke, current_version=lambda: active["unit-check"]
+)
+if selected is not None:
+    receipt = selected.run()
+    active["unit-check"] = "unit-check-8"
+    # The receipt still describes build 7. This lookup now raises ValueError.
+    selected.trial.choice()
+```
+
+Use a public token covering the manifest, executable, configuration and
+scoring rules, such as a digest of a reviewed build record. Publish a
+fresh token for any relevant change. The operation receives the declared
+`version` as usual. The getter stays local.
+
+* Supply a cheap, synchronous, side-effect-free read of a host-maintained
+  value. Keep I/O, polling, locks and calls back into libRSI out of it.
+  A persistent trial can own its profile target during a read.
+* The getter runs during preparation, around proposals and application
+  calls, and on checked advice or replay. It can run several times per
+  measurement. The operation call limit and compute charges count application
+  calls. Include the cost of maintaining and checking the version in host
+  overhead. The getter has no authority to start work.
+* A changed or missing string raises `ValueError`. Exceptions from the
+  getter propagate. An in-flight call can finish, but a detected change
+  stops later dispatch and prevents using the result as fresh advice.
+  The guard is part of the trial revision, so removing it cannot silently
+  reuse a guarded study.
+* Selection alone cannot guarantee freshness. Use `trial.choice_for(...)`
+  or `trial.choices_for(...)` when serving advice. Check the version at the
+  actual point of use as well, since deployment can change after any lookup.
+  Reinspect and start a new activity window and study after a change.
 
 ## Use the same proposal sources as a Python study
 

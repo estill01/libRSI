@@ -117,6 +117,7 @@ def prepare_operation(
     *,
     invoke: Callable[[bytes], bytes],
     version: str,
+    current_version: Callable[[], str] | None = None,
     initial: Mapping[str, Any],
     space: Space | Mapping[str, Any],
     qualification: Sequence[Case] | None = None,
@@ -135,12 +136,12 @@ def prepare_operation(
     case_key: bytes | None = None,
     run_id: str | None = None,
 ) -> Trial:
-    """Prepare a recommendation without contacting the host or loading a project.
+    """Plan a comparison without invoking the operation or loading a project.
 
-    The synchronous host callback exchanges one UTF-8 JSON document each way.
-    Use a fixed public operation name and a version covering the implementation,
-    transport, external dependencies, proposal sources and host scoring rules.
-    Register optional host strategies with an explicit budget, as in prepare().
+    The optional current_version getter reads a cheap, local deployment token
+    during planning, execution and advice. It must match the declared version
+    covering the implementation, transport, external dependencies and host rules.
+    The synchronous invoke callback exchanges one UTF-8 JSON document each way.
     The host owns isolation, timeouts, trust and any effects of calling the operation.
     """
     _label(name)
@@ -148,6 +149,8 @@ def prepare_operation(
     if type(name) is not str or type(version) is not str:
         raise TypeError("use ordinary operation labels")
     signature(invoke).bind(b"")
+    if current_version is not None:
+        signature(current_version).bind()
     if workspace is not None and not any(t["id"] == name for t in workspace.targets):
         raise ValueError("use a target ID from the inspected workspace")
     root = workspace.root if workspace is not None else None
@@ -158,8 +161,7 @@ def prepare_operation(
     spec = dict(schema=_REQUEST, operation=name, version=version)
     protocol = dict(**spec, response_schema=_RESPONSE, max_bytes=_LIMIT)
 
-    # The transport is hidden behind dispatch. Bind visible callback code and
-    # defaults in addition to the host-supplied version for opaque dependencies.
+    # Bind visible callbacks in addition to the version for opaque dependencies.
     def revision() -> str:
         parts = [protocol, root, _stamp(invoke), _stamp(measure) if measure is not None else None]
         if sources:
@@ -167,17 +169,23 @@ def prepare_operation(
                 parts.append({key: _stamp(source.propose) for key, source in sources.items()})
             except AttributeError:
                 raise TypeError("a strategy needs a synchronous propose(context) method") from None
+        if current_version is not None:
+            parts.extend(("local-version/v1", _stamp(current_version)))
         return digest(parts)
 
     stamp = revision()
 
-    def current() -> None:
-        if revision() != stamp:
-            raise ValueError("operation implementation changed after planning")
-
     def dispatch(value: Any, /, **config: Any) -> Any:
         request = _encode(dict(**spec, config=config, input=value))
         return _output(invoke(request), request)
+
+    def current() -> None:
+        if revision() != stamp:
+            raise ValueError("operation implementation changed after planning")
+        if current_version is not None:
+            observed = current_version()
+            if type(observed) is not str or observed != version:
+                raise ValueError("operation version changed or unavailable")
 
     # Give the ordinary case binder explicit keyword controls without evaluating
     # any source. A positional-only input keeps the operation's names separate.
@@ -218,7 +226,11 @@ def prepare_operation(
     # Use the shared guard around proposals as well as every application call.
     # A source change during scoring must stop the next paid proposal.
     trial._attempt.validate_adapter = current
-    plan = FrozenMap({**trial.plan, "operation": protocol, "project_root": root})
+    fields = {**trial.plan, "operation": protocol, "project_root": root}
+    if current_version is not None:
+        current()
+        fields["version_check"] = "local-version/v1"
+    plan = FrozenMap(fields)
 
     def validate(row: Case) -> None:
         _encode(row.value, _LIMIT // 2, depth=1)

@@ -253,11 +253,16 @@ class _Attempt:
     sampling: bool = False
     validate_adapter: Check | None = None
 
-    def check(self) -> None:
+    def check_cancelled(self) -> None:
+        """Safe under a trial gate or journal transaction. Calls no host code."""
         if self.cancelled.is_set():
             raise Cancelled("local comparison cancelled")
+
+    def check(self) -> None:
+        self.check_cancelled()
         if self.validate_adapter is not None:
             self.validate_adapter()
+            self.check_cancelled()
 
 
 @dataclass(frozen=True, slots=True)
