@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1159 distinct tests across the reviews and work register, including 386 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1165 distinct tests across the reviews and work register, including 391 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,18 +37,18 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 893 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 898 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-26, E-28, R-20
+**Locally actionable** · E-26, R-20
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-26, E-28, R-20, X-03, X-04
-2. E-27, X-05
+1. E-26, R-20, X-03, X-04
+2. E-27, E-28, X-05
 3. R-02
 4. R-03
 
@@ -193,11 +193,12 @@ Wave | Task | Needs | State | Effect
 24 | [D-19](#d-19) Freeze a comparison of the host's actual use of a recommendation | D-18, H-53, E-25 | checked | not applicable
 24 | [E-26](#e-26) Specify a fresh matched cost check for project screening | H-54, E-25 | planned | untested
 25 | [D-20](#d-20) Measure the recommended path under real serving and monitoring costs | D-19, H-56, H-57 | checked | not applicable
-26 | [E-28](#e-28) Check the value of a frozen recommendation on a fresh application panel | D-20, H-54 | planned | untested
-26 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, H-58, D-20, R-19 | planned | untested
-27 | [E-27](#e-27) Measure lookup costs on the same data in isolated builds | E-26, R-20 | planned | untested
-28 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
-29 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+26 | [H-59](#h-59) Reconcile a later decision from the prior result, frozen plan and retained observations | D-20, H-57 | checked | not applicable
+27 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, H-58, H-59, D-20, R-19 | planned | untested
+28 | [E-27](#e-27) Measure lookup costs on the same data in isolated builds | E-26, R-20 | planned | untested
+28 | [E-28](#e-28) Check the value of a frozen recommendation on a fresh application panel | D-20, H-54, H-59, E-26, R-20 | planned | untested
+29 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+30 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -2768,3 +2769,22 @@ Related work includes E2E-009, DSC-084, SRC-010.
 - [`test_legacy_rounded_large_gain_retains_memory_but_cannot_fund_comparison`](../../../tests/test_strategy_forecast_counts.py#L123)
 - [`test_shifted_estimate_applies_student_radius_before_pricing`](../../../tests/test_strategy_forecast_counts.py#L162)
 - [`test_exact_protected_margin_and_repayment_share_one_floor`](../../../tests/test_strategy_forecast_counts.py#L181)
+
+### H-59
+
+**Reconcile a later decision from the prior result, frozen plan and retained observations**
+
+With independent commitments, reject altered prior results, controls, group membership, prices, charges, objectives, effects and decisions without invoking the application.
+
+Review requires authorized retention of objective measurements and a separately trusted root for replacement detection. It cannot attest to host observations, task independence or coverage outside the panels.
+
+Related work includes EVA-011, EVA-012, DSC-016.
+
+- [`verify_followup`](../../../src/librsi/tuning/_follow_verify.py#L344)
+- [`tuning-followup.md`](../../../docs/tuning-followup.md)
+- [`test_verify_paid_followup_json_offline_with_separate_root`](../../../tests/test_tuning_follow_verify.py#L82)
+- [`test_reprice_unpriced_source_and_replay_hold_including_fractional_debits`](../../../tests/test_tuning_follow_verify.py#L108)
+- [`test_named_route_replays_both_served_branches_and_adverse_direct_comparison`](../../../tests/test_tuning_follow_verify.py#L138)
+- [`test_followup_verifier_requires_completed_and_retained`](../../../tests/test_tuning_follow_verify.py#L183)
+- [`test_rejects_changed_report_even_with_recomputed_hashes`](../../../tests/test_tuning_follow_verify.py#L214)
+- [`test_rejects_resealed_followup_that_conflicts_with_source_or_panel_design`](../../../tests/test_tuning_follow_verify.py#L249)

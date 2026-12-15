@@ -21,7 +21,7 @@ host can set the same page size directly.
 ```python
 from typing import Literal
 from librsi.autonomous import Budget, ImpactPolicy
-from librsi.tuning import Case, prepare
+from librsi.tuning import Case, prepare, verify_followup
 
 reads = 0
 
@@ -49,6 +49,7 @@ assert original.config == {"page": 4}
 check = trial.prepare_followup(
     sample(300), controls={"fixed": {"page": 4}},
     budget=Budget(evaluations=3, compute_units=24),
+    retain_measurements=True,  # Allow later review of these synthetic examples.
 )
 assert check.plan["maximum_calls"] == 24
 result = check.run()
@@ -58,6 +59,7 @@ assert result["panels"]["all"]["baseline"]["projection"]["lower"] == 564
 assert result["panels"]["all"]["fixed"]["projection"]["lower"] == -36
 assert check.choice_for(410) == {"page": 1}
 assert trial.followup_record()["report"] == result
+verify_followup(original.result, check.plan, result)
 ```
 
 The earlier 48 calls cost 24 units. The later 24 cost another 12. A saved
@@ -129,6 +131,30 @@ through measurement. A setup charge applies once. Original unpriced runs
 have only their recorded usage, which can have rounded counters. No price
 can restore unreported costs. Charge the total once against each possible
 future, without adding projected gains across panels.
+
+## Review without calling the application
+
+Decide whether the reviewer can receive measurements **before** starting.
+When the host authorizes `retain_measurements=True`, save three JSON
+values and keep the report root separately in a trusted log.
+
+```python
+import json
+from librsi.autonomous import Result
+
+trusted = result["root"]  # In use, retain this outside the exported document.
+bundle = json.dumps([original.result.to_dict(), check.plan.to_dict(), result.to_dict()])
+source, plan, report = json.loads(bundle)
+verify_followup(Result.from_dict(source), plan, report, expected_root=trusted)
+```
+
+The check returns `None` on success. It reconstructs the protected split,
+checks the comparison family and recomputes the original and new charges,
+effects and final decision. It raises `ValueError` if verification fails,
+including when measurements are absent. It can validate a hold. Keep the
+separate root to detect replacement of an entire, internally consistent
+record. Neither a matching root nor arithmetic checks can establish that
+the host supplied correct answers, correct times or independent cases.
 
 ## Privacy, cancellation and recovery
 

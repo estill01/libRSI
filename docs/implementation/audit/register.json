@@ -1133,6 +1133,7 @@
         "H-56",
         "H-57",
         "H-58",
+        "H-59",
         "R-01",
         "R-04",
         "R-05",
@@ -3875,7 +3876,10 @@
       "title": "Check the value of a frozen recommendation on a fresh application panel",
       "needs": [
         "D-20",
-        "H-54"
+        "H-54",
+        "H-59",
+        "E-26",
+        "R-20"
       ],
       "state": "planned",
       "links": [
@@ -3896,6 +3900,7 @@
         "H-55",
         "H-56",
         "H-58",
+        "H-59",
         "D-20",
         "R-19"
       ],
@@ -3936,6 +3941,32 @@
         "tests/test_strategy_forecast_counts.py::test_legacy_rounded_large_gain_retains_memory_but_cannot_fund_comparison",
         "tests/test_strategy_forecast_counts.py::test_shifted_estimate_applies_student_radius_before_pricing",
         "tests/test_strategy_forecast_counts.py::test_exact_protected_margin_and_repayment_share_one_floor"
+      ],
+      "effect": "not applicable"
+    },
+    "H-59": {
+      "title": "Reconcile a later decision from the prior result, frozen plan and retained observations",
+      "needs": [
+        "D-20",
+        "H-57"
+      ],
+      "state": "checked",
+      "links": [
+        "EVA-011",
+        "EVA-012",
+        "DSC-016"
+      ],
+      "acceptance": "With independent commitments, reject altered prior results, controls, group membership, prices, charges, objectives, effects and decisions without invoking the application.",
+      "limit": "Review requires authorized retention of objective measurements and a separately trusted root for replacement detection. It cannot attest to host observations, task independence or coverage outside the panels.",
+      "refs": [
+        "src/librsi/tuning/_follow_verify.py::verify_followup",
+        "docs/tuning-followup.md",
+        "tests/test_tuning_follow_verify.py::test_verify_paid_followup_json_offline_with_separate_root",
+        "tests/test_tuning_follow_verify.py::test_reprice_unpriced_source_and_replay_hold_including_fractional_debits",
+        "tests/test_tuning_follow_verify.py::test_named_route_replays_both_served_branches_and_adverse_direct_comparison",
+        "tests/test_tuning_follow_verify.py::test_followup_verifier_requires_completed_and_retained",
+        "tests/test_tuning_follow_verify.py::test_rejects_changed_report_even_with_recomputed_hashes",
+        "tests/test_tuning_follow_verify.py::test_rejects_resealed_followup_that_conflicts_with_source_or_panel_design"
       ],
       "effect": "not applicable"
     }

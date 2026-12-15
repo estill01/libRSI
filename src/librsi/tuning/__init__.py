@@ -2,6 +2,7 @@
 
 from ._binding import parameters
 from ._cases import Case
+from ._follow_verify import verify_followup
 from .activity import Activity, Opportunity
 from .capturing import Capture, capture
 from .followup import FollowUp
@@ -36,6 +37,7 @@ __all__ = [
     "Recommendation",
     "Trial",
     "FollowUp",
+    "verify_followup",
     "prepare",
     "prepare_operation",
     "tune",
