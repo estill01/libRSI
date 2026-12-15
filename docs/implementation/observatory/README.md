@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-05, O-11, O-12, O-13, O-16, O-20, O-25
+**Frontier** O-05, O-11, O-12, O-13, O-20, O-25
 
 ```mermaid
 flowchart TD
@@ -134,7 +134,7 @@ Wave | Work | Owner | Needs | Status
 3 | [O-04](#o-04) Run one real offline comparison | Demos | O-02 | measured
 3 | [O-12](#o-12) Observe an existing workspace | Integration | O-02 | active
 3 | [O-13](#o-13) Ground a goal before spending | Integration | O-02 | active
-3 | [O-16](#o-16) Reopen experience after change | Demos | O-02 | active
+3 | [O-16](#o-16) Reopen experience after change | Demos | O-02 | measured
 3 | [O-17](#o-17) Test applicability and exceptions | Demos | O-02 | checked
 3 | [O-18](#o-18) Price further research | Demos | O-02 | checked
 3 | [O-19](#o-19) Investigate the search procedure | Demos | O-02 | measured
@@ -263,6 +263,11 @@ Persist feedback, reuse earlier experience on new inputs and show an authorized 
 **Verification** · Repeat with separate state and verify the selected procedure before and after restart.
 
 Changes inside a sandbox carry no external authority.
+
+- [`_recovery_demo.py`](../../../src/librsi/observatory/_recovery_demo.py)
+- [`test_recovery_and_rollback_match_serving_and_learning_journals`](../../../tests/test_observe_learning_recovery.py)
+- [`test_explicit_stop_is_distinct_from_demo_interruption`](../../../tests/test_observe_learning_recovery.py)
+- [`observatory-learning.md`](../../observatory-learning.md)
 
 ### O-17
 

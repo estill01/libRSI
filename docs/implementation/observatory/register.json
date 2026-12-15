@@ -239,11 +239,16 @@
       "depends_on": [
         "O-02"
       ],
-      "status": "active",
+      "status": "measured",
       "acceptance": "Persist feedback, reuse earlier experience on new inputs and show an authorized recovery path after changed conditions.",
       "verify": "Repeat with separate state and verify the selected procedure before and after restart.",
       "limit": "Changes inside a sandbox carry no external authority.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/_recovery_demo.py",
+        "tests/test_observe_learning_recovery.py::test_recovery_and_rollback_match_serving_and_learning_journals",
+        "tests/test_observe_learning_recovery.py::test_explicit_stop_is_distinct_from_demo_interruption",
+        "docs/observatory-learning.md"
+      ]
     },
     {
       "id": "O-17",

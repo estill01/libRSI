@@ -8,7 +8,14 @@ from importlib import import_module
 from .contracts import Demo
 
 # Explicit registration keeps untrusted paths out of the import boundary.
-MODULES = ("_archive_demo", "_context_demo", "_economics_demo", "_network_demo", "_recursion_demo")
+MODULES = (
+    "_archive_demo",
+    "_context_demo",
+    "_economics_demo",
+    "_network_demo",
+    "_recursion_demo",
+    "_recovery_demo",
+)
 
 
 @cache

@@ -330,14 +330,15 @@ def run(ctx: Context) -> Outcome:
             evidence=proof,
         )
     return Outcome(
-        title="Build the index only for the tested large batches",
+        title="Indexing helped the tested 32-query batches",
         summary=f"On the reserved mix, following the rule saved {split.vs_local.mean:.2f} probes "
         f"per batch over local search and {split.vs_blanket.mean:.2f} over always indexing.",
         decision="qualified",
         limitation="Synthetic catalogs. No evidence for intermediate sizes, live latency or field transfer.",
         next_step="Measure a new size independently before widening the rule.",
         baseline="Best of scanning and binary search",
-        observed=f"Indexing lost on {split.outside.negative} single-query batches",
+        observed=f"Saved {split.inside.mean:.2f} probes per 32-query batch. "
+        f"Lost on {split.outside.negative} single-query batches.",
         verified=f"{replayed.validation.overall.families} reserved batches and an exact replay",
         approved="Screening only",
         active="No application change",
