@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import re
+from functools import cache
 from graphlib import TopologicalSorter
 from pathlib import Path
 
@@ -22,6 +23,15 @@ def local(path: str) -> Path:
     if not item.is_relative_to(REPO) or not item.is_file():
         raise ValueError(f"Unknown evidence {path}")
     return item
+
+
+@cache
+def locations(path: Path) -> dict[str, int]:
+    return {
+        fn.name: fn.lineno
+        for fn in ast.walk(ast.parse(path.read_bytes()))
+        if isinstance(fn, ast.FunctionDef | ast.AsyncFunctionDef)
+    }
 
 
 def load() -> tuple[dict, dict[str, dict], list[list[str]]]:
@@ -47,10 +57,7 @@ def load() -> tuple[dict, dict[str, dict], list[list[str]]]:
         for ref in refs:
             path, _, name = ref.partition("::")
             file = local(path)
-            if name and not any(
-                isinstance(fn, ast.FunctionDef | ast.AsyncFunctionDef) and fn.name == name
-                for fn in ast.walk(ast.parse(file.read_bytes()))
-            ):
+            if name and name not in locations(file):
                 raise ValueError(f"Unresolved check {ref}")
         rows[key] = task
     dependencies: dict[str, list[str]] = {}
@@ -186,6 +193,13 @@ def main() -> None:
             "title": plan["title"],
             "objective": plan["objective"],
             "ready": ready(rows),
+            "lines": {
+                ref: locations(local(path))[name]
+                for task in rows.values()
+                for ref in task["evidence"]
+                for path, _, name in [ref.partition("::")]
+                if name
+            },
             "waves": waves,
             "remaining": {
                 key: remaining(rows, [key]) for key in rows if rows[key]["status"] in OPEN
