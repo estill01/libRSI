@@ -145,9 +145,18 @@ class Journal:
         ).fetchone() or (0, "")
 
     def _rows(self, db: sqlite3.Connection | None, stream: str) -> Events:
+        return self._read_stream(db, stream, lambda _key, body, _root: json.loads(body))
+
+    def _read_stream[T](
+        self,
+        db: sqlite3.Connection | None,
+        stream: str,
+        decode: Callable[[str, str, str], T],
+    ) -> dict[str, T]:
+        """Check each event before decoding and verify the head before returning."""
         if db is None:
             return {}
-        result: Events = {}
+        result: dict[str, T] = {}
         prior = ""
         records = db.execute(
             "SELECT seq,id,body,root FROM discovery_events WHERE profile=? AND stream=? ORDER BY seq",
@@ -158,7 +167,7 @@ class Journal:
                 self.profile, stream, index, key, body, prior
             ):
                 raise ValueError("discovery event integrity check failed")
-            result[key] = json.loads(body)
+            result[key] = decode(key, body, root)
             prior = root
         if (len(result), prior) != self._head(db, stream):
             raise ValueError("discovery journal head mismatch")

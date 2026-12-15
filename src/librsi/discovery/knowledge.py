@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import sqlite3
 import time
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
@@ -33,6 +34,9 @@ KINDS = (
     "principle",
 )
 _MANIFEST = "discovery.manifest.v1"
+# Keep a bounded prefix so scans larger than the cache still benefit.
+_SCREEN_ROWS = 2048
+_SCREEN_BYTES = 4 * 1024 * 1024
 
 
 def _eligible(
@@ -98,6 +102,40 @@ class Catalog(Journal):
     ) -> None:
         super().__init__(path, profile=profile, clock=clock)
         self._owners = {o.profile: o for o in owners}
+        self._screen_cache: dict[str, Finding] = {}
+
+    def close(self) -> None:
+        with self._lock:
+            self._screen_cache.clear()
+            super().close()
+
+    def _findings(self, db: sqlite3.Connection | None, *, screening: bool) -> dict[str, Finding]:
+        """Reuse private decodings only after the journal has rechecked their exact bytes.
+
+        Event roots bind the profile, sequence, key, body and predecessor. Public
+        history and exports get independent objects. Eligibility, clock checks and
+        permissions from other owners are recomputed on every read.
+        """
+        keep: dict[str, Finding] = {}
+        remaining = _SCREEN_BYTES
+
+        def decode(key: str, body: str, root: str) -> Finding:
+            nonlocal remaining
+            finding = self._screen_cache.get(root) if screening else None
+            if finding is None:
+                finding = Finding.from_dict(json.loads(body))
+                if finding.root != key or finding.discovery.context != self.profile:
+                    raise ValueError("catalog entry does not match its identity or profile")
+            if screening and len(keep) < _SCREEN_ROWS and remaining > 0:
+                remaining -= len(body.encode())
+                if remaining >= 0:
+                    keep[root] = finding
+            return finding
+
+        entries = self._read_stream(db, "catalog", decode)
+        if screening:
+            self._screen_cache = keep
+        return entries
 
     def retain(self, finding: Finding) -> str:
         """Preserve a native historical observation and its existing identity."""
@@ -197,6 +235,7 @@ class Catalog(Journal):
         historical: bool = False,
         sharing: str | None = None,
         retiring: str | None = None,
+        screening: bool = False,
     ) -> tuple[dict[str, Finding], dict[str, Finding]]:
         """Return the source graph and eligible subset from the same snapshot.
 
@@ -205,7 +244,7 @@ class Catalog(Journal):
         content on to a third party by wrapping it in a new local observation.
         """
         with self._db() as db:
-            entries = {k: Finding.from_dict(v) for k, v in self._rows(db, "catalog").items()}
+            entries = self._findings(db, screening=screening)
             imports = self._rows(db, "imports")
             withdrawn = set(self._rows(db, "withdrawals"))
             if retiring is not None:
@@ -320,7 +359,8 @@ class Catalog(Journal):
             extended = {**before, **context(comparison)}
         observed: dict[str, Discovery] = {}
         veto: set[str] = set()
-        for finding in self.history():
+        _, eligible = self._snapshot(screening=True)
+        for finding in eligible.values():
             row = finding.discovery
             method = row.procedure.get("method")
             if (

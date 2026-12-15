@@ -1,0 +1,71 @@
+{
+  "files": {
+    "docs/implementation/audit/scaling.py": "7946e3908926dcca131e702892f8e64d4a873a66d9c706943f4a14876615ec41",
+    "src/librsi/discovery/_journal.py": "28d1054e1f3f3e0d07ba6aa8e54b2aaf9d8cb7726e0bf4cce84dfe14f7f03a4d",
+    "src/librsi/discovery/knowledge.py": "e04e714ee8742193e00a7ed9523f72a808f3a729efc94eec87d623532567c2f8"
+  },
+  "limits": "All journal events remain verified on each read. This removes repeated native record construction within the bounded prefix. It does not remove the linear scan or ancestry checks.",
+  "median_nanoseconds": {
+    "128": {
+      "new_reader": 39890593,
+      "same_reader": 2613724
+    },
+    "16": {
+      "new_reader": 4907045,
+      "same_reader": 505605
+    }
+  },
+  "method": "Fresh and reused reader objects access the same SQLite file. The writer uses a separate connection. Times cover the screen call only and exclude the counters.",
+  "operations": {
+    "128": {
+      "after_append": {
+        "native_decodes": 1,
+        "verified_events": 129
+      },
+      "after_replay": {
+        "native_decodes": 0,
+        "verified_events": 129
+      },
+      "after_withdrawal": {
+        "native_decodes": 0,
+        "verified_events": 130
+      },
+      "append_sql_changes": 2,
+      "initial": {
+        "native_decodes": 128,
+        "verified_events": 128
+      },
+      "replay_sql_changes": 0,
+      "unchanged": {
+        "native_decodes": 0,
+        "verified_events": 128
+      }
+    },
+    "16": {
+      "after_append": {
+        "native_decodes": 1,
+        "verified_events": 17
+      },
+      "after_replay": {
+        "native_decodes": 0,
+        "verified_events": 17
+      },
+      "after_withdrawal": {
+        "native_decodes": 0,
+        "verified_events": 18
+      },
+      "append_sql_changes": 2,
+      "initial": {
+        "native_decodes": 16,
+        "verified_events": 16
+      },
+      "replay_sql_changes": 0,
+      "unchanged": {
+        "native_decodes": 0,
+        "verified_events": 16
+      }
+    }
+  },
+  "persistence": "One new finding inserts one event and advances one head. Replaying the identical record changes zero rows. Withdrawal appends a separate event.",
+  "repeats": 5
+}

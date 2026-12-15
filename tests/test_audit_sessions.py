@@ -3,9 +3,12 @@
 from dataclasses import replace
 from decimal import ROUND_DOWN, getcontext, localcontext
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+from librsi.identity import FrozenMap
+from librsi.lifecycle import Lifecycle
 from librsi.sessions import Batch, Exploration, Policy, Request, Route, Schedule, Sessions
 from librsi.sessions.forecast import trajectory
 from librsi.sessions.opportunities import approved_room, review_room
@@ -184,3 +187,84 @@ def test_expired_publication_reconciles_without_new_review(
             )
         assert run(reopened) == result
     assert visits == ([] if edge == "reserved" else ["review"])
+
+
+def test_expired_grant_recovers_a_committed_pass(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    adapter = automatic()
+    host = replace(adapter, expires_at=2, costs={**adapter.costs, "adoption": {"dollars": 3}})
+    request = Request(mode="automatic_if_qualified")
+    attempts = []
+
+    def interrupt(review, key):
+        attempts.append((key, review.best["config"]))
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(_Review, "govern", interrupt)
+    with Sessions(tmp_path, host, clock=lambda: 1) as sessions:
+        with pytest.raises(KeyboardInterrupt):
+            sessions.start("s", request)
+        assert sessions.status("s")["reserved"]["dollars"] == 3
+
+    # Model the durable lifecycle state after a commit whose reply was lost.
+    ((key, active),) = attempts
+    head = {"pass_id": key, "state": {"active": active}, "root": "adopted-root"}
+
+    def prior(_, target, *, pass_id):
+        assert target == host.target_id and pass_id == key
+        return SimpleNamespace(native=SimpleNamespace(root="proof"))
+
+    monkeypatch.setattr(Lifecycle, "history", lambda *_: (FrozenMap(head),))
+    monkeypatch.setattr(Lifecycle, "active", lambda *_: FrozenMap(active))
+    monkeypatch.setattr(Lifecycle, "adoption_result", prior)
+    with Sessions(tmp_path, host, clock=lambda: 2) as reopened:
+        result = reopened.start("s", request)
+        assert result["publication"] == {
+            "pass_id": key,
+            "status": "adopted",
+            "root": head["root"],
+            "proof": "proof",
+        }
+        checkpoint = reopened.store.load("s")["state"]
+        assert checkpoint["head"] == head["root"]
+        assert checkpoint["active"] == result["active"] == result["recommended"] == active
+        assert result["spent"]["dollars"] == 8 and result["reserved"]["dollars"] == 0
+        assert reopened.start("s", request) == result
+    assert len(attempts) == 1
+
+
+def test_interrupted_probe_requires_current_scheduler_lease(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    host = replace(
+        _host((0.8, 0.9)),
+        caps={"dollars": 11},
+        schedule=Schedule(cadence=1, period_seconds=5, period_caps={"dollars": 11}, expires_at=10),
+        policy=Policy(increment=10, min_gain=0.002, exploration=Exploration(10, 1)),
+    )
+    original = SessionStore.dispatch
+    attempts = []
+
+    def interrupt(store, sid, action, **kwargs):
+        attempts.append((sid, action, kwargs))
+        raise KeyboardInterrupt
+
+    with Sessions(tmp_path, host, clock=lambda: 1) as sessions:
+        sessions.start("s", Request())
+        with monkeypatch.context() as crash:
+            crash.setattr(SessionStore, "dispatch", interrupt)
+            with pytest.raises(KeyboardInterrupt):
+                sessions.run_due("s", worker="first", ttl=1)
+        (receipt,) = sessions.report("s")["receipts"]
+        assert receipt["status"] == "reserved" and receipt["probe_round"] == 1
+
+    with Sessions(tmp_path, host, clock=lambda: 2) as reopened:
+        ((sid, action, stale),) = attempts
+        with pytest.raises(ValueError, match="lease"):
+            original(reopened.store, sid, action, **stale)
+        recovered = reopened.run_due("s", worker="next", ttl=1)
+        assert recovered["spent"]["dollars"] == 11
+        assert recovered["exploration"]["spent"] == 10
+        assert sum(r["action_id"] == action for r in recovered["receipts"]) == 1
+        assert reopened.run_due("s", worker="next", ttl=1) == recovered
