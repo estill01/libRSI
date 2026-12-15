@@ -1,0 +1,317 @@
+"""Seal fresh cases, original settings and whole-study pricing before observing advice."""
+
+from __future__ import annotations
+
+import inspect
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import asdict, dataclass, replace
+from fractions import Fraction
+from pathlib import Path
+from types import MappingProxyType
+from typing import TYPE_CHECKING, Any, Literal
+
+from ..autonomous import Budget, ImpactPolicy, Objective
+from ..autonomous.impact import _amount
+from ..autonomous.scenario import original_cost
+from ..experimental import EvidenceLedger
+from ..experimental.evidence import _name
+from ..identity import FrozenMap, digest
+from ..objectives import _reported, _units
+from ..resources import BudgetExceeded
+from ._binding import Binding, Fn, _fingerprint, distinct_calls, signature, validate_calls
+from ._cases import Case, Roster, family, freeze_calls
+
+if TYPE_CHECKING:
+    from .study import Measure, Recommendation, Trial
+
+type Panels = Mapping[str, Sequence[Case]] | Sequence[Case]
+type Controls = Mapping[str, Mapping[str, Any] | Fn]
+type Mode = Literal["each", "batch"]
+type Dispatch = tuple[Fn, dict[str, Any]]
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class Source:
+    """Private inputs already retained by a trial. Never include the key in a report."""
+
+    raw: Binding
+    target: Binding
+    roster: Roster
+    key: bytes
+    goal: Objective
+    measure: Measure | None
+    repeats: int
+    directory: Path | None
+    group: str | None = None
+    validate: Callable[[Case], None] | None = None
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class Design:
+    plan: FrozenMap
+    cases: tuple[Case, ...]
+    groups: tuple[str, ...]
+    evidence: EvidenceLedger
+    budget: Budget
+    goal: Objective
+    policy: ImpactPolicy
+    paid: Fraction
+    references: Mapping[str, Dispatch]
+    choices: Mapping[FrozenMap, Dispatch]
+    extra: tuple[tuple[Fn, str], ...]
+
+    def check(self) -> None:
+        if any(_fingerprint(fn) != stamp for fn, stamp in self.extra):
+            raise ValueError("a direct control changed after planning")
+
+
+def _inputs(
+    data: Panels, source: Source
+) -> tuple[tuple[tuple[str, int], ...], tuple[Case, ...], list[FrozenMap]]:
+    """Retain group boundaries and the original input representation."""
+    panels = data if isinstance(data, Mapping) else {"all": data}
+    parts = []
+    cases: list[Case] = []
+    sig = signature(source.raw.function)
+    grouped = any(c.group is not None for c in source.roster.cases.values())
+    for name, rows in panels.items():
+        if not isinstance(rows, Sequence) or len(rows) < 2 or len(cases) + len(rows) > 4096:
+            raise ValueError(
+                "supply two to 4096 fresh requests in total and at least two per panel"
+            )
+        part = tuple(rows)
+        if len(part) != len(rows):
+            raise ValueError("follow-up panel changed during registration")
+        parts.append((_name(name), len(part)))
+        for case in part:
+            if type(case) is not Case or not case.labeled:
+                raise ValueError("supply an independent reference answer on every follow-up case")
+            if case.frequency not in (None, 1):
+                raise ValueError(
+                    "the serving check measures individual requests, supply fresh examples"
+                )
+            if source.group is not None:
+                args, named = case.arguments()
+                call = sig.bind(*args, **named)
+                call.apply_defaults()
+                label = family(source.group, call.arguments)
+                if case.group is not None and case.group != label:
+                    raise ValueError("follow-up group differs from the captured argument")
+                case = replace(case, group=label)
+            if grouped and case.group is None:
+                raise ValueError("retain the original independent group labels")
+            if source.validate is not None:
+                source.validate(case)
+            cases.append(case)
+    if not cases:
+        raise ValueError("supply at least one fresh follow-up panel")
+    raw = source.raw
+    tokens, values, _ = freeze_calls(
+        cases,
+        signature=sig,
+        knobs={} if raw.options else raw.initial,
+        names=() if raw.options else tuple(raw.domain),
+        regressions=source.roster.regressions,
+        key=source.key,
+    )
+    fresh = tuple(values.values())
+    validate_calls(
+        raw,
+        (*source.roster.cases.values(), *fresh, *source.roster.regressions),
+        key=source.key,
+        persistent=source.directory is not None,
+    )
+    return tuple(parts), fresh, tokens
+
+
+def _rates(
+    report: Recommendation,
+    offered: ImpactPolicy | None,
+    extra_cost: float,
+    host_seconds: float | None,
+) -> tuple[ImpactPolicy, Fraction, str]:
+    """Retain any earlier invoice. Value earlier reported work if first pricing it here."""
+    if review := report.impact:
+        if offered is not None:
+            raise ValueError("follow-up inherits the original impact policy")
+        terms = dict(review["policy"])
+        terms.pop("schema")
+        policy = replace(ImpactPolicy(**terms), panels=(), setup_cost=0)
+        if not report.reprice_impact():
+            raise ValueError("missing impact receipt")
+        paid = original_cost(review)
+        elapsed = review["charged_through_measurement"]["seconds"]
+        origin = "impact"
+    else:
+        if not isinstance(offered, ImpactPolicy):
+            raise ValueError("supply impact prices for an unpriced recommendation")
+        policy = offered
+        usage = report.result.resource_usage
+        elapsed = usage["seconds"]
+        paid = (
+            _amount(usage["cost_usd"])
+            + _amount(policy.compute_unit_cost) * _amount(usage["compute_units"])
+            + _amount(policy.cost_per_second) * _amount(elapsed)
+        )
+        origin = "reported-usage"
+    if host_seconds is not None:
+        extension = _amount(host_seconds) - _amount(elapsed)
+        if extension < 0 or not policy.cost_per_second:
+            raise ValueError("inclusive host time needs a positive price and the full duration")
+        paid += extension * _amount(policy.cost_per_second)
+    return policy, paid + _amount(extra_cost), origin
+
+
+def _paths(
+    source: Source,
+    fixed: FrozenMap,
+    policy: ImpactPolicy,
+    more: Controls | None,
+    cases: tuple[Case, ...],
+) -> tuple[
+    dict[str, Dispatch], dict[FrozenMap, Dispatch], dict[str, Any], tuple[tuple[Fn, str], ...]
+]:
+    raw, target = source.raw, source.target
+    paths: dict[str, Dispatch] = {}
+    names: dict[str, Any] = {}
+    seen = set()
+    callbacks = []
+
+    def register(label: str, kind: str, value: Any, binding: Binding) -> None:
+        config = binding.domain.validate(value)
+        identity = digest([binding.domain.root, config])
+        if identity in seen:
+            raise ValueError("direct controls must be distinct")
+        seen.add(identity)
+        names[label] = dict(kind=kind, setting=config)
+        paths[label] = binding.select(config)
+
+    register("baseline", "original", target.initial, target)
+    for label, config in policy.controls.items():
+        register(label, "original", config, target)
+    if more is not None:
+        if not isinstance(more, Mapping) or len(more) + len(policy.controls) > 32:
+            raise ValueError("supply at most 32 fixed controls")
+        for label, control in more.items():
+            if _name(label) in (*names, "candidate"):
+                raise ValueError("use a distinct name for each additional direct control")
+            if isinstance(control, Mapping):
+                register(label, "setting", control, raw)
+            else:
+                if not inspect.isfunction(control) or control.__closure__:
+                    raise TypeError("register a trusted plain function without closure state")
+                distinct_calls(signature(control), (*cases, *source.roster.regressions), source.key)
+                stamp = _fingerprint(control)
+                if stamp in seen:
+                    raise ValueError("direct controls must be distinct")
+                seen.add(stamp)
+                callbacks.append((control, stamp))
+                paths[label] = (control, {})
+                names[label] = dict(kind="function", revision=stamp)
+    setting = fixed["route"]["setting"] if raw is not target else fixed
+    options = {raw.initial: raw.select(raw.initial), setting: raw.select(setting)}
+    return paths, options, names, tuple(callbacks)
+
+
+def design(
+    trial: Trial,
+    report: Recommendation,
+    data: Panels,
+    *,
+    impact: ImpactPolicy | None,
+    controls: Controls | None,
+    mode: Mode,
+    budget: Budget | None,
+    extra_cost: float,
+    host_seconds: float | None,
+    retain_measurements: bool,
+) -> Design:
+    source = trial._source
+    candidate = report.config
+    if not candidate or report.fallback != source.target.initial:
+        raise ValueError(
+            "follow-up requires a qualified recommendation against the original baseline"
+        )
+    if type(retain_measurements) is not bool:
+        raise TypeError("explicitly choose whether to retain measurements")
+    if type(mode) is not str or mode not in ("each", "batch"):
+        raise ValueError("use each or batch for advisory lookup")
+    policy, paid, origin = _rates(report, impact, extra_cost, host_seconds)
+    panels, cases, tokens = _inputs(data, source)
+    if policy.panels and panels != policy.panels:
+        raise ValueError("follow-up panels differ from the declared policy")
+    groups = tuple(digest(t["group"]) for t in tokens)
+    policy = replace(policy, panels=panels).bind(source.target.domain, len(cases), groups)
+    # Reserve only new inputs in the profile. Check overlap against the full
+    # precursor as well for trials without a profile.
+    prior = EvidenceLedger.from_dict(report.result.evidence)
+    prior.reserve("followup", tokens, families=groups)
+    evidence = EvidenceLedger()
+    evidence.reserve("followup", tokens, families=groups)
+    goal = source.goal
+    if not any(name == "matches_reference" for name, _, _ in goal.rules):
+        goal = replace(goal, constraints=(*goal.constraints, "matches_reference == 1"))
+    paths, choices, names, callbacks = _paths(source, candidate, policy, controls, cases)
+    units = (len(paths) + 1) * (len(cases) * source.repeats + len(source.roster.regressions))
+    arms = len(paths) + 1
+    if budget is None:
+        budget = Budget(
+            evaluations=arms, compute_units=units, model_calls=0, tokens=0, max_cost_usd=0
+        )
+    if not isinstance(budget, Budget):
+        raise TypeError("supply a follow-up budget")
+    if budget.evaluations < arms or (
+        budget.compute_units is not None and budget.compute_units < units
+    ):
+        raise BudgetExceeded("insufficient budget for the complete follow-up")
+    if budget.compute_units is None:
+        budget = replace(budget, compute_units=units)
+    body = dict(
+        schema="librsi.followup-plan/v1",
+        source_root=digest(report.result.to_dict()),
+        run_id=report.result.run_id,
+        component=trial.plan["component"],
+        source_plan=digest(trial.plan),
+        candidate=candidate,
+        baseline=report.fallback,
+        controls=names,
+        mode=mode,
+        objective=asdict(goal),
+        policy=policy.to_dict(),
+        price_source=origin,
+        prior_cost=_reported(paid),
+        extra_cost=extra_cost,
+        host_seconds=host_seconds,
+        budget=asdict(budget),
+        maximum_calls=units,
+        evaluations=arms,
+        requests=len(cases),
+        retain_measurements=retain_measurements,
+        groups=len(set(groups)),
+        repeats=source.repeats,
+        regression_cases=len(source.roster.regressions),
+        workload_root=digest(tokens),
+        deployment_authorized=False,
+    )
+    if _units(body["prior_cost"]) != paid:
+        body["prior_ratio"] = [paid.numerator, paid.denominator]
+    evidence.seal(
+        "followup",
+        candidates=[digest([k, v]) for k, v in {**names, "candidate": candidate}.items()],
+        scorer=digest(body),
+    )
+    body["evidence_root"] = digest(evidence.to_dict())
+    plan = FrozenMap({**body, "root": digest(body)})
+    return Design(
+        plan,
+        cases,
+        groups,
+        evidence,
+        budget,
+        goal,
+        policy,
+        paid,
+        MappingProxyType(paths),
+        MappingProxyType(choices),
+        callbacks,
+    )

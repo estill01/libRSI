@@ -18,7 +18,7 @@ from ..identity import FrozenMap
 from ..resources import Cancelled
 from ..search import Space
 from ._binding import _shape, bind_function, signature
-from ._cases import Case, _canonical, _commit
+from ._cases import Case, _canonical, _commit, family
 from ._regressions import normalize
 from .activity import Activity, _label
 from .project import Project
@@ -232,16 +232,6 @@ class Capture[**P, R]:
             return False
         return True
 
-    def _family(self, arguments: Mapping[str, Any]) -> str | None:
-        if self._group is None:
-            return None
-        value = arguments[self._group]
-        if type(value) is int and value.bit_length() <= 1024:
-            return str(value)
-        if type(value) is str and value and value.strip() == value:
-            return value
-        raise ValueError("the group argument must be an integer or normalized text")
-
     def _verification(self, cases: _Verification | None) -> _Verification | None:
         """Enforce the same family partition on separately supplied host evidence."""
         if cases is None or self._group is None:
@@ -260,7 +250,7 @@ class Capture[**P, R]:
                 args, kwargs = case.arguments()
                 call = self._signature.bind(*args, **kwargs)
                 call.apply_defaults()
-                group = self._family(call.arguments)
+                group = family(self._group, call.arguments)
                 if case.group is not None and case.group != group:
                     raise ValueError("verification group differs from the capture argument")
                 result.append(replace(case, group=group))
@@ -311,7 +301,7 @@ class Capture[**P, R]:
                 call = self._signature.bind(*before, **named)
                 call.apply_defaults()
                 inputs = {k: v for k, v in call.arguments.items() if k not in self._knobs}
-                group = self._family(inputs)
+                group = family(self._group, inputs)
                 identity = _commit(self._key, "input", _canonical(inputs))
                 prior = self._rows.get(identity)
                 if prior is not None and not self._same_request(prior, before, named, inputs):
@@ -475,7 +465,7 @@ class Capture[**P, R]:
                 raise Cancelled("capture cancelled")
             self._state = "prepared"
             plan = FrozenMap({**trial.plan, "capture_omissions": omissions})
-            return replace(trial, plan=plan)
+            return replace(trial, plan=plan, _source=replace(trial._source, group=self._group))
 
 
 def capture[**P, R](

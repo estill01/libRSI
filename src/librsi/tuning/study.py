@@ -14,7 +14,7 @@ from fractions import Fraction
 from itertools import islice
 from statistics import median
 from tempfile import TemporaryDirectory
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ..autonomous import RSI, Budget, ImpactPolicy, Objective, Result, Target
 from ..experimental.evidence import _name
@@ -25,9 +25,13 @@ from ..search import Proposal, Real, SearchContext, Space, Strategy
 from ..search.history import _check_names
 from ._binding import Binding, Fn, bind_function, signature, validate_calls
 from ._cases import Case, Roster, bind
+from ._follow_plan import Controls, Mode, Panels, Source
 from ._regressions import normalize
 from .project import Project
 from .routing import Resolution, Route, bind_route
+
+if TYPE_CHECKING:
+    from .followup import FollowUp
 
 type Measure = Callable[[Any, Case], Mapping[str, float]]
 type Check = Callable[[], None]
@@ -210,6 +214,7 @@ class _Attempt:
     cancelled: threading.Event = field(default_factory=threading.Event)
     started: bool = False
     result: Recommendation | None = None
+    followup: FrozenMap | None = None
 
     def check(self) -> None:
         if self.cancelled.is_set():
@@ -225,6 +230,7 @@ class Trial:
     _check: Check = field(repr=False)
     _attempt: _Attempt = field(repr=False)
     _resolution: Resolution = field(repr=False)
+    _source: Source = field(repr=False)
 
     @property
     def available(self) -> bool:
@@ -256,6 +262,60 @@ class Trial:
         with attempt.gate:
             attempt.result = Recommendation(self.plan, result)
             return attempt.result
+
+    def prepare_followup(
+        self,
+        cases: Panels,
+        *,
+        impact: ImpactPolicy | None = None,
+        controls: Controls | None = None,
+        mode: Mode = "each",
+        budget: Budget | None = None,
+        extra_cost: float = 0.0,
+        host_seconds: float | None = None,
+        retain_measurements: bool = False,
+    ) -> FollowUp:
+        """Preview one later comparison of the frozen advice on fresh, labeled cases.
+
+        Every prior hold remains binding. The returned follow-up spends its
+        own bounded allowance only when the host calls run().
+        """
+        from ._follow_plan import design
+        from .followup import FollowUp
+
+        self._check()
+        report = self._attempt.result
+        if report is None:
+            raise RuntimeError("complete the comparison first")
+        proposal = design(
+            self,
+            report,
+            cases,
+            impact=impact,
+            controls=controls,
+            mode=mode,
+            budget=budget,
+            extra_cost=extra_cost,
+            host_seconds=host_seconds,
+            retain_measurements=retain_measurements,
+        )
+        self._check()
+        return FollowUp(self, proposal)
+
+    def followup_record(self) -> FrozenMap | None:
+        """Read the local spending record even after cancellation. No application calls."""
+        from ._follow_journal import record
+
+        with self._attempt.gate:
+            report = self._attempt.result
+            if self._source.directory is None or report is None:
+                return self._attempt.followup
+        return record(
+            self._source.directory,
+            self.plan["component"],
+            report.result.run_id,
+            digest(report.result.to_dict()),
+        )
 
     def choice(self) -> FrozenMap:
         """Check freshness before returning a recommendation or the existing baseline."""
@@ -536,7 +596,17 @@ def prepare(
         preview["regression_matrix"] = matrix
     if projection is not None:
         preview["routing"] = projection.record()
-    return Trial(FrozenMap(preview), execute, current, attempt, resolution)
+    source = Source(
+        original,
+        binding,
+        roster,
+        key,
+        goal,
+        measure,
+        repeats,
+        profile.directory if profile is not None else None,
+    )
+    return Trial(FrozenMap(preview), execute, current, attempt, resolution, source)
 
 
 def tune(function: Fn, cases: Sequence[Case], **options: Any) -> Recommendation:

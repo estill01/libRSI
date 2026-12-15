@@ -202,13 +202,18 @@ def validate_calls(
             raise ValueError(
                 "persistent alternatives must have matching argument names, modes and defaults"
             )
-        seen = set()
-        for case in cases:
-            args, kwargs = case.arguments()
-            call = sig.bind(*args, **kwargs)
-            call.apply_defaults()
-            _safe(call.arguments, [64 * 1024 * 1024])
-            identity = _commit(key, "input", _canonical(call.arguments))
-            if identity in seen:
-                raise ValueError("repeated input under an alternative signature")
-            seen.add(identity)
+        distinct_calls(sig, cases, key)
+
+
+def distinct_calls(sig: inspect.Signature, cases: Sequence[Case], key: bytes) -> None:
+    """Each substitute must also see the cases as distinct after binding defaults."""
+    seen = set()
+    for case in cases:
+        args, kwargs = case.arguments()
+        call = sig.bind(*args, **kwargs)
+        call.apply_defaults()
+        _safe(call.arguments, [64 * 1024 * 1024])
+        identity = _commit(key, "input", _canonical(call.arguments))
+        if identity in seen:
+            raise ValueError("repeated input under an alternative signature")
+        seen.add(identity)

@@ -197,11 +197,61 @@ def bind(
     )
     if not 4 <= count <= 4096:
         raise ValueError("supply 4 to 4096 cases and at least four independent groups")
+    rows, values, labeled = freeze_calls(
+        (*cases, *(qualification or ()), *verification),
+        signature=signature,
+        knobs=knobs,
+        names=names,
+        regressions=regressions,
+        key=key,
+    )
+    split = len(rows) - len(verification)
+    extra = tuple(rows[split:])
+    rows = rows[:split]
+    groups = list(dict.fromkeys(r["group"] for r in rows))
+    if set(groups).intersection(r["group"] for r in extra):
+        raise ValueError("verification needs fresh disjoint groups")
+    if len(groups) < 4:
+        raise ValueError("need at least four independent groups")
+    if qualification is None:
+        # Order is host-specified, including for chronological out-of-time checks.
+        held = set(groups[-max(2, len(groups) // 3) :])
+        dev = tuple(r for r in rows if r["group"] not in held)
+        final = tuple(r for r in rows if r["group"] in held)
+    else:
+        dev = tuple(rows[: len(cases)])
+        final = tuple(rows[len(cases) :])
+    first = {r["group"] for r in dev}
+    last = {r["group"] for r in final}
+    if first & last or min(len(first), len(last)) < 2:
+        raise ValueError("each split needs two disjoint independent groups")
+    return Roster(
+        dev,
+        final,
+        extra,
+        values,
+        labeled,
+        len(groups) + len({r["group"] for r in extra}),
+        regressions,
+    )
+
+
+def freeze_calls(
+    cases: Sequence[Case],
+    *,
+    signature: inspect.Signature,
+    knobs: Mapping[str, Any],
+    names: Sequence[str],
+    regressions: tuple[Case, ...],
+    key: bytes,
+) -> tuple[list[FrozenMap], dict[str, Case], bool]:
+    """Use identical private identities for every phase including later panels."""
+    count = len(cases)
     values: dict[str, Case] = {}
     rows = []
     seen = set()
     allowance = [64 * 1024 * 1024]
-    for index, row in enumerate((*cases, *(qualification or ()), *verification, *regressions)):
+    for index, row in enumerate((*cases, *regressions)):
         if type(row) is not Case:
             raise TypeError("use Case(value, expected) or Case.call")
         args, kwargs = row.arguments()
@@ -235,32 +285,15 @@ def bind(
     labeled = {case.labeled for case in values.values()}
     if len(labeled) != 1:
         raise ValueError("provide reference answers for all cases or none")
-    split = len(rows) - len(verification)
-    extra = tuple(rows[split:])
-    rows = rows[:split]
-    groups = list(dict.fromkeys(r["group"] for r in rows))
-    if set(groups).intersection(r["group"] for r in extra):
-        raise ValueError("verification needs fresh disjoint groups")
-    if len(groups) < 4:
-        raise ValueError("need at least four independent groups")
-    if qualification is None:
-        # Order is host-specified, including for chronological out-of-time checks.
-        held = set(groups[-max(2, len(groups) // 3) :])
-        dev = tuple(r for r in rows if r["group"] not in held)
-        final = tuple(r for r in rows if r["group"] in held)
-    else:
-        dev = tuple(rows[: len(cases)])
-        final = tuple(rows[len(cases) :])
-    first = {r["group"] for r in dev}
-    last = {r["group"] for r in final}
-    if first & last or min(len(first), len(last)) < 2:
-        raise ValueError("each split needs two disjoint independent groups")
-    return Roster(
-        dev,
-        final,
-        extra,
-        values,
-        labeled.pop(),
-        len(groups) + len({r["group"] for r in extra}),
-        regressions,
-    )
+    return rows, values, labeled.pop()
+
+
+def family(group: str | None, arguments: Mapping[str, Any]) -> str | None:
+    if group is None:
+        return None
+    value = arguments[group]
+    if type(value) is int and value.bit_length() <= 1024:
+        return str(value)
+    if type(value) is str and value and value.strip() == value:
+        return value
+    raise ValueError("the group argument must be an integer or normalized text")

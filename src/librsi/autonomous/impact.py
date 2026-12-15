@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 from ..experimental.evidence import _name
 from ..identity import FrozenMap, digest
-from ..objectives import _bound, _reported, _units
+from ..objectives import Objective, _bound, _reported, _units
 from ..search import Space
 
 if TYPE_CHECKING:
@@ -172,24 +172,85 @@ def verify_impact(survey: Survey, candidate: FrozenMap, policy: ImpactPolicy) ->
     usage, charges = ledger._invoice_snapshot()
     bill = policy._invoice(usage, charges)
     charge = sum(bill.values(), Fraction())
+    results, reasons = _comparisons(
+        goal,
+        policy,
+        charge,
+        samples[digest(candidate)],
+        {name: samples[digest(value)] for name, value in fixed.items()},
+        groups,
+        request.frequencies["verification"] if request.frequencies else None,
+    )
+
+    terms = policy.to_dict()
+    result = dict(
+        schema="librsi.impact-result/v1",
+        policy=terms,
+        candidate=candidate,
+        baseline=journal.baseline,
+        metric=primary,
+        direction=goal.direction(primary),
+        observed_root=digest([request.identity, settings, samples]),
+        charged_through_measurement=usage,
+        costs={k: _reported(v) for k, v in bill.items()},
+        total_cost=_reported(charge),
+        panels=results,
+        reasons=reasons,
+        accepted=not reasons,
+        configurations=len(settings),
+    )
+    # A replay must be able to reconstruct a strict break-even decision even
+    # when multiple invoices together carry more digits than one float.
+    ratios = {
+        name: [amount.numerator, amount.denominator]
+        for name, amount in {**bill, "total": charge}.items()
+        if _units(_reported(amount)) != amount
+    }
+    if ratios:
+        result["cost_ratios"] = ratios
+    ledger.check()
+    return dict(result, root=digest(result))
+
+
+def _comparisons(
+    goal: Objective,
+    policy: ImpactPolicy,
+    charge: Fraction,
+    candidate: Sequence[FrozenMap],
+    references: Mapping[str, Sequence[FrozenMap]],
+    groups: Sequence[str],
+    frequencies: Sequence[int] | None,
+) -> tuple[Row, list[dict[str, str]]]:
+    """Apply the same fixed comparison family to native and later serving observations."""
+    count = sum(n for _, n in policy.panels)
+    if (
+        len(candidate) != count
+        or not references
+        or any(len(v) != count for v in references.values())
+        or groups
+        and len(groups) != count
+        or frequencies is not None
+        and len(frequencies) != count
+    ):
+        raise ValueError("incomplete impact comparison")
+    primary = goal.priorities[0]
     reasons: list[dict[str, str]] = []
     results: Row = {}
-    comparisons = len(controls) * len(policy.panels)
+    comparisons = len(references) * len(policy.panels)
     cursor = 0
     for panel, count in policy.panels:
         part = slice(cursor, cursor + count)
         cursor += count
-        chosen = samples[digest(candidate)][part]
+        chosen = candidate[part]
         paired: Row = {}
-        for label, option in fixed.items():
-            reference = samples[digest(option)][part]
-            frequencies = request.frequencies["verification"][part] if request.frequencies else None
+        for label, rows in references.items():
+            reference = rows[part]
             contrast = goal.compare(
                 reference,
                 chosen,
                 comparisons=comparisons,
                 groups=groups[part],
-                frequencies=frequencies,
+                frequencies=frequencies[part] if frequencies is not None else None,
             )
             projection = policy._project(charge, contrast["metrics"][primary])
             worst = min(
@@ -222,32 +283,4 @@ def verify_impact(survey: Survey, candidate: FrozenMap, policy: ImpactPolicy) ->
                 control_violations=violated,
             )
         results[panel] = paired
-
-    terms = policy.to_dict()
-    result = dict(
-        schema="librsi.impact-result/v1",
-        policy=terms,
-        candidate=candidate,
-        baseline=journal.baseline,
-        metric=primary,
-        direction=goal.direction(primary),
-        observed_root=digest([request.identity, settings, samples]),
-        charged_through_measurement=usage,
-        costs={k: _reported(v) for k, v in bill.items()},
-        total_cost=_reported(charge),
-        panels=results,
-        reasons=reasons,
-        accepted=not reasons,
-        configurations=len(settings),
-    )
-    # A replay must be able to reconstruct a strict break-even decision even
-    # when multiple invoices together carry more digits than one float.
-    ratios = {
-        name: [amount.numerator, amount.denominator]
-        for name, amount in {**bill, "total": charge}.items()
-        if _units(_reported(amount)) != amount
-    }
-    if ratios:
-        result["cost_ratios"] = ratios
-    ledger.check()
-    return dict(result, root=digest(result))
+    return results, reasons

@@ -3785,7 +3785,7 @@
         "H-53",
         "E-25"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "DSC-016",
         "EVA-011",
@@ -3793,8 +3793,18 @@
       ],
       "acceptance": "Require disjoint independently checked inputs, fixed controls, bounded work and no further optimization. Preserve input identity and application constraints from the original plan.",
       "limit": "Host-supplied answers, independence and safety of repeated execution are assumptions.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "docs/tuning-followup.md",
+        "src/librsi/tuning/_follow_plan.py::design",
+        "src/librsi/tuning/study.py::Trial.prepare_followup",
+        "src/librsi/tuning/_binding.py::distinct_calls",
+        "tests/test_tuning_followup.py::test_refuse_reused_inputs_families_or_insufficient_authority_before_measurement",
+        "tests/test_tuning_followup.py::test_prior_hold_cannot_be_overridden_by_a_new_review",
+        "tests/test_tuning_followup.py::test_rechecks_capture_group_on_both_anonymous_and_renamed_families",
+        "tests/test_tuning_followup.py::test_reject_a_direct_control_that_aliases_distinct_requests_before_dispatch",
+        "tests/test_tuning_followup.py::test_completed_review_remains_bound_to_prices_references_and_direct_implementation"
+      ],
+      "effect": "not applicable"
     },
     "D-20": {
       "title": "Measure the recommended path under real serving and monitoring costs",
@@ -3803,16 +3813,31 @@
         "H-56",
         "H-57"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "DSC-016",
         "EVA-011",
         "EVA-012"
       ],
       "acceptance": "Run a separate opt-in trial against direct paths. Include lookup and execution, report protected or subgroup losses, and charge original and new work once. Enforce cancellation and prohibit deployment.",
-      "limit": "A follow-up on a registered panel gives local experimental evidence, not field adoption authority.",
-      "refs": [],
-      "effect": "untested"
+      "limit": "The later handle can withhold advice. It cannot change the original trial or deploy changes. Costs of waiting, implementation and unmetered resources inside trusted callbacks require host estimates.",
+      "refs": [
+        "docs/tuning-followup.md",
+        "src/librsi/tuning/followup.py::FollowUp.run",
+        "src/librsi/tuning/followup.py::_Measurement.observe",
+        "src/librsi/autonomous/impact.py::_comparisons",
+        "tests/test_tuning_followup.py::test_paid_followup_binds_every_group_and_both_bills_without_adopting",
+        "tests/test_tuning_followup.py::test_elapsed_objective_charges_real_lookup_at_its_independent_group_size",
+        "tests/test_tuning_followup.py::test_followup_correctness_blocks_a_cheaper_method_on_later_data",
+        "tests/test_tuning_followup.py::test_stopping_inside_an_operation_preserves_actual_spend_and_exhausts_the_panel",
+        "tests/test_tuning_followup.py::test_two_previews_cannot_dispatch_the_same_unfinished_window",
+        "tests/test_tuning_followup.py::test_reopen_recovers_without_calls_and_reserves_families_for_later_native_search",
+        "tests/test_tuning_followup.py::test_fresh_direct_control_can_refuse_a_strong_setting_after_prior_verification",
+        "tests/test_tuning_followup.py::test_regressions_are_charged_but_never_add_to_the_sample_size",
+        "tests/test_tuning_followup.py::test_foreign_operation_uses_the_same_validation_and_charges_one_call_each",
+        "tests/test_tuning_followup.py::test_routed_comparison_charges_fallback_and_loses_to_direct_on_long_orders"
+      ],
+      "effect": "not applicable"
     },
     "E-26": {
       "title": "Specify a fresh matched cost check for project screening",

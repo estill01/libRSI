@@ -4,7 +4,9 @@ A better setting can cost more to find than it ever saves. A change that
 wins on ordinary inputs can also regress under load. Add an `ImpactPolicy`
 to reserve a **final, fresh comparison** before making a recommendation.
 It uses the same native ledger and protected evidence as the original
-search. No result grants deployment authority.
+search. No result grants deployment authority. Once a recommendation passes,
+a [follow-up](tuning-followup.md) can compare the actual cost of using it
+against fixed settings or an independent function on fresh requests.
 
 ## A complete example
 

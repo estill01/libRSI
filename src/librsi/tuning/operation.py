@@ -215,4 +215,10 @@ def prepare_operation(
         current()
 
     plan = FrozenMap({**trial.plan, "operation": protocol, "project_root": root})
-    return replace(trial, plan=plan, _check=check)
+
+    def validate(row: Case) -> None:
+        _encode(row.value, _LIMIT // 2, depth=1)
+
+    return replace(
+        trial, plan=plan, _check=check, _source=replace(trial._source, validate=validate)
+    )

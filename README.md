@@ -19,6 +19,7 @@ the result and how much to spend. You can work entirely offline.
 | A trusted Python workflow and a few replayable functions | [Measure where time goes and find tunable settings](docs/tuning-scout.md). |
 | An explicit objective, examples and a correctness check | [Tune a function](docs/tuning.md) or [call an operation in another language](docs/tuning-operation.md). |
 | An improvement that helps only some requests | [Test bounded settings by request size](docs/tuning-route.md). |
+| A qualified recommendation | [Measure it on fresh traffic against direct alternatives](docs/tuning-followup.md), including the cost of looking up advice. |
 | Several complete searches on the same small menu | [Reuse the strongest configurations](docs/search-history.md) while retaining a local fallback. |
 | A request in natural language | [Bind it to a registered target and metric](docs/grounded-intake.md). |
 | A proposal from another project | [Check the definitions and local evidence](docs/exchange-recipient.md) before trying it. |
