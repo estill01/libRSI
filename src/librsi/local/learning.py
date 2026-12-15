@@ -73,10 +73,21 @@ def _strategy_snapshot(target: TargetRef, configuration: Mapping[str, Any]) -> T
     )
 
 
-def _bound_record(ref: ArtifactRef, content: bytes) -> SemanticRecord:
-    """Check canonical identity after the artifact store verifies and expands bytes."""
+def _bound_record(
+    ref: ArtifactRef, content: bytes, *, expected: SemanticRecord | None = None
+) -> SemanticRecord:
+    """Check a verified, expanded artifact against its name and optional replay.
+
+    Supply expected only from an independently verified native history. Reuse
+    that record after comparing every byte, including non-identity metadata.
+    """
     compressed = ref.artifact_id.endswith(".zlib")
-    record = deserialize_record(content.decode("utf-8"))
+    if expected is None:
+        record = deserialize_record(content.decode("utf-8"))
+    else:
+        if serialize_record(expected).encode("utf-8") != content:
+            raise ValueError("learning artifact bytes differ from runtime replay")
+        record = expected
     stem = f"records/{record.record_type}/{record.root}"
     name = f"{stem}.json.zlib" if compressed else f"{stem}.json"
     if (
