@@ -1077,6 +1077,7 @@
         "H-42",
         "H-43",
         "H-44",
+        "H-45",
         "R-01",
         "R-04",
         "R-05",
@@ -2471,6 +2472,7 @@
         "H-42",
         "H-43",
         "H-44",
+        "H-45",
         "D-10",
         "D-12",
         "R-10",
@@ -2545,6 +2547,29 @@
         "tests/test_audit_plan.py::test_check_locations_cover_each_cited_test_including_delegated_cases",
         "tests/test_audit_assertion_sites.py::test_rechecks_current_bytes_and_rejects_bare_or_disappeared_tests",
         "tests/test_audit_assertion_sites.py::test_only_verified_scenario_helpers_supply_wrapper_ranges"
+      ],
+      "effect": "not applicable"
+    },
+    "H-45": {
+      "title": "Keep profiling and control discovery fresh across interpreter versions",
+      "needs": [
+        "D-12"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-089"
+      ],
+      "acceptance": "Compare loaded and declared choices before replay, clear abandoned callbacks without disturbing another profiler and compile each module at most once per matching pass.",
+      "limit": "The focused cases ran on CPython 3.12.14, 3.13.5 and 3.14.10. In a local 27,940-byte module with 64 approved functions, full-length compile or parse events went from 262 to 10. A deferred Python 3.14 declaration can hide an in-place edit to a cached annotation dictionary. Use a stable trusted application and review the frozen options.",
+      "refs": [
+        "docs/tuning-scout.md",
+        "src/librsi/tuning/scouting.py::_checked_controls",
+        "src/librsi/tuning/profiling.py::_monitor",
+        "tests/test_tuning_scout.py::test_scout_rejects_stale_literal_choices_before_the_replay",
+        "tests/test_tuning_scout.py::test_scout_checks_literal_controls_without_evaluating_other_annotations",
+        "tests/test_tuning_scout.py::test_scout_compiles_each_module_once_per_inventory_and_rechecks_defaults",
+        "tests/test_tuning_scout.py::test_abandoned_profiler_slot_releases_callbacks_and_allows_retry",
+        "tests/test_tuning_scout.py::test_collection_cleanup_leaves_new_profiler_owner_in_place"
       ],
       "effect": "not applicable"
     }

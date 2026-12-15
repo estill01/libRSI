@@ -95,6 +95,21 @@ else:
    verification stores up to three times, giving at most 120 calls.
    The host owns both original replays and their separate costs.
 
+## Changing an application between replays
+
+Reload the module and create a fresh ranking after changing declarations,
+code or defaults. Scouting compares the source declarations with the
+callable both before and after profiling. Use direct `Literal[...]` or
+`typing.Literal[...]` declarations with simple values. A checked module
+index is shared within each pass and discarded before the next pass.
+
+On Python 3.14, functions without `from __future__ import annotations`
+can evaluate annotations lazily. Scouting uses the string form to avoid
+executing those expressions. An in-place edit to a previously materialized
+`__annotations__` dictionary may be invisible in that form. Keep declarations
+stable. Inspect `ranking.controls` and approve every option before capture.
+The window uses those frozen options.
+
 ## Where collection stops
 
 Use CPython 3.12–3.14 with an available `sys.monitoring` profiler slot.

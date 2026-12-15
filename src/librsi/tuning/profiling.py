@@ -5,6 +5,7 @@ from __future__ import annotations
 import inspect
 import sys
 from collections.abc import Callable, Sequence
+from contextlib import suppress
 from dataclasses import dataclass, replace
 from pathlib import Path
 from sys import monitoring
@@ -76,9 +77,16 @@ def _monitor(
         result = workload()
         elapsed = perf_counter_ns() - started
     finally:
+        current = monitoring.get_tool(_SLOT)
+        lost = current != owner
+        if current is None:
+            # On 3.12 and 3.13 free_tool_id leaves handlers and event masks
+            # armed. Reserve the abandoned slot before touching any of them.
+            with suppress(ValueError):  # Another profiler may acquire it first.
+                monitoring.use_tool_id(_SLOT, owner)
         if monitoring.get_tool(_SLOT) == owner:
             expected = sum(callbacks) if code is None else _EVENTS.PY_UNWIND
-            lost = monitoring.get_events(_SLOT) != expected
+            lost |= monitoring.get_events(_SLOT) != expected
             if local and code is not None:
                 lost |= monitoring.get_local_events(_SLOT, code) != (
                     _EVENTS.PY_START | _EVENTS.PY_RETURN

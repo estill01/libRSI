@@ -1,6 +1,7 @@
 """Safe finite knob discovery on explicitly registered, trusted local functions."""
 
 from __future__ import annotations
+import __future__
 
 import ast
 import hashlib
@@ -34,6 +35,15 @@ def signature(fn: Fn) -> inspect.Signature:
     if sys.version_info >= (3, 14):
         from annotationlib import Format
 
+        # STRING asks the compiler's annotation function first, hiding
+        # edits to the published dictionary. Under the annotations future
+        # the compiler already returns inert strings. Read those directly.
+        if (
+            inspect.isfunction(fn)
+            and fn.__code__.co_flags & __future__.annotations.compiler_flag
+            and not hasattr(fn, "__wrapped__")
+        ):
+            return inspect.signature(fn, eval_str=False)
         return inspect.signature(fn, annotation_format=Format.STRING)
     return inspect.signature(fn, eval_str=False)
 
@@ -60,14 +70,21 @@ def _literal(annotation: Any) -> tuple[Any, ...]:
     return tuple(options)
 
 
+def _choices(annotation: Any, default: Any) -> tuple[Any, ...]:
+    options = _literal(annotation)
+    if any(type(default) is type(v) and default == v for v in options):
+        return options
+    return ()
+
+
 def parameters(fn: Fn) -> FrozenMap:
     """Identify finite keyword-only Literal choices. Other knobs require explicit space."""
     options = {}
     for name, p in signature(fn).parameters.items():
-        if p.kind == p.KEYWORD_ONLY and p.default is not p.empty:
-            values = _literal(p.annotation)
-            if values and any(type(p.default) is type(v) and p.default == v for v in values):
-                options[name] = values
+        if p.kind != p.KEYWORD_ONLY or p.default is p.empty:
+            continue
+        if values := _choices(p.annotation, p.default):
+            options[name] = values
     return FrozenMap(options)
 
 

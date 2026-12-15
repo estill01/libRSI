@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -9,12 +10,32 @@ from types import MappingProxyType
 from typing import Any
 
 from ..identity import FrozenMap
-from ._binding import Fn, bind_function, parameters, signature
+from ._binding import Fn, _choices, bind_function, parameters, signature
 from ._collection import _fixed
 from .activity import Opportunity
 from .capturing import Capture, capture
 from .profiling import ProfileReport, profile_workload
 from .project import Project
+
+
+def _checked_controls(function: Fn, declaration: ast.arguments) -> FrozenMap:
+    """Literal choices live outside function bytecode. Verify their source too."""
+    options = parameters(function)
+    expected = {}
+    for parameter, default in zip(declaration.kwonlyargs, declaration.kw_defaults, strict=True):
+        if default is None:
+            continue
+        node = parameter.annotation
+        annotation = None
+        if isinstance(node, ast.Subscript):
+            annotation = ast.unparse(node)
+        elif isinstance(node, ast.Constant) and type(node.value) is str:
+            annotation = node.value
+        if values := _choices(annotation, ast.literal_eval(default)):
+            expected[parameter.arg] = values
+    if options != expected:
+        raise ValueError("registered controls differ from inspected Literal declarations")
+    return options
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,14 +107,14 @@ def scout(
     functions: dict[str, Fn] = {}
     skipped: dict[str, str] = {}
     for function in allow:
-        name = snapshot._match(function, inventory)
+        name, declaration = snapshot._match(function, inventory)
         if name in functions or name in skipped:
             raise ValueError("register each operation once")
         sig = signature(function)
         if not _fixed(function, sig):
             skipped[name] = "variable-signature"
             continue
-        knobs = parameters(function)
+        knobs = _checked_controls(function, declaration)
         if not knobs:
             skipped[name] = "no-literal-controls"
             continue
@@ -118,7 +139,8 @@ def scout(
     # The workload itself can mutate code or options. Recheck the same snapshot.
     inventory = snapshot._current()
     for name, function in functions.items():
-        if snapshot._match(function, inventory) != name or parameters(function) != controls[name]:
+        component, declaration = snapshot._match(function, inventory)
+        if component != name or _checked_controls(function, declaration) != controls[name]:
             raise ValueError("registered controls changed during profiling")
     leads = report.rank(
         application=snapshot.application,

@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 931 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 936 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -133,12 +133,13 @@ Wave | Task | Needs | State | Effect
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
 7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | measured | mixed
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
-9 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, H-39, H-42, H-43, H-44, D-10, D-12, R-10, R-11, E-13 | planned | not applicable
-10 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
-10 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
-10 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | planned | not applicable
-11 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
-12 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
+10 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, H-39, H-42, H-43, H-44, H-45, D-10, D-12, R-10, R-11, E-13 | planned | not applicable
+11 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
+11 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
+11 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | planned | not applicable
+12 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
+13 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -444,7 +445,7 @@ Trusted plain functions and direct literal assertions only. The host owns global
 Related work includes B36, B46.
 
 - [`tuning-project.md`](../../../docs/tuning-project.md)
-- [`Project.bind`](../../../src/librsi/tuning/project.py#L107)
+- [`Project.bind`](../../../src/librsi/tuning/project.py#L131)
 - [`select`](../../../src/librsi/tuning/selection.py#L26)
 - [`test_a_faster_incompatible_method_is_not_efficacy_evidence`](../../../tests/test_tuning_project.py#L47)
 - [`test_contracts_cannot_become_holdouts_or_bypass_the_call_cap`](../../../tests/test_tuning_project.py#L125)
@@ -1198,7 +1199,7 @@ Use a fresh study and independent cases for changed callable conventions. Host d
 
 Related work includes B36, B46.
 
-- [`validate_calls`](../../../src/librsi/tuning/_binding.py#L175)
+- [`validate_calls`](../../../src/librsi/tuning/_binding.py#L192)
 - [`Recommendation.net_lower`](../../../src/librsi/tuning/study.py#L153)
 - [`test_pricing_preserves_exact_decimal_break_even_and_refuses_overflow`](../../../tests/test_tuning_study.py#L259)
 - [`test_case_representation_and_shared_containers_cannot_replay_old_scores`](../../../tests/test_tuning_study.py#L299)
@@ -1327,7 +1328,7 @@ By default at least half of all observed self time must map to the inspected app
 
 Related work includes B36, B46.
 
-- [`ProfileReport.rank`](../../../src/librsi/tuning/profiling.py#L145)
+- [`ProfileReport.rank`](../../../src/librsi/tuning/profiling.py#L153)
 - [`select`](../../../src/librsi/tuning/selection.py#L26)
 - [`tuning-profile.md`](../../../docs/tuning-profile.md)
 - [`test_choose_measured_profile_under_budget_before_running`](../../../tests/test_tuning_profile.py#L405)
@@ -1643,7 +1644,7 @@ CPython monitoring observes explicitly approved, synchronous module-level code. 
 
 Related work includes B36, B46.
 
-- [`scout`](../../../src/librsi/tuning/scouting.py#L62)
+- [`scout`](../../../src/librsi/tuning/scouting.py#L83)
 - [`collect`](../../../src/librsi/tuning/_collection.py#L111)
 - [`Capture.collect`](../../../src/librsi/tuning/capturing.py#L344)
 - [`run.py`](../../../examples/stockroom/run.py)
@@ -1654,10 +1655,10 @@ Related work includes B36, B46.
 - [`test_capture_thread_depth_drops_and_cleanup`](../../../tests/test_tuning_scout.py#L147)
 - [`test_ambiguous_alias_never_supplies_examples_or_breaks_workload`](../../../tests/test_tuning_scout.py#L179)
 - [`test_workload_cancellation_and_exception_keep_the_original_callable`](../../../tests/test_tuning_scout.py#L195)
-- [`test_disabling_local_events_cannot_silently_truncate_evidence`](../../../tests/test_tuning_scout.py#L246)
-- [`test_frame_access_refusal_never_changes_the_workload`](../../../tests/test_tuning_scout.py#L262)
-- [`test_scout_limits_a_measured_shortlist_and_preserves_provenance`](../../../tests/test_tuning_scout.py#L280)
-- [`test_stockroom_oracle_checks_multiplicity_absence_and_order`](../../../tests/test_tuning_scout.py#L309)
+- [`test_disabling_local_events_cannot_silently_truncate_evidence`](../../../tests/test_tuning_scout.py#L373)
+- [`test_frame_access_refusal_never_changes_the_workload`](../../../tests/test_tuning_scout.py#L389)
+- [`test_scout_limits_a_measured_shortlist_and_preserves_provenance`](../../../tests/test_tuning_scout.py#L407)
+- [`test_stockroom_oracle_checks_multiplicity_absence_and_order`](../../../tests/test_tuning_scout.py#L436)
 
 ### R-13
 
@@ -1716,3 +1717,22 @@ Related work includes DSC-090.
 - [`test_check_locations_cover_each_cited_test_including_delegated_cases`](../../../tests/test_audit_plan.py#L144)
 - [`test_rechecks_current_bytes_and_rejects_bare_or_disappeared_tests`](../../../tests/test_audit_assertion_sites.py#L49)
 - [`test_only_verified_scenario_helpers_supply_wrapper_ranges`](../../../tests/test_audit_assertion_sites.py#L89)
+
+### H-45
+
+**Keep profiling and control discovery fresh across interpreter versions**
+
+Compare loaded and declared choices before replay, clear abandoned callbacks without disturbing another profiler and compile each module at most once per matching pass.
+
+The focused cases ran on CPython 3.12.14, 3.13.5 and 3.14.10. In a local 27,940-byte module with 64 approved functions, full-length compile or parse events went from 262 to 10. A deferred Python 3.14 declaration can hide an in-place edit to a cached annotation dictionary. Use a stable trusted application and review the frozen options.
+
+Related work includes DSC-089.
+
+- [`tuning-scout.md`](../../../docs/tuning-scout.md)
+- [`_checked_controls`](../../../src/librsi/tuning/scouting.py#L21)
+- [`_monitor`](../../../src/librsi/tuning/profiling.py#L49)
+- [`test_scout_rejects_stale_literal_choices_before_the_replay`](../../../tests/test_tuning_scout.py#L234)
+- [`test_scout_checks_literal_controls_without_evaluating_other_annotations`](../../../tests/test_tuning_scout.py#L243)
+- [`test_scout_compiles_each_module_once_per_inventory_and_rechecks_defaults`](../../../tests/test_tuning_scout.py#L267)
+- [`test_abandoned_profiler_slot_releases_callbacks_and_allows_retry`](../../../tests/test_tuning_scout.py#L300)
+- [`test_collection_cleanup_leaves_new_profiler_owner_in_place`](../../../tests/test_tuning_scout.py#L329)

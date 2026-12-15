@@ -17,24 +17,44 @@ from ..discovery.understand import ApplicationMap, literal_examples, understand
 from ._binding import Fn
 from ._cases import Case
 
+type _Module = dict[tuple[int, str], tuple[CodeType, ast.arguments]]
 
-def _defaults_match(text: str, function: Fn) -> bool:
+
+def _compile_module(data: bytes, filename: Path) -> _Module:
+    """Index top-level definitions without importing or executing the module."""
+    text = data.decode("utf-8-sig")
+    declarations = {
+        (node.lineno, node.name): node.args
+        for node in ast.parse(text, filename=str(filename)).body
+        if isinstance(node, ast.FunctionDef)
+    }
+    module = compile(text, str(filename), "exec", dont_inherit=True)
+    return {
+        key: (item, declarations[key])
+        for item in module.co_consts
+        if isinstance(item, CodeType)
+        and (key := (item.co_firstlineno, item.co_name)) in declarations
+    }
+
+
+@dataclass(slots=True, repr=False)
+class _Inventory:
+    """Only one verified inventory can share its module index."""
+
+    files: dict[str, bytes]
+    modules: dict[Path, _Module] = field(default_factory=dict, init=False)
+
+
+def _defaults_match(args: ast.arguments, function: Fn) -> bool:
     """Defaults live in the module code, outside the function bytecode."""
-    for node in ast.parse(text).body:
-        if (
-            isinstance(node, ast.FunctionDef)
-            and node.lineno == function.__code__.co_firstlineno
-            and node.name == function.__code__.co_name
-        ):
-            positional = tuple(ast.literal_eval(expr) for expr in node.args.defaults)
-            named = {
-                arg.arg: ast.literal_eval(expr)
-                for arg, expr in zip(node.args.kwonlyargs, node.args.kw_defaults, strict=True)
-                if expr is not None
-            }
-            actual = (function.__defaults__ or (), function.__kwdefaults__ or {})
-            return marshal.dumps((positional, named), 2) == marshal.dumps(actual, 2)
-    return False
+    positional = tuple(ast.literal_eval(expr) for expr in args.defaults)
+    named = {
+        arg.arg: ast.literal_eval(expr)
+        for arg, expr in zip(args.kwonlyargs, args.kw_defaults, strict=True)
+        if expr is not None
+    }
+    actual = (function.__defaults__ or (), function.__kwdefaults__ or {})
+    return marshal.dumps((positional, named), 2) == marshal.dumps(actual, 2)
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,7 +73,7 @@ class Project:
         patterns = tuple(exclude)
         return cls(path, understand(path, exclude=patterns), patterns)
 
-    def _current(self) -> dict[str, bytes]:
+    def _current(self) -> _Inventory:
         if any(p.is_symlink() for p in self.directory.parents):
             raise ValueError("project path changed since inspection")
         entries = _inventory(self.directory, self.exclude)
@@ -61,13 +81,13 @@ class Project:
             k: hashlib.sha256(v).hexdigest() for k, v in entries.items()
         } != self.application.inspection.files:
             raise ValueError("project changed since inspection")
-        return entries
+        return _Inventory(entries)
 
     def check(self) -> None:
         """Refuse a stale result on reopen or before a local decision."""
         self._current()
 
-    def _match(self, function: Fn, entries: dict[str, bytes]) -> str:
+    def _match(self, function: Fn, entries: _Inventory) -> tuple[str, ast.arguments]:
         """Resolve a callable in a single inspected snapshot without reading test inputs."""
         if not inspect.isfunction(function):
             raise TypeError("bind a plain synchronous module-level function")
@@ -92,21 +112,25 @@ class Project:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", SyntaxWarning)
                 warnings.simplefilter("ignore", DeprecationWarning)
-                text = entries[row["path"]].decode("utf-8-sig")
-                module = compile(text, str(filename), "exec", dont_inherit=True)
-                defaults = _defaults_match(text, function)
+                if filename not in entries.modules:
+                    entries.modules[filename] = _compile_module(
+                        entries.files[row["path"]], filename
+                    )
+                declaration = entries.modules[filename].get((code.co_firstlineno, code.co_name))
+                defaults = declaration is not None and _defaults_match(declaration[1], function)
         except (SyntaxError, ValueError, RecursionError, TypeError):
             raise ValueError("could not verify the loaded function against this source") from None
-        if not defaults or not any(
-            isinstance(item, CodeType) and marshal.dumps(item, 2) == marshal.dumps(code, 2)
-            for item in module.co_consts
+        if (
+            declaration is None
+            or not defaults
+            or marshal.dumps(declaration[0], 2) != marshal.dumps(code, 2)
         ):
             raise ValueError("loaded function differs from inspected source")
-        return str(row["id"])
+        return str(row["id"]), declaration[1]
 
     def bind(self, function: Fn) -> tuple[str, tuple[Case, ...]]:
         """Match the supplied function, its source bytes and the independent inventory."""
-        name = self._match(function, self._current())
+        name, _ = self._match(function, self._current())
         fixtures = literal_examples(
             self.directory, name, expected_root=self.application.root, exclude=self.exclude
         )
