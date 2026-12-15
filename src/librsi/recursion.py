@@ -260,12 +260,17 @@ def optimize_selector(
     """Propose a per-investigation revision. Never activate a persistent component.
 
     Both arms receive the same downstream task seeds and evaluation limits.
-    Distinct workload identities are required at every split. The host remains
-    responsible for ensuring that the IDs identify independent tasks.
+    Each workload identity, including the children of lifted problems, must
+    occur once. Only the host can identify distinct names for the same data.
     """
-    collection = (*development, *held_out)
-    if len({p.name for p in collection}) != len(collection):
-        raise ValueError("recursive tasks must have unique, disjoint identities")
+    seen: set[str] = set()
+    for problem in (*development, *held_out):
+        node: SelectorProblem | None = problem
+        while node is not None:
+            if node.name in seen:
+                raise ValueError("recursive tasks must have unique, disjoint identities")
+            seen.add(node.name)
+            node = node.child
     if len(held_out) < 2 or not development:
         raise ValueError("recursive study needs development and two unseen tasks")
     current = FrozenMap({**selector_defaults(), **(initial or {})})

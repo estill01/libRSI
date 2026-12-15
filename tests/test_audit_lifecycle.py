@@ -3,6 +3,7 @@
 import json
 from collections.abc import Mapping
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -13,8 +14,9 @@ from librsi.experimental import paired_effect
 from librsi.identity import canonical_json, digest
 from librsi.lifecycle import Lifecycle, RequalificationRequired
 from librsi.longitudinal import EffectivenessPolicy, Observation
+from librsi.recursion import SelectorProblem, optimize_selector
 from librsi.resources import Budget, Ledger
-from librsi.search import Hybrid, Real, search
+from librsi.search import Hybrid, Real, Space, search
 from librsi.sessions.studies import ScorerPreparation
 from tests.test_autonomous import parameters
 from tests.test_calibrated_evaluation import calibration, unused
@@ -219,3 +221,44 @@ def test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks() -> Non
     comparison = paired_effect(deltas)
     assert comparison.n == 3 and comparison.mean == pytest.approx(sum(deltas) / 3)
     assert digest(development.selector) == revision
+
+
+def test_structure_alone_changes_discovery_ranking_after_reopen(tmp_path: Path) -> None:
+    path = tmp_path / "shapes.sqlite"
+    with DiscoveryLibrary(path, context="owner") as library:
+        first, second = (
+            library.record(
+                kind="strategy",
+                family="ranking",
+                run_id=name,
+                procedure={name: {"weights": [1, 2]}},
+                gain=1,
+            )
+            for name in ("prefix", "suffix")
+        )
+    with DiscoveryLibrary(path, context="owner") as library:
+        retrieve = partial(library.retrieve, kind="strategy", family="ranking")
+        assert retrieve() == (second, first)
+        assert retrieve(structure={"prefix": {"weights": [8]}}) == (first, second)
+        assert retrieve(structure={"suffix": {"weights": [8]}}) == (second, first)
+
+
+def test_recursive_panels_reject_shared_children_before_spending() -> None:
+    calls = []
+
+    def measure(config: Mapping[str, float]) -> tuple[float]:
+        calls.append(config["x"])
+        return (config["x"],)
+
+    leaf = SelectorProblem("base", Space({"x": Real(0, 1)}), measure, (0.0,), 2)
+    fresh = replace(leaf, name="other")
+    wrapped = leaf.lift(2)
+    for train, held in (
+        (leaf, wrapped),
+        (wrapped, replace(wrapped, name="another-wrapper")),
+        (replace(wrapped, name=leaf.name), replace(leaf, name="third")),
+    ):
+        account = Ledger(Budget(evaluations=64))
+        with pytest.raises(ValueError, match="disjoint"):
+            optimize_selector([train], [held, fresh], ledger=account)
+        assert not calls and account.usage["evaluations"] == 0
