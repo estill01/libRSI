@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1298 distinct tests across the reviews and work register, including 485 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1301 distinct tests across the reviews and work register, including 488 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,19 +37,20 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1011 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1014 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-35
+**Locally actionable** · D-23, E-36
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-35, X-03, X-04
-2. R-02, X-05
-3. R-03
+1. D-23, E-36, X-03, X-04
+2. E-37, R-23, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -173,13 +174,16 @@ Wave | Task | Needs | State | Effect
 10 | [E-34](#e-34) Evaluate a local opportunity choice on the framework's own storage | D-22, H-72, H-73 | reviewed | untested
 11 | [D-15](#d-15) Learn bounded setting changes from request sizes | D-14, D-12 | checked | not applicable
 11 | [D-17](#d-17) Preserve captured inputs through request corrections and check explicit project settings | D-12, D-13 | checked | not applicable
-11 | [E-35](#e-35) Compare measured storage returns and actual restoration on fresh search results | E-34 | active | untested
+11 | [E-35](#e-35) Compare measured storage returns and actual restoration on fresh search results | E-34 | measured | mixed
 11 | [H-46](#h-46) Challenge contextual proposals against direct policies before use | E-16, H-40 | checked | not applicable
 11 | [H-50](#h-50) Compare recursive investment to direct methods that stop early | E-14, E-16 | checked | not applicable
 12 | [D-18](#d-18) Resolve multiple requests with a shared source check | D-15 | checked | not applicable
 12 | [D-21](#d-21) Find settings in existing functions with an explicit menu | D-12, D-17 | checked | not applicable
+12 | [D-23](#d-23) Price a small paired pilot before choosing a larger trial | D-22, E-35 | active | not applicable
+12 | [E-36](#e-36) Freeze a comparison of pilot pricing and simpler direct policies | E-35 | planned | untested
 12 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, H-46, R-10, R-11 | checked | not applicable
 13 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | measured | mixed
+13 | [E-37](#e-37) Measure where a priced pilot helps and where its cost dominates | D-23, E-36 | planned | untested
 13 | [H-53](#h-53) Match every charged request to the behavior the host would serve | D-14, D-15, D-18 | checked | not applicable
 13 | [H-54](#h-54) Avoid scanning unchanged project content on every advisory lookup | H-45, D-18 | checked | not applicable
 13 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | checked | not applicable
@@ -224,8 +228,9 @@ Wave | Task | Needs | State | Effect
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
 33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, D-22, E-34 | checked | not applicable
-34 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
-35 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, R-22 | planned | not applicable
+35 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+36 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -3446,8 +3451,57 @@ Related work includes ECO-008, AUD-009.
 
 Apply the frozen protocol to the installed candidate. Keep every loss, report file-volume break-even and compare the forecast to the alternative.
 
-The benchmark prices final file bytes separately from noisy timing, without automatic adoption.
+The first choice leaves 53.65 MB of projected file savings unused. Two of 48 short answers grew. There is no measured overall latency gain or field qualification.
 
 Related work includes ECO-008, AUD-009.
 
 - [`runtime_observe.py`](../../../docs/implementation/audit/runtime_observe.py)
+- [`runtime-results.md`](../../../docs/implementation/audit/runtime-results.md)
+- [`review`](../../../docs/implementation/audit/review_runtime.py#L193)
+- [`ledger`](../../../docs/implementation/audit/review_runtime.py#L101)
+- [`test_both_prices_and_every_loss_on_fresh_orders`](../../../tests/test_audit_storage_panel.py#L8)
+- [`test_storage_panel_rejects_replacement_and_content_mismatch`](../../../tests/test_audit_storage_panel.py#L26)
+- [`test_cannot_hide_a_file_or_rewrite_the_original_decision`](../../../tests/test_audit_storage_panel.py#L46)
+- [`storage-eabcdef-312.json.gz`](../../../docs/implementation/audit/evidence/storage-eabcdef-312.json.gz)
+- [`storage-eabcdef-313.json.gz`](../../../docs/implementation/audit/evidence/storage-eabcdef-313.json.gz)
+- [`storage-eabcdef-314.json.gz`](../../../docs/implementation/audit/evidence/storage-eabcdef-314.json.gz)
+
+### D-23
+
+**Price a small paired pilot before choosing a larger trial**
+
+Allow a separately authorized, bounded comparison of approved settings on disjoint inputs. Retain losses and vetoes, charge the pilot and choose at most one later trial. Preserve qualification and leave the active settings alone.
+
+An exploratory estimate is conditional on the available inputs and cannot stand in for verification.
+
+Related work includes ECO-008, AUD-009, EVA-012.
+
+### E-36
+
+**Freeze a comparison of pilot pricing and simpler direct policies**
+
+Use new groups and a changed mix. Compare against doing nothing, the original forecast and simple direct alternatives under explicit prices.
+
+The first comparison informed this design. It cannot supply new evaluation data.
+
+Related work includes ECO-008, AUD-009.
+
+### E-37
+
+**Measure where a priced pilot helps and where its cost dominates**
+
+Measure all policies as registered, including pilot overhead and any negative results. Report conditions where a direct option is preferable.
+
+Local tasks can test the ranking logic and accounting. They cannot prove general field effectiveness.
+
+Related work includes ECO-008, AUD-009.
+
+### R-23
+
+**Rebuild and verify latest opportunity selection from a clean consumer**
+
+Check both source artifacts, the isolated selection, and the separation between pilot evidence and independent qualification.
+
+Selected local checks cannot establish deployment or general compatibility.
+
+Related work includes DEP-004, REV-4, DSC-089.

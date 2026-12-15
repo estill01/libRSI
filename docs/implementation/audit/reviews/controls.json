@@ -521,7 +521,10 @@
       "src/librsi/tuning/priorities.py::prioritize",
       "src/librsi/tuning/priorities.py::TrialEstimate._ceiling",
       "src/librsi/tuning/priorities.py::TrialDecision.run",
-      "src/librsi/tuning/selection.py::_candidates"
+      "src/librsi/tuning/selection.py::_candidates",
+      "docs/implementation/audit/runtime-results.md",
+      "docs/implementation/audit/review_runtime.py::review",
+      "docs/implementation/audit/review_runtime.py::ledger"
     ],
     "tests": [
       "tests/test_resources.py::test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search",
@@ -538,10 +541,12 @@
       "tests/test_tuning_priorities.py::test_positive_forecast_does_not_weaken_qualification_or_retry_the_runner_up",
       "tests/test_tuning_priorities.py::test_inadequate_dropped_or_cancelled_work_cannot_consume_an_alternative",
       "tests/test_tuning_priorities.py::test_declared_utility_requires_a_ceiling_and_retains_failed_history",
-      "tests/test_tuning_priorities.py::test_measured_upper_bound_keeps_an_indivisible_unit_and_blocks_ties"
+      "tests/test_tuning_priorities.py::test_measured_upper_bound_keeps_an_indivisible_unit_and_blocks_ties",
+      "tests/test_audit_storage_panel.py::test_both_prices_and_every_loss_on_fresh_orders",
+      "tests/test_audit_storage_panel.py::test_cannot_hide_a_file_or_rewrite_the_original_decision"
     ],
     "verdict": "covered",
-    "finding": "The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance. Selection now uses the unrounded figures for affordability, comparison with the minimum net, and ranking. Tests distinguish a tied amount from the next unit even above 2**53. A route that exceeds the remaining allowance by a small confirmation fee no longer displaces an affordable one. The funded route reaches qualification. A measured workload with two candidate trials selects the smaller workload because its expected net benefit is higher. A call cap, missing coverage, dropped observations, prior stagnation, or a failed qualification prevents further calls outside the approved trial.",
+    "finding": "The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance. Selection now uses the unrounded figures for affordability, comparison with the minimum net, and ranking. Tests distinguish a tied amount from the next unit even above 2**53. A route that exceeds the remaining allowance by a small confirmation fee no longer displaces an affordable one. The funded route reaches qualification. A measured workload with two candidate trials selects the smaller workload because its expected net benefit is higher. A call cap, missing coverage, dropped observations, prior stagnation, or a failed qualification prevents further calls outside the approved trial. The decision correctly maximized its own forecast in a real database exercise but missed the better return by 53.65 MB in projected file volume. The independent review charges each plan for all 57 files it used.",
     "gap": ""
   },
   "ECO-009": {

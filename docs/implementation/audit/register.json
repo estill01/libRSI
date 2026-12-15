@@ -1063,6 +1063,7 @@
         "D-20",
         "D-21",
         "D-22",
+        "D-23",
         "E-02",
         "E-04",
         "E-05",
@@ -1093,6 +1094,8 @@
         "E-33",
         "E-34",
         "E-35",
+        "E-36",
+        "E-37",
         "H-10",
         "H-11",
         "H-12",
@@ -1180,6 +1183,7 @@
         "R-20",
         "R-21",
         "R-22",
+        "R-23",
         "X-01",
         "X-02",
         "X-06",
@@ -4821,17 +4825,91 @@
       "needs": [
         "E-34"
       ],
-      "state": "active",
+      "state": "measured",
       "links": [
         "ECO-008",
         "AUD-009"
       ],
       "acceptance": "Apply the frozen protocol to the installed candidate. Keep every loss, report file-volume break-even and compare the forecast to the alternative.",
-      "limit": "The benchmark prices final file bytes separately from noisy timing, without automatic adoption.",
+      "limit": "The first choice leaves 53.65 MB of projected file savings unused. Two of 48 short answers grew. There is no measured overall latency gain or field qualification.",
       "refs": [
-        "docs/implementation/audit/runtime_observe.py"
+        "docs/implementation/audit/runtime_observe.py",
+        "docs/implementation/audit/runtime-results.md",
+        "docs/implementation/audit/review_runtime.py::review",
+        "docs/implementation/audit/review_runtime.py::ledger",
+        "tests/test_audit_storage_panel.py::test_both_prices_and_every_loss_on_fresh_orders",
+        "tests/test_audit_storage_panel.py::test_storage_panel_rejects_replacement_and_content_mismatch",
+        "tests/test_audit_storage_panel.py::test_cannot_hide_a_file_or_rewrite_the_original_decision",
+        "docs/implementation/audit/evidence/storage-eabcdef-312.json.gz",
+        "docs/implementation/audit/evidence/storage-eabcdef-313.json.gz",
+        "docs/implementation/audit/evidence/storage-eabcdef-314.json.gz"
       ],
+      "effect": "mixed"
+    },
+    "D-23": {
+      "title": "Price a small paired pilot before choosing a larger trial",
+      "needs": [
+        "D-22",
+        "E-35"
+      ],
+      "state": "active",
+      "links": [
+        "ECO-008",
+        "AUD-009",
+        "EVA-012"
+      ],
+      "acceptance": "Allow a separately authorized, bounded comparison of approved settings on disjoint inputs. Retain losses and vetoes, charge the pilot and choose at most one later trial. Preserve qualification and leave the active settings alone.",
+      "limit": "An exploratory estimate is conditional on the available inputs and cannot stand in for verification.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "E-36": {
+      "title": "Freeze a comparison of pilot pricing and simpler direct policies",
+      "needs": [
+        "E-35"
+      ],
+      "state": "planned",
+      "links": [
+        "ECO-008",
+        "AUD-009"
+      ],
+      "acceptance": "Use new groups and a changed mix. Compare against doing nothing, the original forecast and simple direct alternatives under explicit prices.",
+      "limit": "The first comparison informed this design. It cannot supply new evaluation data.",
+      "refs": [],
       "effect": "untested"
+    },
+    "E-37": {
+      "title": "Measure where a priced pilot helps and where its cost dominates",
+      "needs": [
+        "D-23",
+        "E-36"
+      ],
+      "state": "planned",
+      "links": [
+        "ECO-008",
+        "AUD-009"
+      ],
+      "acceptance": "Measure all policies as registered, including pilot overhead and any negative results. Report conditions where a direct option is preferable.",
+      "limit": "Local tasks can test the ranking logic and accounting. They cannot prove general field effectiveness.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "R-23": {
+      "title": "Rebuild and verify latest opportunity selection from a clean consumer",
+      "needs": [
+        "D-23",
+        "R-22"
+      ],
+      "state": "planned",
+      "links": [
+        "DEP-004",
+        "REV-4",
+        "DSC-089"
+      ],
+      "acceptance": "Check both source artifacts, the isolated selection, and the separation between pilot evidence and independent qualification.",
+      "limit": "Selected local checks cannot establish deployment or general compatibility.",
+      "refs": [],
+      "effect": "not applicable"
     }
   }
 }
