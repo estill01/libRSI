@@ -93,3 +93,24 @@ The original local journals supplied the terminal, request and proposal
 identities. Their digests bind the aggregate to that inspection. The
 public receipt alone cannot regenerate the completion, independently
 attest to weights or timings, or reproduce every private journal record.
+
+## Inspect the study
+
+Open **Demonstrations → Why two model proposals were held** in Observatory
+(`#workers`). Expand a result for its four losses and the original
+comparison record. Change the setting and forecast under **What if the
+forecast is wrong?** to see the capped assignments. Reconstructed inputs
+come from the fixed design. The browser cannot change the simulated
+decision. The same projection ships in the standalone recording.
+
+The [focused browser check](../browser.py) (`--only workers`) compared all
+seven recorded criteria and 420 reconstructed assignments with the receipt
+and a separate enumeration. It checked desktop and 360 px layouts, a
+keyboard path, reload with a selected diagnostic, the packaged file against
+the original bytes, a rejected altered response and GET-only activity.
+The two original stores were also watched separately in read-only mode.
+Their 11 and 16 step exports matched the two terminal result and active
+strategy references. The model had two failed training comparisons. The
+direct arm had five passing comparisons including verification. A reasoning
+call represents an invocation of a proposer, which may be an ordinary
+function. Only the model arm recorded provider usage in this study.

@@ -55,7 +55,14 @@ def render(records: list[Document]) -> str:
         features=dict(goals=False, native=False, connections=False, network=False),
     )
     data = (
-        canonical(dict(info=info, runs=records, retrieval=_asset("retrieval.json")))
+        canonical(
+            dict(
+                info=info,
+                runs=records,
+                retrieval=_asset("retrieval.json"),
+                workers=_asset("workers.json"),
+            )
+        )
         .decode()
         .replace("<", r"\u003c")
     )

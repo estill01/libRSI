@@ -1361,6 +1361,117 @@ def decisions(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def workers(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    resize(page, 1360)
+    requests = []
+    original = (Path(__file__).parent / "generation" / "typed-result.json").read_bytes()
+    saved = json.loads(original)
+
+    def capture(req):
+        requests.append((req.method, req.url))
+
+    with serve(binary, home, "--workspace", str(home / "workers"), "--read-only") as url:
+        visit(page, url, "demos")
+        page.on("request", capture)
+        click(page, "Why two model proposals were held", link=True)
+        expect(page.locator("#workerPanel")).to_have_value("ordinary")
+        assert page.request.get(url + "assets/workers.json").body() == original
+        assert page.locator(".workerTotal meter").evaluate_all("els=>els.map(e=>e.value)") == [
+            240,
+            240,
+            86,
+            149,
+        ]
+        expect(page.locator("main")).to_contain_text("2,701 of 6,782")
+        expect(page.locator("main")).to_contain_text("29.646 s of 30 s")
+        expect(page.locator("main")).to_contain_text("648 pairs")
+        shot(page, folder, "worker-proposals")
+        gates = saved["model"]["gate_criteria"] + saved["direct"]["gate_criteria"]
+        expect(page.locator(".workerCheck")).to_have_count(len(gates))
+        for i, gate in enumerate(gates):
+            row = page.locator(".workerCheck").nth(i)
+            row.locator("summary").first.press("Enter")
+            expect(row).to_contain_text(f"Lower bound {round(gate['effect_lower'], 3):g}")
+            assert json.loads(row.locator("pre").text_content()) == gate
+            if i == 1:
+                expect(row).to_contain_text("1, 2, 4, 8")
+                shot(page, folder, "worker-lower-bound")
+            row.locator("summary").first.press("Enter")
+        policies = [saved["direct"]["external"], saved["model"]["external"], saved["unchanged"]]
+        policies += [
+            p["external"] for name in ("model", "direct") for p in saved[name]["proposals"]
+        ]
+        for i, pair in enumerate([(4, 8), (1, 1), (1, 1), (2, 2), (3, 4), (6, 6), (4, 8)]):
+            page.locator("#workerPolicy").select_option(str(i))
+            for mode in ("ordinary", "shifted"):
+                page.locator("#workerPanel").select_option(mode)
+                current = policies[i][mode]
+                expect(page.locator("#workerBatches")).to_contain_text(
+                    f"{current['loss']} points lost"
+                )
+                if i == 0 and mode == "ordinary":
+                    page.locator(".workerTable summary").press("Enter")
+                    shot(page, folder, "worker-costs")
+                expected = []
+                for group, start in enumerate((1, 5)):
+                    for n in range(start, start + 5):
+                        for limit in (3, 6, 10):
+                            signal = group ^ (mode == "shifted")
+                            ask = pair[signal]
+                            served = min(ask, limit)
+                            idle = max(0, served - n)
+                            missed = max(0, n - served)
+                            expected.append(
+                                list(
+                                    map(
+                                        str,
+                                        [
+                                            ["Quiet", "Busy"][group],
+                                            ["Quiet", "Busy"][signal],
+                                            n,
+                                            limit,
+                                            ask,
+                                            served,
+                                            missed,
+                                            idle,
+                                            idle + 2 * missed,
+                                        ],
+                                    )
+                                )
+                            )
+                observed = page.locator(".workerTable tbody tr").evaluate_all(
+                    "els => els.map(el=>[...el.cells].map(td=>td.lastChild.textContent))"
+                )
+                assert observed == expected
+                assert sum(int(row[-1]) for row in observed) == current["loss"]
+        resize(page, 360)
+        page.reload()
+        expect(page.locator("#workerPanel")).to_have_value("shifted")
+        expect(page.locator("#workerPolicy")).to_have_value("6")
+        expect(page.locator("#workerBatches")).to_contain_text("53 missed × 2 + 43 idle")
+        page.locator(".workerTable summary").press("Enter")
+        region = page.get_by_role("region", name="Batch calculations", exact=False)
+        expect(region.get_by_role("row")).to_have_count(31)
+        assert region.evaluate("el=>el.scrollWidth===el.clientWidth")
+        shot(page, folder, "worker-batches-mobile")
+        page.route(
+            "**/assets/workers.json",
+            lambda route: route.fulfill(
+                status=200,
+                body=original.replace(b'"verified"', b'"held"'),
+                content_type="application/json",
+            ),
+            times=1,
+        )
+        page.reload()
+        expect(page.locator("#fault")).to_contain_text("could not be verified")
+        expect(page.locator(".workerTotal")).to_have_count(0)
+        assert all(m == "GET" and u.startswith(url) for m, u in requests)
+        assert all(u.split("/api/")[-1] == "status" for m, u in requests if "/api/" in u)
+        page.remove_listener("request", capture)
+    print("Verified immutable receipt, seven gates, 420 assignments, mobile and no dispatch")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -1372,6 +1483,7 @@ def main() -> None:
             "workspace",
             "lessons",
             "retrieval",
+            "workers",
             "learning",
             "reasoning",
             "accounts",
@@ -1396,6 +1508,7 @@ def main() -> None:
                 workspace,
                 lessons,
                 retrieval,
+                workers,
                 learning,
                 reasoning,
                 accounts,

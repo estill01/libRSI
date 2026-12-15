@@ -337,7 +337,7 @@ function shell() {
   const examples =
     route === "demo-history" ||
     route === "demos" ||
-    route === "retrieval" ||
+    ["retrieval", "workers"].includes(route) ||
     (route === "run" && (offline || ["demo", "example"].includes(run?.mode)));
   const current = examples ? "demos" : route === "run" ? "runs" : route;
   $("#pages").innerHTML = Object.entries(pages)
@@ -361,7 +361,7 @@ function shell() {
         : "Investigation"
       : route === "demo-history"
         ? "Demonstration history"
-        : route === "retrieval"
+        : ["retrieval", "workers"].includes(route)
           ? "Archived study"
           : obj(pages, route, "Overview");
   $("#mast").innerHTML =
@@ -1288,10 +1288,11 @@ async function navigate() {
   const [path, params] = location.hash.slice(1).split("?");
   const [page, id] = path.split("/");
   route =
-    ["run", "demo-history", "retrieval"].includes(page) || Object.hasOwn(pages, page)
+    ["run", "demo-history", "retrieval", "workers"].includes(page) || Object.hasOwn(pages, page)
       ? page
       : "overview";
-  if (offline && !["demos", "demo-history", "run", "retrieval"].includes(route)) route = "demos";
+  if (offline && !["demos", "demo-history", "run", "retrieval", "workers"].includes(route))
+    route = "demos";
   if (route === "run" && !id) route = offline ? "demos" : "overview";
   window.scrollTo(0, 0);
   doc.innerHTML = '<div class="loading" role="status">Reading local evidence…</div>';
@@ -1353,6 +1354,7 @@ async function navigate() {
       library.page(new URLSearchParams(params));
     if (route === "demos") teaching.catalog();
     if (route === "retrieval") await study.page(version, new URLSearchParams(params));
+    if (route === "workers") await workerStudy.page(version, new URLSearchParams(params));
     if (route === "network") await networkView.read(version);
     if (route === "connections") {
       if (info.features.connections) await modelView.refresh(version);
@@ -1600,6 +1602,7 @@ document.addEventListener("change", (e) => {
   if (route === "connections") modelView.field(e.target);
   const el = e.target;
   if (el.id === "comparison" && route === "retrieval") study.compare(el.value);
+  if (route === "workers") workerStudy.changed(el);
   if (el.dataset.pageGroup) return trace.changePage(el);
   if (el.id === "metric") {
     metric = el.value;

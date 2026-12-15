@@ -138,7 +138,7 @@ const teaching = (() => {
         <section class="card savedPanel">
           <div class="stack tight"><h2>${ico("eye", "accent")}Explore saved evidence</h2>
           <p>Inspect the recorded work and its costs. Opening a recording runs no experiments or models.</p></div>
-          <div class="actions">${!offline || offline.retrieval ? go("retrieval", "How a model wrote a ranking formula", "cpu", "btn primary") : ""}${recorded}</div>
+          <div class="actions">${!offline || offline.retrieval ? go("retrieval", "How a model wrote a ranking formula", "cpu", "btn primary") : ""}${!offline || offline.workers ? go("workers", "Why two model proposals were held", "cpu") : ""}${recorded}</div>
         </section>
         <div class="stack tight"><h2>${offline ? "Included recordings" : "Local examples"}</h2>
         <p>${

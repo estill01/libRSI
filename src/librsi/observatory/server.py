@@ -35,6 +35,8 @@ ASSETS = {
     "trials.js": "text/javascript",
     "followup.js": "text/javascript",
     "project.js": "text/javascript",
+    "workers.js": "text/javascript",
+    "workers.json": "application/json",
     "history.js": "text/javascript",
     "goals.js": "text/javascript",
     "index.html": "text/html",

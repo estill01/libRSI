@@ -105,11 +105,11 @@ const study = (() => {
         ${raw("Decision references", { strategy_root: step.strategy_root, result_root: step.result_root })}
       </div></div></section>`;
   }
-  async function load() {
-    const message = "The saved retrieval study could not be verified. Reopen an intact package.";
-    let source = offline?.retrieval;
+  async function load(name, digest) {
+    const message = "The saved " + name + " study could not be verified. Reopen an intact package.";
+    let source = offline?.[name];
     if (!offline) {
-      const res = await fetch("/assets/retrieval.json", {
+      const res = await fetch("/assets/" + name + ".json", {
         cache: "no-store",
         credentials: "omit",
         redirect: "error",
@@ -119,12 +119,12 @@ const study = (() => {
     }
     if (!source || !globalThis.crypto?.subtle) throw new ApiError(message);
     const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
-    if (Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("") !== pinned)
+    if (Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("") !== digest)
       throw new ApiError(message);
     return JSON.parse(source);
   }
   async function page(version, params) {
-    const data = await load();
+    const data = await load("retrieval", pinned);
     if (generation !== version) return;
     result = data;
     const model = data.model;
@@ -197,5 +197,5 @@ const study = (() => {
       </div>`;
     document.title = data.title + " · libRSI Observatory";
   }
-  return { page, compare };
+  return { page, compare, load };
 })();

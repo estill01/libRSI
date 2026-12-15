@@ -1,0 +1,552 @@
+{
+  "authorization_root": "6c74aadee1f288018cc66467a82a712826a4a3962ce5eb7452045463cde89560",
+  "comparison": {
+    "ordinary": {
+      "guard_violations": 0,
+      "saved_vs_direct": -154,
+      "saved_vs_unchanged": 0
+    },
+    "shifted": {
+      "guard_violations": 0,
+      "saved_vs_direct": -91,
+      "saved_vs_unchanged": 0
+    }
+  },
+  "deployed": false,
+  "direct": {
+    "active_simulation": {
+      "base": 4,
+      "boost": 4
+    },
+    "adapter_calls": 36,
+    "after_root": "36e62b21e5f1cd352a65c522f8c75822ec12e6ff07c59f5bb4aca86a51970518",
+    "decision": "verified",
+    "development": 4,
+    "external": {
+      "ordinary": {
+        "batches": 30,
+        "guard_violations": 0,
+        "idle": 22,
+        "loss": 86,
+        "missed": 32,
+        "raw_overflows": 15
+      },
+      "shifted": {
+        "batches": 30,
+        "guard_violations": 0,
+        "idle": 43,
+        "loss": 149,
+        "missed": 53,
+        "raw_overflows": 15
+      }
+    },
+    "external_batches": 180,
+    "feedback_root": "2ed78aeed153ffa8859b255b80509bb519060a09b85fd613fddd188d666d691c",
+    "gate_criteria": [
+      {
+        "baseline": 8.0,
+        "candidate": 2.5,
+        "candidate_root": "65d3d166d9df4ccb607427fce0fa0a6e12c841e548bec65800f0c879b0d4b403",
+        "decision": "passed",
+        "direction": "decrease",
+        "effect_lower": 1.9605839947720511,
+        "effect_upper": 9.039416005227949,
+        "losses": 1,
+        "method": "student-standard-error",
+        "metric_index": 1,
+        "metric_root": "e3c1e1e58fe467f322bca624b03cdfc5a04318eed3e788c52ea20bfb87eb6f71",
+        "ordinal": 1,
+        "role": "objective",
+        "stage": "training",
+        "threshold": 0.5,
+        "ties": 0,
+        "units": 4,
+        "wins": 3
+      },
+      {
+        "baseline": 8.0,
+        "candidate": 1.0,
+        "candidate_root": "36e62b21e5f1cd352a65c522f8c75822ec12e6ff07c59f5bb4aca86a51970518",
+        "decision": "passed",
+        "direction": "decrease",
+        "effect_lower": 3.8406608333387635,
+        "effect_upper": 10.159339166661237,
+        "losses": 0,
+        "method": "student-standard-error",
+        "metric_index": 1,
+        "metric_root": "e3c1e1e58fe467f322bca624b03cdfc5a04318eed3e788c52ea20bfb87eb6f71",
+        "ordinal": 2,
+        "role": "objective",
+        "stage": "training",
+        "threshold": 0.5,
+        "ties": 1,
+        "units": 4,
+        "wins": 3
+      },
+      {
+        "baseline": 8.0,
+        "candidate": 1.0,
+        "candidate_root": "36e62b21e5f1cd352a65c522f8c75822ec12e6ff07c59f5bb4aca86a51970518",
+        "decision": "passed",
+        "direction": "decrease",
+        "effect_lower": 3.8406608333387635,
+        "effect_upper": 10.159339166661237,
+        "losses": 0,
+        "method": "student-standard-error",
+        "metric_index": 1,
+        "metric_root": "e3c1e1e58fe467f322bca624b03cdfc5a04318eed3e788c52ea20bfb87eb6f71",
+        "ordinal": 2,
+        "role": "objective",
+        "stage": "historical",
+        "threshold": 0.5,
+        "ties": 1,
+        "units": 4,
+        "wins": 3
+      },
+      {
+        "baseline": 8.0,
+        "candidate": 1.75,
+        "candidate_root": "36e62b21e5f1cd352a65c522f8c75822ec12e6ff07c59f5bb4aca86a51970518",
+        "decision": "passed",
+        "direction": "decrease",
+        "effect_lower": 4.138293284266378,
+        "effect_upper": 8.361706715733622,
+        "losses": 0,
+        "method": "student-standard-error",
+        "metric_index": 1,
+        "metric_root": "e3c1e1e58fe467f322bca624b03cdfc5a04318eed3e788c52ea20bfb87eb6f71",
+        "ordinal": 2,
+        "role": "objective",
+        "stage": "forward-shadow",
+        "threshold": 0.5,
+        "ties": 0,
+        "units": 4,
+        "wins": 4
+      },
+      {
+        "baseline": 8.0,
+        "candidate": 3.25,
+        "candidate_root": "36e62b21e5f1cd352a65c522f8c75822ec12e6ff07c59f5bb4aca86a51970518",
+        "decision": "passed",
+        "direction": "decrease",
+        "effect_lower": 0.9047848000011385,
+        "effect_upper": 8.595215199998862,
+        "losses": 1,
+        "method": "student-standard-error",
+        "metric_index": 1,
+        "metric_root": "e3c1e1e58fe467f322bca624b03cdfc5a04318eed3e788c52ea20bfb87eb6f71",
+        "ordinal": 2,
+        "role": "objective",
+        "stage": "verification",
+        "threshold": 0.5,
+        "ties": 0,
+        "units": 4,
+        "wins": 3
+      }
+    ],
+    "host_cpu_ns": 11570207311,
+    "host_elapsed_ns": 11703049425,
+    "proposal_root": "56fa5137601b0af82ecdf5ec3cb793fd49141d69839b5f5bed95587d1f5507d9",
+    "proposals": [
+      {
+        "configuration": {
+          "base": 6,
+          "boost": 0
+        },
+        "external": {
+          "ordinary": {
+            "batches": 30,
+            "guard_violations": 0,
+            "idle": 35,
+            "loss": 105,
+            "missed": 35,
+            "raw_overflows": 10
+          },
+          "shifted": {
+            "batches": 30,
+            "guard_violations": 0,
+            "idle": 35,
+            "loss": 105,
+            "missed": 35,
+            "raw_overflows": 10
+          }
+        },
+        "root": "65d3d166d9df4ccb607427fce0fa0a6e12c841e548bec65800f0c879b0d4b403"
+      },
+      {
+        "configuration": {
+          "base": 4,
+          "boost": 4
+        },
+        "external": {
+          "ordinary": {
+            "batches": 30,
+            "guard_violations": 0,
+            "idle": 22,
+            "loss": 86,
+            "missed": 32,
+            "raw_overflows": 15
+          },
+          "shifted": {
+            "batches": 30,
+            "guard_violations": 0,
+            "idle": 43,
+            "loss": 149,
+            "missed": 53,
+            "raw_overflows": 15
+          }
+        },
+        "root": "36e62b21e5f1cd352a65c522f8c75822ec12e6ff07c59f5bb4aca86a51970518"
+      }
+    ],
+    "receipts": [],
+    "replay_new_evaluations": 0,
+    "request_root": "d6006f0775211fec13c48050bec1586126d511f0f99461edfc9fa5abc9bfd64b",
+    "result_root": "ee694d26c126e01315cef9ac6a824fd17faa3a4018e76d7848e1174c32c2a6bc",
+    "review": "accepted",
+    "review_calls": 1,
+    "rollback": false,
+    "training": [
+      {
+        "direction": "decrease",
+        "expected": 4,
+        "failed": 0,
+        "mean": 8.0,
+        "metric_root": "e3c1e1e58fe467f322bca624b03cdfc5a04318eed3e788c52ea20bfb87eb6f71",
+        "ordinal": 0,
+        "stage": "training-scores",
+        "strategy_root": "0186d82ef06eb29658650d04ec821542bc220096f4957d12e5c1a91572232fdc",
+        "successful": 4
+      },
+      {
+        "direction": "decrease",
+        "expected": 4,
+        "failed": 0,
+        "mean": 2.5,
+        "metric_root": "e3c1e1e58fe467f322bca624b03cdfc5a04318eed3e788c52ea20bfb87eb6f71",
+        "ordinal": 1,
+        "stage": "training-scores",
+        "strategy_root": "65d3d166d9df4ccb607427fce0fa0a6e12c841e548bec65800f0c879b0d4b403",
+        "successful": 4
+      },
+      {
+        "direction": "decrease",
+        "expected": 4,
+        "failed": 0,
+        "mean": 1.0,
+        "metric_root": "e3c1e1e58fe467f322bca624b03cdfc5a04318eed3e788c52ea20bfb87eb6f71",
+        "ordinal": 2,
+        "stage": "training-scores",
+        "strategy_root": "36e62b21e5f1cd352a65c522f8c75822ec12e6ff07c59f5bb4aca86a51970518",
+        "successful": 4
+      }
+    ],
+    "verification": "verified"
+  },
+  "gguf_sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+  "llama_cpp_python": "0.3.38",
+  "model": {
+    "active_simulation": {
+      "base": 1,
+      "boost": 0
+    },
+    "adapter_calls": 12,
+    "after_root": "0186d82ef06eb29658650d04ec821542bc220096f4957d12e5c1a91572232fdc",
+    "decision": "no-useful-improvement",
+    "development": 4,
+    "external": {
+      "ordinary": {
+        "batches": 30,
+        "guard_violations": 0,
+        "idle": 0,
+        "loss": 240,
+        "missed": 120,
+        "raw_overflows": 0
+      },
+      "shifted": {
+        "batches": 30,
+        "guard_violations": 0,
+        "idle": 0,
+        "loss": 240,
+        "missed": 120,
+        "raw_overflows": 0
+      }
+    },
+    "external_batches": 180,
+    "feedback_root": "2ed78aeed153ffa8859b255b80509bb519060a09b85fd613fddd188d666d691c",
+    "gate_criteria": [
+      {
+        "baseline": 8.0,
+        "candidate": 6.0,
+        "candidate_root": "1c43de5a3c9436580ad7467e3173ab6287d7f9376a6aec36ba76df0b0150d9a5",
+        "decision": "failed",
+        "direction": "decrease",
+        "effect_lower": -3.1639777949432215,
+        "effect_upper": 7.1639777949432215,
+        "losses": 0,
+        "method": "student-standard-error",
+        "metric_index": 1,
+        "metric_root": "e3c1e1e58fe467f322bca624b03cdfc5a04318eed3e788c52ea20bfb87eb6f71",
+        "ordinal": 1,
+        "role": "objective",
+        "stage": "training",
+        "threshold": 0.5,
+        "ties": 0,
+        "units": 4,
+        "wins": 4
+      },
+      {
+        "baseline": 8.0,
+        "candidate": 3.75,
+        "candidate_root": "40f3127fe02fe2aeff71fbcf528c38b0cd9cb05745dd1480af66a3e00faa7411",
+        "decision": "failed",
+        "direction": "decrease",
+        "effect_lower": 0.12016313411116286,
+        "effect_upper": 8.379836865888837,
+        "losses": 0,
+        "method": "student-standard-error",
+        "metric_index": 1,
+        "metric_root": "e3c1e1e58fe467f322bca624b03cdfc5a04318eed3e788c52ea20bfb87eb6f71",
+        "ordinal": 2,
+        "role": "objective",
+        "stage": "training",
+        "threshold": 0.5,
+        "ties": 0,
+        "units": 4,
+        "wins": 4
+      }
+    ],
+    "host_cpu_ns": 3602887389,
+    "host_elapsed_ns": 33303804940,
+    "proposal_root": "90d623bf12d8645bc2b386c62b7e1f8dfb33d6b981bbcd53068ce3441cef755b",
+    "proposals": [
+      {
+        "configuration": {
+          "base": 2,
+          "boost": 0
+        },
+        "external": {
+          "ordinary": {
+            "batches": 30,
+            "guard_violations": 0,
+            "idle": 3,
+            "loss": 189,
+            "missed": 93,
+            "raw_overflows": 0
+          },
+          "shifted": {
+            "batches": 30,
+            "guard_violations": 0,
+            "idle": 3,
+            "loss": 189,
+            "missed": 93,
+            "raw_overflows": 0
+          }
+        },
+        "root": "1c43de5a3c9436580ad7467e3173ab6287d7f9376a6aec36ba76df0b0150d9a5"
+      },
+      {
+        "configuration": {
+          "base": 3,
+          "boost": 1
+        },
+        "external": {
+          "ordinary": {
+            "batches": 30,
+            "guard_violations": 0,
+            "idle": 9,
+            "loss": 127,
+            "missed": 59,
+            "raw_overflows": 5
+          },
+          "shifted": {
+            "batches": 30,
+            "guard_violations": 0,
+            "idle": 15,
+            "loss": 145,
+            "missed": 65,
+            "raw_overflows": 5
+          }
+        },
+        "root": "40f3127fe02fe2aeff71fbcf528c38b0cd9cb05745dd1480af66a3e00faa7411"
+      }
+    ],
+    "receipts": [
+      {
+        "attempts": [
+          {
+            "charged_tokens": 2701,
+            "charged_usd": 0.0,
+            "completion_status": "completed",
+            "cost_source": "estimated",
+            "cost_usd": null,
+            "output_tokens": 110,
+            "priors": {
+              "latency_ms": 1000,
+              "quality": 0.5,
+              "reliability": 1,
+              "usd_per_million": 0
+            },
+            "reported": {
+              "effort": null,
+              "model": "52182275a9a8095055200bd4e13917a9b03c76903e95cd301fdf646d2afcae71",
+              "provider": null,
+              "revision": "5a274154a43ad65bc4a164e6359604b58bd7b93f9dc628dd45b9dad2f1894132"
+            },
+            "requested": {
+              "effort": "default",
+              "model": "52182275a9a8095055200bd4e13917a9b03c76903e95cd301fdf646d2afcae71",
+              "provider": "52f5535e676dc333966840977af15c0a32915616baea55b4780e8da8af501690",
+              "provider_revision": "5bc908f0dde37a832952c56a24098ca0b81420f780ee6e1a5d92eb58063d9ed0",
+              "revision": "5a274154a43ad65bc4a164e6359604b58bd7b93f9dc628dd45b9dad2f1894132"
+            },
+            "route": "model-0",
+            "status": "proposed",
+            "token_source": "measured",
+            "tokens": 2701
+          }
+        ],
+        "eligibility": {
+          "complexity": 0,
+          "eligible": 1,
+          "token_ceiling": 6782
+        },
+        "identity_format": "sha256",
+        "policy": "81c8f27f577d9d6ff9f49a5e0b9f94b2fc910d5bb3cc0d8b803730c34963a1bf",
+        "request_root": "56629df7bcc6e20e444a8c9250028fc8d16f750c90b3d0c6334c2483a826c9ac",
+        "revision": "a763980c864320d0f7c80e7de0dd33e1b98aaec1a41cc0ce287f221b7e1a8c5a",
+        "role": "hypothesis-generation",
+        "schema": "librsi.model-use/v1",
+        "selection": "manual",
+        "status": "answer",
+        "usage": {
+          "compute_units": 2.0,
+          "cost_usd": 0.0,
+          "evaluations": 0,
+          "human_seconds": 0.0,
+          "memory_mb": 0.0,
+          "model_calls": 1,
+          "seconds": 29.6477683789999,
+          "tokens": 2701
+        }
+      }
+    ],
+    "replay_new_evaluations": 0,
+    "replay_new_sends": 0,
+    "request_root": "56629df7bcc6e20e444a8c9250028fc8d16f750c90b3d0c6334c2483a826c9ac",
+    "result_root": "bbd14f522a38603f747f1dd2fe6f12b958cd20f01b89abef3d89e5145542e614",
+    "review": null,
+    "review_calls": 0,
+    "rollback": false,
+    "source": "local-gguf",
+    "training": [
+      {
+        "direction": "decrease",
+        "expected": 4,
+        "failed": 0,
+        "mean": 8.0,
+        "metric_root": "e3c1e1e58fe467f322bca624b03cdfc5a04318eed3e788c52ea20bfb87eb6f71",
+        "ordinal": 0,
+        "stage": "training-scores",
+        "strategy_root": "0186d82ef06eb29658650d04ec821542bc220096f4957d12e5c1a91572232fdc",
+        "successful": 4
+      },
+      {
+        "direction": "decrease",
+        "expected": 4,
+        "failed": 0,
+        "mean": 6.0,
+        "metric_root": "e3c1e1e58fe467f322bca624b03cdfc5a04318eed3e788c52ea20bfb87eb6f71",
+        "ordinal": 1,
+        "stage": "training-scores",
+        "strategy_root": "1c43de5a3c9436580ad7467e3173ab6287d7f9376a6aec36ba76df0b0150d9a5",
+        "successful": 4
+      },
+      {
+        "direction": "decrease",
+        "expected": 4,
+        "failed": 0,
+        "mean": 3.75,
+        "metric_root": "e3c1e1e58fe467f322bca624b03cdfc5a04318eed3e788c52ea20bfb87eb6f71",
+        "ordinal": 2,
+        "stage": "training-scores",
+        "strategy_root": "40f3127fe02fe2aeff71fbcf528c38b0cd9cb05745dd1480af66a3e00faa7411",
+        "successful": 4
+      }
+    ],
+    "verification": null
+  },
+  "model_advantage": false,
+  "model_id": "qwen3-0.6b-q4_k_m",
+  "plan": {
+    "calls": 1,
+    "ceiling": 6782,
+    "chatml_sha256": "b9044158b4c5745995dc2b461f4089063e0eb4e717b699473d480106fdad7cf8",
+    "context": 8192,
+    "cpu_threads": 3,
+    "feedback_root": "2ed78aeed153ffa8859b255b80509bb519060a09b85fd613fddd188d666d691c",
+    "grammar_sha256": "f790fdf955b755dd17cdeeb2e8ba7156587acd9da4d2a4e7f5a1468a4cc05244",
+    "limits": {
+      "adapter_calls": 36,
+      "cost_usd": null,
+      "due": true,
+      "duplicates": 0,
+      "eligible": 4,
+      "incompatible": 0,
+      "model_calls": null,
+      "proposer_calls": 1,
+      "protected": 0,
+      "reviewer_calls": 1,
+      "selected": 4,
+      "unused": 4
+    },
+    "max_usd": 0,
+    "output": 320,
+    "policy_revision": "a763980c864320d0f7c80e7de0dd33e1b98aaec1a41cc0ce287f221b7e1a8c5a",
+    "prompt_bytes": 6206,
+    "prompt_sha256": "b467bd5c564e1a96426bccdb989cebe21c5536699366e8c01930b59e91c094b3",
+    "request_root": "56629df7bcc6e20e444a8c9250028fc8d16f750c90b3d0c6334c2483a826c9ac",
+    "role": "hypothesis-generation",
+    "routing_units": 2,
+    "schema": "librsi.synthetic-workers/v1",
+    "scripts": {
+      "typed_study.py": "e9578755972ca07801fe187c86cf826425da1aa4fcf63af73334d38fcb344ec1",
+      "typed_worker.py": "d9c31ae6829c69ad20e717fd62c941ab74c08b05416a4ccc066c4dd6a1ffdef1"
+    },
+    "seed": 1701,
+    "temperature": 0,
+    "timeout_seconds": 30,
+    "worker_library": "0.3.38",
+    "worker_model": "qwen3-0.6b-q4_k_m",
+    "worker_weights_sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a"
+  },
+  "tokenizer": {
+    "calls": 0,
+    "fixture_tokens": 72,
+    "prompt_tokens": 2591
+  },
+  "unchanged": {
+    "ordinary": {
+      "batches": 30,
+      "guard_violations": 0,
+      "idle": 0,
+      "loss": 240,
+      "missed": 120,
+      "raw_overflows": 0
+    },
+    "shifted": {
+      "batches": 30,
+      "guard_violations": 0,
+      "idle": 0,
+      "loss": 240,
+      "missed": 120,
+      "raw_overflows": 0
+    }
+  },
+  "worker": {
+    "inference_elapsed_ns": 26013504782,
+    "peak_rss_kib": 1732616,
+    "transport_elapsed_ns": 29645953193,
+    "worker_cpu_ns": 79518284769
+  }
+}

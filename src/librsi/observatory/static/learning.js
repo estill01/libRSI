@@ -111,6 +111,7 @@ const learningView = (() => {
         "compact",
       )}
       <small>A positive effect favors the candidate. The recorded interval and the requirement apply to this metric and panel.</small>
+      ${d.method === "student-standard-error" ? "<p>Wins and losses compare the same cases. This method widens the two means separately before taking their difference. A candidate can win every case and still fall short at the lower bound.</p>" : ""}
       </section>`;
   }
   function scores(pass) {

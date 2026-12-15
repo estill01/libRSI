@@ -782,9 +782,13 @@
       ],
       "acceptance": "Give a reader a replayable public record of model-chosen configuration values, economic and evaluation controls, independent external measurements, and the status of any resulting application. Clearly mark constrained fields and prevent dispatch.",
       "verify": "Against the frozen synthetic study, verify registered design, issued tokens, unchanged records, native gates, case-level losses and active strategy for both controls at two widths. Reject changed evidence and prove zero calls during inspection.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Matched seven gates and all 420 reconstructed capacity assignments to the immutable aggregate. Watched profiles exported 11 and 16 steps with matching result and final strategy references. Browser rejected changed bytes, issued no writes and loaded no provider.",
+      "evidence": [
+        "docs/implementation/operations/generation/typed-results.md",
+        "src/librsi/observatory/static/workers.js",
+        "docs/implementation/operations/browser.py"
+      ]
     },
     {
       "id": "G1",
