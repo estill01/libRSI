@@ -814,14 +814,20 @@
       "src/librsi/search/strategies.py::Quadratic.propose",
       "src/librsi/search/strategies.py::Bayesian.propose",
       "src/librsi/search/strategies.py::ConstraintStrategy.propose",
-      "src/librsi/search/strategies.py::Evolution.propose"
+      "src/librsi/search/strategies.py::Evolution.propose",
+      "src/librsi/search/strategies.py::ConstraintStrategy.first_eligible",
+      "src/librsi/search/engine.py::SearchSession.ask"
     ],
     "tests": [
       "tests/test_search_engine.py::test_scipy_z3_and_optuna_receive_bounded_structured_assessments",
-      "tests/test_search_engine.py::test_mutation_crossover_local_and_constraint_variants"
+      "tests/test_search_engine.py::test_mutation_crossover_local_and_constraint_variants",
+      "tests/test_solver_filters.py::test_registered_solver_continues_past_rejected_symbolic_models",
+      "tests/test_solver_filters.py::test_solver_caps_filter_work_without_retrying_the_symbolic_predicate",
+      "tests/test_solver_filters.py::test_solver_stops_between_models_on_cancellation",
+      "tests/test_solver_filters.py::test_solver_provider_can_still_abstain_after_one_proposal"
     ],
     "verdict": "covered",
-    "finding": "The numerical surrogate finds the planted real and integer optima. Z3 enumerates the admissible integer solutions after an exclusion. Optuna returns six valid trials in a conditional space, and local and evolutionary methods both contribute observations.",
+    "finding": "The numerical surrogate finds the planted real and integer optima. Z3 enumerates the admissible integer solutions after an exclusion. Optuna returns six valid trials in a conditional space, and local and evolutionary methods both contribute observations. A separately named native Z3 strategy used to abandon the search on its first ineligible solution. It now constructs one solver per proposal and checks successive models within an explicit cap. Cancellation stops the scan, and external providers retain one proposal per selection.",
     "gap": ""
   },
   "SRC-007": {
@@ -868,15 +874,18 @@
     "source": [
       "src/librsi/search/engine.py::SearchSession._key",
       "src/librsi/search/engine.py::SearchSession._eligible",
-      "src/librsi/search/engine.py::SearchSession.ask"
+      "src/librsi/search/engine.py::SearchSession.ask",
+      "src/librsi/search/strategies.py::ConstraintStrategy.first_eligible"
     ],
     "tests": [
       "tests/test_search_engine.py::test_budget_pareto_equivalence_and_explicit_abstention",
       "tests/test_search_engine.py::test_checkpoint_recovery_rejects_drift_and_changed_observations",
-      "tests/test_search_engine.py::test_resume_partly_completed_parallel_batch"
+      "tests/test_search_engine.py::test_resume_partly_completed_parallel_batch",
+      "tests/test_solver_filters.py::test_registered_solver_continues_past_rejected_symbolic_models",
+      "tests/test_solver_filters.py::test_solver_honors_equivalence_across_pending_and_recovered_tickets"
     ],
     "verdict": "covered",
-    "finding": "The host can exclude incumbents and map distinct configurations to one equivalence key. The grid test accepts only four feasible equivalence classes after exclusions. The resumed search visits sixteen distinct points, and outstanding tickets remain distinct through a batch restart.",
+    "finding": "The host can exclude incumbents and map distinct configurations to one equivalence key. The grid test accepts only four feasible equivalence classes after exclusions. The resumed search visits sixteen distinct points, and outstanding tickets remain distinct through a batch restart. Integer solver trials skip equivalent pending choices and exclusions across a checkpoint. The original tickets are billed only once.",
     "gap": ""
   },
   "SRC-010": {

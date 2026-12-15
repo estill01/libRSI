@@ -236,11 +236,25 @@ class ConstraintStrategy:
     """Enumerate satisfying bounded integer models with an optional Z3 predicate."""
 
     predicate: Callable[[Mapping[str, Any]], Any] | None = None
+    max_models: int = 32
+
+    def __post_init__(self) -> None:
+        if type(self.max_models) is not int or self.max_models < 1:
+            raise ValueError("max_models must be a positive integer")
 
     def propose(self, context: SearchContext) -> Mapping[str, Any] | None:
+        return self.first_eligible(context, lambda _: True)
+
+    def first_eligible(
+        self, context: SearchContext, eligible: Callable[[FrozenMap], bool]
+    ) -> FrozenMap | None:
+        """Try distinct satisfying models against the host filter in one solver session."""
+        context.ledger.check()
         import z3  # type: ignore[import-untyped]
 
-        if any(not isinstance(d, Integer) or d.when for d in context.space.values()):
+        if context.attempt >= self.max_models or any(
+            not isinstance(d, Integer) or d.when for d in context.space.values()
+        ):
             return None
         environment = z3.Context()
         solver = z3.Solver(ctx=environment)
@@ -256,17 +270,26 @@ class ConstraintStrategy:
                 type(v) is int for v in previous.values()
             ):
                 solver.add(z3.Or(*(variables[k] != v for k, v in previous.items())))
-        for i in range(context.attempt + 1):
+        for i in range(self.max_models):
+            context.ledger.check()
+            remaining = context.ledger.remaining_seconds
+            if remaining is not None and remaining < 2:
+                # A solver timeout of zero disables the timeout entirely.
+                solver.set(timeout=max(1, int(1000 * remaining)))
             status = solver.check()
+            context.ledger.check()
             if status == z3.unknown:
                 raise RuntimeError(f"constraint search unresolved: {solver.reason_unknown()}")
             if status == z3.unsat:
                 return None
             model = solver.model()
-            solution = {k: model[var].as_long() for k, var in variables.items()}
-            if i < context.attempt:
-                solver.add(z3.Or(*(variables[k] != v for k, v in solution.items())))
-        return solution
+            solution = FrozenMap({k: model[var].as_long() for k, var in variables.items()})
+            if i >= context.attempt and eligible(solution):
+                context.ledger.check()
+                return solution
+            context.ledger.check()
+            solver.add(z3.Or(*(variables[k] != v for k, v in solution.items())))
+        return None
 
 
 BUILTINS: dict[str, Strategy] = {

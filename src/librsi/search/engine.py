@@ -20,7 +20,7 @@ from .history import _check_names, _Shortlist
 from .portfolio import Portfolio, reward
 from .records import Proposal, SearchContext, SearchResult, Strategy, Trial, scores
 from .space import Dimension, Space, _decode_dimensions
-from .strategies import BUILTINS, Grid, OrderedProbe
+from .strategies import BUILTINS, ConstraintStrategy, Grid, OrderedProbe
 
 type Config = Mapping[str, Any]
 type InputSpace = Space | Mapping[str, Dimension | Sequence[Any]]
@@ -389,7 +389,10 @@ class SearchSession:
             # Provider proposals may consume money. Only inexpensive native methods retry
             # collisions automatically. Exhaustive enumeration streams past exclusions.
             attempts = 32 if name in BUILTINS or name in policy.programs else 1
-            if isinstance(method, Grid):
+            # Only the native implementation is known to filter locally. A
+            # provider subclass can charge for, or override, a single proposal.
+            solver = type(method) is ConstraintStrategy
+            if isinstance(method, Grid) or solver:
                 attempts = 1
             for retry in range(attempts):
                 account.check()
@@ -403,9 +406,11 @@ class SearchSession:
                     retry,
                 )
                 point: Mapping[str, Any] | Proposal | None
-                if isinstance(method, Grid | OrderedProbe | _Shortlist):
-                    # Stream past arbitrary infeasible or equivalent proposals without
-                    # materializing a Cartesian product or imposing a hidden retry cutoff.
+                if type(method) is ConstraintStrategy or isinstance(
+                    method, Grid | OrderedProbe | _Shortlist
+                ):
+                    # Stream candidates through the host filter inside each
+                    # enumerator. The integer solver has its own model cap.
                     point = method.first_eligible(context, self._eligible)
                 else:
                     point = method.propose(context)
@@ -416,7 +421,7 @@ class SearchSession:
                     break
                 expanded = self._expand(proposal.dimensions)
                 config = expanded.validate(proposal.config)
-                if not self._eligible(config):
+                if not solver and not self._eligible(config):
                     continue
                 dims = FrozenMap({k: d.to_dict() for k, d in proposal.dimensions.items()})
                 ticket = Ticket(

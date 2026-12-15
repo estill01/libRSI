@@ -4578,15 +4578,24 @@
       "needs": [
         "H-38"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "SRC-006",
         "SRC-009"
       ],
       "acceptance": "Apply feasibility and equivalence filters to successive satisfying integer models for a registered constraint strategy. Bound the search, retain cancellation and charge only for issued evaluations.",
       "limit": "A finite scan can miss eligible models. Host predicates must be stable and the external proposer budget cannot expand.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "src/librsi/search/strategies.py::ConstraintStrategy.first_eligible",
+        "src/librsi/search/engine.py::SearchSession.ask",
+        "tests/test_solver_filters.py::test_registered_solver_continues_past_rejected_symbolic_models",
+        "tests/test_solver_filters.py::test_solver_honors_equivalence_across_pending_and_recovered_tickets",
+        "tests/test_solver_filters.py::test_solver_caps_filter_work_without_retrying_the_symbolic_predicate",
+        "tests/test_solver_filters.py::test_solver_stops_between_models_on_cancellation",
+        "tests/test_solver_filters.py::test_solver_provider_can_still_abstain_after_one_proposal",
+        "docs/search.md"
+      ],
+      "effect": "not applicable"
     }
   }
 }

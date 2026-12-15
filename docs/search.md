@@ -86,6 +86,17 @@ bounded = search(
 )
 ```
 
+The native `ConstraintStrategy` posts the symbolic predicate once per
+proposal. It excludes prior and outstanding points, then checks successive
+satisfying models against host feasibility and equivalence. Only an issued
+ticket consumes an evaluation. Set `max_models` when registering the
+strategy to change its per-proposal scan cap of 32. An abstention can mean
+the cap was reached while skipping ineligible models. Encode selective
+constraints symbolically where feasible. Each solver check has a two-second
+timeout, reduced when the ledger has less time left. A timeout or cancellation
+stops the investigation without establishing infeasibility. Version the
+binding when you change the predicate, filter or cap.
+
 A `Strategy.propose(context)` receives a space, development trials,
 a per-proposal seed, pending exclusions, remaining allowance and a shared
 ledger. It returns a mapping, a `Proposal`, or `None` to abstain.

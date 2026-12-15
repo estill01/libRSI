@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1249 distinct tests across the reviews and work register, including 444 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1254 distinct tests across the reviews and work register, including 449 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 22 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 24 candidate inputs have changed. 3 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 968 distinct named checks, 468 appear in those reports. For 204 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 973 distinct named checks, 468 appear in those reports. For 202 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · H-70, H-71, H-72, H-74
+**Locally actionable** · H-70, H-71, H-72
 
 **Awaiting independent input** · X-03, X-04
 
-1. H-70, H-71, H-72, H-74, X-03, X-04
+1. H-70, H-71, H-72, X-03, X-04
 2. R-22, X-05
 3. R-02
 4. R-03
@@ -124,7 +124,7 @@ Wave | Task | Needs | State | Effect
 4 | [H-42](#h-42) Recheck authority through the final Exchange refresh | H-31, H-01 | checked | not applicable
 4 | [H-63](#h-63) Keep exact named amounts across owner recovery | H-09 | checked | not applicable
 4 | [H-71](#h-71) Keep final cases out of optimizer reflections | H-19, H-37 | active | untested
-4 | [H-74](#h-74) Continue constrained search past ineligible models | H-38 | active | untested
+4 | [H-74](#h-74) Continue constrained search past ineligible models | H-38 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [R-10](#r-10) Make current source releases repeatable | R-09 | checked | not applicable
@@ -3248,3 +3248,12 @@ Apply feasibility and equivalence filters to successive satisfying integer model
 A finite scan can miss eligible models. Host predicates must be stable and the external proposer budget cannot expand.
 
 Related work includes SRC-006, SRC-009.
+
+- [`ConstraintStrategy.first_eligible`](../../../src/librsi/search/strategies.py#L248)
+- [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342)
+- [`test_registered_solver_continues_past_rejected_symbolic_models`](../../../tests/test_solver_filters.py#L16)
+- [`test_solver_honors_equivalence_across_pending_and_recovered_tickets`](../../../tests/test_solver_filters.py#L38)
+- [`test_solver_caps_filter_work_without_retrying_the_symbolic_predicate`](../../../tests/test_solver_filters.py#L71)
+- [`test_solver_stops_between_models_on_cancellation`](../../../tests/test_solver_filters.py#L101)
+- [`test_solver_provider_can_still_abstain_after_one_proposal`](../../../tests/test_solver_filters.py#L122)
+- [`search.md`](../../../docs/search.md)

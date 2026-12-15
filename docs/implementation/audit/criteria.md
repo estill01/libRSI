@@ -614,7 +614,7 @@ Define a common, stateful search strategy interface. Multiple strategies, feedba
 
 Native and custom proposers receive a common SearchContext containing observations, pending exclusions, seed and shared ledger. A provider sees the remaining allowance decrease after each trial. Manual iteration rejects a copied ticket or an out-of-order observation.
 
-**Implementation** — [`Strategy`](../../../src/librsi/search/records.py#L115), [`SearchContext`](../../../src/librsi/search/records.py#L97), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L443)
+**Implementation** — [`Strategy`](../../../src/librsi/search/records.py#L115), [`SearchContext`](../../../src/librsi/search/records.py#L97), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L448)
 
 **Assertions** — [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_mutation_crossover_local_and_constraint_variants`](../../../tests/test_search_engine.py#L353)
 
@@ -682,13 +682,13 @@ An authorized discovery can add a parameter conditioned on an existing dimension
 
 Implement standard optimization method integrations. Multiple strategies, feedback, restart, Pareto and abstention tests pass
 
-The numerical surrogate finds the planted real and integer optima. Z3 enumerates the admissible integer solutions after an exclusion. Optuna returns six valid trials in a conditional space, and local and evolutionary methods both contribute observations.
+The numerical surrogate finds the planted real and integer optima. Z3 enumerates the admissible integer solutions after an exclusion. Optuna returns six valid trials in a conditional space, and local and evolutionary methods both contribute observations. A separately named native Z3 strategy used to abandon the search on its first ineligible solution. It now constructs one solver per proposal and checks successive models within an explicit cap. Cancellation stops the scan, and external providers retain one proposal per selection.
 
-**Implementation** — [`Quadratic.propose`](../../../src/librsi/search/strategies.py#L190), [`Bayesian.propose`](../../../src/librsi/search/strategies.py#L142), [`ConstraintStrategy.propose`](../../../src/librsi/search/strategies.py#L240), [`Evolution.propose`](../../../src/librsi/search/strategies.py#L100)
+**Implementation** — [`Quadratic.propose`](../../../src/librsi/search/strategies.py#L190), [`Bayesian.propose`](../../../src/librsi/search/strategies.py#L142), [`ConstraintStrategy.propose`](../../../src/librsi/search/strategies.py#L245), [`Evolution.propose`](../../../src/librsi/search/strategies.py#L100), [`ConstraintStrategy.first_eligible`](../../../src/librsi/search/strategies.py#L248), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342)
 
-**Assertions** — [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279), [`test_mutation_crossover_local_and_constraint_variants`](../../../tests/test_search_engine.py#L353)
+**Assertions** — [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279), [`test_mutation_crossover_local_and_constraint_variants`](../../../tests/test_search_engine.py#L353), [`test_registered_solver_continues_past_rejected_symbolic_models`](../../../tests/test_solver_filters.py#L16), [`test_solver_caps_filter_work_without_retrying_the_symbolic_predicate`](../../../tests/test_solver_filters.py#L71), [`test_solver_stops_between_models_on_cancellation`](../../../tests/test_solver_filters.py#L101), [`test_solver_provider_can_still_abstain_after_one_proposal`](../../../tests/test_solver_filters.py#L122)
 
-[Historical records](graph.html#SRC-006) · 2 of 2 checks recorded · 0 with matching files
+[Historical records](graph.html#SRC-006) · 2 of 6 checks recorded · 0 with matching files
 
 ### SRC-007
 
@@ -698,7 +698,7 @@ Support parallel and sequential search strategies. Multiple strategies, feedback
 
 A two-worker barrier forces concurrent evaluation and assertions require results in issue order. Sequential ticket handling rejects out-of-order feedback. Restarting a partly observed batch restores the other three tickets and keeps the original four evaluation charges. The installed recovery check retains a paid answer above 2⁵³ when a parallel peer fails.
 
-**Implementation** — [`search`](../../../src/librsi/search/engine.py#L501), [`SearchSession._batch`](../../../src/librsi/search/engine.py#L454), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L443)
+**Implementation** — [`search`](../../../src/librsi/search/engine.py#L506), [`SearchSession._batch`](../../../src/librsi/search/engine.py#L459), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L448)
 
 **Assertions** — [`test_parallel_evaluations_accept_in_issue_order`](../../../tests/test_search_engine.py#L173), [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_resume_partly_completed_parallel_batch`](../../../tests/test_search_engine.py#L455), [`test_parallel_recovery_preserves_paid_integer_answer_behind_failed_peer`](../../../tests/test_search_counts.py#L145)
 
@@ -730,13 +730,13 @@ The continued search matches the uninterrupted result root. A pending paid propo
 
 Implement candidate deduplication and equivalence detection. Multiple strategies, feedback, restart, Pareto and abstention tests pass
 
-The host can exclude incumbents and map distinct configurations to one equivalence key. The grid test accepts only four feasible equivalence classes after exclusions. The resumed search visits sixteen distinct points, and outstanding tickets remain distinct through a batch restart.
+The host can exclude incumbents and map distinct configurations to one equivalence key. The grid test accepts only four feasible equivalence classes after exclusions. The resumed search visits sixteen distinct points, and outstanding tickets remain distinct through a batch restart. Integer solver trials skip equivalent pending choices and exclusions across a checkpoint. The original tickets are billed only once.
 
-**Implementation** — [`SearchSession._key`](../../../src/librsi/search/engine.py#L289), [`SearchSession._eligible`](../../../src/librsi/search/engine.py#L292), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342)
+**Implementation** — [`SearchSession._key`](../../../src/librsi/search/engine.py#L289), [`SearchSession._eligible`](../../../src/librsi/search/engine.py#L292), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342), [`ConstraintStrategy.first_eligible`](../../../src/librsi/search/strategies.py#L248)
 
-**Assertions** — [`test_budget_pareto_equivalence_and_explicit_abstention`](../../../tests/test_search_engine.py#L109), [`test_checkpoint_recovery_rejects_drift_and_changed_observations`](../../../tests/test_search_engine.py#L210), [`test_resume_partly_completed_parallel_batch`](../../../tests/test_search_engine.py#L455)
+**Assertions** — [`test_budget_pareto_equivalence_and_explicit_abstention`](../../../tests/test_search_engine.py#L109), [`test_checkpoint_recovery_rejects_drift_and_changed_observations`](../../../tests/test_search_engine.py#L210), [`test_resume_partly_completed_parallel_batch`](../../../tests/test_search_engine.py#L455), [`test_registered_solver_continues_past_rejected_symbolic_models`](../../../tests/test_solver_filters.py#L16), [`test_solver_honors_equivalence_across_pending_and_recovered_tickets`](../../../tests/test_solver_filters.py#L38)
 
-[Historical records](graph.html#SRC-009) · 3 of 3 checks recorded · 0 with matching files
+[Historical records](graph.html#SRC-009) · 3 of 5 checks recorded · 0 with matching files
 
 ### SRC-010
 
@@ -908,7 +908,7 @@ Develop adaptive sequences of optimization methods. Assess on unseen tasks again
 
 Feedback from each accepted ticket changes later method ranking. Tests distinguish two schedules after different observations, reproduce the uninterrupted result after restart and reject a rewritten forecast. The unseen comparison retains each arm’s trial sequence and recomputes its best score.
 
-**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L443), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L160), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L254), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L448), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L160), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L254), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_checkpoint_recovery_rejects_drift_and_changed_observations`](../../../tests/test_search_engine.py#L210), [`test_rederive_policy_and_forecast_even_after_outer_checksum_changes`](../../../tests/test_search_engine.py#L499), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -2328,7 +2328,7 @@ Implement hybrid symbolic and numerical optimization. Demonstrate exact simplifi
 
 SymbolicRegression differentiates a fitted polynomial and invokes bounded numerical optimization to propose another measured configuration. Four evaluations locate the expected real and integer optima, consume compute units and leave categorical domains unsupported.
 
-**Implementation** — [`SymbolicRegression.propose`](../../../src/librsi/symbolic/discovery.py#L158), [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L76), [`search`](../../../src/librsi/search/engine.py#L501)
+**Implementation** — [`SymbolicRegression.propose`](../../../src/librsi/symbolic/discovery.py#L158), [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L76), [`search`](../../../src/librsi/search/engine.py#L506)
 
 **Assertions** — [`test_symbolic_surrogate_optimizes_actual_observations_on_a_bounded_ledger`](../../../tests/test_symbolic.py#L172), [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54)
 
