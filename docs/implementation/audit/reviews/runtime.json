@@ -324,7 +324,9 @@
       "src/librsi/distributed/workers.py::run_one",
       "src/librsi/distributed/workers.py::RemoteCoordinator.begin_attempt",
       "src/librsi/distributed/workers.py::RemoteCoordinator.finish",
-      "src/librsi/distributed/workers.py::handle_worker"
+      "src/librsi/distributed/workers.py::handle_worker",
+      "src/librsi/distributed/queue.py::ExperimentQueue._settle",
+      "src/librsi/distributed/_usage.py::amounts"
     ],
     "tests": [
       "tests/test_distributed.py::test_claim_restart_stale_generation_and_exact_receipts",
@@ -335,10 +337,12 @@
       "tests/test_audit_distributed.py::test_retry_on_another_worker_uses_one_host_effect",
       "tests/test_audit_distributed.py::test_cached_start_reply_cannot_admit_a_second_call",
       "tests/test_audit_distributed.py::test_started_attempt_expires_under_the_declared_retry_limit",
-      "tests/test_audit_distributed.py::test_three_method_custom_coordinator_rechecks_liveness"
+      "tests/test_audit_distributed.py::test_three_method_custom_coordinator_rechecks_liveness",
+      "tests/test_distributed_precision.py::test_remote_overrun_fences_siblings_and_replays_one_exact_invoice",
+      "tests/test_distributed_precision.py::test_successful_receipt_controls_the_next_reservation_after_restart"
     ],
     "verdict": "covered",
-    "finding": "The queue accepts one exact published outcome and fences each native target snapshot during application. Tests reject conflicting receipts, competing owners and stale snapshots and require a fresh observation after an application failure. A transactional start and a fresh acknowledgement fence repeated delivery before callback entry. A real retry on another worker produced one host effect using the experiment root as an idempotency key. Pure evaluation or a host transaction remains required across different attempts.",
+    "finding": "The queue accepts one exact published outcome and fences each native target snapshot during application. Tests reject conflicting receipts, competing owners and stale snapshots and require a fresh observation after an application failure. A transactional start and a fresh acknowledgement fence repeated delivery before callback entry. A real retry on another worker produced one host effect using the experiment root as an idempotency key. Pure evaluation or a host transaction remains required across different attempts. An overrun hidden by a rounded worker total now stops the investigation. A successful precise charge also reduces the next reservation after restart.",
     "gap": ""
   },
   "DST-011": {
@@ -365,7 +369,9 @@
       "src/librsi/distributed/workers.py::run_one",
       "src/librsi/distributed/workers.py::RemoteCoordinator.begin_attempt",
       "src/librsi/distributed/workers.py::RemoteCoordinator.finish",
-      "src/librsi/distributed/workers.py::handle_worker"
+      "src/librsi/distributed/workers.py::handle_worker",
+      "src/librsi/distributed/workers.py::_finish",
+      "src/librsi/distributed/_usage.py::snapshot"
     ],
     "tests": [
       "tests/test_distributed.py::test_deadline_and_benchmark_parity",
@@ -377,10 +383,13 @@
       "tests/test_audit_distributed.py::test_duplicate_delivery_never_enters_second_evaluator",
       "tests/test_audit_distributed.py::test_retry_on_another_worker_uses_one_host_effect",
       "tests/test_audit_distributed.py::test_retry_identical_invoice_without_rerunning_evaluator",
-      "tests/test_audit_distributed.py::test_unavailable_settlement_stops_after_one_replay"
+      "tests/test_audit_distributed.py::test_unavailable_settlement_stops_after_one_replay",
+      "tests/test_distributed_precision.py::test_remote_overrun_fences_siblings_and_replays_one_exact_invoice",
+      "tests/test_distributed_precision.py::test_precision_requires_every_numeric_meter_and_a_matching_nonredundant_decimal",
+      "tests/test_distributed_precision.py::test_legacy_coordinator_receives_ordinary_invoices_and_never_a_rounded_substitute"
     ],
     "verdict": "covered",
-    "finding": "The comparison runs the same deterministic residual calculation serially, with threads and optionally on Dask. The automated parity check reaches the serial and threaded arms and verifies the threaded charge of 150 units. The focused comparison ran Dask and distributed 2026.11.0 on two local processes. Output and charges matched native workers. Both paths rejected duplicate entry and honored cancellation. Losing a settlement reply allowed one exact invoice replay. This does not establish cluster performance.",
+    "finding": "The comparison runs the same deterministic residual calculation serially, with threads and optionally on Dask. The automated parity check reaches the serial and threaded arms and verifies the threaded charge of 150 units. The focused comparison ran Dask and distributed 2026.11.0 on two local processes. Output and charges matched native workers. Both paths rejected duplicate entry and honored cancellation. Losing a settlement reply allowed one exact invoice replay. This does not establish cluster performance. A receipt carries exact additive charges only where the displayed number loses information. Ordinary legacy invoices remain compatible. An unsupported precision receipt cannot be silently settled.",
     "gap": ""
   },
   "API-001": {

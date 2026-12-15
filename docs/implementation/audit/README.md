@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1414 distinct tests across the reviews and work register, including 552 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1418 distinct tests across the reviews and work register, including 556 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 31 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 33 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1088 distinct named checks, 468 appear in those reports. For 194 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1092 distinct named checks, 468 appear in those reports. For 194 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-28, H-87, H-88, H-89, R-25, X-11, X-12, X-13
+**Locally actionable** · D-28, H-88, H-89, R-25, X-11, X-12, X-13
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-28, H-87, H-88, H-89, R-25, X-03, X-04, X-11, X-12, X-13
+1. D-28, H-88, H-89, R-25, X-03, X-04, X-11, X-12, X-13
 2. D-26, X-05, X-14
 3. R-24
 4. R-02
@@ -126,7 +126,7 @@ Wave | Task | Needs | State | Effect
 4 | [H-63](#h-63) Keep exact named amounts across owner recovery | H-09 | checked | not applicable
 4 | [H-71](#h-71) Keep final cases out of optimizer reflections | H-19, H-37 | checked | not applicable
 4 | [H-74](#h-74) Continue constrained search past ineligible models | H-38 | checked | not applicable
-4 | [H-87](#h-87) Reconcile exact meter totals across worker settlement | H-05, H-22 | planned | not applicable
+4 | [H-87](#h-87) Reconcile exact meter totals across worker settlement | H-05, H-22 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [R-10](#r-10) Make current source releases repeatable | R-09 | checked | not applicable
@@ -475,7 +475,7 @@ Related work includes ECO-001.
 
 - [`resources.md`](../../../docs/resources.md)
 - [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L322)
-- [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L301)
+- [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L282)
 - [`test_late_action_is_recorded_once_before_stopping`](../../../tests/test_audit_invoices.py#L31)
 - [`test_overrun_blocks_authority_without_losing_other_meters`](../../../tests/test_audit_invoices.py#L55)
 - [`test_concurrent_retries_do_not_reopen_a_late_invoice`](../../../tests/test_audit_invoices.py#L75)
@@ -3885,6 +3885,16 @@ Carry non-round-tripping usage through the worker protocol, reject disagreement 
 Legacy peers can only report the precision they retained.
 
 Related work includes B14, DST-010, DST-012.
+
+- [`_usage.py`](../../../src/librsi/distributed/_usage.py)
+- [`queue.py`](../../../src/librsi/distributed/queue.py)
+- [`workers.py`](../../../src/librsi/distributed/workers.py)
+- [`distributed.md`](../../../docs/distributed.md)
+- [`test_distributed_precision.py`](../../../tests/test_distributed_precision.py)
+- [`test_remote_overrun_fences_siblings_and_replays_one_exact_invoice`](../../../tests/test_distributed_precision.py#L28)
+- [`test_successful_receipt_controls_the_next_reservation_after_restart`](../../../tests/test_distributed_precision.py#L87)
+- [`test_precision_requires_every_numeric_meter_and_a_matching_nonredundant_decimal`](../../../tests/test_distributed_precision.py#L112)
+- [`test_legacy_coordinator_receives_ordinary_invoices_and_never_a_rounded_substitute`](../../../tests/test_distributed_precision.py#L147)
 
 ### D-25
 

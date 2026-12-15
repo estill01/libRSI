@@ -73,6 +73,34 @@ For a custom coordinator that implements only the original three methods,
 delivery. Upgrade existing workers together and drain old leases first.
 Older workers that skip the start check cannot enforce it.
 
+### Exact worker invoices
+
+An attempt can add several charges whose sum loses precision in a single
+JSON number. For example, a reported 0.85 and 0.15000000000000002 total
+1.00000000000000002. The display value of 1.0 would hide an overrun of
+a one-unit limit. `run_one` carries the exact total through settlement,
+including when a lost reply causes the same receipt to be sent again.
+
+The original numeric fields remain required. For affected meters only,
+the `finish` message adds a map under `usage.exact`, for example
+`{"cost_usd":"1.00000000000000002"}`. Values are nonnegative plain
+decimal strings without exponents, redundant zeros or more than 324
+fractional digits. Only `compute_units` and `cost_usd` can use this
+extension. The coordinator checks that each amount rounds to the supplied
+number and changes its decimal value. It applies the exact amounts to
+attempt limits, shared charges and the next reservation. Inspect
+`outcome["exact_usage"]` on an attempt or `usage()["exact_charged"]`
+for the investigation. These fields are omitted when the numeric totals
+already preserve every charge.
+
+Upgrade the coordinator before the workers. A custom coordinator should
+declare an optional keyword `exact_usage: Mapping[str, str] | None = None`
+on `finish` and honor it in the same transaction. The original signature
+still works for ordinary invoices. If required precision is unsupported,
+settlement fails and the lease remains reserved until expiry or cancellation.
+Reconcile the actual bill with the owner. Older receipts cannot recover
+precision already lost.
+
 ## Recovery and authority
 
 - Atomically reserve a worst-case budget on claim. Supply explicit per-attempt

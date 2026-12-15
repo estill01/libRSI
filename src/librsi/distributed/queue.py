@@ -18,6 +18,7 @@ from ..application import ApplicationRequest, ApplicationResult
 from ..identity import canonical_json, digest
 from ..records import TargetSnapshot
 from ..resources import Budget, BudgetExceeded, Ledger
+from . import _usage
 from .contracts import Experiment, Lease, LostLease, Worker, _name
 from .schema import initialize
 
@@ -39,26 +40,6 @@ def _ledger(row: sqlite3.Row) -> Ledger:
 
 def _bill(ledger: Ledger, amounts: Mapping[str, Any]) -> None:
     ledger.charge(**amounts)
-
-
-def _amounts(usage: Mapping[str, float], budget: Budget) -> tuple[dict[str, Any], bool]:
-    """Validate all meters, including those reported as zero. No partial invoices."""
-    if set(usage) != set(Ledger(budget).usage):
-        raise ValueError("a complete usage report is required")
-    amounts = dict(usage)
-    seconds = amounts.pop("seconds")
-    if type(seconds) not in (float, int) or not math.isfinite(seconds) or seconds < 0:
-        raise ValueError("invalid execution time")
-    exceeded = budget.seconds is not None and seconds > budget.seconds
-    try:
-        _bill(Ledger(replace(budget, seconds=None)), amounts)
-    except BudgetExceeded:
-        # All values have passed type and range checks. A failed attempt
-        # may report a genuine overrun which cannot be erased on retry.
-        exceeded = True
-    if amounts["evaluations"] < 1:
-        raise ValueError("workers must charge the evaluation")
-    return amounts, exceeded
 
 
 class ExperimentQueue:
@@ -304,21 +285,27 @@ class ExperimentQueue:
         job = _load(row)
         status = outcome["status"]
         overrun = False
-        amounts: dict[str, Any]
+        amounts = None
+        ledger = _ledger(self._run(db, job.investigation))
         if outcome["usage"] is None:
             # A vanished worker may already have spent its entire allowance.
-            amounts = job.budget.limits()
-            outcome["charged_upper_bound"] = amounts
+            outcome["charged_upper_bound"] = job.budget.limits()
         else:
-            amounts, overrun = _amounts(outcome["usage"], job.budget)
+            amounts, overrun = _usage.amounts(
+                outcome["usage"], job.budget, outcome.get("exact_usage")
+            )
             if overrun and status != "failed":
                 raise BudgetExceeded("cannot accept output beyond the attempt budget")
-        ledger = _ledger(self._run(db, job.investigation))
         # The attempt receipt and group ledger share this transaction. Never
         # turn an over-limit failure into a free attempt, even when settling
         # concurrent reservations after an earlier overrun stopped the run.
         try:
-            ledger.account_usage(**amounts)
+            if amounts is None:
+                ledger.account_usage(**outcome["charged_upper_bound"])
+            else:
+                # Already validated decimal charges. Going through JSON numbers
+                # a second time would change the balance available to later jobs.
+                ledger._invoice(None, amounts, incurred=True)
         except BudgetExceeded:
             if not overrun and status != "budget-exhausted":
                 raise
@@ -351,6 +338,7 @@ class ExperimentQueue:
         lease: Lease,
         *,
         usage: Mapping[str, float],
+        exact_usage: Mapping[str, str] | None = None,
         output: Mapping[str, Any] | None = None,
         error: str | None = None,
         retryable: bool = False,
@@ -368,6 +356,8 @@ class ExperimentQueue:
             error=error,
             retryable=retryable,
         )
+        if exact_usage is not None:
+            outcome["exact_usage"] = exact_usage
         with self._transaction() as db:
             now = self._clock()
             row = self._lookup(db, lease)
@@ -414,13 +404,16 @@ class ExperimentQueue:
         with self._transaction() as db:
             self._recover(db, self._clock())
             run = self._run(db, investigation)
-            charges = _ledger(run).usage
+            charges, exact = _usage.snapshot(_ledger(run))
             charges["seconds"] = self._clock() - run["started"]
             reservations = [
                 _load(row).budget.limits()
                 for row in db.execute(_LIVE + " AND j.run=?", (investigation,))
             ]
-            return {"charged": charges, "reserved": reservations, "stopped": run["stopped"]}
+            result = {"charged": charges, "reserved": reservations, "stopped": run["stopped"]}
+            if exact:
+                result["exact_charged"] = exact
+            return result
 
     def inspect(self, root: str) -> dict[str, Any]:
         with self._transaction() as db:

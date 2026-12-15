@@ -6,6 +6,7 @@ import math
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from inspect import signature
 from threading import Event, Thread
 from typing import Any
 from uuid import uuid4
@@ -16,6 +17,7 @@ from ..identity import FrozenMap, thaw
 from ..records import record_from_dict
 from ..resources import Ledger
 from ..runtime import Action, ActionResult
+from . import _usage
 from .contracts import Coordinator, Evaluator, Experiment, Lease, LostLease, Worker, _name
 
 
@@ -32,6 +34,26 @@ def _begin_attempt(coordinator: Coordinator, lease: Lease) -> None:
         coordinator.renew(lease)
     else:
         begin(lease)
+
+
+def _finish(
+    coordinator: Coordinator,
+    lease: Lease,
+    *,
+    usage: Mapping[str, float],
+    exact_usage: Mapping[str, str] | None,
+    output: Mapping[str, Any] | None,
+    error: str | None,
+    retryable: bool,
+) -> None:
+    # Preserve the original coordinator protocol for ordinary invoices. An
+    # unaware adapter with **kwargs must not silently discard a real overrun.
+    extra: dict[str, Any] = {}
+    if exact_usage is not None:
+        if "exact_usage" not in signature(coordinator.finish).parameters:
+            raise TypeError("coordinator.finish must support exact_usage for this receipt")
+        extra["exact_usage"] = exact_usage
+    coordinator.finish(lease, usage=usage, output=output, error=error, retryable=retryable, **extra)
 
 
 def native_experimenter(provider: Experimenter, *, action_kind: str) -> Evaluator:
@@ -110,7 +132,16 @@ def run_one(
         thread.join()
     if revoked.is_set():
         raise LostLease("worker could not confirm continued ownership")
-    coordinator.finish(lease, usage=account.usage, output=output, error=error, retryable=retryable)
+    usage, exact = _usage.snapshot(account)
+    _finish(
+        coordinator,
+        lease,
+        usage=usage,
+        exact_usage=exact or None,
+        output=output,
+        error=error,
+        retryable=retryable,
+    )
     return True
 
 
@@ -176,15 +207,21 @@ class RemoteCoordinator:
         lease: Lease,
         *,
         usage: Mapping[str, float],
+        exact_usage: Mapping[str, str] | None = None,
         output: Mapping[str, Any] | None = None,
         error: str | None = None,
         retryable: bool = False,
     ) -> None:
+        # A legacy handler rejects an extra meter instead of silently ignoring
+        # an unfamiliar top-level argument and settling the rounded amount.
+        invoice: dict[str, Any] = dict(usage)
+        if exact_usage is not None:
+            invoice["exact"] = exact_usage
         message = FrozenMap(
             dict(
                 op="finish",
                 lease=lease.to_dict(),
-                usage=usage,
+                usage=invoice,
                 output=output,
                 error=error,
                 retryable=retryable,
@@ -221,9 +258,17 @@ def handle_worker(
         return {"started": nonce}
     if op == "renew":
         return {"expires_at": coordinator.renew(supplied)}
-    coordinator.finish(
+    if not isinstance(message["usage"], Mapping):
+        raise ValueError("expected worker usage object")
+    usage = dict(message["usage"])
+    if "exact" in usage and not isinstance(usage["exact"], Mapping):
+        raise ValueError("expected exact worker charges")
+    exact = usage.pop("exact", None)
+    _finish(
+        coordinator,
         supplied,
-        usage=message["usage"],
+        usage=usage,
+        exact_usage=exact,
         output=message["output"],
         error=message["error"],
         retryable=message["retryable"],

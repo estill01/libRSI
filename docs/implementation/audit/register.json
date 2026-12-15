@@ -5383,7 +5383,7 @@
         "H-05",
         "H-22"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "B14",
         "DST-010",
@@ -5391,7 +5391,17 @@
       ],
       "acceptance": "Carry non-round-tripping usage through the worker protocol, reject disagreement with displayed totals, stop the group on overrun and replay lost replies without double billing.",
       "limit": "Legacy peers can only report the precision they retained.",
-      "refs": [],
+      "refs": [
+        "src/librsi/distributed/_usage.py",
+        "src/librsi/distributed/queue.py",
+        "src/librsi/distributed/workers.py",
+        "docs/distributed.md",
+        "tests/test_distributed_precision.py",
+        "tests/test_distributed_precision.py::test_remote_overrun_fences_siblings_and_replays_one_exact_invoice",
+        "tests/test_distributed_precision.py::test_successful_receipt_controls_the_next_reservation_after_restart",
+        "tests/test_distributed_precision.py::test_precision_requires_every_numeric_meter_and_a_matching_nonredundant_decimal",
+        "tests/test_distributed_precision.py::test_legacy_coordinator_receives_ordinary_invoices_and_never_a_rounded_substitute"
+      ],
       "effect": "not applicable"
     },
     "D-25": {
