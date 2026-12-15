@@ -33,14 +33,15 @@ Of 820 distinct named checks, 468 appear in those reports. For 217 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-13
+**Locally actionable** · E-16
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-13, X-03, X-04
-2. E-12, R-01, R-12, X-05
-3. R-02
-4. R-03
+1. E-16, X-03, X-04
+2. R-13, X-05
+3. E-12, R-01, R-12
+4. R-02
+5. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -134,13 +135,15 @@ Wave | Task | Needs | State | Effect
 7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | measured | mixed
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
 8 | [E-14](#e-14) Screen the best possible return before spending | E-13, H-35 | checked | not applicable
+9 | [E-15](#e-15) Specify order-aware direct controls for the 512-use result | E-01, E-14 | reviewed | not applicable
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
 10 | [D-13](#d-13) Find substitutes for functions without tuning parameters | H-45, D-12, D-09 | checked | not applicable
-11 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, H-39, H-42, H-43, H-44, H-45, R-10, R-11 | planned | not applicable
+10 | [E-16](#e-16) Test whether the long-horizon result beats simpler policies | E-15 | planned | untested
+11 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, R-10, R-11 | planned | not applicable
 12 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
 12 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
 12 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | implemented | not applicable
-13 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
+13 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
 14 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -1784,3 +1787,25 @@ Related work includes E2E-009.
 - [`test_all_alternatives_share_a_single_strict_integer_window`](../../../tests/test_reuse_ceiling.py#L79)
 - [`test_ceiling_vetoes_conflicts_but_never_upgrades_pilot_support`](../../../tests/test_reuse_ceiling.py#L160)
 - [`test_pilot_binding_rejects_unrelated_or_changed_preflight`](../../../tests/test_reuse_ceiling.py#L184)
+
+### E-15
+
+**Specify order-aware direct controls for the 512-use result**
+
+Fix the policies, complete panel, paired contrasts, cost model and evidentiary limits before calculating new policy totals.
+
+Secondary analysis. The headline result and catalog structure are already public.
+
+Related work includes E2E-009.
+
+- [`direct-controls.md`](../../../docs/implementation/audit/direct-controls.md)
+
+### E-16
+
+**Test whether the long-horizon result beats simpler policies**
+
+Verify every recorded target action and charge, price the four frozen controls, retain 32 effects and require simultaneous support over every alternative.
+
+Synthetic potential outcomes and historical streams. Cannot establish independent replication.
+
+Related work includes E2E-009.

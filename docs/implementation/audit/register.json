@@ -1044,6 +1044,8 @@
         "E-12",
         "E-13",
         "E-14",
+        "E-15",
+        "E-16",
         "H-10",
         "H-11",
         "H-12",
@@ -2481,6 +2483,8 @@
         "D-13",
         "E-13",
         "E-14",
+        "E-15",
+        "E-16",
         "H-39",
         "H-42",
         "H-43",
@@ -2633,6 +2637,37 @@
         "tests/test_reuse_ceiling.py::test_pilot_binding_rejects_unrelated_or_changed_preflight"
       ],
       "effect": "not applicable"
+    },
+    "E-15": {
+      "title": "Specify order-aware direct controls for the 512-use result",
+      "needs": [
+        "E-01",
+        "E-14"
+      ],
+      "state": "reviewed",
+      "links": [
+        "E2E-009"
+      ],
+      "acceptance": "Fix the policies, complete panel, paired contrasts, cost model and evidentiary limits before calculating new policy totals.",
+      "limit": "Secondary analysis. The headline result and catalog structure are already public.",
+      "refs": [
+        "docs/implementation/audit/direct-controls.md"
+      ],
+      "effect": "not applicable"
+    },
+    "E-16": {
+      "title": "Test whether the long-horizon result beats simpler policies",
+      "needs": [
+        "E-15"
+      ],
+      "state": "planned",
+      "links": [
+        "E2E-009"
+      ],
+      "acceptance": "Verify every recorded target action and charge, price the four frozen controls, retain 32 effects and require simultaneous support over every alternative.",
+      "limit": "Synthetic potential outcomes and historical streams. Cannot establish independent replication.",
+      "refs": [],
+      "effect": "untested"
     }
   }
 }
