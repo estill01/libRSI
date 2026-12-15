@@ -2990,15 +2990,15 @@ The feedback selector filters consumed, incompatible, protected and duplicate ca
 
 Pin utility wheel build tools and verify digests locally and in CI. Reproduce the original behavior and verify the correction offline
 
-The offline build fixture checks a pinned source revision and Hatchling constraint. Mock wheel outputs must match the expected name and digest set before installation. A wrong revision or a missing, extra or changed artifact prevents installation.
+The offline build fixture checks a pinned source revision and Hatchling constraint. Mock wheel outputs must match the expected name and digest set before installation. A wrong revision or a missing, extra or changed artifact prevents installation. The separate offline check verified 321 installed payload files against RECORD and matched all three reconstructed wheel SHA-256 values against the installer pins. It reads the installer as syntax and never executes utility code.
 
-**Limit** — The fixture substitutes build and install commands and digest values. Actual utility rebuilds and CI execution were excluded, so this review cannot certify the approved digests against real wheel bytes.
+**Limit** — The source checkout at the pinned revision, original archives and matching build backend were unavailable. Matching digests from the installed payloads cannot establish build provenance. CI was excluded.
 
-**Implementation** — [`install`](../../../tools/install_ci_utilities.py#L20)
+**Implementation** — [`install`](../../../tools/install_ci_utilities.py#L20), [`verify`](../../../docs/implementation/audit/utility_artifacts.py#L204), [`reconstruct`](../../../docs/implementation/audit/utility_artifacts.py#L140), [`check_wheel`](../../../docs/implementation/audit/utility_artifacts.py#L169)
 
-**Assertions** — [`test_aud_007_build_contract_offline`](../../../tests/test_exchange_release.py#L118)
+**Assertions** — [`test_aud_007_build_contract_offline`](../../../tests/test_exchange_release.py#L118), [`test_reconstructs_all_three_wheels_without_executing_installer`](../../../tests/test_audit_utility_artifacts.py#L61), [`test_incomplete_or_changed_installation_cannot_qualify`](../../../tests/test_audit_utility_artifacts.py#L85)
 
-[Historical records](graph.html#AUD-007) · 1 of 1 checks recorded · 1 with matching files
+[Historical records](graph.html#AUD-007) · 1 of 3 checks recorded · 0 with matching files
 
 ## B4 · Experimental controls
 

@@ -981,14 +981,19 @@
   },
   "AUD-007": {
     "source": [
-      "tools/install_ci_utilities.py::install"
+      "tools/install_ci_utilities.py::install",
+      "docs/implementation/audit/utility_artifacts.py::verify",
+      "docs/implementation/audit/utility_artifacts.py::reconstruct",
+      "docs/implementation/audit/utility_artifacts.py::check_wheel"
     ],
     "tests": [
-      "tests/test_exchange_release.py::test_aud_007_build_contract_offline"
+      "tests/test_exchange_release.py::test_aud_007_build_contract_offline",
+      "tests/test_audit_utility_artifacts.py::test_reconstructs_all_three_wheels_without_executing_installer",
+      "tests/test_audit_utility_artifacts.py::test_incomplete_or_changed_installation_cannot_qualify"
     ],
     "verdict": "external",
-    "finding": "The offline build fixture checks a pinned source revision and Hatchling constraint. Mock wheel outputs must match the expected name and digest set before installation. A wrong revision or a missing, extra or changed artifact prevents installation.",
-    "gap": "The fixture substitutes build and install commands and digest values. Actual utility rebuilds and CI execution were excluded, so this review cannot certify the approved digests against real wheel bytes."
+    "finding": "The offline build fixture checks a pinned source revision and Hatchling constraint. Mock wheel outputs must match the expected name and digest set before installation. A wrong revision or a missing, extra or changed artifact prevents installation. The separate offline check verified 321 installed payload files against RECORD and matched all three reconstructed wheel SHA-256 values against the installer pins. It reads the installer as syntax and never executes utility code.",
+    "gap": "The source checkout at the pinned revision, original archives and matching build backend were unavailable. Matching digests from the installed payloads cannot establish build provenance. CI was excluded."
   },
   "AUD-009": {
     "source": [

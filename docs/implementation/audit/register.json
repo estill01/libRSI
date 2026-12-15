@@ -5209,6 +5209,7 @@
         "H-91",
         "H-92",
         "H-93",
+        "H-94",
         "R-23",
         "R-25",
         "X-09",
@@ -5761,13 +5762,19 @@
       "needs": [
         "R-23"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "AUD-007"
       ],
       "acceptance": "Reconstruct the three pinned artifacts locally, compare full archive digests and installed record hashes and document missing rebuild inputs.",
       "limit": "This supplies no CI result or attestation of the source checkout.",
-      "refs": [],
+      "refs": [
+        "docs/implementation/audit/utility_artifacts.py",
+        "docs/implementation/audit/utility-artifacts.md",
+        "tests/test_audit_utility_artifacts.py",
+        "tests/test_audit_utility_artifacts.py::test_reconstructs_all_three_wheels_without_executing_installer",
+        "tests/test_audit_utility_artifacts.py::test_incomplete_or_changed_installation_cannot_qualify"
+      ],
       "effect": "not applicable"
     },
     "X-15": {
@@ -5971,6 +5978,22 @@
         "tests/test_exchange_screen_updates.py::test_identity_and_public_lookups_do_not_reveal_earlier_local_approval",
         "tests/test_exchange_screen_updates.py::test_screen_and_invalidation_commit_together"
       ],
+      "effect": "not applicable"
+    },
+    "H-94": {
+      "title": "Apply confirmed changes during an exact replay of the original screen",
+      "needs": [
+        "H-93"
+      ],
+      "state": "planned",
+      "links": [
+        "EX-5",
+        "T-08",
+        "T-09"
+      ],
+      "acceptance": "On an authorized replay, immediately retire affected advice even if the immutable decision prevents storing a new screen. Preserve separate audit evidence and deduplicate repeated notices. Distinguish transient failures and altered requests.",
+      "limit": "Existing records remain immutable. Local permissions can block new dispatch, but in-flight work still needs cooperative cancellation.",
+      "refs": [],
       "effect": "not applicable"
     }
   }
