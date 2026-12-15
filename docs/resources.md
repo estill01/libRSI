@@ -48,8 +48,13 @@ assert restored.child("search").remaining_evaluations == 29
   [transactional coordinator](distributed.md).
 - `Budget.runtime_budget()` projects additive limits into a native RunBudget.
   `ledger.account_result(action_result)` imports an already incurred, fully
-  metered native invoice once by action root. Use this for legacy providers
-  with independent admission controls. Avoid importing work already charged
+  metered native invoice once by action root. For another trusted receipt use
+  `ledger.account_usage(operation_id=receipt_id, tokens=actual)`. Apply these
+  methods only to work with independent admission controls. Late charges are
+  recorded before cancellation or timeout is reported. An overrun cancels
+  the whole tree. Catch `BudgetExceeded`, withhold the result and persist the
+  settled checkpoint. An identical replay returns `False` and confers no
+  authority. Avoid importing work already charged
   directly against the tree. A legacy `calls` unit counts backend invocations
   and carries no information about nested model calls. A participating adaptive
   backend exposes `ledger` and charges the request under `ledger.child(request.root)`.

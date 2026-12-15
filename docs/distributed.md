@@ -66,6 +66,12 @@ does not open a listening socket or distribute executable code.
   nested calls. A settled receipt bills actual usage. Loss of a worker bills
   its full declared allowance. Uncapped usage for a missing worker remains
   unknown. Group deadlines count offline time.
+- A worker that discovers an actual overrun must return a failed receipt
+  with every measured resource while the lease is valid. The coordinator
+  rejects over-budget success reports. It bills the complete failed invoice
+  once and stops further dispatch. Outstanding leases are fenced and charged
+  at their upper bounds. Report any later discrepancy to the owner for
+  reconciliation. A stale lease cannot alter a closed investigation.
 - Pick a heartbeat well inside the lease duration. Cancellation fences results
   immediately and workers cancel cooperatively on renewal failure. Use executor
   limits for blocking operations. A later claim, inspection or usage read

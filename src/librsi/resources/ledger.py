@@ -264,12 +264,15 @@ class Ledger:
         *,
         reserve: bool = False,
         refund: dict[str, Decimal] | None = None,
-    ) -> None:
-        # Validate the entire path before mutating any node. Settlement must
-        # still record actual usage when a deadline expired during execution.
+        incurred: bool = False,
+    ) -> str | None:
+        # Admission is atomic. Settlement is unconditional even when an owner
+        # revoked authority or a provider returned after the deadline.
+        excess = None
         with localcontext(_ACCOUNTING):
             if refund is None:
-                self.check()
+                if not incurred:
+                    self.check()
                 for node in self._ancestors():
                     if node._budget:
                         for meter, cap in node._budget.limits().items():
@@ -277,7 +280,9 @@ class Ledger:
                                 node._reserved_mb if meter == "memory_mb" else node._total[meter]
                             )
                             if prior + amounts[meter] > Decimal(str(cap)):
-                                raise BudgetExceeded(f"{meter} allowance exceeded")
+                                if not incurred:
+                                    raise BudgetExceeded(f"{meter} allowance exceeded")
+                                excess = meter
             for node in self._ancestors():
                 for key in _ADDITIVE:
                     node._total[key] += amounts[key] - (refund[key] if refund else 0)
@@ -288,6 +293,7 @@ class Ledger:
                 else:
                     # Concurrent reservations are upper bounds, not observations.
                     node._total["memory_mb"] = max(node._total["memory_mb"], amounts["memory_mb"])
+        return excess
 
     def charge(
         self,
@@ -309,6 +315,21 @@ class Ledger:
             compute_units=compute_units,
             memory_mb=memory_mb,
         )
+        return self._invoice(operation_id, amounts, incurred=False)
+
+    def account_usage(self, *, operation_id: str | None = None, **actual: Any) -> bool:
+        """Post known, already-incurred usage, then signal any authority failure.
+
+        This does not authorize execution. Supply a stable ID unless the caller
+        owns a separate atomic receipt. Replaying the same bill returns False.
+        An actual overrun stops the tree, including siblings. A late result
+        within its bound does not extend the affected branch's authority.
+        """
+        return self._invoice(operation_id, _amounts(**actual), incurred=True)
+
+    def _invoice(
+        self, operation_id: str | None, amounts: dict[str, Decimal], *, incurred: bool
+    ) -> bool:
         with self._lock:
             if operation_id is not None:
                 existing = self._root._seen.get(_text(operation_id))
@@ -316,9 +337,14 @@ class Ledger:
                     if existing != amounts:
                         raise ValueError("one operation cannot report conflicting usage")
                     return False
-            self._apply(amounts)
+            excess = self._apply(amounts, incurred=incurred)
             if operation_id is not None:
                 self._root._seen[operation_id] = amounts
+            if excess:
+                self._root.cancel()
+                raise BudgetExceeded(f"actual {excess} allowance exceeded")
+            if incurred:
+                self.check()
             return True
 
     def account_result(self, result: ActionResult) -> bool:
@@ -330,7 +356,7 @@ class Ledger:
             if key not in _METERED or (key in _COUNTS and not value.is_integer()):
                 raise ValueError(f"unsupported resource usage for {key!r}")
             amounts[key] = int(value) if key in _COUNTS else value
-        return self.charge(operation_id=result.action.root, **amounts)
+        return self.account_usage(operation_id=result.action.root, **amounts)
 
     @contextmanager
     def reserve(self, *, uncapped: tuple[str, ...] = (), **maximum: Any) -> Iterator[_Reservation]:

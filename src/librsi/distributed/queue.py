@@ -41,7 +41,7 @@ def _bill(ledger: Ledger, amounts: Mapping[str, Any]) -> None:
     ledger.charge(**amounts)
 
 
-def _amounts(usage: Mapping[str, float], budget: Budget) -> dict[str, Any]:
+def _amounts(usage: Mapping[str, float], budget: Budget) -> tuple[dict[str, Any], bool]:
     """Validate all meters, including those reported as zero. No partial invoices."""
     if set(usage) != set(Ledger(budget).usage):
         raise ValueError("a complete usage report is required")
@@ -49,12 +49,16 @@ def _amounts(usage: Mapping[str, float], budget: Budget) -> dict[str, Any]:
     seconds = amounts.pop("seconds")
     if type(seconds) not in (float, int) or not math.isfinite(seconds) or seconds < 0:
         raise ValueError("invalid execution time")
-    if budget.seconds is not None and seconds > budget.seconds:
-        raise BudgetExceeded("execution exceeded its deadline")
-    _bill(Ledger(replace(budget, seconds=None)), amounts)
+    exceeded = budget.seconds is not None and seconds > budget.seconds
+    try:
+        _bill(Ledger(replace(budget, seconds=None)), amounts)
+    except BudgetExceeded:
+        # All values have passed type and range checks. A failed attempt
+        # may report a genuine overrun which cannot be erased on retry.
+        exceeded = True
     if amounts["evaluations"] < 1:
         raise ValueError("workers must charge the evaluation")
-    return amounts
+    return amounts, exceeded
 
 
 class ExperimentQueue:
@@ -284,14 +288,25 @@ class ExperimentQueue:
     ) -> None:
         job = _load(row)
         status = outcome["status"]
+        overrun = False
+        amounts: dict[str, Any]
         if outcome["usage"] is None:
             # A vanished worker may already have spent its entire allowance.
             amounts = job.budget.limits()
             outcome["charged_upper_bound"] = amounts
         else:
-            amounts = _amounts(outcome["usage"], job.budget)
+            amounts, overrun = _amounts(outcome["usage"], job.budget)
+            if overrun and status != "failed":
+                raise BudgetExceeded("cannot accept output beyond the attempt budget")
         ledger = _ledger(self._run(db, job.investigation))
-        _bill(ledger, amounts)
+        # The attempt receipt and group ledger share this transaction. Never
+        # turn an over-limit failure into a free attempt, even when settling
+        # concurrent reservations after an earlier overrun stopped the run.
+        try:
+            ledger.account_usage(**amounts)
+        except BudgetExceeded:
+            if not overrun and status != "budget-exhausted":
+                raise
         db.execute(
             "UPDATE dist_runs SET ledger=? WHERE id=?",
             (canonical_json(ledger.checkpoint()), job.investigation),
@@ -305,9 +320,16 @@ class ExperimentQueue:
                 row["token"],
             ),
         )
-        if status == "failed" and outcome["retryable"] and row["attempt"] < job.max_attempts:
+        if (
+            status == "failed"
+            and not overrun
+            and outcome["retryable"]
+            and row["attempt"] < job.max_attempts
+        ):
             status = "ready"
         db.execute("UPDATE dist_jobs SET status=? WHERE root=?", (status, job.root))
+        if overrun:
+            self._stop(db, job.investigation, now, "budget-exhausted")
 
     def finish(
         self,
