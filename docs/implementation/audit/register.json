@@ -972,7 +972,8 @@
     "X-04": {
       "title": "Obtain independent review",
       "needs": [
-        "X-02"
+        "X-02",
+        "X-06"
       ],
       "state": "external",
       "links": [
@@ -1120,7 +1121,8 @@
         "R-16",
         "R-17",
         "X-01",
-        "X-02"
+        "X-02",
+        "X-06"
       ],
       "state": "planned",
       "links": [
@@ -3187,6 +3189,26 @@
         "tests/test_reuse_capped.py::test_bad_direct_telemetry_cannot_supply_a_receipt",
         "tests/test_reuse_capped.py::test_budget_classes_are_disjoint_and_all_streams_must_match",
         "tests/test_exchange_lifecycle.py::test_secondary_loss_respects_direction_groups_and_fresh_decisions"
+      ],
+      "effect": "not applicable"
+    },
+    "X-06": {
+      "title": "Package a blind review of scoped claims",
+      "needs": [
+        "X-02"
+      ],
+      "state": "checked",
+      "links": [
+        "T-14",
+        "T-15"
+      ],
+      "acceptance": "Preserve every input under a content-based key, withhold expected evaluations and detect missing, differing or stale replies. A perfect score leaves independent review outstanding.",
+      "limit": "Synthetic records exercise the protocol. A reviewer must supply fresh challenges and a separate assessment of meaning and provenance.",
+      "refs": [
+        "docs/implementation/audit/compatibility/README.md",
+        "docs/implementation/audit/compatibility/packet.py",
+        "tests/test_audit_packet.py::test_blind_archive_reproduces_every_input_without_case_names_or_answers",
+        "tests/test_audit_packet.py::test_matching_all_cases_cannot_establish_independence_or_hide_disagreement"
       ],
       "effect": "not applicable"
     }

@@ -10,7 +10,41 @@ They grant no authority and establish no empirical benefit.
 
 ## Hand off a blind challenge
 
-From the repository root with Python 3.12 or later, export the inputs alone.
+From the repository root use Python 3.12 or later. No installed library
+or network service is required to export or score the exercise.
+
+```sh
+work=$(mktemp -d)
+python -B -S -m docs.implementation.audit.compatibility.packet --export "$work/independent-review.zip"
+```
+
+Give a new independent reviewer only that archive and its SHA-256. It
+contains the [instructions](instructions.md), [source assumptions](source-notes.md),
+the normative wire excerpt, all 33 cases with opaque keys and internal checksums.
+The public worked example, case labels and expected answers stay out of the
+packet. A mapping necessarily includes the digest of its associated claim.
+This is a blind exercise by procedure. Anyone with the public repository
+can look up answers, so ask about previous exposure and request original
+adverse cases. Do not infer independence from a passing file.
+
+Keep the frozen reply, separate assessment, reader version and any corrections
+with the original archive. Compare on the same checkout used for the export.
+
+```sh
+python -B -S -m docs.implementation.audit.compatibility.packet --answers "$work/reply.json" > "$work/report.json"
+```
+
+Exit 0 means byte-equivalent canonical replies for all cases. Exit 1 means
+disagreement. Exit 2 indicates invalid input or another error. An incomplete
+reply or unsupported case is a disagreement. Reports include expected values,
+so withhold them until the independent responses have been frozen. Even a
+perfect match leaves T-14 external. Review the new cases, source fidelity,
+permissions and any dissent separately before considering a scope decision.
+
+## Reproduce the original named challenge
+
+For local investigation or comparison with earlier saved results, export
+the named inputs alone. These case names give hints about some answers.
 
 ```sh
 work=$(mktemp -d)
