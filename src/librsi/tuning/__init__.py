@@ -2,6 +2,7 @@
 
 from ._binding import parameters
 from ._cases import Case
+from ._follow_plan import RedundantControl
 from ._follow_verify import verify_followup
 from ._pilot_journal import pilot_record
 from .accounting import PricedAdvice, account_followup
@@ -54,6 +55,7 @@ __all__ = [
     "Recommendation",
     "Trial",
     "FollowUp",
+    "RedundantControl",
     "verify_followup",
     "PricedAdvice",
     "account_followup",

@@ -11,7 +11,15 @@ import pytest
 from librsi.autonomous import RSI, Budget, ImpactPolicy
 from librsi.identity import digest
 from librsi.resources import Cancelled
-from librsi.tuning import Case, Route, Trial, account_followup, prepare, verify_followup
+from librsi.tuning import (
+    Case,
+    RedundantControl,
+    Route,
+    Trial,
+    account_followup,
+    prepare,
+    verify_followup,
+)
 from librsi.tuning.followup import FollowUp
 
 from .test_tuning_follow_verify import _rebind, _seal
@@ -76,7 +84,7 @@ def test_fixed_job_replays_the_prior_bill_and_one_unchanged_setting(
     trial = _job(calls, tmp_path)
     original = trial.run()
     assert original.config == {"method": "index"} and len(calls) == 56
-    with pytest.raises(ValueError, match="already available"):
+    with pytest.raises(RedundantControl, match="already available"):
         trial.prepare_followup(_panel(100), mode="fixed", controls={"direct": {"method": "index"}})
     assert len(calls) == 56 and trial.followup_record() is None
     check = _later(trial)

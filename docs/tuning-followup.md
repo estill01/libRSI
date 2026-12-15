@@ -128,8 +128,9 @@ baseline and any other controls. Use this only with a single parameterized
 operation on a version the host can keep stable. Conditional routes,
 function substitution and request overrides cannot be represented by
 one fixed setting. A host that already has the identical direct option
-cannot gain from running the same path twice. The planner refuses that
-comparison before dispatch.
+cannot gain from running the same path twice. The planner raises `librsi.tuning.RedundantControl` (a `ValueError`)
+before dispatch. Keep this decision separate from a missing or invalid
+control. It means the host already has that setting as a direct option.
 
 ```python
 # Start from a qualified trial with registered prices and new labeled cases.

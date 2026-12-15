@@ -6091,7 +6091,9 @@
         "tests/test_tuning_fixed_followup.py::test_new_direct_winner_and_resealed_lookups_cannot_authorize_a_fixed_setting",
         "tests/test_tuning_fixed_followup.py::test_fixed_advice_rechecks_the_job_and_its_controls_after_accounting",
         "tests/test_tuning_fixed_followup.py::test_fixed_review_stops_after_a_cancelled_application_call",
-        "tests/test_tuning_fixed_followup.py::test_routes_substitutes_and_per_request_reviews_do_not_supply_a_constant"
+        "tests/test_tuning_fixed_followup.py::test_routes_substitutes_and_per_request_reviews_do_not_supply_a_constant",
+        "src/librsi/tuning/__init__.py",
+        "src/librsi/tuning/_follow_plan.py::RedundantControl"
       ],
       "effect": "not applicable"
     },

@@ -32,6 +32,10 @@ type Mode = Literal["each", "batch", "fixed"]
 type Dispatch = tuple[Fn, dict[str, Any]]
 
 
+class RedundantControl(ValueError):
+    """A fixed job would compare the identical implementation and setting to itself."""
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class Source:
     """Private inputs already retained by a trial. Never include the key in a report."""
@@ -323,7 +327,7 @@ def design(
         dispatch = _direct_key(choices[digest(candidate)])
         if any(_direct_key(path) == dispatch for path in paths.values()):
             # A pair of identical paths cannot save work. Do not pay for noise.
-            raise ValueError("the fixed setting is already available as a direct control")
+            raise RedundantControl("the fixed setting is already available as a direct control")
     _applicable(trial, candidate, cases, names)
     units = (len(paths) + 1) * (len(cases) * source.repeats + len(source.roster.regressions))
     arms = len(paths) + 1

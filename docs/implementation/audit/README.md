@@ -2747,7 +2747,7 @@ Host-supplied answers, independence and safety of repeated execution are assumpt
 Related work includes DSC-016, EVA-011, EVA-012.
 
 - [`tuning-followup.md`](../../../docs/tuning-followup.md)
-- [`design`](../../../src/librsi/tuning/_follow_plan.py#L277)
+- [`design`](../../../src/librsi/tuning/_follow_plan.py#L281)
 - [`Trial.prepare_followup`](../../../src/librsi/tuning/study.py#L320)
 - [`distinct_calls`](../../../src/librsi/tuning/_binding.py#L208)
 - [`test_refuse_reused_inputs_families_or_insufficient_authority_before_measurement`](../../../tests/test_tuning_followup.py#L168)
@@ -2902,7 +2902,7 @@ Check the original application's type semantics. Old records without the explici
 
 Related work includes EVA-011, EVA-012, DSC-016.
 
-- [`_paths`](../../../src/librsi/tuning/_follow_plan.py#L215)
+- [`_paths`](../../../src/librsi/tuning/_follow_plan.py#L219)
 - [`_Measurement.advice`](../../../src/librsi/tuning/followup.py#L260)
 - [`_usage`](../../../src/librsi/tuning/_follow_verify.py#L163)
 - [`test_fallback_and_active_setting_keep_distinct_types_on_the_measured_path`](../../../tests/test_tuning_followup.py#L584)
@@ -2917,8 +2917,8 @@ Distinct functions can still implement the same algorithm. The host determines s
 
 Related work includes DSC-016, EVA-012.
 
-- [`_applicable`](../../../src/librsi/tuning/_follow_plan.py#L163)
-- [`_direct_key`](../../../src/librsi/tuning/_follow_plan.py#L200)
+- [`_applicable`](../../../src/librsi/tuning/_follow_plan.py#L167)
+- [`_direct_key`](../../../src/librsi/tuning/_follow_plan.py#L204)
 - [`FollowUp._batch`](../../../src/librsi/tuning/followup.py#L136)
 - [`prepare`](../../../src/librsi/tuning/study.py#L425)
 - [`test_only_validate_substitutes_on_new_calls_they_would_receive`](../../../tests/test_tuning_followup.py#L642)
@@ -3795,7 +3795,7 @@ Related work includes ECO-008, EVA-011, AUD-009.
 - [`test_abandoned_measurements_carry_actual_spend_into_independent_main`](../../../tests/test_tuning_pilot_charges.py#L190)
 - [`_pilot_charge`](../../../src/librsi/autonomous/impact.py#L182)
 - [`charged`](../../../src/librsi/tuning/_pilot_review.py#L119)
-- [`_rates`](../../../src/librsi/tuning/_follow_plan.py#L124)
+- [`_rates`](../../../src/librsi/tuning/_follow_plan.py#L128)
 - [`_policy`](../../../src/librsi/tuning/_follow_verify.py#L70)
 - [`_invoice`](../../../src/librsi/autonomous/scenario.py#L52)
 - [`tuning-followup.md`](../../../docs/tuning-followup.md)
@@ -4406,11 +4406,13 @@ Related work includes ECO-007, ECO-008, B36, B46.
 - [`accounting.py`](../../../src/librsi/tuning/accounting.py)
 - [`test_tuning_fixed_followup.py`](../../../tests/test_tuning_fixed_followup.py)
 - [`tuning-followup.md`](../../../docs/tuning-followup.md)
-- [`test_fixed_job_replays_the_prior_bill_and_one_unchanged_setting`](../../../tests/test_tuning_fixed_followup.py#L72)
-- [`test_new_direct_winner_and_resealed_lookups_cannot_authorize_a_fixed_setting`](../../../tests/test_tuning_fixed_followup.py#L126)
-- [`test_fixed_advice_rechecks_the_job_and_its_controls_after_accounting`](../../../tests/test_tuning_fixed_followup.py#L149)
-- [`test_fixed_review_stops_after_a_cancelled_application_call`](../../../tests/test_tuning_fixed_followup.py#L163)
-- [`test_routes_substitutes_and_per_request_reviews_do_not_supply_a_constant`](../../../tests/test_tuning_fixed_followup.py#L183)
+- [`test_fixed_job_replays_the_prior_bill_and_one_unchanged_setting`](../../../tests/test_tuning_fixed_followup.py#L80)
+- [`test_new_direct_winner_and_resealed_lookups_cannot_authorize_a_fixed_setting`](../../../tests/test_tuning_fixed_followup.py#L134)
+- [`test_fixed_advice_rechecks_the_job_and_its_controls_after_accounting`](../../../tests/test_tuning_fixed_followup.py#L157)
+- [`test_fixed_review_stops_after_a_cancelled_application_call`](../../../tests/test_tuning_fixed_followup.py#L171)
+- [`test_routes_substitutes_and_per_request_reviews_do_not_supply_a_constant`](../../../tests/test_tuning_fixed_followup.py#L191)
+- [`__init__.py`](../../../src/librsi/tuning/__init__.py)
+- [`RedundantControl`](../../../src/librsi/tuning/_follow_plan.py#L35)
 
 ### D-31
 
