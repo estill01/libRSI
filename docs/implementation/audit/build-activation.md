@@ -95,6 +95,10 @@ guarantee. Back up profiles before changing environments.
   recovery after publication and 15.02 s for a discovery lab. The sum of
   recorded pytest phase durations fell from 213.86 s to 107.74 s. Those
   two selections were run separately, outside the paired timing protocol.
+* **25 contract cases and 26 operations cases passed** in two
+  [additional selections](module-results.md) for the original module
+  references. These used the same development installation. The proof
+  checks also invoked a standalone Lean 4.21.0 compiler.
 * Clean base installs on CPython 3.12.14, 3.13.5 and 3.14.10 each checked
   100 distributions, ten backend imports, a local recommendation and
   Exchange assets. The scheduling screen spent zero additional probes.

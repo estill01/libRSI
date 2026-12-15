@@ -20,6 +20,8 @@ The architecture permits replaceable computational backends. The release guide r
 
 **Assertions** — [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_project_audit_rejects_base_dependency_extra_and_version_drift`](../../../tests/test_block26_release_gate.py#L80), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_architecture_and_public_guides_expect_computational_dependencies`](../../../tests/test_audit_installation.py#L16)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#DEP-001) · 2 of 4 checks recorded · 0 with matching files
 
 ### DEP-002
@@ -34,6 +36,8 @@ The release audit rejects an unapproved registry, out-of-range version, invalid 
 
 **Assertions** — [`test_lock_rejects_unqualified_dependency`](../../../tests/test_block26_release_gate.py#L107), [`test_release_gate_rejects_unpinned_builder_and_incomplete_lock`](../../../tests/test_block26_release_gate.py#L116), [`test_source_distribution_requires_the_exact_reviewed_lock`](../../../tests/test_block26_release_gate.py#L138), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#DEP-002) · 3 of 4 checks recorded · 0 with matching files
 
 ### DEP-003
@@ -47,6 +51,8 @@ The base requirements include jaz-lang, dspy and gepa. The exact dependency asse
 **Implementation** — [`pyproject.toml`](../../../pyproject.toml), [`uv.lock`](../../../uv.lock), [`validate_runtime`](../../../tests/block26_release_audit.py#L146), [`main`](../../../tools/check_install.py#L51), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`audit_distributions`](../../../tests/block26_release_audit.py#L659)
 
 **Assertions** — [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 4 cited functions
 
 [Historical records](graph.html#DEP-003) · 3 of 4 checks recorded · 0 with matching files
 
@@ -64,6 +70,8 @@ The project and lock specify CPython 3.12 through 3.14. The audit rejects a lowe
 
 **Assertions** — [`test_release_gate_rejects_interpreter_and_dependency_range_drift`](../../../tests/test_block26_release_gate.py#L164), [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_installed_upgrade_keeps_prior_receipts_and_accounting`](../../../tests/test_audit_upgrade.py#L8)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#DEP-004) · 2 of 4 checks recorded · 0 with matching files
 
 ### DEP-005
@@ -77,6 +85,8 @@ The public resolution pins artifact hashes and the release builders. The verifie
 **Implementation** — [`pyproject.toml`](../../../pyproject.toml), [`uv.lock`](../../../uv.lock), [`validate_lock`](../../../tests/block26_release_audit.py#L157), [`validate_project_document`](../../../tests/block26_release_audit.py#L218), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659), [`main`](../../../docs/implementation/audit/ranges/check_ranges.py#L70), [`ranges-15e7674.json`](../../../docs/implementation/audit/evidence/ranges-15e7674.json), [`check_ranges`](../../../docs/implementation/audit/installed_results.py#L28)
 
 **Assertions** — [`test_lock_rejects_unqualified_dependency`](../../../tests/test_block26_release_gate.py#L107), [`test_release_gate_rejects_interpreter_and_dependency_range_drift`](../../../tests/test_block26_release_gate.py#L164), [`test_release_gate_rejects_unpinned_builder_and_incomplete_lock`](../../../tests/test_block26_release_gate.py#L116), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_lower_bounds_check_every_backend_and_keep_distinct_resolutions`](../../../tests/test_audit_installed_results.py#L14)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 5 cited functions
 
 [Historical records](graph.html#DEP-005) · 3 of 5 checks recorded · 0 with matching files
 
@@ -92,6 +102,8 @@ The computation review selects SciPy while retaining the earlier Student interva
 
 **Assertions** — [`test_student_v1_preserves_old_bytes_while_scipy_has_matching_inference`](../../../tests/test_paired_comparison.py#L344), [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_space_order_matches_networkx_generations_and_preserves_condition_checks`](../../../tests/test_audit_computation.py#L46), [`test_information_gain_matches_scipy_entropy_with_dependent_probes`](../../../tests/test_audit_computation.py#L71), [`test_pareto_front_keeps_equal_scores_like_optuna`](../../../tests/test_audit_computation.py#L301), [`test_session_saturation_amplitude_and_next_increment_match_scipy_nnls`](../../../tests/test_audit_computation.py#L318), [`test_independent_sem_and_cluster_quantile_match_mature_point_references`](../../../tests/test_audit_computation.py#L337), [`test_lower_bounds_check_every_backend_and_keep_distinct_resolutions`](../../../tests/test_audit_installed_results.py#L14)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 9 cited functions
+
 [Historical records](graph.html#DEP-006) · 2 of 9 checks recorded · 0 with matching files
 
 ### DEP-007
@@ -105,6 +117,8 @@ The installed check times root import, rejects eager backends, imports all ten c
 **Implementation** — [`main`](../../../tools/check_install.py#L51), [`installed_files`](../../../tools/check_install.py#L30), [`_validate_record`](../../../tests/block26_release_audit.py#L332), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`audit_distributions`](../../../tests/block26_release_audit.py#L659)
 
 **Assertions** — [`test_installed_record_detects_changed_or_extra_modules`](../../../tests/test_dsc_release.py#L407), [`test_optional_entrypoint_help_imports_without_optional_stacks`](../../../tests/test_block26_release_gate.py#L229), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#DEP-007) · 2 of 3 checks recorded · 0 with matching files
 
@@ -122,6 +136,8 @@ Host-provided reasoning, proposal and procedure implementations run behind typed
 
 [Installed cases](evidence/focused-267148e.json) · 267148e · 1 passed · 1 of 13 cited functions
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 3 passed · 3 of 13 cited functions
+
 [Historical records](graph.html#DEP-008) · 3 of 13 checks recorded · 0 with matching files
 
 ## B1 · Versioned procedures
@@ -138,6 +154,8 @@ A pipeline produces a TargetSnapshot with child components and executable state.
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#REP-001) · 1 of 2 checks recorded · 0 with matching files
 
 ### REP-002
@@ -151,6 +169,8 @@ Procedure signatures declare named inputs and outputs. The checks reject a boole
 **Implementation** — [`_check`](../../../src/librsi/representations/procedure.py#L35), [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L82), [`Procedure._authorize`](../../../src/librsi/representations/procedure.py#L234)
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104), [`test_runtime_signature_and_conditions_checked`](../../../tests/test_procedures.py#L109)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#REP-002) · 3 of 3 checks recorded · 0 with matching files
 
@@ -166,6 +186,8 @@ The executor charges each stage before running it. A negative input fails the pr
 
 **Assertions** — [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108), [`test_runtime_signature_and_conditions_checked`](../../../tests/test_procedures.py#L109), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#REP-003) · 2 of 3 checks recorded · 0 with matching files
 
 ### REP-004
@@ -180,6 +202,8 @@ Nested pipelines carry a registered adjustment into an arithmetic check. The tes
 
 **Assertions** — [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#REP-004) · 2 of 3 checks recorded · 0 with matching files
 
 ### REP-005
@@ -193,6 +217,8 @@ Declared dimensions constrain tuning and the transformation list admits only tun
 **Implementation** — [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L82), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187), [`Procedure.substitute`](../../../src/librsi/representations/procedure.py#L207), [`Space.validate`](../../../src/librsi/search/space.py#L227), [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L108)
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104), [`test_switching_parameters_discards_only_previously_active_dimensions`](../../../tests/test_procedures.py#L199), [`test_revision_resolves_active_children_with_normalized_real_parent`](../../../tests/test_audit_core.py#L89), [`test_substitution_only_procedure_is_executable_but_not_a_tuning_target`](../../../tests/test_procedure_baseline.py#L124)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 5 cited functions
 
 [Historical records](graph.html#REP-005) · 3 of 5 checks recorded · 0 with matching files
 
@@ -210,6 +236,8 @@ Each revision hashes the complete procedure document. The tests check that a rev
 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 2 passed · 2 of 5 cited functions
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 5 cited functions
+
 [Historical records](graph.html#REP-006) · 1 of 5 checks recorded · 0 with matching files
 
 ### REP-007
@@ -223,6 +251,8 @@ The pipeline links adjacent stages by exact signatures and checks their capabili
 **Implementation** — [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L82), [`Procedure._authorize`](../../../src/librsi/representations/procedure.py#L234), [`Procedure._execute`](../../../src/librsi/representations/procedure.py#L257)
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#REP-007) · 2 of 3 checks recorded · 0 with matching files
 
@@ -238,6 +268,8 @@ A compatible replacement runs under the original interface and names its parent.
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 2 cited functions
+
 [Historical records](graph.html#REP-008) · 2 of 2 checks recorded · 0 with matching files
 
 ### REP-009
@@ -251,6 +283,8 @@ The host supplies bindings, grants and exact dependency versions separately from
 **Implementation** — [`Environment`](../../../src/librsi/representations/procedure.py#L47), [`Procedure._authorize`](../../../src/librsi/representations/procedure.py#L234), [`Procedure.root`](../../../src/librsi/representations/procedure.py#L168)
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#REP-009) · 1 of 2 checks recorded · 0 with matching files
 
@@ -284,6 +318,8 @@ JAZBackend projects a native reasoning request into an offline exploration and v
 
 **Assertions** — [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 2 cited functions
+
 [Historical records](graph.html#JAZ-001) · 1 of 2 checks recorded · 1 with matching files
 
 ### JAZ-002
@@ -297,6 +333,8 @@ SQLite stores each turn under its session and prior digest. Reopening returns th
 **Implementation** — [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L259), [`_Session.load`](../../../src/librsi/reasoning/jaz/session.py#L313), [`_Session.begin`](../../../src/librsi/reasoning/jaz/session.py#L339), [`_Session.save`](../../../src/librsi/reasoning/jaz/session.py#L351), [`invoke`](../../../src/librsi/reasoning/jaz/driver.py#L12)
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost`](../../../tests/test_jaz.py#L134)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 3 passed · 3 of 3 cited functions
 
 [Historical records](graph.html#JAZ-002) · 3 of 3 checks recorded · 0 with matching files
 
@@ -312,6 +350,8 @@ An explicitly granted development case supplies an experiment that measures a ge
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_grants_and_limits`](../../../tests/test_jaz.py#L150), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 4 cited functions
+
 [Historical records](graph.html#JAZ-003) · 3 of 4 checks recorded · 0 with matching files
 
 ### JAZ-004
@@ -325,6 +365,8 @@ The exploratory loop returns a measured residual to the offline model. Its next 
 **Implementation** — [`invoke`](../../../src/librsi/reasoning/jaz/driver.py#L12), [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L394), [`Discovery.procedures`](../../../src/librsi/reasoning/jaz/session.py#L113)
 
 **Assertions** — [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#JAZ-004) · 1 of 2 checks recorded · 0 with matching files
 
@@ -340,6 +382,8 @@ A model definition produces an executable arithmetic procedure that can be tried
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_untrusted_ambiguous_fields_are_diagnosed_and_never_executed`](../../../tests/test_jaz.py#L217), [`test_jaz_definitions_require_explicit_distinct_inputs`](../../../tests/test_audit_core.py#L154)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#JAZ-005) · 2 of 3 checks recorded · 0 with matching files
 
 ### JAZ-006
@@ -353,6 +397,8 @@ Model commands construct both arithmetic rules and search heuristics. A generate
 **Implementation** — [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L394), [`DiscoveredStrategy.propose`](../../../src/librsi/reasoning/jaz/program.py#L59), [`Space.validate`](../../../src/librsi/search/space.py#L227)
 
 **Assertions** — [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#JAZ-006) · 1 of 2 checks recorded · 0 with matching files
 
@@ -368,6 +414,8 @@ The define command creates a DSPy predictor and a separate numeric strategy. The
 
 **Assertions** — [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#JAZ-007) · 1 of 3 checks recorded · 0 with matching files
 
 ### JAZ-008
@@ -381,6 +429,8 @@ Journal rows contain the command, observation, completion flag and usage snapsho
 **Implementation** — [`_Session.save`](../../../src/librsi/reasoning/jaz/session.py#L351), [`Discovery.artifacts`](../../../src/librsi/reasoning/jaz/session.py#L137), [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L259), [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61)
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost`](../../../tests/test_jaz.py#L134)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
 
 [Historical records](graph.html#JAZ-008) · 2 of 3 checks recorded · 0 with matching files
 
@@ -396,6 +446,8 @@ The latest definition for each name is rebuilt from the journal as a reusable Pr
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#JAZ-009) · 1 of 2 checks recorded · 0 with matching files
 
 ### JAZ-010
@@ -410,6 +462,8 @@ A JAZ session investigates a libRSI search strategy through the actual proposal 
 
 **Assertions** — [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#JAZ-010) · 1 of 2 checks recorded · 0 with matching files
 
 ### JAZ-011
@@ -423,6 +477,8 @@ Turn and model-call limits, cancellation and capability restrictions are exercis
 **Implementation** — [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L259), [`_Session.load`](../../../src/librsi/reasoning/jaz/session.py#L313), [`_Session.begin`](../../../src/librsi/reasoning/jaz/session.py#L339), [`_Session.execute`](../../../src/librsi/reasoning/jaz/session.py#L372), [`invoke`](../../../src/librsi/reasoning/jaz/driver.py#L12)
 
 **Assertions** — [`test_grants_and_limits`](../../../tests/test_jaz.py#L150), [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost`](../../../tests/test_jaz.py#L134), [`test_recovery_grant_must_be_explicit`](../../../tests/test_jaz.py#L212)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 4 cited functions
 
 [Historical records](graph.html#JAZ-011) · 4 of 4 checks recorded · 0 with matching files
 
@@ -442,6 +498,8 @@ Discovery.validate charges a separate evaluator and binds the verdict to the can
 
 [Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 10 cited functions
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 10 cited functions
+
 [Historical records](graph.html#JAZ-012) · 2 of 10 checks recorded · 0 with matching files
 
 ### DSP-001
@@ -455,6 +513,8 @@ The host constructs a real DSPy Predict module from the typed signature, instruc
 **Implementation** — [`dspy_program`](../../../src/librsi/reasoning/dspy/program.py#L26), [`dspy_environment`](../../../src/librsi/reasoning/dspy/program.py#L112), [`_validate`](../../../src/librsi/reasoning/dspy/program.py#L64)
 
 **Assertions** — [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_gepa_can_replace_internal_signatures_and_compose_dspy_modules`](../../../tests/test_dspy.py#L151), [`test_invalid_signatures_and_examples`](../../../tests/test_dspy.py#L75), [`test_predictor_edits_cannot_replace_execution_controls`](../../../tests/test_dspy.py#L237)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
 
 [Historical records](graph.html#DSP-001) · 4 of 4 checks recorded · 4 with matching files
 
@@ -470,6 +530,8 @@ The provider bridge presents predictor messages under a derived request and rest
 
 **Assertions** — [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34), [`test_model_accounting_before_dispatch_and_on_unknown_usage`](../../../tests/test_dspy.py#L80)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#DSP-002) · 2 of 2 checks recorded · 0 with matching files
 
 ### DSP-003
@@ -483,6 +545,8 @@ A DSPy program carries its dependency and configuration identity in a Procedure.
 **Implementation** — [`dspy_program`](../../../src/librsi/reasoning/dspy/program.py#L26), [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L172), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L223)
 
 **Assertions** — [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 2 cited functions
 
 [Historical records](graph.html#DSP-003) · 1 of 2 checks recorded · 0 with matching files
 
@@ -498,6 +562,8 @@ GEPA revises an instruction and, in a separate exercise, adds a demonstration th
 
 **Assertions** — [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_gepa_can_replace_internal_signatures_and_compose_dspy_modules`](../../../tests/test_dspy.py#L151), [`test_reject_exposed_data_invalid_mutations_and_scores`](../../../tests/test_dspy.py#L208)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 4 cited functions
+
 [Historical records](graph.html#DSP-004) · 3 of 4 checks recorded · 0 with matching files
 
 ### DSP-005
@@ -511,6 +577,8 @@ GEPA's nested development loop produces a revision and a search proposal carryin
 **Implementation** — [`GEPAProposer.propose`](../../../src/librsi/reasoning/dspy/optimization.py#L346), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L223), [`_Adapter.propose_new_texts`](../../../src/librsi/reasoning/dspy/optimization.py#L169)
 
 **Assertions** — [`test_reflective_search_strategies_and_rejected_proposals`](../../../tests/test_dspy.py#L176), [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#DSP-005) · 2 of 2 checks recorded · 0 with matching files
 
@@ -526,6 +594,8 @@ The host evaluator maps a measured libRSI Observation to Feedback containing its
 
 **Assertions** — [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 2 cited functions
+
 [Historical records](graph.html#DSP-006) · 1 of 2 checks recorded · 0 with matching files
 
 ### DSP-007
@@ -539,6 +609,8 @@ Successful optimization records include versioned candidates, parent relationshi
 **Implementation** — [`_Adapter.propose_new_texts`](../../../src/librsi/reasoning/dspy/optimization.py#L169), [`_Adapter.evaluate`](../../../src/librsi/reasoning/dspy/optimization.py#L128), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L223), [`replay_failure`](../../../src/librsi/reasoning/dspy/optimization.py#L394)
 
 **Assertions** — [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_reject_exposed_data_invalid_mutations_and_scores`](../../../tests/test_dspy.py#L208), [`test_gepa_failed_second_edit_replays_exact_lineage_and_charges_once`](../../../tests/test_audit_search_paths.py#L161), [`test_gepa_proposer_preserves_host_failures_without_replaying_callbacks`](../../../tests/test_audit_search_paths.py#L241), [`test_gepa_trace_sink_error_cannot_replace_or_disclose_a_paid_failure`](../../../tests/test_audit_search_paths.py#L291), [`test_propagate_first_evaluation_failure_without_private_trace`](../../../tests/test_audit_search_paths.py#L313)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 7 cited functions
 
 [Historical records](graph.html#DSP-007) · 2 of 7 checks recorded · 0 with matching files
 
@@ -574,6 +646,8 @@ An offline JAZ definition produces a DSPy Predict candidate. Its saved revision 
 
 **Assertions** — [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 2 cited functions
+
 [Historical records](graph.html#DSP-009) · 1 of 2 checks recorded · 0 with matching files
 
 ### DSP-010
@@ -588,6 +662,8 @@ Distillation uses observed executions of the final arithmetic revision. A candid
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_distilled_predictor_competes_with_arithmetic_and_original_program`](../../../tests/test_audit_core.py#L321)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#DSP-010) · 2 of 3 checks recorded · 0 with matching files
 
 ### DSP-011
@@ -601,6 +677,8 @@ GEPA optimizes a DSPy implementation of a native explanation task. Its demo edit
 **Implementation** — [`DSPyBackend.respond`](../../../src/librsi/reasoning/dspy/program.py#L174), [`StructuredReasoner.reason`](../../../src/librsi/reasoning/adapters.py#L30), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L223)
 
 **Assertions** — [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 2 cited functions
 
 [Historical records](graph.html#DSP-011) · 1 of 2 checks recorded · 0 with matching files
 
@@ -620,6 +698,8 @@ The optimized predictor and its original version are both scored against the sam
 
 [Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#DSP-012) · 1 of 3 checks recorded · 0 with matching files
 
 ## B3 · Stateful search
@@ -636,6 +716,8 @@ Native and custom proposers receive a common SearchContext containing observatio
 
 **Assertions** — [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_mutation_crossover_local_and_constraint_variants`](../../../tests/test_search_engine.py#L353)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#SRC-001) · 3 of 3 checks recorded · 0 with matching files
 
 ### SRC-002
@@ -649,6 +731,8 @@ The search bridge builds ranked proposal-only candidates and requires an exact b
 **Implementation** — [`SearchProposer.propose`](../../../src/librsi/search/bridges.py#L36), [`ProposalBackend.respond`](../../../src/librsi/search/bridges.py#L80), [`AdaptiveLoop.learn`](../../../src/librsi/facade/learning.py#L167)
 
 **Assertions** — [`test_search_output_remains_proposal_only`](../../../tests/test_search_bridges.py#L27), [`test_native_proposal_bound_to_reasoning_request`](../../../tests/test_search_bridges.py#L55), [`test_adaptive_learning_from_search_is_reviewed_before_application`](../../../tests/test_search_bridges.py#L110)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#SRC-002) · 3 of 3 checks recorded · 3 with matching files
 
@@ -682,6 +766,8 @@ The space test combines real and integer dimensions with categorical modes and a
 
 **Assertions** — [`test_conditionals_structures_and_portable_identity`](../../../tests/test_search_engine.py#L43), [`test_reject_ill_defined_dimensions`](../../../tests/test_search_engine.py#L104)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#SRC-004) · 2 of 2 checks recorded · 0 with matching files
 
 ### SRC-005
@@ -695,6 +781,8 @@ An authorized discovery can add a parameter conditioned on an existing dimension
 **Implementation** — [`Space.extend`](../../../src/librsi/search/space.py#L211), [`_decode_dimensions`](../../../src/librsi/search/space.py#L147), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L160), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L320), [`search_proposal`](../../../src/librsi/reasoning/inference.py#L111)
 
 **Assertions** — [`test_unlisted_dimensions_require_authorization_and_survive_restart`](../../../tests/test_search_engine.py#L251), [`test_discovered_child_survives_issue_observation_and_restart`](../../../tests/test_audit_core.py#L371), [`test_model_proposal_resolves_conditions_against_existing_space`](../../../tests/test_audit_core.py#L416)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#SRC-005) · 1 of 3 checks recorded · 0 with matching files
 
@@ -711,6 +799,8 @@ The numerical surrogate finds the planted real and integer optima. Z3 enumerates
 **Assertions** — [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279), [`test_mutation_crossover_local_and_constraint_variants`](../../../tests/test_search_engine.py#L353), [`test_registered_solver_continues_past_rejected_symbolic_models`](../../../tests/test_solver_filters.py#L16), [`test_solver_caps_filter_work_without_retrying_the_symbolic_predicate`](../../../tests/test_solver_filters.py#L71), [`test_solver_stops_between_models_on_cancellation`](../../../tests/test_solver_filters.py#L101), [`test_solver_provider_can_still_abstain_after_one_proposal`](../../../tests/test_solver_filters.py#L122)
 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 1 passed · 1 of 6 cited functions
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 6 cited functions
 
 [Historical records](graph.html#SRC-006) · 2 of 6 checks recorded · 0 with matching files
 
@@ -796,6 +886,8 @@ A custom method returning None produces an abstained result with no best trial. 
 
 **Assertions** — [`test_budget_pareto_equivalence_and_explicit_abstention`](../../../tests/test_search_engine.py#L109), [`test_search_output_remains_proposal_only`](../../../tests/test_search_bridges.py#L27), [`test_native_proposal_bound_to_reasoning_request`](../../../tests/test_search_bridges.py#L55)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#SRC-011) · 3 of 3 checks recorded · 0 with matching files
 
 ### SRC-012
@@ -834,6 +926,8 @@ Selector contexts describe conditional and structural dimensions, family, shape,
 
 [Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#MAS-001) · 4 of 4 checks recorded · 0 with matching files
 
 ### MAS-002
@@ -870,6 +964,8 @@ The adaptive menu depends on space structure. Tests select a numeric optimizer f
 
 [Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 2 of 4 cited functions
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#MAS-003) · 4 of 4 checks recorded · 0 with matching files
 
 ### MAS-004
@@ -887,6 +983,8 @@ Each issued ticket charges its chosen method under the shared allowance. With eq
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
 
 [Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#MAS-004) · 2 of 3 checks recorded · 0 with matching files
 
@@ -1110,6 +1208,8 @@ Intake keeps the requested objective before choosing a measured criterion. Tests
 
 **Assertions** — [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106), [`test_missing_information_creates_no_run_and_returns_specific_questions`](../../../tests/test_goal_intake.py#L136), [`test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined`](../../../tests/test_evaluators.py#L114)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#EVA-001) · 3 of 3 checks recorded · 0 with matching files
 
 ### EVA-002
@@ -1123,6 +1223,8 @@ Intake selects a registered metric and effect threshold, with tests checking two
 **Implementation** — [`IntakeAgent.prepare`](../../../src/librsi/intake/agent.py#L134), [`Objective.interpret`](../../../src/librsi/objectives.py#L183), [`study`](../../../src/librsi/intermediate.py#L403), [`Reading.inputs`](../../../src/librsi/intermediate.py#L134), [`_label`](../../../src/librsi/intermediate.py#L280), [`_infer`](../../../src/librsi/intermediate.py#L381), [`Report.prioritize`](../../../src/librsi/intermediate.py#L242)
 
 **Assertions** — [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106), [`test_model_cannot_invent_metrics_or_weaken_host_floor`](../../../tests/test_goal_intake.py#L169), [`test_objectives_keep_primary_directions_absolute_constraints_and_valid_values`](../../../tests/test_autonomous.py#L190), [`test_intake_goal_infers_one_threshold_then_only_reorders_fresh_development`](../../../tests/test_audit_intermediate.py#L232), [`test_fast_responses_overfit_then_fail_without_selecting_another_rule_on_holdout`](../../../tests/test_audit_intermediate.py#L282), [`test_one_urgent_miss_vetoes_a_predictor_with_good_aggregate_skill`](../../../tests/test_audit_intermediate.py#L319), [`test_cross_stage_overlap_is_rejected_before_direct_labels_are_read`](../../../tests/test_audit_intermediate.py#L357), [`test_repeated_variants_in_two_groups_cannot_manufacture_predictive_confidence`](../../../tests/test_audit_intermediate.py#L337), [`test_incomplete_goal_evidence_cannot_be_dropped_from_the_screen`](../../../tests/test_audit_intermediate.py#L473)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 9 cited functions
 
 [Historical records](graph.html#EVA-002) · 3 of 9 checks recorded · 0 with matching files
 
@@ -1370,6 +1472,8 @@ The adaptive loop constructs a common-cohort risk policy and the host supplies m
 
 **Assertions** — [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151), [`test_constant_gain_preserves_matching_and_replays`](../../../tests/test_paired_comparison.py#L136), [`test_only_complete_pairs_contribute_even_with_one_invalid_arm`](../../../tests/test_paired_comparison.py#L186), [`test_disagreement_never_qualifies_for_reviewed_selection_or_renewal`](../../../tests/test_review_agreement.py#L55)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#EXP-001) · 4 of 4 checks recorded · 0 with matching files
 
 ### EXP-002
@@ -1383,6 +1487,8 @@ The paired Student calculation uses a noncentral distribution and adjusts for ca
 **Implementation** — [`paired_power`](../../../src/librsi/experimental/statistics.py#L87), [`sample_size`](../../../src/librsi/experimental/statistics.py#L108), [`PairedDesign.adjusted_alpha`](../../../src/librsi/comparison/records.py#L136)
 
 **Assertions** — [`test_signed_differences_power_and_smallest_sample`](../../../tests/test_experimental.py#L96)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 1 cited functions
 
 [Historical records](graph.html#EXP-002) · 1 of 1 checks recorded · 1 with matching files
 
@@ -1398,6 +1504,8 @@ Scheduled Hoeffding intervals spend error across candidates and looks. Tests dis
 
 **Assertions** — [`test_sequential_interim_spending_checkpoint_and_terminal_stop`](../../../tests/test_experimental.py#L139), [`test_invalid_sequential_schedule`](../../../tests/test_experimental.py#L169), [`test_bounded_intervals_control_error_across_looks_under_independent_binary_sampling`](../../../tests/test_audit_controls.py#L264)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 3 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#EXP-003) · 2 of 3 checks recorded · 2 with matching files
 
 ### EXP-004
@@ -1411,6 +1519,8 @@ The designer normalizes the prior and revises it with binary likelihoods. The pi
 **Implementation** — [`BayesianDesign.__init__`](../../../src/librsi/experimental/design.py#L73), [`BayesianDesign.observe`](../../../src/librsi/experimental/design.py#L132)
 
 **Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174), [`test_discovery_preconditions_and_impossible_results`](../../../tests/test_experimental.py#L197), [`test_final_bayesian_probe_cannot_update_the_posterior_after_cancellation`](../../../tests/test_audit_controls.py#L289)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#EXP-004) · 2 of 3 checks recorded · 0 with matching files
 
@@ -1426,6 +1536,8 @@ Predictive entropy minus expected conditional entropy yields one bit for a perfe
 
 **Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 1 cited functions
+
 [Historical records](graph.html#EXP-005) · 1 of 1 checks recorded · 0 with matching files
 
 ### EXP-006
@@ -1439,6 +1551,8 @@ Each fidelity has a cost, likelihoods and an evidence family. The test selects t
 **Implementation** — [`Probe`](../../../src/librsi/experimental/design.py#L23), [`BayesianDesign.choose`](../../../src/librsi/experimental/design.py#L115), [`BayesianDesign.observe`](../../../src/librsi/experimental/design.py#L132)
 
 **Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174), [`test_local_allowance_matches_exact_probe_invoices`](../../../tests/test_experiment_integrity.py#L42), [`test_equal_information_prefers_lower_cost_even_when_float_ratios_tie`](../../../tests/test_experiment_integrity.py#L65)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#EXP-006) · 1 of 3 checks recorded · 0 with matching files
 
@@ -1454,6 +1568,8 @@ The investigation selects an affordable, informative probe by expected bits per 
 
 **Assertions** — [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174), [`test_final_bayesian_probe_cannot_update_the_posterior_after_cancellation`](../../../tests/test_audit_controls.py#L289), [`test_local_allowance_matches_exact_probe_invoices`](../../../tests/test_experiment_integrity.py#L42), [`test_equal_information_prefers_lower_cost_even_when_float_ratios_tie`](../../../tests/test_experiment_integrity.py#L65), [`test_only_dispatched_attempts_consume_a_family_even_on_failure`](../../../tests/test_experiment_integrity.py#L76), [`test_concurrent_and_reentrant_writers_cannot_duplicate_probe_work`](../../../tests/test_experiment_integrity.py#L113)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 6 cited functions
+
 [Historical records](graph.html#EXP-007) · 1 of 6 checks recorded · 0 with matching files
 
 ### EXP-008
@@ -1467,6 +1583,8 @@ Paired deletions expose interactions and condition-specific harm even when the m
 **Implementation** — [`component_plan`](../../../src/librsi/components.py#L60), [`analyze_components`](../../../src/librsi/components.py#L195), [`investigate_components`](../../../src/librsi/lifecycle/components.py#L32)
 
 **Assertions** — [`test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions`](../../../tests/test_components.py#L36), [`test_nonmonotonic_minima_need_more_than_failed_single_deletions`](../../../tests/test_components.py#L52), [`test_incomplete_or_ambiguous_measurements_fail_closed`](../../../tests/test_components.py#L95), [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
 
 [Historical records](graph.html#EXP-008) · 4 of 4 checks recorded · 0 with matching files
 
@@ -1482,6 +1600,8 @@ An intervention binds a hypothesis, frozen controls and a change to declared set
 
 **Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218), [`test_one_executor_cannot_add_a_replica_during_measurement`](../../../tests/test_experiment_integrity.py#L145), [`test_later_executor_cannot_become_an_alias_of_the_first_at_dispatch`](../../../tests/test_experiment_integrity.py#L160), [`test_callbacks_cannot_drop_an_unfavorable_cell_or_change_the_reference_population`](../../../tests/test_experiment_integrity.py#L176)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#EXP-009) · 1 of 4 checks recorded · 0 with matching files
 
 ### EXP-010
@@ -1495,6 +1615,8 @@ Counterfactual execution uses the same input, environment and seed for each cont
 **Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L294), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
 
 **Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218), [`test_final_counterfactual_measurement_cannot_claim_replication_after_deadline`](../../../tests/test_audit_controls.py#L306)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#EXP-010) · 1 of 2 checks recorded · 0 with matching files
 
@@ -1510,6 +1632,8 @@ Matched observations collapse repeats within a pair and then pairs within an ind
 
 **Assertions** — [`test_repeated_samples_and_related_pairs_do_not_inflate_precision_or_weight`](../../../tests/test_paired_comparison.py#L168), [`test_only_complete_pairs_contribute_even_with_one_invalid_arm`](../../../tests/test_paired_comparison.py#L186), [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#EXP-011) · 3 of 3 checks recorded · 0 with matching files
 
 ### EXP-012
@@ -1523,6 +1647,8 @@ The registry rejects reused identifiers, payloads and declared families across s
 **Implementation** — [`EvidenceLedger._reserve`](../../../src/librsi/experimental/evidence.py#L105), [`EvidenceLedger.seal`](../../../src/librsi/experimental/evidence.py#L132), [`EvidenceLedger.expose`](../../../src/librsi/experimental/evidence.py#L144), [`EvidenceLedger.from_dict`](../../../src/librsi/experimental/evidence.py#L166)
 
 **Assertions** — [`test_split_families_binding_and_exposures_survive_restart_without_payloads`](../../../tests/test_experimental.py#L33), [`test_split_validation_and_typed_cases`](../../../tests/test_experimental.py#L73), [`test_evidence_resume_rejects_noncanonical_identity_aliases`](../../../tests/test_audit_controls.py#L151)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#EXP-012) · 2 of 3 checks recorded · 0 with matching files
 
@@ -1538,6 +1664,8 @@ The comparison policy divides alpha across criteria, candidates and looks. Tests
 
 **Assertions** — [`test_comparisons_and_looks_spend_one_predeclared_error_budget`](../../../tests/test_paired_comparison.py#L218), [`test_sequential_interim_spending_checkpoint_and_terminal_stop`](../../../tests/test_experimental.py#L139), [`test_split_families_binding_and_exposures_survive_restart_without_payloads`](../../../tests/test_experimental.py#L33), [`test_bounded_intervals_control_error_across_looks_under_independent_binary_sampling`](../../../tests/test_audit_controls.py#L264)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 4 passed · 2 of 4 cited functions
+
 [Historical records](graph.html#EXP-013) · 3 of 4 checks recorded · 0 with matching files
 
 ### EXP-014
@@ -1551,6 +1679,8 @@ Observed strata are compared with a declared target mixture. The test detects th
 **Implementation** — [`sample_balance`](../../../src/librsi/experimental/design.py#L227)
 
 **Assertions** — [`test_sample_shift_and_missing_strata`](../../../tests/test_experimental.py#L272), [`test_population_comparison_requires_labels_and_normalizes_roundoff`](../../../tests/test_experiment_integrity.py#L250)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#EXP-014) · 1 of 2 checks recorded · 0 with matching files
 
@@ -1566,6 +1696,8 @@ The robustness decision requires every environment and executor to clear its adj
 
 **Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218), [`test_one_executor_cannot_add_a_replica_during_measurement`](../../../tests/test_experiment_integrity.py#L145), [`test_later_executor_cannot_become_an_alias_of_the_first_at_dispatch`](../../../tests/test_experiment_integrity.py#L160), [`test_callbacks_cannot_drop_an_unfavorable_cell_or_change_the_reference_population`](../../../tests/test_experiment_integrity.py#L176), [`test_equal_gain_does_not_clear_the_counterfactual_threshold`](../../../tests/test_experiment_integrity.py#L214), [`test_finite_population_mean_equal_to_the_gate_is_not_a_robust_gain`](../../../tests/test_experiment_integrity.py#L232)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 6 cited functions
+
 [Historical records](graph.html#EXP-015) · 1 of 6 checks recorded · 0 with matching files
 
 ### EXP-016
@@ -1579,6 +1711,8 @@ The host supplies separate executors and the report requires robust effects acro
 **Implementation** — [`counterfactual`](../../../src/librsi/experimental/design.py#L294), [`_executor_key`](../../../src/librsi/experimental/design.py#L273)
 
 **Assertions** — [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218), [`test_aliases_of_one_bound_executor_do_not_establish_independent_replication`](../../../tests/test_audit_controls.py#L165), [`test_final_counterfactual_measurement_cannot_claim_replication_after_deadline`](../../../tests/test_audit_controls.py#L306), [`test_replication_rejects_transparent_aliases_but_accepts_different_runners`](../../../tests/test_fitter_and_replication.py#L165)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
 
 [Historical records](graph.html#EXP-016) · 1 of 4 checks recorded · 0 with matching files
 
@@ -1596,6 +1730,8 @@ Discovery stores the procedure, kind, run, features, gain and typed source refer
 
 **Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_transitive_invalidation_and_independent_requalification`](../../../tests/test_discovery.py#L104), [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#KNW-001) · 3 of 3 checks recorded · 0 with matching files
 
 ### KNW-002
@@ -1610,6 +1746,8 @@ Discovery requires the recorded context to satisfy its own requirements and reta
 
 **Assertions** — [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72), [`test_discovery_rejects_ambiguous_observations`](../../../tests/test_discovery.py#L247), [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#KNW-002) · 3 of 3 checks recorded · 0 with matching files
 
 ### KNW-003
@@ -1623,6 +1761,8 @@ Retrieval combines text or host-supplied semantic similarity with structural ove
 **Implementation** — [`DiscoveryLibrary.retrieve`](../../../src/librsi/discovery/library.py#L234), [`relevance`](../../../src/librsi/discovery/retrieval.py#L34), [`_shape`](../../../src/librsi/discovery/retrieval.py#L22)
 
 **Assertions** — [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72), [`test_structure_alone_changes_discovery_ranking_after_reopen`](../../../tests/test_audit_lifecycle.py#L226)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#KNW-003) · 1 of 2 checks recorded · 0 with matching files
 
@@ -1654,6 +1794,8 @@ The recipient tries an eligible configuration as a charged proposal with its don
 
 **Assertions** — [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116), [`test_cross_target_transfer_fences_original_cases_in_later_investigations`](../../../tests/test_autonomous.py#L391), [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#KNW-005) · 3 of 3 checks recorded · 0 with matching files
 
 ### KNW-006
@@ -1672,6 +1814,8 @@ Matched transfer charges both arms and stores the measured difference. Tests rec
 
 [Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#KNW-006) · 3 of 3 checks recorded · 0 with matching files
 
 ### KNW-007
@@ -1686,6 +1830,8 @@ Discovery separates the implementation identity, typed supporting evidence and r
 
 **Assertions** — [`test_transitive_invalidation_and_independent_requalification`](../../../tests/test_discovery.py#L104), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33), [`test_known_root_checks_import_receipts_and_non_observation_support`](../../../tests/test_discovery_library_reads.py#L79), [`test_evidence_walk_handles_deep_and_cyclic_links_without_recursion`](../../../tests/test_discovery_support.py#L110), [`test_visible_imports_and_active_peers_retain_their_shared_evidence`](../../../tests/test_discovery_support.py#L77)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 2 passed · 2 of 5 cited functions
+
 [Historical records](graph.html#KNW-007) · 3 of 5 checks recorded · 0 with matching files
 
 ### KNW-008
@@ -1699,6 +1845,8 @@ Invalidation removes linked evidence from current results while retaining it for
 **Implementation** — [`DiscoveryLibrary.invalidate`](../../../src/librsi/discovery/library.py#L198), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L135), [`Journal.transfer_source`](../../../src/librsi/autonomous/journal.py#L541), [`run`](../../../src/librsi/autonomous/engine.py#L488), [`DiscoveryLibrary._replication`](../../../src/librsi/discovery/library.py#L307)
 
 **Assertions** — [`test_transitive_invalidation_and_independent_requalification`](../../../tests/test_discovery.py#L104), [`test_interrupted_transfer_rechecks_invalidation_before_retry`](../../../tests/test_audit_lifecycle.py#L153), [`test_suspension_blocks_transfer_at_source_and_recipient`](../../../tests/test_exchange_lifecycle.py#L154), [`test_replicas_cannot_restate_their_source_or_a_withdrawn_peer`](../../../tests/test_discovery_support.py#L38), [`test_transfer_rejects_known_case_reuse_before_spending_and_can_retry_a_failed_call`](../../../tests/test_discovery_support.py#L119)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 5 cited functions
 
 [Historical records](graph.html#KNW-008) · 2 of 5 checks recorded · 0 with matching files
 
@@ -1746,6 +1894,8 @@ The library preserves alternative procedures, negative findings and unresolved g
 
 **Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_unknown_discovery_shapes_are_not_authoritative`](../../../tests/test_discovery.py#L254), [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#KNW-011) · 3 of 3 checks recorded · 0 with matching files
 
 ### KNW-012
@@ -1760,6 +1910,10 @@ Replicas of the same procedure share a content identity while observations and d
 
 **Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#KNW-012) · 3 of 3 checks recorded · 0 with matching files
 
 ### KNW-013
@@ -1773,6 +1927,8 @@ Export checks ownership and recipient grants. Tests reject a wrong source, unaut
 **Implementation** — [`DiscoveryLibrary.export`](../../../src/librsi/discovery/library.py#L448), [`DiscoveryLibrary.import_bundle`](../../../src/librsi/discovery/library.py#L466), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L135)
 
 **Assertions** — [`test_import_permissions_atomic_failure_and_safe_reopen`](../../../tests/test_discovery.py#L137), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#KNW-013) · 2 of 2 checks recorded · 0 with matching files
 
@@ -1790,6 +1946,8 @@ A canonical bundle produces a scoped import receipt. Tests verify the digest, re
 
 [Installed cases](evidence/focused-267148e.json) · 267148e · 2 passed · 1 of 10 cited functions
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 2 passed · 2 of 10 cited functions
+
 [Historical records](graph.html#KNW-014) · 3 of 10 checks recorded · 0 with matching files
 
 ## B12 · Managed lifecycle
@@ -1806,6 +1964,8 @@ The application workflow verifies the state actually returned by the host for so
 
 **Assertions** — [`test_authorized_application_verifies_the_actual_host_state`](../../../tests/test_block16_application_lifecycle.py#L134), [`test_rejected_actual_state_rolls_back_to_exact_prior_snapshot`](../../../tests/test_block16_application_lifecycle.py#L171), [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#LIF-001) · 4 of 4 checks recorded · 0 with matching files
 
 ### LIF-002
@@ -1820,6 +1980,8 @@ A monitoring tick passes a bound observation, delegated authority and the sample
 
 **Assertions** — [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30), [`test_reconcile_interruption_on_either_side_of_lifecycle_commit`](../../../tests/test_maintenance_recovery.py#L116), [`test_wrong_parent_rejected_before_spending_or_reserving`](../../../tests/test_review_dependencies.py#L97), [`test_first_registration_refuses_an_unavailable_parent_without_sampling`](../../../tests/test_review_dependencies.py#L278)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 5 cited functions
+
 [Historical records](graph.html#LIF-002) · 3 of 5 checks recorded · 0 with matching files
 
 ### LIF-003
@@ -1833,6 +1995,8 @@ Repeated host-scheduled checks accumulate fresh evidence under a rolling lifetim
 **Implementation** — [`RSI.maintain`](../../../src/librsi/autonomous/client.py#L476), [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
 
 **Assertions** — [`test_drift_retires_without_fallback_and_only_new_confirmations_restore_it`](../../../tests/test_managed_lifecycle.py#L125), [`test_reactivation_keeps_all_required_reviews_until_expiry`](../../../tests/test_audit_lifecycle.py#L38), [`test_acknowledged_decision_is_historical_even_after_a_later_suspension`](../../../tests/test_maintenance_recovery.py#L178)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#LIF-003) · 2 of 3 checks recorded · 0 with matching files
 
@@ -1884,6 +2048,8 @@ Controlled deletion reports each component's effect, harmed samples and redundan
 
 **Assertions** — [`test_absence_and_replacement_are_paired_without_host_dependencies`](../../../tests/test_components.py#L17), [`test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions`](../../../tests/test_components.py#L36), [`test_tolerance_cannot_override_inadmissibility_or_unpaired_substitution`](../../../tests/test_components.py#L68)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#LIF-006) · 3 of 3 checks recorded · 0 with matching files
 
 ### LIF-007
@@ -1897,6 +2063,8 @@ The registry evaluates bounded component deletions and records proposed simplifi
 **Implementation** — [`Lifecycle.investigate`](../../../src/librsi/lifecycle/controller.py#L793), [`investigate_components`](../../../src/librsi/lifecycle/components.py#L32), [`component_plan`](../../../src/librsi/components.py#L60)
 
 **Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_component_experiment_requires_admissibility_and_stable_authority`](../../../tests/test_managed_lifecycle.py#L263), [`test_nonmonotonic_minima_need_more_than_failed_single_deletions`](../../../tests/test_components.py#L52)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#LIF-007) · 3 of 3 checks recorded · 0 with matching files
 
@@ -1914,6 +2082,8 @@ Automatic publication requires two competing finalists, native independent revie
 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 1 passed · 1 of 6 cited functions
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 6 cited functions
+
 [Historical records](graph.html#LIF-008) · 3 of 6 checks recorded · 0 with matching files
 
 ### LIF-009
@@ -1930,6 +2100,8 @@ Authorized protective failure moves service to the prior safe configuration. Tes
 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 3 passed · 3 of 10 cited functions
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 10 cited functions
+
 [Historical records](graph.html#LIF-009) · 3 of 10 checks recorded · 0 with matching files
 
 ### LIF-010
@@ -1943,6 +2115,8 @@ Repeated failures retire a subject and fresh independent reviews can restore it.
 **Implementation** — [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L604), [`EffectivenessPolicy.assess`](../../../src/librsi/longitudinal.py#L116)
 
 **Assertions** — [`test_drift_retires_without_fallback_and_only_new_confirmations_restore_it`](../../../tests/test_managed_lifecycle.py#L125), [`test_reactivation_keeps_all_required_reviews_until_expiry`](../../../tests/test_audit_lifecycle.py#L38), [`test_rejections_retire_until_enough_fresh_reviewed_measurements_accumulate`](../../../tests/test_longitudinal.py#L78), [`test_replaying_an_unbound_review_cannot_relabel_its_dependency`](../../../tests/test_review_dependencies.py#L155), [`test_legacy_interrupted_review_rechecks_parent_before_another_sample`](../../../tests/test_review_dependencies.py#L252)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 5 cited functions
 
 [Historical records](graph.html#LIF-010) · 2 of 5 checks recorded · 0 with matching files
 
@@ -1959,6 +2133,8 @@ The controller measures a joint deletion in one tracked configuration. Tests sho
 **Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_pairing_exposes_offsetting_harm_and_effects_specific_to_conditions`](../../../tests/test_components.py#L36), [`test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes`](../../../tests/test_audit_joint.py#L84), [`test_joint_study_refuses_unverified_stale_or_incomplete_inputs`](../../../tests/test_audit_joint.py#L146), [`test_negative_contrast_or_unsafe_control_cannot_authorize_joint_rollback`](../../../tests/test_audit_joint.py#L194), [`test_joint_comparison_rejects_a_transitive_dependency_before_spending`](../../../tests/test_audit_joint.py#L214), [`test_joint_commit_rolls_back_both_histories_on_second_append_failure`](../../../tests/test_audit_joint.py#L242)
 
 [Installed cases](evidence/focused-267148e.json) · 267148e · 1 passed · 1 of 7 cited functions
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 7 cited functions
 
 [Historical records](graph.html#LIF-011) · 2 of 7 checks recorded · 0 with matching files
 
@@ -1990,6 +2166,8 @@ The per-component journal links decisions and proofs to successive state snapsho
 
 **Assertions** — [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30), [`test_history_is_hash_linked_and_validates_its_head`](../../../tests/test_managed_lifecycle.py#L291), [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#LIF-013) · 3 of 3 checks recorded · 0 with matching files
 
 ### LIF-014
@@ -2003,6 +2181,8 @@ Deletion candidates report quality gain separately from cost savings and must pa
 **Implementation** — [`investigate_components`](../../../src/librsi/lifecycle/components.py#L32), [`Lifecycle.investigate`](../../../src/librsi/lifecycle/controller.py#L793)
 
 **Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_component_experiment_requires_admissibility_and_stable_authority`](../../../tests/test_managed_lifecycle.py#L263), [`test_tolerance_cannot_override_inadmissibility_or_unpaired_substitution`](../../../tests/test_components.py#L68)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
 
 [Historical records](graph.html#LIF-014) · 3 of 3 checks recorded · 0 with matching files
 
@@ -2053,6 +2233,8 @@ JAZ, DSPy and optimizer callbacks use the parent ledger through named children. 
 **Implementation** — [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61), [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L259), [`_Adapter.evaluate`](../../../src/librsi/reasoning/dspy/optimization.py#L128), [`reason`](../../../src/librsi/facade/learning_reasoning.py#L25)
 
 **Assertions** — [`test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost`](../../../tests/test_jaz.py#L134), [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_adaptive_backend_ledger_is_separate_from_native_call_count`](../../../tests/test_resources.py#L193), [`test_model_settles_the_entire_invoice_before_reporting_failure`](../../../tests/test_audit_controls.py#L13), [`test_cancellation_during_before_send_refunds_without_invoking_provider`](../../../tests/test_audit_controls.py#L48)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 5 cited functions
 
 [Historical records](graph.html#ECO-003) · 3 of 5 checks recorded · 0 with matching files
 
@@ -2154,6 +2336,8 @@ Component deletions identify a candidate saving nine cost units with zero measur
 
 **Assertions** — [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225), [`test_tolerance_cannot_override_inadmissibility_or_unpaired_substitution`](../../../tests/test_components.py#L68), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#ECO-009) · 2 of 3 checks recorded · 0 with matching files
 
 ### ECO-010
@@ -2208,6 +2392,8 @@ Recursive evaluation subtracts nested work from utility, reserves the outer comp
 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 1 passed · 1 of 9 cited functions
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 9 cited functions
+
 [Historical records](graph.html#ECO-012) · 4 of 9 checks recorded · 0 with matching files
 
 ## B11 · Recursive optimization
@@ -2242,6 +2428,8 @@ Procedure snapshots encode stage identities, executable definitions and revision
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179), [`test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks`](../../../tests/test_audit_lifecycle.py#L185)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#RSI-002) · 2 of 3 checks recorded · 0 with matching files
 
 ### RSI-003
@@ -2273,6 +2461,8 @@ Each nested selector runs against a child ledger after reserving the parent's fu
 **Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L543), [`evaluate_selector`](../../../src/librsi/recursion.py#L358), [`_selector`](../../../src/librsi/autonomous/engine.py#L48)
 
 **Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L123), [`test_recursive_arms_and_stopping_policy_are_charged_under_one_cap`](../../../tests/test_autonomous.py#L221), [`test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged`](../../../tests/test_recursive_optimization.py#L173)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#RSI-004) · 3 of 3 checks recorded · 0 with matching files
 
@@ -2316,6 +2506,8 @@ The native gates distinguish historical evaluation and forward shadow. Tests rej
 
 **Assertions** — [`test_historical_batch_cannot_be_reused_as_forward_shadow`](../../../tests/test_block17_self_change_governance.py#L396), [`test_contextual_qualification`](../../../tests/test_contextual_recursion.py#L78), [`test_contextual_isolation`](../../../tests/test_contextual_recursion.py#L220), [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#RSI-007) · 4 of 4 checks recorded · 0 with matching files
 
 ### RSI-008
@@ -2344,6 +2536,8 @@ Selector studies reject repeated child identities across and within recursive ch
 
 **Assertions** — [`test_freeze_baseline_and_reject_incomplete_or_overlapping_splits`](../../../tests/test_recursive_optimization.py#L221), [`test_same_actor_review_is_rejected_before_runtime_transition`](../../../tests/test_block17_self_change_governance.py#L356), [`test_stops_without_spending_protected_allowance_or_exposing_unseen_work`](../../../tests/test_recursive_optimization.py#L149), [`test_contextual_isolation`](../../../tests/test_contextual_recursion.py#L220), [`test_recursive_panels_reject_shared_children_before_spending`](../../../tests/test_audit_lifecycle.py#L246)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 5 cited functions
+
 [Historical records](graph.html#RSI-009) · 4 of 5 checks recorded · 0 with matching files
 
 ### RSI-010
@@ -2357,6 +2551,8 @@ The controller determines feasible depth from the current evidence, available ev
 **Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L543), [`_minimum_cost`](../../../src/librsi/recursion.py#L518), [`SelectorProblem.lift`](../../../src/librsi/recursion.py#L184)
 
 **Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L123), [`test_stops_without_spending_protected_allowance_or_exposing_unseen_work`](../../../tests/test_recursive_optimization.py#L149), [`test_recursive_arms_and_stopping_policy_are_charged_under_one_cap`](../../../tests/test_autonomous.py#L221)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
 
 [Historical records](graph.html#RSI-010) · 3 of 3 checks recorded · 0 with matching files
 
@@ -2375,6 +2571,8 @@ The internal portfolio develops bounded search expressions from observed results
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
 
 [Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
 
 [Historical records](graph.html#RSI-011) · 3 of 4 checks recorded · 0 with matching files
 
@@ -2410,6 +2608,8 @@ Cumulative gain reports the accepted outer effect for one study and zero after r
 
 [Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 7 cited functions
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 7 cited functions
+
 [Historical records](graph.html#RSI-013) · 3 of 7 checks recorded · 0 with matching files
 
 ### RSI-014
@@ -2440,6 +2640,8 @@ Expression constructs a SymPy term and a versioned procedure with the same signa
 
 **Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 2 cited functions
+
 [Historical records](graph.html#SYM-001) · 2 of 2 checks recorded · 0 with matching files
 
 ### SYM-002
@@ -2453,6 +2655,8 @@ The simplifier ranks factorized and canceled forms by operation count. Tests bin
 **Implementation** — [`Expression.substitute`](../../../src/librsi/symbolic/algebra.py#L219), [`Expression.simplify`](../../../src/librsi/symbolic/algebra.py#L235), [`verify`](../../../src/librsi/symbolic/verification.py#L153)
 
 **Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_closed_signatures_and_bounded_simplification`](../../../tests/test_symbolic.py#L133), [`test_exact_verification_rejects_silently_rounded_literals`](../../../tests/test_audit_runtime.py#L26)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 4 cited functions
 
 [Historical records](graph.html#SYM-002) · 3 of 4 checks recorded · 0 with matching files
 
@@ -2468,6 +2672,8 @@ The Z3 query checks consistency before searching for a violation of equality, de
 
 **Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_exact_decimal_proof_and_domain_witness`](../../../tests/test_audit_runtime.py#L38)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#SYM-003) · 2 of 3 checks recorded · 0 with matching files
 
 ### SYM-004
@@ -2481,6 +2687,8 @@ Reduction replays the proof and scans the replacement and conditions for referen
 **Implementation** — [`Certificate.reduce_space`](../../../src/librsi/symbolic/verification.py#L85), [`Certificate._require_proof`](../../../src/librsi/symbolic/verification.py#L73)
 
 **Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_tampered_certificates_never_authorize_a_rewrite`](../../../tests/test_symbolic.py#L85)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
 
 [Historical records](graph.html#SYM-004) · 3 of 3 checks recorded · 0 with matching files
 
@@ -2496,6 +2704,8 @@ Conditions cover denominator guards, input assumptions and output predicates. Te
 
 **Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_exact_verification_rejects_silently_rounded_literals`](../../../tests/test_audit_runtime.py#L26), [`test_exact_decimal_proof_and_domain_witness`](../../../tests/test_audit_runtime.py#L38)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 4 cited functions
+
 [Historical records](graph.html#SYM-005) · 2 of 4 checks recorded · 0 with matching files
 
 ### SYM-006
@@ -2509,6 +2719,8 @@ Polynomial fitting tries full-rank bases in degree order and evaluates the ratio
 **Implementation** — [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L76), [`PolynomialFit.record`](../../../src/librsi/symbolic/discovery.py#L29), [`verify`](../../../src/librsi/symbolic/verification.py#L153)
 
 **Assertions** — [`test_fit_discovers_cross_terms_and_preserves_development_provenance`](../../../tests/test_symbolic.py#L146), [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
 
 [Historical records](graph.html#SYM-006) · 3 of 3 checks recorded · 0 with matching files
 
@@ -2524,6 +2736,8 @@ Replacement rechecks the proof and attaches the same assumptions to the executab
 
 **Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_tampered_certificates_never_authorize_a_rewrite`](../../../tests/test_symbolic.py#L85), [`test_exact_verification_rejects_silently_rounded_literals`](../../../tests/test_audit_runtime.py#L26), [`test_exact_decimal_proof_and_domain_witness`](../../../tests/test_audit_runtime.py#L38)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 5 cited functions
+
 [Historical records](graph.html#SYM-007) · 3 of 5 checks recorded · 0 with matching files
 
 ### SYM-008
@@ -2537,6 +2751,8 @@ SymbolicRegression differentiates a fitted polynomial and invokes bounded numeri
 **Implementation** — [`SymbolicRegression.propose`](../../../src/librsi/symbolic/discovery.py#L158), [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L76), [`search`](../../../src/librsi/search/engine.py#L506)
 
 **Assertions** — [`test_symbolic_surrogate_optimizes_actual_observations_on_a_bounded_ledger`](../../../tests/test_symbolic.py#L172), [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
 
 [Historical records](graph.html#SYM-008) · 3 of 3 checks recorded · 0 with matching files
 
@@ -2552,6 +2768,8 @@ A verification observation binds both procedure snapshots, conditions, SMT-LIB, 
 
 **Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_tampered_certificates_never_authorize_a_rewrite`](../../../tests/test_symbolic.py#L85)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#SYM-009) · 3 of 3 checks recorded · 0 with matching files
 
 ### SYM-010
@@ -2565,6 +2783,8 @@ The integer-polynomial exporter replays the source proof and emits a real-valued
 **Implementation** — [`Certificate.lean`](../../../src/librsi/symbolic/verification.py#L103), [`Certificate._require_proof`](../../../src/librsi/symbolic/verification.py#L73)
 
 **Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_lean_kernel_checks_export_and_independent_integer_specializations`](../../../tests/test_audit_symbolic_lean.py#L95), [`test_lean_rejects_a_changed_coefficient_in_the_proof_itself`](../../../tests/test_audit_symbolic_lean.py#L126), [`test_lean_export_rejects_forged_proofs_and_a_counterexample_with_a_witness`](../../../tests/test_audit_symbolic_lean.py#L41), [`test_lean_core_refuses_to_drop_conditions_or_round_coefficients`](../../../tests/test_audit_symbolic_lean.py#L56), [`test_lean_export_preserves_the_checked_ast_and_charges_replay`](../../../tests/test_audit_symbolic_lean.py#L20)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 4 passed · 4 of 7 cited functions
 
 [Historical records](graph.html#SYM-010) · 2 of 7 checks recorded · 0 with matching files
 
@@ -2582,6 +2802,8 @@ The adapter decodes a versioned action, checks the exact provider result and rec
 
 **Assertions** — [`test_existing_native_experimenter_handles_only_exact_readonly_action`](../../../tests/test_distributed.py#L286), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218), [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 5 cited functions
+
 [Historical records](graph.html#DST-001) · 5 of 5 checks recorded · 0 with matching files
 
 ### DST-002
@@ -2595,6 +2817,8 @@ SQLite persists prioritized work and the coordinator checks capabilities, live r
 **Implementation** — [`ExperimentQueue.submit`](../../../src/librsi/distributed/queue.py#L104), [`ExperimentQueue.claim`](../../../src/librsi/distributed/queue.py#L205), [`ExperimentQueue._available`](../../../src/librsi/distributed/queue.py#L162), [`ExperimentQueue._affordable`](../../../src/librsi/distributed/queue.py#L173), [`run_workers`](../../../src/librsi/distributed/workers.py#L148)
 
 **Assertions** — [`test_scheduler_uses_capabilities_priority_and_concurrent_capacity`](../../../tests/test_distributed.py#L105), [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_fractional_concurrent_capacity_is_exact_at_the_limit`](../../../tests/test_audit_runtime.py#L156), [`test_heterogeneous_workers_revisit_work_blocked_by_a_reservation`](../../../tests/test_audit_runtime.py#L119), [`test_deadlines_expiration_and_cancellation_fence_results`](../../../tests/test_distributed.py#L150), [`test_host_decimal_precision_cannot_overbook_workers_or_investigations`](../../../tests/test_audit_runtime.py#L294)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 6 cited functions
 
 [Historical records](graph.html#DST-002) · 3 of 6 checks recorded · 0 with matching files
 
@@ -2610,6 +2834,8 @@ Two synchronized slots measure ten configurations across two investigations. Tes
 
 **Assertions** — [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_heterogeneous_workers_revisit_work_blocked_by_a_reservation`](../../../tests/test_audit_runtime.py#L119), [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 5 cited functions
+
 [Historical records](graph.html#DST-003) · 4 of 5 checks recorded · 0 with matching files
 
 ### DST-004
@@ -2623,6 +2849,8 @@ Claim and renewal register a worker document and last-seen time. Tests verify ag
 **Implementation** — [`ExperimentQueue._register`](../../../src/librsi/distributed/queue.py#L140), [`ExperimentQueue.workers`](../../../src/librsi/distributed/queue.py#L150), [`Worker._accepts`](../../../src/librsi/distributed/contracts.py#L68)
 
 **Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_scheduler_uses_capabilities_priority_and_concurrent_capacity`](../../../tests/test_distributed.py#L105), [`test_authorized_investigation_scope_filters_claims`](../../../tests/test_distributed.py#L415), [`test_input_validation_and_idempotent_ownership`](../../../tests/test_distributed.py#L368), [`test_remote_assignment_is_checked_against_capacity_and_authorized_scope`](../../../tests/test_audit_runtime.py#L51)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 2 passed · 2 of 5 cited functions
 
 [Historical records](graph.html#DST-004) · 4 of 5 checks recorded · 0 with matching files
 
@@ -2638,6 +2866,8 @@ Local and JSON workers execute the same experiment contract. Tests check distinc
 
 **Assertions** — [`test_remote_rpc_round_trip_and_identity`](../../../tests/test_distributed.py#L263), [`test_scheduler_uses_capabilities_priority_and_concurrent_capacity`](../../../tests/test_distributed.py#L105), [`test_heterogeneous_workers_revisit_work_blocked_by_a_reservation`](../../../tests/test_audit_runtime.py#L119), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246), [`test_remote_assignment_is_checked_against_capacity_and_authorized_scope`](../../../tests/test_audit_runtime.py#L51)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 2 passed · 2 of 5 cited functions
+
 [Historical records](graph.html#DST-005) · 2 of 5 checks recorded · 0 with matching files
 
 ### DST-006
@@ -2651,6 +2881,8 @@ The experiment digest covers the inputs, budget and environment. Lease lookup ch
 **Implementation** — [`Experiment.root`](../../../src/librsi/distributed/contracts.py#L142), [`Lease.__post_init__`](../../../src/librsi/distributed/contracts.py#L155), [`ExperimentQueue._lookup`](../../../src/librsi/distributed/queue.py#L240), [`_check_assignment`](../../../src/librsi/distributed/workers.py#L24)
 
 **Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_remote_rpc_round_trip_and_identity`](../../../tests/test_distributed.py#L263), [`test_invalid_remote_lease_fields_do_not_authorize_work`](../../../tests/test_audit_runtime.py#L95), [`test_remote_assignment_is_checked_against_capacity_and_authorized_scope`](../../../tests/test_audit_runtime.py#L51), [`test_tampering_and_invalid_schema_are_detected`](../../../tests/test_distributed.py#L319)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 2 passed · 2 of 5 cited functions
 
 [Historical records](graph.html#DST-006) · 3 of 5 checks recorded · 0 with matching files
 
@@ -2666,6 +2898,8 @@ Expiry charges the lost attempt at its ceiling and can requeue the same experime
 
 **Assertions** — [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_retry_transient_failure_terminal_failure_and_invalid_results`](../../../tests/test_distributed.py#L218), [`test_deadlines_expiration_and_cancellation_fence_results`](../../../tests/test_distributed.py#L150), [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 2 passed · 2 of 4 cited functions
+
 [Historical records](graph.html#DST-007) · 4 of 4 checks recorded · 0 with matching files
 
 ### DST-008
@@ -2680,6 +2914,8 @@ A group ledger reserves each concurrent attempt, reconciles actual usage and cha
 
 **Assertions** — [`test_concurrent_reservations_account_for_nested_spend_and_refund`](../../../tests/test_distributed.py#L124), [`test_cooperative_cancel_reaches_nested_work_before_lease_returns`](../../../tests/test_distributed.py#L239), [`test_deadlines_expiration_and_cancellation_fence_results`](../../../tests/test_distributed.py#L150), [`test_fractional_concurrent_capacity_is_exact_at_the_limit`](../../../tests/test_audit_runtime.py#L156), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246), [`test_host_decimal_precision_cannot_overbook_workers_or_investigations`](../../../tests/test_audit_runtime.py#L294)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 6 cited functions
+
 [Historical records](graph.html#DST-008) · 3 of 6 checks recorded · 0 with matching files
 
 ### DST-009
@@ -2693,6 +2929,8 @@ The coordinator opens an immediate SQLite transaction per operation. Eight indep
 **Implementation** — [`ExperimentQueue._transaction`](../../../src/librsi/distributed/queue.py#L66), [`ExperimentQueue.claim`](../../../src/librsi/distributed/queue.py#L205), [`ExperimentQueue.finish`](../../../src/librsi/distributed/queue.py#L336), [`initialize`](../../../src/librsi/distributed/schema.py#L37)
 
 **Assertions** — [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207), [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61), [`test_concurrent_reservations_account_for_nested_spend_and_refund`](../../../tests/test_distributed.py#L124), [`test_tampering_and_invalid_schema_are_detected`](../../../tests/test_distributed.py#L319)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 2 passed · 2 of 4 cited functions
 
 [Historical records](graph.html#DST-009) · 4 of 4 checks recorded · 0 with matching files
 
@@ -2710,6 +2948,8 @@ The queue accepts one exact published outcome and fences each native target snap
 
 [Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 1 passed · 1 of 11 cited functions
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 2 passed · 2 of 11 cited functions
+
 [Historical records](graph.html#DST-010) · 4 of 11 checks recorded · 0 with matching files
 
 ### DST-011
@@ -2723,6 +2963,8 @@ A remote worker holds an experiment open while the active callable continues ser
 **Implementation** — [`run_one`](../../../src/librsi/distributed/workers.py#L81), [`ExperimentQueue.inspect`](../../../src/librsi/distributed/queue.py#L418), [`RSI.execute`](../../../src/librsi/autonomous/client.py#L468)
 
 **Assertions** — [`test_parallel_execution_across_investigations_and_readable_progress`](../../../tests/test_distributed.py#L179), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#DST-011) · 1 of 2 checks recorded · 0 with matching files
 
@@ -2756,6 +2998,8 @@ The public RSI profile prepares requests, qualifies recommendations, serves the 
 
 **Assertions** — [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#API-001) · 2 of 3 checks recorded · 0 with matching files
 
 ### API-002
@@ -2769,6 +3013,8 @@ A target can return a validated configuration, invoke a callable or execute a ve
 **Implementation** — [`Target.function`](../../../src/librsi/autonomous/contracts.py#L137), [`Target.execute`](../../../src/librsi/autonomous/contracts.py#L172), [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L108), [`offline_binding`](../../../src/librsi/cli/autonomous.py#L12)
 
 **Assertions** — [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 2 passed · 2 of 4 cited functions
 
 [Historical records](graph.html#API-002) · 2 of 4 checks recorded · 0 with matching files
 
@@ -2787,6 +3033,8 @@ JAZ and DSPy expose procedure environments and proposal adapters. Tests execute 
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
 
 [Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 2 passed · 2 of 4 cited functions
 
 [Historical records](graph.html#API-003) · 3 of 4 checks recorded · 0 with matching files
 
@@ -2820,6 +3068,8 @@ History verifies saved run contents and returns the recorded trials, discoveries
 
 **Assertions** — [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#API-005) · 2 of 3 checks recorded · 0 with matching files
 
 ### API-006
@@ -2850,6 +3100,8 @@ Dry-run planning bounds candidate and assessment work before storage opens. The 
 
 **Assertions** — [`test_bound_planning_and_unknown_strategies_leave_no_profile`](../../../tests/test_autonomous.py#L294), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78), [`test_exact_planning_refuses_insufficient_rates_before_provider_or_storage`](../../../tests/test_audit_provider.py#L223)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 5 cited functions
+
 [Historical records](graph.html#API-007) · 2 of 5 checks recorded · 0 with matching files
 
 ### API-008
@@ -2864,6 +3116,8 @@ Persistent profiles bind target revisions and request identities to measurements
 
 **Assertions** — [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_interruption_during_qualification_resumes_only_uncertain_work`](../../../tests/test_autonomous.py#L309), [`test_restart_charges_attempts_and_reuses_only_committed_samples`](../../../tests/test_maintenance_recovery.py#L63), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#API-008) · 3 of 4 checks recorded · 0 with matching files
 
 ### API-009
@@ -2877,6 +3131,8 @@ Extension tests bind a candidate proposer to the original request, preserve prop
 **Implementation** — [`Strategy`](../../../src/librsi/search/records.py#L115), [`SearchProposer.propose`](../../../src/librsi/search/bridges.py#L36), [`LearningStore`](../../../src/librsi/facade/learning_store.py#L13), [`AdaptiveLoop.__init__`](../../../src/librsi/facade/learning.py#L78), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md), [`DevelopmentRule.propose`](../../../examples/provider_binding.py#L73)
 
 **Assertions** — [`test_search_output_remains_proposal_only`](../../../tests/test_search_bridges.py#L27), [`test_native_proposal_bound_to_reasoning_request`](../../../tests/test_search_bridges.py#L55), [`test_consumer_store_records_and_reuses_tasks_after_reopen`](../../../tests/test_learning_store_port.py#L12), [`test_incomplete_store_rejected_before_consumer_calls`](../../../tests/test_learning_store_port.py#L35), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78), [`test_worker_may_only_select_a_fixed_policy_index`](../../../tests/test_audit_provider.py#L208), [`test_bound_authority_and_rates_are_not_client_options`](../../../tests/test_audit_provider.py#L146), [`test_transferred_policy_is_retested_and_loses_on_fresh_contamination`](../../../tests/test_audit_provider.py#L266)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 8 cited functions
 
 [Historical records](graph.html#API-009) · 4 of 8 checks recorded · 0 with matching files
 
@@ -2967,6 +3223,8 @@ The summary averages paired family differences within each repeated seed before 
 **Implementation** — [`summarize`](../../../benchmarks/qualification.py#L313), [`check`](../../../benchmarks/qualification.py#L448), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
 
 **Assertions** — [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_full_arm_set_can_be_regenerated_and_is_hash_checked`](../../../tests/test_qualification_benchmark.py#L117), [`test_signed_differences_power_and_smallest_sample`](../../../tests/test_experimental.py#L96)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#BEN-005) · 3 of 3 checks recorded · 3 with matching files
 
@@ -3084,6 +3342,8 @@ The current learning host keeps timing in metadata and gives exact ties zero wei
 
 **Assertions** — [`test_telemetry_changes_only_metadata_and_legacy_is_preserved`](../../../tests/test_learning_reliability.py#L62), [`test_sparse_gain_and_frozen_v2_resume`](../../../tests/test_learning_evidence.py#L48), [`test_mixed_effects_do_not_clip_or_depend_on_evidence_order`](../../../tests/test_learning_evidence.py#L125)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#AUD-001) · 3 of 3 checks recorded · 0 with matching files
 
 ## B12 · Managed lifecycle
@@ -3132,6 +3392,8 @@ Admission recollects the selected metric, baseline, minimum effect, constraints,
 
 **Assertions** — [`test_intake_rechecks_protected_criteria_even_after_restart`](../../../tests/test_goal_intake.py#L283), [`test_rechecking_intake_ignores_volatile_facts_and_unselected_metric_changes`](../../../tests/test_goal_intake.py#L329)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#AUD-004) · 2 of 2 checks recorded · 0 with matching files
 
 ## B0 · Reconcile revisions and dependencies
@@ -3148,6 +3410,8 @@ Both learning stores recover an interrupted artifact rename while leaving unrela
 
 **Assertions** — [`test_record_rename_retry_does_not_trust_orphan_bytes`](../../../tests/test_durable_storage.py#L37), [`test_durability_fault_never_acknowledges_unsynced_feedback`](../../../tests/test_durable_storage.py#L69), [`test_failed_profile_sync_must_be_repaired_before_feedback_is_returned`](../../../tests/test_concurrent_learning_durability.py#L60)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#AUD-005) · 3 of 3 checks recorded · 3 with matching files
 
 ## B4 · Experimental controls
@@ -3163,6 +3427,8 @@ The feedback selector filters consumed, incompatible, protected and duplicate ca
 **Implementation** — [`selection`](../../../src/librsi/facade/learning_inputs.py#L90), [`prepare`](../../../src/librsi/facade/learning_inputs.py#L156), [`_disjoint`](../../../src/librsi/facade/learning_inputs.py#L55), [`AdaptiveLoop.preflight`](../../../src/librsi/facade/learning.py#L109)
 
 **Assertions** — [`test_preflight_counts_before_truncation_and_group_protection`](../../../tests/test_learning_reliability.py#L18), [`test_safe_context_excludes_shadow_and_nested_native_trees`](../../../tests/test_learning_history.py#L64)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#AUD-006) · 2 of 2 checks recorded · 2 with matching files
 
@@ -3197,6 +3463,8 @@ Optional paired learning supplies case and cluster assignments plus workload and
 **Implementation** — [`cohort`](../../../src/librsi/comparison/paired.py#L171), [`validate_parallel`](../../../src/librsi/comparison/paired.py#L202), [`LearningHost.compare`](../../../src/librsi/facade/learning_host.py#L307), [`AdaptiveLoop.learn`](../../../src/librsi/facade/learning.py#L167)
 
 **Assertions** — [`test_cohort_rejects_baseline_drift_and_workload_or_scorer_changes`](../../../tests/test_paired_comparison.py#L297), [`test_independent_intervals_can_also_require_matching_baselines`](../../../tests/test_paired_comparison.py#L323), [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151), [`test_disagreement_never_qualifies_for_reviewed_selection_or_renewal`](../../../tests/test_review_agreement.py#L55)
+
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
 
 [Historical records](graph.html#AUD-008) · 4 of 4 checks recorded · 0 with matching files
 
@@ -3240,6 +3508,8 @@ The operator report exposes the verification failure reason and rollback. Tests 
 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 2 passed · 1 of 5 cited functions
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 5 cited functions
+
 [Historical records](graph.html#AUD-010) · 3 of 5 checks recorded · 0 with matching files
 
 ## B16 · Independent qualification
@@ -3276,6 +3546,8 @@ Leaving the SDK resource setting unspecified reproduces the deprecation warning.
 
 **Assertions** — [`test_mcp_entrypoint_avoids_the_sdk_resource_warning`](../../../tests/test_audit_core.py#L26), [`test_executable_entrypoints_compose_and_close_without_real_servers`](../../../tests/test_block21_boundaries.py#L235)
 
+[Installed cases](evidence/contracts-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#AUD-012) · 1 of 2 checks recorded · 0 with matching files
 
 ## B16 · Independent qualification
@@ -3295,6 +3567,8 @@ Intake translates a broad support-prompt goal to two hypotheses and a host-appro
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 1 of 8 cited functions
 
 [Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 2 passed · 1 of 8 cited functions
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 8 cited functions
 
 [Historical records](graph.html#E2E-001) · 3 of 8 checks recorded · 0 with matching files
 
@@ -3403,6 +3677,8 @@ Native approval changes the serving pointer only after qualification. Tests veri
 [Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
 
 [Installed cases](evidence/lifecycle-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#E2E-007) · 2 of 2 checks recorded · 0 with matching files
 
@@ -4181,6 +4457,8 @@ Repeated evidence is fenced and changed features or scoring remove incompatible 
 **Implementation** — [`pin`](../../../src/librsi/autonomous/adaptation.py#L158), [`_history`](../../../src/librsi/autonomous/adaptation.py#L211), [`select`](../../../src/librsi/autonomous/adaptation.py#L278)
 
 **Assertions** — [`test_contextual_scope_and_drift`](../../../tests/test_contextual_profile.py#L69), [`test_contextual_compute_reserves_are_enforced`](../../../tests/test_contextual_profile.py#L278), [`test_contextual_uses_comparable_prefixes_before_limiting_history`](../../../tests/test_contextual_profile.py#L253), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 4 cited functions
 
 [Historical records](graph.html#ADP-015) · 4 of 4 checks recorded · 0 with matching files
 
@@ -5214,6 +5492,8 @@ The Python client derives an evaluator from literal tests, checks ten evaluation
 
 **Assertions** — [`test_dsc_065_api`](../../../tests/test_dsc_interfaces.py#L66), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_guided_and_manual_binding_compare_same_work_and_independent_undo`](../../../tests/test_audit_installed_results.py#L26)
 
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#DSC-065) · 2 of 3 checks recorded · 0 with matching files
 
 ### DSC-066
@@ -5627,6 +5907,8 @@ The archived comparison used Discovery and the first 0.3.0 Exchange build f20b6b
 **Implementation** — [`Probe.time`](../../../tests/exchange_baseline.py#L50), [`Probe.catalog`](../../../tests/exchange_baseline.py#L59), [`times`](../../../docs/implementation/exchange/reconcile.py#L227), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L443), [`_encoded`](../../../src/librsi/sessions/_session_db.py#L44), [`Catalog._snapshot`](../../../src/librsi/discovery/knowledge.py#L232), [`DiscoveryLibrary.history`](../../../src/librsi/discovery/library.py#L135), [`SQLiteKnowledgeStore._observations`](../../../src/librsi/sqlite_knowledge.py#L337), [`check`](../../../docs/implementation/audit/compare_exchange.py#L348), [`exchange-times-ecc6adf.json`](../../../docs/implementation/audit/evidence/exchange-times-ecc6adf.json)
 
 **Assertions** — [`test_earlier_exchange_corrections_and_timings_keep_distinct_builds`](../../../tests/test_audit_exchange.py#L86), [`test_each_checkpoint_encodes_once_and_retains_legacy_body_and_root`](../../../tests/test_exchange_journal.py#L17), [`test_qualification_restart_preserves_attempts_and_invoices`](../../../tests/test_exchange_journal.py#L60), [`test_session_envelope_previous_account_and_receipt_resume`](../../../tests/test_exchange_session_codec.py#L79), [`test_exchange_batch_issuer_scans_recheck_and_restart`](../../../tests/test_exchange_catalog.py#L84), [`test_native_reader_respects_rollback_closed_store_and_prior_encodings`](../../../tests/test_discovery_library_reads.py#L60), [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33)
+
+[Installed cases](evidence/operations-b28c087.json) · b28c087 · 1 passed · 1 of 7 cited functions
 
 [Historical records](graph.html#REV-3) · 6 of 7 checks recorded · 0 with matching files
 

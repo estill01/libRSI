@@ -316,6 +316,20 @@ def installed_record() -> Row:
         target=build.LATEST,
         selection=HERE / "lifecycle-selection.json",
     )
+    contracts: Row = checker("wheel_checks").read_report(
+        ROOT,
+        HERE / "evidence/contracts-b28c087.json",
+        pin="7c2f578e4aafe77b60398299a28f6730abca4f8ddd40a1064c235fc8755dfa32",
+        target=build.LATEST,
+        selection=HERE / "contracts-selection.json",
+    )
+    operations: Row = checker("wheel_checks").read_report(
+        ROOT,
+        HERE / "evidence/operations-b28c087.json",
+        pin="56f56505302556571c58c8e4cac6d16f493c754b0ed49fefec29e24fa3bb6476",
+        target=build.LATEST,
+        selection=HERE / "operations-selection.json",
+    )
     reports = [
         observation,
         transfer,
@@ -329,6 +343,8 @@ def installed_record() -> Row:
         lifecycle,
         activation,
         repeated,
+        contracts,
+        operations,
     ]
     check(
         all(observation[k] == transfer[k] for k in ("revision", "wheel", "python")),
@@ -536,7 +552,7 @@ def markdown(data: Row) -> str:
         f"The candidate wheel at `{revision[:7]}` has "
         f"{sum(len(r['cases']) for r in current)} passing cases from {len(names)} distinct "
         "functions across "
-        + " and ".join(
+        + ", ".join(
             f"[{len(r['cases'])} cases on CPython {r['python']}](evidence/{Path(r['receipt']).name})"
             for r in current
         )

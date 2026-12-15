@@ -172,9 +172,9 @@ def test_installed_observations_resolve_to_exact_parameter_variants(data: plan.R
     record = data["installed"]
     assert "src/librsi/objectives.py" in record["changes"]
     assert set(record["changes"]) == {name for run in record["reports"] for name in run["changes"]}
-    assert len(record["cases"]) == 314 and len(record["tests"]) == 257
-    assert len(set(record["cases"])) == 298
-    previous, lifecycle, latest, repeated = record["reports"][-4:]
+    assert len(record["cases"]) == 365 and len(record["tests"]) == 306
+    assert len(set(record["cases"])) == 349
+    previous, lifecycle, latest, repeated, contracts, operations = record["reports"][8:]
     assert latest["revision"] == repeated["revision"] == record["candidate"]
     assert len({r["revision"] for r in record["reports"]}) == 9
     assert [len(r["cases"]) for r in record["reports"]] == [
@@ -190,8 +190,22 @@ def test_installed_observations_resolve_to_exact_parameter_variants(data: plan.R
         13,
         37,
         13,
+        25,
+        26,
     ]
-    assert [len(r["tests"]) for r in record["reports"][-4:]] == [37, 12, 36, 12]
+    assert [len(r["tests"]) for r in record["reports"][8:]] == [37, 12, 36, 12, 25, 24]
+    assert latest["revision"] == contracts["revision"] == operations["revision"]
+    assert contracts["wheel"] == operations["wheel"] == latest["wheel"]
+    assert not contracts["changes"] and not operations["changes"]
+    original = set(data["tasks"]["A-02"]["links"])
+    for count, runs in [
+        (81, record["reports"][:-2]),
+        (73, [contracts]),
+        (63, [operations]),
+        (196, record["reports"]),
+    ]:
+        names = {name for run in runs for name in run["tests"]}
+        assert sum(bool(names.intersection(data["items"][k]["tests"])) for k in original) == count
     assert not any(r["revision"].startswith("54fa99a") for r in record["reports"])
     assert latest["wheel"] == repeated["wheel"] != previous["wheel"] == lifecycle["wheel"]
     assert previous["changes"] == lifecycle["changes"] and len(previous["changes"]) == 15

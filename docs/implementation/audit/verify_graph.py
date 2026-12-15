@@ -94,7 +94,18 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
         k for k, v in data["items"].items() if set(v["tests"]) & installed["tests"].keys()
     }
     receipts = set()
-    for key in ("T-08", "T-13", "EVA-011", "ECO-001", "ECO-008", "E2E-001", "API-006", "RSI-012"):
+    for key in (
+        "T-08",
+        "T-13",
+        "EVA-011",
+        "ECO-001",
+        "ECO-008",
+        "E2E-001",
+        "API-006",
+        "RSI-012",
+        "SYM-010",
+        "DST-003",
+    ):
         page.locator(f"#{key}").press("Enter")
         installed_rows = detail.locator(".installed")
         expected_results = sum(
@@ -122,7 +133,15 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
         assert set(ids()) == {k for k, v in data["items"].items() if set(v["tests"]) & names}
         if revision.startswith("b28c087"):
             assert {f"E2E-{n:03d}" for n in range(1, 12)} <= set(ids())
-            assert {"API-006", "RSI-012", "T-08", "AUD-009"} <= set(ids())
+            assert {
+                "API-006",
+                "RSI-012",
+                "T-08",
+                "AUD-009",
+                "SYM-010",
+                "DST-003",
+                "DEP-004",
+            } <= set(ids())
         if revision.startswith("2eea04e"):
             assert {f"E2E-{n:03d}" for n in range(1, 12)} <= set(ids())
             assert {"E2E-009", "ECO-008", "T-13", "T-15", "DSC-016", "AUD-009"} <= set(ids())

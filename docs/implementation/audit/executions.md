@@ -12,22 +12,23 @@ python -IB docs/implementation/audit/execution.py --all
 ~~~
 
 Each of the 394 reviewed criteria has **at least one** named passing execution
-in the [historical reports](historical-cases.md) or the twelve
+in the [historical reports](historical-cases.md) or the fourteen
 [installed selections](observations.md). Most are observations on earlier code.
 A criterion can require several assertions, integration paths and measurements.
 A test can also be relevant to several criteria.
 
 Scope | Criteria | Historical | Installed | Both | All citations observed across these records
 --- | ---: | ---: | ---: | ---: | ---:
-All series | 394 | 374 | 115 | 95 | 192
-Original module references | 196 | 196 | 81 | 81 | 71
+All series | 394 | 374 | 234 | 214 | 201
+Original module references | 196 | 196 | 196 | 196 | 80
 
 A column counts criteria with at least one corresponding citation except where
 marked **all**. The 20 with only installed results are the transfer tasks. The installed
-counts include 314 executions of 298 distinct case names from 257 functions
-across nine wheels. On `b28c087`, 58 criteria cite at least one of the 37
-[transaction, record, revocation and workflow cases](evidence/installed-b28c087.json)
-or 13 [repeated application cases](evidence/lifecycle-b28c087.json). All 11
+counts include 365 executions of 349 distinct case names from 306 functions
+across nine wheels. On `b28c087`, 187 criteria cite at least one of the 37
+[transaction, record, revocation and workflow cases](evidence/installed-b28c087.json),
+13 [repeated application cases](evidence/lifecycle-b28c087.json) or 51
+[contract and operations cases](module-results.md). All 11
 original end-to-end criteria have a citation here. The E2E-009 case checks
 accounting for a direct alternative, leaving effectiveness inconclusive.
 

@@ -27,9 +27,9 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The candidate wheel at `b28c087` has 50 passing cases from 48 distinct functions across [37 cases on CPython 3.12.14](evidence/installed-b28c087.json) and [13 cases on CPython 3.12.14](evidence/lifecycle-b28c087.json). The recorded candidate inputs match. 58 criteria cite at least one such function.
+The candidate wheel at `b28c087` has 101 passing cases from 97 distinct functions across [37 cases on CPython 3.12.14](evidence/installed-b28c087.json), [13 cases on CPython 3.12.14](evidence/lifecycle-b28c087.json), [25 cases on CPython 3.12.14](evidence/contracts-b28c087.json), [26 cases on CPython 3.12.14](evidence/operations-b28c087.json). The recorded candidate inputs match. 187 criteria cite at least one such function.
 
-Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json), [20 passing cases on `61d6206`](evidence/installed-61d6206.json), [38 passing cases on `2eea04e`](evidence/installed-2eea04e.json), [13 passing cases on `2eea04e`](evidence/lifecycle-2eea04e.json). Across all wheels 115 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
+Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json), [20 passing cases on `61d6206`](evidence/installed-61d6206.json), [38 passing cases on `2eea04e`](evidence/installed-2eea04e.json), [13 passing cases on `2eea04e`](evidence/lifecycle-2eea04e.json). Across all wheels 234 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
 [Current build and measured adoption](build-activation.md) · [Previous wheel](build-consumer.md) · [Lifecycle checks](lifecycle.md) · [Application measurements](application-results.md) · [Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · [Pilot outcomes](pilot-results.md) · [Selection and rejected attempts](observations.md)
 
@@ -43,14 +43,13 @@ Of 1282 distinct named checks, 469 appear in those reports. For 189 of 394 crite
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-29, R-30
+**Locally actionable** · R-31
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-29, R-30, X-03, X-04
-2. R-31, X-05
-3. R-02
-4. R-03
+1. R-31, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -287,8 +286,8 @@ Wave | Task | Needs | State | Effect
 40 | [H-106](#h-106) Persist a workflow update in one checked runtime transaction | H-105 | checked | not applicable
 41 | [R-27](#r-27) Measure native adoption costs and check upgraded readers | H-101, H-102, H-103, H-104, H-105, H-106 | measured | benefit
 41 | [R-28](#r-28) Track repeated installed checks across independent builds | R-26, H-106 | checked | not applicable
-42 | [R-29](#r-29) Exercise typed methods and backend limits from an installed wheel | A-02, R-28 | planned | not applicable
-42 | [R-30](#r-30) Follow installed experimental evidence through recovery and change | A-02, R-28 | planned | not applicable
+42 | [R-29](#r-29) Exercise typed methods and backend limits from an installed wheel | A-02, R-28 | checked | not applicable
+42 | [R-30](#r-30) Follow installed experimental evidence through recovery and change | A-02, R-28 | checked | not applicable
 43 | [R-31](#r-31) Distinguish one observed citation from all recorded checks | R-29, R-30 | planned | not applicable
 44 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, R-26, R-27, R-28, R-31, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 45 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
@@ -4938,8 +4937,8 @@ Rechecking a subset on a different wheel does not verify its entire criterion or
 
 Related work includes REV-4, DSC-090, T-08, E2E-011.
 
-- [`combine_reports`](../../../docs/implementation/audit/plan.py#L345)
-- [`installed_cases`](../../../docs/implementation/audit/plan.py#L372)
+- [`combine_reports`](../../../docs/implementation/audit/plan.py#L361)
+- [`installed_cases`](../../../docs/implementation/audit/plan.py#L388)
 - [`installed`](../../../docs/implementation/audit/execution.py#L96)
 - [`trace`](../../../docs/implementation/audit/execution.py#L207)
 - [`inspect`](../../../docs/implementation/audit/verify_graph.py#L14)
@@ -4948,7 +4947,7 @@ Related work includes REV-4, DSC-090, T-08, E2E-011.
 - [`installed-b28c087.json`](../../../docs/implementation/audit/evidence/installed-b28c087.json)
 - [`lifecycle-b28c087.json`](../../../docs/implementation/audit/evidence/lifecycle-b28c087.json)
 - [`executions.md`](../../../docs/implementation/audit/executions.md)
-- [`test_repeated_cases_must_be_from_distinct_checked_builds`](../../../tests/test_audit_plan.py#L229)
+- [`test_repeated_cases_must_be_from_distinct_checked_builds`](../../../tests/test_audit_plan.py#L243)
 - [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L171)
 - [`test_earlier_failures_and_current_external_status_survive_the_join`](../../../tests/test_audit_execution.py#L50)
 - [`test_removing_or_inventing_execution_evidence_fails`](../../../tests/test_audit_execution.py#L77)
@@ -4966,6 +4965,33 @@ Review [all 73 criteria](graph.html#R-29) in this group.
 
 - [`contracts-selection.json`](../../../docs/implementation/audit/contracts-selection.json)
 - [`module-protocol.md`](../../../docs/implementation/audit/module-protocol.md)
+- [`contracts-b28c087.json`](../../../docs/implementation/audit/evidence/contracts-b28c087.json)
+- [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19)
+- [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54)
+- [`test_lean_kernel_checks_export_and_independent_integer_specializations`](../../../tests/test_audit_symbolic_lean.py#L95)
+- [`test_lean_rejects_a_changed_coefficient_in_the_proof_itself`](../../../tests/test_audit_symbolic_lean.py#L126)
+- [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35)
+- [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151)
+- [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105)
+- [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34)
+- [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51)
+- [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111)
+- [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179)
+- [`test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost`](../../../tests/test_jaz.py#L134)
+- [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236)
+- [`test_mcp_entrypoint_avoids_the_sdk_resource_warning`](../../../tests/test_audit_core.py#L26)
+- [`test_search_output_remains_proposal_only`](../../../tests/test_search_bridges.py#L27)
+- [`test_conditionals_structures_and_portable_identity`](../../../tests/test_search_engine.py#L43)
+- [`test_unlisted_dimensions_require_authorization_and_survive_restart`](../../../tests/test_search_engine.py#L251)
+- [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189)
+- [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279)
+- [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L123)
+- [`test_stops_without_spending_protected_allowance_or_exposing_unseen_work`](../../../tests/test_recursive_optimization.py#L149)
+- [`test_project_audit_rejects_base_dependency_extra_and_version_drift`](../../../tests/test_block26_release_gate.py#L80)
+- [`test_release_gate_rejects_unpinned_builder_and_incomplete_lock`](../../../tests/test_block26_release_gate.py#L116)
+- [`test_release_gate_rejects_interpreter_and_dependency_range_drift`](../../../tests/test_block26_release_gate.py#L164)
+- [`test_optional_entrypoint_help_imports_without_optional_stacks`](../../../tests/test_block26_release_gate.py#L229)
+- [`module-results.md`](../../../docs/implementation/audit/module-results.md)
 
 ### R-30
 
@@ -4979,6 +5005,32 @@ Review [all 63 criteria](graph.html#R-30) in this group.
 
 - [`operations-selection.json`](../../../docs/implementation/audit/operations-selection.json)
 - [`module-protocol.md`](../../../docs/implementation/audit/module-protocol.md)
+- [`operations-b28c087.json`](../../../docs/implementation/audit/evidence/operations-b28c087.json)
+- [`test_claim_restart_stale_generation_and_exact_receipts`](../../../tests/test_distributed.py#L61)
+- [`test_parallel_coordinators_claim_same_identity_once`](../../../tests/test_distributed.py#L207)
+- [`test_serving_continues_during_remote_evaluation_and_cancellation`](../../../tests/test_audit_runtime.py#L246)
+- [`test_remote_assignment_is_checked_against_capacity_and_authorized_scope`](../../../tests/test_audit_runtime.py#L51)
+- [`test_complete_component_study_preserves_interactions_and_measures_cost_separately`](../../../tests/test_managed_lifecycle.py#L225)
+- [`test_drift_retires_without_fallback_and_only_new_confirmations_restore_it`](../../../tests/test_managed_lifecycle.py#L125)
+- [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31)
+- [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260)
+- [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106)
+- [`test_rechecking_intake_ignores_volatile_facts_and_unselected_metric_changes`](../../../tests/test_goal_intake.py#L329)
+- [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72)
+- [`test_transitive_invalidation_and_independent_requalification`](../../../tests/test_discovery.py#L104)
+- [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180)
+- [`test_external_import_and_invalidation_follow_typed_evidence`](../../../tests/test_discovery_library_reads.py#L33)
+- [`test_replicated_counterfactuals_pair_seeds_cluster_repeats_and_detect_environment_drift`](../../../tests/test_experimental.py#L218)
+- [`test_bayesian_information_cost_chooses_fidelities_and_reallocates`](../../../tests/test_experimental.py#L174)
+- [`test_sequential_interim_spending_checkpoint_and_terminal_stop`](../../../tests/test_experimental.py#L139)
+- [`test_signed_differences_power_and_smallest_sample`](../../../tests/test_experimental.py#L96)
+- [`test_sample_shift_and_missing_strata`](../../../tests/test_experimental.py#L272)
+- [`test_split_families_binding_and_exposures_survive_restart_without_payloads`](../../../tests/test_experimental.py#L33)
+- [`test_tolerance_cannot_override_inadmissibility_or_unpaired_substitution`](../../../tests/test_components.py#L68)
+- [`test_telemetry_changes_only_metadata_and_legacy_is_preserved`](../../../tests/test_learning_reliability.py#L62)
+- [`test_preflight_counts_before_truncation_and_group_protection`](../../../tests/test_learning_reliability.py#L18)
+- [`test_failed_profile_sync_must_be_repaired_before_feedback_is_returned`](../../../tests/test_concurrent_learning_durability.py#L60)
+- [`module-results.md`](../../../docs/implementation/audit/module-results.md)
 
 ### R-31
 
