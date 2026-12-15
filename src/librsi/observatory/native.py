@@ -11,14 +11,17 @@ import os
 import re
 import sqlite3
 import stat
-from collections.abc import Iterator
+from collections import OrderedDict
+from collections.abc import Iterator, Mapping
 from contextlib import closing, contextmanager
+from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
+from threading import RLock
 from typing import Any
 
 from ._native_records import project
-from .contracts import Document, require
+from .contracts import Document, digest, label, require
 
 _DATABASES = {
     "investigations.sqlite": "investigation",
@@ -38,6 +41,7 @@ _MAX_JOURNALS = 100
 _MAX_PROFILES = 64
 _MAX_ENTRIES = 512
 _MAX_BYTES = 64 * 1024**2
+_PROFILE_LIMIT = 4 * 1024**2
 _UNAVAILABLE = (
     "An existing journal is busy, unavailable, too large or incompatible. "
     "Retry after the writer commits or select a consistent standalone snapshot."
@@ -108,27 +112,51 @@ def _reader(path: Path, signature: tuple[int, ...]) -> Iterator[sqlite3.Connecti
         raise ValueError(_UNAVAILABLE)
 
 
+def _public_id(path: Path, key: str) -> str:
+    token = hashlib.sha256(os.fsencode(path) + b"\0" + key.encode()).hexdigest()
+    return "native-" + token[:32]
+
+
+def _content(path: Path, limit: int) -> tuple[bytes, tuple[int, ...]]:
+    """Refuse aliases, unbounded expansion and in-progress changes."""
+    version = _signature(path)
+    require(version[2] <= limit, _UNAVAILABLE)
+    with open(
+        path, "rb", opener=lambda p, flags: os.open(p, flags | getattr(os, "O_NOFOLLOW", 0))
+    ) as f:
+        opened = os.fstat(f.fileno())
+        require((opened.st_dev, opened.st_ino) == version[:2], _UNAVAILABLE)
+        raw = f.read(version[2] + 1)
+    require(len(raw) == version[2] and _signature(path) == version, _UNAVAILABLE)
+    return raw, version
+
+
 @dataclass(frozen=True, slots=True)
 class _Journal:
     path: Path
     key: str
     signature: tuple[int, ...]
-    steps: int
+    steps: int | None
+    binding: tuple[int, ...] | None = None
 
     @property
     def kind(self) -> str:
-        return _DATABASES[self.path.name]
+        return "learning" if self.binding else _DATABASES[self.path.name]
 
     @property
     def id(self) -> str:
-        token = hashlib.sha256(os.fsencode(self.path) + b"\0" + self.key.encode()).hexdigest()
-        return "native-" + token[:32]
+        path = self.path.with_name("profile.json") if self.binding else self.path
+        return _public_id(path, self.key)
 
     def summary(self) -> dict[str, Any]:
-        revision = hashlib.sha256(repr((self.id, self.signature)).encode()).hexdigest()
+        identity = (self.id, self.signature)
+        revision = hashlib.sha256(
+            repr((identity, self.binding) if self.binding else identity).encode()
+        ).hexdigest()
+        label = "AdaptiveLoop" if self.binding else self.kind.title()
         return {
             "id": self.id,
-            "title": f"{self.kind.title()} · {self.id[-8:]}",
+            "title": f"{label} · {self.id[-8:]}",
             "kind": self.kind,
             "state": "available",
             "steps": self.steps,
@@ -151,6 +179,46 @@ def _index(path: Path, limit: int) -> list[_Journal]:
                 raise ValueError(_UNAVAILABLE)
             rows.append(_Journal(path, key, signature, steps))
         return rows
+
+
+def _passes(path: Path, limit: int) -> list[_Journal]:
+    """A pass and its individual runtime rows are distinct handles, never additive."""
+    db = path / "runtime.sqlite"
+    sig = _signature(db)
+    content, version = _content(path / "profile.json", _PROFILE_LIMIT)
+    from ._learning_reader import profile
+
+    state = profile(content)
+    keys = list(state["passes"])
+    if pending := state["pending_pass"]:
+        keys.remove(pending)
+        keys.insert(0, pending)
+    return [_Journal(db, k, sig, None, version) for k in keys[:limit]]
+
+
+def _learning(
+    db: sqlite3.Connection, item: _Journal
+) -> tuple[Document, dict[Path, tuple[int, ...]]]:
+    from ._learning_reader import PassReader, profile
+    from ._native_learning import learning
+
+    bindings = item.path.with_name("profile.json")
+    content, version = _content(bindings, _PROFILE_LIMIT)
+    require(version == item.binding, _UNAVAILABLE)
+    touched: dict[Path, tuple[int, ...]] = {bindings: version}
+
+    def read(path: Path, limit: int) -> bytes:
+        data, sig = _content(path, limit)
+        require(touched.setdefault(path, sig) == sig, _UNAVAILABLE)
+        return data
+
+    def link(kind: str, key: str) -> str:
+        return _public_id(item.path if kind == "runtime" else bindings, key)
+
+    reader = PassReader(db, profile(content), item.path.parent, read)
+    view = learning(reader, item.key, link)
+    require(all(_signature(path) == sig for path, sig in touched.items()), _UNAVAILABLE)
+    return view, touched
 
 
 def _prefix(details: Document, through: int | None) -> Document:
@@ -183,10 +251,47 @@ def _prefix(details: Document, through: int | None) -> Document:
 class Native:
     """Discover committed journals under one trusted, operator-selected local root."""
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, *, labels: Mapping[str, str] | None = None) -> None:
+        """Optional operator-approved captions, keyed by journal handle or record root.
+
+        Supply only descriptions the operator intends to publish in local reports.
+        No watched document or browser can register these captions.
+        """
+        self._labels: dict[str, str] = {}
+        if labels is not None:
+            require(isinstance(labels, Mapping) and len(labels) <= 4096, "Invalid caption map")
+            for key, value in labels.items():
+                require(
+                    isinstance(key, str)
+                    and re.fullmatch("(?:native-[a-f0-9]{32}|[a-f0-9]{64})", key),
+                    "Use a native handle or semantic root",
+                )
+                self._labels[key] = label(value, maximum=160, required=True)
+        self._label_revision = digest(self._labels)
         self._root = Path(root).absolute()
         if ".." in self._root.parts:
             raise ValueError(_UNSAFE)
+
+        # Keep at most four aggregate projections. Never keep host records,
+        # database connections or filesystem authority across reads.
+        self._recent: OrderedDict[_Journal, tuple[Document, dict[Path, tuple[int, ...]]]] = (
+            OrderedDict()
+        )
+        self._gate = RLock()
+
+    def _learning(self, db: sqlite3.Connection, item: _Journal) -> Document:
+        with self._gate:
+            if cached := self._recent.get(item):
+                display, touched = cached
+                if all(_signature(path) == sig for path, sig in touched.items()):
+                    self._recent.move_to_end(item)
+                    return deepcopy(display)
+                del self._recent[item]
+            display, files = _learning(db, item)
+            if len(self._recent) == 4:
+                self._recent.popitem(last=False)
+            self._recent[item] = (deepcopy(display), files)
+            return display
 
     def _profiles(self, issues: set[str]) -> Iterator[Path]:
         # Conventional directories first, then named service profiles. Never
@@ -229,13 +334,26 @@ class Native:
             if index == _MAX_PROFILES:
                 issues.add(_LIMIT)
                 break
-            for filename in _DATABASES:
+            for filename in ("profile.json", *_DATABASES):
                 path = profile / filename
                 try:
-                    rows = _index(path, _MAX_JOURNALS + 1 - len(journals))
+                    limit = _MAX_JOURNALS + 1 - len(journals)
+                    rows = (
+                        _passes(profile, limit)
+                        if filename == "profile.json"
+                        else _index(path, limit)
+                    )
                 except FileNotFoundError:
                     continue
-                except (OSError, sqlite3.Error, ValueError, OverflowError):
+                except (
+                    OSError,
+                    sqlite3.Error,
+                    ValueError,
+                    OverflowError,
+                    KeyError,
+                    TypeError,
+                    RecursionError,
+                ):
                     issues.add(_UNAVAILABLE)
                     continue
                 journals.extend(rows)
@@ -244,11 +362,32 @@ class Native:
                     return journals[:_MAX_JOURNALS], issues
         return journals, issues
 
+    def _summary(self, item: _Journal) -> Document:
+        info = item.summary()
+        if self._labels:
+            info["title"] = self._labels.get(item.id, info["title"])
+            info["revision"] = digest((info["revision"], self._label_revision))
+        return info
+
+    def _captions(self, view: Document) -> Document:
+        """Resolve explicit labels only for roots already visible at this step."""
+        if self._labels:
+            for event in view["events"]:
+                evidence = event["evidence"]
+                labels = {
+                    key.removesuffix("_root"): self._labels[root]
+                    for key, root in evidence.items()
+                    if key.endswith("_root") and isinstance(root, str) and root in self._labels
+                }
+                if labels:
+                    event["captions"] = labels
+        return view
+
     def view(self) -> dict[str, Any]:
         """Return opaque poll handles. Full record validation occurs on read."""
         journals, issues = self._catalog()
         return {
-            "journals": [item.summary() for item in journals],
+            "journals": [self._summary(item) for item in journals],
             "issues": sorted(issues),
             "limited": _LIMIT in issues,
         }
@@ -260,8 +399,12 @@ class Native:
                 if item.id == id:
                     try:
                         with _reader(item.path, item.signature) as db:
-                            details = project(db, item.kind, item.key)
-                        return _prefix({**item.summary(), **details}, through)
+                            details = (
+                                self._learning(db, item)
+                                if item.binding
+                                else project(db, item.kind, item.key)
+                            )
+                        return self._captions(_prefix({**self._summary(item), **details}, through))
                     except Exception:
                         # Parsing failures may contain private input, paths or keys.
                         break

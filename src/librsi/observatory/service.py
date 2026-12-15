@@ -63,16 +63,23 @@ def _projection(record: Document) -> Document:
         )
         last["outcome"] = outcome
 
+    learning = category == "learning"
     plan = dict(
         key="native-" + category,
         title=record["title"],
-        summary="Checked aggregate observations from a local journal.",
+        summary="Reconstructed from frozen pass inputs, checked runtime transitions and measurement records."
+        if learning
+        else "Checked aggregate observations from a local journal.",
         capability="Workspace monitoring",
-        objective="Observe the host’s saved " + category + " without dispatching new work.",
+        objective=record["events"][0]["detail"]
+        if learning
+        else "Observe the host’s saved " + category + " without dispatching new work.",
         method=last["source"],
         constraints=["Read-only", "The host owns all operational decisions."],
         limits=record["limits"],
-        workload="Native " + category + " · original timestamps unavailable",
+        workload="Learning pass · logical stage order"
+        if learning
+        else "Native " + category + " · original timestamps unavailable",
     )
     return dict(
         schema=SCHEMA,

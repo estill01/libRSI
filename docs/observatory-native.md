@@ -6,6 +6,12 @@ the Observatory. The producer can keep using its existing libRSI APIs.
 Observation grants no permission to run an evaluator, change a budget,
 resume a worker or activate a configuration.
 
+For a learning application, select the directory containing the original
+profile and runtime. The [start-to-finish learning guide](implementation/operations/learning.md)
+explains pass lineage, scoring, governance, private defaults and optional
+operator-approved labels. [Session decisions](implementation/operations/sessions.md)
+cover proposals, acquisition, costs and the direct audit.
+
 ## Poll from Python
 
 ```python
@@ -37,7 +43,7 @@ separate from the integrity checks on the records.
 
 An inventory entry marked `available` is a candidate for inspection. Its
 `steps` counts indexed entries, including a single saved checkpoint for an
-investigation. A successful `read(id)` validates the underlying record and
+investigation. Learning passes report a null count until projection. A successful `read(id)` validates the underlying record and
 expands it for display. The resulting `steps` is the number of timeline
 entries. Use `read(id, through=3)` to inspect the first three entries of a
 timeline with at least three steps. Its `seq` gives the playback position.
@@ -49,6 +55,7 @@ independent archive.
 
 | Source | Evidence visible to the observer | Interpretation |
 | --- | --- | --- |
+| `profile.json` and `runtime.sqlite` | AdaptiveLoop inputs, prior feedback, candidate scores, gates, application and restoration | One logical pass. Nested runtime bills overlap. A saved change is historical. |
 | `runtime.sqlite` or `runtime.sqlite3` | Validated transition replay, pending action counts, failure types and recorded charges | Each transition shows one committed prefix. A completed run alone says nothing about measured improvement. |
 | `sessions.sqlite` | Account checkpoint, receipt statuses, allocations, outstanding holds and invoices | Receipts show the latest state of each action in reservation order. A cancelled session may still owe charges for dispatched work. The saved clock can differ from today's authority. |
 | `investigations.sqlite` | Request and ledger checks, retained measurement digests, proposal rewards, primary metric comparisons and host disposition | The timeline summarizes the retained checkpoint. A pending invoice can mean a running callback or an interrupted worker. Only the producer can reconcile it. |

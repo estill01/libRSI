@@ -114,7 +114,7 @@
       ],
       "acceptance": "Overview lists only real application work, sources, blockers, recent decisions and freshness. A recording or demo must never win the default route.",
       "verify": "Exercise empty, watched, busy, demo-only, mixed and read-only histories. Opening the view cannot dispatch or request model use.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -187,12 +187,13 @@
       ],
       "acceptance": "Read bounded, role-safe summaries of native passes with pass identity, predecessor, inputs, hypotheses, outcomes, score and adoption. Never infer parentage by time.",
       "verify": "Compare a failed pass and follow-up with native history. Test private markers, stale or tampered data, replay prefixes and no writes.",
-      "state": "active",
-      "effect": "Factored the reader and canonical profile checks. Ten owner and store-port cases passed on 0e96e96. End-to-end projection pending.",
+      "state": "checked",
+      "effect": "Failed pass plus exact follow-up: reflection used, two validated candidates, six training measurements and a 164-token fixture. No private records in display. Prefix and drift checks passed.",
       "evidence": [
-        "src/librsi/facade/learning_store.py",
-        "tests/test_learning_store.py",
-        "tests/test_learning_store_port.py"
+        "docs/implementation/operations/learning.md",
+        "tests/test_observe_adaptive.py::test_followup_links_frozen_predecessor_and_separates_scoped_model_debits",
+        "tests/test_observe_adaptive.py::test_callback_failure_has_no_invented_score_or_private_diagnostics",
+        "tests/test_observe_adaptive.py::test_mutation_alias_substitution_and_changed_source_never_publish_cached_pass"
       ]
     },
     {
@@ -211,9 +212,14 @@
       ],
       "acceptance": "Show actual pass decisions, training comparisons, separate gates and verified outcome in watched workspaces. Restrict links to provable identities.",
       "verify": "Reopen the same profile. Check verified, declined, failed and rollback cases, prefix scrub and export. A completed child must not imply promotion.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Public example reopened with the same terminal root, 16 logical stages and 18 adapter observations. Repeated shadow cases, review refusal, rollback and evaluation-only outcomes retain distinct labels.",
+      "evidence": [
+        "tests/test_observe_adaptive.py::test_verified_receipts_match_all_phases_without_writes_or_early_disclosure",
+        "tests/test_observe_adaptive.py::test_a_completed_child_cannot_report_adoption",
+        "tests/test_observe_adaptive.py::test_terminal_write_does_not_acknowledge_a_pending_pass",
+        "examples/adaptive_strategy.py"
+      ]
     },
     {
       "id": "C3",
@@ -255,7 +261,7 @@
       ],
       "acceptance": "Use the same evidence for human, agent and downloaded views. Show why each stage mattered and what changed. Keep native work read-only.",
       "verify": "Verify the UI, service and reports agree on an adaptive pass and session. A prefix cannot display later findings.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -485,9 +491,13 @@
       ],
       "acceptance": "Fail closed on a changed prefix, failed restoration, stale permissions or an ambiguous effect while preserving confirmed spend.",
       "verify": "Exercise injected interruption, competing handles, exact retry, rollback and recovery again from a reopened workspace.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Restoration failure, outstanding pilot after restart, WAL, competing writers, ledger preservation and read-only learning replay covered. Process loss during external work still needs owner reconciliation.",
+      "evidence": [
+        "docs/implementation/operations/performance/README.md",
+        "tests/test_learning_artifact_replay.py",
+        "tests/test_observe_adaptive.py::test_mutation_alias_substitution_and_changed_source_never_publish_cached_pass"
+      ]
     },
     {
       "id": "F1",

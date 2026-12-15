@@ -51,6 +51,12 @@ def parsers(commands: Any) -> None:
         help="Read existing journals in one scope (default: .librsi when present)",
     )
     host.add_argument(
+        "--labels",
+        type=Path,
+        metavar="FILE",
+        help="Explicitly publish reviewed display captions for watched handles or record roots",
+    )
+    host.add_argument(
         "--project",
         type=Path,
         metavar="DIRECTORY",
@@ -190,7 +196,28 @@ def _configured(station: Observatory, args: argparse.Namespace, stack: ExitStack
     watch = args.watch or Path(args.data_dir)
     if args.watch is not None and not watch.is_dir():
         raise _Configuration("Select an existing directory for --watch.")
-    native = Native(watch.expanduser()) if watch.is_dir() else None
+    captions = getattr(args, "labels", None)
+    native = None
+    if captions is not None:
+        if not watch.is_dir():
+            raise _Configuration("Choose an existing --watch directory to use --labels.")
+        try:
+            if not captions.is_file() or captions.is_symlink():
+                raise ValueError
+            with captions.open("rb") as stream:
+                content = stream.read(1024**2 + 1)
+            if len(content) > 1024**2:
+                raise ValueError
+            entries = json.loads(content)
+            if not isinstance(entries, dict):
+                raise ValueError
+            native = Native(watch.expanduser(), labels=entries)
+        except (OSError, ValueError, TypeError, RecursionError):
+            raise _Configuration(
+                "Use a reviewed JSON object mapping native handles or record roots to short labels."
+            ) from None
+    elif watch.is_dir():
+        native = Native(watch.expanduser())
     if args.read_only:
         if any(
             (
