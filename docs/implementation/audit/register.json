@@ -1192,6 +1192,7 @@
         "R-27",
         "R-28",
         "R-31",
+        "R-32",
         "X-01",
         "X-02",
         "X-06",
@@ -7020,6 +7021,33 @@
         "tests/test_audit_plan.py::test_grouped_citations_prefer_the_candidate_once_per_function",
         "tests/test_audit_execution.py::test_every_criterion_resolves_to_a_report_with_exact_executions",
         "tests/test_audit_execution.py::test_removing_or_inventing_execution_evidence_fails"
+      ],
+      "effect": "not applicable"
+    },
+    "R-32": {
+      "title": "Exercise both getting-started guides on three base installations",
+      "needs": [
+        "D-07",
+        "D-31",
+        "R-28"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-012",
+        "DSC-016",
+        "REV-4"
+      ],
+      "acceptance": "Run the reviewed module and explicit objective examples in isolation. Check call budgets, repeated resolution, independent answers and unchanged application defaults.",
+      "limit": "Tiny timing panels can decline a useful change. Example checks are separate from research costs and field qualification.",
+      "refs": [
+        "docs/implementation/audit/onboarding.md",
+        "docs/implementation/audit/onboarding.py",
+        "docs/implementation/audit/evidence/guides-b28c087.json",
+        "docs/tuning-modules.md",
+        "docs/tuning.md",
+        "tests/test_audit_onboarding.py::test_guide_change_stops_before_application_code_is_materialized",
+        "tests/test_audit_onboarding.py::test_three_base_installations_keep_workloads_and_recommendations_separate",
+        "tests/test_audit_onboarding.py::test_guide_check_rejects_new_work_hidden_spend_and_wrong_choice"
       ],
       "effect": "not applicable"
     }

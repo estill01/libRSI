@@ -1,0 +1,183 @@
+{
+  "command": "python -IB docs/implementation/audit/onboarding.py",
+  "observations": [
+    {
+      "automatic": {
+        "charged": {
+          "compute_units": 36.0,
+          "cost_usd": 0.0,
+          "evaluations": 4,
+          "memory_mb": 0.0,
+          "model_calls": 0,
+          "seconds": 0.6498406199971214,
+          "tokens": 0
+        },
+        "choice": {
+          "method": "sort"
+        },
+        "decision": "rejected",
+        "maximum_calls": 36,
+        "metric": "elapsed_ns",
+        "original": {
+          "method": "sort"
+        },
+        "splits": {
+          "development": 4,
+          "qualification": 2,
+          "validation": 0,
+          "verification": 0
+        }
+      },
+      "explicit": {
+        "charged": {
+          "compute_units": 32.0,
+          "cost_usd": 0.0,
+          "evaluations": 6,
+          "memory_mb": 0.0,
+          "model_calls": 0,
+          "seconds": 0.0389879970025504,
+          "tokens": 0
+        },
+        "choice": {
+          "level": 6
+        },
+        "decision": "qualified",
+        "maximum_calls": 32,
+        "metric": "bytes",
+        "original": {
+          "level": 0
+        },
+        "splits": {
+          "development": 6,
+          "qualification": 4,
+          "validation": 0,
+          "verification": 0
+        }
+      },
+      "files": 393,
+      "python": "3.12.14",
+      "revision": "b28c087355bfdea63191ea71e8339bf346f10fd7",
+      "target": "orders:highest",
+      "zlib": "1.3.2"
+    },
+    {
+      "automatic": {
+        "charged": {
+          "compute_units": 36.0,
+          "cost_usd": 0.0,
+          "evaluations": 4,
+          "memory_mb": 0.0,
+          "model_calls": 0,
+          "seconds": 0.5767829169999459,
+          "tokens": 0
+        },
+        "choice": {
+          "method": "scan"
+        },
+        "decision": "qualified",
+        "maximum_calls": 36,
+        "metric": "elapsed_ns",
+        "original": {
+          "method": "sort"
+        },
+        "splits": {
+          "development": 4,
+          "qualification": 2,
+          "validation": 0,
+          "verification": 0
+        }
+      },
+      "explicit": {
+        "charged": {
+          "compute_units": 32.0,
+          "cost_usd": 0.0,
+          "evaluations": 6,
+          "memory_mb": 0.0,
+          "model_calls": 0,
+          "seconds": 0.04193751499406062,
+          "tokens": 0
+        },
+        "choice": {
+          "level": 6
+        },
+        "decision": "qualified",
+        "maximum_calls": 32,
+        "metric": "bytes",
+        "original": {
+          "level": 0
+        },
+        "splits": {
+          "development": 6,
+          "qualification": 4,
+          "validation": 0,
+          "verification": 0
+        }
+      },
+      "files": 393,
+      "python": "3.13.5",
+      "revision": "b28c087355bfdea63191ea71e8339bf346f10fd7",
+      "target": "orders:highest",
+      "zlib": "1.3.1"
+    },
+    {
+      "automatic": {
+        "charged": {
+          "compute_units": 36.0,
+          "cost_usd": 0.0,
+          "evaluations": 4,
+          "memory_mb": 0.0,
+          "model_calls": 0,
+          "seconds": 0.5164780740014976,
+          "tokens": 0
+        },
+        "choice": {
+          "method": "scan"
+        },
+        "decision": "qualified",
+        "maximum_calls": 36,
+        "metric": "elapsed_ns",
+        "original": {
+          "method": "sort"
+        },
+        "splits": {
+          "development": 4,
+          "qualification": 2,
+          "validation": 0,
+          "verification": 0
+        }
+      },
+      "explicit": {
+        "charged": {
+          "compute_units": 32.0,
+          "cost_usd": 0.0,
+          "evaluations": 6,
+          "memory_mb": 0.0,
+          "model_calls": 0,
+          "seconds": 0.03592846600076882,
+          "tokens": 0
+        },
+        "choice": {
+          "level": 6
+        },
+        "decision": "qualified",
+        "maximum_calls": 32,
+        "metric": "bytes",
+        "original": {
+          "level": 0
+        },
+        "splits": {
+          "development": 6,
+          "qualification": 4,
+          "validation": 0,
+          "verification": 0
+        }
+      },
+      "files": 393,
+      "python": "3.14.10",
+      "revision": "b28c087355bfdea63191ea71e8339bf346f10fd7",
+      "target": "orders:highest",
+      "zlib": "1.4"
+    }
+  ],
+  "script_sha256": "a810e2d1dcb3211b9b3dd923a92228ea00e9f710e33c7bccb32c57dc41a97221"
+}
