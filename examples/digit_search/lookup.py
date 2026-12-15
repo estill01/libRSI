@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+from time import perf_counter_ns
 from typing import Any
 
 import numpy as np
@@ -63,6 +64,7 @@ def sample() -> list[Request]:
 
 
 def main() -> dict[str, Any]:
+    start = perf_counter_ns()
     requests = sample()
     ranking = scout(
         Path(__file__).resolve().parent,
@@ -83,8 +85,14 @@ def main() -> dict[str, Any]:
     )
     if not trial.available:
         return {"decision": "hold", "reasons": list(trial.plan["blockers"])}
+    prepared = perf_counter_ns()
     outcome = trial.run()
-    report = dict(
+    completed = perf_counter_ns()
+    report: dict[str, Any] = dict(
+        elapsed_ns=dict(
+            preparation=prepared - start, trial=completed - prepared, total=completed - start
+        ),
+        qualification=outcome.result.improvements.to_dict().get("qualification"),
         candidates=list(ranking.substitutes[ranking.lead.component]),
         profiled=ranking.lead.component,
         captured=captured["accepted"],
@@ -96,6 +104,7 @@ def main() -> dict[str, Any]:
         active=outcome.fallback.to_dict(),
     )
     if outcome.impact:
+        report["impact"] = outcome.impact.to_dict()
         panel = outcome.impact["panels"]["all"]["baseline"]
         report["verification"] = panel["comparison"]["metrics"]["elapsed_ns"].to_dict()
         report["net_positive"] = panel["projection"]["clears_net"]

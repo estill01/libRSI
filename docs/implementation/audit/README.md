@@ -41,12 +41,13 @@ Of 851 distinct named checks, 468 appear in those reports. For 211 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-02
+**Locally actionable** · E-20
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-02, X-03, X-04
-2. R-03, X-05
+1. E-20, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -159,9 +160,10 @@ Wave | Task | Needs | State | Effect
 15 | [E-19](#e-19) Verify measured release differences and price cache warming | E-17 | measured | mixed
 15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | checked | not applicable
 16 | [A-08](#a-08) Resolve an installed case for every transfer criterion | A-05, R-14 | checked | not applicable
+16 | [E-20](#e-20) Check a new application mix and include host preparation in repayment | D-14, R-14 | implemented | untested
 16 | [R-15](#r-15) Separate Discovery replay latency from retry costs | R-14 | measured | mixed
 17 | [A-09](#a-09) Resolve each acceptance review to executed cases and accountable inputs | A-06, A-07, A-08 | checked | not applicable
-18 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, X-01, X-02 | planned | not applicable
+18 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, X-01, X-02 | planned | not applicable
 19 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -1817,7 +1819,7 @@ Related work includes DSC-089.
 - [`match`](../../../src/librsi/tuning/_peers.py#L51)
 - [`scout`](../../../src/librsi/tuning/scouting.py#L95)
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
-- [`main`](../../../examples/digit_search/lookup.py#L65)
+- [`main`](../../../examples/digit_search/lookup.py#L66)
 - [`test_matching_assertions_shortlist_without_running_a_substitute`](../../../tests/test_tuning_substitutes.py#L75)
 - [`test_permission_budget_and_fresh_answers_still_govern_an_inferred_comparison`](../../../tests/test_tuning_substitutes.py#L113)
 - [`test_distinct_supported_tests_and_consistent_evidence_required`](../../../tests/test_tuning_substitutes.py#L142)
@@ -2148,3 +2150,18 @@ Related work includes DSC-084, DSC-090, E2E-009.
 - [`test_mismatched_build_source_or_fresh_archive_rejected`](../../../tests/test_audit_study_deltas.py#L49)
 - [`test_self_consistent_log_cannot_rewrite_a_loss_or_a_panel`](../../../tests/test_audit_study_deltas.py#L72)
 - [`test_strict_margin_and_an_extra_failure_independently_determine_regression`](../../../tests/test_audit_study_deltas.py#L86)
+
+### E-20
+
+**Check a new application mix and include host preparation in repayment**
+
+Repeat the installed cases with explicit cost evidence. Verify both independent stock panels including small requests, on fresh store IDs. Recompute entailed payback and include the total host clock.
+
+The examples and protocol are frozen before new installed measurements. Repeated inputs do not supply new independent observations.
+
+Related work includes DSC-089, DSC-084.
+
+- [`application-scope.md`](../../../docs/implementation/audit/application-scope.md)
+- [`tuning-scout.md`](../../../docs/tuning-scout.md)
+- [`main`](../../../examples/stockroom/run.py#L75)
+- [`main`](../../../examples/digit_search/lookup.py#L66)

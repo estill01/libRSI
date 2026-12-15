@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import random
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from time import perf_counter_ns
 from typing import Any, Literal
 
 from librsi.autonomous import Budget, ImpactPolicy
@@ -70,20 +72,27 @@ def witness(request: Request) -> Case:
     return Case.call(request, expected=answer)
 
 
-def main() -> dict[str, Any]:
-    traffic = workload(0, 6)
+def main(*, include_small: bool = False) -> dict[str, Any]:
+    start = perf_counter_ns()
+    offset = 1000 if include_small else 0
+    traffic = workload(offset, 6)
     ranking = scout(
         Path(__file__).resolve().parent, lambda: dispatch(traffic), allow=[availability]
     )
     if not ranking.lead:
         return dict(decision="hold", reasons=ranking.skipped.to_dict())
-    samples = workload(100, 12)
+    samples = workload(offset + 100, 12)
     window = ranking.capture(capacity=len(samples), group="store")
     observed = window.collect(lambda: dispatch(samples))
     # The host approves a new, independently checked test panel before search.
-    verification = [witness(request) for request in workload(200, 8)]
+    verification = {"bulk": [witness(request) for request in workload(offset + 200, 8)]}
+    if include_small:
+        # A second, distinct set of stores asks about just one item at a time.
+        verification["single"] = [
+            witness((store, stock, items[:1])) for store, stock, items in workload(offset + 300, 8)
+        ]
     trial = window.prepare(
-        budget=Budget(compute_units=120),
+        budget=Budget(compute_units=168 if include_small else 120),
         verification=verification,
         impact=ImpactPolicy(
             uses=50_000, value_per_unit=1e-9, cost_per_second=1, compute_unit_cost=0
@@ -91,9 +100,15 @@ def main() -> dict[str, Any]:
     )
     if not trial.available:
         return dict(decision="hold", reasons=list(trial.plan["blockers"]))
+    prepared = perf_counter_ns()
     result = trial.run()
+    completed = perf_counter_ns()
     summary: dict[str, Any] = dict(
         component=ranking.lead.component,
+        elapsed_ns=dict(
+            preparation=prepared - start, trial=completed - prepared, total=completed - start
+        ),
+        qualification=result.result.improvements.to_dict().get("qualification"),
         replay_examples=observed["accepted"],
         maximum_calls=trial.plan["maximum_calls"],
         calls=result.result.resource_usage["compute_units"],
@@ -102,13 +117,23 @@ def main() -> dict[str, Any]:
         active=result.fallback.to_dict(),
     )
     if result.impact:
-        panel = result.impact["panels"]["all"]["baseline"]
-        summary["verified_groups"] = panel["comparison"]["metrics"]["elapsed_ns"]["n"]
-        summary["verification"] = panel["comparison"]["metrics"]["elapsed_ns"].to_dict()
-        summary["checks"] = list(panel["comparison"]["violations"])
-        summary["net_positive"] = panel["projection"]["clears_net"]
+        summary["impact"] = result.impact.to_dict()
+        panels = [row["baseline"] for row in result.impact["panels"].values()]
+        summary["verified_groups"] = sum(
+            row["comparison"]["metrics"]["elapsed_ns"]["n"] for row in panels
+        )
+        if not include_small:
+            summary["verification"] = panels[0]["comparison"]["metrics"]["elapsed_ns"].to_dict()
+        summary["checks"] = [issue for row in panels for issue in row["comparison"]["violations"]]
+        summary["net_positive"] = all(row["projection"]["clears_net"] for row in panels)
     return summary
 
 
 if __name__ == "__main__":
-    print(json.dumps(main(), sort_keys=True))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--include-small",
+        action="store_true",
+        help="require independent wins on bulk and single-item requests",
+    )
+    print(json.dumps(main(include_small=parser.parse_args().include_small), sort_keys=True))

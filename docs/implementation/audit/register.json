@@ -1062,6 +1062,7 @@
         "E-17",
         "E-18",
         "E-19",
+        "E-20",
         "H-10",
         "H-11",
         "H-12",
@@ -3102,6 +3103,27 @@
         "tests/test_audit_study_deltas.py::test_strict_margin_and_an_extra_failure_independently_determine_regression"
       ],
       "effect": "mixed"
+    },
+    "E-20": {
+      "title": "Check a new application mix and include host preparation in repayment",
+      "needs": [
+        "D-14",
+        "R-14"
+      ],
+      "state": "implemented",
+      "links": [
+        "DSC-089",
+        "DSC-084"
+      ],
+      "acceptance": "Repeat the installed cases with explicit cost evidence. Verify both independent stock panels including small requests, on fresh store IDs. Recompute entailed payback and include the total host clock.",
+      "limit": "The examples and protocol are frozen before new installed measurements. Repeated inputs do not supply new independent observations.",
+      "refs": [
+        "docs/implementation/audit/application-scope.md",
+        "docs/tuning-scout.md",
+        "examples/stockroom/run.py::main",
+        "examples/digit_search/lookup.py::main"
+      ],
+      "effect": "untested"
     }
   }
 }

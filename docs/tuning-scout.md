@@ -37,6 +37,24 @@ elapsed investigation time and a second saved on a request. Those are
 illustrative units. The estimate excludes the host's setup, sampling,
 SQLite preparation, maintenance and adoption costs.
 
+To check where the proposed method stops helping, use
+`python examples/stockroom/run.py --include-small`. This run uses fresh
+stores. It still develops on 72-item requests, then requires positive effects
+and repayment on two independent sets of eight stores. One set asks for
+72 items and one asks for only a single item. Building the entire index can
+be wasteful on that second workload. The 168-call cap includes both panels.
+Read `impact.panels` and `impact.reasons` to see why a result was withheld.
+There is no automatic second try after observing a held-out panel.
+
+Both examples print the full `impact` receipt when reached. It includes
+the prices, measured bill, control comparisons and projected net. Compare
+the billed time with `elapsed_ns.total`, a separate host clock from the
+start of `main` through the completed trial. This clock includes data
+preparation, profiling and oracle work. It omits interpreter launch, earlier
+imports, output, installation and any subsequent changes to the application.
+Use this total **in place of** the internal time when estimating whether
+the whole demonstration pays for itself.
+
 ## Connect your workload
 
 For the shortest interface, assume the host supplies `operation`, a
