@@ -200,27 +200,34 @@ class Journal:
             self.save()
         return FrozenMap(self.state["starting_selector"])
 
-    def inherit(self, entry: Discovery, lifecycle: Lifecycle) -> bool:
-        """Fence transfers against reuse of the source's evidence, including ancestors."""
+    def transfer_source(self, entry: Discovery, lifecycle: Lifecycle) -> str | None:
+        """Resolve a still-eligible source without reserving any evidence."""
         row = self.db.execute(
             "SELECT name,body,root FROM runs WHERE id=?", (entry.run_id,)
         ).fetchone()
         if row is None:
-            return False
+            return None
         name, body, root = row
         previous = _checked(body, root)
         if "learning" in previous:
             # A scoped experiment must not become a back door into an
             # unrelated profile through ordinary configuration transfer.
-            return False
+            return None
         if entry.root not in previous.get("result", {}).get("discoveries", ()):
-            return False
+            return None
         if not _transferable(lifecycle.history(name), entry.procedure):
+            return None
+        if name != self.name and not _transferable(lifecycle.history(self.name), entry.procedure):
+            return None
+        return name
+
+    def inherit(self, entry: Discovery, lifecycle: Lifecycle) -> bool:
+        """Fence transfers against reuse of the source's evidence, including ancestors."""
+        name = self.transfer_source(entry, lifecycle)
+        if name is None:
             return False
         if name == self.name:
             return True
-        if not _transferable(lifecycle.history(self.name), entry.procedure):
-            return False
         # This transaction is committed with the frozen proposal in save().
         # Carry forward only fingerprints, including those from earlier transfers.
         if not self.db.in_transaction:

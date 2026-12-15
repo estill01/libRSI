@@ -61,6 +61,7 @@ class CalibratedEvaluator:
                 candidates=[option.root for option in options],
                 scorer=report.reference_roots[stage],
             )
+        report._require_plan()
         if (
             not callable(self.signals)
             or not callable(self.direct)

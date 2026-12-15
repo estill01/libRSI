@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from ..discovery import DiscoveryLibrary
 from ..identity import FrozenMap, digest
+from ..lifecycle import Lifecycle, RequalificationRequired
 from ..recursion import SelectorProblem, _TargetSearch, optimize_selector
 from ..resources import Budget, BudgetExceeded
 from ..rsi import RSIResult
@@ -16,9 +17,6 @@ from . import adaptation
 from .calibration import CalibratedEvaluator
 from .contracts import Config, Result
 from .qualification import Survey, govern
-
-if TYPE_CHECKING:
-    from ..lifecycle import Lifecycle
 
 
 class _UnsupportedTrial(Exception):
@@ -330,6 +328,21 @@ def run(
     journal = survey.journal
     goal = request.objective
     target = request.target
+    source = journal.state.get("source")
+    # A frozen proposal does not preserve a donor's eligibility across a
+    # restart. A publication already committed before interruption still
+    # needs to finish recording its original decision.
+    if source and lifecycle.history(target.name)[-1].get("pass_id") != journal.run_id:
+        try:
+            entry = library.get(source["root"])
+        except KeyError as exc:
+            raise RequalificationRequired("the transfer source was invalidated") from exc
+        if (
+            entry.run_id != source["run_id"]
+            or digest(entry.procedure) != digest(source["config"])
+            or journal.transfer_source(entry, lifecycle) is None
+        ):
+            raise RequalificationRequired("the transfer source is no longer eligible")
     dependencies = {
         "domain": target.domain.root,
         "objective": goal.root,

@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from statistics import fmean
 from typing import Any
 
@@ -218,6 +218,22 @@ class EvaluatorResult:
     disposition: str
     evidence: FrozenMap
     reference_roots: FrozenMap
+    # Older session reports can be rebound only by checking their registered
+    # reference rows. Keep that check out of their serialized identity.
+    _restored_binding: str | None = field(default=None, kw_only=True, repr=False, compare=False)
+
+    def _require_plan(self) -> None:
+        seal = self.evidence["seals"].get("development")
+        if seal is None:
+            expected = digest([self.plan.root, self.previous.root, self.reference_roots])
+            if self._restored_binding == expected:
+                return
+        elif seal == (
+            digest([self.plan.root, self.reference_roots["development"]]),
+            self.previous.root,
+        ):
+            return
+        raise ValueError("evaluation criteria changed or missing sealed development evidence")
 
     @property
     def active(self) -> Proxy:
@@ -244,6 +260,7 @@ class EvaluatorResult:
             raise ValueError(
                 "evaluation criteria changed, requalify against the current external reference"
             )
+        self._require_plan()
         if type(qualification) is not bool:
             raise TypeError("declare whether this is a qualification measurement")
         values = dict(direct)
@@ -333,6 +350,11 @@ def develop_evaluator(
         raise ValueError("development references must measure the same signals")
     if not set(plan.nuisance_signals) <= set(names):
         raise ValueError("declare nuisance tests for available signals")
+    # A reference digest alone cannot be recomputed from a portable report.
+    # Bind the plan and incumbent explicitly before opening the training split.
+    registry.seal(
+        "development", candidates=[incumbent.root], scorer=digest([plan.root, roots["development"]])
+    )
     registry.expose("development", "fit", purpose="development")
     development_budget = ledger.child("development")
     proposals = [*alternatives]

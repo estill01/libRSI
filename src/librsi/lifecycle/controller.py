@@ -133,16 +133,29 @@ class Lifecycle:
     def _cascade(self, changed: str, now: int) -> None:
         """Suspend stale dependents within the same transaction as the change."""
         pending = [changed]
+        seen = {changed}
         while pending:
             component = pending.pop()
             for name in self._journal.names():
+                if name in seen:
+                    continue
                 latest = self._history(name)[-1]
                 state = latest["state"]
-                if component not in state["dependencies"] or state["rebind"]:
+                if component not in state["dependencies"]:
                     continue
+                seen.add(name)
                 tick = max(now, latest["now"])
-                status = "retired" if state["status"] == "retired" else "inactive"
-                state.update(active=None, status=status, since=tick, rebind=True)
+                if state["rebind"]:
+                    # A parent can change again while this component awaits review.
+                    # Inactive approvals must strictly postdate this boundary. A
+                    # new review at the parent's recovery tick can count, but no
+                    # approval already recorded while it was unavailable can.
+                    state["evidence_since"] = max(latest["now"], tick - 1)
+                else:
+                    status = "retired" if state["status"] == "retired" else "inactive"
+                    state.update(active=None, status=status, since=tick, rebind=True)
+                    state.pop("evidence_since", None)
+                    pending.append(name)
                 self._journal.append(
                     name,
                     latest,
@@ -151,7 +164,6 @@ class Lifecycle:
                     state=state,
                     dependency=component,
                 )
-                pending.append(name)
 
     def initialize(
         self,
@@ -378,7 +390,7 @@ class Lifecycle:
                 context=context,
                 status=state["status"],
                 now=now,
-                since=state["since"],
+                since=state.get("evidence_since", state["since"]),
             )
             previous = digest(state["active"])
             state["context"] = context
@@ -410,8 +422,17 @@ class Lifecycle:
                         state["fallback"] = None
                         state.pop("withdrawn_fallback", None)
                     state.update(active=state["tracked"], dependencies=pins, rebind=False)
+                    # Keep the entire qualifying set until each review expires.
+                    # The status transition itself still occurs at the current tick.
+                    approvals = set(decision.confirmation_ids)
+                    state["evidence_since"] = min(
+                        row.observed_at
+                        for row in (*known.values(), *new)
+                        if row.evidence_id in approvals
+                    )
                 else:
                     state["active"] = None if state["rebind"] else state["fallback"]
+                    state.pop("evidence_since", None)
                 state.update(status=decision.status, since=now)
             self._journal.append(
                 name,

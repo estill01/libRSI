@@ -426,7 +426,9 @@ def fit_scorer(
     return DevelopmentScorer(calibrated, cohorts, version, direct is None)
 
 
-def _restore_report(plan: EvaluatorPlan, document: Config) -> EvaluatorResult:
+def _restore_report(
+    plan: EvaluatorPlan, document: Config, references: FrozenMap, incumbent: Proxy
+) -> EvaluatorResult:
     """Reconstruct only the built-in linear model and its sealed calibration report."""
 
     def quality(record: Config) -> EvaluatorQuality:
@@ -440,6 +442,8 @@ def _restore_report(plan: EvaluatorPlan, document: Config) -> EvaluatorResult:
     candidates = tuple(
         Proxy(x["name"], x["weights"], x["intercept"]) for x in document["candidates"]
     )
+    if FrozenMap(document["references"]) != references or candidates[0] != incumbent:
+        raise ValueError("saved calibration references or incumbent changed")
     by_root = {p.root: p for p in candidates}
     result = EvaluatorResult(
         plan,
@@ -451,7 +455,8 @@ def _restore_report(plan: EvaluatorPlan, document: Config) -> EvaluatorResult:
         Effect(**document["improvement"]),
         document["disposition"],
         FrozenMap(document["evidence"]),
-        FrozenMap(document["references"]),
+        references,
+        _restored_binding=digest([plan.root, incumbent.root, references]),
     )
     if digest(result.to_dict()) != digest(document):
         raise ValueError("inconsistent saved calibration")
@@ -572,10 +577,7 @@ class ScorerPreparation:
             [self.root, event.get("report")]
         ):
             raise ValueError("invalid saved calibration or changed scorer binding")
-        report = _restore_report(self.plan, event["report"])
-
-        if report.reference_roots != self._references or report.previous != self.incumbent:
-            raise ValueError("saved calibration references or incumbent changed")
+        report = _restore_report(self.plan, event["report"], self._references, self.incumbent)
         calibrated = CalibratedEvaluator(
             report,
             self.signals,
