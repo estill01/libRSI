@@ -10,6 +10,10 @@ T-14 needs independent review. T-15 remains a separate governance decision.
 Create one protected `Ledger.create(path)` and reopen it with `Ledger(path)`.
 Keep the database private. It contains recipient facts, costs and receipts.
 Preserve the original study, approved graph and report digests independently.
+Use a trusted clock and protect the database against edits, rollback and
+replacement. A ledger created before the reservation and authorization checks
+cannot establish them retrospectively. Keep such records for historical review
+and never reopen their panels.
 
 1. Declare a `Design` with named target populations, disjoint protected strata
    within each population, every local alternative, one valuation horizon,
@@ -28,6 +32,9 @@ Preserve the original study, approved graph and report digests independently.
    applicable. Registration replays the old studies, compiles the exact gate,
    screens for validity through cutoff, and durably reserves all identities.
    Only an observed clear screen selects transfer. Save `study.root` externally.
+   Multiple registrations can use the same source. Source digests, including
+   training and validation ancestry, cannot double as fresh panel, clearance,
+   review or measurement receipts in the ledger.
 4. Inspect `capacity(study)`. Insufficient support, cost, power or an impossible
    allocation blocks observation. Reservations persist even on an infeasible
    design. Plan adequate sample sizes before enrolling anyone.
@@ -36,6 +43,12 @@ Preserve the original study, approved graph and report digests independently.
 
 `ledger.run(study.root, authorize=check, observe=measure)` asks the trusted host
 to check the entire registration and return a `Clearance` bound to its digest.
+Make `check` side-effect-free and idempotent. A completed run calls it twice,
+before opening and after measurement, outside ledger transactions. It may call
+`ledger.read(study.root)`. Supply a fresh authorization digest for each study.
+Reuse a compatibility receipt only when the reviewer and graph match and the
+review covers the new study.
+
 Verify rights, consent, current source and recipient approvals, common definitions,
 panel custody, ancestry, sampling, independence and comparator completeness against
 external records. Verify that the separate compatibility review covers this graph,
@@ -43,6 +56,8 @@ scope, revisions and conflicting results before supplying its receipt and review
 Omit the review for unresolved disagreements or unsupported mappings. A digest or
 an actor label cannot establish authority or independence. Different databases,
 renamed data or compromised host hooks can defeat local reuse checks.
+The host must authenticate receipts and verify the provenance of measurements.
+The ledger cannot detect a simulator falsely claiming a `recorded` basis.
 
 The ledger commits access before calling `measure(study)`. The host enforces live
 permissions and actual spending limits throughout collection. Supply an
@@ -50,8 +65,15 @@ permissions and actual spending limits throughout collection. Supply an
 holds, failures, withdrawals and unmeasured controls. Record actual charges
 and the reason for censoring. Interruption or malformed evidence consumes the
 reservation. Reconcile costs privately and keep the holdout closed.
+
+Denial at the first check prevents access. If the second check fails or returns
+a different clearance, `authorization_lost` holds the recommendation with empty
+scope. A valid panel still records the full costs, discrepancies and adverse
+group decisions. A successful second check cannot reinstate expired clearance.
 Keep the returned `report.root` externally. Recompute a completed study with
 `ledger.replay(study.root, expected_report=report_pin)` without new access.
+Replay verifies the historical comparison and recorded clearance outcome.
+It grants no current authority and never calls either host hook.
 
 ## Reading the result
 
@@ -68,6 +90,10 @@ Each population and protected cell gets both simultaneous intervals. Missing
 feasible results, late observations, failures and explicit censoring retain
 their charges and use both endpoints of the original bound for unknown effects.
 Late measured losses and missed wins remain visible in the case review.
+If one feasible local value is missing, the best known choice including zero
+still gives an upper bound on `d`. A negative upper bound counts as a loss.
+An upper bound below `-B` invalidates inference even when the exact comparison
+is unavailable. Count net losses after charging overhead on holds and selections.
 The group results separate negative transfer increments, selected losses, net
 policy losses, holds and missed opportunities. A group marked `clears_thresholds`
 passed the arithmetic check only. Overruns and bound violations

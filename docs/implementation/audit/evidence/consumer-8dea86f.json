@@ -1,0 +1,746 @@
+{
+  "commit": "8dea86f6644a3d548c58b61a930564f7c715e446",
+  "python": "3.12.14",
+  "artifacts": {
+    "librsi-0.3.0-py3-none-any.whl": "3e40ac88c85693f295058681c19a41fc4dc4659d4e832de39c936f9a41a291de",
+    "librsi-0.3.0.tar.gz": "743034dcd2f25b2720c5e7ba27574842fec5cb4c3deda182b8f6e767bf09fac7"
+  },
+  "method": "A frozen development environment installed the wheel outside the checkout. Only the consumer test module and the matching source distribution were supplied. The three entry paths use in-process transports. Simulated model costs and routing values are illustrative.",
+  "checks": {
+    "test_consumer_programs_run_and_replay_on_every_transport[cli]": "passed",
+    "test_consumer_programs_run_and_replay_on_every_transport[http]": "passed",
+    "test_consumer_programs_run_and_replay_on_every_transport[mcp]": "passed",
+    "test_bound_authority_and_rates_are_not_client_options": "passed",
+    "test_ambiguous_goals_and_invalid_declarations_fail_at_registration": "passed",
+    "test_worker_may_only_select_a_fixed_policy_index": "passed",
+    "test_exact_planning_refuses_insufficient_rates_before_provider_or_storage": "passed",
+    "test_transferred_policy_is_retested_and_loses_on_fresh_contamination": "passed"
+  },
+  "routing": {
+    "exploratory": false,
+    "groups_per_project": 512,
+    "projects": {
+      "exception": {
+        "blanket": {
+          "action": "trial",
+          "cap_usd": 8.18,
+          "comparator": "keyword",
+          "evaluations": 1536,
+          "forecast_increment_usd": 41.82666666666667,
+          "forecast_net_usd": 57.95544617038842,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "increment_lower_usd": -29.999107659223167,
+          "local_upper_usd": 99.37122049627826,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            -3.84,
+            -3.84
+          ],
+          "net_vs_local_usd": -3.84,
+          "observed_gain": 0.5104166666666666,
+          "screen_reasons": [],
+          "spent_usd": 7.93,
+          "study_groups": 384,
+          "trial": "hold",
+          "trial_interval": [
+            0.3478337741030797,
+            0.6729995592302536
+          ],
+          "trial_reasons": [
+            "increment"
+          ],
+          "uses": 512,
+          "wins": 0
+        },
+        "context": {
+          "action": "local",
+          "cap_usd": 8.18,
+          "evaluations": 768,
+          "forecast_increment_usd": 0.0,
+          "forecast_net_usd": 16.128779503721752,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            0.0,
+            0.0
+          ],
+          "net_vs_local_usd": 0.0,
+          "screen_reasons": [
+            "knowledge_violated"
+          ],
+          "spent_usd": 4.09,
+          "study_groups": 384,
+          "trial": null,
+          "uses": 512,
+          "wins": 0
+        },
+        "local": {
+          "action": "local",
+          "cap_usd": 8.18,
+          "evaluations": 768,
+          "forecast_increment_usd": 0.0,
+          "forecast_net_usd": 16.128779503721752,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            0.0,
+            0.0
+          ],
+          "net_vs_local_usd": 0.0,
+          "screen_reasons": [],
+          "spent_usd": 4.09,
+          "study_groups": 384,
+          "trial": null,
+          "uses": 512,
+          "wins": 0
+        }
+      },
+      "hidden-error": {
+        "blanket": {
+          "action": "trial",
+          "cap_usd": 8.18,
+          "comparator": "keyword",
+          "evaluations": 1536,
+          "forecast_increment_usd": 46.62666666666667,
+          "forecast_net_usd": 56.755446170388424,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "increment_lower_usd": -237.3324409925565,
+          "local_upper_usd": 93.37122049627826,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            -3.84,
+            -3.84
+          ],
+          "net_vs_local_usd": -3.84,
+          "observed_gain": -0.3828125,
+          "screen_reasons": [],
+          "spent_usd": 7.93,
+          "study_groups": 384,
+          "trial": "hold",
+          "trial_interval": [
+            -0.5453953925635869,
+            -0.2202296074364131
+          ],
+          "trial_reasons": [
+            "nonpositive_gain",
+            "gain_bound",
+            "net_value",
+            "increment"
+          ],
+          "uses": 512,
+          "wins": 0
+        },
+        "context": {
+          "action": "trial",
+          "cap_usd": 8.18,
+          "comparator": "keyword",
+          "evaluations": 1536,
+          "forecast_increment_usd": 46.62666666666667,
+          "forecast_net_usd": 56.755446170388424,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "increment_lower_usd": -237.3324409925565,
+          "local_upper_usd": 93.37122049627826,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            -3.84,
+            -3.84
+          ],
+          "net_vs_local_usd": -3.84,
+          "observed_gain": -0.3828125,
+          "screen_reasons": [],
+          "spent_usd": 7.93,
+          "study_groups": 384,
+          "trial": "hold",
+          "trial_interval": [
+            -0.5453953925635869,
+            -0.2202296074364131
+          ],
+          "trial_reasons": [
+            "nonpositive_gain",
+            "gain_bound",
+            "net_value",
+            "increment"
+          ],
+          "uses": 512,
+          "wins": 0
+        },
+        "local": {
+          "action": "local",
+          "cap_usd": 8.18,
+          "evaluations": 768,
+          "forecast_increment_usd": 0.0,
+          "forecast_net_usd": 10.128779503721752,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            0.0,
+            0.0
+          ],
+          "net_vs_local_usd": 0.0,
+          "screen_reasons": [],
+          "spent_usd": 4.09,
+          "study_groups": 384,
+          "trial": null,
+          "uses": 512,
+          "wins": 0
+        }
+      },
+      "old-a": {
+        "blanket": {
+          "action": "trial",
+          "cap_usd": 8.18,
+          "comparator": "keyword",
+          "evaluations": 1536,
+          "forecast_increment_usd": 41.29333333333334,
+          "forecast_net_usd": 58.08877950372175,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "increment_lower_usd": -250.66577432588983,
+          "local_upper_usd": 100.03788716294491,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            -3.84,
+            -3.84
+          ],
+          "net_vs_local_usd": -3.84,
+          "observed_gain": -0.4088541666666667,
+          "screen_reasons": [],
+          "spent_usd": 7.93,
+          "study_groups": 384,
+          "trial": "hold",
+          "trial_interval": [
+            -0.5714370592302536,
+            -0.24627127410307978
+          ],
+          "trial_reasons": [
+            "nonpositive_gain",
+            "gain_bound",
+            "net_value",
+            "increment"
+          ],
+          "uses": 512,
+          "wins": 0
+        },
+        "context": {
+          "action": "local",
+          "cap_usd": 8.18,
+          "evaluations": 768,
+          "forecast_increment_usd": 0.0,
+          "forecast_net_usd": 16.795446170388416,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            0.0,
+            0.0
+          ],
+          "net_vs_local_usd": 0.0,
+          "screen_reasons": [
+            "knowledge_violated"
+          ],
+          "spent_usd": 4.09,
+          "study_groups": 384,
+          "trial": null,
+          "uses": 512,
+          "wins": 0
+        },
+        "local": {
+          "action": "local",
+          "cap_usd": 8.18,
+          "evaluations": 768,
+          "forecast_increment_usd": 0.0,
+          "forecast_net_usd": 16.795446170388416,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            0.0,
+            0.0
+          ],
+          "net_vs_local_usd": 0.0,
+          "screen_reasons": [],
+          "spent_usd": 4.09,
+          "study_groups": 384,
+          "trial": null,
+          "uses": 512,
+          "wins": 0
+        }
+      },
+      "old-b": {
+        "blanket": {
+          "action": "trial",
+          "cap_usd": 8.18,
+          "comparator": "keyword",
+          "evaluations": 1536,
+          "forecast_increment_usd": 35.96000000000001,
+          "forecast_net_usd": 59.42211283705509,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "increment_lower_usd": -251.99910765922314,
+          "local_upper_usd": 106.70455382961157,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            -3.84,
+            -3.84
+          ],
+          "net_vs_local_usd": -3.84,
+          "observed_gain": -0.3880208333333333,
+          "screen_reasons": [],
+          "spent_usd": 7.93,
+          "study_groups": 384,
+          "trial": "hold",
+          "trial_interval": [
+            -0.5506037258969202,
+            -0.2254379407697464
+          ],
+          "trial_reasons": [
+            "nonpositive_gain",
+            "gain_bound",
+            "net_value",
+            "increment"
+          ],
+          "uses": 512,
+          "wins": 0
+        },
+        "context": {
+          "action": "local",
+          "cap_usd": 8.18,
+          "evaluations": 768,
+          "forecast_increment_usd": 0.0,
+          "forecast_net_usd": 23.46211283705508,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            0.0,
+            0.0
+          ],
+          "net_vs_local_usd": 0.0,
+          "screen_reasons": [
+            "knowledge_violated"
+          ],
+          "spent_usd": 4.09,
+          "study_groups": 384,
+          "trial": null,
+          "uses": 512,
+          "wins": 0
+        },
+        "local": {
+          "action": "local",
+          "cap_usd": 8.18,
+          "evaluations": 768,
+          "forecast_increment_usd": 0.0,
+          "forecast_net_usd": 23.46211283705508,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            0.0,
+            0.0
+          ],
+          "net_vs_local_usd": 0.0,
+          "screen_reasons": [],
+          "spent_usd": 4.09,
+          "study_groups": 384,
+          "trial": null,
+          "uses": 512,
+          "wins": 0
+        }
+      },
+      "shift": {
+        "blanket": {
+          "action": "trial",
+          "cap_usd": 8.18,
+          "comparator": "keyword",
+          "evaluations": 1536,
+          "forecast_increment_usd": 54.729690269644074,
+          "forecast_net_usd": 54.729690269644074,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "increment_lower_usd": -13.332440992556496,
+          "local_upper_usd": 82.70455382961158,
+          "losses": 0,
+          "method": "default",
+          "net_interval_usd": [
+            -3.84,
+            -3.84
+          ],
+          "net_vs_local_usd": -3.84,
+          "observed_gain": 0.453125,
+          "screen_reasons": [],
+          "spent_usd": 7.68,
+          "study_groups": 384,
+          "trial": "hold",
+          "trial_interval": [
+            0.29054210743641307,
+            0.6157078925635869
+          ],
+          "trial_reasons": [
+            "increment"
+          ],
+          "uses": 512,
+          "wins": 0
+        },
+        "context": {
+          "action": "trial",
+          "cap_usd": 8.18,
+          "comparator": "keyword",
+          "evaluations": 1536,
+          "forecast_increment_usd": 54.729690269644074,
+          "forecast_net_usd": 54.729690269644074,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "increment_lower_usd": -13.332440992556496,
+          "local_upper_usd": 82.70455382961158,
+          "losses": 0,
+          "method": "default",
+          "net_interval_usd": [
+            -3.84,
+            -3.84
+          ],
+          "net_vs_local_usd": -3.84,
+          "observed_gain": 0.453125,
+          "screen_reasons": [],
+          "spent_usd": 7.68,
+          "study_groups": 384,
+          "trial": "hold",
+          "trial_interval": [
+            0.29054210743641307,
+            0.6157078925635869
+          ],
+          "trial_reasons": [
+            "increment"
+          ],
+          "uses": 512,
+          "wins": 0
+        },
+        "local": {
+          "action": "unchanged",
+          "cap_usd": 8.18,
+          "evaluations": 768,
+          "forecast_increment_usd": 0.0,
+          "forecast_net_usd": 0.0,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "losses": 0,
+          "method": "default",
+          "net_interval_usd": [
+            0.0,
+            0.0
+          ],
+          "net_vs_local_usd": 0.0,
+          "screen_reasons": [
+            "gain_bound",
+            "net_value"
+          ],
+          "spent_usd": 3.84,
+          "study_groups": 384,
+          "trial": null,
+          "uses": 512,
+          "wins": 0
+        }
+      },
+      "stable-a": {
+        "blanket": {
+          "action": "trial",
+          "cap_usd": 8.18,
+          "comparator": "keyword",
+          "evaluations": 1536,
+          "forecast_increment_usd": 44.49333333333334,
+          "forecast_net_usd": 57.288779503721756,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "increment_lower_usd": -26.665774325889824,
+          "local_upper_usd": 96.03788716294491,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            -3.84,
+            -3.84
+          ],
+          "net_vs_local_usd": -3.84,
+          "observed_gain": 0.4791666666666667,
+          "screen_reasons": [],
+          "spent_usd": 7.93,
+          "study_groups": 384,
+          "trial": "hold",
+          "trial_interval": [
+            0.3165837741030798,
+            0.6417495592302536
+          ],
+          "trial_reasons": [
+            "increment"
+          ],
+          "uses": 512,
+          "wins": 0
+        },
+        "context": {
+          "action": "trial",
+          "cap_usd": 8.18,
+          "comparator": "keyword",
+          "evaluations": 1536,
+          "forecast_increment_usd": 44.49333333333334,
+          "forecast_net_usd": 57.288779503721756,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "increment_lower_usd": -26.665774325889824,
+          "local_upper_usd": 96.03788716294491,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            -3.84,
+            -3.84
+          ],
+          "net_vs_local_usd": -3.84,
+          "observed_gain": 0.4791666666666667,
+          "screen_reasons": [],
+          "spent_usd": 7.93,
+          "study_groups": 384,
+          "trial": "hold",
+          "trial_interval": [
+            0.3165837741030798,
+            0.6417495592302536
+          ],
+          "trial_reasons": [
+            "increment"
+          ],
+          "uses": 512,
+          "wins": 0
+        },
+        "local": {
+          "action": "local",
+          "cap_usd": 8.18,
+          "evaluations": 768,
+          "forecast_increment_usd": 0.0,
+          "forecast_net_usd": 12.795446170388416,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "losses": 0,
+          "method": "keyword",
+          "net_interval_usd": [
+            0.0,
+            0.0
+          ],
+          "net_vs_local_usd": 0.0,
+          "screen_reasons": [],
+          "spent_usd": 4.09,
+          "study_groups": 384,
+          "trial": null,
+          "uses": 512,
+          "wins": 0
+        }
+      },
+      "stable-b": {
+        "blanket": {
+          "action": "trial",
+          "cap_usd": 8.18,
+          "comparator": "keyword",
+          "evaluations": 1536,
+          "forecast_increment_usd": 54.729690269644074,
+          "forecast_net_usd": 54.729690269644074,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "increment_lower_usd": -12.665774325889823,
+          "local_upper_usd": 82.03788716294491,
+          "losses": 0,
+          "method": "default",
+          "net_interval_usd": [
+            -3.84,
+            -3.84
+          ],
+          "net_vs_local_usd": -3.84,
+          "observed_gain": 0.4505208333333333,
+          "screen_reasons": [],
+          "spent_usd": 7.68,
+          "study_groups": 384,
+          "trial": "hold",
+          "trial_interval": [
+            0.28793794076974644,
+            0.6131037258969202
+          ],
+          "trial_reasons": [
+            "increment"
+          ],
+          "uses": 512,
+          "wins": 0
+        },
+        "context": {
+          "action": "trial",
+          "cap_usd": 8.18,
+          "comparator": "keyword",
+          "evaluations": 1536,
+          "forecast_increment_usd": 54.729690269644074,
+          "forecast_net_usd": 54.729690269644074,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "increment_lower_usd": -12.665774325889823,
+          "local_upper_usd": 82.03788716294491,
+          "losses": 0,
+          "method": "default",
+          "net_interval_usd": [
+            -3.84,
+            -3.84
+          ],
+          "net_vs_local_usd": -3.84,
+          "observed_gain": 0.4505208333333333,
+          "screen_reasons": [],
+          "spent_usd": 7.68,
+          "study_groups": 384,
+          "trial": "hold",
+          "trial_interval": [
+            0.28793794076974644,
+            0.6131037258969202
+          ],
+          "trial_reasons": [
+            "increment"
+          ],
+          "uses": 512,
+          "wins": 0
+        },
+        "local": {
+          "action": "unchanged",
+          "cap_usd": 8.18,
+          "evaluations": 768,
+          "forecast_increment_usd": 0.0,
+          "forecast_net_usd": 0.0,
+          "gain_interval": [
+            0.0,
+            0.0
+          ],
+          "gain_vs_local": 0.0,
+          "losses": 0,
+          "method": "default",
+          "net_interval_usd": [
+            0.0,
+            0.0
+          ],
+          "net_vs_local_usd": 0.0,
+          "screen_reasons": [
+            "gain_bound",
+            "net_value"
+          ],
+          "spent_usd": 3.84,
+          "study_groups": 384,
+          "trial": null,
+          "uses": 512,
+          "wins": 0
+        }
+      }
+    },
+    "study_groups": 384,
+    "summary": {
+      "blanket": {
+        "held": 7,
+        "net_interval_usd": [
+          -26.88,
+          -26.88
+        ],
+        "net_vs_local_usd": -26.88,
+        "spent_usd": 55.01,
+        "trials": 7
+      },
+      "context": {
+        "held": 4,
+        "net_interval_usd": [
+          -15.36,
+          -15.36
+        ],
+        "net_vs_local_usd": -15.36,
+        "spent_usd": 43.49,
+        "trials": 4
+      },
+      "local": {
+        "held": 0,
+        "net_interval_usd": [
+          0.0,
+          0.0
+        ],
+        "net_vs_local_usd": 0.0,
+        "spent_usd": 28.13,
+        "trials": 0
+      }
+    }
+  },
+  "commands": [
+    "python -IB -m pytest -q tests/test_audit_provider.py",
+    "python -IB examples/recipient_study.py --benchmark"
+  ]
+}

@@ -251,12 +251,13 @@ def compile_plan(*, complete: bool = False) -> Row:
             check(
                 all(tasks[p]["state"] in FINISHED for p in item["needs"]), f"Open parent of {key}"
             )
+        checks = {r for r in item["refs"] if r.startswith("tests/") and "::test_" in r}
         if item["state"] == "checked":
-            check(any(r.startswith("tests/") and "::" in r for r in item["refs"]), f"No test {key}")
+            check(checks, f"No test {key}")
         if item["state"] == "measured":
             check(item["effect"] not in {"untested", "not applicable"}, f"Missing result {key}")
         for ref in item["refs"]:
-            lines[ref] = resolve(ref, test=ref.startswith("tests/"))
+            lines[ref] = resolve(ref, test=ref in checks)
     return dict(
         title=plan["title"],
         objective=plan["objective"],

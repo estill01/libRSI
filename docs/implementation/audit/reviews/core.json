@@ -4,47 +4,59 @@
       "docs/implementation/architecture-contract.md",
       "docs/release-gate.md",
       "docs/dependencies.md",
-      "tests/block26_release_audit.py::validate_runtime"
+      "tests/block26_release_audit.py::validate_runtime",
+      "docs/implementation/audit/evidence/installed-345ed81.json",
+      "tools/check_install.py::main",
+      "tests/block26_release_audit.py::audit_distributions"
     ],
     "tests": [
       "tests/test_block26_release_gate.py::test_source_tree_metadata_exports_and_license_gate_are_exact",
-      "tests/test_block26_release_gate.py::test_project_audit_rejects_base_dependency_extra_and_version_drift"
+      "tests/test_block26_release_gate.py::test_project_audit_rejects_base_dependency_extra_and_version_drift",
+      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends",
+      "tests/test_audit_installation.py::test_architecture_and_public_guides_expect_computational_dependencies"
     ],
-    "verdict": "partial",
-    "finding": "The architecture permits replaceable computational backends. The release guide requires agreement between the distribution and its dependency lock. The release audit checks the ten mandatory packages and rejects a replacement dependency set.",
-    "gap": "The assertions exercise metadata. They do not detect a renewed zero-dependency claim in the guides or establish installed behavior on every supported interpreter."
+    "verdict": "covered",
+    "finding": "The architecture permits replaceable computational backends. The release guide requires agreement between the distribution and its dependency lock. The release audit checks the ten mandatory packages and rejects a replacement dependency set. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.",
+    "gap": ""
   },
   "DEP-002": {
     "source": [
       "tests/block26_release_audit.py::validate_runtime",
       "tests/block26_release_audit.py::validate_lock",
       "tests/block26_release_audit.py::_validate_wheel",
-      "tests/block26_release_audit.py::_validate_sdist"
+      "tests/block26_release_audit.py::_validate_sdist",
+      "docs/implementation/audit/evidence/installed-345ed81.json",
+      "tools/check_install.py::main",
+      "tests/block26_release_audit.py::audit_distributions"
     ],
     "tests": [
       "tests/test_block26_release_gate.py::test_lock_rejects_unqualified_dependency",
       "tests/test_block26_release_gate.py::test_release_gate_rejects_unpinned_builder_and_incomplete_lock",
-      "tests/test_block26_release_gate.py::test_source_distribution_requires_the_exact_reviewed_lock"
+      "tests/test_block26_release_gate.py::test_source_distribution_requires_the_exact_reviewed_lock",
+      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends"
     ],
-    "verdict": "partial",
-    "finding": "The release audit rejects an unapproved registry, out-of-range version, invalid digest, unpinned builder and missing checkout. The source archive fixture also fails when its embedded lock differs by a comment.",
-    "gap": "These negative fixtures do not check an actual installed wheel across the supported interpreter range."
+    "verdict": "covered",
+    "finding": "The release audit rejects an unapproved registry, out-of-range version, invalid digest, unpinned builder and missing checkout. The source archive fixture also fails when its embedded lock differs by a comment. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.",
+    "gap": ""
   },
   "DEP-003": {
     "source": [
       "pyproject.toml",
       "uv.lock",
       "tests/block26_release_audit.py::validate_runtime",
-      "tools/check_install.py::main"
+      "tools/check_install.py::main",
+      "docs/implementation/audit/evidence/installed-345ed81.json",
+      "tests/block26_release_audit.py::audit_distributions"
     ],
     "tests": [
       "tests/test_block26_release_gate.py::test_source_tree_metadata_exports_and_license_gate_are_exact",
       "tests/test_jaz.py::test_investigation_replay_and_independent_rejection",
-      "tests/test_dspy.py::test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry"
+      "tests/test_dspy.py::test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry",
+      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends"
     ],
-    "verdict": "partial",
-    "finding": "The base requirements include jaz-lang, dspy and gepa. The exact dependency assertion includes all three. Separate offline tests invoke JAZ and run a real DSPy predictor under GEPA with a measured change in development scores.",
-    "gap": "Source tests exercise the current environment. Installed smoke checks across CPython 3.12 through 3.14 require separate evidence for this revision."
+    "verdict": "covered",
+    "finding": "The base requirements include jaz-lang, dspy and gepa. The exact dependency assertion includes all three. Separate offline tests invoke JAZ and run a real DSPy predictor under GEPA with a measured change in development scores. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.",
+    "gap": ""
   },
   "DEP-004": {
     "source": [
@@ -52,31 +64,38 @@
       "uv.lock",
       "tests/block26_release_audit.py::validate_runtime",
       "tests/block26_release_audit.py::validate_lock",
-      "tools/check_install.py::main"
+      "tools/check_install.py::main",
+      "docs/implementation/audit/evidence/installed-345ed81.json",
+      "tests/block26_release_audit.py::audit_distributions"
     ],
     "tests": [
       "tests/test_block26_release_gate.py::test_release_gate_rejects_interpreter_and_dependency_range_drift",
-      "tests/test_block26_release_gate.py::test_source_tree_metadata_exports_and_license_gate_are_exact"
+      "tests/test_block26_release_gate.py::test_source_tree_metadata_exports_and_license_gate_are_exact",
+      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends"
     ],
     "verdict": "external",
-    "finding": "The project and lock specify CPython 3.12 through 3.14. The audit rejects a lower bound of 3.11 and a widened JAZ requirement.",
-    "gap": "CI was excluded from this review. The interpreter declaration and drift tests alone cannot verify that each supported version builds and runs this checkout."
+    "finding": "The project and lock specify CPython 3.12 through 3.14. The audit rejects a lower bound of 3.11 and a widened JAZ requirement. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.",
+    "gap": "The manual wheel checks do not certify automation. CI was excluded from the review."
   },
   "DEP-005": {
     "source": [
       "pyproject.toml",
       "uv.lock",
       "tests/block26_release_audit.py::validate_lock",
-      "tests/block26_release_audit.py::validate_project_document"
+      "tests/block26_release_audit.py::validate_project_document",
+      "docs/implementation/audit/evidence/installed-345ed81.json",
+      "tools/check_install.py::main",
+      "tests/block26_release_audit.py::audit_distributions"
     ],
     "tests": [
       "tests/test_block26_release_gate.py::test_lock_rejects_unqualified_dependency",
       "tests/test_block26_release_gate.py::test_release_gate_rejects_interpreter_and_dependency_range_drift",
-      "tests/test_block26_release_gate.py::test_release_gate_rejects_unpinned_builder_and_incomplete_lock"
+      "tests/test_block26_release_gate.py::test_release_gate_rejects_unpinned_builder_and_incomplete_lock",
+      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends"
     ],
     "verdict": "partial",
-    "finding": "The public resolution pins artifact hashes and the release builders. The verifier checks registry URLs and hashes, rejects a locked JAZ version outside its range and requires an exact project entry.",
-    "gap": "One reviewed resolution does not test every version in the allowed ranges. Current clean installs on all supported interpreters remain unverified."
+    "finding": "The public resolution pins artifact hashes and the release builders. The verifier checks registry URLs and hashes, rejects a locked JAZ version outside its range and requires an exact project entry. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.",
+    "gap": "The matrix exercises the locked resolution only. Compatibility of unmeasured versions within the declared ranges remains uncertain."
   },
   "DEP-006": {
     "source": [
@@ -84,29 +103,36 @@
       "src/librsi/comparison/paired.py::_student_multiplier",
       "src/librsi/comparison/paired.py::_legacy_multiplier",
       "src/librsi/search/strategies.py::Quadratic.propose",
-      "src/librsi/search/strategies.py::Bayesian.propose"
+      "src/librsi/search/strategies.py::Bayesian.propose",
+      "docs/implementation/audit/evidence/installed-345ed81.json",
+      "tools/check_install.py::main",
+      "tests/block26_release_audit.py::audit_distributions"
     ],
     "tests": [
       "tests/test_paired_comparison.py::test_student_v1_preserves_old_bytes_while_scipy_has_matching_inference",
-      "tests/test_search_engine.py::test_scipy_z3_and_optuna_receive_bounded_structured_assessments"
+      "tests/test_search_engine.py::test_scipy_z3_and_optuna_receive_bounded_structured_assessments",
+      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends"
     ],
     "verdict": "partial",
-    "finding": "The computation review selects SciPy while retaining the earlier Student interval for historical replay. Tests compare lower bounds for two sample sizes, round-trip the legacy assessment and exercise SciPy, Z3 and Optuna on bounded problems.",
-    "gap": "The documented choices and numerical comparison do not constitute a complete inventory of custom implementations or a fresh cross-interpreter installation check."
+    "finding": "The computation review selects SciPy while retaining the earlier Student interval for historical replay. Tests compare lower bounds for two sample sizes, round-trip the legacy assessment and exercise SciPy, Z3 and Optuna on bounded problems. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.",
+    "gap": "The documented dependency choices and paired numerical comparison do not constitute an inventory and evaluation of every custom implementation."
   },
   "DEP-007": {
     "source": [
       "tools/check_install.py::main",
       "tools/check_install.py::installed_files",
-      "tests/block26_release_audit.py::_validate_record"
+      "tests/block26_release_audit.py::_validate_record",
+      "docs/implementation/audit/evidence/installed-345ed81.json",
+      "tests/block26_release_audit.py::audit_distributions"
     ],
     "tests": [
       "tests/test_dsc_release.py::test_installed_record_detects_changed_or_extra_modules",
-      "tests/test_block26_release_gate.py::test_optional_entrypoint_help_imports_without_optional_stacks"
+      "tests/test_block26_release_gate.py::test_optional_entrypoint_help_imports_without_optional_stacks",
+      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends"
     ],
-    "verdict": "external",
-    "finding": "The installed check times root import, rejects eager backends, imports all ten computational packages and reopens a recommendation. The RECORD fixture rejects changed and extra files. A separate CLI test blocks optional server imports.",
-    "gap": "The RECORD fixture simulates an installation. The historical isolated wheel checks cannot establish fresh clean-install results for every supported interpreter."
+    "verdict": "covered",
+    "finding": "The installed check times root import, rejects eager backends, imports all ten computational packages and reopens a recommendation. The RECORD fixture rejects changed and extra files. A separate CLI test blocks optional server imports. Independent installations of the same 345ed81 wheel verified all 343 members, the three assets and persisted recommendation on CPython 3.12 through 3.14. Root import ranged from 0.28 to 0.49 seconds on one host.",
+    "gap": ""
   },
   "DEP-008": {
     "source": [
@@ -114,16 +140,20 @@
       "src/librsi/reasoning/inference.py::Model.complete",
       "src/librsi/search/records.py::Strategy",
       "src/librsi/representations/procedure.py::Environment",
-      "src/librsi/comparison/paired.py::_student_multiplier"
+      "src/librsi/comparison/paired.py::_student_multiplier",
+      "docs/implementation/audit/evidence/installed-345ed81.json",
+      "tools/check_install.py::main",
+      "tests/block26_release_audit.py::audit_distributions"
     ],
     "tests": [
       "tests/test_dspy.py::test_dspy_uses_existing_typed_backend_and_preserves_native_lineage",
       "tests/test_search_engine.py::test_shared_nested_ledger_and_proposal_only_context",
-      "tests/test_procedures.py::test_typed_snapshots_changes_and_compatible_substitution"
+      "tests/test_procedures.py::test_typed_snapshots_changes_and_compatible_substitution",
+      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends"
     ],
     "verdict": "partial",
-    "finding": "Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin.",
-    "gap": "Some algorithms import a concrete library internally, including SciPy in the Student interval. There is no per-dependency replacement and installation check across all supported interpreters."
+    "finding": "Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.",
+    "gap": "Some algorithms import a concrete library internally. The checks do not demonstrate per-backend replacements for each numerical, symbolic and program operation."
   },
   "REP-001": {
     "source": [

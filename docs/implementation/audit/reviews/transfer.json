@@ -1,0 +1,370 @@
+{
+  "T-01": {
+    "source": [
+      "src/librsi/exchange/portable/_language.py::compile_graph",
+      "src/librsi/exchange/portable/_records.py::Knowledge.__post_init__",
+      "src/librsi/exchange/portable/_records.py::Input.__post_init__",
+      "src/librsi/exchange/portable/_records.py::Fact.__post_init__",
+      "src/librsi/exchange/portable/_records.py"
+    ],
+    "tests": [
+      "tests/test_exchange_portable.py::test_wire_language_rejects_open_ended_or_ill_typed_constructs",
+      "tests/test_exchange_portable.py::test_bounds_on_documents_typed_nodes_and_unit_complexity"
+    ],
+    "verdict": "covered",
+    "finding": "The graph digest binds the optional package and version, typed inputs and claim set. Each fact carries its definition, unit and revision. The type checker orders the graph and rejects cycles, conflicting names, undeclared operands and incompatible units. Boundary tests also reject arbitrary operations and oversized documents. A local graph has no publisher identity until it is bound to a release.",
+    "gap": ""
+  },
+  "T-02": {
+    "source": [
+      "src/librsi/exchange/portable/_engine.py::_input",
+      "src/librsi/exchange/portable/_engine.py::_findings",
+      "src/librsi/exchange/portable/_engine.py::_verdict"
+    ],
+    "tests": [
+      "tests/test_exchange_portable.py::test_missing_semantics_do_not_become_favorable_evidence",
+      "tests/test_exchange_portable.py::test_guard_failures_and_exceptions_are_scoped",
+      "tests/test_exchange_portable.py::test_two_domains_share_the_rule_and_produce_different_witnesses"
+    ],
+    "verdict": "covered",
+    "finding": "An observed guard failure suppresses out-of-scope values. A missing premise remains unresolved and an expired fact goes stale. The same graph produces a 20,000 ms forecast in one setting and a negative 3,200 ms forecast with a concrete failing witness in another. Derivation cannot establish the truth of the supplied facts.",
+    "gap": ""
+  },
+  "T-03": {
+    "source": [
+      "src/librsi/exchange/portable/_engine.py::Evaluator.evaluate",
+      "src/librsi/exchange/portable/_engine.py::_compute",
+      "src/librsi/exchange/portable/_engine.py::replay"
+    ],
+    "tests": [
+      "tests/test_exchange_portable.py::test_immutable_round_trip_and_canonical_replay_resist_edits",
+      "tests/test_exchange_portable.py::test_only_changed_dependencies_are_invalidated_and_expiry_is_a_dependency",
+      "tests/test_exchange_portable.py::test_integer_overflow_is_unresolved_even_with_a_warm_cache",
+      "tests/test_exchange_portable.py::test_release_anchor_includes_current_evidence_and_adverse_observations"
+    ],
+    "verdict": "covered",
+    "finding": "Per-node identities include parent bindings. Changing one fact invalidates exactly its dependents. Changing a guard can invalidate findings even when all arithmetic terms are reused. The clock, contradictory replications and edited receipts invalidate replay. A warmed overflow remains unresolved.",
+    "gap": ""
+  },
+  "T-04": {
+    "source": [
+      "src/librsi/exchange/portable/_engine.py::evaluate",
+      "src/librsi/exchange/portable/_engine.py::replay",
+      "docs/implementation/transfer/fixtures/subgroup.json",
+      "docs/implementation/transfer/fixtures/panels.json",
+      "docs/implementation/transfer/fixtures/contexts.json"
+    ],
+    "tests": [
+      "tests/test_exchange_transfer_contract.py::test_conditional_guarantee_against_independent_enumeration",
+      "tests/test_exchange_transfer_contract.py::test_frozen_revision_vectors_and_selective_replay",
+      "tests/test_audit_compatibility.py::test_subgroup_translation_matches_enumeration_for_each_recipient"
+    ],
+    "verdict": "covered",
+    "finding": "Direct enumeration of feasible subgroup counts independently checks the minimum and guarantee for all five panels. Ten controlled edits assert the expected floor, verdict, forecast flag and whether the original receipt can be reused. These examples cover a single count relationship.",
+    "gap": ""
+  },
+  "T-05": {
+    "source": [
+      "src/librsi/exchange/registry.py::Access.knowledge",
+      "src/librsi/exchange/registry.py::Access.submit_knowledge",
+      "src/librsi/exchange/registry.py::Access.review_knowledge",
+      "src/librsi/exchange/portable/_catalog.py::submit",
+      "src/librsi/exchange/portable/_catalog.py::review",
+      "src/librsi/exchange/portable/_catalog.py::withdraw"
+    ],
+    "tests": [
+      "tests/test_exchange_portable_registry.py::test_pending_ownership_independent_review_and_visibility",
+      "tests/test_exchange_portable_registry.py::test_immutable_versions_review_rejection_and_backup",
+      "tests/test_exchange_portable_registry.py::test_live_parent_is_mandatory_even_after_a_successful_download",
+      "tests/test_exchange_portable_registry.py::test_competing_submissions_and_conflicting_reviews_have_one_winner",
+      "tests/test_exchange_portable_registry.py::test_sample_registry_and_corrupted_storage_fail_closed"
+    ],
+    "verdict": "covered",
+    "finding": "Publishing requires disclosure by the package publisher and approval by a curator. Public registries also exclude curators in the publisher’s organization. Concurrent submissions and conflicting reviews have one winner, prior package reads stay byte-compatible and restored stores keep the current graph. Withdrawal blocks new reads. Prior downloads still require recipient refresh.",
+    "gap": ""
+  },
+  "T-06": {
+    "source": [
+      "src/librsi/exchange/client.py::Client.knowledge",
+      "src/librsi/exchange/portable/_records.py::Publication.__post_init__",
+      "src/librsi/exchange/registry.py::Access.knowledge",
+      "src/librsi/exchange/api.py::create_app"
+    ],
+    "tests": [
+      "tests/test_exchange_portable_registry.py::test_real_http_client_and_registry_share_the_same_snapshots",
+      "tests/test_exchange_portable_registry.py::test_closed_http_and_openapi_boundaries",
+      "tests/test_exchange_portable_registry.py::test_client_rejects_inconsistent_responses_before_evaluation",
+      "tests/test_audit_transfer.py::test_crossed_audience_and_added_flags_fail_before_local_use"
+    ],
+    "verdict": "covered",
+    "finding": "A loopback client sees the same reviewed snapshot as an embedded reader. A separate check presents a genuine snapshot under a different audience pin and adds unrecognized flags at four levels. All are refused before any local evaluation. Credentials and the trusted origin are host responsibilities.",
+    "gap": ""
+  },
+  "T-07": {
+    "source": [
+      "src/librsi/exchange/recipient/choices.py::_local",
+      "src/librsi/exchange/recipient/choices.py::_shared",
+      "src/librsi/exchange/recipient/choices.py::_compare",
+      "src/librsi/exchange/recipient/schedule.py::Schedule.check",
+      "src/librsi/exchange/recipient/workflow.py::Agent.screen"
+    ],
+    "tests": [
+      "tests/test_exchange_recipient.py::test_an_independent_local_choice_sets_the_hurdle_and_failure_fallback",
+      "tests/test_exchange_recipient.py::test_every_hold_is_visible_and_no_graph_overrides_v1",
+      "tests/test_exchange_schedule.py::test_followup_survives_restart_and_only_accepts_the_planned_slate",
+      "tests/test_exchange_schedule.py::test_prescreen_needs_both_slots_and_cannot_rebind_an_existing_study",
+      "tests/test_exchange_schedule.py::test_concurrent_request_cannot_steal_a_followup",
+      "tests/test_exchange_recipient_comparison.py::test_prior_trial_remains_a_local_alternative_but_never_another_trial"
+    ],
+    "verdict": "covered",
+    "finding": "The unchanged baseline stays available. Expected value includes failure fallback, trial, setup and reserved maintenance. The tests change an access cost by seven units, verify a reserve of sixteen, and refuse a budget one cent below the required outlay. A concurrent request cannot claim a reserved second screen. Earlier local evidence survives without authorizing another attempt.",
+    "gap": ""
+  },
+  "T-08": {
+    "source": [
+      "src/librsi/exchange/recipient/workflow.py::Agent._open",
+      "src/librsi/exchange/recipient/workflow.py::Agent.trial",
+      "src/librsi/exchange/recipient/impact.py::_contrast",
+      "src/librsi/exchange/recipient/choices.py::_best_ceiling",
+      "src/librsi/exchange/bridge.py::Recipient._dispatch_guard"
+    ],
+    "tests": [
+      "tests/test_exchange_recipient.py::test_prespecification_and_grants_are_independent_and_cannot_be_rebound",
+      "tests/test_exchange_recipient.py::test_changed_report_snapshot_blocks_before_billing",
+      "tests/test_exchange_recipient.py::test_expiry_and_interruption_consume_actual_exposures_without_retries",
+      "tests/test_exchange_recipient.py::test_a_local_comparison_cannot_be_reused_or_outlive_its_evidence",
+      "tests/test_exchange_recipient_comparison.py::test_standard_error_cannot_turn_a_local_loss_into_an_improvement",
+      "tests/test_exchange_live_revocation.py::test_committed_revocation_stops_remaining_callbacks_across_handles",
+      "tests/test_exchange_live_revocation.py::test_revoke_before_trial_prevents_prepayment_and_readback"
+    ],
+    "verdict": "covered",
+    "finding": "The grant binds the selected comparison, action, panel and expiry. Freshness checks include external and previously observed groups. A shared result of about 0.30 cannot outrank a local 0.375 merely because local uncertainty is larger. Revocation prevents new dispatch and retains prepaid usage. In-flight host calls need cooperative cancellation.",
+    "gap": ""
+  },
+  "T-09": {
+    "source": [
+      "src/librsi/exchange/recipient/impact.py::summarize",
+      "src/librsi/exchange/recipient/impact.py::Pairs.results",
+      "src/librsi/exchange/recipient/workflow.py::Agent.monitor",
+      "src/librsi/exchange/recipient/workflow.py::Agent.bind",
+      "src/librsi/exchange/recipient/workflow.py::Agent.revoke"
+    ],
+    "tests": [
+      "tests/test_exchange_recipient.py::test_advice_tracks_projected_vs_observed_effect_and_falls_back_on_rare_harm",
+      "tests/test_exchange_recipient.py::test_package_and_knowledge_must_still_be_available_on_renewal",
+      "tests/test_exchange_recipient.py::test_cancelled_monitor_suspends_live_leases_and_cannot_be_reopened",
+      "tests/test_exchange_recipient.py::test_failures_and_breaches_remain_visible_without_complete_effect_estimates",
+      "tests/test_exchange_recipient.py::test_nonoverlapping_adverse_drift_withdraws_even_a_positive_effect",
+      "tests/test_exchange_recipient_comparison.py::test_monitor_must_still_beat_the_local_upper_bound",
+      "tests/test_exchange_recipient_comparison.py::test_legacy_eligibility_label_is_insufficient_for_a_new_lease",
+      "tests/test_exchange_live_revocation.py::test_stop_in_second_arm_never_calls_reducer_or_commits_incomplete_data"
+    ],
+    "verdict": "covered",
+    "finding": "The recipient keeps a 0.12 forecast separate from the measured 0.76 gain, checks protected strata and withdraws even with a positive aggregate when urgent cases regress. A cancelled or unpaid follow-up cannot silently renew advice. The live lease consults local state at dispatch. Loss of a remote publication takes effect on refresh or lease expiry.",
+    "gap": ""
+  },
+  "T-10": {
+    "source": [
+      "src/librsi/exchange/conditions/_records.py::Outcome.increment",
+      "src/librsi/exchange/conditions/_fit.py::_phase",
+      "src/librsi/exchange/conditions/_fit.py::_split",
+      "src/librsi/exchange/conditions/_fit.py::Fit.validate",
+      "src/librsi/exchange/conditions/_fit.py::Report.compile",
+      "examples/learn_transfer_conditions.py",
+      "docs/exchange-conditions.md"
+    ],
+    "tests": [
+      "tests/test_exchange_conditions.py::test_controlled_measurement_learns_the_crossover_and_abstains_between_observations",
+      "tests/test_exchange_conditions.py::test_no_search_on_holdout_even_when_another_feature_would_fit",
+      "tests/test_exchange_conditions.py::test_compilation_cannot_erase_preexisting_gates_or_change_contracts",
+      "tests/test_exchange_conditions.py::test_policy_comparison_charges_every_screen_and_declines_profitable_blanket_use",
+      "tests/test_exchange_conditions.py::test_recipient_binding_requires_observed_net_values_on_a_common_panel",
+      "tests/test_exchange_conditions.py::test_lineage_prespecified_rosters_and_outcome_bounds",
+      "tests/test_exchange_conditions.py::test_sparse_unsupported_or_shifted_contexts_do_not_transfer",
+      "tests/test_exchange_conditions.py::test_missing_comparators_and_failures_cannot_be_dropped_or_count_as_wins"
+    ],
+    "verdict": "covered",
+    "finding": "A bounded split is chosen on the training roster from signed gains after costs and the best feasible local choice. Each context and screening decision contributes to the comparison. Disjoint lineage is checked. A replacement feature cannot rescue a failed validation. In a generated lookup, the rule accepts 32 queries, rejects one and abstains at 16. Probe counts do not measure runtime.",
+    "gap": ""
+  },
+  "T-11": {
+    "source": [
+      "examples/recipient_study.py::run",
+      "examples/recipient_study.py::benchmark",
+      "docs/implementation/audit/evidence/consumer-8dea86f.json",
+      "examples/recipient_study.py",
+      "docs/recipient-benchmark.md"
+    ],
+    "tests": [
+      "tests/test_exchange_recipient.py::test_benchmark_charges_a_failed_trial_and_detects_hidden_shift",
+      "tests/test_audit_transfer.py::test_seven_recipient_projects_keep_the_equal_ceilings_and_failed_trial_costs"
+    ],
+    "verdict": "covered",
+    "finding": "The installed primary example commits all decisions before opening 512 fresh tickets per project. All seven blanket trials and four context trials held. The same final choices cost an extra 26.88 and 15.36 simulated units respectively. The larger exploratory study admitted a harmful shift. The local arm has no independent route to the shared method.",
+    "gap": ""
+  },
+  "T-12": {
+    "source": [
+      "docs/implementation/transfer/verify_installed.py::check",
+      "tools/check_install.py::main",
+      "docs/implementation/audit/evidence/installed-345ed81.json",
+      "docs/implementation/transfer/verify_installed.py",
+      "docs/implementation/transfer/wheel.json"
+    ],
+    "tests": [
+      "tests/test_audit_installation.py::test_wheel_transfer_example_retains_refusals_and_withdrawal",
+      "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends"
+    ],
+    "verdict": "covered",
+    "finding": "At 345ed81 all 336 Python files in the wheel matched source. The installed examples produced a forecast, a violation, a context abstention and withdrawal with fallback. The base wheel ran without eager provider imports on Linux CPython 3.12, 3.13 and 3.14. The three transfer examples ran on 3.12.",
+    "gap": ""
+  },
+  "T-13": {
+    "source": [
+      "src/librsi/exchange/field/_records.py::Design",
+      "src/librsi/exchange/field/_analysis.py::project",
+      "src/librsi/exchange/field/_ledger.py::Ledger.register",
+      "src/librsi/exchange/field/_ledger.py::Ledger.run",
+      "docs/exchange-field.md",
+      "src/librsi/exchange/field/_ledger.py::_check_enrollment"
+    ],
+    "tests": [
+      "tests/test_exchange_field.py::test_pre_enrollment_projection_exposes_infeasible_mix_and_exact_power_threshold",
+      "tests/test_exchange_field.py::test_registration_replays_source_and_rejects_cross_role_reuse",
+      "tests/test_exchange_field.py::test_interrupted_access_is_spent_before_the_callback",
+      "tests/test_exchange_field.py::test_worked_generated_lookup_study_cannot_grant_scope",
+      "tests/test_audit_field_limits.py::test_compilation_or_training_cannot_supply_new_clearance",
+      "tests/test_audit_field_limits.py::test_ancestral_source_identity_cannot_be_a_fresh_measurement",
+      "tests/test_audit_field_limits.py::test_preregistration_is_rechecked_after_authorization"
+    ],
+    "verdict": "external",
+    "finding": "The design projects simultaneous power and cost before registering disjoint, protected populations. The ledger reserves families and persists the first access. A generated lookup exercise clears the arithmetic bounds against both alternatives and still grants no positive scope. Separate identities are reserved for prior evidence, enrollment, clearance and measurement. Altering a reservation during the first authorization prevents access.",
+    "gap": "No independently sampled, consenting host roster or recipient observations have been supplied. A new registration and host-confirmed scope, budgets, comparator coverage, lineage and costs are required."
+  },
+  "T-14": {
+    "source": [
+      "src/librsi/exchange/portable/scoped.py::replay",
+      "docs/implementation/audit/compatibility/compare.py::compare",
+      "docs/implementation/audit/compatibility/reference.py",
+      "docs/implementation/audit/compatibility/README.md",
+      "docs/implementation/audit/evidence/compatibility.json"
+    ],
+    "tests": [
+      "tests/test_audit_compatibility.py::test_complete_public_wire_vectors_and_refusal_codes",
+      "tests/test_audit_compatibility.py::test_disagreements_preserve_types_missing_fields_and_unsupported_answers",
+      "tests/test_audit_compatibility.py::test_correction_replaces_one_source_and_old_answers_do_not_replay"
+    ],
+    "verdict": "external",
+    "finding": "A second local implementation matched 27 complete normalized cases and six refusals. Differences, adverse results, corrected evidence, unsupported cases and missing responses are visible to the comparison tool.",
+    "gap": "A separate reviewer must independently challenge the mapping, provenance, correction rules and application meaning. Local cross-checks cannot supply that decision."
+  },
+  "T-15": {
+    "source": [
+      "src/librsi/exchange/field/_analysis.py::_group",
+      "src/librsi/exchange/field/_analysis.py::summarize",
+      "src/librsi/exchange/field/_ledger.py::Ledger.replay",
+      "docs/exchange-field.md"
+    ],
+    "tests": [
+      "tests/test_exchange_field.py::test_protected_loss_cannot_be_pooled_away",
+      "tests/test_exchange_field.py::test_late_failure_and_unknown_local_keep_adverse_endpoints_and_costs",
+      "tests/test_exchange_field.py::test_uncertain_contrast_holds_despite_positive_point_estimate",
+      "tests/test_exchange_field.py::test_one_simulated_observation_blocks_scope_even_with_a_recorded_source",
+      "tests/test_audit_field_limits.py::test_missing_comparator_cannot_hide_known_out_of_bound_loss",
+      "tests/test_audit_field_limits.py::test_revocation_during_collection_keeps_costs_and_adverse_evidence",
+      "tests/test_audit_field_limits.py::test_changed_postcheck_blocks_passing_scope_and_is_bound_on_replay",
+      "tests/test_audit_field_limits.py::test_review_reuse_requires_matching_author_and_a_fresh_grant"
+    ],
+    "verdict": "external",
+    "finding": "The decision compares local and blanket alternatives with uncertainty on each population and protected cell. Simulated evidence or a missing review cannot support a favorable scope. Losses, missed improvements, withdrawals and unmeasured comparisons remain visible. A missing comparator cannot hide a provable loss beyond the design bound. Authorization withdrawn during collection suppresses a favorable recommendation and keeps the adverse evidence.",
+    "gap": "No independent recipient results or complete source review are available for an actual scope decision. T-13 and T-14 must supply those inputs. Retain the hold until then."
+  },
+  "T-16": {
+    "source": [
+      "src/librsi/exchange/portable/scoped.py::_graph",
+      "src/librsi/exchange/portable/scoped.py::evaluate",
+      "src/librsi/exchange/portable/scoped.py::replay",
+      "src/librsi/exchange/portable/scoped.py",
+      "docs/exchange-scoped.md"
+    ],
+    "tests": [
+      "tests/test_exchange_scoped.py::test_independent_wire_identity_with_defaults_and_private_trace",
+      "tests/test_exchange_scoped.py::test_exact_measures_logic_and_strict_missing_operands",
+      "tests/test_exchange_scoped.py::test_depth_expansion_and_aggregate_limits_count_referenced_paths",
+      "tests/test_exchange_scoped.py::test_contradiction_overrides_exclusion_and_missing_with_sorted_conflicts",
+      "tests/test_exchange_scoped.py::test_observations_require_typed_distinct_evidence_and_an_exact_slot",
+      "tests/test_exchange_scoped.py::test_namespace_and_delivery_are_pinned_by_the_caller",
+      "tests/test_audit_compatibility.py::test_complete_public_wire_vectors_and_refusal_codes"
+    ],
+    "verdict": "covered",
+    "finding": "The scoped reader checks node order, typed measures, declared scale, bounded expansion and the caller’s namespace. Conflicting observations outrank exclusion and missing inputs. The tests independently reconstruct normalized identities and reject Boolean and numeric substitutions. Raw observations remain in the local trace. The 33 additional cases cover a finite contract.",
+    "gap": ""
+  },
+  "T-17": {
+    "source": [
+      "src/librsi/exchange/portable/report.py::Report.from_json",
+      "src/librsi/exchange/scoring.py::assess",
+      "src/librsi/exchange/portable/report.py",
+      "docs/exchange-report.md"
+    ],
+    "tests": [
+      "tests/test_exchange_report.py::test_typed_report_replays_loss_and_incompatible_baseline",
+      "tests/test_exchange_report.py::test_report_requires_pinned_version_types_and_all_attribution"
+    ],
+    "verdict": "covered",
+    "finding": "The reader reconstructs the exact release, profile, local evidence and assessment instant, then recomputes the typed document digest. A loss and an incompatible baseline replay. Edited costs, versions, clock and a Boolean in a count are rejected. Historical agreement gives no authority to act today.",
+    "gap": ""
+  },
+  "T-18": {
+    "source": [
+      "src/librsi/exchange/watch.py::Watch.poll",
+      "src/librsi/exchange/watch.py::Watch.pending",
+      "src/librsi/exchange/watch.py::Watch.cancel",
+      "src/librsi/exchange/watch.py::Watch._inspect",
+      "docs/exchange-watch.md"
+    ],
+    "tests": [
+      "tests/test_exchange_watch.py::test_loopback_client_follows_reviewed_graph_updates_without_facts",
+      "tests/test_exchange_watch.py::test_late_poll_cannot_overwrite_newer_state_or_resurrect_cancelled_queue",
+      "tests/test_exchange_watch.py::test_partial_pages_and_unavailable_lookups_never_imply_retirement",
+      "tests/test_exchange_watch.py::test_private_subscription_reopens_deduplicates_and_prunes_only_acknowledged",
+      "tests/test_exchange_watch.py::test_report_changes_and_revocation_survive_restart"
+    ],
+    "verdict": "partial",
+    "finding": "An opt-in family poll persists its cursor, separates retirement verification from paging and checks source identity before committing changes. Reopen and acknowledgement preserve deduplication. Interrupted reads cannot declare retirement and a late response cannot resurrect a cancelled subscription.",
+    "gap": "The delivery reader trusts the stored change body without binding it to its row identity. An edited body could direct the receiver to acknowledge a different event."
+  },
+  "T-19": {
+    "source": [
+      "src/librsi/exchange/conditions/_fit.py::inspect_condition",
+      "src/librsi/exchange/conditions/_fit.py::replay_study",
+      "src/librsi/exchange/conditions/_fit.py::_compile",
+      "docs/exchange-conditions.md"
+    ],
+    "tests": [
+      "tests/test_exchange_conditions.py::test_checked_shape_cannot_substitute_for_independent_study_replay",
+      "tests/test_exchange_conditions.py::test_compilation_cannot_erase_preexisting_gates_or_change_contracts",
+      "tests/test_exchange_conditions.py::test_no_search_on_holdout_even_when_another_feature_would_fit"
+    ],
+    "verdict": "covered",
+    "finding": "Rebuilding the entire graph checks the branch, finite domain, required base and version. A valid graph in the other direction can still be structurally recognized. Both family rosters must reproduce the separate evidence digest. Replay preserves a failed qualification and cannot authenticate truthful sampling.",
+    "gap": ""
+  },
+  "T-20": {
+    "source": [
+      "src/librsi/exchange/conditions/_capacity.py::_minimum",
+      "src/librsi/exchange/conditions/_capacity.py::_aligned",
+      "src/librsi/exchange/conditions/_capacity.py::capacity",
+      "src/librsi/exchange/conditions/_fit.py::_shift",
+      "examples/learn_transfer_conditions.py"
+    ],
+    "tests": [
+      "tests/test_exchange_condition_capacity.py::test_per_cell_minimum_alone_does_not_imply_a_workable_study",
+      "tests/test_exchange_condition_capacity.py::test_preflight_matches_complete_endpoint_trials",
+      "tests/test_exchange_condition_capacity.py::test_scenario_limits_and_unsupported_contracts_are_explicit"
+    ],
+    "verdict": "covered",
+    "finding": "An integer search bounds both sides of a binary plan. The alignment check uses both roster sizes and the rounded context shift. Direct endpoint trials check the predicted feasible directions. Minimum count alone can fail because a side needs thirteen families to cover uncertainty, or because costs prevent a positive margin. This preflight is a feasibility bound.",
+    "gap": ""
+  }
+}

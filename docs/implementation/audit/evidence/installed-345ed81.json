@@ -1,0 +1,101 @@
+{
+  "commit": "345ed819d25629a57d1653db3571150be1ef9b56",
+  "platform": "Linux x86_64",
+  "method": "Built from exact Git archive, audited wheel and sdist with Block 26. Separate base installs with frozen dependencies on CPython 3.12.14, 3.13.5 and 3.14.10. Checked all ten backends and target history. The transfer examples used an isolated wheel target on 3.12.14 with development dependencies.",
+  "commands": [
+    "uv sync --frozen --no-install-project --no-dev --no-build --python VERSION",
+    "uv pip install --offline --no-deps PATH_TO_WHEEL",
+    "uv pip check --offline",
+    "python -IB tools/check_install.py",
+    "python -IB tests/block26_release_audit.py dist --license MIT",
+    "python -IB docs/implementation/transfer/verify_installed.py PATH_TO_WHEEL"
+  ],
+  "lock_sha256": "35d28342b28011e86435a45e112d14c53b95fe88c323cfd1bf9dda223553bc47",
+  "artifacts": {
+    "librsi-0.3.0-py3-none-any.whl": "3015c80fe11e57b742877b2b5c4ef2309d5d7205f87665e2f22d42b094eebd1d",
+    "librsi-0.3.0.tar.gz": "d180027ec9a122dd3a72903f987d302b8cdb130cb9a5c23c67396c7b566068c1"
+  },
+  "installs": {
+    "3.12.14": {
+      "backend_versions": {
+        "dspy": "3.5.0",
+        "gepa": "0.1.4",
+        "jaz-lang": "0.2.1",
+        "networkx": "3.7",
+        "numpy": "2.5.5",
+        "optuna": "5.1.0",
+        "scikit-learn": "1.10.0",
+        "scipy": "1.18.1",
+        "sympy": "1.14.0",
+        "z3-solver": "5.5.0.0"
+      },
+      "exchange": "private, 3 web assets, embedded",
+      "import_seconds": 0.28338059700035956,
+      "recommendation": "qualified",
+      "verified_members": 343
+    },
+    "3.13.5": {
+      "backend_versions": {
+        "dspy": "3.5.0",
+        "gepa": "0.1.4",
+        "jaz-lang": "0.2.1",
+        "networkx": "3.7",
+        "numpy": "2.5.5",
+        "optuna": "5.1.0",
+        "scikit-learn": "1.10.0",
+        "scipy": "1.18.1",
+        "sympy": "1.14.0",
+        "z3-solver": "5.5.0.0"
+      },
+      "exchange": "private, 3 web assets, embedded",
+      "import_seconds": 0.28237097899909713,
+      "recommendation": "qualified",
+      "verified_members": 343
+    },
+    "3.14.10": {
+      "backend_versions": {
+        "dspy": "3.5.0",
+        "gepa": "0.1.4",
+        "jaz-lang": "0.2.1",
+        "networkx": "3.7",
+        "numpy": "2.5.5",
+        "optuna": "5.1.0",
+        "scikit-learn": "1.10.0",
+        "scipy": "1.18.1",
+        "sympy": "1.14.0",
+        "z3-solver": "5.5.0.0"
+      },
+      "exchange": "private, 3 web assets, embedded",
+      "import_seconds": 0.487952403998861,
+      "recommendation": "qualified",
+      "verified_members": 343
+    }
+  },
+  "transfer": {
+    "python": "3.12.14",
+    "wheel": "librsi-0.3.0-py3-none-any.whl",
+    "sha256": "3015c80fe11e57b742877b2b5c4ef2309d5d7205f87665e2f22d42b094eebd1d",
+    "runtime_sources": 336,
+    "screens": [
+      "Request routing clear 20000 ms forecast",
+      "Page transcription violated -3200 ms forecast",
+      "Changed definition inapplicable ('verified',)"
+    ],
+    "validation": [
+      "32 queries 64 panels 93.9375 mean net probes (36, 128)",
+      "1 query 64 panels -61.09375 mean net probes (-119, -4)",
+      "Per panel vs always local 46.96875",
+      "Per panel vs blanket transfer 30.546875",
+      "Checked condition queries upper",
+      "32 queries clear",
+      "1 query violated",
+      "16 queries inapplicable"
+    ],
+    "advice": [
+      "code",
+      "default"
+    ],
+    "trial": "eligible",
+    "monitor": "withdraw"
+  }
+}

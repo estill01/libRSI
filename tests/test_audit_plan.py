@@ -9,13 +9,13 @@ from docs.implementation.audit import plan
 
 
 def test_three_preserved_registers_and_review_coverage() -> None:
-    data = plan.compile_plan()
+    data = plan.compile_plan(complete=True)
     tasks, items = data["tasks"], data["items"]
     groups = [tasks[f"A-{i:02d}"]["links"] for i in range(2, 6)]
     assert [len(x) for x in groups] == [196, 166, 12, 20]
     assert set.union(*map(set, groups)) == set(items)
     assert all(items[k]["evidence"] == "S" for k in groups[0])
-    for key in groups[0] + groups[1]:
+    for key in items:
         row = items[key]
         assert row["verdict"] in plan.INSPECTED and row["finding"].strip()
         if row["verdict"] == "covered":

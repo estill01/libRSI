@@ -450,7 +450,7 @@
       "needs": [
         "A-01"
       ],
-      "state": "active",
+      "state": "reviewed",
       "links": [
         "T-01",
         "T-02",
@@ -475,7 +475,11 @@
       ],
       "acceptance": "Trace all 20 transfer decisions to executable tests or precisely named missing inputs.",
       "limit": "Reproducing a wire contract cannot establish net field benefit.",
-      "refs": [],
+      "refs": [
+        "docs/implementation/audit/reviews/transfer.json",
+        "tests/test_audit_transfer.py::test_crossed_audience_and_added_flags_fail_before_local_use",
+        "tests/test_audit_transfer.py::test_seven_recipient_projects_keep_the_equal_ceilings_and_failed_trial_costs"
+      ],
       "effect": "not applicable"
     },
     "H-01": {
@@ -893,7 +897,8 @@
     "X-03": {
       "title": "Obtain independent field outcomes",
       "needs": [
-        "X-01"
+        "X-01",
+        "H-18"
       ],
       "state": "external",
       "links": [
@@ -962,8 +967,19 @@
         "E-02",
         "E-04",
         "E-05",
+        "E-06",
         "H-10",
+        "H-11",
+        "H-12",
+        "H-13",
+        "H-14",
+        "H-15",
+        "H-16",
+        "H-17",
+        "H-18",
         "R-01",
+        "R-04",
+        "R-05",
         "X-01",
         "X-02"
       ],
@@ -1169,6 +1185,104 @@
         "tests/test_audit_jaz.py::test_native_adoption_rechecks_the_exact_review_before_the_store_effect",
         "tests/test_audit_jaz.py::test_late_passing_reviewer_cannot_override_a_newer_rejection",
         "tests/test_audit_jaz.py::test_applying_a_review_excludes_replacement_and_releases_after_interruption"
+      ],
+      "effect": "not applicable"
+    },
+    "R-04": {
+      "title": "Check clean base installs across Python versions",
+      "needs": [
+        "H-09"
+      ],
+      "state": "checked",
+      "links": [
+        "DEP-001",
+        "DEP-002",
+        "DEP-003",
+        "DEP-004",
+        "DEP-005",
+        "DEP-006",
+        "DEP-007",
+        "DEP-008",
+        "T-12"
+      ],
+      "acceptance": "Check both built artifacts, installed backends, cold imports, computation, transport isolation and state recovery on CPython 3.12 to 3.14.",
+      "limit": "This checkpoint covers one locked resolution on Linux x86-64. The optional transfer examples used CPython 3.12.",
+      "refs": [
+        "docs/implementation/audit/evidence/installed-345ed81.json",
+        "tools/check_install.py::main",
+        "tests/block26_release_audit.py::audit_distributions",
+        "tests/test_audit_installation.py::test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends",
+        "tests/test_audit_installation.py::test_wheel_transfer_example_retains_refusals_and_withdrawal"
+      ],
+      "effect": "not applicable"
+    },
+    "R-05": {
+      "title": "Run independent consumer programs",
+      "needs": [
+        "H-05",
+        "H-09"
+      ],
+      "state": "checked",
+      "links": [
+        "API-003",
+        "API-004",
+        "API-007",
+        "API-009",
+        "API-010"
+      ],
+      "acceptance": "Start the same consumer integration from each transport, pin its goals and role, check the worker and execution bill, then replay.",
+      "limit": "In-process transports and synthetic costs verify behavior. They cannot establish network availability or model effectiveness.",
+      "refs": [
+        "docs/implementation/audit/evidence/consumer-8dea86f.json",
+        "examples/provider_binding.py::bakery",
+        "examples/provider_binding.py::recycling",
+        "docs/providers.md",
+        "tests/test_audit_provider.py::test_consumer_programs_run_and_replay_on_every_transport",
+        "tests/test_audit_provider.py::test_transferred_policy_is_retested_and_loses_on_fresh_contamination"
+      ],
+      "effect": "not applicable"
+    },
+    "E-06": {
+      "title": "Repeat the contextual routing study",
+      "needs": [
+        "H-01",
+        "A-05"
+      ],
+      "state": "measured",
+      "links": [
+        "T-11"
+      ],
+      "acceptance": "Run all seven registered projects and compare the final choices and costs of the three policies under the original ceiling.",
+      "limit": "The context rule skipped three trials but left all chosen actions unchanged. It lost 15.36 simulated units relative to local selection. No field claim is warranted.",
+      "refs": [
+        "docs/implementation/audit/evidence/consumer-8dea86f.json",
+        "examples/recipient_study.py::benchmark",
+        "tests/test_audit_transfer.py::test_seven_recipient_projects_keep_the_equal_ceilings_and_failed_trial_costs"
+      ],
+      "effect": "adverse"
+    },
+    "H-18": {
+      "title": "Keep field evidence and authorization distinct",
+      "needs": [
+        "X-01"
+      ],
+      "state": "checked",
+      "links": [
+        "T-13",
+        "T-15"
+      ],
+      "acceptance": "Prevent source reuse as a new measurement or clearance, retain adverse evidence under censoring and recheck authority after observation.",
+      "limit": "Both host checks require a trusted idempotent permission function. Earlier studies cannot acquire new authority by being replayed.",
+      "refs": [
+        "src/librsi/exchange/field/_ledger.py::_reserve_clearance",
+        "src/librsi/exchange/field/_analysis.py::_case",
+        "tests/test_audit_field_limits.py::test_compilation_or_training_cannot_supply_new_clearance",
+        "tests/test_audit_field_limits.py::test_ancestral_source_identity_cannot_be_a_fresh_measurement",
+        "tests/test_audit_field_limits.py::test_preregistration_is_rechecked_after_authorization",
+        "tests/test_audit_field_limits.py::test_missing_comparator_cannot_hide_known_out_of_bound_loss",
+        "tests/test_audit_field_limits.py::test_revocation_during_collection_keeps_costs_and_adverse_evidence",
+        "tests/test_audit_field_limits.py::test_changed_postcheck_blocks_passing_scope_and_is_bound_on_replay",
+        "tests/test_audit_field_limits.py::test_review_reuse_requires_matching_author_and_a_fresh_grant"
       ],
       "effect": "not applicable"
     }

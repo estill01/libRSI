@@ -7,7 +7,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
 from ...identity import digest
-from ..conditions import Plan
+from ..conditions import Outcome, Plan
 from ..contracts import Record, integer
 from ._records import Clearance, Design, Observation, Registration, Screen
 
@@ -100,6 +100,14 @@ def project(
     return tuple(results)
 
 
+def _ceiling(row: Outcome) -> int | None:
+    """A missing feasible comparator can only make measured transfer worse."""
+    if row.benefit is None:
+        return None
+    known = (o.net for o in row.alternatives if o.feasible and o.net is not None)
+    return row.benefit - row.cost - max(0, max(known, default=0))
+
+
 @dataclass(frozen=True, slots=True)
 class Case(Record):
     """Actual transfer errors and net policy comparisons are distinct."""
@@ -115,10 +123,14 @@ class Case(Record):
 
     @property
     def loss(self) -> bool:
-        # A late measurement is unavailable to inference but can still
-        # reveal a real error. Retain it in the discrepancy counts.
-        measured = self.observation.outcome.increment
+        measured = _ceiling(self.observation.outcome)
         return measured is not None and measured < 0
+
+    @property
+    def net_loss(self) -> bool:
+        row = self.observation.outcome
+        measured = _ceiling(row) if self.screen.selected else 0
+        return measured is not None and measured < self.charge - row.cost
 
     @property
     def missed(self) -> bool:
@@ -206,7 +218,8 @@ def _case(study: Registration, screen: Screen, obs: Observation) -> Case:
         issues.append("breach")
     if charge > design.per_family:
         issues.append("cost_overrun")
-    if row.increment is not None and abs(row.increment) > plan.bound:
+    ceiling = _ceiling(row)
+    if ceiling is not None and (ceiling < -plan.bound or best is not None and ceiling > plan.bound):
         issues.append("outside_bound")
     local = increment if screen.selected else 0
     blanket = 0 if screen.selected else increment
@@ -272,7 +285,7 @@ def _group(study: Registration, cap: Capacity, cases: tuple[Case, ...]) -> Resul
         cap.families - cap.selected,
         sum(c.loss for c in members),
         sum(c.loss and c.screen.selected for c in members),
-        sum(c.vs_local is not None and c.vs_local < 0 for c in members),
+        sum(c.net_loss for c in members),
         sum(c.missed for c in members),
         censored,
         failures,
@@ -291,6 +304,8 @@ def summarize(
     observations: Sequence[Observation],
     opened: int,
     closed: int,
+    *,
+    current: bool,
 ) -> Report:
     pin, plan = study.root, study.plan.root
     receipts = {identity for screen in study.screens for identity in screen.family.identities}
@@ -318,6 +333,8 @@ def summarize(
         reasons.append("unreviewed")
     if closed >= clearance.expires_at:
         reasons.append("expired")
+    if not current:
+        reasons.append("authorization_lost")
     evidence = [study.release.package.evidence, *(r.evidence for r in study.release.replications)]
     if any(e.basis != "recorded" for e in evidence) or any(o.basis != "recorded" for o in ordered):
         reasons.append("non_field")

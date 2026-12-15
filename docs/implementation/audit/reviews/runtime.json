@@ -396,34 +396,46 @@
       "src/librsi/reasoning/dspy/program.py::dspy_environment",
       "src/librsi/reasoning/jaz/program.py::JAZProposer.propose",
       "src/librsi/reasoning/dspy/program.py::DSPyProposer.propose",
-      "examples/discovery_lab.py::run"
+      "examples/discovery_lab.py::run",
+      "docs/implementation/audit/evidence/consumer-8dea86f.json",
+      "examples/provider_binding.py::bakery",
+      "examples/provider_binding.py::recycling",
+      "docs/providers.md"
     ],
     "tests": [
       "tests/test_jaz.py::test_jaz_procedures_proposals_and_generated_strategy",
       "tests/test_dspy.py::test_dspy_uses_existing_typed_backend_and_preserves_native_lineage",
-      "tests/test_discovery_lab.py::test_native_discovery_lab_qualifies_without_exposing_independent_cases"
+      "tests/test_discovery_lab.py::test_native_discovery_lab_qualifies_without_exposing_independent_cases",
+      "tests/test_audit_provider.py::test_consumer_programs_run_and_replay_on_every_transport"
     ],
-    "verdict": "partial",
-    "finding": "JAZ and DSPy expose procedure environments and proposal adapters. Tests execute a JAZ procedure, verify a DSPy request and invoice, then check both proposal roots and an independently verified correction in the discovery lab.",
-    "gap": "The native adapter demonstration runs in Python. The shared CLI, HTTP and MCP example uses a numeric callable and does not exercise either program adapter through those transports."
+    "verdict": "covered",
+    "finding": "JAZ and DSPy expose procedure environments and proposal adapters. Tests execute a JAZ procedure, verify a DSPy request and invoice, then check both proposal roots and an independently verified correction in the discovery lab. The installed 8dea86f consumer executed both a JAZ bakery and a DSPy recycling policy through each of CLI, HTTP and MCP first, then replayed via the other two without added model calls. The model responses are deterministic fixtures.",
+    "gap": ""
   },
   "API-004": {
     "source": [
       "src/librsi/objectives.py::Objective.interpret",
       "src/librsi/autonomous/client.py::RSI._request",
       "src/librsi/autonomous/engine.py::_selector",
-      "src/librsi/search/engine.py::SearchSession.ask"
+      "src/librsi/search/engine.py::SearchSession.ask",
+      "docs/implementation/audit/evidence/consumer-8dea86f.json",
+      "examples/provider_binding.py::bakery",
+      "examples/provider_binding.py::recycling",
+      "docs/providers.md",
+      "src/librsi/service/autonomous.py::ImprovementBinding.__post_init__"
     ],
     "tests": [
       "tests/test_autonomous.py::test_objectives_keep_primary_directions_absolute_constraints_and_valid_values",
       "tests/test_autonomous.py::test_function_and_expression_are_measured_via_the_same_interface",
       "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
       "tests/test_autonomous.py::test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate",
-      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp"
+      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp",
+      "tests/test_audit_provider.py::test_consumer_programs_run_and_replay_on_every_transport",
+      "tests/test_audit_provider.py::test_ambiguous_goals_and_invalid_declarations_fail_at_registration"
     ],
-    "verdict": "partial",
-    "finding": "Objective preparation recognizes scalar directions and maps other text to host-supplied utility. Search tests check multiple strategies, synthesis and recovered reward history.",
-    "gap": "The cross-transport binding supplies a prepared objective and fixed grid search. Automatic interpretation and adaptive choice are checked only via the Python path."
+    "verdict": "covered",
+    "finding": "Objective preparation recognizes scalar directions and maps other text to host-supplied utility. Search tests check multiple strategies, synthesis and recovered reward history. Installed host registration converts a direction and metric into a typed objective. Ambiguous declarations fail. Both programs switch from random to a registered strategy and then to local search in all three transports.",
+    "gap": ""
   },
   "API-005": {
     "source": [
@@ -461,16 +473,22 @@
     "source": [
       "src/librsi/autonomous/client.py::RSI.plan",
       "src/librsi/autonomous/contracts.py::Request.plan",
-      "src/librsi/service/autonomous.py::RegisteredImprovements.request"
+      "src/librsi/service/autonomous.py::RegisteredImprovements.request",
+      "docs/implementation/audit/evidence/consumer-8dea86f.json",
+      "examples/provider_binding.py::bakery",
+      "examples/provider_binding.py::recycling",
+      "docs/providers.md"
     ],
     "tests": [
       "tests/test_autonomous.py::test_bound_planning_and_unknown_strategies_leave_no_profile",
       "tests/test_autonomous.py::test_recommendation_budget_freeze_and_exact_replay",
-      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp"
+      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp",
+      "tests/test_audit_provider.py::test_consumer_programs_run_and_replay_on_every_transport",
+      "tests/test_audit_provider.py::test_exact_planning_refuses_insufficient_rates_before_provider_or_storage"
     ],
-    "verdict": "partial",
-    "finding": "Dry-run planning bounds candidate and assessment work before storage opens. The Python test checks sample-based cost and call estimates and rejects negative rates. The shared offline plan has a zero spending cap and leaves history empty.",
-    "gap": "Only the Python interface accepts per-sample rates. The registered transport example checks a zero budget and cannot verify a nonzero estimated cost through all three projections."
+    "verdict": "covered",
+    "finding": "Dry-run planning bounds candidate and assessment work before storage opens. The Python test checks sample-based cost and call estimates and rejects negative rates. The shared offline plan has a zero spending cap and leaves history empty. Installed planning predicted 20 calls costing 0.04 units and reconciled this with actual simulated invoices on all three transports. Exact cap checks reject an underfunded minimum before dispatch even at reduced decimal precision.",
+    "gap": ""
   },
   "API-008": {
     "source": [
@@ -495,34 +513,48 @@
       "src/librsi/search/records.py::Strategy",
       "src/librsi/search/bridges.py::SearchProposer.propose",
       "src/librsi/facade/learning_store.py::LearningStore",
-      "src/librsi/facade/learning.py::AdaptiveLoop.__init__"
+      "src/librsi/facade/learning.py::AdaptiveLoop.__init__",
+      "docs/implementation/audit/evidence/consumer-8dea86f.json",
+      "examples/provider_binding.py::bakery",
+      "examples/provider_binding.py::recycling",
+      "docs/providers.md",
+      "examples/provider_binding.py::DevelopmentRule.propose"
     ],
     "tests": [
       "tests/test_search_bridges.py::test_search_output_remains_proposal_only",
       "tests/test_search_bridges.py::test_native_proposal_bound_to_reasoning_request",
       "tests/test_learning_store_port.py::test_consumer_store_records_and_reuses_tasks_after_reopen",
-      "tests/test_learning_store_port.py::test_incomplete_store_rejected_before_consumer_calls"
+      "tests/test_learning_store_port.py::test_incomplete_store_rejected_before_consumer_calls",
+      "tests/test_audit_provider.py::test_consumer_programs_run_and_replay_on_every_transport",
+      "tests/test_audit_provider.py::test_worker_may_only_select_a_fixed_policy_index",
+      "tests/test_audit_provider.py::test_bound_authority_and_rates_are_not_client_options",
+      "tests/test_audit_provider.py::test_transferred_policy_is_retested_and_loses_on_fresh_contamination"
     ],
-    "verdict": "partial",
-    "finding": "Extension tests bind a candidate proposer to the original request, preserve proposal-only authority, reuse a task through an independent store and reject incomplete stores before any consumer calls.",
-    "gap": "The conformance cases run through Python protocols. The installed transport example uses built-in bindings and omits a consumer-defined store or search extension."
+    "verdict": "covered",
+    "finding": "Extension tests bind a candidate proposer to the original request, preserve proposal-only authority, reuse a task through an independent store and reject incomplete stores before any consumer calls. The wheel ran a consumer-defined strategy over each transport, checked worker receipts, rejected client control over code or cost settings, and declined a transferred policy on fresh contamination. The JSON worker uses a local transport.",
+    "gap": ""
   },
   "API-010": {
     "source": [
       "examples/discovery_lab.py::run",
       "examples/continuous_improvement.py::run",
       "examples/recursive_selector.py::run_example",
-      "src/librsi/cli/autonomous.py::offline_binding"
+      "src/librsi/cli/autonomous.py::offline_binding",
+      "docs/implementation/audit/evidence/consumer-8dea86f.json",
+      "examples/provider_binding.py::bakery",
+      "examples/provider_binding.py::recycling",
+      "docs/providers.md"
     ],
     "tests": [
       "tests/test_discovery_lab.py::test_native_discovery_lab_qualifies_without_exposing_independent_cases",
       "tests/test_continuous_improvement.py::test_transfer_drift_replacement_and_restart",
       "tests/test_search_examples.py::test_two_level_selector_study_replays_and_obeys_independent_decision",
-      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp"
+      "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp",
+      "tests/test_audit_provider.py::test_consumer_programs_run_and_replay_on_every_transport"
     ],
-    "verdict": "partial",
-    "finding": "The examples and domain guides demonstrate instrument calibration, meal planning and selector qualification. Tests check held-out outcomes and reopening for each Python example, and one shared offline correction through the transport layer.",
-    "gap": "Only the bundled correction is exercised across all three transports. The independent domain examples use Python entry points."
+    "verdict": "covered",
+    "finding": "The examples and domain guides demonstrate instrument calibration, meal planning and selector qualification. Tests check held-out outcomes and reopening for each Python example, and one shared offline correction through the transport layer. The installed 8dea86f consumer executed both a JAZ bakery and a DSPy recycling policy through each of CLI, HTTP and MCP first, then replayed via the other two without added model calls. The model responses are deterministic fixtures.",
+    "gap": ""
   },
   "BEN-006": {
     "source": [

@@ -10,12 +10,12 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 327 | 176
-partial | 40 | 18
+covered | 352 | 185
+partial | 33 | 10
 gap | 0 | 0
 inconclusive | 3 | 0
-external | 4 | 2
-unreviewed | 20 | 0
+external | 6 | 1
+unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority. Follow the linked test body to inspect the assertion. An assertion reference alone does not mean it was rerun.
 
@@ -25,7 +25,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. A-05, D-02, E-03, X-03, X-04
+1. D-02, E-03, X-03, X-04
 2. D-03, E-04, X-05
 3. D-04, D-05
 4. E-05, R-01
@@ -38,7 +38,7 @@ Wave | Task | Needs | State | Effect
 2 | [A-02](#a-02) Verify module-level claims | A-01 | reviewed | not applicable
 2 | [A-03](#a-03) Audit the other original claims | A-01 | reviewed | not applicable
 2 | [A-04](#a-04) Audit Exchange | A-01 | reviewed | not applicable
-2 | [A-05](#a-05) Audit transfer | A-01 | active | not applicable
+2 | [A-05](#a-05) Audit transfer | A-01 | reviewed | not applicable
 2 | [D-01](#d-01) Understand an existing project | A-01 | checked | not applicable
 2 | [D-02](#d-02) Observe and set objectives | A-01 | active | not applicable
 2 | [E-01](#e-01) Recompute recursive results | A-01 | measured | inconclusive
@@ -54,6 +54,7 @@ Wave | Task | Needs | State | Effect
 2 | [H-10](#h-10) Incremental durable reads | A-01 | measured | benefit
 3 | [D-03](#d-03) Run an independent comparison | D-02, H-02, H-03 | planned | not applicable
 3 | [E-03](#e-03) Freeze recursion comparison | E-01 | planned | not applicable
+3 | [E-06](#e-06) Repeat the contextual routing study | H-01, A-05 | measured | adverse
 3 | [H-09](#h-09) Settle late native invoices | H-02 | checked | not applicable
 3 | [H-11](#h-11) Reject reused cohorts and conflicting reports | A-04 | checked | not applicable
 3 | [H-12](#h-12) Limit exported inputs to approved content | A-03 | checked | not applicable
@@ -68,12 +69,15 @@ Wave | Task | Needs | State | Effect
 4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | planned | not applicable
 4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | planned | not applicable
 4 | [E-04](#e-04) Measure the value of recursion | E-03 | planned | untested
-4 | [X-03](#x-03) Obtain independent field outcomes | X-01 | external | untested
+4 | [H-18](#h-18) Keep field evidence and authorization distinct | X-01 | checked | not applicable
+4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
+4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05 | planned | untested
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
-5 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, H-10, R-01, X-01, X-02 | planned | not applicable
+5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -159,6 +163,10 @@ Trace all 20 transfer decisions to executable tests or precisely named missing i
 Reproducing a wire contract cannot establish net field benefit.
 
 Review [all 20 criteria](graph.html#A-05) in this group.
+
+- [`transfer.json`](../../../docs/implementation/audit/reviews/transfer.json)
+- [`test_crossed_audience_and_added_flags_fail_before_local_use`](../../../tests/test_audit_transfer.py#L12)
+- [`test_seven_recipient_projects_keep_the_equal_ceilings_and_failed_trial_costs`](../../../tests/test_audit_transfer.py#L45)
 
 ### H-01
 
@@ -429,7 +437,7 @@ Synthetic checks cannot establish a field result.
 Related work includes T-13, T-15.
 
 - [`exchange-field.md`](../../../docs/exchange-field.md)
-- [`Ledger.register`](../../../src/librsi/exchange/field/_ledger.py#L73)
+- [`Ledger.register`](../../../src/librsi/exchange/field/_ledger.py#L123)
 - [`project`](../../../src/librsi/exchange/field/_analysis.py#L49)
 - [`test_worked_generated_lookup_study_cannot_grant_scope`](../../../tests/test_exchange_field.py#L407)
 - [`test_pre_enrollment_projection_exposes_infeasible_mix_and_exact_power_threshold`](../../../tests/test_exchange_field.py#L516)
@@ -649,3 +657,70 @@ Related work includes JAZ-012.
 - [`test_native_adoption_rechecks_the_exact_review_before_the_store_effect`](../../../tests/test_audit_jaz.py#L271)
 - [`test_late_passing_reviewer_cannot_override_a_newer_rejection`](../../../tests/test_audit_jaz.py#L187)
 - [`test_applying_a_review_excludes_replacement_and_releases_after_interruption`](../../../tests/test_audit_jaz.py#L216)
+
+### R-04
+
+**Check clean base installs across Python versions**
+
+Check both built artifacts, installed backends, cold imports, computation, transport isolation and state recovery on CPython 3.12 to 3.14.
+
+This checkpoint covers one locked resolution on Linux x86-64. The optional transfer examples used CPython 3.12.
+
+Related work includes DEP-001, DEP-002, DEP-003, DEP-004, DEP-005, DEP-006, DEP-007, DEP-008, T-12.
+
+- [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json)
+- [`main`](../../../tools/check_install.py#L51)
+- [`audit_distributions`](../../../tests/block26_release_audit.py#L659)
+- [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33)
+- [`test_wheel_transfer_example_retains_refusals_and_withdrawal`](../../../tests/test_audit_installation.py#L56)
+
+### R-05
+
+**Run independent consumer programs**
+
+Start the same consumer integration from each transport, pin its goals and role, check the worker and execution bill, then replay.
+
+In-process transports and synthetic costs verify behavior. They cannot establish network availability or model effectiveness.
+
+Related work includes API-003, API-004, API-007, API-009, API-010.
+
+- [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json)
+- [`bakery`](../../../examples/provider_binding.py#L141)
+- [`recycling`](../../../examples/provider_binding.py#L184)
+- [`providers.md`](../../../docs/providers.md)
+- [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78)
+- [`test_transferred_policy_is_retested_and_loses_on_fresh_contamination`](../../../tests/test_audit_provider.py#L266)
+
+### E-06
+
+**Repeat the contextual routing study**
+
+Run all seven registered projects and compare the final choices and costs of the three policies under the original ceiling.
+
+The context rule skipped three trials but left all chosen actions unchanged. It lost 15.36 simulated units relative to local selection. No field claim is warranted.
+
+Related work includes T-11.
+
+- [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json)
+- [`benchmark`](../../../examples/recipient_study.py#L419)
+- [`test_seven_recipient_projects_keep_the_equal_ceilings_and_failed_trial_costs`](../../../tests/test_audit_transfer.py#L45)
+
+### H-18
+
+**Keep field evidence and authorization distinct**
+
+Prevent source reuse as a new measurement or clearance, retain adverse evidence under censoring and recheck authority after observation.
+
+Both host checks require a trusted idempotent permission function. Earlier studies cannot acquire new authority by being replayed.
+
+Related work includes T-13, T-15.
+
+- [`_reserve_clearance`](../../../src/librsi/exchange/field/_ledger.py#L72)
+- [`_case`](../../../src/librsi/exchange/field/_analysis.py#L186)
+- [`test_compilation_or_training_cannot_supply_new_clearance`](../../../tests/test_audit_field_limits.py#L16)
+- [`test_ancestral_source_identity_cannot_be_a_fresh_measurement`](../../../tests/test_audit_field_limits.py#L31)
+- [`test_preregistration_is_rechecked_after_authorization`](../../../tests/test_audit_field_limits.py#L45)
+- [`test_missing_comparator_cannot_hide_known_out_of_bound_loss`](../../../tests/test_audit_field_limits.py#L57)
+- [`test_revocation_during_collection_keeps_costs_and_adverse_evidence`](../../../tests/test_audit_field_limits.py#L81)
+- [`test_changed_postcheck_blocks_passing_scope_and_is_bound_on_replay`](../../../tests/test_audit_field_limits.py#L107)
+- [`test_review_reuse_requires_matching_author_and_a_fresh_grant`](../../../tests/test_audit_field_limits.py#L125)

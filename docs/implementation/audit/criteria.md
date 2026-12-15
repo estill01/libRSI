@@ -8,45 +8,39 @@ Use each requirement ID to compare its original wording with specific source and
 
 ### DEP-001
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Remove the zero-dependency requirement from architectural and release documentation. Artifact audit and installed smoke tests pass on supported interpreters
 
-The architecture permits replaceable computational backends. The release guide requires agreement between the distribution and its dependency lock. The release audit checks the ten mandatory packages and rejects a replacement dependency set.
+The architecture permits replaceable computational backends. The release guide requires agreement between the distribution and its dependency lock. The release audit checks the ten mandatory packages and rejects a replacement dependency set. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.
 
-**Limit** — The assertions exercise metadata. They do not detect a renewed zero-dependency claim in the guides or establish installed behavior on every supported interpreter.
+**Implementation** — [`architecture-contract.md`](../../../docs/implementation/architecture-contract.md), [`release-gate.md`](../../../docs/release-gate.md), [`dependencies.md`](../../../docs/dependencies.md), [`validate_runtime`](../../../tests/block26_release_audit.py#L146), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659)
 
-**Implementation** — [`architecture-contract.md`](../../../docs/implementation/architecture-contract.md), [`release-gate.md`](../../../docs/release-gate.md), [`dependencies.md`](../../../docs/dependencies.md), [`validate_runtime`](../../../tests/block26_release_audit.py#L146)
-
-**Assertions** — [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_project_audit_rejects_base_dependency_extra_and_version_drift`](../../../tests/test_block26_release_gate.py#L80)
+**Assertions** — [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_project_audit_rejects_base_dependency_extra_and_version_drift`](../../../tests/test_block26_release_gate.py#L80), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33), [`test_architecture_and_public_guides_expect_computational_dependencies`](../../../tests/test_audit_installation.py#L16)
 
 ### DEP-002
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Replace the corresponding release audit with dependency compatibility and reproducibility checks. Artifact audit and installed smoke tests pass on supported interpreters
 
-The release audit rejects an unapproved registry, out-of-range version, invalid digest, unpinned builder and missing checkout. The source archive fixture also fails when its embedded lock differs by a comment.
+The release audit rejects an unapproved registry, out-of-range version, invalid digest, unpinned builder and missing checkout. The source archive fixture also fails when its embedded lock differs by a comment. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.
 
-**Limit** — These negative fixtures do not check an actual installed wheel across the supported interpreter range.
+**Implementation** — [`validate_runtime`](../../../tests/block26_release_audit.py#L146), [`validate_lock`](../../../tests/block26_release_audit.py#L157), [`_validate_wheel`](../../../tests/block26_release_audit.py#L351), [`_validate_sdist`](../../../tests/block26_release_audit.py#L426), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659)
 
-**Implementation** — [`validate_runtime`](../../../tests/block26_release_audit.py#L146), [`validate_lock`](../../../tests/block26_release_audit.py#L157), [`_validate_wheel`](../../../tests/block26_release_audit.py#L351), [`_validate_sdist`](../../../tests/block26_release_audit.py#L426)
-
-**Assertions** — [`test_lock_rejects_unqualified_dependency`](../../../tests/test_block26_release_gate.py#L107), [`test_release_gate_rejects_unpinned_builder_and_incomplete_lock`](../../../tests/test_block26_release_gate.py#L116), [`test_source_distribution_requires_the_exact_reviewed_lock`](../../../tests/test_block26_release_gate.py#L138)
+**Assertions** — [`test_lock_rejects_unqualified_dependency`](../../../tests/test_block26_release_gate.py#L107), [`test_release_gate_rejects_unpinned_builder_and_incomplete_lock`](../../../tests/test_block26_release_gate.py#L116), [`test_source_distribution_requires_the_exact_reviewed_lock`](../../../tests/test_block26_release_gate.py#L138), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33)
 
 ### DEP-003
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Establish JAZ, DSPy and GEPA as standard dependencies. Artifact audit and installed smoke tests pass on supported interpreters
 
-The base requirements include jaz-lang, dspy and gepa. The exact dependency assertion includes all three. Separate offline tests invoke JAZ and run a real DSPy predictor under GEPA with a measured change in development scores.
+The base requirements include jaz-lang, dspy and gepa. The exact dependency assertion includes all three. Separate offline tests invoke JAZ and run a real DSPy predictor under GEPA with a measured change in development scores. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.
 
-**Limit** — Source tests exercise the current environment. Installed smoke checks across CPython 3.12 through 3.14 require separate evidence for this revision.
+**Implementation** — [`pyproject.toml`](../../../pyproject.toml), [`uv.lock`](../../../uv.lock), [`validate_runtime`](../../../tests/block26_release_audit.py#L146), [`main`](../../../tools/check_install.py#L51), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`audit_distributions`](../../../tests/block26_release_audit.py#L659)
 
-**Implementation** — [`pyproject.toml`](../../../pyproject.toml), [`uv.lock`](../../../uv.lock), [`validate_runtime`](../../../tests/block26_release_audit.py#L146), [`main`](../../../tools/check_install.py#L51)
-
-**Assertions** — [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105)
+**Assertions** — [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33)
 
 ### DEP-004
 
@@ -54,13 +48,13 @@ The base requirements include jaz-lang, dspy and gepa. The exact dependency asse
 
 Establish compatible Python requirements and CI coverage. Artifact audit and installed smoke tests pass on supported interpreters
 
-The project and lock specify CPython 3.12 through 3.14. The audit rejects a lower bound of 3.11 and a widened JAZ requirement.
+The project and lock specify CPython 3.12 through 3.14. The audit rejects a lower bound of 3.11 and a widened JAZ requirement. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.
 
-**Limit** — CI was excluded from this review. The interpreter declaration and drift tests alone cannot verify that each supported version builds and runs this checkout.
+**Limit** — The manual wheel checks do not certify automation. CI was excluded from the review.
 
-**Implementation** — [`pyproject.toml`](../../../pyproject.toml), [`uv.lock`](../../../uv.lock), [`validate_runtime`](../../../tests/block26_release_audit.py#L146), [`validate_lock`](../../../tests/block26_release_audit.py#L157), [`main`](../../../tools/check_install.py#L51)
+**Implementation** — [`pyproject.toml`](../../../pyproject.toml), [`uv.lock`](../../../uv.lock), [`validate_runtime`](../../../tests/block26_release_audit.py#L146), [`validate_lock`](../../../tests/block26_release_audit.py#L157), [`main`](../../../tools/check_install.py#L51), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`audit_distributions`](../../../tests/block26_release_audit.py#L659)
 
-**Assertions** — [`test_release_gate_rejects_interpreter_and_dependency_range_drift`](../../../tests/test_block26_release_gate.py#L164), [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40)
+**Assertions** — [`test_release_gate_rejects_interpreter_and_dependency_range_drift`](../../../tests/test_block26_release_gate.py#L164), [`test_source_tree_metadata_exports_and_license_gate_are_exact`](../../../tests/test_block26_release_gate.py#L40), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33)
 
 ### DEP-005
 
@@ -68,13 +62,13 @@ The project and lock specify CPython 3.12 through 3.14. The audit rejects a lowe
 
 Introduce reproducible dependency resolution and tested version ranges. Artifact audit and installed smoke tests pass on supported interpreters
 
-The public resolution pins artifact hashes and the release builders. The verifier checks registry URLs and hashes, rejects a locked JAZ version outside its range and requires an exact project entry.
+The public resolution pins artifact hashes and the release builders. The verifier checks registry URLs and hashes, rejects a locked JAZ version outside its range and requires an exact project entry. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.
 
-**Limit** — One reviewed resolution does not test every version in the allowed ranges. Current clean installs on all supported interpreters remain unverified.
+**Limit** — The matrix exercises the locked resolution only. Compatibility of unmeasured versions within the declared ranges remains uncertain.
 
-**Implementation** — [`pyproject.toml`](../../../pyproject.toml), [`uv.lock`](../../../uv.lock), [`validate_lock`](../../../tests/block26_release_audit.py#L157), [`validate_project_document`](../../../tests/block26_release_audit.py#L218)
+**Implementation** — [`pyproject.toml`](../../../pyproject.toml), [`uv.lock`](../../../uv.lock), [`validate_lock`](../../../tests/block26_release_audit.py#L157), [`validate_project_document`](../../../tests/block26_release_audit.py#L218), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659)
 
-**Assertions** — [`test_lock_rejects_unqualified_dependency`](../../../tests/test_block26_release_gate.py#L107), [`test_release_gate_rejects_interpreter_and_dependency_range_drift`](../../../tests/test_block26_release_gate.py#L164), [`test_release_gate_rejects_unpinned_builder_and_incomplete_lock`](../../../tests/test_block26_release_gate.py#L116)
+**Assertions** — [`test_lock_rejects_unqualified_dependency`](../../../tests/test_block26_release_gate.py#L107), [`test_release_gate_rejects_interpreter_and_dependency_range_drift`](../../../tests/test_block26_release_gate.py#L164), [`test_release_gate_rejects_unpinned_builder_and_incomplete_lock`](../../../tests/test_block26_release_gate.py#L116), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33)
 
 ### DEP-006
 
@@ -82,27 +76,25 @@ The public resolution pins artifact hashes and the release builders. The verifie
 
 Audit existing custom computational implementations against mature alternatives. Artifact audit and installed smoke tests pass on supported interpreters
 
-The computation review selects SciPy while retaining the earlier Student interval for historical replay. Tests compare lower bounds for two sample sizes, round-trip the legacy assessment and exercise SciPy, Z3 and Optuna on bounded problems.
+The computation review selects SciPy while retaining the earlier Student interval for historical replay. Tests compare lower bounds for two sample sizes, round-trip the legacy assessment and exercise SciPy, Z3 and Optuna on bounded problems. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.
 
-**Limit** — The documented choices and numerical comparison do not constitute a complete inventory of custom implementations or a fresh cross-interpreter installation check.
+**Limit** — The documented dependency choices and paired numerical comparison do not constitute an inventory and evaluation of every custom implementation.
 
-**Implementation** — [`dependencies.md`](../../../docs/dependencies.md), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`_legacy_multiplier`](../../../src/librsi/comparison/paired.py#L34), [`Quadratic.propose`](../../../src/librsi/search/strategies.py#L145), [`Bayesian.propose`](../../../src/librsi/search/strategies.py#L97)
+**Implementation** — [`dependencies.md`](../../../docs/dependencies.md), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`_legacy_multiplier`](../../../src/librsi/comparison/paired.py#L34), [`Quadratic.propose`](../../../src/librsi/search/strategies.py#L145), [`Bayesian.propose`](../../../src/librsi/search/strategies.py#L97), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659)
 
-**Assertions** — [`test_student_v1_preserves_old_bytes_while_scipy_has_matching_inference`](../../../tests/test_paired_comparison.py#L344), [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279)
+**Assertions** — [`test_student_v1_preserves_old_bytes_while_scipy_has_matching_inference`](../../../tests/test_paired_comparison.py#L344), [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33)
 
 ### DEP-007
 
-**external** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Validate clean installation, import performance, compatibility and execution. Artifact audit and installed smoke tests pass on supported interpreters
 
-The installed check times root import, rejects eager backends, imports all ten computational packages and reopens a recommendation. The RECORD fixture rejects changed and extra files. A separate CLI test blocks optional server imports.
+The installed check times root import, rejects eager backends, imports all ten computational packages and reopens a recommendation. The RECORD fixture rejects changed and extra files. A separate CLI test blocks optional server imports. Independent installations of the same 345ed81 wheel verified all 343 members, the three assets and persisted recommendation on CPython 3.12 through 3.14. Root import ranged from 0.28 to 0.49 seconds on one host.
 
-**Limit** — The RECORD fixture simulates an installation. The historical isolated wheel checks cannot establish fresh clean-install results for every supported interpreter.
+**Implementation** — [`main`](../../../tools/check_install.py#L51), [`installed_files`](../../../tools/check_install.py#L30), [`_validate_record`](../../../tests/block26_release_audit.py#L332), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`audit_distributions`](../../../tests/block26_release_audit.py#L659)
 
-**Implementation** — [`main`](../../../tools/check_install.py#L51), [`installed_files`](../../../tools/check_install.py#L30), [`_validate_record`](../../../tests/block26_release_audit.py#L332)
-
-**Assertions** — [`test_installed_record_detects_changed_or_extra_modules`](../../../tests/test_dsc_release.py#L407), [`test_optional_entrypoint_help_imports_without_optional_stacks`](../../../tests/test_block26_release_gate.py#L229)
+**Assertions** — [`test_installed_record_detects_changed_or_extra_modules`](../../../tests/test_dsc_release.py#L407), [`test_optional_entrypoint_help_imports_without_optional_stacks`](../../../tests/test_block26_release_gate.py#L229), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33)
 
 ### DEP-008
 
@@ -110,13 +102,13 @@ The installed check times root import, rejects eager backends, imports all ten c
 
 Preserve replaceable interfaces for all major computational dependencies. Artifact audit and installed smoke tests pass on supported interpreters
 
-Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin.
+Host-provided reasoning, proposal and procedure implementations run behind typed interfaces. The checks exercise a substituted model, a custom strategy sharing the caller's budget and a registered stage with an exact dependency pin. The audited 345ed81 base wheel imported all ten locked backends and qualified an unchanged-baseline recommendation on Linux CPython 3.12.14, 3.13.5 and 3.14.10.
 
-**Limit** — Some algorithms import a concrete library internally, including SciPy in the Student interval. There is no per-dependency replacement and installation check across all supported interpreters.
+**Limit** — Some algorithms import a concrete library internally. The checks do not demonstrate per-backend replacements for each numerical, symbolic and program operation.
 
-**Implementation** — [`ReasoningBackend`](../../../src/librsi/reasoning/adapters.py#L14), [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61), [`Strategy`](../../../src/librsi/search/records.py#L97), [`Environment`](../../../src/librsi/representations/procedure.py#L47), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26)
+**Implementation** — [`ReasoningBackend`](../../../src/librsi/reasoning/adapters.py#L14), [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61), [`Strategy`](../../../src/librsi/search/records.py#L97), [`Environment`](../../../src/librsi/representations/procedure.py#L47), [`_student_multiplier`](../../../src/librsi/comparison/paired.py#L26), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`main`](../../../tools/check_install.py#L51), [`audit_distributions`](../../../tests/block26_release_audit.py#L659)
 
-**Assertions** — [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35)
+**Assertions** — [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33)
 
 ## B1 · Versioned procedures
 
@@ -2198,31 +2190,27 @@ A target can return a validated configuration, invoke a callable or execute a ve
 
 ### API-003
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Provide native JAZ and DSPy program adapters. Run installed examples through the supported transports
 
-JAZ and DSPy expose procedure environments and proposal adapters. Tests execute a JAZ procedure, verify a DSPy request and invoice, then check both proposal roots and an independently verified correction in the discovery lab.
+JAZ and DSPy expose procedure environments and proposal adapters. Tests execute a JAZ procedure, verify a DSPy request and invoice, then check both proposal roots and an independently verified correction in the discovery lab. The installed 8dea86f consumer executed both a JAZ bakery and a DSPy recycling policy through each of CLI, HTTP and MCP first, then replayed via the other two without added model calls. The model responses are deterministic fixtures.
 
-**Limit** — The native adapter demonstration runs in Python. The shared CLI, HTTP and MCP example uses a numeric callable and does not exercise either program adapter through those transports.
+**Implementation** — [`jaz_environment`](../../../src/librsi/reasoning/jaz/program.py#L95), [`dspy_environment`](../../../src/librsi/reasoning/dspy/program.py#L112), [`JAZProposer.propose`](../../../src/librsi/reasoning/jaz/program.py#L39), [`DSPyProposer.propose`](../../../src/librsi/reasoning/dspy/program.py#L222), [`run`](../../../examples/discovery_lab.py#L74), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md)
 
-**Implementation** — [`jaz_environment`](../../../src/librsi/reasoning/jaz/program.py#L95), [`dspy_environment`](../../../src/librsi/reasoning/dspy/program.py#L112), [`JAZProposer.propose`](../../../src/librsi/reasoning/jaz/program.py#L39), [`DSPyProposer.propose`](../../../src/librsi/reasoning/dspy/program.py#L222), [`run`](../../../examples/discovery_lab.py#L74)
-
-**Assertions** — [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179), [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15)
+**Assertions** — [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179), [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78)
 
 ### API-004
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Provide automatic objective preparation and strategy selection. Run installed examples through the supported transports
 
-Objective preparation recognizes scalar directions and maps other text to host-supplied utility. Search tests check multiple strategies, synthesis and recovered reward history.
+Objective preparation recognizes scalar directions and maps other text to host-supplied utility. Search tests check multiple strategies, synthesis and recovered reward history. Installed host registration converts a direction and metric into a typed objective. Ambiguous declarations fail. Both programs switch from random to a registered strategy and then to local search in all three transports.
 
-**Limit** — The cross-transport binding supplies a prepared objective and fixed grid search. Automatic interpretation and adaptive choice are checked only via the Python path.
+**Implementation** — [`Objective.interpret`](../../../src/librsi/objectives.py#L86), [`RSI._request`](../../../src/librsi/autonomous/client.py#L73), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md), [`ImprovementBinding.__post_init__`](../../../src/librsi/service/autonomous.py#L62)
 
-**Implementation** — [`Objective.interpret`](../../../src/librsi/objectives.py#L86), [`RSI._request`](../../../src/librsi/autonomous/client.py#L73), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335)
-
-**Assertions** — [`test_objectives_keep_primary_directions_absolute_constraints_and_valid_values`](../../../tests/test_autonomous.py#L190), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
+**Assertions** — [`test_objectives_keep_primary_directions_absolute_constraints_and_valid_values`](../../../tests/test_autonomous.py#L190), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78), [`test_ambiguous_goals_and_invalid_declarations_fail_at_registration`](../../../tests/test_audit_provider.py#L176)
 
 ### API-005
 
@@ -2250,17 +2238,15 @@ One registered dispatcher supplies the four shared operations. A single persiste
 
 ### API-007
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Support dry-run planning and cost estimates. Run installed examples through the supported transports
 
-Dry-run planning bounds candidate and assessment work before storage opens. The Python test checks sample-based cost and call estimates and rejects negative rates. The shared offline plan has a zero spending cap and leaves history empty.
+Dry-run planning bounds candidate and assessment work before storage opens. The Python test checks sample-based cost and call estimates and rejects negative rates. The shared offline plan has a zero spending cap and leaves history empty. Installed planning predicted 20 calls costing 0.04 units and reconciled this with actual simulated invoices on all three transports. Exact cap checks reject an underfunded minimum before dispatch even at reduced decimal precision.
 
-**Limit** — Only the Python interface accepts per-sample rates. The registered transport example checks a zero budget and cannot verify a nonzero estimated cost through all three projections.
+**Implementation** — [`RSI.plan`](../../../src/librsi/autonomous/client.py#L132), [`Request.plan`](../../../src/librsi/autonomous/contracts.py#L273), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md)
 
-**Implementation** — [`RSI.plan`](../../../src/librsi/autonomous/client.py#L132), [`Request.plan`](../../../src/librsi/autonomous/contracts.py#L273), [`RegisteredImprovements.request`](../../../src/librsi/service/autonomous.py#L147)
-
-**Assertions** — [`test_bound_planning_and_unknown_strategies_leave_no_profile`](../../../tests/test_autonomous.py#L294), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
+**Assertions** — [`test_bound_planning_and_unknown_strategies_leave_no_profile`](../../../tests/test_autonomous.py#L294), [`test_recommendation_budget_freeze_and_exact_replay`](../../../tests/test_autonomous.py#L31), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78), [`test_exact_planning_refuses_insufficient_rates_before_provider_or_storage`](../../../tests/test_audit_provider.py#L223)
 
 ### API-008
 
@@ -2276,31 +2262,27 @@ Persistent profiles bind target revisions and request identities to measurements
 
 ### API-009
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Provide extension interfaces and conformance tests. Run installed examples through the supported transports
 
-Extension tests bind a candidate proposer to the original request, preserve proposal-only authority, reuse a task through an independent store and reject incomplete stores before any consumer calls.
+Extension tests bind a candidate proposer to the original request, preserve proposal-only authority, reuse a task through an independent store and reject incomplete stores before any consumer calls. The wheel ran a consumer-defined strategy over each transport, checked worker receipts, rejected client control over code or cost settings, and declined a transferred policy on fresh contamination. The JSON worker uses a local transport.
 
-**Limit** — The conformance cases run through Python protocols. The installed transport example uses built-in bindings and omits a consumer-defined store or search extension.
+**Implementation** — [`Strategy`](../../../src/librsi/search/records.py#L97), [`SearchProposer.propose`](../../../src/librsi/search/bridges.py#L36), [`LearningStore`](../../../src/librsi/facade/learning_store.py#L13), [`AdaptiveLoop.__init__`](../../../src/librsi/facade/learning.py#L78), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md), [`DevelopmentRule.propose`](../../../examples/provider_binding.py#L73)
 
-**Implementation** — [`Strategy`](../../../src/librsi/search/records.py#L97), [`SearchProposer.propose`](../../../src/librsi/search/bridges.py#L36), [`LearningStore`](../../../src/librsi/facade/learning_store.py#L13), [`AdaptiveLoop.__init__`](../../../src/librsi/facade/learning.py#L78)
-
-**Assertions** — [`test_search_output_remains_proposal_only`](../../../tests/test_search_bridges.py#L27), [`test_native_proposal_bound_to_reasoning_request`](../../../tests/test_search_bridges.py#L55), [`test_consumer_store_records_and_reuses_tasks_after_reopen`](../../../tests/test_learning_store_port.py#L12), [`test_incomplete_store_rejected_before_consumer_calls`](../../../tests/test_learning_store_port.py#L35)
+**Assertions** — [`test_search_output_remains_proposal_only`](../../../tests/test_search_bridges.py#L27), [`test_native_proposal_bound_to_reasoning_request`](../../../tests/test_search_bridges.py#L55), [`test_consumer_store_records_and_reuses_tasks_after_reopen`](../../../tests/test_learning_store_port.py#L12), [`test_incomplete_store_rejected_before_consumer_calls`](../../../tests/test_learning_store_port.py#L35), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78), [`test_worker_may_only_select_a_fixed_policy_index`](../../../tests/test_audit_provider.py#L208), [`test_bound_authority_and_rates_are_not_client_options`](../../../tests/test_audit_provider.py#L146), [`test_transferred_policy_is_retested_and_loses_on_fresh_contamination`](../../../tests/test_audit_provider.py#L266)
 
 ### API-010
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Deliver executable examples and integration guides for independent domains. Run installed examples through the supported transports
 
-The examples and domain guides demonstrate instrument calibration, meal planning and selector qualification. Tests check held-out outcomes and reopening for each Python example, and one shared offline correction through the transport layer.
+The examples and domain guides demonstrate instrument calibration, meal planning and selector qualification. Tests check held-out outcomes and reopening for each Python example, and one shared offline correction through the transport layer. The installed 8dea86f consumer executed both a JAZ bakery and a DSPy recycling policy through each of CLI, HTTP and MCP first, then replayed via the other two without added model calls. The model responses are deterministic fixtures.
 
-**Limit** — Only the bundled correction is exercised across all three transports. The independent domain examples use Python entry points.
+**Implementation** — [`run`](../../../examples/discovery_lab.py#L74), [`run`](../../../examples/continuous_improvement.py#L50), [`run_example`](../../../examples/recursive_selector.py#L53), [`offline_binding`](../../../src/librsi/cli/autonomous.py#L12), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md)
 
-**Implementation** — [`run`](../../../examples/discovery_lab.py#L74), [`run`](../../../examples/continuous_improvement.py#L50), [`run_example`](../../../examples/recursive_selector.py#L53), [`offline_binding`](../../../src/librsi/cli/autonomous.py#L12)
-
-**Assertions** — [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184)
+**Assertions** — [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78)
 
 ## B6 · Reference benchmarks
 
@@ -4726,120 +4708,248 @@ The archived 0.3.0 final wheel 64a55c850e7a belongs to inventory f61c5c20468e. C
 
 ### T-01
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Pin source identity, revision, input meanings and units. Reject cycles, arbitrary instructions, unbounded graphs and inconsistent types before evaluation.
 
+The graph digest binds the optional package and version, typed inputs and claim set. Each fact carries its definition, unit and revision. The type checker orders the graph and rejects cycles, conflicting names, undeclared operands and incompatible units. Boundary tests also reject arbitrary operations and oversized documents. A local graph has no publisher identity until it is bound to a release.
+
+**Implementation** — [`compile_graph`](../../../src/librsi/exchange/portable/_language.py#L129), [`Knowledge.__post_init__`](../../../src/librsi/exchange/portable/_records.py#L115), [`Input.__post_init__`](../../../src/librsi/exchange/portable/_records.py#L47), [`Fact.__post_init__`](../../../src/librsi/exchange/portable/_records.py#L77), [`_records.py`](../../../src/librsi/exchange/portable/_records.py)
+
+**Assertions** — [`test_wire_language_rejects_open_ended_or_ill_typed_constructs`](../../../tests/test_exchange_portable.py#L282), [`test_bounds_on_documents_typed_nodes_and_unit_complexity`](../../../tests/test_exchange_portable.py#L287)
+
 ### T-02
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Resolve scoped assumptions, exceptions, requirements and effects. Distinguish a concrete failure from a missing premise, an expired source or a forecast.
 
+An observed guard failure suppresses out-of-scope values. A missing premise remains unresolved and an expired fact goes stale. The same graph produces a 20,000 ms forecast in one setting and a negative 3,200 ms forecast with a concrete failing witness in another. Derivation cannot establish the truth of the supplied facts.
+
+**Implementation** — [`_input`](../../../src/librsi/exchange/portable/_engine.py#L51), [`_findings`](../../../src/librsi/exchange/portable/_engine.py#L114), [`_verdict`](../../../src/librsi/exchange/portable/_engine.py#L104)
+
+**Assertions** — [`test_missing_semantics_do_not_become_favorable_evidence`](../../../tests/test_exchange_portable.py#L108), [`test_guard_failures_and_exceptions_are_scoped`](../../../tests/test_exchange_portable.py#L120), [`test_two_domains_share_the_rule_and_produce_different_witnesses`](../../../tests/test_exchange_portable.py#L41)
+
 ### T-03
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Bind the graph, observations and current evidence. Invalidate only affected terms. Detect edits, expiry and arithmetic overflow even when using cached values.
 
+Per-node identities include parent bindings. Changing one fact invalidates exactly its dependents. Changing a guard can invalidate findings even when all arithmetic terms are reused. The clock, contradictory replications and edited receipts invalidate replay. A warmed overflow remains unresolved.
+
+**Implementation** — [`Evaluator.evaluate`](../../../src/librsi/exchange/portable/_engine.py#L180), [`_compute`](../../../src/librsi/exchange/portable/_engine.py#L83), [`replay`](../../../src/librsi/exchange/portable/_engine.py#L238)
+
+**Assertions** — [`test_immutable_round_trip_and_canonical_replay_resist_edits`](../../../tests/test_exchange_portable.py#L73), [`test_only_changed_dependencies_are_invalidated_and_expiry_is_a_dependency`](../../../tests/test_exchange_portable.py#L138), [`test_integer_overflow_is_unresolved_even_with_a_warm_cache`](../../../tests/test_exchange_portable.py#L178), [`test_release_anchor_includes_current_evidence_and_adverse_observations`](../../../tests/test_exchange_portable.py#L218)
+
 ### T-04
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Enumerate feasible correct counts for five base panels. Check ten controlled edits including definitions, revision, units, forecast, disputed and missing premises, expiry and an unrelated change.
 
+Direct enumeration of feasible subgroup counts independently checks the minimum and guarantee for all five panels. Ten controlled edits assert the expected floor, verdict, forecast flag and whether the original receipt can be reused. These examples cover a single count relationship.
+
+**Implementation** — [`evaluate`](../../../src/librsi/exchange/portable/_engine.py#L227), [`replay`](../../../src/librsi/exchange/portable/_engine.py#L238), [`subgroup.json`](../../../docs/implementation/transfer/fixtures/subgroup.json), [`panels.json`](../../../docs/implementation/transfer/fixtures/panels.json), [`contexts.json`](../../../docs/implementation/transfer/fixtures/contexts.json)
+
+**Assertions** — [`test_conditional_guarantee_against_independent_enumeration`](../../../tests/test_exchange_transfer_contract.py#L14), [`test_frozen_revision_vectors_and_selective_replay`](../../../tests/test_exchange_transfer_contract.py#L56), [`test_subgroup_translation_matches_enumeration_for_each_recipient`](../../../tests/test_audit_compatibility.py#L102)
+
 ### T-05
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Keep original release compatibility, require the publisher and an authorized reviewer, bind each version and restrict private reads. Withdrawal disables later retrieval.
 
+Publishing requires disclosure by the package publisher and approval by a curator. Public registries also exclude curators in the publisher’s organization. Concurrent submissions and conflicting reviews have one winner, prior package reads stay byte-compatible and restored stores keep the current graph. Withdrawal blocks new reads. Prior downloads still require recipient refresh.
+
+**Implementation** — [`Access.knowledge`](../../../src/librsi/exchange/registry.py#L241), [`Access.submit_knowledge`](../../../src/librsi/exchange/registry.py#L264), [`Access.review_knowledge`](../../../src/librsi/exchange/registry.py#L276), [`submit`](../../../src/librsi/exchange/portable/_catalog.py#L94), [`review`](../../../src/librsi/exchange/portable/_catalog.py#L121), [`withdraw`](../../../src/librsi/exchange/portable/_catalog.py#L152)
+
+**Assertions** — [`test_pending_ownership_independent_review_and_visibility`](../../../tests/test_exchange_portable_registry.py#L32), [`test_immutable_versions_review_rejection_and_backup`](../../../tests/test_exchange_portable_registry.py#L99), [`test_live_parent_is_mandatory_even_after_a_successful_download`](../../../tests/test_exchange_portable_registry.py#L153), [`test_competing_submissions_and_conflicting_reviews_have_one_winner`](../../../tests/test_exchange_portable_registry.py#L302), [`test_sample_registry_and_corrupted_storage_fail_closed`](../../../tests/test_exchange_portable_registry.py#L180)
+
 ### T-06
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Read and compare published snapshots through both embedded access and HTTP. Refuse changed audiences, unexpected fields and inconsistent responses.
 
+A loopback client sees the same reviewed snapshot as an embedded reader. A separate check presents a genuine snapshot under a different audience pin and adds unrecognized flags at four levels. All are refused before any local evaluation. Credentials and the trusted origin are host responsibilities.
+
+**Implementation** — [`Client.knowledge`](../../../src/librsi/exchange/client.py#L187), [`Publication.__post_init__`](../../../src/librsi/exchange/portable/_records.py#L170), [`Access.knowledge`](../../../src/librsi/exchange/registry.py#L241), [`create_app`](../../../src/librsi/exchange/api.py#L126)
+
+**Assertions** — [`test_real_http_client_and_registry_share_the_same_snapshots`](../../../tests/test_exchange_portable_registry.py#L203), [`test_closed_http_and_openapi_boundaries`](../../../tests/test_exchange_portable_registry.py#L231), [`test_client_rejects_inconsistent_responses_before_evaluation`](../../../tests/test_exchange_portable_registry.py#L267), [`test_crossed_audience_and_added_flags_fail_before_local_use`](../../../tests/test_audit_transfer.py#L12)
+
 ### T-07
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Compare the incumbent and independent local choices, including the costs of failure, setup, fallback and monitoring. Reserve capacity before a two-stage comparison. Preserve local evidence when repeated trials are barred.
 
+The unchanged baseline stays available. Expected value includes failure fallback, trial, setup and reserved maintenance. The tests change an access cost by seven units, verify a reserve of sixteen, and refuse a budget one cent below the required outlay. A concurrent request cannot claim a reserved second screen. Earlier local evidence survives without authorizing another attempt.
+
+**Implementation** — [`_local`](../../../src/librsi/exchange/recipient/choices.py#L282), [`_shared`](../../../src/librsi/exchange/recipient/choices.py#L334), [`_compare`](../../../src/librsi/exchange/recipient/choices.py#L469), [`Schedule.check`](../../../src/librsi/exchange/recipient/schedule.py#L41), [`Agent.screen`](../../../src/librsi/exchange/recipient/workflow.py#L231)
+
+**Assertions** — [`test_an_independent_local_choice_sets_the_hurdle_and_failure_fallback`](../../../tests/test_exchange_recipient.py#L62), [`test_every_hold_is_visible_and_no_graph_overrides_v1`](../../../tests/test_exchange_recipient.py#L109), [`test_followup_survives_restart_and_only_accepts_the_planned_slate`](../../../tests/test_exchange_schedule.py#L24), [`test_prescreen_needs_both_slots_and_cannot_rebind_an_existing_study`](../../../tests/test_exchange_schedule.py#L50), [`test_concurrent_request_cannot_steal_a_followup`](../../../tests/test_exchange_schedule.py#L63), [`test_prior_trial_remains_a_local_alternative_but_never_another_trial`](../../../tests/test_exchange_recipient_comparison.py#L199)
+
 ### T-08
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Require a current grant and a fresh, paired panel. Require the conservative incremental value to clear the upper bound for each feasible local comparator. Preserve charges and reject reused or altered evidence.
 
+The grant binds the selected comparison, action, panel and expiry. Freshness checks include external and previously observed groups. A shared result of about 0.30 cannot outrank a local 0.375 merely because local uncertainty is larger. Revocation prevents new dispatch and retains prepaid usage. In-flight host calls need cooperative cancellation.
+
+**Implementation** — [`Agent._open`](../../../src/librsi/exchange/recipient/workflow.py#L334), [`Agent.trial`](../../../src/librsi/exchange/recipient/workflow.py#L410), [`_contrast`](../../../src/librsi/exchange/recipient/impact.py#L94), [`_best_ceiling`](../../../src/librsi/exchange/recipient/choices.py#L271), [`Recipient._dispatch_guard`](../../../src/librsi/exchange/bridge.py#L360)
+
+**Assertions** — [`test_prespecification_and_grants_are_independent_and_cannot_be_rebound`](../../../tests/test_exchange_recipient.py#L290), [`test_changed_report_snapshot_blocks_before_billing`](../../../tests/test_exchange_recipient.py#L335), [`test_expiry_and_interruption_consume_actual_exposures_without_retries`](../../../tests/test_exchange_recipient.py#L365), [`test_a_local_comparison_cannot_be_reused_or_outlive_its_evidence`](../../../tests/test_exchange_recipient.py#L441), [`test_standard_error_cannot_turn_a_local_loss_into_an_improvement`](../../../tests/test_exchange_recipient_comparison.py#L107), [`test_committed_revocation_stops_remaining_callbacks_across_handles`](../../../tests/test_exchange_live_revocation.py#L39), [`test_revoke_before_trial_prevents_prepayment_and_readback`](../../../tests/test_exchange_live_revocation.py#L25)
+
 ### T-09
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Record forecasts, measured changes and protected strata separately. Withdraw advice on adverse drift, missing authorization, canceled monitoring or lost publication.
 
+The recipient keeps a 0.12 forecast separate from the measured 0.76 gain, checks protected strata and withdraws even with a positive aggregate when urgent cases regress. A cancelled or unpaid follow-up cannot silently renew advice. The live lease consults local state at dispatch. Loss of a remote publication takes effect on refresh or lease expiry.
+
+**Implementation** — [`summarize`](../../../src/librsi/exchange/recipient/impact.py#L120), [`Pairs.results`](../../../src/librsi/exchange/recipient/impact.py#L72), [`Agent.monitor`](../../../src/librsi/exchange/recipient/workflow.py#L593), [`Agent.bind`](../../../src/librsi/exchange/recipient/workflow.py#L541), [`Agent.revoke`](../../../src/librsi/exchange/recipient/workflow.py#L683)
+
+**Assertions** — [`test_advice_tracks_projected_vs_observed_effect_and_falls_back_on_rare_harm`](../../../tests/test_exchange_recipient.py#L234), [`test_package_and_knowledge_must_still_be_available_on_renewal`](../../../tests/test_exchange_recipient.py#L324), [`test_cancelled_monitor_suspends_live_leases_and_cannot_be_reopened`](../../../tests/test_exchange_recipient.py#L387), [`test_failures_and_breaches_remain_visible_without_complete_effect_estimates`](../../../tests/test_exchange_recipient.py#L345), [`test_nonoverlapping_adverse_drift_withdraws_even_a_positive_effect`](../../../tests/test_exchange_recipient.py#L473), [`test_monitor_must_still_beat_the_local_upper_bound`](../../../tests/test_exchange_recipient_comparison.py#L149), [`test_legacy_eligibility_label_is_insufficient_for_a_new_lease`](../../../tests/test_exchange_recipient_comparison.py#L169), [`test_stop_in_second_arm_never_calls_reducer_or_commits_incomplete_data`](../../../tests/test_exchange_live_revocation.py#L109)
+
 ### T-10
 
-**unreviewed** · Earlier register measured · Evidence class T
+**covered** · Earlier register measured · Evidence class T
 
 Learn a bounded rule from signed advantage over local alternatives across independent families. Preserve adverse cases, compare against simpler rules and abstain without held-out support.
 
+A bounded split is chosen on the training roster from signed gains after costs and the best feasible local choice. Each context and screening decision contributes to the comparison. Disjoint lineage is checked. A replacement feature cannot rescue a failed validation. In a generated lookup, the rule accepts 32 queries, rejects one and abstains at 16. Probe counts do not measure runtime.
+
+**Implementation** — [`Outcome.increment`](../../../src/librsi/exchange/conditions/_records.py#L190), [`_phase`](../../../src/librsi/exchange/conditions/_fit.py#L214), [`_split`](../../../src/librsi/exchange/conditions/_fit.py#L148), [`Fit.validate`](../../../src/librsi/exchange/conditions/_fit.py#L290), [`Report.compile`](../../../src/librsi/exchange/conditions/_fit.py#L345), [`learn_transfer_conditions.py`](../../../examples/learn_transfer_conditions.py), [`exchange-conditions.md`](../../../docs/exchange-conditions.md)
+
+**Assertions** — [`test_controlled_measurement_learns_the_crossover_and_abstains_between_observations`](../../../tests/test_exchange_conditions.py#L92), [`test_no_search_on_holdout_even_when_another_feature_would_fit`](../../../tests/test_exchange_conditions.py#L146), [`test_compilation_cannot_erase_preexisting_gates_or_change_contracts`](../../../tests/test_exchange_conditions.py#L349), [`test_policy_comparison_charges_every_screen_and_declines_profitable_blanket_use`](../../../tests/test_exchange_conditions.py#L405), [`test_recipient_binding_requires_observed_net_values_on_a_common_panel`](../../../tests/test_exchange_conditions.py#L266), [`test_lineage_prespecified_rosters_and_outcome_bounds`](../../../tests/test_exchange_conditions.py#L166), [`test_sparse_unsupported_or_shifted_contexts_do_not_transfer`](../../../tests/test_exchange_conditions.py#L188), [`test_missing_comparators_and_failures_cannot_be_dropped_or_count_as_wins`](../../../tests/test_exchange_conditions.py#L231)
+
 ### T-11
 
-**unreviewed** · Earlier register measured · Evidence class T
+**covered** · Earlier register measured · Evidence class T
 
 Freeze decisions and compare conditional transfer, blanket reuse and local selection under the same ceiling. Count errors, abstentions, fallback and costs using fresh groups.
 
+The installed primary example commits all decisions before opening 512 fresh tickets per project. All seven blanket trials and four context trials held. The same final choices cost an extra 26.88 and 15.36 simulated units respectively. The larger exploratory study admitted a harmful shift. The local arm has no independent route to the shared method.
+
+**Implementation** — [`run`](../../../examples/recipient_study.py#L272), [`benchmark`](../../../examples/recipient_study.py#L419), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`recipient_study.py`](../../../examples/recipient_study.py), [`recipient-benchmark.md`](../../../docs/recipient-benchmark.md)
+
+**Assertions** — [`test_benchmark_charges_a_failed_trial_and_detects_hidden_shift`](../../../tests/test_exchange_recipient.py#L411), [`test_seven_recipient_projects_keep_the_equal_ceilings_and_failed_trial_costs`](../../../tests/test_audit_transfer.py#L45)
+
 ### T-16
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Evaluate ordered typed claims with independent observation commitments. Preserve version, scale, conflict precedence, explicit failures and bounded expansion in a canonical result. Keep raw observations in the local trace.
 
+The scoped reader checks node order, typed measures, declared scale, bounded expansion and the caller’s namespace. Conflicting observations outrank exclusion and missing inputs. The tests independently reconstruct normalized identities and reject Boolean and numeric substitutions. Raw observations remain in the local trace. The 33 additional cases cover a finite contract.
+
+**Implementation** — [`_graph`](../../../src/librsi/exchange/portable/scoped.py#L219), [`evaluate`](../../../src/librsi/exchange/portable/scoped.py#L436), [`replay`](../../../src/librsi/exchange/portable/scoped.py#L515), [`scoped.py`](../../../src/librsi/exchange/portable/scoped.py), [`exchange-scoped.md`](../../../docs/exchange-scoped.md)
+
+**Assertions** — [`test_independent_wire_identity_with_defaults_and_private_trace`](../../../tests/test_exchange_scoped.py#L99), [`test_exact_measures_logic_and_strict_missing_operands`](../../../tests/test_exchange_scoped.py#L232), [`test_depth_expansion_and_aggregate_limits_count_referenced_paths`](../../../tests/test_exchange_scoped.py#L373), [`test_contradiction_overrides_exclusion_and_missing_with_sorted_conflicts`](../../../tests/test_exchange_scoped.py#L175), [`test_observations_require_typed_distinct_evidence_and_an_exact_slot`](../../../tests/test_exchange_scoped.py#L343), [`test_namespace_and_delivery_are_pinned_by_the_caller`](../../../tests/test_exchange_scoped.py#L158), [`test_complete_public_wire_vectors_and_refusal_codes`](../../../tests/test_audit_compatibility.py#L24)
+
 ### T-17
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Reconstruct the observed release, profile, assessment clock and optional local comparison. Recompute the complete assessment and detect a changed amount, numeric type, identity or version.
 
+The reader reconstructs the exact release, profile, local evidence and assessment instant, then recomputes the typed document digest. A loss and an incompatible baseline replay. Edited costs, versions, clock and a Boolean in a count are rejected. Historical agreement gives no authority to act today.
+
+**Implementation** — [`Report.from_json`](../../../src/librsi/exchange/portable/report.py#L65), [`assess`](../../../src/librsi/exchange/scoring.py#L169), [`report.py`](../../../src/librsi/exchange/portable/report.py), [`exchange-report.md`](../../../docs/exchange-report.md)
+
+**Assertions** — [`test_typed_report_replays_loss_and_incompatible_baseline`](../../../tests/test_exchange_report.py#L15), [`test_report_requires_pinned_version_types_and_all_attribution`](../../../tests/test_exchange_report.py#L32)
+
 ### T-18
 
-**unreviewed** · Earlier register checked · Evidence class T
+**partial** · Earlier register checked · Evidence class T
 
 Let a host opt in to one family and receive durable, deduplicated hints about revised evidence, eligibility and retirement. Pause on partial or unavailable records and respect local cancellation.
 
+An opt-in family poll persists its cursor, separates retirement verification from paging and checks source identity before committing changes. Reopen and acknowledgement preserve deduplication. Interrupted reads cannot declare retirement and a late response cannot resurrect a cancelled subscription.
+
+**Limit** — The delivery reader trusts the stored change body without binding it to its row identity. An edited body could direct the receiver to acknowledge a different event.
+
+**Implementation** — [`Watch.poll`](../../../src/librsi/exchange/watch.py#L307), [`Watch.pending`](../../../src/librsi/exchange/watch.py#L400), [`Watch.cancel`](../../../src/librsi/exchange/watch.py#L433), [`Watch._inspect`](../../../src/librsi/exchange/watch.py#L275), [`exchange-watch.md`](../../../docs/exchange-watch.md)
+
+**Assertions** — [`test_loopback_client_follows_reviewed_graph_updates_without_facts`](../../../tests/test_exchange_watch.py#L203), [`test_late_poll_cannot_overwrite_newer_state_or_resurrect_cancelled_queue`](../../../tests/test_exchange_watch.py#L258), [`test_partial_pages_and_unavailable_lookups_never_imply_retirement`](../../../tests/test_exchange_watch.py#L103), [`test_private_subscription_reopens_deduplicates_and_prunes_only_acknowledged`](../../../tests/test_exchange_watch.py#L60), [`test_report_changes_and_revocation_survive_restart`](../../../tests/test_exchange_watch.py#L171)
+
 ### T-19
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Reconstruct an exact permitted graph under the pinned base and version. Separately replay both family rosters against a committed report, including reproducible holds.
 
+Rebuilding the entire graph checks the branch, finite domain, required base and version. A valid graph in the other direction can still be structurally recognized. Both family rosters must reproduce the separate evidence digest. Replay preserves a failed qualification and cannot authenticate truthful sampling.
+
+**Implementation** — [`inspect_condition`](../../../src/librsi/exchange/conditions/_fit.py#L431), [`replay_study`](../../../src/librsi/exchange/conditions/_fit.py#L462), [`_compile`](../../../src/librsi/exchange/conditions/_fit.py#L360), [`exchange-conditions.md`](../../../docs/exchange-conditions.md)
+
+**Assertions** — [`test_checked_shape_cannot_substitute_for_independent_study_replay`](../../../tests/test_exchange_conditions.py#L424), [`test_compilation_cannot_erase_preexisting_gates_or_change_contracts`](../../../tests/test_exchange_conditions.py#L349), [`test_no_search_on_holdout_even_when_another_feature_would_fit`](../../../tests/test_exchange_conditions.py#L146)
+
 ### T-20
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Identify impossible two-value studies before observation. Check minimum support, effect sizes, costs and allowed context shift against the exact later qualification rule.
 
+An integer search bounds both sides of a binary plan. The alignment check uses both roster sizes and the rounded context shift. Direct endpoint trials check the predicted feasible directions. Minimum count alone can fail because a side needs thirteen families to cover uncertainty, or because costs prevent a positive margin. This preflight is a feasibility bound.
+
+**Implementation** — [`_minimum`](../../../src/librsi/exchange/conditions/_capacity.py#L48), [`_aligned`](../../../src/librsi/exchange/conditions/_capacity.py#L66), [`capacity`](../../../src/librsi/exchange/conditions/_capacity.py#L82), [`_shift`](../../../src/librsi/exchange/conditions/_fit.py#L263), [`learn_transfer_conditions.py`](../../../examples/learn_transfer_conditions.py)
+
+**Assertions** — [`test_per_cell_minimum_alone_does_not_imply_a_workable_study`](../../../tests/test_exchange_condition_capacity.py#L59), [`test_preflight_matches_complete_endpoint_trials`](../../../tests/test_exchange_condition_capacity.py#L93), [`test_scenario_limits_and_unsupported_contracts_are_explicit`](../../../tests/test_exchange_condition_capacity.py#L103)
+
 ### T-12
 
-**unreviewed** · Earlier register checked · Evidence class T
+**covered** · Earlier register checked · Evidence class T
 
 Run the critical path from a built wheel away from the source tree. Verify optional imports and the portable examples.
 
+At 345ed81 all 336 Python files in the wheel matched source. The installed examples produced a forecast, a violation, a context abstention and withdrawal with fallback. The base wheel ran without eager provider imports on Linux CPython 3.12, 3.13 and 3.14. The three transfer examples ran on 3.12.
+
+**Implementation** — [`check`](../../../docs/implementation/transfer/verify_installed.py#L33), [`main`](../../../tools/check_install.py#L51), [`installed-345ed81.json`](../../../docs/implementation/audit/evidence/installed-345ed81.json), [`verify_installed.py`](../../../docs/implementation/transfer/verify_installed.py), [`wheel.json`](../../../docs/implementation/transfer/wheel.json)
+
+**Assertions** — [`test_wheel_transfer_example_retains_refusals_and_withdrawal`](../../../tests/test_audit_installation.py#L56), [`test_retained_clean_wheel_covers_supported_interpreters_and_locked_backends`](../../../tests/test_audit_installation.py#L33)
+
 ### T-13
 
-**unreviewed** · Earlier register external · Evidence class T
+**external** · Earlier register external · Evidence class T
 
 Preregister independent project families, power, protected groups, censoring and cost ceilings. Compare against the strongest feasible local policy. Report every loss, hold and missed opportunity.
 
+The design projects simultaneous power and cost before registering disjoint, protected populations. The ledger reserves families and persists the first access. A generated lookup exercise clears the arithmetic bounds against both alternatives and still grants no positive scope. Separate identities are reserved for prior evidence, enrollment, clearance and measurement. Altering a reservation during the first authorization prevents access.
+
+**Limit** — No independently sampled, consenting host roster or recipient observations have been supplied. A new registration and host-confirmed scope, budgets, comparator coverage, lineage and costs are required.
+
+**Implementation** — [`Design`](../../../src/librsi/exchange/field/_records.py#L38), [`project`](../../../src/librsi/exchange/field/_analysis.py#L49), [`Ledger.register`](../../../src/librsi/exchange/field/_ledger.py#L123), [`Ledger.run`](../../../src/librsi/exchange/field/_ledger.py#L238), [`exchange-field.md`](../../../docs/exchange-field.md), [`_check_enrollment`](../../../src/librsi/exchange/field/_ledger.py#L54)
+
+**Assertions** — [`test_pre_enrollment_projection_exposes_infeasible_mix_and_exact_power_threshold`](../../../tests/test_exchange_field.py#L516), [`test_registration_replays_source_and_rejects_cross_role_reuse`](../../../tests/test_exchange_field.py#L155), [`test_interrupted_access_is_spent_before_the_callback`](../../../tests/test_exchange_field.py#L246), [`test_worked_generated_lookup_study_cannot_grant_scope`](../../../tests/test_exchange_field.py#L407), [`test_compilation_or_training_cannot_supply_new_clearance`](../../../tests/test_audit_field_limits.py#L16), [`test_ancestral_source_identity_cannot_be_a_fresh_measurement`](../../../tests/test_audit_field_limits.py#L31), [`test_preregistration_is_rechecked_after_authorization`](../../../tests/test_audit_field_limits.py#L45)
+
 ### T-14
 
-**unreviewed** · Earlier register external · Evidence class T
+**external** · Earlier register external · Evidence class T
 
 Independently review the supported semantics, reproduce the complete normalized vectors and challenge them with new recipient mappings, including adverse replications. Preserve disagreements and unsupported cases.
 
+A second local implementation matched 27 complete normalized cases and six refusals. Differences, adverse results, corrected evidence, unsupported cases and missing responses are visible to the comparison tool.
+
+**Limit** — A separate reviewer must independently challenge the mapping, provenance, correction rules and application meaning. Local cross-checks cannot supply that decision.
+
+**Implementation** — [`replay`](../../../src/librsi/exchange/portable/scoped.py#L515), [`compare`](../../../docs/implementation/audit/compatibility/compare.py#L94), [`reference.py`](../../../docs/implementation/audit/compatibility/reference.py), [`README.md`](../../../docs/implementation/audit/compatibility/README.md), [`compatibility.json`](../../../docs/implementation/audit/evidence/compatibility.json)
+
+**Assertions** — [`test_complete_public_wire_vectors_and_refusal_codes`](../../../tests/test_audit_compatibility.py#L24), [`test_disagreements_preserve_types_missing_fields_and_unsupported_answers`](../../../tests/test_audit_compatibility.py#L119), [`test_correction_replaces_one_source_and_old_answers_do_not_replay`](../../../tests/test_audit_compatibility.py#L55)
+
 ### T-15
 
-**unreviewed** · Earlier register planned · Evidence class T
+**external** · Earlier register planned · Evidence class T
 
 Evaluate benefit net of all measured costs and uncertainty on the target populations, review error strata, and either narrow or retire the conditions when evidence fails.
+
+The decision compares local and blanket alternatives with uncertainty on each population and protected cell. Simulated evidence or a missing review cannot support a favorable scope. Losses, missed improvements, withdrawals and unmeasured comparisons remain visible. A missing comparator cannot hide a provable loss beyond the design bound. Authorization withdrawn during collection suppresses a favorable recommendation and keeps the adverse evidence.
+
+**Limit** — No independent recipient results or complete source review are available for an actual scope decision. T-13 and T-14 must supply those inputs. Retain the hold until then.
+
+**Implementation** — [`_group`](../../../src/librsi/exchange/field/_analysis.py#L257), [`summarize`](../../../src/librsi/exchange/field/_analysis.py#L301), [`Ledger.replay`](../../../src/librsi/exchange/field/_ledger.py#L311), [`exchange-field.md`](../../../docs/exchange-field.md)
+
+**Assertions** — [`test_protected_loss_cannot_be_pooled_away`](../../../tests/test_exchange_field.py#L262), [`test_late_failure_and_unknown_local_keep_adverse_endpoints_and_costs`](../../../tests/test_exchange_field.py#L322), [`test_uncertain_contrast_holds_despite_positive_point_estimate`](../../../tests/test_exchange_field.py#L392), [`test_one_simulated_observation_blocks_scope_even_with_a_recorded_source`](../../../tests/test_exchange_field.py#L531), [`test_missing_comparator_cannot_hide_known_out_of_bound_loss`](../../../tests/test_audit_field_limits.py#L57), [`test_revocation_during_collection_keeps_costs_and_adverse_evidence`](../../../tests/test_audit_field_limits.py#L81), [`test_changed_postcheck_blocks_passing_scope_and_is_bound_on_replay`](../../../tests/test_audit_field_limits.py#L107), [`test_review_reuse_requires_matching_author_and_a_fresh_grant`](../../../tests/test_audit_field_limits.py#L125)
