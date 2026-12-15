@@ -267,7 +267,10 @@
       "docs/implementation/audit/compatibility/compare.py::compare",
       "docs/implementation/audit/compatibility/reference.py",
       "docs/implementation/audit/compatibility/README.md",
-      "docs/implementation/audit/evidence/compatibility.json"
+      "docs/implementation/audit/evidence/compatibility.json",
+      "docs/implementation/audit/compatibility/subgroup.py::receipt",
+      "docs/implementation/audit/compatibility/subgroup_reader.py::answer",
+      "docs/implementation/audit/compatibility/packet.py::review"
     ],
     "tests": [
       "tests/test_audit_compatibility.py::test_complete_public_wire_vectors_and_refusal_codes",
@@ -275,7 +278,7 @@
       "tests/test_audit_compatibility.py::test_correction_replaces_one_source_and_old_answers_do_not_replay"
     ],
     "verdict": "external",
-    "finding": "A second local implementation matched 27 complete normalized cases and six refusals. Differences, adverse results, corrected evidence, unsupported cases and missing responses are visible to the comparison tool.",
+    "finding": "A second local implementation matched 27 complete normalized cases and six refusals. Differences, adverse results, corrected evidence, unsupported cases and missing responses are visible to the comparison tool. Two deterministic packets separately cover scoped claims and portable graph receipts. Enumeration matched all 23 subgroup cases including full dependencies and selective replay on three installed interpreters. No independent replies have been counted.",
     "gap": "A separate reviewer must independently challenge the mapping, provenance, correction rules and application meaning. Local cross-checks cannot supply that decision."
   },
   "T-15": {

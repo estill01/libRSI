@@ -976,7 +976,8 @@
       "title": "Obtain independent review",
       "needs": [
         "X-02",
-        "X-06"
+        "X-06",
+        "X-08"
       ],
       "state": "external",
       "links": [
@@ -984,7 +985,9 @@
       ],
       "acceptance": "Review source meaning, fidelity, revision handling, disagreements and adverse recipient mappings.",
       "limit": "Requires a reviewer independent of this implementation.",
-      "refs": [],
+      "refs": [
+        "docs/implementation/audit/compatibility/README.md"
+      ],
       "effect": "not applicable"
     },
     "X-05": {
@@ -1126,7 +1129,8 @@
         "X-01",
         "X-02",
         "X-06",
-        "X-07"
+        "X-07",
+        "X-08"
       ],
       "state": "planned",
       "links": [
@@ -3236,6 +3240,29 @@
         "tests/test_audit_field_plan.py::test_exact_first_balanced_size_and_fixed_reservation",
         "tests/test_audit_field_plan.py::test_no_aggregate_can_rescue_an_adverse_stratum_or_spend",
         "tests/test_audit_field_plan.py::test_host_can_reject_infeasible_or_changed_registration_before_observation"
+      ],
+      "effect": "not applicable"
+    },
+    "X-08": {
+      "title": "Challenge full subgroup graph receipts and selective invalidation",
+      "needs": [
+        "X-06"
+      ],
+      "state": "checked",
+      "links": [
+        "T-04",
+        "T-14",
+        "T-15"
+      ],
+      "acceptance": "Reproduce all five panels, ten original revisions and new adverse cases by enumerating feasible allocations. Compare bindings, findings, replay and complete results against separate installed readers.",
+      "limit": "The comparison is internal and specialized to one synthetic graph. Full evaluation of the source and field-specific mappings still requires outside review.",
+      "refs": [
+        "docs/implementation/audit/compatibility/README.md",
+        "docs/implementation/audit/compatibility/subgroup.py",
+        "docs/implementation/audit/compatibility/subgroup_reader.py",
+        "tests/test_audit_subgroup.py::test_full_receipts_match_enumeration_and_original_controls",
+        "tests/test_audit_subgroup.py::test_revised_scope_invalidates_unchanged_arithmetic_and_withholds_bad_counts",
+        "tests/test_audit_subgroup.py::test_compare_changed_dependencies_even_when_receipt_id_matches"
       ],
       "effect": "not applicable"
     }

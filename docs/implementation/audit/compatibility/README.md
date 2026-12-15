@@ -152,3 +152,29 @@ allocations and computing binding hashes. It is specialized to this graph.
 The packet compares whole receipt objects, receipt IDs, forecast status,
 the ability to replay the prior receipt and the changed bindings and
 findings. Record reviewer-proposed examples separately.
+
+### Reproduce the subgroup comparison internally
+
+The graph and answer hashes were fixed at [1d5e304](https://github.com/estill01/libRSI/tree/1d5e304/docs/implementation/audit/compatibility)
+before running the complete new reply comparison. Use the exact packet
+and the [current local candidate](../build-current.md). The isolated reader
+imports the installed public library and takes no expected answers.
+
+```sh
+python -IB docs/implementation/audit/compatibility/subgroup_reader.py "$work/subgroup-review.zip" > "$work/local.json"
+python -B -S -m docs.implementation.audit.compatibility.subgroup --answers "$work/local.json"
+```
+
+All 23 complete responses matched in three separate Linux installs on
+CPython 3.12.14, 3.13.5 and 3.14.10. The raw reply SHA-256 was
+`ae8f8dc0ca75b7bee4191f0e3aa9361a1ce25924d4e554e2828d12b91760a1dd`
+in each. Eight checks cleared, five failed their requirement, five were
+inapplicable, three unresolved and two stale. Cold, incremental and
+replayed evaluations agreed, including on adverse cases. Changing only
+the minimum to ten leaves the numeric floor at nine and changes all
+three finding bindings through the scope guard. Removing the changed
+finding list while keeping the receipt ID intact fails the comparison.
+
+These cases share one synthetic graph. This result does not establish
+independence, coverage of any other expression language, actual source
+authenticity or fitness for use on a live release.

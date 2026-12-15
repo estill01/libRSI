@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1038 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1041 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -130,13 +130,14 @@ Wave | Task | Needs | State | Effect
 5 | [H-41](#h-41) Count independent support across knowledge records | H-24 | checked | not applicable
 5 | [R-07](#r-07) Install direct minima and alternate backend combinations | R-04 | checked | not applicable
 5 | [R-08](#r-08) Measure guided and manual registration on the same new project | R-05 | checked | not applicable
-5 | [X-04](#x-04) Obtain independent review | X-02, X-06 | external | not applicable
 5 | [X-07](#x-07) Test whether the desired field effect is even possible | X-01, H-18 | checked | not applicable
+5 | [X-08](#x-08) Challenge full subgroup graph receipts and selective invalidation | X-06 | checked | not applicable
 6 | [D-08](#d-08) Challenge recommendations on fresh workload and cost panels | D-04, E-05 | checked | not applicable
 6 | [E-13](#e-13) Bound the value of selector research for checkpoint recovery | H-27, E-09 | measured | mixed
 6 | [H-40](#h-40) Settle interrupted monitoring and selector spending | H-34 | checked | not applicable
 6 | [H-43](#h-43) Reserve independent local transfer work across writers | H-41 | checked | not applicable
 6 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18, X-07 | external | untested
+6 | [X-04](#x-04) Obtain independent review | X-02, X-06, X-08 | external | not applicable
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
 7 | [E-18](#e-18) Bound returns against the last known restore count | E-13 | measured | adverse
@@ -168,7 +169,7 @@ Wave | Task | Needs | State | Effect
 17 | [A-09](#a-09) Resolve each acceptance review to executed cases and accountable inputs | A-06, A-07, A-08 | checked | not applicable
 17 | [E-20](#e-20) Check a new application mix and include host preparation in repayment | D-14, R-14, R-16 | measured | mixed
 18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
-19 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07 | planned | not applicable
+19 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 20 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -632,6 +633,8 @@ Review source meaning, fidelity, revision handling, disagreements and adverse re
 Requires a reviewer independent of this implementation.
 
 Related work includes T-14.
+
+- [`README.md`](../../../docs/implementation/audit/compatibility/README.md)
 
 ### X-05
 
@@ -2249,3 +2252,20 @@ Related work includes T-13, T-15.
 - [`test_exact_first_balanced_size_and_fixed_reservation`](../../../tests/test_audit_field_plan.py#L29)
 - [`test_no_aggregate_can_rescue_an_adverse_stratum_or_spend`](../../../tests/test_audit_field_plan.py#L48)
 - [`test_host_can_reject_infeasible_or_changed_registration_before_observation`](../../../tests/test_audit_field_plan.py#L66)
+
+### X-08
+
+**Challenge full subgroup graph receipts and selective invalidation**
+
+Reproduce all five panels, ten original revisions and new adverse cases by enumerating feasible allocations. Compare bindings, findings, replay and complete results against separate installed readers.
+
+The comparison is internal and specialized to one synthetic graph. Full evaluation of the source and field-specific mappings still requires outside review.
+
+Related work includes T-04, T-14, T-15.
+
+- [`README.md`](../../../docs/implementation/audit/compatibility/README.md)
+- [`subgroup.py`](../../../docs/implementation/audit/compatibility/subgroup.py)
+- [`subgroup_reader.py`](../../../docs/implementation/audit/compatibility/subgroup_reader.py)
+- [`test_full_receipts_match_enumeration_and_original_controls`](../../../tests/test_audit_subgroup.py#L15)
+- [`test_revised_scope_invalidates_unchanged_arithmetic_and_withholds_bad_counts`](../../../tests/test_audit_subgroup.py#L53)
+- [`test_compare_changed_dependencies_even_when_receipt_id_matches`](../../../tests/test_audit_subgroup.py#L69)

@@ -5730,11 +5730,11 @@ The design projects simultaneous power and cost before registering disjoint, pro
 
 Independently review the supported semantics, reproduce the complete normalized vectors and challenge them with new recipient mappings, including adverse replications. Preserve disagreements and unsupported cases.
 
-A second local implementation matched 27 complete normalized cases and six refusals. Differences, adverse results, corrected evidence, unsupported cases and missing responses are visible to the comparison tool.
+A second local implementation matched 27 complete normalized cases and six refusals. Differences, adverse results, corrected evidence, unsupported cases and missing responses are visible to the comparison tool. Two deterministic packets separately cover scoped claims and portable graph receipts. Enumeration matched all 23 subgroup cases including full dependencies and selective replay on three installed interpreters. No independent replies have been counted.
 
 **Limit** — A separate reviewer must independently challenge the mapping, provenance, correction rules and application meaning. Local cross-checks cannot supply that decision.
 
-**Implementation** — [`replay`](../../../src/librsi/exchange/portable/scoped.py#L515), [`compare`](../../../docs/implementation/audit/compatibility/compare.py#L94), [`reference.py`](../../../docs/implementation/audit/compatibility/reference.py), [`README.md`](../../../docs/implementation/audit/compatibility/README.md), [`compatibility.json`](../../../docs/implementation/audit/evidence/compatibility.json)
+**Implementation** — [`replay`](../../../src/librsi/exchange/portable/scoped.py#L515), [`compare`](../../../docs/implementation/audit/compatibility/compare.py#L94), [`reference.py`](../../../docs/implementation/audit/compatibility/reference.py), [`README.md`](../../../docs/implementation/audit/compatibility/README.md), [`compatibility.json`](../../../docs/implementation/audit/evidence/compatibility.json), [`receipt`](../../../docs/implementation/audit/compatibility/subgroup.py#L87), [`answer`](../../../docs/implementation/audit/compatibility/subgroup_reader.py#L23), [`review`](../../../docs/implementation/audit/compatibility/packet.py#L106)
 
 **Assertions** — [`test_complete_public_wire_vectors_and_refusal_codes`](../../../tests/test_audit_compatibility.py#L24), [`test_disagreements_preserve_types_missing_fields_and_unsupported_answers`](../../../tests/test_audit_compatibility.py#L119), [`test_correction_replaces_one_source_and_old_answers_do_not_replay`](../../../tests/test_audit_compatibility.py#L55)
 
