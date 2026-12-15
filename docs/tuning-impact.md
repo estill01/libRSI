@@ -112,6 +112,22 @@ effects. A single named panel or a single sequence of fresh cases also works.
   possible future. Charge the whole investigation against each scenario
   independently. Never add the projections. No future volume is guaranteed.
 
+### Read a precise comparison
+
+A decision uses the submitted integer counts and decimal representations
+of measured floats. Grouped comparisons form paired differences before
+rounding. This matters when, for example, two large byte counts differ by
+one byte. A nonintegral constraint with more precision than a supported
+float can retain is refused. Rescale such a metric into integer units.
+
+Student interval widths still involve numerical estimates. When a
+displayed metric bound would lose precision, its `ratios` map retains
+the corresponding `[numerator, denominator]` pair. Likewise `cost_ratios`
+preserves invoice amounts that the displayed numbers cannot reproduce.
+For decisions use the recorded checks and `first_passing_use`. Recomputing
+from rounded display values can turn a tie into a spurious gain. No
+arithmetic convention can correct biased data or guarantee future use.
+
 ## Native profiles
 
 The [autonomous API](autonomous.md) accepts `impact=ImpactPolicy(...)`

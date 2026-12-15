@@ -1945,7 +1945,10 @@
         "tests/test_tuning_impact.py::test_exact_price_tie_and_case_loss_veto_even_economically_positive_mean",
         "tests/test_tuning_impact.py::test_changed_prices_are_new_requests_and_held_out_groups_stay_protected",
         "tests/test_tuning_impact.py::test_native_reopens_paid_review_without_repeating_completed_measurements",
-        "tests/test_tuning_impact.py::test_cancellation_during_verification_stops_future_measurements"
+        "tests/test_tuning_impact.py::test_cancellation_during_verification_stops_future_measurements",
+        "tests/test_impact_precision.py::test_true_group_difference_controls_the_net_decision_at_large_offsets",
+        "tests/test_impact_precision.py::test_single_unit_violation_survives_native_measurement_and_custom_scoring",
+        "tests/test_impact_precision.py::test_exact_break_even_cannot_be_rounded_into_a_positive_recommendation"
       ],
       "effect": "not applicable"
     },
@@ -2085,14 +2088,14 @@
         "H-27",
         "D-08"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "E2E-009",
         "AUD-011",
         "B48"
       ],
       "acceptance": "Test exact ties, large offsets, grouped outcomes and hard limits. Block recommendations when a rounded comparison would turn a loss into a gain.",
-      "limit": "Exact arithmetic cannot repair inaccurate input measurements.",
+      "limit": "Decision thresholds use decimal settlement and retained ratios when needed. Student quantiles are approximate and the evidence still depends on accurate inputs and independent groups.",
       "refs": [
         "src/librsi/reuse.py::assess_reuse",
         "benchmarks/recursion/analysis.py",
@@ -2100,7 +2103,17 @@
         "tests/test_reuse_decision.py::test_decimal_ties_cannot_clear_the_nominal_or_stress_margin",
         "tests/test_reuse_decision.py::test_large_common_invoice_preserves_integer_receipts_and_small_real_advantages",
         "tests/test_audit_reuse.py::test_v1_reporting_is_limited_to_the_exact_archive",
-        "tests/test_audit_reuse.py::test_measured_recursion_pays_for_attempts_and_reports_all_32_controls"
+        "tests/test_audit_reuse.py::test_measured_recursion_pays_for_attempts_and_reports_all_32_controls",
+        "src/librsi/objectives.py::Objective.compare",
+        "src/librsi/autonomous/impact.py::ImpactPolicy._project",
+        "src/librsi/resources/ledger.py::Ledger._invoice_snapshot",
+        "tests/test_impact_precision.py::test_true_group_difference_controls_the_net_decision_at_large_offsets",
+        "tests/test_impact_precision.py::test_single_unit_violation_survives_native_measurement_and_custom_scoring",
+        "tests/test_impact_precision.py::test_exact_break_even_cannot_be_rounded_into_a_positive_recommendation",
+        "tests/test_impact_precision.py::test_centering_preserves_group_variation_and_adjusted_student_uncertainty",
+        "tests/test_impact_precision.py::test_reopened_review_keeps_sub_ulp_charges_and_the_interrupted_call",
+        "tests/test_impact_precision.py::test_extreme_measurements_are_either_finite_or_refused_before_reporting",
+        "docs/tuning-impact.md"
       ],
       "effect": "not applicable"
     },

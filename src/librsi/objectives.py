@@ -5,8 +5,11 @@ from __future__ import annotations
 import math
 import operator
 import re
+import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
+from decimal import Decimal
+from fractions import Fraction
 from statistics import fmean
 from typing import Any
 
@@ -19,9 +22,88 @@ _OP = {">=": operator.ge, "<=": operator.le, "==": operator.eq, "<": operator.lt
 
 
 def _number(x: Any) -> float:
-    if type(x) not in (float, int) or not math.isfinite(x):
+    if type(x) not in (float, int) or abs(x) > sys.float_info.max or not math.isfinite(x):
         raise ValueError("metrics must be finite numbers")
+    # Keep the historical float format in its exact integer range. Outside
+    # that range, dropping a single unit can silently pass a hard limit.
+    if type(x) is int and abs(x) >= 2**53:
+        return x
     return float(x)
+
+
+def _threshold(text: str) -> float:
+    approximate = _number(float(text))
+    if not approximate:
+        if any(c.isdecimal() and int(c) for c in text.lower().split("e")[0]):
+            raise ValueError("constraint threshold loses precision, rescale the metric")
+        return approximate
+    exact = Decimal(text)
+    if exact == int(exact):
+        return _number(int(exact))
+    if exact != Decimal(str(approximate)):
+        raise ValueError("constraint threshold loses precision, rescale the metric")
+    return approximate
+
+
+def _units(value: float) -> Fraction:
+    """Use the same decimal interpretation as the resource ledger and prices."""
+    return Fraction(str(_number(value)))
+
+
+def _reported(value: Fraction) -> float:
+    if value.denominator == 1:
+        return _number(value.numerator)
+    try:
+        displayed = _number(float(value))
+    except OverflowError:
+        raise ValueError("measurement outside the finite reporting range") from None
+    if not displayed:
+        raise ValueError("nonzero measurement below the finite reporting range, rescale the units")
+    return displayed
+
+
+def _score(rows: Sequence[FrozenMap], name: str) -> float:
+    try:
+        return fmean(row[name] for row in rows)
+    except OverflowError:
+        # The sum can overflow even though the mean fits in the input range.
+        return float(_reported(sum((_units(row[name]) for row in rows), Fraction()) / len(rows)))
+
+
+def _bound(effect: Mapping[str, Any], name: str) -> Fraction:
+    """Older receipts and exactly representable bounds use the numeric field alone."""
+    ratio = effect.get("ratios", {}).get(name)
+    return Fraction(*ratio) if ratio is not None else _units(effect[name])
+
+
+def _paired(gains: list[Fraction], *, alpha: float, comparisons: int) -> dict[str, Any]:
+    """Keep the paired center exact, including through downstream pricing."""
+    if len(gains) < 2:
+        raise ValueError("supply at least two independent matched groups")
+    center = sum(gains, Fraction()) / len(gains)
+    residuals = [gain - center for gain in gains]
+    # Student intervals are translation and scale equivariant. Compute the
+    # radius on bounded residuals so a large common gain cannot hide spread.
+    scale = max(map(abs, residuals)) or Fraction(1)
+    fit = paired_effect([float(x / scale) for x in residuals], alpha=alpha, comparisons=comparisons)
+    radius = (_units(fit.upper) - _units(fit.lower)) * scale / 2
+    effect = dict(
+        method=fit.method,
+        n=fit.n,
+        alpha=fit.alpha,
+        wins=sum(x > 0 for x in gains),
+        ties=gains.count(Fraction()),
+        losses=sum(x < 0 for x in gains),
+        deltas=[_reported(x) for x in gains],
+    )
+    ratios = {}
+    for key, value in (("mean", center), ("lower", center - radius), ("upper", center + radius)):
+        effect[key] = displayed = _reported(value)
+        if _units(displayed) != value:
+            ratios[key] = [value.numerator, value.denominator]
+    if ratios:
+        effect["ratios"] = ratios
+    return effect
 
 
 def _names(names: str | Sequence[str]) -> tuple[str, ...]:
@@ -72,7 +154,7 @@ class Objective:
             match = _RULE.fullmatch(text.strip())
             if not match:
                 raise ValueError("expected a metric, comparison and numeric threshold")
-            result.append((match[1], match[2], float(match[3])))
+            result.append((match[1], match[2], _threshold(match[3])))
         return tuple(result)
 
     def direction(self, key: str) -> int:
@@ -105,10 +187,12 @@ class Objective:
         return FrozenMap({key: _number(result[key]) for key in fields})
 
     def violations(self, row: Mapping[str, float]) -> tuple[str, ...]:
-        return tuple(name for name, op, limit in self.rules if not _OP[op](row[name], limit))
+        return tuple(
+            name for name, op, limit in self.rules if not _OP[op](_units(row[name]), _units(limit))
+        )
 
     def scores(self, rows: Sequence[FrozenMap]) -> tuple[float, ...]:
-        scores = tuple(fmean(r[k] for r in rows) * self.direction(k) for k in self.priorities)
+        scores = tuple(_score(rows, k) * self.direction(k) for k in self.priorities)
         if not self.constraints:
             return scores
         # A feasible alternative dominates every infeasible one in selection.
@@ -127,24 +211,31 @@ class Objective:
             raise ValueError("incomplete matched cohort")
         violated = sorted({name for row in candidate for name in self.violations(row)})
         accepted = not violated
+        by_group: dict[str, list[int]] = {}
+        for j in range(len(candidate)):
+            by_group.setdefault(groups[j] if groups else str(j), []).append(j)
         metrics = {}
         for i, name in enumerate(self.priorities):
-            by_group: dict[str, list[int]] = {}
-            for j in range(len(candidate)):
-                by_group.setdefault(groups[j] if groups else str(j), []).append(j)
-            before = [fmean(baseline[j][name] for j in indices) for indices in by_group.values()]
-            after = [fmean(candidate[j][name] for j in indices) for indices in by_group.values()]
-            deltas = [self.direction(name) * (y - x) for x, y in zip(before, after, strict=True)]
-            effect = paired_effect(
+            direction = self.direction(name)
+            deltas = []
+            before = after = Fraction()
+            for indices in by_group.values():
+                old = new = Fraction()
+                for j in indices:
+                    old += _units(baseline[j][name])
+                    new += _units(candidate[j][name])
+                before += old / len(indices)
+                after += new / len(indices)
+                deltas.append(direction * (new - old) / len(indices))
+            effect = _paired(
                 deltas, alpha=self.alpha, comparisons=comparisons * len(self.priorities)
             )
             threshold = self.minimum_effect if i == 0 else 0
-            accepted &= effect.lower >= threshold
+            accepted &= _bound(effect, "lower") >= _units(threshold)
             metrics[name] = {
-                **effect.to_dict(),
-                "baseline": fmean(before),
-                "candidate": fmean(after),
-                "deltas": deltas,
+                **effect,
+                "baseline": _reported(before / len(deltas)),
+                "candidate": _reported(after / len(deltas)),
                 "threshold": threshold,
             }
         return {"accepted": accepted, "violations": violated, "metrics": metrics}

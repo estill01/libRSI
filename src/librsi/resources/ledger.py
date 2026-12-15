@@ -198,6 +198,11 @@ class Ledger:
         with self._lock:
             return dict(_report(self._total), seconds=self._duration())
 
+    def _invoice_snapshot(self) -> tuple[dict[str, int | float], dict[str, Decimal]]:
+        """Read the display values and unrounded charges at the same instant."""
+        with self._lock:
+            return self.usage, self._total.copy()
+
     def _remaining(self, meter: str) -> Decimal | None:
         with self._lock, localcontext(_ACCOUNTING):
             return min(

@@ -18,8 +18,8 @@ from typing import Any
 
 from ..autonomous import RSI, Budget, ImpactPolicy, Objective, Result, Target
 from ..experimental.evidence import _name
-from ..experimental.statistics import _number
 from ..identity import FrozenMap, digest
+from ..objectives import _bound, _number, _reported
 from ..resources import BudgetExceeded, Cancelled, Ledger
 from ..search import Proposal, Real, SearchContext, Space, Strategy
 from ._binding import Binding, Fn, bind_function, signature, validate_calls
@@ -116,7 +116,7 @@ def _measure(
                 raise ValueError("a measurement cannot supply protected observations")
             metrics["elapsed_ns"] = elapsed
             samples.append(metrics)
-        result = {k: float(median(_number(s[k]) for s in samples)) for k in samples[0]}
+        result = {k: median(_number(s[k]) for s in samples) for k in samples[0]}
         if roster.labeled or roster.regressions:
             result["matches_reference"] = float(matched)
         return result
@@ -168,15 +168,12 @@ class Recommendation:
         if self.config is None:
             return None
         primary = self.plan["objective"]["priorities"][0]
-        lower = self.result.improvements["qualification"]["metrics"][primary]["lower"]
+        lower = _bound(self.result.improvements["qualification"]["metrics"][primary], "lower")
         # Convert at the boundary only. A binary rounding residual at break-even
         # can otherwise look like a gain after multiplication by a large horizon.
-        gain = Fraction(str(lower)) * Fraction(str(value_per_unit))
+        gain = lower * Fraction(str(value_per_unit))
         net = uses * (gain - Fraction(str(per_use_cost))) - Fraction(str(investigation_cost))
-        try:
-            return _number(float(net))
-        except OverflowError:
-            raise ValueError("net estimate exceeds the finite reporting range") from None
+        return _reported(net)
 
 
 @dataclass(slots=True)

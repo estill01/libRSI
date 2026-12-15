@@ -6,11 +6,13 @@ import math
 import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from decimal import Decimal
 from fractions import Fraction
 from typing import TYPE_CHECKING, Any
 
 from ..experimental.evidence import _name
 from ..identity import FrozenMap, digest
+from ..objectives import _bound, _reported, _units
 from ..search import Space
 
 if TYPE_CHECKING:
@@ -28,13 +30,6 @@ def _amount(value: int | float) -> Fraction:
     ):
         raise ValueError("supply finite nonnegative rates and costs")
     return Fraction(str(value))
-
-
-def _report(value: Fraction) -> float:
-    try:
-        return float(value)
-    except OverflowError:
-        raise ValueError("estimate outside the finite reporting range") from None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -122,27 +117,27 @@ class ImpactPolicy:
             raise ValueError("fixed controls must have distinct settings")
         return replace(self, panels=panels, controls=controls)
 
-    def _invoice(self, usage: Mapping[str, float]) -> dict[str, Fraction]:
+    def _invoice(
+        self, usage: Mapping[str, float], charges: Mapping[str, Decimal]
+    ) -> dict[str, Fraction]:
         return {
-            "reported": _amount(usage["cost_usd"]),
-            "compute": _amount(self.compute_unit_cost) * _amount(usage["compute_units"]),
+            "reported": Fraction(charges["cost_usd"]),
+            "compute": _amount(self.compute_unit_cost) * Fraction(charges["compute_units"]),
             "elapsed": _amount(self.cost_per_second) * _amount(usage["seconds"]),
             "other": _amount(self.setup_cost),
         }
 
     def _project(self, cost: Fraction, effect: Row) -> Row:
         def contribution(bound: str) -> Fraction:
-            return Fraction(str(effect[bound])) * _amount(self.value_per_unit) - _amount(
-                self.per_use_cost
-            )
+            return _bound(effect, bound) * _amount(self.value_per_unit) - _amount(self.per_use_cost)
 
         lower = contribution("lower")
         threshold = cost + _amount(self.minimum_net)
         return dict(
             uses=self.uses,
-            net=_report(self.uses * contribution("mean") - cost),
-            lower=_report(self.uses * lower - cost),
-            upper=_report(self.uses * contribution("upper") - cost),
+            net=_reported(self.uses * contribution("mean") - cost),
+            lower=_reported(self.uses * lower - cost),
+            upper=_reported(self.uses * contribution("upper") - cost),
             first_passing_use=threshold // lower + 1 if lower > 0 else None,
             clears_net=self.uses * lower > threshold,
         )
@@ -174,8 +169,8 @@ def verify_impact(survey: Survey, candidate: FrozenMap, policy: ImpactPolicy) ->
 
     ledger = journal.ledger
     ledger.check()
-    usage = ledger.usage
-    bill = policy._invoice(usage)
+    usage, charges = ledger._invoice_snapshot()
+    bill = policy._invoice(usage, charges)
     charge = sum(bill.values(), Fraction())
     reasons: list[dict[str, str]] = []
     results: Row = {}
@@ -191,7 +186,7 @@ def verify_impact(survey: Survey, candidate: FrozenMap, policy: ImpactPolicy) ->
             contrast = goal.compare(reference, chosen, comparisons=comparisons, groups=groups[part])
             projection = policy._project(charge, contrast["metrics"][primary])
             worst = min(
-                goal.direction(primary) * (y[primary] - x[primary])
+                goal.direction(primary) * (_units(y[primary]) - _units(x[primary]))
                 for x, y in zip(reference, chosen, strict=True)
             )
             rejected = []
@@ -202,14 +197,14 @@ def verify_impact(survey: Survey, candidate: FrozenMap, policy: ImpactPolicy) ->
                 rejected.append(
                     "insufficient-effect" if not contrast["violations"] else "constraint"
                 )
-            if policy.max_case_loss is not None and -worst > policy.max_case_loss:
+            if policy.max_case_loss is not None and -worst > _amount(policy.max_case_loss):
                 rejected.append("case-loss")
             if not projection["clears_net"]:
                 rejected.append("net")
             reasons.extend(dict(panel=panel, control=label, reason=issue) for issue in rejected)
             paired[label] = dict(
                 comparison=contrast,
-                worst_gain=worst,
+                worst_gain=_reported(worst),
                 projection=projection,
                 control_violations=violated,
             )
@@ -225,12 +220,21 @@ def verify_impact(survey: Survey, candidate: FrozenMap, policy: ImpactPolicy) ->
         direction=goal.direction(primary),
         observed_root=digest([request.identity, settings, samples]),
         charged_through_measurement=usage,
-        costs={k: _report(v) for k, v in bill.items()},
-        total_cost=_report(charge),
+        costs={k: _reported(v) for k, v in bill.items()},
+        total_cost=_reported(charge),
         panels=results,
         reasons=reasons,
         accepted=not reasons,
         configurations=len(settings),
     )
+    # A replay must be able to reconstruct a strict break-even decision even
+    # when multiple invoices together carry more digits than one float.
+    ratios = {
+        name: [amount.numerator, amount.denominator]
+        for name, amount in {**bill, "total": charge}.items()
+        if _units(_reported(amount)) != amount
+    }
+    if ratios:
+        result["cost_ratios"] = ratios
     ledger.check()
     return dict(result, root=digest(result))

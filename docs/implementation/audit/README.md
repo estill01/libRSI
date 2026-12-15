@@ -25,13 +25,13 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 782 distinct named checks, 468 appear in those reports. For 226 of 394 criteria, every named check has a record. For 91 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 782 distinct named checks, 468 appear in those reports. For 226 of 394 criteria, every named check has a record. For 90 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. E-12, H-34, H-35, R-01, X-03, X-04
+1. E-12, H-34, R-01, X-03, X-04
 2. R-02, X-05
 3. R-03
 
@@ -115,7 +115,7 @@ Wave | Task | Needs | State | Effect
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
-7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | active | not applicable
+7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
 8 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, E-02, E-04, E-05, E-06, E-07, E-11, E-12, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, R-01, R-04, R-05, R-06, R-07, R-08, X-01, X-02 | planned | not applicable
 9 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -328,7 +328,7 @@ A local ledger needs the actual authoritative receipt.
 Related work includes ECO-001.
 
 - [`resources.md`](../../../docs/resources.md)
-- [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L320)
+- [`Ledger.account_usage`](../../../src/librsi/resources/ledger.py#L325)
 - [`ExperimentQueue._settle`](../../../src/librsi/distributed/queue.py#L301)
 - [`test_late_action_is_recorded_once_before_stopping`](../../../tests/test_audit_invoices.py#L31)
 - [`test_overrun_blocks_authority_without_losing_other_meters`](../../../tests/test_audit_invoices.py#L55)
@@ -398,7 +398,7 @@ Only registered, trusted pure callables. Cancellation fences later dispatch. Res
 Related work includes B4, B17, B19, B22.
 
 - [`tuning.md`](../../../docs/tuning.md)
-- [`prepare`](../../../src/librsi/tuning/study.py#L259)
+- [`prepare`](../../../src/librsi/tuning/study.py#L256)
 - [`test_plan_discovers_literal_choices_then_tests_only_a_frozen_winner_on_unseen_groups`](../../../tests/test_tuning_study.py#L16)
 - [`test_held_out_failure_retains_priced_incumbent_and_cannot_trigger_reranking`](../../../tests/test_tuning_study.py#L51)
 - [`test_defaults_time_exact_answers_on_copies_and_never_accept_a_fast_boolean`](../../../tests/test_tuning_study.py#L73)
@@ -1240,8 +1240,8 @@ Prices are operator inputs. The final simultaneous intervals use independent gro
 
 Related work includes B46, B47, B48.
 
-- [`ImpactPolicy`](../../../src/librsi/autonomous/impact.py#L41)
-- [`verify_impact`](../../../src/librsi/autonomous/impact.py#L151)
+- [`ImpactPolicy`](../../../src/librsi/autonomous/impact.py#L36)
+- [`verify_impact`](../../../src/librsi/autonomous/impact.py#L146)
 - [`tuning-impact.md`](../../../docs/tuning-impact.md)
 - [`test_frozen_winner_must_beat_all_controls_after_paying_for_all_three_phases`](../../../tests/test_tuning_impact.py#L36)
 - [`test_qualification_survives_but_shift_or_a_stronger_local_option_blocks_use`](../../../tests/test_tuning_impact.py#L68)
@@ -1249,6 +1249,9 @@ Related work includes B46, B47, B48.
 - [`test_changed_prices_are_new_requests_and_held_out_groups_stay_protected`](../../../tests/test_tuning_impact.py#L180)
 - [`test_native_reopens_paid_review_without_repeating_completed_measurements`](../../../tests/test_tuning_impact.py#L323)
 - [`test_cancellation_during_verification_stops_future_measurements`](../../../tests/test_tuning_impact.py#L218)
+- [`test_true_group_difference_controls_the_net_decision_at_large_offsets`](../../../tests/test_impact_precision.py#L24)
+- [`test_single_unit_violation_survives_native_measurement_and_custom_scoring`](../../../tests/test_impact_precision.py#L53)
+- [`test_exact_break_even_cannot_be_rounded_into_a_positive_recommendation`](../../../tests/test_impact_precision.py#L86)
 
 ### D-09
 
@@ -1351,7 +1354,7 @@ Related work includes ECO-001, ADP-014.
 
 Test exact ties, large offsets, grouped outcomes and hard limits. Block recommendations when a rounded comparison would turn a loss into a gain.
 
-Exact arithmetic cannot repair inaccurate input measurements.
+Decision thresholds use decimal settlement and retained ratios when needed. Student quantiles are approximate and the evidence still depends on accurate inputs and independent groups.
 
 Related work includes E2E-009, AUD-011, B48.
 
@@ -1362,6 +1365,16 @@ Related work includes E2E-009, AUD-011, B48.
 - [`test_large_common_invoice_preserves_integer_receipts_and_small_real_advantages`](../../../tests/test_reuse_decision.py#L137)
 - [`test_v1_reporting_is_limited_to_the_exact_archive`](../../../tests/test_audit_reuse.py#L123)
 - [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92)
+- [`Objective.compare`](../../../src/librsi/objectives.py#L201)
+- [`ImpactPolicy._project`](../../../src/librsi/autonomous/impact.py#L130)
+- [`Ledger._invoice_snapshot`](../../../src/librsi/resources/ledger.py#L201)
+- [`test_true_group_difference_controls_the_net_decision_at_large_offsets`](../../../tests/test_impact_precision.py#L24)
+- [`test_single_unit_violation_survives_native_measurement_and_custom_scoring`](../../../tests/test_impact_precision.py#L53)
+- [`test_exact_break_even_cannot_be_rounded_into_a_positive_recommendation`](../../../tests/test_impact_precision.py#L86)
+- [`test_centering_preserves_group_variation_and_adjusted_student_uncertainty`](../../../tests/test_impact_precision.py#L119)
+- [`test_reopened_review_keeps_sub_ulp_charges_and_the_interrupted_call`](../../../tests/test_impact_precision.py#L138)
+- [`test_extreme_measurements_are_either_finite_or_refused_before_reporting`](../../../tests/test_impact_precision.py#L183)
+- [`tuning-impact.md`](../../../docs/tuning-impact.md)
 
 ### H-36
 
