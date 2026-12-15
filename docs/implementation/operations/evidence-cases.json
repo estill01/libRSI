@@ -1,0 +1,175 @@
+{
+  "observations": {
+    "tests/test_audit_computation.py::test_host_and_two_program_backends_return_the_same_native_proposal": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_audit_computation.py::test_information_gain_matches_scipy_entropy_with_dependent_probes": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_audit_discovery.py::test_same_policy_routes_support_and_numeric_work": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_audit_discovery_boundaries.py::test_foreign_profile_and_unauthorized_path_on_all_transports": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_audit_invoices.py::test_concurrent_retries_do_not_reopen_a_late_invoice": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_audit_live.py::test_public_python_report_matches_registered_read_without_operator_evidence": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_block26_release_gate.py::test_release_gate_rejects_unpinned_builder_and_incomplete_lock": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_block26_release_gate.py::test_source_tree_metadata_exports_and_license_gate_are_exact": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_dsc_release.py::test_installed_record_detects_changed_or_extra_modules": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_dsc_routing.py::test_dsc_040_runtime": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_exchange_example.py::test_packing_uses_exact_scores_and_honors_the_counterexample": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_exchange_http.py::test_client_pins_private_audience_for_review_and_version_changes": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_exchange_live_revocation.py::test_committed_revocation_stops_remaining_callbacks_across_handles[False]": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_exchange_live_revocation.py::test_committed_revocation_stops_remaining_callbacks_across_handles[True]": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_exchange_live_revocation.py::test_stop_in_second_arm_never_calls_reducer_or_commits_incomplete_data[True]": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_exchange_portable_registry.py::test_client_rejects_inconsistent_responses_before_evaluation": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_field_dispatch.py::test_each_uses_the_batch_report_and_checks_each_held_or_selected_family": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_field_dispatch.py::test_first_loss_and_every_remaining_assignment_survive_a_stop[revocation]": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_grounded_intake.py::test_a_changed_baseline_or_failed_scorer_stops_without_consuming_fresh_cases": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_observe_goals_intake.py::test_percentage_constraints_preserve_registered_floor_and_direction": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_observe_model_accounting.py::test_native_admission_denial_cannot_trigger_second_expert": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_observe_model_accounting.py::test_native_admission_interruption_releases_invoice_and_preserves_exception": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_observe_network.py::test_no_publication_after_loss_of_grant_during_identity_check[revoke]": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_observe_network.py::test_revoke_during_pause_stops_even_the_first_prepaid_callback": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_public_inputs.py::test_cli_requires_a_single_unambiguous_document_before_admission": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_resources.py::test_runtime_bridge_accepts_exact_native_usage_once_and_rejects_unknown_items": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_runtime_amounts.py::test_exact_meter_appears_on_a_persisted_large_aggregate": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_runtime_amounts.py::test_integer_native_bill_import_keeps_the_last_token_and_its_action_identity": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_runtime_batch.py::test_recheck_detects_earlier_run_damage_from_later_writes": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    }
+  },
+  "pytest": "9.2.0",
+  "python": "3.12.14",
+  "revision": "7239c3597fcf3160ccda9140d069887c50f53dbe",
+  "tests": {
+    "tests/test_audit_computation.py": "1eb4d50eb358bb4c67987059e62a842f435557a87beb1c43f4ae94bc171bc06d",
+    "tests/test_audit_discovery.py": "d5c1a80430eb82a9438c808e790530fd7ddb7518374c8c8f2c938a7c4604ebfa",
+    "tests/test_audit_discovery_boundaries.py": "31d370e704081be7aa8a085c558efee15e77c7b94d626bcf505c1f1e04bd77c6",
+    "tests/test_audit_invoices.py": "b7e6022b12a175b6373c884cc7deceecb718c4ae5cc27153334ea7ba552459cf",
+    "tests/test_audit_live.py": "62760f1475b835532ec0d54f345abd6d562e05dd0d1f710a8a5eafa9457bf86e",
+    "tests/test_block26_release_gate.py": "18107bf033be637d9bfbc8737e2f74b74a4d978b7ec3125d1f85ed44229885e3",
+    "tests/test_dsc_release.py": "8dce291760e1f172d585ce3c7fdfcb5baed5014f81dcb4e8d8501a174a79bf28",
+    "tests/test_dsc_routing.py": "e7c0056c11272e4a43921f802ea8b4b2483694f1a1cbb5044760dd8cb46f96cd",
+    "tests/test_exchange_example.py": "960a72471629bb0e7e3ec63d1c41b7b121c03f38b66ef814113f32911c45310d",
+    "tests/test_exchange_http.py": "0bd442c7fd85a03722624a4612bc4acaae5e02664dd42c07801684a8814d991e",
+    "tests/test_exchange_live_revocation.py": "e77c293eb940070ce92f829582d480931899c784da2ef4aa1e60916c6d15f6f3",
+    "tests/test_exchange_portable_registry.py": "67c05c33b071c05013d197a0fef626a6b1646aa1598bfab607771f3258805ab7",
+    "tests/test_field_dispatch.py": "9530c11de98e99f1e9a81a29973ba38a5708c530842831aaa70e870f01d3f980",
+    "tests/test_grounded_intake.py": "a9adb84ffb33ba8bb23d9f1b6857f84bffbebbd1296b0d777f005419de431a3c",
+    "tests/test_observe_goals_intake.py": "67589a7f09140f22659b55af2a22af7d6dd42591b998f2a27ef436b926450a55",
+    "tests/test_observe_model_accounting.py": "1a6d2e72676a2dcde4d10933b20936745174f808acef6c70ed3a9819b99c8b31",
+    "tests/test_observe_network.py": "6bcfb4b1080fe0d1084036dcccc8ac0609fe19cb76759bca60a5022803c44a8c",
+    "tests/test_public_inputs.py": "b3f3c8cef32d2351c09ca59492486933c901fcd54ca41fc163665d0b4af0b668",
+    "tests/test_resources.py": "9935393856ac1ab4bdc7ddddc8f0c75a93e7b5c7f00cf0406e9f7e9f20894ed0",
+    "tests/test_runtime_amounts.py": "9a161d760f6f534e74356e9b8054f8d6226f3190a1212ae267eeb63465107c33",
+    "tests/test_runtime_batch.py": "3dafa96f496aeb137504156f9cbf2243c31d9fdc9300cefaa753787119681b79"
+  }
+}

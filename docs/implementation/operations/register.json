@@ -51,9 +51,12 @@
       ],
       "acceptance": "Restore the read-only audit trace for the inherited SQLite projection check without silently resolving an unrelated name. Preserve the earlier 394 judgments.",
       "verify": "Run the actual evidence join and a focused missing or ambiguous declaration test against the old and current locations.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "The reviewed direct SQLite base resolves. All 394 archived criterion references compile. Archive results and source judgments are unchanged.",
+      "evidence": [
+        "tests/test_audit_continuity.py::test_declaration_follows_only_the_reviewed_sqlite_move",
+        "tests/test_audit_execution.py::test_every_criterion_resolves_to_a_report_with_exact_executions"
+      ]
     },
     {
       "id": "A3",
@@ -67,9 +70,12 @@
       ],
       "acceptance": "Separate the historical 196 module rows, current declaration reachability and observed tests. Identify affected rows independently of pass counts.",
       "verify": "Compare the original compile output with a changed-file inventory. Mutating a cited input must flag affected claims.",
-      "state": "planned",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Compared 673 directly cited files at 91a1f44 and 7239c35. Nine changed, affecting 26 entries including 14 from the 196. Recheck current drift separately.",
+      "evidence": [
+        "docs/implementation/operations/evidence.md",
+        "tests/test_audit_continuity.py::test_changed_source_and_lost_test_are_independent_of_historical_counts"
+      ]
     },
     {
       "id": "A4",
@@ -88,9 +94,12 @@
       ],
       "acceptance": "Check affected billing, routing, intake, revocation and reporting behavior through public entry points. Keep unexecuted clauses visible.",
       "verify": "Collect exact selected cases and outcomes by source version. Include adverse and interrupted behavior without extrapolating coverage.",
-      "state": "planned",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "29/29 focused cases passed in two isolated runs of 7239c35. This covers at least one cited check per affected row, only 21 of 275 cited functions. No blanket requalification.",
+      "evidence": [
+        "docs/implementation/operations/evidence-cases.json",
+        "tests/test_audit_continuity.py::test_focused_receipt_needs_exact_inputs_and_every_selected_phase"
+      ]
     },
     {
       "id": "B1",

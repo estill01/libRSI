@@ -63,10 +63,40 @@ def source(path: str) -> Path:
     return file
 
 
-@cache
-def symbols(path: str) -> dict[str, ast.AST]:
-    """Only direct declarations and methods so evidence links lead to their bodies."""
-    tree = ast.parse(source(path).read_bytes())
+def _projection(tree: ast.Module) -> ast.FunctionDef | None:
+    """Follow the one reviewed SQLite move in 0004ac2, without importing the runtime.
+
+    The archived citations refer to the concrete store. Accept its original
+    declaration or the single direct base it moved to. Never search all classes
+    for a matching method or guess a resolution order.
+    """
+
+    # Use the audit scanner's rule for duplicate, imported and shadowed names.
+    bindings = checker("assertion_sites")._symbols
+    module = bindings(tree.body)
+    store = module.get("SQLiteRuntimeStore")
+    if not isinstance(store, ast.ClassDef):
+        return None
+    namespace = bindings(store.body)
+    if "_check_projections" not in namespace:
+        parent = module.get("_RuntimeReader")
+        if (
+            not isinstance(parent, ast.ClassDef)
+            or parent.lineno >= store.lineno
+            or store.keywords
+            or len(store.bases) != 1
+            or not isinstance(store.bases[0], ast.Name)
+            or store.bases[0].id != parent.name
+        ):
+            return None
+        namespace = bindings(parent.body)
+    method = namespace.get("_check_projections")
+    return method if isinstance(method, ast.FunctionDef) else None
+
+
+def declarations(path: str, data: bytes) -> dict[str, ast.AST]:
+    """Resolve declaration sites in one file, including the reviewed SQLite move."""
+    tree = ast.parse(data, filename=path)
     entries: dict[str, ast.AST] = {}
     for node in tree.body:
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
@@ -79,7 +109,17 @@ def symbols(path: str) -> dict[str, ast.AST]:
             for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
                 if isinstance(target, ast.Name):
                     entries[target.id] = node
+    if path == "src/librsi/runtime/sqlite.py":
+        ref = "SQLiteRuntimeStore._check_projections"
+        entries.pop(ref, None)
+        if method := _projection(tree):
+            entries[ref] = method
     return entries
+
+
+@cache
+def symbols(path: str) -> dict[str, ast.AST]:
+    return declarations(path, source(path).read_bytes())
 
 
 def resolve(ref: str, *, test: bool = False) -> int:
