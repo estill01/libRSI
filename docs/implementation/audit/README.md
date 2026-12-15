@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1517 distinct tests across the reviews and work register, including 589 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1522 distinct tests across the reviews and work register, including 594 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 46 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 48 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,21 +37,20 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1185 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1190 distinct named checks, 468 appear in those reports. For 190 of 394 criteria, every named check has a record. For 67 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-30, D-31, H-95
+**Locally actionable** · D-31, E-41, H-95
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-30, D-31, H-95, X-03, X-04
-2. E-41, X-05
-3. R-24
-4. R-02
-5. R-03
+1. D-31, E-41, H-95, X-03, X-04
+2. R-24, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -263,7 +262,7 @@ Wave | Task | Needs | State | Effect
 30 | [E-31](#e-31) Exercise the cheaper policy and economic screen from an installed package | E-30, R-20 | checked | not applicable
 31 | [E-39](#e-39) Compare observed and estimated investigation costs on a shipping workflow | D-29, H-90 | measured | mixed
 31 | [H-62](#h-62) Settle a serving recommendation against the complete host clock | E-28, H-59, H-60, H-61 | checked | not applicable
-32 | [D-30](#d-30) Independently qualify a fixed setting for a versioned job | E-39, H-84, H-82 | planned | not applicable
+32 | [D-30](#d-30) Independently qualify a fixed setting for a versioned job | E-39, H-84, H-82 | checked | not applicable
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
 33 | [E-41](#e-41) Check the same fixed option with and without a direct comparator | D-30, E-39 | planned | not applicable
@@ -2768,8 +2767,8 @@ The later handle can withhold advice. It cannot change the original trial or dep
 Related work includes DSC-016, EVA-011, EVA-012.
 
 - [`tuning-followup.md`](../../../docs/tuning-followup.md)
-- [`FollowUp.run`](../../../src/librsi/tuning/followup.py#L176)
-- [`_Measurement.observe`](../../../src/librsi/tuning/followup.py#L298)
+- [`FollowUp.run`](../../../src/librsi/tuning/followup.py#L188)
+- [`_Measurement.observe`](../../../src/librsi/tuning/followup.py#L313)
 - [`_comparisons`](../../../src/librsi/autonomous/impact.py#L272)
 - [`test_paid_followup_binds_every_group_and_both_bills_without_adopting`](../../../tests/test_tuning_followup.py#L49)
 - [`test_elapsed_objective_charges_real_lookup_at_its_independent_group_size`](../../../tests/test_tuning_followup.py#L106)
@@ -2883,7 +2882,7 @@ Review requires authorized retention of objective measurements and a separately 
 
 Related work includes EVA-011, EVA-012, DSC-016.
 
-- [`verify_followup`](../../../src/librsi/tuning/_follow_verify.py#L361)
+- [`verify_followup`](../../../src/librsi/tuning/_follow_verify.py#L375)
 - [`tuning-followup.md`](../../../docs/tuning-followup.md)
 - [`test_verify_paid_followup_json_offline_with_separate_root`](../../../tests/test_tuning_follow_verify.py#L82)
 - [`test_reprice_unpriced_source_and_replay_hold_including_fractional_debits`](../../../tests/test_tuning_follow_verify.py#L135)
@@ -2904,7 +2903,7 @@ Check the original application's type semantics. Old records without the explici
 Related work includes EVA-011, EVA-012, DSC-016.
 
 - [`_paths`](../../../src/librsi/tuning/_follow_plan.py#L215)
-- [`_Measurement.advice`](../../../src/librsi/tuning/followup.py#L247)
+- [`_Measurement.advice`](../../../src/librsi/tuning/followup.py#L260)
 - [`_usage`](../../../src/librsi/tuning/_follow_verify.py#L163)
 - [`test_fallback_and_active_setting_keep_distinct_types_on_the_measured_path`](../../../tests/test_tuning_followup.py#L584)
 
@@ -2992,7 +2991,7 @@ The host has to bound all unknown implementation costs and disclose which interv
 Related work includes EVA-011, EVA-012, DSC-016.
 
 - [`account_followup`](../../../src/librsi/tuning/accounting.py#L92)
-- [`FollowUp.account`](../../../src/librsi/tuning/followup.py#L154)
+- [`FollowUp.account`](../../../src/librsi/tuning/followup.py#L166)
 - [`_project`](../../../src/librsi/autonomous/scenario.py#L155)
 - [`tuning-followup.md`](../../../docs/tuning-followup.md)
 - [`test_automatic_clock_prices_planning_and_first_execution_without_approval_wait`](../../../tests/test_tuning_accounting.py#L50)
@@ -4400,6 +4399,18 @@ Measure a qualified constant setting with no per-request policy lookup, preserve
 A host must verify settings against its current deployment and explicitly install or revert them. An exported setting cannot enforce freshness after handoff.
 
 Related work includes ECO-007, ECO-008, B36, B46.
+
+- [`_follow_plan.py`](../../../src/librsi/tuning/_follow_plan.py)
+- [`_follow_verify.py`](../../../src/librsi/tuning/_follow_verify.py)
+- [`followup.py`](../../../src/librsi/tuning/followup.py)
+- [`accounting.py`](../../../src/librsi/tuning/accounting.py)
+- [`test_tuning_fixed_followup.py`](../../../tests/test_tuning_fixed_followup.py)
+- [`tuning-followup.md`](../../../docs/tuning-followup.md)
+- [`test_fixed_job_replays_the_prior_bill_and_one_unchanged_setting`](../../../tests/test_tuning_fixed_followup.py#L72)
+- [`test_new_direct_winner_and_resealed_lookups_cannot_authorize_a_fixed_setting`](../../../tests/test_tuning_fixed_followup.py#L126)
+- [`test_fixed_advice_rechecks_the_job_and_its_controls_after_accounting`](../../../tests/test_tuning_fixed_followup.py#L149)
+- [`test_fixed_review_stops_after_a_cancelled_application_call`](../../../tests/test_tuning_fixed_followup.py#L163)
+- [`test_routes_substitutes_and_per_request_reviews_do_not_supply_a_constant`](../../../tests/test_tuning_fixed_followup.py#L183)
 
 ### D-31
 

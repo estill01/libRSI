@@ -70,7 +70,7 @@ def _reserve(trial: Trial, review: Design) -> Iterator[_Slot]:
 
 def _receipt(plan: FrozenMap, state: str, **fields: Any) -> FrozenMap:
     data = dict(
-        schema="librsi.followup/v1",
+        schema="librsi.followup/v2" if plan["mode"] == "fixed" else "librsi.followup/v1",
         source_root=plan["source_root"],
         plan_root=plan["root"],
         state=state,
@@ -150,6 +150,18 @@ class FollowUp:
         suggested = self._batch(cases)
         self._check()
         return suggested if use else (self._trial._source.raw.initial,) * len(suggested)
+
+    def fixed_setting(self) -> FrozenMap:
+        """Recheck one job setting at handoff, retaining the incumbent on a hold.
+
+        The host owns version checks after handoff. Receiving a value does
+        not install it or authorize deployment.
+        """
+        use = self._accepted("fixed")
+        self._fresh()
+        chosen = self.plan["candidate"] if use else self.plan["baseline"]
+        self._check()
+        return chosen
 
     def account(
         self,
@@ -236,6 +248,7 @@ class _Measurement:
         self.advice_ns = 0
         self.lookups = 0
         self.decisions: dict[str, int] = {}
+        self.fixed = digest(self.plan["candidate"]) if self.plan["mode"] == "fixed" else None
 
     def check(self) -> None:
         self.review._check()
@@ -284,7 +297,9 @@ class _Measurement:
         ok = True
         for row in self.source.roster.regressions:
             example = deepcopy(row)
-            if label == "candidate":
+            if label == "candidate" and self.fixed is not None:
+                dispatch = self.design.choices[self.fixed]
+            elif label == "candidate":
                 # Check the advised branch without adding test calls to traffic.
                 args, kwargs = example.arguments()
                 selected = self.trial.choice_for(*args, **kwargs)
@@ -306,6 +321,12 @@ class _Measurement:
         for j, (i, case) in enumerate(zip(indices, cases, strict=True)):
             if label != "candidate":
                 dispatch = self.design.references[label]
+                overhead = 0
+            elif self.fixed is not None:
+                # Invoke the already bound setting exactly like a direct control.
+                # Source and cancellation checks still guard the experiment.
+                dispatch = self.design.choices[self.fixed]
+                self.decisions[self.fixed] = self.decisions.get(self.fixed, 0) + 1
                 overhead = 0
             elif batch:
                 dispatch = self.design.choices[configs[j]]

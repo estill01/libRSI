@@ -6071,7 +6071,7 @@
         "H-84",
         "H-82"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "ECO-007",
         "ECO-008",
@@ -6080,7 +6080,19 @@
       ],
       "acceptance": "Measure a qualified constant setting with no per-request policy lookup, preserve direct controls, fixed setup and later costs, fresh evidence, cancellation, project identity, historical receipt checks and fallback. Reject conditional routing or unresolved substitution.",
       "limit": "A host must verify settings against its current deployment and explicitly install or revert them. An exported setting cannot enforce freshness after handoff.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/_follow_plan.py",
+        "src/librsi/tuning/_follow_verify.py",
+        "src/librsi/tuning/followup.py",
+        "src/librsi/tuning/accounting.py",
+        "tests/test_tuning_fixed_followup.py",
+        "docs/tuning-followup.md",
+        "tests/test_tuning_fixed_followup.py::test_fixed_job_replays_the_prior_bill_and_one_unchanged_setting",
+        "tests/test_tuning_fixed_followup.py::test_new_direct_winner_and_resealed_lookups_cannot_authorize_a_fixed_setting",
+        "tests/test_tuning_fixed_followup.py::test_fixed_advice_rechecks_the_job_and_its_controls_after_accounting",
+        "tests/test_tuning_fixed_followup.py::test_fixed_review_stops_after_a_cancelled_application_call",
+        "tests/test_tuning_fixed_followup.py::test_routes_substitutes_and_per_request_reviews_do_not_supply_a_constant"
+      ],
       "effect": "not applicable"
     },
     "D-31": {

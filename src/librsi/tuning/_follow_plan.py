@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 
 type Panels = Mapping[str, Sequence[Case]] | Sequence[Case]
 type Controls = Mapping[str, Mapping[str, Any] | Fn]
-type Mode = Literal["each", "batch"]
+type Mode = Literal["each", "batch", "fixed"]
 type Dispatch = tuple[Fn, dict[str, Any]]
 
 
@@ -295,8 +295,11 @@ def design(
         )
     if type(retain_measurements) is not bool:
         raise TypeError("explicitly choose whether to retain measurements")
-    if type(mode) is not str or mode not in ("each", "batch"):
-        raise ValueError("use each or batch for advisory lookup")
+    if type(mode) is not str or mode not in ("each", "batch", "fixed"):
+        raise ValueError("use each or batch for advisory lookup, or fixed for one job setting")
+    fixed = mode == "fixed"
+    if fixed and (source.raw is not source.target or source.raw.options):
+        raise ValueError("a fixed setting cannot route requests or substitute callables")
     policy, paid, origin = _rates(report, impact, extra_cost, host_seconds)
     panels, cases, tokens = _inputs(data, source)
     from ._pilot_journal import fresh_panel
@@ -316,6 +319,11 @@ def design(
     if not any(name == "matches_reference" for name, _, _ in goal.rules):
         goal = replace(goal, constraints=(*goal.constraints, "matches_reference == 1"))
     paths, choices, names, callbacks = _paths(source, candidate, policy, controls, cases)
+    if fixed:
+        dispatch = _direct_key(choices[digest(candidate)])
+        if any(_direct_key(path) == dispatch for path in paths.values()):
+            # A pair of identical paths cannot save work. Do not pay for noise.
+            raise ValueError("the fixed setting is already available as a direct control")
     _applicable(trial, candidate, cases, names)
     units = (len(paths) + 1) * (len(cases) * source.repeats + len(source.roster.regressions))
     arms = len(paths) + 1
@@ -332,7 +340,7 @@ def design(
     if budget.compute_units is None:
         budget = replace(budget, compute_units=units)
     body = dict(
-        schema="librsi.followup-plan/v1",
+        schema="librsi.followup-plan/v2" if fixed else "librsi.followup-plan/v1",
         source_root=digest(report.result.to_dict()),
         run_id=report.result.run_id,
         component=trial.plan["component"],

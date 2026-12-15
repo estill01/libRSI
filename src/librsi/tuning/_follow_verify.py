@@ -197,6 +197,19 @@ def _usage(plan: FrozenMap, report: FrozenMap) -> None:
     settings = report["settings"]
     allowed = [plan["baseline"], plan["candidate"]]
     _require(type(plan["routed"]) is bool, "routing mode")
+    fixed = plan["mode"] == "fixed"
+    if fixed:
+        lookups = 0
+        _require(
+            not plan["routed"]
+            and report["advice_ns"] == 0
+            and settings == {digest(plan["candidate"]): requests}
+            and all(
+                digest(c.get("setting")) != digest(plan["candidate"])
+                for c in plan["controls"].values()
+            ),
+            "fixed dispatch or duplicate control",
+        )
     if plan["routed"]:
         _require(
             all(
@@ -211,7 +224,7 @@ def _usage(plan: FrozenMap, report: FrozenMap) -> None:
         )
         allowed = [row["route"]["setting"] for row in allowed]
     _require(
-        plan["mode"] in ("batch", "each")
+        plan["mode"] in ("batch", "each", "fixed")
         and type(report["lookups"]) is int
         and report["lookups"] == lookups
         and type(report["advice_ns"]) is int
@@ -300,7 +313,8 @@ def _verify(source: Result, plan: FrozenMap, report: FrozenMap) -> None:
         "record, verification requires explicitly retained measurements",
     )
     _require(
-        plan["schema"] == "librsi.followup-plan/v1"
+        plan["schema"]
+        == ("librsi.followup-plan/v2" if plan["mode"] == "fixed" else "librsi.followup-plan/v1")
         and plan["deployment_authorized"] is False
         and plan["run_id"] == source.run_id
         and source.disposition == "qualified"

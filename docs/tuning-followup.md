@@ -120,6 +120,41 @@ example cover one tenth of a unit per future use.
   model calls, tokens or external spend. The framework cannot meter
   undeclared resources inside a callback or interrupt one by force.
 
+## Verify a single job setting
+
+A long job might use one setting for all its work. For these jobs,
+`mode="fixed"` checks the proposed setting directly, alongside the
+baseline and any other controls. Use this only with a single parameterized
+operation on a version the host can keep stable. Conditional routes,
+function substitution and request overrides cannot be represented by
+one fixed setting. A host that already has the identical direct option
+cannot gain from running the same path twice. The planner refuses that
+comparison before dispatch.
+
+```python
+# Start from a qualified trial with registered prices and new labeled cases.
+check = trial.prepare_followup(fresh_cases, mode="fixed", retain_measurements=True)
+later = check.run()                       # requires fresh host permission
+priced = check.account(extra_cost=installation_and_monitoring)
+setting = priced.fixed_setting()          # candidate or original fallback
+print(priced.report["accepted"], setting)
+```
+
+The framework checks source freshness and cancellation during the trial
+and again when handing over the value. A fixed job does not call a policy
+to look up a setting for each request. Its v2 plan and result require
+zero measured lookups, zero lookup time and exactly the proposed setting
+for every candidate measurement. The existing per-request and batch
+formats retain their v1 checks. A job using live lookups should keep
+using the appropriate earlier mode.
+
+Receiving a value confers no deployment permission. A setting copied
+outside the handle cannot be withdrawn by the library. The host must
+enforce its own revision, permission, monitoring and rollback checks
+before and during use. Recheck or revert if the job changes. Include
+installation costs once and ongoing charges separately. Use the same
+time accounting as for any other measured path.
+
 ## Read the later evidence
 
 Every group faces every path. A deterministic rotation varies the starting
@@ -154,9 +189,9 @@ future, without adding projected gains across panels.
 
 Call `priced = check.account()` after `result = check.run()`. This reads
 the completed result and performs no more work on application inputs.
-It works with or without retained measurements. Use `priced.choice_for`
-or `priced.choices_for` as appropriate for the measured path. These keep
-the incumbent after a hold and honor source checks and cancellation.
+It works with or without retained measurements. Use `priced.choice_for`,
+`priced.choices_for` or `priced.fixed_setting()` for the measured path.
+These keep the incumbent after a hold and honor source checks and cancellation.
 
 * At a positive clock price the handle includes the time for the original
   `prepare_followup` and its first successful `run` on this handle.

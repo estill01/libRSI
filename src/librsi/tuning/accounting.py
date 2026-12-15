@@ -143,6 +143,11 @@ class PricedAdvice:
         object.__setattr__(self, "_follow", check)
         object.__setattr__(self, "report", outcome)
 
+    def fixed_setting(self) -> FrozenMap:
+        """Recheck and retrieve the single fixed setting after all charged work."""
+        setting = self._follow.fixed_setting()
+        return setting if self.report["accepted"] else self._follow.plan["baseline"]
+
     def choice_for(self, /, *args: Any, **kwargs: Any) -> FrozenMap:
         """Resolve one checked request, retaining the incumbent if costs exceed value."""
         setting = self._follow.choice_for(*args, **kwargs)
