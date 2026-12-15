@@ -4,11 +4,25 @@
 
 [Executive brief · PDF](reports/libRSI-exchange-brief.pdf) · [Detailed review · Markdown](../docs/implementation/exchange/README.md) · [Current implementation register](../docs/implementation/program.md) · [Exchange follow-up](../docs/implementation/exchange/register.json)
 
+## Start with the current framework
+
+Read the [capability inventory](../docs/implementation/operations/capabilities.md),
+[work tracker](../docs/implementation/operations/README.md) and
+[interactive dependency graph](../docs/implementation/operations/graph.html).
+The history below describes the original Exchange handoff. Later work includes
+the [transfer program](../docs/implementation/transfer/README.md),
+[criterion review](../docs/implementation/audit/criteria.md) and
+[Observatory program](../docs/implementation/observatory/README.md).
+The public Python, service and host-driven interfaces extend beyond the
+demonstration catalog. Follow a matching fixture into the native workflow,
+including its decision, accounting, authority and persistence, before proposing
+new infrastructure.
+
 ## Continue from another account
 
 Give the next collaborator this instruction.
 
-> Open the public repository estill01/libRSI on main and read _dev/README.md. Check the current Git revision and any newer work before editing. Start with docs/implementation/exchange/README.md and use docs/implementation/program.json plus docs/implementation/exchange/register.json to locate the relevant requirements, source and tests. Preserve historical measurements. Follow AGENTS.md and docs/testing.md for focused validation. Record the changes, tests and commit for the next handoff.
+> Open the public repository estill01/libRSI on main and read _dev/README.md. Check the current Git revision and any newer work before editing. Start with docs/implementation/operations/README.md and its capability inventory. Use docs/implementation/program.json plus docs/implementation/exchange/register.json to locate the relevant requirements, source and tests. Preserve historical measurements. Follow AGENTS.md and docs/testing.md for focused validation. Record the changes, tests and commit for the next handoff.
 
 For a fresh local checkout that skips the large download archive, run
 
@@ -39,7 +53,7 @@ Download the raw file and open it locally. GitHub's file viewer displays HTML so
 - [Discovery decision report](reports/libRSI-discovery-report.html) includes the customer support timeline and seven-domain comparison.
 - [Implementation tracker](history/libRSI-discovery-implementation.html) includes 362 requirements, 51 blocks, 127 dependencies and 27 integration waves.
 
-## Status at this handoff
+## Status at the earlier Exchange handoff
 
 - The original register marks 361 items verified. **E2E-009 remains inconclusive.** All 362 items have implementation references. For 196 items the strongest historical check covers a module. It does not isolate each acceptance clause.
 - The separate 12-task follow-up covers the review, fixes, registry and trials. The initial run passed 2,216 tests and found two failures. Both corrected cases passed on the final installed wheel. The combined count of 2,226 passing cases and 93.37% coverage uses focused follow-ups. See [how the evidence was combined](../docs/implementation/exchange/README.md#release-evidence-and-limits).

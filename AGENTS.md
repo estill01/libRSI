@@ -1,3 +1,10 @@
+# Before adding an improvement workflow
+
+Read [the handoff](_dev/README.md) and [capability inventory](docs/implementation/operations/capabilities.md).
+Trace an existing public workflow and its evidence first. The Observatory launch
+menu is a subset. Use [the current graph](docs/implementation/operations/README.md)
+to identify dependencies, update the relevant receipts and keep old studies pinned.
+
 # Development validation
 
 Use `python -m pytest -m "not slow" --durations=15` for routine implementation

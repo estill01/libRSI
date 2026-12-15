@@ -11,6 +11,10 @@ the result and how much to spend. You can work entirely offline.
 
 **Python 3.12–3.14 · Typed API · MIT** · [Dependencies and migration](docs/dependencies.md)
 
+[Choose an existing workflow](docs/implementation/operations/capabilities.md#choosing-a-path) ·
+[Implementation plan and evidence](docs/implementation/operations/README.md) ·
+[Development handoff](_dev/README.md)
+
 ## Open Observatory
 
 From a source checkout with [uv](https://docs.astral.sh/uv/), run

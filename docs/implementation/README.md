@@ -1,6 +1,11 @@
 # libRSI implementation program
 
-The [Observatory implementation plan](observatory/README.md) tracks the
+Start with the [current work program](operations/README.md), its
+[source-level capability inventory](operations/capabilities.md) and
+[dependency graph](operations/graph.html). Each successor task links back
+to existing behavior, a precise limitation and its acceptance test.
+
+The earlier [Observatory implementation plan](observatory/README.md) tracks the
 operational interface and its [interactive graph](observatory/graph.html).
 Read the [maintenance decision](observatory/assessment.md) for intended use,
 [installed results](observatory/installation.md) and open evidence requests.
