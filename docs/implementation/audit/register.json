@@ -894,15 +894,20 @@
         "E-09",
         "E-10"
       ],
-      "state": "planned",
+      "state": "measured",
       "links": [
         "B47",
         "B48"
       ],
       "acceptance": "Measure diverse complete applications with separate references, disjoint evaluation groups, held-out losses and paid overhead.",
-      "limit": "Report workload-specific benefits and abstentions separately.",
-      "refs": [],
-      "effect": "untested"
+      "limit": "One conditional improvement at the longer ordinary recovery horizon. No live traffic, independent operator or real deployment. Different study units cannot be pooled.",
+      "refs": [
+        "docs/application-evaluations.md",
+        "tests/test_tuning_artifacts.py::test_archived_ar1_reconciles_every_charge_shift_and_conditional_decision",
+        "tests/test_tuning_batching.py::test_registered_checkpoint_receipts_match_prefix_costs_and_decisions",
+        "tests/test_tuning_sqlite.py::test_archived_sq1_replays_every_python_answer_and_reconciles_qualification_and_net_decisions"
+      ],
+      "effect": "mixed"
     },
     "X-01": {
       "title": "Prepare an independent field study",
@@ -1741,18 +1746,20 @@
       "needs": [
         "D-03"
       ],
-      "state": "active",
+      "state": "measured",
       "links": [
         "B47",
         "B48"
       ],
       "acceptance": "Group 81 pinned source files by package. Verify each decoded packet, include measurement overhead, compare fixed controls and vary download mix and bandwidth.",
-      "limit": "One codebase, serial hypothetical transfers and one measurement host.",
+      "limit": "All 18 operating scenarios held despite 7.23% fewer bytes in one balanced mix. One host and 27 final files. Delivery times depend on assumed serial links.",
       "refs": [
         "docs/artifact-application.md",
-        "benchmarks/applications/artifacts.py"
+        "benchmarks/applications/artifacts.py",
+        "docs/implementation/audit/evidence/artifact-application.json",
+        "tests/test_tuning_artifacts.py::test_archived_ar1_reconciles_every_charge_shift_and_conditional_decision"
       ],
-      "effect": "untested"
+      "effect": "adverse"
     },
     "E-11": {
       "title": "Measure the contribution of nine computational choices",

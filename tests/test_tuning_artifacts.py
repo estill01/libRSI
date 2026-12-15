@@ -1,12 +1,14 @@
-"""AR1 contract checks use fabricated inputs only. No public release files are opened."""
+"""AR1 uses fabricated inputs for execution and only saved measurements for replay."""
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import tarfile
 from collections import Counter
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -337,3 +339,76 @@ def recheck(report: dict[str, Any]) -> dict[str, Any]:
         "control_horizons": count,
         "chosen": chosen,
     }
+
+
+def test_archived_ar1_reconciles_every_charge_shift_and_conditional_decision() -> None:
+    archive = (
+        Path(__file__).parents[1] / "docs/implementation/audit/evidence/artifact-application.json"
+    )
+    raw = archive.read_bytes()
+    assert (
+        hashlib.sha256(raw).hexdigest()
+        == "d05636e5f3e1e8b2677e50bbb398c4d399384afae50457e29a5a62ad89090609"
+    )
+    report = json.loads(raw)
+    checked = recheck(report)
+    assert checked["native_pairs"] == 243 and checked["final_pairs"] == 567
+    assert checked["control_horizons"] == 54 and checked["chosen"] == "bzip9"
+    assert checked["qualification_lower"] == pytest.approx(86.33298532113983)
+    assert report["tuning"]["usage"]["evaluations"] == 9
+    assert report["tuning"]["disposition"] == "qualified"
+    assert sum(f["source_bytes"] for f in report["roster"]) == 920_553
+    assert len({f["git_blob"] for f in report["roster"]}) == 81
+    files = {f["path"]: f for f in report["roster"] if f["stage"] == "final"}
+    assert len(files) == 27 and sum(f["source_bytes"] for f in files.values()) == 361_912
+    packets = {(r["path"], r["policy"]): r for r in report["final"] if r["pass"] == 0}
+    for path, file in files.items():
+        codec = "gzip9" if file["source_bytes"] < 4096 else "xz6"
+        assert packets[path, "page"]["packet_sha256"] == packets[path, codec]["packet_sha256"]
+    mixes = report["mixes"]
+    for name, hot in (("balanced", None), ("init_hot", "init"), ("largest_hot", "largest")):
+        mix = mixes[name]
+        for control in ("gzip6", "gzip9", "xz6"):
+            effects = mix["comparisons"][control]
+            deltas = {
+                path: packets[path, control]["packet_bytes"]
+                - packets[path, "bzip9"]["packet_bytes"]
+                for path in files
+            }
+            groups: Counter[str] = Counter()
+            for path, delta in deltas.items():
+                groups[path.split("/")[-2]] += delta * (10 if files[path]["stratum"] == hot else 1)
+            assert effects["by_package"] == dict(groups)
+            for key, values in (("packages", groups), ("files", deltas)):
+                assert effects[key]["wins"] == sum(x > 0 for x in values.values())
+                assert effects[key]["ties"] == sum(x == 0 for x in values.values())
+                assert effects[key]["losses"] == sum(x < 0 for x in values.values())
+                assert (
+                    effects[key]["worst_bytes"]
+                    == min(values.values())
+                    == values[effects[key]["worst"]]
+                )
+        for frontier, unit in (("cpu_frontier", "cpu_ns"), ("wall_frontier", "ns")):
+            points = {
+                k: (v["packet_bytes"], v[f"publish_{unit}"], v[f"receive_{unit}"])
+                for k, v in mix["costs"].items()
+            }
+            nondominated = set(points)
+            for key, point in points.items():
+                for other in points.values():
+                    if point != other and all(x <= y for x, y in zip(other, point, strict=True)):
+                        nondominated.discard(key)
+            assert nondominated == set(mix[frontier])
+        for speed, rates in mix["link_MB_per_second"].items():
+            for volume, h in rates["horizons"].items():
+                assert h["decision"] == "hold" and min(h["net_vs_direct_ns"].values()) <= 0
+                direct = {
+                    k: r["publish_ns"]
+                    + int(volume) * (r["receive_ns"] + r["packet_bytes"] * 1000 // int(speed))
+                    for k, r in mix["costs"].items()
+                }
+                assert direct[h["best_direct_in_hindsight"]] == min(direct.values())
+    assert mixes["balanced"]["comparisons"]["gzip6"]["files"]["losses"] == 12
+    assert mixes["balanced"]["comparisons"]["gzip6"]["cycle_bytes_saved"] == 6253
+    net = mixes["largest_hot"]["link_MB_per_second"]["1"]["horizons"]["100"]["net_vs_direct_ns"]
+    assert net["gzip6"] > 0 > net["gzip9"] > net["xz6"]

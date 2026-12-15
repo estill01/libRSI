@@ -136,3 +136,87 @@ from tests.test_tuning_artifacts import recheck
 print(recheck(json.loads(Path("/tmp/artifact-application.json").read_text())))
 PY
 ```
+
+## AR1 results after registration
+
+**Keep the current setting at the tested horizons.** Bzip2 level 9 qualified
+for its smaller packets, saving 6,253 bytes (7.23%) per balanced final cycle
+against gzip level 6. The extra receiving work and investigation cost left
+all 18 combinations of mix, link speed and volume short of the three-control
+rule. A byte saving on this excerpt does not by itself justify a switch.
+
+The [archived measurements](https://github.com/estill01/libRSI/blob/main/docs/implementation/audit/evidence/artifact-application.json)
+come from one execution of the frozen runner at
+`0ee4ff9c3057c70d162c75c87a79b6e2c712ef52` in a clean export on Linux
+x86-64, CPython 3.12.14 and zlib 1.3.2. The runner read the pinned public
+commit through the local Git object database. There were no protocol changes
+or repeat runs. The 307,368-byte JSON record has SHA-256
+`d05636e5f3e1e8b2677e50bbb398c4d399384afae50457e29a5a62ad89090609`.
+
+### What the tuner found
+
+The development panel favored `bzip9` at 62,224 bytes against 65,286 for
+`gzip6`. On qualification, the mean saving was 137.22 bytes per file across
+nine package means. All nine improved. The 95% paired Student interval was
+86.33 to 188.11 bytes, clearing the one-byte threshold.
+
+All 810 encodes and receiver checks passed, including the 243 calls charged
+by the tuner across nine cohort evaluations. The 567 final calls evaluated
+all seven policies on fresh files. The table gives the balanced cycle of
+27 downloads. Publication includes one verification per file. Times are
+sums of the per-file medians, rounded to milliseconds.
+
+| Policy | Final bytes | Publish wall ms | Receive wall ms | Publish CPU ms | Receive CPU ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `gzip6` | 86,437 | 8.610 | 1.427 | 8.615 | 1.428 |
+| `gzip1` | 104,002 | 4.268 | 1.435 | 4.273 | 1.436 |
+| `gzip9` | 85,790 | 23.862 | 1.331 | 23.810 | 1.332 |
+| `bzip9` | **80,184** | 31.560 | 6.273 | 31.545 | 6.277 |
+| `xz0` | 94,355 | 15.434 | 3.337 | 15.394 | 3.340 |
+| `xz6` | 84,339 | 71.204 | 3.182 | 71.173 | 3.184 |
+| `page` | 83,768 | 66.332 | 3.077 | 66.281 | 3.079 |
+
+The three gzip settings, `bzip9` and `page` formed both observed Pareto
+frontiers in each mix. Fine timing differences can change that membership
+on another machine. Against `gzip6`, the selected policy improved 15 files
+and enlarged 12. The largest regression was 73 bytes for
+`validation/actions.py`. The capabilities package grew by 34 bytes in a
+balanced cycle. With initializers weighted tenfold, three packages grew and
+the worst was reasoning at 383 extra bytes. With the largest files weighted
+tenfold, all nine packages improved.
+
+### When the investigation would pay back
+
+Measured study time was 1.904 wall seconds, including 1.113 seconds for
+tuning and qualification, 0.736 for the final comparisons and 0.055 for
+obtaining and checking the source panels. CPU time was 2.203 seconds in
+the Python process and 0.046 seconds in child processes. CPU usage can
+exceed wall time when work runs concurrently.
+
+At **1 MB/s** the table shows the first strictly profitable whole cycle
+against each direct policy. A dash means that another cycle would not save
+time. At **10 and 100 MB/s** there was no sustained break-even against any
+control under any mix.
+
+| Traffic | Downloads per cycle | Bytes saved vs gzip6 | vs gzip6 | vs gzip9 | vs xz6 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Balanced | 27 | 6,253 | 1,370 | 2,880 | 1,752 |
+| Initializers weighted tenfold | 108 | 3,346 | — | — | 808 |
+| Largest files weighted tenfold | 108 | 55,537 | 82 | 106 | 159 |
+
+For the largest-file mix on the slow link, 100 cycles saved 442 ms against
+`gzip6` after charging for the study but cost 102 ms more than `gzip9` and
+685 ms more than `xz6`. The fitted policy would need 159 cycles to clear
+all three under those assumptions. The corresponding balanced threshold
+was 2,880 cycles. These are extrapolations from the recorded costs. With
+the benefit of hindsight, directly choosing `bzip9` for the largest-file mix
+at 1 MB/s would also avoid the entire 1.904-second investigation charge.
+
+The [archive check](https://github.com/estill01/libRSI/blob/main/tests/test_tuning_artifacts.py)
+reconciled the frozen roster, qualification interval, 54 control comparisons,
+costs, both frontiers and adverse cases. Run it in the full checkout without
+repeating the study.
+
+```bash
+PYTHONPATH=src python -m pytest -q tests/test_tuning_artifacts.py -k archived_ar1
+```

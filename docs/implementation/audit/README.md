@@ -25,10 +25,9 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. E-10, E-11, R-01, X-03, X-04
-2. E-05, X-05
-3. R-02
-4. R-03
+1. E-11, R-01, X-03, X-04
+2. R-02, X-05
+3. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -84,14 +83,14 @@ Wave | Task | Needs | State | Effect
 4 | [E-04](#e-04) Measure the value of recursion | E-03 | measured | adverse
 4 | [E-08](#e-08) Measure a ticket queue under a write surge | D-03 | measured | adverse
 4 | [E-09](#e-09) Measure crash recovery and checkpoint frequency | D-03 | measured | mixed
-4 | [E-10](#e-10) Price repeated downloads on real source packages | D-03 | active | untested
+4 | [E-10](#e-10) Price repeated downloads on real source packages | D-03 | measured | adverse
 4 | [H-18](#h-18) Keep field evidence and authorization distinct | X-01 | checked | not applicable
 4 | [H-24](#h-24) Consolidate transfer evidence without hiding earlier losses | H-11 | checked | not applicable
 4 | [H-32](#h-32) Bind repeated inputs, substitutes and exact baseline prices | D-03 | checked | not applicable
 4 | [R-04](#r-04) Check clean base installs across Python versions | H-09 | checked | not applicable
 4 | [R-05](#r-05) Run independent consumer programs | H-05, H-09 | checked | not applicable
 4 | [X-04](#x-04) Obtain independent review | X-02 | external | not applicable
-5 | [E-05](#e-05) Evaluate applications | D-04, D-05, E-08, E-09, E-10 | planned | untested
+5 | [E-05](#e-05) Evaluate applications | D-04, D-05, E-08, E-09, E-10 | measured | mixed
 5 | [E-07](#e-07) Trace two real selector adoptions on a favorable fixture | E-04 | measured | mixed
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
@@ -491,9 +490,14 @@ Related work includes E2E-009, RSI-013, RSI-014, AUD-011.
 
 Measure diverse complete applications with separate references, disjoint evaluation groups, held-out losses and paid overhead.
 
-Report workload-specific benefits and abstentions separately.
+One conditional improvement at the longer ordinary recovery horizon. No live traffic, independent operator or real deployment. Different study units cannot be pooled.
 
 Related work includes B47, B48.
+
+- [`application-evaluations.md`](../../../docs/application-evaluations.md)
+- [`test_archived_ar1_reconciles_every_charge_shift_and_conditional_decision`](../../../tests/test_tuning_artifacts.py#L344)
+- [`test_registered_checkpoint_receipts_match_prefix_costs_and_decisions`](../../../tests/test_tuning_batching.py#L219)
+- [`test_archived_sq1_replays_every_python_answer_and_reconciles_qualification_and_net_decisions`](../../../tests/test_tuning_sqlite.py#L142)
 
 ### X-01
 
@@ -1087,12 +1091,14 @@ Related work includes DSC-012, B37.
 
 Group 81 pinned source files by package. Verify each decoded packet, include measurement overhead, compare fixed controls and vary download mix and bandwidth.
 
-One codebase, serial hypothetical transfers and one measurement host.
+All 18 operating scenarios held despite 7.23% fewer bytes in one balanced mix. One host and 27 final files. Delivery times depend on assumed serial links.
 
 Related work includes B47, B48.
 
 - [`artifact-application.md`](../../../docs/artifact-application.md)
 - [`artifacts.py`](../../../benchmarks/applications/artifacts.py)
+- [`artifact-application.json`](../../../docs/implementation/audit/evidence/artifact-application.json)
+- [`test_archived_ar1_reconciles_every_charge_shift_and_conditional_decision`](../../../tests/test_tuning_artifacts.py#L344)
 
 ### E-11
 
