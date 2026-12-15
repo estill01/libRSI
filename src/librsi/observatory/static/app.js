@@ -79,7 +79,7 @@ const pages={overview:"Overview",runs:"Investigations",findings:"Findings",netwo
 const doc=$("#content"), dialog=$("#popup");
 let info, route, historyRows=[], run, latest, generation=0, poll, subtitle, stale=false, sending=false;
 let playback=null, timer, speed=1, chartTab="measure", metric="", stream="all", seen=6, lastFinding=0;
-let toastTimer, restoreFocus, query="", modeFilter="all";
+let toastTimer, restoreFocus;
 const offline = document.getElementById("recordings") ? JSON.parse($("#recordings").textContent) : null;
 const offlineRuns = offline?.runs || [];
 const dataPath = id=>"/api/runs/"+encodeURIComponent(id);
@@ -172,26 +172,37 @@ function stats(r){
   const evals=usage.evaluations, calls=usage.model_calls;
   const stat=(icon,label,value,unit,note,css="")=>`<div class="stat"><span class="pair">${ico(icon)}${esc(label)}</span><b class="${css}">${value}${unit?` <em>${esc(unit)}</em>`:""}</b><small>${esc(note)}</small></div>`;
   const time=stat("clock","Elapsed time",elapsed(r.updated,r.started),"",terminal(r.state)?"Recorded duration":"At last observation");
-  const cost=stat("coin","Model spend",usage.cost_usd!=null?money(usage.cost_usd):limit.cost_usd===0?"$0 cap":"—","",
+  const cost=stat("coin","Cost recorded",usage.cost_usd!=null?money(usage.cost_usd):limit.cost_usd===0?"$0 cap":"—","",
     calls!=null ? fmt(calls)+" model call"+(calls===1?"":"s"):limit.model_calls===0?"No inference authorized":"Usage unconfirmed");
   const checks=evals!=null||limit.evaluations!=null?stat("runs","Evaluations",fmt(evals),limit.evaluations?" / "+fmt(limit.evaluations):"",elapsed(r.updated,r.started)+" elapsed"):
     stat("runs","Experiments",fmt(r.events.filter(isTrial).length),"","Observed so far");
   const qual=r.plan.key==="archive"&&out?.evidence?.qualification;
   let metrics;
-  if(qual&&qual.metrics?.bytes?.baseline>0){
+  if(r.mode==="native"){
+    const event=r.events.at(-1), ev=event.evidence||{};
+    const count=stat("activity","Events",fmt(r.seq),"","In this snapshot");
+    const used=Object.keys(usage).find(k=>usage[k]>0)||Object.keys(limit)[0];
+    const bill=used?stat("cpu",labelFor(used),fmt(usage[used]),limit[used]?" / "+fmt(limit[used]):"","Reported by host"):stat("eye","Scope","Local","","Read-only journal");
+    metrics=count+(ev.actions!=null?stat("layers","Actions",fmt(ev.actions),"","Requested")+stat("clock","Pending",fmt(ev.pending),"","Unsettled work"):
+      stat("runs","Experiments",fmt(r.events.filter(isTrial).length),"","Recorded")+stat("findings","Decisions",fmt(r.events.filter(e=>e.kind==="decision").length),"","Recorded"))+bill;
+  }else if(qual&&qual.metrics?.bytes?.baseline>0){
     const scores=qual.metrics.bytes, pct=100*scores.mean/scores.baseline;
     metrics=stat("baseline","Baseline",fmt(scores.baseline/1000,2),"kB","Level 1 · fresh logs")+
       stat("done",qual.accepted?"Verified size":"Tested size",fmt(scores.candidate/1000,2),"kB",out.verified.split(" ·")[0]+" · "+fmt(scores.n)+" paired checks")+
       stat("trend","Size reduction",ico(pct>=0?"down":"up")+fmt(Math.abs(pct),1)+"%","",fmt(Math.abs(scores.mean)/1000,2)+" kB "+(pct>=0?"saved":"added")+" per file",pct>=0?"good":"danger")+checks;
   }else{
     metrics=checks+stat("findings","Findings",fmt(findings(r.events).length),"",fmt(r.seq)+" recorded events")+
-      (evals!=null||limit.evaluations!=null ? stat("cpu","Compute units",fmt(usage.compute_units),limit.compute_units?" / "+fmt(limit.compute_units):"",limit.compute_units?"Authorized ceiling":"Reported by host") : time)+cost;
+      (usage.scenario_usd!=null||limit.scenario_usd!=null?stat("coin","Illustrative cost",money(usage.scenario_usd),"","Synthetic price schedule"):
+       usage.prepaid_usd!=null||limit.prepaid_usd!=null?stat("coin","Prepaid cost",money(usage.prepaid_usd),"","Host valuation"):
+       usage.compute_units!=null||limit.compute_units!=null?stat("cpu","Compute units",fmt(usage.compute_units),limit.compute_units?" / "+fmt(limit.compute_units):"",limit.compute_units?"Authorized ceiling":"Reported by host"):stat("chart","Measurements",fmt(measurements(r).length),"","Plotted comparisons"))+
+      (evals==null&&limit.evaluations==null?time:cost);
   }
   return `<section aria-label="Investigation metrics" class="stats">${metrics}</section>`;
 }
 function chart(r){
   const samples=measurements(r), archive=r.plan.key==="archive", metrics=[...new Set(samples.map(e=>JSON.stringify([e.sample.metric,e.sample.unit,e.sample.direction])))];
   const budgets=[...new Set(["compute_units","evaluations","cost_usd","tokens","model_calls",...Object.keys(r.usage)])].filter(k=>r.events.some(e=>Number.isFinite(e.usage?.[k])));
+  if(r.mode==="native"&&!metrics.length&&budgets.length)chartTab="usage";
   const choose=chartTab==="measure"?metrics:budgets;
   const selected=choose.includes(metric)?metric:choose[0];
   const groups=samples.filter(e=>JSON.stringify([e.sample.metric,e.sample.unit,e.sample.direction])===selected);
@@ -234,7 +245,7 @@ function chart(r){
     subtitle=m?cap(m.metric)+(m.unit?" ("+(archive?"kB":m.unit)+")":""):"Measurements";
     footer=archive?"10 development files per level · Lower is better":m?(m.direction==="min"?"Lower":"Higher")+" is better · Observations in recorded order":"Recorded observations";
   }
-  const modes=[["measure","Performance"],["usage","Resources"]];
+  const modes=r.mode==="native"&&!metrics.length?[["usage","Resources"]]:[["measure","Performance"],["usage","Resources"]];
   if(samples.some(e=>e.sample.phase==="baseline")&&budgets.length)modes.push(["gain","Gain vs. cost"]);
   const phase=points.length?`<div class="legend"><span class="pair tight"><i></i>${esc(subtitle)}</span>${baseline!=null?'<span class="pair tight"><i class="base"></i>Baseline</span>':""}</div>${options}
     <div id="plot"></div><div id="tip" class="tip" hidden></div>
@@ -288,8 +299,7 @@ function draw(){
   const left=Math.min(w*.25,Math.max(28,Math.max(...ticks.map(v=>num(v).length))*7+10));
   const right=w-(invoice?18:archive&&!benefit?23:27);
   const y=v=>16+(h-54)*(hi-v)/(hi-lo);
-  const axis=points.map((p,i)=>benefit?p.event.usage[selectedMetric()]:invoice?p.event.seq:i);
-  function selectedMetric(){return plotState.selected;}
+  const axis=points.map((p,i)=>benefit?p.event.usage[plotState.selected]:invoice?p.event.seq:i);
   const scaled=axis.at(-1)>axis[0]&&axis.every((n,i)=>i===0||n>axis[i-1]);
   if(!scaled&&benefit){comparisons(plotState,target);return;}
   const x=i=>points.length===1?(left+right)/2:left+(right-left)*(scaled?(axis[i]-axis[0])/(axis.at(-1)-axis[0]):i/(points.length-1));
@@ -343,7 +353,8 @@ function budget(r){
   }).join("");
   return `<section class="card budget"><div class="cardTitle"><h2>Resource budget</h2>${btn("plan","View plan","","link")}</div>
   ${bars}
-  ${dl([["Model calls",valueFor("model_calls",used.model_calls)],["Tokens",valueFor("tokens",used.tokens)],["Reported cost",money(used.cost_usd)]],"compact")}
+  ${dl(["model_calls","tokens","cost_usd"].filter(k=>!positive.slice(0,3).includes(k)&&(k in used||k in caps)).map(k=>[labelFor(k),valueFor(k,used[k])]),"compact")}
+    ${r.mode==="native"&&!Object.keys(used).length?'<p class="note">This checkpoint carries no usage totals.</p>':""}
   ${r.state==="completed"?"":'<p class="note line">Unsettled work can still incur charges.</p>'}
   <div class="line">${btn("bill","All resources","cpu","link")}</div></section>`;
 }
@@ -354,7 +365,7 @@ function issue(r){
 function decision(r){
   const out=r.outcome,last=r.events.at(-1), result=out||last;
   return `<section class="card decision">
-    <div class="cardTitle"><h2>${ico(out?"findings":"activity","accent")}${out?"Key finding":terminal(r.state)?"Last observation":"Current activity"}</h2>
+    <div class="cardTitle"><h2>${ico(out?"findings":"activity","accent")}${out?r.mode==="native"?"Host outcome":"Key finding":terminal(r.state)?"Last observation":"Current activity"}</h2>
     ${out?statusTag(out.decision):statusTag(r.state)}</div>
     <h3>${esc(result.title)}</h3><p>${esc(out?.summary||last.detail)}</p>
     ${out?dl([["Verification",out.verified],["Authorization",out.approved],["In use",out.active]],"line"):
@@ -428,12 +439,14 @@ function present(){
   const snapshot=playback!=null;
   const scope=snapshot?tag("Replay","violet","replay"):tag(modeName(r.mode),r.mode==="live"?"green":"violet",r.mode==="live"?"activity":"demos");
   const badge=snapshot||r.mode==="example"||!terminal(r.state)?"":statusTag(r.state);
+  const observed=r.mode==="native"?`<p class="notice info">${esc(r.limitation||"Read-only native records. This view cannot control the host.")}</p><br>`:
+    route==="overview"&&info.features.native?`<div class="between notice info"><span class="pair">${ico("eye")}A local workspace is attached.</span>${go("runs","Inspect journals","arrow","link")}</div><br>`:"";
   const note=r.state==="interrupted"||r.state==="failed"||r.state==="cancelled"?
     `<div class="notice">${esc(r.events.at(-1).detail||"Usage can be incomplete.")}</div><br>`:"";
   const summary=heading(r.plan.title,displayObjective(r.plan.objective),runButtons(r),scope+badge);
   const plan=`<div class="between line"><div class="pair note">${ico("layers")}${esc(r.plan.workload)}</div>
     <div class="row">${btn("plan","Plan & limits","target","link")}${btn("export","Report","save","link")}</div></div>`;
-  preserve(summary+(snapshot?playbar():"")+note+stats(r)+`<div class="dashboard">
+  preserve(summary+(snapshot?playbar():"")+observed+note+stats(r)+`<div class="dashboard">
     ${chart(r)}${decision(r)}${activity(r)}
     <div class="stack loose">${budget(r)}${r.outcome?`<section class="card stack"><h2>Next step</h2><p>${esc(r.outcome.next_step)}</p><small>${esc(r.outcome.limitation)}</small></section>`:""}</div>
     </div>`+plan);
@@ -442,7 +455,7 @@ function present(){
 function inspect(n) {
   const e=run.events.find(item=>item.seq===Number(n));
   if(!e)return;
-  if(timer)stopPlay();
+  if(timer){stopPlay();present();}
   const sample=e.sample, out=e.outcome;
   const summary=`<div class="row">${tag("#"+n+" · "+cap(e.kind))}${e.disposition?statusTag(e.disposition):""}${e.actor?tag(e.actor,"violet"):""}</div>
     <p>${esc(e.detail)}</p>
@@ -453,7 +466,7 @@ function inspect(n) {
     <div class="stack line">${dl([["Source",e.source||out?.source||"Local supervisor"],["Observed",e.at],["State",cap(e.state)],["Run",run.recorded_run||run.id]])}</div>
     ${Object.keys(out?.evidence||e.evidence||{}).length?raw("Supporting evidence",out?.evidence||e.evidence):""}
     ${raw("Event record",e)}
-    <div class="actions foot">${btn("event","Previous","back","",Number(n)-1,Number(n)<=1)}${btn("event","Next event","right","",Number(n)+1,Number(n)>=run.seq)}</div>`;
+    <div class="actions foot">${terminal(run.state)||playback!=null?btn("asOf","View at this point","clock","link",n):""}${btn("event","Previous","back","",Number(n)-1,Number(n)<=1)}${btn("event","Next event","right","",Number(n)+1,Number(n)>=run.seq)}</div>`;
   show(e.title,summary);
 }
 function viewPlan(p,launch=false) {
@@ -464,30 +477,6 @@ function viewPlan(p,launch=false) {
     ${launch&&!info.readonly?`<div class="actions foot">${btn("demo","Run demo","play","primary",p.key,!p.available)}</div>`:""}`);
 }
 
-/* History rows link to the original observation. Search never re-runs a job. */
-function rowLink(r,find=false) {
-  if(r.state==="unavailable")return `<div class="listItem">${glyph("help","orange")}An observation is unavailable. Check an intact workspace backup.</div>`;
-  const text=find?r.outcome?.title:r.plan.title;
-  return `<a class="listItem" href="#${urlFor(r.id)}">
-    ${glyph(find?"findings":demoIcon(r.plan.key),find?"":"gray")}
-    <div class="grow"><b>${esc(text)}</b><small>${esc(find?r.plan.title:modeName(r.mode))} · ${esc(date(r.updated))} · ${r.seq} events</small>
-    ${find?`<p class="note">${esc(r.outcome.summary)}</p>`:""}</div>
-    ${statusTag(find?r.outcome.decision:r.state)}${ico("right")}</a>`;
-}
-function filteredRows(){
-  const find=route==="findings";
-  const rows=historyRows.filter(r=>(!find||r.outcome)&&(modeFilter==="all"||r.mode===modeFilter)
-    &&(!query||[r.id,r.plan?.title,r.plan?.objective,r.outcome?.title,r.outcome?.summary,r.outcome?.decision].join(" ").toLowerCase().includes(query.toLowerCase())));
-  const message=query||modeFilter!=="all"?"Try a different search or filter.":"Run an offline example or investigate a registered application.";
-  return rows.length?rows.map(r=>rowLink(r,find)).join(""):empty(find?"findings":"runs",find?"No matching findings":"No matching investigations",message,go("demos","Browse demos","demos"));
-}
-function library(){
-  const find=route==="findings";
-  doc.innerHTML=heading(find?"Findings":"Investigations",find?"Recorded decisions, including reasons to keep an existing approach.":"Inspect a run or replay its observations in order.",info.readonly?"":go("demos","Browse demos","demos"))+`<section class="card"><div class="cardTitle">
-    ${tabs("mode",[["all","All"],["live","Application"],["demo","Demos"]],modeFilter,"Source filter")}
-    <input id="search" type="search" aria-label="Search history" placeholder="Search history" value="${esc(query)}"></div>
-    <div class="list" id="results">${filteredRows()}</div></section>`;
-}
 function catalog(){
   const tile = d=>{
     const saved=historyRows.find(r=>r.plan?.key===d.key&&r.outcome&&r.mode!=="live");
@@ -522,7 +511,7 @@ function networkPage() {
 }
 function exportRun(){
   const r=run;
-  const link=style=>dataPath(r.id)+"/report?style="+style+"&through="+r.seq;
+  const link=style=>dataPath(r.id)+"/report?style="+style+"&through="+r.seq+"&revision="+encodeURIComponent(r.revision);
   const action=(style,title)=>offline?btn("download",title,"save","",style):`<a class="btn" href="${esc(link(style))}" download>${ico("save")}${title}</a>`;
   show("Export report",`<h3>${esc(r.plan.title)}</h3>
     <p>Includes the observations through event ${r.seq} and their evidence references. Check your data policy before sharing.</p>
@@ -538,7 +527,8 @@ function recording(id,n){
   return {...full,seq:n,events,updated:last.at,state:last.state,outcome:last.outcome||null,revision:last.revision,usage};
 }
 async function getRun(id,n) {
-  return offline?recording(id,n):api(dataPath(id)+(n?"?through="+n:""));
+  const pin=n&&id.startsWith("native-")?"&revision="+encodeURIComponent(latest.revision):"";
+  return offline?recording(id,n):api(dataPath(id)+(n?"?through="+n+pin:""));
 }
 async function getHistory() {
   if(offline)return offlineRuns;
@@ -563,7 +553,7 @@ async function seek(n,play=false) {
 }
 function schedule(version){
   clearTimeout(poll);
-  if(!offline&&playback==null&&run&&!terminal(run.state))poll=setTimeout(()=>observe(version),450);
+  if(!offline&&playback==null&&run&&(!terminal(run.state)||run.mode==="native"))poll=setTimeout(()=>observe(version),run.mode==="native"?2200:480);
 }
 async function observe(version) {
   if(version!==generation||playback!=null||!run)return;
@@ -571,7 +561,7 @@ async function observe(version) {
     const data=await getRun(run.id);
     if(version!==generation||playback!=null)return;
     if(stale)fault();
-    if(run.revision!==data.revision&&data.seq>=run.seq){
+    if(run.revision!==data.revision&&(run.mode==="native"||data.seq>=run.seq)){
       const recent=findings(data.events);
       if(recent.length>lastFinding)toast("New finding · "+recent.at(-1).title);
       lastFinding=recent.length;
@@ -583,13 +573,14 @@ async function observe(version) {
 }
 async function navigate(){
   const version=++generation;
+  $("#toast").hidden=true;
   clearTimeout(poll);
   stopPlay();
   menu(false);
   dialog.close();
   playback=latest=run=null;
   chartTab="measure"; metric="";stream="all";seen=6;
-  query="";modeFilter="all";
+
   const [path,params]=location.hash.slice(1).split("?");
   const [page,id]=path.split("/");
   route=page==="run"||Object.hasOwn(pages,page)?page:"overview";
@@ -608,10 +599,15 @@ async function navigate(){
       lastFinding=findings(run.events).length;
       const seq=Number(new URLSearchParams(params).get("at"));
       if(Number.isInteger(seq)&&seq>=1&&seq<=run.seq)await seek(seq);
-      else {present();schedule(version);}
+      else {
+        present();
+        const event=Number(new URLSearchParams(params).get("inspect"));
+        if(Number.isInteger(event)&&event>=1&&event<=run.seq)inspect(event);
+        schedule(version);
+      }
       return;
     }
-    if(route==="runs"||route==="findings")library();
+    if(route==="runs"||route==="findings")library.page();
     if(route==="demos")catalog();
     if(route==="network")networkPage();
     if(route==="connections"&&info.features.connections) {
@@ -664,11 +660,13 @@ async function action(name,value) {
     case "tour":return tour();
     case "data":return show(plotState.subtitle,`<p>${plotState.points.length} plotted observations. Select one to see its source.</p>
       <div class="list">${plotState.points.map(p=>`<button data-act="event" data-v="${p.event.seq}" class="listItem"><span class="grow">#${p.event.seq} · ${esc(p.caption)}</span><b>${esc(p.text)}</b>${ico("right")}</button>`).join("")}</div>`);
-    case "mode":modeFilter=value;return library();
+    case "mode":return library.filter(value);
+    case "older":return library.older();
     case "chart":metric="";chartTab=value;return present();
     case "filter":stream=value;seen=6;return present();
     case "more":seen+=20;return present();
-    case "replay":clearTimeout(poll);return seek(1,true);
+    case "replay":$("#toast").hidden=true;clearTimeout(poll);return seek(1,true);
+    case "asOf":dialog.close();clearTimeout(poll);$("#toast").hidden=true;return seek(Number(value));
     case "prev":return seek(playback-1);
     case "next":return seek(playback+1);
     case "play":return seek(!timer&&playback===latest.seq?1:playback,!timer);
@@ -724,7 +722,7 @@ dialog.addEventListener("close",()=>{
   if(e.target.closest(".point"))hover(null);
 }));
 document.addEventListener("input",e=>{
-  if(e.target.id==="search"){query=e.target.value;$("#results").innerHTML=filteredRows();}
+  if(e.target.id==="search")library.search(e.target.value);
   if(e.target.id==="scrub")stopPlay();
 });
 document.addEventListener("submit",e=>{

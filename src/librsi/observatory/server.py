@@ -21,6 +21,7 @@ from .service import RequestError, Service
 
 LIMIT = 32768
 ASSETS = {
+    "history.js": "text/javascript",
     "goals.js": "text/javascript",
     "index.html": "text/html",
     "app.js": "text/javascript",

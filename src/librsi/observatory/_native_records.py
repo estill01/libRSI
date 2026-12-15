@@ -187,7 +187,7 @@ def _runtime(db: sqlite3.Connection, key: str) -> Document:
         timeline.add(
             "decision" if terminal else "plan" if event.kind == "run_started" else "stage",
             _RUNTIME_TITLES[event.kind],
-            f"{state.action_count} actions requested, {len(state.pending_actions)} pending, "
+            f"{state.action_count} action{'s' if state.action_count != 1 else ''} requested, {len(state.pending_actions)} pending, "
             f"{len(state.failures)} failures.",
             state.status,
             evidence=evidence,

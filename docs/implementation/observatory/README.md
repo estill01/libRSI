@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-09, O-10, O-11, O-26, O-28, O-29, O-30, O-31
+**Frontier** O-28, O-29, O-30, O-31
 
 ```mermaid
 flowchart TD
@@ -142,7 +142,7 @@ Wave | Work | Owner | Needs | Status
 3 | [O-24](#o-24) Demonstrate two independent instances | Network | O-02 | checked
 4 | [O-05](#o-05) Launch and stop on loopback | Runtime | O-03, O-04 | checked
 4 | [O-08](#o-08) Pause, cancel and recover | Runtime | O-03 | checked
-4 | [O-11](#o-11) Publish scoped human and JSON reports | Runtime | O-03 | active
+4 | [O-11](#o-11) Publish scoped human and JSON reports | Runtime | O-03 | checked
 4 | [O-14](#o-14) Run a bounded host investigation | Integration | O-13, O-03 | checked
 4 | [O-15](#o-15) Show autonomous exploration | Demos | O-04, O-13 | measured
 4 | [O-22](#o-22) Test learned routing and fallback | Models | O-02, O-21 | measured
@@ -151,13 +151,13 @@ Wave | Work | Owner | Needs | Status
 5 | [O-23](#o-23) Use a provider in a real workflow | Models | O-14, O-21 | checked
 5 | [O-30](#o-30) Curate and present the catalog | Demos | O-04, O-15, O-16, O-17, O-18, O-19, O-22, O-24 | active
 5 | [O-31](#o-31) Document first use and extension | Integration | O-05, O-12, O-14, O-25 | active
-6 | [O-09](#o-09) Compare measurements and cost | Interface | O-07 | active
-6 | [O-10](#o-10) Replay history without new work | Interface | O-07, O-08 | active
-6 | [O-26](#o-26) Launch from a stated goal | Interface | O-07, O-14, O-15 | active
+6 | [O-09](#o-09) Compare measurements and cost | Interface | O-07 | checked
+6 | [O-10](#o-10) Replay history without new work | Interface | O-07, O-08 | checked
+6 | [O-26](#o-26) Launch from a stated goal | Interface | O-07, O-14, O-15 | checked
 6 | [O-28](#o-28) Configure models with explicit scope | Interface | O-07, O-20, O-21, O-23 | active
 6 | [O-29](#o-29) See what crosses the network | Interface | O-07, O-24, O-25 | active
 6 | [O-33](#o-33) Rebuild and verify the installed experience | Release | O-30, O-31 | planned
-7 | [O-27](#o-27) Make findings discoverable | Interface | O-09, O-10, O-11 | active
+7 | [O-27](#o-27) Make findings discoverable | Interface | O-09, O-10, O-11 | checked
 8 | [O-32](#o-32) Check usability at two widths | Release | O-26, O-27, O-28, O-29, O-30 | planned
 9 | [O-34](#o-34) Assess maintenance readiness | Release | O-06, O-08, O-12, O-32, O-33 | planned
 10 | [O-36](#o-36) Qualify production deployment | Evidence | O-34 | external
@@ -403,6 +403,10 @@ Index substantive findings with decisions, contexts, revisions, constraints and 
 
 The host decides which information may be shared.
 
+- [`reports.py`](../../../src/librsi/observatory/reports.py)
+- [`test_passive_views_and_control_scope`](../../../tests/test_observe_http.py)
+- [`browser-notes.md`](browser-notes.md)
+
 ### O-14
 
 Bind the preview and authorized budget. Drive native evaluation to a terminal recommendation on independent cases with the registered host.
@@ -510,6 +514,9 @@ Connect an interactive experiment plot and evidence details to actual observatio
 
 Missing measurements remain unknown.
 
+- [`app.js`](../../../src/librsi/observatory/static/app.js)
+- [`browser-notes.md`](browser-notes.md)
+
 ### O-10
 
 Support seek, stepping, speed and return to live view. Reconstruct the visible state at a given sequence without future findings.
@@ -517,6 +524,10 @@ Support seek, stepping, speed and return to live view. Reconstruct the visible s
 **Verification** · Inspect a prefix before and after a refresh and compare run and cost counts.
 
 Playback timing can be compressed.
+
+- [`browser-notes.md`](browser-notes.md)
+- [`test_archive_matches_independent_panel_and_recording`](../../../tests/test_observe_workspace.py)
+- [`test_existing_runtime_and_redacted_checked_exports`](../../../tests/test_observe_service.py)
 
 ### O-26
 
@@ -528,6 +539,7 @@ Host authorities and configured adapters determine available controls.
 
 - [`goals.js`](../../../src/librsi/observatory/static/goals.js)
 - [`test_http_preview_is_free_and_retry_never_reopens_used_cases`](../../../tests/test_observe_service.py)
+- [`browser-notes.md`](browser-notes.md)
 
 ### O-28
 
@@ -560,6 +572,9 @@ Provide navigable history, finding details, linked experiments and human and mac
 **Verification** · Inspect a negative result, link back to a trial and retrieve exports.
 
 A later correction cannot edit an earlier snapshot.
+
+- [`history.js`](../../../src/librsi/observatory/static/history.js)
+- [`browser-notes.md`](browser-notes.md)
 
 ### O-32
 

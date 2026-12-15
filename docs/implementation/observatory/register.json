@@ -161,11 +161,14 @@
       "depends_on": [
         "O-07"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Connect an interactive experiment plot and evidence details to actual observations. Show outcomes, resource use, uncertainty, refusal and next step.",
       "verify": "Match browser values to the journal and exercise empty and rejected trials.",
       "limit": "Missing measurements remain unknown.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/static/app.js",
+        "docs/implementation/observatory/browser-notes.md"
+      ]
     },
     {
       "id": "O-10",
@@ -175,11 +178,15 @@
         "O-07",
         "O-08"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Support seek, stepping, speed and return to live view. Reconstruct the visible state at a given sequence without future findings.",
       "verify": "Inspect a prefix before and after a refresh and compare run and cost counts.",
       "limit": "Playback timing can be compressed.",
-      "evidence": []
+      "evidence": [
+        "docs/implementation/observatory/browser-notes.md",
+        "tests/test_observe_workspace.py::test_archive_matches_independent_panel_and_recording",
+        "tests/test_observe_service.py::test_existing_runtime_and_redacted_checked_exports"
+      ]
     },
     {
       "id": "O-11",
@@ -188,11 +195,15 @@
       "depends_on": [
         "O-03"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Index substantive findings with decisions, contexts, revisions, constraints and costs. Export a consistent snapshot with traceable sources.",
       "verify": "Read both reports and compare to the journal including negative and incomplete outcomes.",
       "limit": "The host decides which information may be shared.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/reports.py",
+        "tests/test_observe_http.py::test_passive_views_and_control_scope",
+        "docs/implementation/observatory/browser-notes.md"
+      ]
     },
     {
       "id": "O-12",
@@ -478,13 +489,14 @@
         "O-14",
         "O-15"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Show available targets, interpreted goal, expected measurements, strategy, limits, missing information and start or control a real comparison.",
       "verify": "Drive the goal form in a browser from initial entry to inspection of a result.",
       "limit": "Host authorities and configured adapters determine available controls.",
       "evidence": [
         "src/librsi/observatory/static/goals.js",
-        "tests/test_observe_service.py::test_http_preview_is_free_and_retry_never_reopens_used_cases"
+        "tests/test_observe_service.py::test_http_preview_is_free_and_retry_never_reopens_used_cases",
+        "docs/implementation/observatory/browser-notes.md"
       ]
     },
     {
@@ -496,11 +508,14 @@
         "O-10",
         "O-11"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Provide navigable history, finding details, linked experiments and human and machine reports without replaying work.",
       "verify": "Inspect a negative result, link back to a trial and retrieve exports.",
       "limit": "A later correction cannot edit an earlier snapshot.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/static/history.js",
+        "docs/implementation/observatory/browser-notes.md"
+      ]
     },
     {
       "id": "O-28",

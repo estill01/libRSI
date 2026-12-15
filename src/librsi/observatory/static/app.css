@@ -334,3 +334,17 @@ dialog:has(.reviewFoot) {width:min(690px,calc(100vw - 26px))}
   .measure>b {min-width:45px}
   .dialogBody .reviewFoot {margin:0 -17px -17px;padding:12px 17px}
 }
+
+.findings .itemTitle {font-size:14px}
+.findings .listItem {padding:12px 0}
+.findings .actions {margin-top:5px;gap:16px}
+.findings .listItem small {max-width:92ch;line-height:1.52}
+.findings .listItem .tag {max-width:35%}
+#observed .list {max-height:290px;overflow-y:auto}
+@media(max-width:620px){
+  .findings .top h2 {flex-basis:100%}
+  .findings .listItem {flex-wrap:wrap}
+  .findings .listItem .grow {flex-basis:100%}
+  .findings .listItem .tag {max-width:85%}
+  #search {width:100%}
+}
