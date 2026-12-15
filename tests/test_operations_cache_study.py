@@ -86,3 +86,76 @@ def test_proposal_ties_favor_no_change_then_the_first_ordered_probe():
     assert row["action"] == "lru"
     row = tune("invented", "expert", [1] * 5, 0, [], {}, {})
     assert row["action"] == "mru"
+
+
+def test_nominal_and_stress_match_integer_invoice_for_rejected_revision():
+    from docs.implementation.operations.recursion import cache_report as report
+
+    setup = dict(stream="test", accepted=False, clocks_ns={"recursive": [100_000_000, 80_000_000]})
+    candidate = dict(
+        trials=[["mru", 42], ["fifo", 38]],
+        action="mru",
+        clocks_ns=[20_000_000, 50_000_000],
+        ordinary=dict(observed=[38], rollback=True, clocks_ns=[5_000_000, 1_000_000]),
+    )
+    jobs = [
+        dict(
+            label="example",
+            baseline=40,
+            arms=dict(original=candidate),
+            reference=dict(ordinary=[39, 32]),
+        )
+    ]
+    receipt, details = report.invoice(setup, jobs, "ordinary", "gated", "recursive")
+    assert details == {"switches": 1, "restorations": 1}
+    assert receipt.changes["example"] == -report.UNIT
+    assert receipt.setup == 168 and receipt.evaluations == 170
+    assert receipt.other_cost == 1_268_000_000  # 8 × 0.125 + 0.018 + 0.250
+    assert receipt.stress_cost == 2 * (170 * report.RATE + 268_000_000) + 2_720_000_000
+    candidate["ordinary"]["observed"].append(45)
+    with pytest.raises(ValueError, match="rollback"):
+        report.invoice(setup, jobs, "ordinary", "gated", "recursive")
+
+
+def test_no_imputed_qualifications_service_or_search_costs():
+    from docs.implementation.operations.recursion import cache_report as report
+
+    with pytest.raises(ValueError, match="missing training"):
+        report.gate(dict(stream="test", history=[]))
+    with pytest.raises(ValueError, match="invalid clock"):
+        report.cost(2, 0, 0, 0, [[1, -1]])
+    with pytest.raises(ValueError, match="wrong probes"):
+        report.action(dict(trials=[["lfu", 12], ["lfu", 12]]), 0, "challenger")
+    with pytest.raises(ValueError, match="unearned service"):
+        report.observed(
+            dict(action="lru", ordinary=dict(observed=[8], rollback=False, clocks_ns=[0, 0])),
+            "ordinary",
+            [5, 6],
+        )
+
+
+def test_receipt_rejects_unregistered_panel_and_fabricated_gate():
+    from copy import deepcopy
+
+    from docs.implementation.operations.recursion import cache_collect as collector
+    from docs.implementation.operations.recursion import cache_report as report
+
+    path = collector.HERE / "setup.jsonl.gz"
+    with pytest.raises(ValueError, match="wrong archive"):
+        collector.load(path, "0" * 64, "setup", collector.SCREEN_ROOT)
+    rows, _ = collector.load(
+        path,
+        "f7313eb2338314cecd2061f470a5e439b254f71aa2400da301efb24176cbf97d",
+        "setup",
+        collector.SCREEN_ROOT,
+    )
+    declined = next(r for r in rows if not r["accepted"])
+    assert report.gate(declined) is False
+    altered = deepcopy(declined)
+    altered["accepted"] = True
+    with pytest.raises(ValueError, match="wrong adoption"):
+        report.gate(altered)
+    altered = deepcopy(declined)
+    altered["panels"]["confirmation"] = altered["panels"]["qualification"]
+    with pytest.raises(ValueError, match="reused qualification"):
+        report.gate(altered)

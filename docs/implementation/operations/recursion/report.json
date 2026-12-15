@@ -1,0 +1,1890 @@
+{
+  "accepted": [
+    "trial/0",
+    "trial/1",
+    "trial/2",
+    "trial/3",
+    "trial/4",
+    "trial/5",
+    "trial/6",
+    "trial/8",
+    "trial/9",
+    "trial/10",
+    "trial/12",
+    "trial/14",
+    "trial/15",
+    "trial/16",
+    "trial/17",
+    "trial/18",
+    "trial/19",
+    "trial/20",
+    "trial/21",
+    "trial/22",
+    "trial/23"
+  ],
+  "chosen_rules": {
+    "0": 5,
+    "2": 5,
+    "3": 1,
+    "4": 3,
+    "5": 2,
+    "6": 1,
+    "10": 3,
+    "11": 1,
+    "15": 1,
+    "16": 1,
+    "17": 1
+  },
+  "disagreements": {
+    "gated": {
+      "cover": {
+        "actions": 881,
+        "probe_sets": 2138
+      },
+      "expert": {
+        "actions": 1857,
+        "probe_sets": 3855
+      },
+      "leader": {
+        "actions": 1540,
+        "probe_sets": 4032
+      },
+      "nearest": {
+        "actions": 936,
+        "probe_sets": 2271
+      },
+      "neighbors": {
+        "actions": 817,
+        "probe_sets": 2500
+      },
+      "neighbors3": {
+        "actions": 854,
+        "probe_sets": 4032
+      },
+      "original": {
+        "actions": 2013,
+        "probe_sets": 3405
+      },
+      "pair": {
+        "actions": 982,
+        "probe_sets": 2327
+      },
+      "reinvest": {
+        "actions": 1886,
+        "probe_sets": 4032
+      }
+    },
+    "ungated": {
+      "cover": {
+        "actions": 714,
+        "probe_sets": 1990
+      },
+      "expert": {
+        "actions": 1813,
+        "probe_sets": 3863
+      },
+      "leader": {
+        "actions": 1417,
+        "probe_sets": 4032
+      },
+      "nearest": {
+        "actions": 710,
+        "probe_sets": 1907
+      },
+      "neighbors": {
+        "actions": 616,
+        "probe_sets": 2321
+      },
+      "neighbors3": {
+        "actions": 686,
+        "probe_sets": 4032
+      },
+      "original": {
+        "actions": 2268,
+        "probe_sets": 3885
+      },
+      "pair": {
+        "actions": 776,
+        "probe_sets": 2104
+      },
+      "reinvest": {
+        "actions": 1991,
+        "probe_sets": 4032
+      }
+    }
+  },
+  "jobs_per_stream": 168,
+  "minimum": 0.25,
+  "proposal_attempts": 432,
+  "qualification_wins": {
+    "confirmation": 23,
+    "qualification": 22
+  },
+  "results": {
+    "gated": {
+      "ordinary": {
+        "among_adopters": {
+          "cover": {
+            "calls": 7056,
+            "gross": 34.85034013605442,
+            "net": 34.45408939018141,
+            "other": 515.97263144,
+            "restorations": 165,
+            "setup": 0,
+            "stress": 33.661530456530606,
+            "stress_extra": 2796.14791792,
+            "switches": 2599
+          },
+          "expert": {
+            "calls": 7056,
+            "gross": 32.401643990929706,
+            "net": 32.006133049666666,
+            "other": 513.362600776,
+            "restorations": 208,
+            "setup": 0,
+            "stress": 31.215044195167803,
+            "stress_extra": 2790.961478672,
+            "switches": 2570
+          },
+          "leader": {
+            "calls": 3528,
+            "gross": 29.53061224489796,
+            "net": 29.26838555960998,
+            "other": 484.135745696,
+            "restorations": 206,
+            "setup": 0,
+            "stress": 28.74390410755782,
+            "stress_extra": 1850.37056284,
+            "switches": 2441
+          },
+          "nearest": {
+            "calls": 7056,
+            "gross": 33.740646258503396,
+            "net": 33.34854129794785,
+            "other": 501.34630084,
+            "restorations": 199,
+            "setup": 0,
+            "stress": 32.56429406455102,
+            "stress_extra": 2766.824239424,
+            "switches": 2497
+          },
+          "neighbors": {
+            "calls": 7056,
+            "gross": 33.58871882086167,
+            "net": 33.192318096675734,
+            "other": 516.501754928,
+            "restorations": 215,
+            "setup": 0,
+            "stress": 32.39936723506576,
+            "stress_extra": 2797.53063976,
+            "switches": 2572
+          },
+          "neighbors3": {
+            "calls": 10584,
+            "gross": 34.51190476190476,
+            "net": 33.98538533339229,
+            "other": 534.560543792,
+            "restorations": 231,
+            "setup": 0,
+            "stress": 32.93228916657823,
+            "stress_extra": 3715.32327652,
+            "switches": 2639
+          },
+          "original": {
+            "calls": 7056,
+            "gross": 19.306405895691608,
+            "net": 18.942838948959185,
+            "other": 400.664188072,
+            "restorations": 299,
+            "setup": 0,
+            "stress": 18.215559976099772,
+            "stress_extra": 2565.840216248,
+            "switches": 1936
+          },
+          "pair": {
+            "calls": 7056,
+            "gross": 33.43764172335601,
+            "net": 33.04342888230159,
+            "other": 508.78290324,
+            "restorations": 185,
+            "setup": 0,
+            "stress": 32.25490603379138,
+            "stress_extra": 2781.908609544,
+            "switches": 2554
+          },
+          "recursive": {
+            "calls": 10584,
+            "gross": 34.24886621315192,
+            "net": 33.72432929073923,
+            "other": 527.566262272,
+            "restorations": 198,
+            "setup": 3528,
+            "stress": 32.674944898165535,
+            "stress_extra": 3702.228137,
+            "switches": 2582
+          },
+          "reinvest": {
+            "calls": 10584,
+            "gross": 25.001133786848072,
+            "net": 24.48982999340816,
+            "other": 480.879783256,
+            "restorations": 311,
+            "setup": 0,
+            "stress": 23.467131213814056,
+            "stress_extra": 3608.081294408,
+            "switches": 2309
+          }
+        },
+        "arms": {
+          "cover": {
+            "calls": 8064,
+            "gross": 34.913690476190474,
+            "net": 34.518093588240085,
+            "other": 587.046652216,
+            "restorations": 188,
+            "setup": 0,
+            "stress": 33.72681496447024,
+            "stress_extra": 3190.43541104,
+            "switches": 2956
+          },
+          "expert": {
+            "calls": 8064,
+            "gross": 32.45188492063492,
+            "net": 32.05733386261111,
+            "other": 582.829865952,
+            "restorations": 231,
+            "setup": 0,
+            "stress": 31.268166971164685,
+            "stress_extra": 3181.920906312,
+            "switches": 2919
+          },
+          "leader": {
+            "calls": 4032,
+            "gross": 29.575644841269842,
+            "net": 29.31444373397619,
+            "other": 549.162864608,
+            "restorations": 237,
+            "setup": 0,
+            "stress": 28.7920140121746,
+            "stress_extra": 2106.436638304,
+            "switches": 2768
+          },
+          "nearest": {
+            "calls": 8064,
+            "gross": 33.8968253968254,
+            "net": 33.505428373950394,
+            "other": 570.112796232,
+            "restorations": 225,
+            "setup": 0,
+            "stress": 32.72259824155754,
+            "stress_extra": 3156.371093808,
+            "switches": 2840
+          },
+          "neighbors": {
+            "calls": 8064,
+            "gross": 33.65798611111111,
+            "net": 33.262561105440476,
+            "other": 586.353622864,
+            "restorations": 245,
+            "setup": 0,
+            "stress": 32.471562421545634,
+            "stress_extra": 3189.306693464,
+            "switches": 2919
+          },
+          "neighbors3": {
+            "calls": 12096,
+            "gross": 34.45213293650794,
+            "net": 33.92680445423214,
+            "other": 606.124440536,
+            "restorations": 268,
+            "setup": 0,
+            "stress": 32.87609385839484,
+            "stress_extra": 4236.465122416,
+            "switches": 2990
+          },
+          "original": {
+            "calls": 8064,
+            "gross": 19.283730158730158,
+            "net": 18.921459927111112,
+            "other": 452.673573888,
+            "restorations": 332,
+            "setup": 0,
+            "stress": 18.196787185242062,
+            "stress_extra": 2921.880495216,
+            "switches": 2188
+          },
+          "pair": {
+            "calls": 8064,
+            "gross": 33.46552579365079,
+            "net": 33.07216033450397,
+            "other": 578.04953128,
+            "restorations": 212,
+            "setup": 0,
+            "stress": 32.28533918212698,
+            "stress_extra": 3172.462886384,
+            "switches": 2901
+          },
+          "recursive": {
+            "calls": 12096,
+            "gross": 32.35838293650794,
+            "net": 31.8392521960377,
+            "other": 581.135145576,
+            "restorations": 231,
+            "setup": 4032,
+            "stress": 30.80060696062103,
+            "stress_extra": 4187.8175892,
+            "switches": 2834
+          },
+          "reinvest": {
+            "calls": 12096,
+            "gross": 25.024305555555557,
+            "net": 24.51370011502976,
+            "other": 546.7611362,
+            "restorations": 349,
+            "setup": 0,
+            "stress": 23.492403358228177,
+            "stress_extra": 4117.868523424,
+            "switches": 2627
+          }
+        },
+        "contrasts": {
+          "cover": {
+            "nominal": {
+              "losses": 18,
+              "lower": -7.1001800308995024,
+              "mean": -2.678841392202381,
+              "n": 24,
+              "ties": 0,
+              "upper": 1.7424972464947412,
+              "wins": 6
+            },
+            "stress": {
+              "losses": 21,
+              "lower": -7.326769778962671,
+              "mean": -2.9262080038492067,
+              "n": 24,
+              "ties": 0,
+              "upper": 1.4743537712642591,
+              "wins": 3
+            }
+          },
+          "expert": {
+            "nominal": {
+              "losses": 5,
+              "lower": -4.639765420382089,
+              "mean": -0.21808166657341269,
+              "n": 24,
+              "ties": 0,
+              "upper": 4.203602087235263,
+              "wins": 19
+            },
+            "stress": {
+              "losses": 5,
+              "lower": -4.870793643925252,
+              "mean": -0.4675600105436508,
+              "n": 24,
+              "ties": 0,
+              "upper": 3.93567362283795,
+              "wins": 19
+            }
+          },
+          "leader": {
+            "nominal": {
+              "losses": 4,
+              "lower": -2.0117343266985235,
+              "mean": 2.524808462061508,
+              "n": 24,
+              "ties": 0,
+              "upper": 7.061351250821539,
+              "wins": 20
+            },
+            "stress": {
+              "losses": 4,
+              "lower": -2.510692430030895,
+              "mean": 2.0085929484464287,
+              "n": 24,
+              "ties": 0,
+              "upper": 6.5278783269237515,
+              "wins": 20
+            }
+          },
+          "nearest": {
+            "nominal": {
+              "losses": 14,
+              "lower": -6.284776912413642,
+              "mean": -1.6661761779126985,
+              "n": 24,
+              "ties": 0,
+              "upper": 2.952424556588245,
+              "wins": 10
+            },
+            "stress": {
+              "losses": 15,
+              "lower": -6.521040349188826,
+              "mean": -1.9219912809365078,
+              "n": 24,
+              "ties": 0,
+              "upper": 2.6770577873158095,
+              "wins": 9
+            }
+          },
+          "neighbors": {
+            "nominal": {
+              "losses": 16,
+              "lower": -5.916007932247693,
+              "mean": -1.4233089094027778,
+              "n": 24,
+              "ties": 0,
+              "upper": 3.0693901134421377,
+              "wins": 8
+            },
+            "stress": {
+              "losses": 16,
+              "lower": -6.1441807193337965,
+              "mean": -1.6709554609246031,
+              "n": 24,
+              "ties": 0,
+              "upper": 2.8022697974845903,
+              "wins": 8
+            }
+          },
+          "neighbors3": {
+            "nominal": {
+              "losses": 17,
+              "lower": -6.192299317649121,
+              "mean": -2.0875522581944446,
+              "n": 24,
+              "ties": 0,
+              "upper": 2.017194801260232,
+              "wins": 7
+            },
+            "stress": {
+              "losses": 17,
+              "lower": -6.161800940960329,
+              "mean": -2.0754868977738092,
+              "n": 24,
+              "ties": 0,
+              "upper": 2.0108271454127102,
+              "wins": 7
+            }
+          },
+          "original": {
+            "nominal": {
+              "losses": 3,
+              "lower": 8.577491324280867,
+              "mean": 12.917792268926588,
+              "n": 24,
+              "ties": 0,
+              "upper": 17.25809321357231,
+              "wins": 21
+            },
+            "stress": {
+              "losses": 3,
+              "lower": 8.282348641884603,
+              "mean": 12.60381977537897,
+              "n": 24,
+              "ties": 0,
+              "upper": 16.925290908873333,
+              "wins": 21
+            }
+          },
+          "pair": {
+            "nominal": {
+              "losses": 15,
+              "lower": -5.970743689343099,
+              "mean": -1.2329081384662697,
+              "n": 24,
+              "ties": 0,
+              "upper": 3.5049274124105594,
+              "wins": 9
+            },
+            "stress": {
+              "losses": 16,
+              "lower": -6.202341325252155,
+              "mean": -1.4847322215059524,
+              "n": 24,
+              "ties": 0,
+              "upper": 3.2328768822402503,
+              "wins": 8
+            }
+          },
+          "reinvest": {
+            "nominal": {
+              "losses": 3,
+              "lower": 2.8831691067522742,
+              "mean": 7.325552081007936,
+              "n": 24,
+              "ties": 0,
+              "upper": 11.7679350552636,
+              "wins": 21
+            },
+            "stress": {
+              "losses": 3,
+              "lower": 2.8851281517009446,
+              "mean": 7.308203602392857,
+              "n": 24,
+              "ties": 0,
+              "upper": 11.731279053084771,
+              "wins": 21
+            }
+          },
+          "unchanged": {
+            "nominal": {
+              "losses": 0,
+              "lower": 27.254256011931652,
+              "mean": 31.839252196037698,
+              "n": 24,
+              "ties": 0,
+              "upper": 36.424248380143744,
+              "wins": 24
+            },
+            "stress": {
+              "losses": 0,
+              "lower": 26.238596084112412,
+              "mean": 30.80060696062103,
+              "n": 24,
+              "ties": 0,
+              "upper": 35.362617837129655,
+              "wins": 24
+            }
+          }
+        },
+        "evidence_root": "4d0bd6cd69439406371a28ad037c49fbd2aa6f0a6c5552a16d76d64268533cfc",
+        "reasons": [
+          "insufficient-net-gain/expert",
+          "insufficient-net-gain/leader",
+          "insufficient-net-gain/pair",
+          "insufficient-net-gain/cover",
+          "insufficient-net-gain/nearest",
+          "insufficient-net-gain/neighbors",
+          "insufficient-net-gain/neighbors3"
+        ]
+      },
+      "shifted": {
+        "among_adopters": {
+          "cover": {
+            "calls": 7056,
+            "gross": 13.336451247165533,
+            "net": 12.928668501446712,
+            "other": 556.657526896,
+            "restorations": 821,
+            "setup": 0,
+            "stress": 12.113051165403629,
+            "stress_extra": 2877.49796156,
+            "switches": 2599
+          },
+          "expert": {
+            "calls": 7056,
+            "gross": 3.147675736961451,
+            "net": 2.735868814102041,
+            "other": 570.854823848,
+            "restorations": 1134,
+            "setup": 0,
+            "stress": 1.9121602978934238,
+            "stress_extra": 2906.043645184,
+            "switches": 2570
+          },
+          "leader": {
+            "calls": 3528,
+            "gross": 13.472222222222223,
+            "net": 13.19997111707483,
+            "other": 519.50189896,
+            "restorations": 775,
+            "setup": 0,
+            "stress": 12.655444011698412,
+            "stress_extra": 1921.091627768,
+            "switches": 2441
+          },
+          "nearest": {
+            "calls": 7056,
+            "gross": 9.049036281179138,
+            "net": 8.643555503197279,
+            "other": 548.53618472,
+            "restorations": 959,
+            "setup": 0,
+            "stress": 7.832548450587303,
+            "stress_extra": 2861.232881608,
+            "switches": 2497
+          },
+          "neighbors": {
+            "calls": 7056,
+            "gross": 9.92687074829932,
+            "net": 9.517435665532881,
+            "other": 562.486972,
+            "restorations": 957,
+            "setup": 0,
+            "stress": 8.69840689062585,
+            "stress_extra": 2889.533517872,
+            "switches": 2572
+          },
+          "neighbors3": {
+            "calls": 10584,
+            "gross": 8.405328798185941,
+            "net": 7.8643212141156456,
+            "other": 585.6747566,
+            "restorations": 1055,
+            "setup": 0,
+            "stress": 6.782246797702948,
+            "stress_extra": 3817.558541104,
+            "switches": 2639
+          },
+          "original": {
+            "calls": 7056,
+            "gross": 4.11281179138322,
+            "net": 3.7376838715238097,
+            "other": 441.451301264,
+            "restorations": 956,
+            "setup": 0,
+            "stress": 2.9872831088117913,
+            "stress_extra": 2647.413890848,
+            "switches": 1936
+          },
+          "pair": {
+            "calls": 7056,
+            "gross": 11.683106575963718,
+            "net": 11.27667712482993,
+            "other": 551.8831036,
+            "restorations": 880,
+            "setup": 0,
+            "stress": 10.463722977052155,
+            "stress_extra": 2868.10223336,
+            "switches": 2554
+          },
+          "recursive": {
+            "calls": 10584,
+            "gross": 10.340702947845804,
+            "net": 9.803195592725624,
+            "other": 573.325948864,
+            "restorations": 936,
+            "setup": 3528,
+            "stress": 8.727870924702948,
+            "stress_extra": 3793.745428784,
+            "switches": 2582
+          },
+          "reinvest": {
+            "calls": 10584,
+            "gross": 5.530045351473922,
+            "net": 5.005363307734694,
+            "other": 528.078250312,
+            "restorations": 1072,
+            "setup": 0,
+            "stress": 3.955899178147392,
+            "stress_extra": 3702.509449184,
+            "switches": 2309
+          }
+        },
+        "arms": {
+          "cover": {
+            "calls": 8064,
+            "gross": 13.303075396825395,
+            "net": 12.896039902930555,
+            "other": 633.167111384,
+            "restorations": 932,
+            "setup": 0,
+            "stress": 12.081889003313492,
+            "stress_extra": 3282.656427256,
+            "switches": 2956
+          },
+          "expert": {
+            "calls": 8064,
+            "gross": 3.224206349206349,
+            "net": 2.8134136468730158,
+            "other": 648.316175808,
+            "restorations": 1286,
+            "setup": 0,
+            "stress": 1.9917398038492062,
+            "stress_extra": 3312.988935072,
+            "switches": 2919
+          },
+          "leader": {
+            "calls": 4032,
+            "gross": 13.60639880952381,
+            "net": 13.335334306867063,
+            "other": 588.932074712,
+            "restorations": 877,
+            "setup": 0,
+            "stress": 12.793180334988095,
+            "stress_extra": 2185.964814616,
+            "switches": 2768
+          },
+          "nearest": {
+            "calls": 8064,
+            "gross": 9.247519841269842,
+            "net": 8.843076863099206,
+            "other": 622.714087984,
+            "restorations": 1073,
+            "setup": 0,
+            "stress": 8.03414764786508,
+            "stress_extra": 3261.602595824,
+            "switches": 2840
+          },
+          "neighbors": {
+            "calls": 8064,
+            "gross": 10.180803571428571,
+            "net": 9.77259345587103,
+            "other": 637.903185928,
+            "restorations": 1077,
+            "setup": 0,
+            "stress": 8.956017564369047,
+            "stress_extra": 3292.433994536,
+            "switches": 2919
+          },
+          "neighbors3": {
+            "calls": 12096,
+            "gross": 8.551091269841269,
+            "net": 8.011534588523809,
+            "other": 663.492539072,
+            "restorations": 1193,
+            "setup": 0,
+            "stress": 6.932365690775794,
+            "stress_extra": 4351.20899572,
+            "switches": 2990
+          },
+          "original": {
+            "calls": 8064,
+            "gross": 4.186259920634921,
+            "net": 3.8126410809464284,
+            "other": 498.431161624,
+            "restorations": 1069,
+            "setup": 0,
+            "stress": 3.065271602402778,
+            "stress_extra": 3013.393737488,
+            "switches": 2188
+          },
+          "pair": {
+            "calls": 8064,
+            "gross": 11.731894841269842,
+            "net": 11.326484546359127,
+            "other": 626.61430908,
+            "restorations": 995,
+            "setup": 0,
+            "stress": 10.51557566556746,
+            "stress_extra": 3269.584607352,
+            "switches": 2901
+          },
+          "recursive": {
+            "calls": 12096,
+            "gross": 9.635664682539682,
+            "net": 9.103952056867064,
+            "other": 631.865306712,
+            "restorations": 1049,
+            "setup": 4032,
+            "stress": 8.040143909878969,
+            "stress_extra": 4289.274448656,
+            "switches": 2834
+          },
+          "reinvest": {
+            "calls": 12096,
+            "gross": 5.787202380952381,
+            "net": 5.263384748468254,
+            "other": 600.032694176,
+            "restorations": 1208,
+            "setup": 0,
+            "stress": 4.215655149678571,
+            "stress_extra": 4224.44574232,
+            "switches": 2627
+          }
+        },
+        "contrasts": {
+          "cover": {
+            "nominal": {
+              "losses": 24,
+              "lower": -6.2720210132329095,
+              "mean": -3.792087846063492,
+              "n": 24,
+              "ties": 0,
+              "upper": -1.3121546788940748,
+              "wins": 0
+            },
+            "stress": {
+              "losses": 24,
+              "lower": -6.509153937897005,
+              "mean": -4.041745093434524,
+              "n": 24,
+              "ties": 0,
+              "upper": -1.5743362489720423,
+              "wins": 0
+            }
+          },
+          "expert": {
+            "nominal": {
+              "losses": 2,
+              "lower": 3.4214682594882646,
+              "mean": 6.290538409994047,
+              "n": 24,
+              "ties": 0,
+              "upper": 9.15960856049983,
+              "wins": 22
+            },
+            "stress": {
+              "losses": 2,
+              "lower": 3.189726640610891,
+              "mean": 6.048404106029762,
+              "n": 24,
+              "ties": 0,
+              "upper": 8.907081571448634,
+              "wins": 22
+            }
+          },
+          "leader": {
+            "nominal": {
+              "losses": 21,
+              "lower": -7.050263446446404,
+              "mean": -4.23138225,
+              "n": 24,
+              "ties": 0,
+              "upper": -1.4125010535535965,
+              "wins": 3
+            },
+            "stress": {
+              "losses": 23,
+              "lower": -7.559772299490214,
+              "mean": -4.753036425109127,
+              "n": 24,
+              "ties": 0,
+              "upper": -1.9463005507280406,
+              "wins": 1
+            }
+          },
+          "nearest": {
+            "nominal": {
+              "losses": 12,
+              "lower": -2.7431077804355892,
+              "mean": 0.2608751937678571,
+              "n": 24,
+              "ties": 0,
+              "upper": 3.264858167971304,
+              "wins": 12
+            },
+            "stress": {
+              "losses": 13,
+              "lower": -2.982129404969391,
+              "mean": 0.005996262013888889,
+              "n": 24,
+              "ties": 0,
+              "upper": 2.9941219289971692,
+              "wins": 11
+            }
+          },
+          "neighbors": {
+            "nominal": {
+              "losses": 15,
+              "lower": -3.454493046322691,
+              "mean": -0.6686413990039682,
+              "n": 24,
+              "ties": 0,
+              "upper": 2.1172102483147546,
+              "wins": 9
+            },
+            "stress": {
+              "losses": 16,
+              "lower": -3.686437062898067,
+              "mean": -0.9158736544900794,
+              "n": 24,
+              "ties": 0,
+              "upper": 1.8546897539179084,
+              "wins": 8
+            }
+          },
+          "neighbors3": {
+            "nominal": {
+              "losses": 7,
+              "lower": -1.7390666243674735,
+              "mean": 1.092417468343254,
+              "n": 24,
+              "ties": 0,
+              "upper": 3.923901561053982,
+              "wins": 17
+            },
+            "stress": {
+              "losses": 7,
+              "lower": -1.7115761149776516,
+              "mean": 1.1077782191031746,
+              "n": 24,
+              "ties": 0,
+              "upper": 3.9271325531840007,
+              "wins": 17
+            }
+          },
+          "original": {
+            "nominal": {
+              "losses": 4,
+              "lower": 2.4938061046191784,
+              "mean": 5.291310975920635,
+              "n": 24,
+              "ties": 0,
+              "upper": 8.088815847222092,
+              "wins": 20
+            },
+            "stress": {
+              "losses": 4,
+              "lower": 2.1888425518157004,
+              "mean": 4.974872307476191,
+              "n": 24,
+              "ties": 0,
+              "upper": 7.7609020631366805,
+              "wins": 20
+            }
+          },
+          "pair": {
+            "nominal": {
+              "losses": 20,
+              "lower": -4.972796962838202,
+              "mean": -2.2225324894920635,
+              "n": 24,
+              "ties": 0,
+              "upper": 0.5277319838540744,
+              "wins": 4
+            },
+            "stress": {
+              "losses": 20,
+              "lower": -5.210930921061656,
+              "mean": -2.475431755688492,
+              "n": 24,
+              "ties": 0,
+              "upper": 0.26006740968467196,
+              "wins": 4
+            }
+          },
+          "reinvest": {
+            "nominal": {
+              "losses": 4,
+              "lower": 0.6239438471738187,
+              "mean": 3.840567308398809,
+              "n": 24,
+              "ties": 0,
+              "upper": 7.0571907696238005,
+              "wins": 20
+            },
+            "stress": {
+              "losses": 4,
+              "lower": 0.6218847888252234,
+              "mean": 3.824488760200397,
+              "n": 24,
+              "ties": 0,
+              "upper": 7.0270927315755705,
+              "wins": 20
+            }
+          },
+          "unchanged": {
+            "nominal": {
+              "losses": 1,
+              "lower": 5.3636213371327575,
+              "mean": 9.103952056867064,
+              "n": 24,
+              "ties": 0,
+              "upper": 12.84428277660137,
+              "wins": 23
+            },
+            "stress": {
+              "losses": 1,
+              "lower": 4.306537631784365,
+              "mean": 8.040143909878969,
+              "n": 24,
+              "ties": 0,
+              "upper": 11.773750187973572,
+              "wins": 23
+            }
+          }
+        },
+        "evidence_root": "5956e9d1627b68e9527f05905e2d3ead9667223f2f936e5ebb93691f1fb61034",
+        "reasons": [
+          "insufficient-net-gain/leader",
+          "insufficient-net-gain/pair",
+          "insufficient-net-gain/cover",
+          "insufficient-net-gain/nearest",
+          "insufficient-net-gain/neighbors",
+          "insufficient-net-gain/neighbors3"
+        ]
+      }
+    },
+    "ungated": {
+      "ordinary": {
+        "among_adopters": {
+          "cover": {
+            "calls": 7056,
+            "gross": 34.85034013605442,
+            "net": 34.45408939018141,
+            "other": 515.97263144,
+            "restorations": 165,
+            "setup": 0,
+            "stress": 33.661530456530606,
+            "stress_extra": 2796.14791792,
+            "switches": 2599
+          },
+          "expert": {
+            "calls": 7056,
+            "gross": 32.401643990929706,
+            "net": 32.006133049666666,
+            "other": 513.362600776,
+            "restorations": 208,
+            "setup": 0,
+            "stress": 31.215044195167803,
+            "stress_extra": 2790.961478672,
+            "switches": 2570
+          },
+          "leader": {
+            "calls": 3528,
+            "gross": 29.53061224489796,
+            "net": 29.26838555960998,
+            "other": 484.135745696,
+            "restorations": 206,
+            "setup": 0,
+            "stress": 28.74390410755782,
+            "stress_extra": 1850.37056284,
+            "switches": 2441
+          },
+          "nearest": {
+            "calls": 7056,
+            "gross": 33.740646258503396,
+            "net": 33.34854129794785,
+            "other": 501.34630084,
+            "restorations": 199,
+            "setup": 0,
+            "stress": 32.56429406455102,
+            "stress_extra": 2766.824239424,
+            "switches": 2497
+          },
+          "neighbors": {
+            "calls": 7056,
+            "gross": 33.58871882086167,
+            "net": 33.192318096675734,
+            "other": 516.501754928,
+            "restorations": 215,
+            "setup": 0,
+            "stress": 32.39936723506576,
+            "stress_extra": 2797.53063976,
+            "switches": 2572
+          },
+          "neighbors3": {
+            "calls": 10584,
+            "gross": 34.51190476190476,
+            "net": 33.98538533339229,
+            "other": 534.560543792,
+            "restorations": 231,
+            "setup": 0,
+            "stress": 32.93228916657823,
+            "stress_extra": 3715.32327652,
+            "switches": 2639
+          },
+          "original": {
+            "calls": 7056,
+            "gross": 19.306405895691608,
+            "net": 18.942838948959185,
+            "other": 400.664188072,
+            "restorations": 299,
+            "setup": 0,
+            "stress": 18.215559976099772,
+            "stress_extra": 2565.840216248,
+            "switches": 1936
+          },
+          "pair": {
+            "calls": 7056,
+            "gross": 33.43764172335601,
+            "net": 33.04342888230159,
+            "other": 508.78290324,
+            "restorations": 185,
+            "setup": 0,
+            "stress": 32.25490603379138,
+            "stress_extra": 2781.908609544,
+            "switches": 2554
+          },
+          "recursive": {
+            "calls": 10584,
+            "gross": 34.24886621315192,
+            "net": 33.72432929073923,
+            "other": 527.566262272,
+            "restorations": 198,
+            "setup": 3528,
+            "stress": 32.674944898165535,
+            "stress_extra": 3702.228137,
+            "switches": 2582
+          },
+          "reinvest": {
+            "calls": 10584,
+            "gross": 25.001133786848072,
+            "net": 24.48982999340816,
+            "other": 480.879783256,
+            "restorations": 311,
+            "setup": 0,
+            "stress": 23.467131213814056,
+            "stress_extra": 3608.081294408,
+            "switches": 2309
+          }
+        },
+        "arms": {
+          "cover": {
+            "calls": 8064,
+            "gross": 34.913690476190474,
+            "net": 34.518093588240085,
+            "other": 587.046652216,
+            "restorations": 188,
+            "setup": 0,
+            "stress": 33.72681496447024,
+            "stress_extra": 3190.43541104,
+            "switches": 2956
+          },
+          "expert": {
+            "calls": 8064,
+            "gross": 32.45188492063492,
+            "net": 32.05733386261111,
+            "other": 582.829865952,
+            "restorations": 231,
+            "setup": 0,
+            "stress": 31.268166971164685,
+            "stress_extra": 3181.920906312,
+            "switches": 2919
+          },
+          "leader": {
+            "calls": 4032,
+            "gross": 29.575644841269842,
+            "net": 29.31444373397619,
+            "other": 549.162864608,
+            "restorations": 237,
+            "setup": 0,
+            "stress": 28.7920140121746,
+            "stress_extra": 2106.436638304,
+            "switches": 2768
+          },
+          "nearest": {
+            "calls": 8064,
+            "gross": 33.8968253968254,
+            "net": 33.505428373950394,
+            "other": 570.112796232,
+            "restorations": 225,
+            "setup": 0,
+            "stress": 32.72259824155754,
+            "stress_extra": 3156.371093808,
+            "switches": 2840
+          },
+          "neighbors": {
+            "calls": 8064,
+            "gross": 33.65798611111111,
+            "net": 33.262561105440476,
+            "other": 586.353622864,
+            "restorations": 245,
+            "setup": 0,
+            "stress": 32.471562421545634,
+            "stress_extra": 3189.306693464,
+            "switches": 2919
+          },
+          "neighbors3": {
+            "calls": 12096,
+            "gross": 34.45213293650794,
+            "net": 33.92680445423214,
+            "other": 606.124440536,
+            "restorations": 268,
+            "setup": 0,
+            "stress": 32.87609385839484,
+            "stress_extra": 4236.465122416,
+            "switches": 2990
+          },
+          "original": {
+            "calls": 8064,
+            "gross": 19.283730158730158,
+            "net": 18.921459927111112,
+            "other": 452.673573888,
+            "restorations": 332,
+            "setup": 0,
+            "stress": 18.196787185242062,
+            "stress_extra": 2921.880495216,
+            "switches": 2188
+          },
+          "pair": {
+            "calls": 8064,
+            "gross": 33.46552579365079,
+            "net": 33.07216033450397,
+            "other": 578.04953128,
+            "restorations": 212,
+            "setup": 0,
+            "stress": 32.28533918212698,
+            "stress_extra": 3172.462886384,
+            "switches": 2901
+          },
+          "recursive": {
+            "calls": 12096,
+            "gross": 34.316716269841265,
+            "net": 33.793423258994046,
+            "other": 597.917419736,
+            "restorations": 224,
+            "setup": 4032,
+            "stress": 32.74645587015079,
+            "stress_extra": 4221.372511816,
+            "switches": 2925
+          },
+          "reinvest": {
+            "calls": 12096,
+            "gross": 25.024305555555557,
+            "net": 24.51370011502976,
+            "other": 546.7611362,
+            "restorations": 349,
+            "setup": 0,
+            "stress": 23.492403358228177,
+            "stress_extra": 4117.868523424,
+            "switches": 2627
+          }
+        },
+        "contrasts": {
+          "cover": {
+            "nominal": {
+              "losses": 17,
+              "lower": -1.8739997828156962,
+              "mean": -0.7246703292460318,
+              "n": 24,
+              "ties": 0,
+              "upper": 0.4246591243236327,
+              "wins": 7
+            },
+            "stress": {
+              "losses": 20,
+              "lower": -2.126152790080914,
+              "mean": -0.9803590943194445,
+              "n": 24,
+              "ties": 0,
+              "upper": 0.16543460144202515,
+              "wins": 4
+            }
+          },
+          "expert": {
+            "nominal": {
+              "losses": 2,
+              "lower": 0.5133300981858718,
+              "mean": 1.7360893963829365,
+              "n": 24,
+              "ties": 0,
+              "upper": 2.958848694580001,
+              "wins": 22
+            },
+            "stress": {
+              "losses": 2,
+              "lower": 0.2560764807229197,
+              "mean": 1.4782888989861112,
+              "n": 24,
+              "ties": 0,
+              "upper": 2.7005013172493024,
+              "wins": 22
+            }
+          },
+          "leader": {
+            "nominal": {
+              "losses": 1,
+              "lower": 2.8311366621479754,
+              "mean": 4.4789795250178575,
+              "n": 24,
+              "ties": 0,
+              "upper": 6.126822387887739,
+              "wins": 23
+            },
+            "stress": {
+              "losses": 1,
+              "lower": 2.305827668193806,
+              "mean": 3.9544418579761906,
+              "n": 24,
+              "ties": 0,
+              "upper": 5.603056047758575,
+              "wins": 23
+            }
+          },
+          "nearest": {
+            "nominal": {
+              "losses": 14,
+              "lower": -0.8937763967497699,
+              "mean": 0.2879948850436508,
+              "n": 24,
+              "ties": 0,
+              "upper": 1.4697661668370716,
+              "wins": 10
+            },
+            "stress": {
+              "losses": 15,
+              "lower": -1.1575822108896137,
+              "mean": 0.023857628593253966,
+              "n": 24,
+              "ties": 0,
+              "upper": 1.2052974680761215,
+              "wins": 9
+            }
+          },
+          "neighbors": {
+            "nominal": {
+              "losses": 15,
+              "lower": -0.8446874297113539,
+              "mean": 0.5308621535535714,
+              "n": 24,
+              "ties": 0,
+              "upper": 1.9064117368184967,
+              "wins": 9
+            },
+            "stress": {
+              "losses": 15,
+              "lower": -1.0970425918835172,
+              "mean": 0.27489344860515874,
+              "n": 24,
+              "ties": 0,
+              "upper": 1.6468294890938346,
+              "wins": 9
+            }
+          },
+          "neighbors3": {
+            "nominal": {
+              "losses": 16,
+              "lower": -1.1058919595168581,
+              "mean": -0.13338119523809525,
+              "n": 24,
+              "ties": 0,
+              "upper": 0.8391295690406675,
+              "wins": 8
+            },
+            "stress": {
+              "losses": 16,
+              "lower": -1.099273138110402,
+              "mean": -0.12963798824404762,
+              "n": 24,
+              "ties": 0,
+              "upper": 0.8399971616223068,
+              "wins": 8
+            }
+          },
+          "original": {
+            "nominal": {
+              "losses": 0,
+              "lower": 13.329395328066255,
+              "mean": 14.871963331882936,
+              "n": 24,
+              "ties": 0,
+              "upper": 16.414531335699618,
+              "wins": 24
+            },
+            "stress": {
+              "losses": 0,
+              "lower": 13.012884147421786,
+              "mean": 14.54966868490873,
+              "n": 24,
+              "ties": 0,
+              "upper": 16.086453222395672,
+              "wins": 24
+            }
+          },
+          "pair": {
+            "nominal": {
+              "losses": 13,
+              "lower": -1.5568354914387312,
+              "mean": 0.7212629244900794,
+              "n": 24,
+              "ties": 0,
+              "upper": 2.99936134041889,
+              "wins": 11
+            },
+            "stress": {
+              "losses": 14,
+              "lower": -1.8110757669514177,
+              "mean": 0.46111668802380956,
+              "n": 24,
+              "ties": 0,
+              "upper": 2.733309142999037,
+              "wins": 10
+            }
+          },
+          "reinvest": {
+            "nominal": {
+              "losses": 0,
+              "lower": 7.781799050973047,
+              "mean": 9.279723143964285,
+              "n": 24,
+              "ties": 0,
+              "upper": 10.777647236955524,
+              "wins": 24
+            },
+            "stress": {
+              "losses": 0,
+              "lower": 7.7565784545965375,
+              "mean": 9.25405251192262,
+              "n": 24,
+              "ties": 0,
+              "upper": 10.751526569248702,
+              "wins": 24
+            }
+          },
+          "unchanged": {
+            "nominal": {
+              "losses": 0,
+              "lower": 31.769921438240047,
+              "mean": 33.793423258994046,
+              "n": 24,
+              "ties": 0,
+              "upper": 35.816925079748046,
+              "wins": 24
+            },
+            "stress": {
+              "losses": 0,
+              "lower": 30.72617634962031,
+              "mean": 32.7464558701508,
+              "n": 24,
+              "ties": 0,
+              "upper": 34.766735390681276,
+              "wins": 24
+            }
+          }
+        },
+        "evidence_root": "cdafe5a08c2262fceee527f8ba83b55e257b616c9fc2f060d9752367b8481edc",
+        "reasons": [
+          "insufficient-net-gain/pair",
+          "insufficient-net-gain/cover",
+          "insufficient-net-gain/nearest",
+          "insufficient-net-gain/neighbors",
+          "insufficient-net-gain/neighbors3"
+        ]
+      },
+      "shifted": {
+        "among_adopters": {
+          "cover": {
+            "calls": 7056,
+            "gross": 13.336451247165533,
+            "net": 12.928668501446712,
+            "other": 556.657526896,
+            "restorations": 821,
+            "setup": 0,
+            "stress": 12.113051165403629,
+            "stress_extra": 2877.49796156,
+            "switches": 2599
+          },
+          "expert": {
+            "calls": 7056,
+            "gross": 3.147675736961451,
+            "net": 2.735868814102041,
+            "other": 570.854823848,
+            "restorations": 1134,
+            "setup": 0,
+            "stress": 1.9121602978934238,
+            "stress_extra": 2906.043645184,
+            "switches": 2570
+          },
+          "leader": {
+            "calls": 3528,
+            "gross": 13.472222222222223,
+            "net": 13.19997111707483,
+            "other": 519.50189896,
+            "restorations": 775,
+            "setup": 0,
+            "stress": 12.655444011698412,
+            "stress_extra": 1921.091627768,
+            "switches": 2441
+          },
+          "nearest": {
+            "calls": 7056,
+            "gross": 9.049036281179138,
+            "net": 8.643555503197279,
+            "other": 548.53618472,
+            "restorations": 959,
+            "setup": 0,
+            "stress": 7.832548450587303,
+            "stress_extra": 2861.232881608,
+            "switches": 2497
+          },
+          "neighbors": {
+            "calls": 7056,
+            "gross": 9.92687074829932,
+            "net": 9.517435665532881,
+            "other": 562.486972,
+            "restorations": 957,
+            "setup": 0,
+            "stress": 8.69840689062585,
+            "stress_extra": 2889.533517872,
+            "switches": 2572
+          },
+          "neighbors3": {
+            "calls": 10584,
+            "gross": 8.405328798185941,
+            "net": 7.8643212141156456,
+            "other": 585.6747566,
+            "restorations": 1055,
+            "setup": 0,
+            "stress": 6.782246797702948,
+            "stress_extra": 3817.558541104,
+            "switches": 2639
+          },
+          "original": {
+            "calls": 7056,
+            "gross": 4.11281179138322,
+            "net": 3.7376838715238097,
+            "other": 441.451301264,
+            "restorations": 956,
+            "setup": 0,
+            "stress": 2.9872831088117913,
+            "stress_extra": 2647.413890848,
+            "switches": 1936
+          },
+          "pair": {
+            "calls": 7056,
+            "gross": 11.683106575963718,
+            "net": 11.27667712482993,
+            "other": 551.8831036,
+            "restorations": 880,
+            "setup": 0,
+            "stress": 10.463722977052155,
+            "stress_extra": 2868.10223336,
+            "switches": 2554
+          },
+          "recursive": {
+            "calls": 10584,
+            "gross": 10.340702947845804,
+            "net": 9.803195592725624,
+            "other": 573.325948864,
+            "restorations": 936,
+            "setup": 3528,
+            "stress": 8.727870924702948,
+            "stress_extra": 3793.745428784,
+            "switches": 2582
+          },
+          "reinvest": {
+            "calls": 10584,
+            "gross": 5.530045351473922,
+            "net": 5.005363307734694,
+            "other": 528.078250312,
+            "restorations": 1072,
+            "setup": 0,
+            "stress": 3.955899178147392,
+            "stress_extra": 3702.509449184,
+            "switches": 2309
+          }
+        },
+        "arms": {
+          "cover": {
+            "calls": 8064,
+            "gross": 13.303075396825395,
+            "net": 12.896039902930555,
+            "other": 633.167111384,
+            "restorations": 932,
+            "setup": 0,
+            "stress": 12.081889003313492,
+            "stress_extra": 3282.656427256,
+            "switches": 2956
+          },
+          "expert": {
+            "calls": 8064,
+            "gross": 3.224206349206349,
+            "net": 2.8134136468730158,
+            "other": 648.316175808,
+            "restorations": 1286,
+            "setup": 0,
+            "stress": 1.9917398038492062,
+            "stress_extra": 3312.988935072,
+            "switches": 2919
+          },
+          "leader": {
+            "calls": 4032,
+            "gross": 13.60639880952381,
+            "net": 13.335334306867063,
+            "other": 588.932074712,
+            "restorations": 877,
+            "setup": 0,
+            "stress": 12.793180334988095,
+            "stress_extra": 2185.964814616,
+            "switches": 2768
+          },
+          "nearest": {
+            "calls": 8064,
+            "gross": 9.247519841269842,
+            "net": 8.843076863099206,
+            "other": 622.714087984,
+            "restorations": 1073,
+            "setup": 0,
+            "stress": 8.03414764786508,
+            "stress_extra": 3261.602595824,
+            "switches": 2840
+          },
+          "neighbors": {
+            "calls": 8064,
+            "gross": 10.180803571428571,
+            "net": 9.77259345587103,
+            "other": 637.903185928,
+            "restorations": 1077,
+            "setup": 0,
+            "stress": 8.956017564369047,
+            "stress_extra": 3292.433994536,
+            "switches": 2919
+          },
+          "neighbors3": {
+            "calls": 12096,
+            "gross": 8.551091269841269,
+            "net": 8.011534588523809,
+            "other": 663.492539072,
+            "restorations": 1193,
+            "setup": 0,
+            "stress": 6.932365690775794,
+            "stress_extra": 4351.20899572,
+            "switches": 2990
+          },
+          "original": {
+            "calls": 8064,
+            "gross": 4.186259920634921,
+            "net": 3.8126410809464284,
+            "other": 498.431161624,
+            "restorations": 1069,
+            "setup": 0,
+            "stress": 3.065271602402778,
+            "stress_extra": 3013.393737488,
+            "switches": 2188
+          },
+          "pair": {
+            "calls": 8064,
+            "gross": 11.731894841269842,
+            "net": 11.326484546359127,
+            "other": 626.61430908,
+            "restorations": 995,
+            "setup": 0,
+            "stress": 10.51557566556746,
+            "stress_extra": 3269.584607352,
+            "switches": 2901
+          },
+          "recursive": {
+            "calls": 12096,
+            "gross": 10.482142857142856,
+            "net": 9.946162113109127,
+            "other": 649.074359944,
+            "restorations": 1049,
+            "setup": 4032,
+            "stress": 8.87381987189881,
+            "stress_extra": 4323.68391656,
+            "switches": 2925
+          },
+          "reinvest": {
+            "calls": 12096,
+            "gross": 5.787202380952381,
+            "net": 5.263384748468254,
+            "other": 600.032694176,
+            "restorations": 1208,
+            "setup": 0,
+            "stress": 4.215655149678571,
+            "stress_extra": 4224.44574232,
+            "switches": 2627
+          }
+        },
+        "contrasts": {
+          "cover": {
+            "nominal": {
+              "losses": 23,
+              "lower": -4.987728482194372,
+              "mean": -2.9498777898214286,
+              "n": 24,
+              "ties": 0,
+              "upper": -0.9120270974484851,
+              "wins": 1
+            },
+            "stress": {
+              "losses": 23,
+              "lower": -5.247743811703892,
+              "mean": -3.2080691314146823,
+              "n": 24,
+              "ties": 0,
+              "upper": -1.1683944511254727,
+              "wins": 1
+            }
+          },
+          "expert": {
+            "nominal": {
+              "losses": 1,
+              "lower": 4.816246474865895,
+              "mean": 7.1327484662361105,
+              "n": 24,
+              "ties": 0,
+              "upper": 9.449250457606327,
+              "wins": 23
+            },
+            "stress": {
+              "losses": 1,
+              "lower": 4.562749019697514,
+              "mean": 6.8820800680496035,
+              "n": 24,
+              "ties": 0,
+              "upper": 9.201411116401694,
+              "wins": 23
+            }
+          },
+          "leader": {
+            "nominal": {
+              "losses": 21,
+              "lower": -5.553603035499865,
+              "mean": -3.3891721937579367,
+              "n": 24,
+              "ties": 0,
+              "upper": -1.224741352016008,
+              "wins": 3
+            },
+            "stress": {
+              "losses": 23,
+              "lower": -6.085643004423448,
+              "mean": -3.9193604630892858,
+              "n": 24,
+              "ties": 0,
+              "upper": -1.7530779217551227,
+              "wins": 1
+            }
+          },
+          "nearest": {
+            "nominal": {
+              "losses": 11,
+              "lower": -1.1259665120413171,
+              "mean": 1.1030852500099206,
+              "n": 24,
+              "ties": 0,
+              "upper": 3.3321370120611586,
+              "wins": 13
+            },
+            "stress": {
+              "losses": 12,
+              "lower": -1.3859813002603933,
+              "mean": 0.8396722240337301,
+              "n": 24,
+              "ties": 0,
+              "upper": 3.0653257483278535,
+              "wins": 12
+            }
+          },
+          "neighbors": {
+            "nominal": {
+              "losses": 14,
+              "lower": -1.692783883538434,
+              "mean": 0.17356865723809523,
+              "n": 24,
+              "ties": 0,
+              "upper": 2.0399211980146243,
+              "wins": 10
+            },
+            "stress": {
+              "losses": 16,
+              "lower": -1.9476547194430953,
+              "mean": -0.08219769247023809,
+              "n": 24,
+              "ties": 0,
+              "upper": 1.783259334502619,
+              "wins": 8
+            }
+          },
+          "neighbors3": {
+            "nominal": {
+              "losses": 5,
+              "lower": -0.22294012341379577,
+              "mean": 1.9346275245853173,
+              "n": 24,
+              "ties": 0,
+              "upper": 4.0921951725844306,
+              "wins": 19
+            },
+            "stress": {
+              "losses": 5,
+              "lower": -0.21743105334573745,
+              "mean": 1.941454181123016,
+              "n": 24,
+              "ties": 0,
+              "upper": 4.100339415591769,
+              "wins": 19
+            }
+          },
+          "original": {
+            "nominal": {
+              "losses": 1,
+              "lower": 3.8853607968457298,
+              "mean": 6.133521032162699,
+              "n": 24,
+              "ties": 0,
+              "upper": 8.381681267479667,
+              "wins": 23
+            },
+            "stress": {
+              "losses": 1,
+              "lower": 3.5609699307737204,
+              "mean": 5.808548269496032,
+              "n": 24,
+              "ties": 0,
+              "upper": 8.056126608218342,
+              "wins": 23
+            }
+          },
+          "pair": {
+            "nominal": {
+              "losses": 19,
+              "lower": -3.5526344852724168,
+              "mean": -1.38032243325,
+              "n": 24,
+              "ties": 0,
+              "upper": 0.7919896187724165,
+              "wins": 5
+            },
+            "stress": {
+              "losses": 19,
+              "lower": -3.8121189522464975,
+              "mean": -1.6417557936686509,
+              "n": 24,
+              "ties": 0,
+              "upper": 0.528607364909196,
+              "wins": 5
+            }
+          },
+          "reinvest": {
+            "nominal": {
+              "losses": 1,
+              "lower": 2.184870328488618,
+              "mean": 4.682777364640873,
+              "n": 24,
+              "ties": 0,
+              "upper": 7.180684400793127,
+              "wins": 23
+            },
+            "stress": {
+              "losses": 1,
+              "lower": 2.1603680821958795,
+              "mean": 4.658164722220238,
+              "n": 24,
+              "ties": 0,
+              "upper": 7.155961362244597,
+              "wins": 23
+            }
+          },
+          "unchanged": {
+            "nominal": {
+              "losses": 1,
+              "lower": 6.540542604607144,
+              "mean": 9.946162113109127,
+              "n": 24,
+              "ties": 0,
+              "upper": 13.351781621611108,
+              "wins": 23
+            },
+            "stress": {
+              "losses": 1,
+              "lower": 5.463951710618702,
+              "mean": 8.87381987189881,
+              "n": 24,
+              "ties": 0,
+              "upper": 12.283688033178917,
+              "wins": 23
+            }
+          }
+        },
+        "evidence_root": "b4a0394b95ba0d3c1ebdcea0d3e4772312844e721a56f3c042e63f6f8563e938",
+        "reasons": [
+          "insufficient-net-gain/leader",
+          "insufficient-net-gain/pair",
+          "insufficient-net-gain/cover",
+          "insufficient-net-gain/nearest",
+          "insufficient-net-gain/neighbors",
+          "insufficient-net-gain/neighbors3"
+        ]
+      }
+    }
+  },
+  "screen": "eb133478df88c6cabd0ad7c7379463f8f6f5fe61b16520bd1d2351efb12d8be7",
+  "setup": "f7313eb2338314cecd2061f470a5e439b254f71aa2400da301efb24176cbf97d",
+  "setup_ns": [
+    1462754393,
+    1508081556
+  ],
+  "simultaneous_intervals": 80,
+  "streams": 24,
+  "terminal": "4b233e24866377bd0938116ffc740eaa5a1d033cab236eeccfd86f7b6a0bf532",
+  "terminal_ns": [
+    37443972910,
+    37594088077
+  ]
+}

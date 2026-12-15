@@ -685,9 +685,14 @@
       ],
       "acceptance": "Where viable, run a bounded matched comparison. Include failed proposals, reinvestment, training, qualification, reuse, drift and monitoring. Retain all attempts.",
       "verify": "Replay paired decisions from retained observations. Report adoption, decision disagreements and net uncertainty separately. Do not condition the main effect on winners.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "measured",
+      "effect": "24 streams × 168 jobs, two regimes. After full setup the gated procedure beat reinvestment by 7.326 points per ordinary job and 3.841 shifted. All 80 intervals checked independently.",
+      "evidence": [
+        "docs/implementation/operations/recursion/README.md",
+        "docs/implementation/operations/recursion/verify.py",
+        "docs/implementation/operations/recursion/replay.py",
+        "docs/implementation/operations/recursion/report.json"
+      ]
     },
     {
       "id": "H3",
@@ -704,8 +709,12 @@
       "acceptance": "Require a useful net lower bound against feasible direct alternatives and a new independent replication before generalizing an effect.",
       "verify": "Separate conditional effects and intention to investigate. Preserve E2E-009 as inconclusive until representative independent evidence warrants a scoped decision.",
       "state": "inconclusive",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "Against the cheap greedy pair, ordinary −2.679 [−7.100, 1.742], shifted −3.792 [−6.272, −1.312]. No robust advantage. No independent production replication.",
+      "evidence": [
+        "docs/implementation/operations/recursion/README.md",
+        "docs/implementation/operations/recursion/report.json",
+        "docs/implementation/operations/recursion/terminal.jsonl.gz"
+      ]
     },
     {
       "id": "I1",
