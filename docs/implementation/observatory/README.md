@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-29, O-30, O-31
+**Frontier** O-30, O-31
 
 ```mermaid
 flowchart TD
@@ -155,7 +155,7 @@ Wave | Work | Owner | Needs | Status
 6 | [O-10](#o-10) Replay history without new work | Interface | O-07, O-08 | checked
 6 | [O-26](#o-26) Launch from a stated goal | Interface | O-07, O-14, O-15 | checked
 6 | [O-28](#o-28) Configure models with explicit scope | Interface | O-07, O-20, O-21, O-23 | checked
-6 | [O-29](#o-29) See what crosses the network | Interface | O-07, O-24, O-25 | active
+6 | [O-29](#o-29) See what crosses the network | Interface | O-07, O-24, O-25 | measured
 6 | [O-33](#o-33) Rebuild and verify the installed experience | Release | O-30, O-31 | planned
 7 | [O-27](#o-27) Make findings discoverable | Interface | O-09, O-10, O-11 | checked
 8 | [O-32](#o-32) Check usability at two widths | Release | O-26, O-27, O-28, O-29, O-30 | planned
@@ -562,6 +562,11 @@ Display separate instances, disclosed evidence, local assessments, changes and w
 **Verification** · Walk through the network demo and inspect the public aggregates and local results.
 
 External organizations keep their own governance.
+
+- [`network.js`](../../../src/librsi/observatory/static/network.js)
+- [`test_observe_network.py`](../../../tests/test_observe_network.py)
+- [`fixture_network.py`](fixture_network.py)
+- [`browser-notes.md`](browser-notes.md)
 
 ### O-33
 

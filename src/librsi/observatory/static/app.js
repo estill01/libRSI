@@ -47,7 +47,7 @@ const iconBtn = (action,name,label,disabled=false) => `<button type="button" dat
 const go = (route,label,icon="",style="btn") => `<a href="#${esc(route)}" class="${style}">${ico(icon)}${esc(label)}</a>`;
 const cap = key => String(key||"").replace(/[-_]+/g," ").replace(/^./, c=>c.toUpperCase());
 const fmt = (number,precision=2) => Number.isFinite(number)? number.toLocaleString("en-US",{maximumFractionDigits:precision}):"—";
-const money = n => Number.isFinite(n) ? n>0&&n<0.0000001 ? "‹ $0.0000001" : "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:7}) : "Unknown";
+const money = n => Number.isFinite(n) ? n>0&&n<0.0000001 ? "Under $0.0000001" : "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:n>=1?2:9}) : "Unknown";
 const date = stamp => stamp?new Date(stamp).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Time unavailable";
 const elapsed = (end,begin) => {
   if (!end || !begin) return "—";
@@ -196,7 +196,8 @@ function stats(r){
       (usage.scenario_usd!=null||limit.scenario_usd!=null?stat("coin","Illustrative cost",money(usage.scenario_usd),"","Synthetic price schedule"):
        usage.prepaid_usd!=null||limit.prepaid_usd!=null?stat("coin","Prepaid cost",money(usage.prepaid_usd),"","Host valuation"):
        usage.compute_units!=null||limit.compute_units!=null?stat("cpu","Compute units",fmt(usage.compute_units),limit.compute_units?" / "+fmt(limit.compute_units):"",limit.compute_units?"Authorized ceiling":"Reported by host"):stat("chart","Measurements",fmt(measurements(r).length),"","Plotted comparisons"))+
-      (evals==null&&limit.evaluations==null?time:cost);
+      (evals==null&&limit.evaluations==null?time:
+       usage.cost_usd==null&&limit.cost_usd==null?stat("chart","Observations",fmt(measurements(r).length),"","Plotted measurements"):cost);
   }
   return `<section aria-label="Investigation metrics" class="stats">${metrics}</section>`;
 }
@@ -444,10 +445,10 @@ function present(){
     route==="overview"&&info.features.native?`<div class="between notice info"><span class="pair">${ico("eye")}A local workspace is attached.</span>${go("runs","Inspect journals","arrow","link")}</div><br>`:"";
   const note=r.state==="interrupted"||r.state==="failed"||r.state==="cancelled"?
     `<div class="notice">${esc(r.events.at(-1).detail||"Usage can be incomplete.")}</div><br>`:"";
-  const summary=heading(r.plan.title,displayObjective(r.plan.objective),runButtons(r),scope+badge);
+  const summary=heading(r.plan.title,displayObjective(r.plan.objective),runButtons(r),`<div class="row">${scope}${badge}</div>`);
   const plan=`<div class="between line"><div class="pair note">${ico("layers")}${esc(r.plan.workload)}</div>
     <div class="row">${btn("plan","Plan & limits","target","link")}${btn("export","Report","save","link")}</div></div>`;
-  preserve(summary+(snapshot?playbar():"")+observed+note+stats(r)+`<div class="dashboard">
+  preserve(summary+(snapshot?playbar():"")+observed+note+stats(r)+networkView.trace(r)+`<div class="dashboard">
     ${chart(r)}${decision(r)}${activity(r)}
     <div class="stack loose">${modelPanel(r)}${budget(r)}${r.outcome?`<section class="card stack"><h2>Next step</h2><p>${esc(r.outcome.next_step)}</p><small>${esc(r.outcome.limitation)}</small></section>`:""}</div>
     </div>`+plan);
@@ -502,14 +503,6 @@ function tour(){
     <li><b>Share a lesson.</b> Open the two-application network demo. Follow the second application’s local test and later reassessment.</li>
     <li><b>Inspect a decision.</b> See which alternatives were rejected and why. Export a report to share just the evidence in view.</li></ol>
     <div class="actions foot">${go("demos","Demo catalog","demos")}${go(urlFor(info.recording),"Archive example","box","btn primary")}</div>`);
-}
-function networkPage() {
-  const recent=historyRows.find(r=>r.plan?.key==="network"&&r.mode==="demo");
-  doc.innerHTML=heading("Network","Control what leaves each application and what it accepts.")+
-    `<section class="card stack loose"><div class="between"><h2>Two independent applications</h2>${tag("Local demo","violet")}</div>
-    <p>Follow a discovery from one packing workflow to another. The recipient checks the result on its own orders and reconsiders it when demand changes.</p>
-    <div class="actions">${info.readonly?"":btn("demo","Run network demo","play","primary","network")}${recent?go(urlFor(recent.id),"Open last run","replay"):""}</div>
-    <div class="line"><small>Only the local demonstration exchanges generated data. Launching it does not connect your application.</small></div></section>`;
 }
 function exportRun(){
   const r=run;
@@ -611,7 +604,7 @@ async function navigate(){
     }
     if(route==="runs"||route==="findings")library.page();
     if(route==="demos")catalog();
-    if(route==="network")networkPage();
+    if(route==="network")await networkView.read(version);
     if(route==="connections"){
       if(info.features.connections)await modelView.refresh(version);
       else doc.innerHTML=empty("connections","Model connections are disabled","The host must enable this integration at startup.",go("overview","Return to overview"));
@@ -659,6 +652,7 @@ async function action(name,value) {
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return;
     }
     case "tour":return tour();
+    case "exchanges":return networkView.exchanges();
     case "data":return show(plotState.subtitle,`<p>${plotState.points.length} plotted observations. Select one to see its source.</p>
       <div class="list">${plotState.points.map(p=>`<button data-act="event" data-v="${p.event.seq}" class="listItem"><span class="grow">#${p.event.seq} · ${esc(p.caption)}</span><b>${esc(p.text)}</b>${ico("right")}</button>`).join("")}</div>`);
     case "mode":return library.filter(value);
@@ -684,7 +678,9 @@ async function action(name,value) {
       }
       return;
     }
-    default:if(route==="connections")return modelView.command(name,value);
+    default:
+      if(route==="connections")return modelView.command(name,value);
+      if(route==="network")return networkView.command(name,value);
   }
 }
 async function dispatch(button){

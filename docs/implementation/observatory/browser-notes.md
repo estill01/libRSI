@@ -69,3 +69,39 @@ PYTHONPATH=docs/implementation/observatory librsi observe --workspace ./fixture-
    the suggestion. Re-enable, remove and check the policy is off. No
    credential was supplied. Only the classifier comparison, settings
    and protocol were exercised. The quality estimates are fixture inputs.
+
+## Two applications and the live network adapter
+
+Chromium ran **Network → Run network demo** while a separate local
+installation was disconnected. The application view made no request to that
+installation. The demo started its own loopback service. Event 18 showed
++24.84 points on the first application's check and +24.10 on the second.
+After playing to completion the second application also showed −91.58 points,
+the permission change and the withdrawal. **Exchange activity** listed five
+events. Selecting the trial and returning to event 18 removed the later
+information from both the plot and the application summaries.
+
+For a local exercise of the registered adapter, the following checkout-only
+factory uses [test fixtures](../../../tests/test_observe_network.py), a fresh
+loopback registry for each process, generated inputs and disposable keys.
+It requires the development test dependencies. No deployment or provider is
+involved.
+
+```sh
+PYTHONPATH=.:docs/implementation/observatory librsi observe --workspace ./reader-history --network-factory fixture_network:reader
+```
+
+The reader opened **Network**, reloaded and made zero writes. **Connect**
+exposed a family page, the source study and forecast. **Start local
+verification** charged the host's prepaid $2.56 valuation and completed 512
+scores. The gain was +0.2392 in fraction of optimal value. No publication or
+adoption resulted. After **Refresh** the grant showed complete and no second
+start control. **Disconnect** cleared the private snapshot.
+
+Repeat with `fixture_network:writer` and a different workspace. At 382 × 800
+the contributor saw the approved draft. **Keep private** sent no request.
+**Authorize and submit** sent a scoped approval and showed the pending
+receipt. Reloading left it pending, with no second submission control. The
+only three writes from that browser were connect, publish and disconnect.
+These two fixtures exercise different permissions. Use the self-contained
+demo to follow a single publication between applications.

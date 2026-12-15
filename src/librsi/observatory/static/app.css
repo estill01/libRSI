@@ -367,3 +367,24 @@ dialog:has(.reviewFoot) {width:min(690px,calc(100vw - 26px))}
   .registered .actions {gap:12px}
   .registered .btn {min-height:36px}
 }
+
+/* Shared evidence and separate application state */
+.transfer {margin-bottom:var(--gap)}
+.flow {display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr);align-items:stretch;gap:12px}
+.flow>.ico {align-self:center;color:var(--hint)}
+.station {background:var(--page);border-radius:12px;padding:16px;gap:10px}
+.station:nth-child(3) {background:#f1efff}
+.station:nth-child(5) .glyph {background:var(--mint);color:var(--green)}
+.station .glyph {background:#fff;border:1px solid var(--line)}
+.station h3 {font-size:14px}
+.stationEvent {display:flex;font-size:13px;color:var(--sub);align-items:center;justify-content:space-between;gap:5px}
+.stationEvent:hover {color:var(--brand)}
+.station .tag:hover,.stationEvent:hover {text-decoration:underline}
+.station .row {gap:5px}
+.transfer>.note {margin-top:15px}
+@media(max-width:790px){
+  .flow {grid-template-columns:minmax(0,1fr);gap:4px}
+  .flow>.ico {justify-self:center;transform:rotate(90deg)}
+  .station {padding:12px;gap:6px}
+  .flow+.between>.grow {flex-basis:100%}
+}

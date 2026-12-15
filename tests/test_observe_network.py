@@ -190,6 +190,12 @@ def test_read_only_until_opt_in_then_independent_verification_once(
     snapshot = connection.update({"action": "connect"})
     assert snapshot["findings"][0]["decision"] == "trial"
     assert snapshot["verification"]["state"] == "available" and snapshot["role"] == "reader"
+    finding = snapshot["findings"][0]
+    assert finding["definition"] == TASK.definition
+    assert finding["reported_cost"] == lab.package.evidence.cost
+    bounds = finding["assessment"]
+    assert bounds["lower"] < finding["gain"] < bounds["upper"]
+    assert bounds["external_reports"] == 0 and bounds["conservative_net"] > 0
     snapshot["findings"][0]["reports"].append("changed")
     assert connection.view()["findings"][0]["reports"] == []
     assert lab.key not in json.dumps(snapshot)

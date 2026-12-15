@@ -548,11 +548,16 @@
         "O-24",
         "O-25"
       ],
-      "status": "active",
+      "status": "measured",
       "acceptance": "Display separate instances, disclosed evidence, local assessments, changes and withdrawals. Offer explicit connection and disconnection actions.",
       "verify": "Walk through the network demo and inspect the public aggregates and local results.",
       "limit": "External organizations keep their own governance.",
-      "evidence": []
+      "evidence": [
+        "src/librsi/observatory/static/network.js",
+        "tests/test_observe_network.py",
+        "docs/implementation/observatory/fixture_network.py",
+        "docs/implementation/observatory/browser-notes.md"
+      ]
     },
     {
       "id": "O-30",
