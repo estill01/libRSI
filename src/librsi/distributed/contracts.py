@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
+from fractions import Fraction
 from typing import Any, Protocol
 
 from ..application import APPLICATION_ACTION_KINDS
@@ -63,6 +64,23 @@ class Worker:
             )
         _positive(self.slots)
         object.__setattr__(self, "capacity", _resources(self.capacity))
+
+    def _accepts(self, job: Experiment, available: Mapping[str, Fraction] | None = None) -> bool:
+        """Check an assignment against this binding, including its resource limits."""
+        return (
+            job.environment == self.environment
+            and job.capability in self.capabilities
+            and (self.investigations is None or job.investigation in self.investigations)
+            and all(
+                Fraction(str(amount))
+                <= (
+                    available.get(key, Fraction(0))
+                    if available is not None
+                    else Fraction(str(self.capacity.get(key, 0)))
+                )
+                for key, amount in job.requirements.items()
+            )
+        )
 
     def to_dict(self) -> dict[str, Any]:
         return dict(
@@ -133,6 +151,13 @@ class Lease:
     attempt: int
     token: str
     expires_at: float
+
+    def __post_init__(self) -> None:
+        if _positive(self.attempt) > self.experiment.max_attempts:
+            raise ValueError("attempt exceeds the experiment limit")
+        _name(self.token)
+        if type(self.expires_at) not in (int, float) or not math.isfinite(self.expires_at):
+            raise ValueError("lease expiry must be a finite timestamp")
 
     def to_dict(self) -> dict[str, Any]:
         return dict(

@@ -15,12 +15,14 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from contextlib import ExitStack
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = "docs/implementation/"
 RECEIPTS = DOCS + "discovery/"
 DELTA = ROOT / DOCS / "discovery-originals.zip"
+SUPPLEMENT = ROOT / DOCS / "audit" / "retained.zip"
 HANDOFF = "8919e81422b6f4dd9977494f37b575a74ad1d16ef34ed94366fed564361897c5"
 ARCHIVE_PATH = "libRSI-discovery-implementation/libRSI/"
 PINS = {
@@ -75,11 +77,22 @@ def _live(name: str) -> bytes | None:
 def refresh(source: Path, files: dict[str, str]) -> None:
     """Build a deterministic delta from the original handoff. Never update a pin."""
     output = io.BytesIO()
+    target = SUPPLEMENT if DELTA.is_file() else DELTA
+    existing: set[str] = set()
     with source.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != HANDOFF:
             raise ValueError("Expected the original libRSI discovery implementation archive")
+        if target == SUPPLEMENT:
+            with zipfile.ZipFile(DELTA) as originals:
+                for name in originals.namelist():
+                    if name not in files or _immutable(name) or name in existing:
+                        raise ValueError("Unexpected original input in the source delta")
+                    _checked(originals.read(name), files[name], name)
+                    existing.add(name)
         with zipfile.ZipFile(stream) as handoff, zipfile.ZipFile(output, "w") as delta:
             for name, expected in sorted(files.items()):
+                if name in existing:
+                    continue
                 live = _live(name)
                 if live is not None and hashlib.sha256(live).hexdigest() == expected:
                     continue
@@ -90,26 +103,32 @@ def refresh(source: Path, files: dict[str, str]) -> None:
                     zipfile.ZipInfo(name), data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9
                 )
     data = output.getvalue()
-    if DELTA.exists() and DELTA.read_bytes() == data:
+    if target.exists() and target.read_bytes() == data:
         return
-    with tempfile.TemporaryDirectory(dir=DELTA.parent) as directory:
-        pending = Path(directory) / DELTA.name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as directory:
+        pending = Path(directory) / target.name
         pending.write_bytes(data)
-        pending.replace(DELTA)
+        pending.replace(target)
 
 
 def reconstruct(destination: Path, files: dict[str, str], delta: Path) -> int:
     """Copy only manifest members after verifying each payload. Never extract ZIP paths."""
-    with zipfile.ZipFile(delta) as archive:
-        paths = set(archive.namelist())
-        if (
-            len(paths) != len(archive.namelist())
-            or not paths <= files.keys()
-            or any(_immutable(name) for name in paths)
-        ):
-            raise ValueError("Unexpected original input in the source delta")
+    with ExitStack() as stack:
+        # Never rewrite the exact delta used to qualify Exchange. Successors can
+        # supply additional originals, subject to the very same manifest pins.
+        sources = [delta]
+        if delta == DELTA and SUPPLEMENT.exists():
+            sources.append(SUPPLEMENT)
+        paths: dict[str, zipfile.ZipFile] = {}
+        for source in sources:
+            archive = stack.enter_context(zipfile.ZipFile(source))
+            for name in archive.namelist():
+                if name not in files or name in paths or _immutable(name):
+                    raise ValueError("Unexpected original input in the source delta")
+                paths[name] = archive
         for name, expected in files.items():
-            data = archive.read(name) if name in paths else _live(name)
+            data = paths[name].read(name) if name in paths else _live(name)
             if data is None:
                 raise ValueError(f"Missing original input {name}")
             _checked(data, expected, name)

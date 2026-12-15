@@ -9,6 +9,7 @@ import time
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import asdict, replace
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -173,14 +174,14 @@ class ExperimentQueue:
             )
 
     @staticmethod
-    def _available(db: sqlite3.Connection, worker: Worker) -> dict[str, float] | None:
+    def _available(db: sqlite3.Connection, worker: Worker) -> dict[str, Fraction] | None:
         active = db.execute(_LIVE + " AND a.worker=?", (worker.worker_id,)).fetchall()
         if len(active) >= worker.slots:
             return None
-        capacity = dict(worker.capacity)
+        capacity = {key: Fraction(str(value)) for key, value in worker.capacity.items()}
         for row in active:
             for key, amount in _load(row).requirements.items():
-                capacity[key] = capacity.get(key, 0) - amount
+                capacity[key] = capacity.get(key, Fraction(0)) - Fraction(str(amount))
         return capacity
 
     @staticmethod
@@ -193,12 +194,17 @@ class ExperimentQueue:
         except BudgetExceeded:
             db.execute("UPDATE dist_jobs SET status='budget-exhausted' WHERE root=?", (job.root,))
             return False
-        memory = job.budget.memory_mb or 0.0
+        memory = Fraction(str(job.budget.memory_mb or 0))
+        limit = ledger.budget.memory_mb
         for row in db.execute(_LIVE + " AND j.run=?", (job.investigation,)):
             other = _load(row).budget
-            memory += other.memory_mb or 0.0
+            # The ledger tracks observed peak memory, whereas these reservations
+            # may overlap. Sum their declared bounds using the same decimal units.
+            memory += Fraction(str(other.memory_mb or 0))
+            if limit is not None and memory > Fraction(str(limit)):
+                return False
             try:
-                _bill(ledger, {**other.limits(), "memory_mb": memory})
+                _bill(ledger, other.limits())
             except BudgetExceeded:
                 return False
         return True
@@ -226,18 +232,7 @@ class ExperimentQueue:
             )
             for row in rows:
                 job = _load(row)
-                if (
-                    worker.investigations is not None
-                    and job.investigation not in worker.investigations
-                ):
-                    continue
-                if (
-                    job.environment != worker.environment
-                    or job.capability not in worker.capabilities
-                    or any(
-                        available.get(key, 0) < amount for key, amount in job.requirements.items()
-                    )
-                ):
+                if not worker._accepts(job, available):
                     continue
                 run = self._run(db, job.investigation)
                 if not self._affordable(db, job, run):

@@ -9,6 +9,7 @@ import operator
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from ..identity import digest
@@ -35,6 +36,24 @@ def _number(value: Any) -> int | float:
     if type(value) not in (int, float) or abs(value) > 10**30 or not math.isfinite(value):
         raise ValueError("expected a bounded finite real value")
     return value
+
+
+def _exact_tree(source: str) -> ast.expr:
+    """Keep the solver, SymPy and substituted expressions on the same decimals."""
+    tree = _parse(source)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and type(node.value) is float:
+            # Python has already rounded the token. The arithmetic translators
+            # and ast.unparse both use the shortest spelling of the resulting
+            # float. Refuse to prove a different rational from the one written.
+            token = ast.get_source_segment(source, node)
+            try:
+                if token is not None and Decimal(token) == Decimal(str(_number(node.value))):
+                    continue
+            except InvalidOperation:
+                pass
+            raise ValueError("decimal literal loses precision, use a ratio of integers")
+    return tree
 
 
 def _variables(names: Sequence[str]) -> tuple[str, ...]:
@@ -122,13 +141,15 @@ def _term(
 def _condition(
     source: str, symbols: Mapping[str, Any], constant: Callable[[str], Any]
 ) -> list[Any]:
-    node = _parse(source)
+    node = _exact_tree(source)
     if (
         not isinstance(node, ast.Compare)
         or len(node.ops) != 1
         or type(node.ops[0]) not in _COMPARISONS
     ):
         raise ValueError("verification conditions require a single comparison")
+    _expansion(node.left)
+    _expansion(node.comparators[0])
     guards: list[Any] = []
     left = _term(node.left, symbols, constant, guards)
     right = _term(node.comparators[0], symbols, constant, guards)
@@ -148,7 +169,7 @@ class Expression:
         import sympy as sp  # type: ignore[import-untyped]
 
         object.__setattr__(self, "variables", _variables(self.variables))
-        node = _parse(self.source)
+        node = _exact_tree(self.source)
         _expansion(node)
         inputs = {name: sp.Symbol(name, real=True) for name in self.variables}
         guards: list[Any] = []

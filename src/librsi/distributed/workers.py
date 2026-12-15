@@ -18,6 +18,11 @@ from ..runtime import Action, ActionResult
 from .contracts import Coordinator, Evaluator, Experiment, Lease, LostLease, Worker
 
 
+def _check_assignment(worker: Worker, lease: Lease) -> None:
+    if lease.worker != worker or not worker._accepts(lease.experiment):
+        raise LostLease("assignment exceeds the worker's identity, scope or capacity")
+
+
 def native_experimenter(provider: Experimenter, *, action_kind: str) -> Evaluator:
     """Adapt an existing pure Experimenter for one owner-approved action kind."""
     if action_kind in APPLICATION_ACTION_KINDS:
@@ -55,6 +60,7 @@ def run_one(
     lease = coordinator.claim(worker)
     if lease is None:
         return False
+    _check_assignment(worker, lease)
     job = lease.experiment
     account = Ledger(job.budget)
     done = Event()
@@ -115,7 +121,14 @@ def run_workers(
     if not slots:
         raise ValueError("supply at least one worker")
     with ThreadPoolExecutor(len(slots)) as pool:
-        return sum(pool.map(drain, slots))
+        completed = 0
+        while True:
+            # An idle worker may be the only one eligible for a job blocked
+            # by another worker's reservation. Recheck after settlements.
+            attempts = sum(pool.map(drain, slots))
+            completed += attempts
+            if not attempts or len(workers) == 1:
+                return completed
 
 
 class RemoteCoordinator:
@@ -133,16 +146,7 @@ class RemoteCoordinator:
         if data is None:
             return None
         lease = Lease.from_dict(data)
-        job = lease.experiment
-        if (
-            lease.worker != worker
-            or job.environment != worker.environment
-            or job.capability not in worker.capabilities
-            or (
-                worker.investigations is not None and job.investigation not in worker.investigations
-            )
-        ):
-            raise LostLease("assignment names another worker or environment")
+        _check_assignment(worker, lease)
         return lease
 
     def renew(self, lease: Lease) -> float:
@@ -178,12 +182,14 @@ def handle_worker(
         if Worker(**message["worker"]) != authorized:
             raise PermissionError("worker differs from its authenticated identity")
         lease = coordinator.claim(authorized)
+        if lease is not None:
+            _check_assignment(authorized, lease)
         return {"lease": lease.to_dict() if lease else None}
     if op not in ("renew", "finish"):
         raise ValueError("unsupported worker operation")
     supplied = Lease.from_dict(message["lease"])
-    if supplied.worker != authorized:
-        raise PermissionError("lease belongs to a different worker")
+    if supplied.worker != authorized or not authorized._accepts(supplied.experiment):
+        raise PermissionError("lease exceeds the authenticated worker's authority")
     if op == "renew":
         return {"expires_at": coordinator.renew(supplied)}
     coordinator.finish(
