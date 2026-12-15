@@ -143,8 +143,23 @@ mean recent traffic over equal periods, recent marginal returns bounded by
 the remaining opportunity, and an explicit discount per recursive level.
 Supply downstream changes for a recursive strategy. A cheaper equivalent
 earns credit only after independent qualification. Unsuccessful attempts
-contribute zero gain and retain their historical cost. The decision compares
-incremental future benefit with the next cost. A new strategy uses the
+contribute zero gain and retain their historical cost. A new strategy uses the
 declared initial fraction of headroom. Recompute after each round. The policy
 returns no selection on insufficient funds, low value or stagnation. These are
 planning assumptions to calibrate with host data, without application authority.
+
+The forecast reports the capped net change per use before discounting.
+Enter added costs as negative savings. The discount applies only to the
+positive part of the change. For example, suppose a faster method saves
+0.20 per call in time and adds 0.15 in operating cost. At one level of
+recursion and a survival rate of 0.5, the expected result is a loss of 0.05
+per call before paying for the investigation. Earlier versions reduced
+the reported cost as well.
+
+`choose` compares the remaining budget, net benefit and margin in the
+stated decimal units before rounding for display. Three uses at 0.10
+exactly cover a cost of 0.30. A tie cannot authorize more work. A fractional
+average or forecast can display the same value as a different one. Keep
+the input records and use the policy decision. Very deep discount products
+round down after 768 significant digits. A gain too small to report as a
+positive number cannot justify spending.

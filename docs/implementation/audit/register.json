@@ -1062,6 +1062,7 @@
         "D-19",
         "D-20",
         "D-21",
+        "D-22",
         "E-02",
         "E-04",
         "E-05",
@@ -1155,6 +1156,8 @@
         "H-72",
         "H-73",
         "H-74",
+        "H-75",
+        "H-76",
         "R-01",
         "R-04",
         "R-05",
@@ -4360,7 +4363,10 @@
         "H-71",
         "H-72",
         "H-73",
-        "H-74"
+        "H-74",
+        "H-75",
+        "H-76",
+        "D-22"
       ],
       "state": "planned",
       "links": [
@@ -4605,6 +4611,72 @@
         "docs/search.md"
       ],
       "effect": "not applicable"
+    },
+    "H-75": {
+      "title": "Compare expected value and costs before rounding",
+      "needs": [
+        "H-35",
+        "H-63"
+      ],
+      "state": "checked",
+      "links": [
+        "ECO-005",
+        "ECO-006",
+        "ECO-007",
+        "ECO-008",
+        "ECO-011",
+        "ECO-012"
+      ],
+      "acceptance": "Stop on exact ties, keep real one-unit gains, preserve failures and discount only potential benefits in a recursive forecast.",
+      "limit": "The host supplies traffic, costs, qualification and gains. Very deep discount powers round conservatively.",
+      "refs": [
+        "src/librsi/resources/allocation.py::AllocationPolicy._estimate",
+        "src/librsi/resources/allocation.py::AllocationPolicy.choose",
+        "src/librsi/resources/allocation.py::_discount",
+        "docs/resources.md",
+        "tests/test_allocation_precision.py::test_zero_and_decimal_margins_hold_at_exact_break_even",
+        "tests/test_allocation_precision.py::test_integer_volumes_and_history_keep_the_last_spendable_unit",
+        "tests/test_allocation_precision.py::test_choose_uses_exact_returns_and_costs_before_display_rounding",
+        "tests/test_allocation_precision.py::test_depth_discounts_only_gains_and_never_known_costs",
+        "tests/test_allocation_precision.py::test_nonterminating_mean_and_discount_do_not_authorize_a_tie",
+        "tests/test_allocation_precision.py::test_consumable_records_keep_failures_and_require_real_traffic"
+      ],
+      "effect": "not applicable"
+    },
+    "H-76": {
+      "title": "Preserve actual stage costs and exact session decisions",
+      "needs": [
+        "H-75"
+      ],
+      "state": "active",
+      "links": [
+        "ECO-005",
+        "ECO-008",
+        "EXT-024"
+      ],
+      "acceptance": "Reconcile all stage charges and control strict margins and cost-per-success ties in session decisions. Inspect actual activation of funded work.",
+      "limit": "A declared probability is an estimate. Measured gains still need independent review.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "D-22": {
+      "title": "Choose an affordable trial by its expected incremental value",
+      "needs": [
+        "H-70",
+        "H-75",
+        "D-11"
+      ],
+      "state": "active",
+      "links": [
+        "B36",
+        "B46",
+        "ECO-007",
+        "ECO-008"
+      ],
+      "acceptance": "Connect a measured window and separate opportunity assumptions to a prepared trial, keep the call ceiling, explain abstentions, run only the chosen comparison and leave the application unchanged.",
+      "limit": "A measurement window supports prioritization. It cannot establish transfer or net improvement by itself.",
+      "refs": [],
+      "effect": "untested"
     }
   }
 }

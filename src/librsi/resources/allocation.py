@@ -5,9 +5,46 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from statistics import fmean
+from decimal import ROUND_FLOOR, Decimal, localcontext
+from fractions import Fraction
 
+from .._metering import ACCOUNTING
 from .ledger import _number, _text
+
+
+def _price(value: float) -> Fraction:
+    """Compare finite host numbers in their stated decimal units."""
+    return Fraction(value) if isinstance(value, int) else Fraction(str(value))
+
+
+def _display(value: Fraction) -> float:
+    try:
+        amount = float(value)
+    except OverflowError:
+        raise ValueError("forecast exceeds the finite reporting range, rescale the units") from None
+    if value.denominator == 1 and abs(value.numerator) >= 2**53:
+        return value.numerator
+    return amount
+
+
+def _discount(rate: Decimal, depth: int) -> Fraction:
+    """Bound work for very deep forecasts without rounding a benefit upward."""
+    if not depth or rate == 1:
+        return Fraction(1)
+    # Never materialize a denominator exponential in the precision of depth.
+    # The directed products are exact until a power exceeds the accounting
+    # context. Even three maximum finite factors cannot rescue an underflow.
+    with localcontext(ACCOUNTING, rounding=ROUND_FLOOR, Emin=-1536):
+        result = Decimal(1)
+        while depth:
+            if not rate:
+                return Fraction()
+            if depth & 1:
+                result *= rate
+            depth >>= 1
+            if depth:
+                rate *= rate
+    return Fraction(result)
 
 
 @dataclass(frozen=True)
@@ -33,7 +70,19 @@ class Return:
 
     @property
     def value(self) -> float:
-        return self.gain_per_use + self.saving_per_use if self.qualified else 0.0
+        return _display(self._net)
+
+    @property
+    def _net(self) -> Fraction:
+        if not self.qualified:
+            return Fraction()
+        return _price(self.gain_per_use) + _price(self.saving_per_use)
+
+    @property
+    def _loss(self) -> Fraction:
+        if not self.qualified:
+            return Fraction()
+        return -_price(min(0, self.gain_per_use)) - _price(min(0, self.saving_per_use))
 
 
 @dataclass(frozen=True)
@@ -51,14 +100,16 @@ class Opportunity:
     def __post_init__(self) -> None:
         _text(self.target)
         _text(self.strategy)
+        # Validation and forecasting must see the same observations, even
+        # when a caller supplies a one-pass iterable.
+        object.__setattr__(self, "recent_uses", tuple(self.recent_uses))
+        object.__setattr__(self, "returns", tuple(self.returns))
         if not self.recent_uses:
             raise ValueError("usage history requires at least one equal-duration period")
         for uses in self.recent_uses:
             _number("uses", uses, count=True)
         if not all(isinstance(value, Return) for value in self.returns):
             raise TypeError("returns must be observed Return records")
-        object.__setattr__(self, "recent_uses", tuple(self.recent_uses))
-        object.__setattr__(self, "returns", tuple(self.returns))
         _number("remaining gain", self.remaining_gain_per_use)
         _number("next cost", self.next_cost)
         _number("depth", self.depth, count=True)
@@ -103,43 +154,55 @@ class AllocationPolicy:
 
     def forecast(self, opportunity: Opportunity) -> ValueForecast:
         """Estimate benefit from recent marginal gains, bounded by remaining headroom."""
-        uses = self.periods * fmean(opportunity.recent_uses[-self.window :])
+        return self._estimate(opportunity)[0]
+
+    def _estimate(self, opportunity: Opportunity) -> tuple[ValueForecast, Fraction]:
+        traffic = opportunity.recent_uses[-self.window :]
+        uses = Fraction(self.periods * sum(traffic), len(traffic))
         history = opportunity.returns
-        potential = opportunity.remaining_gain_per_use
-        gain = (
-            min(potential, fmean(sample.value for sample in history[-self.window :]))
-            if history
-            else self.initial_fraction * potential
-        )
-        net = gain * uses * self.depth_discount**opportunity.depth - opportunity.next_cost
+        recent = history[-self.window :]
+        potential = _price(opportunity.remaining_gain_per_use)
+        if recent:
+            gain = min(potential, sum((r._net for r in recent), Fraction()) / len(recent))
+            loss = sum((r._loss for r in recent), Fraction()) / len(recent)
+        else:
+            gain = _price(self.initial_fraction) * potential
+            loss = Fraction()
+        # The headroom caps net improvement per use. Only the positive
+        # component is contingent on the gain surviving another level.
+        discount = _discount(Decimal(str(self.depth_discount)), opportunity.depth)
+        net = ((gain + loss) * discount - loss) * uses - _price(opportunity.next_cost)
         stalled = len(history) >= self.patience and all(
-            sample.value <= 0 for sample in history[-self.patience :]
+            sample._net <= 0 for sample in history[-self.patience :]
         )
-        decision = (
-            "stagnation" if stalled else "continue" if net > self.minimum_net else "low-value"
-        )
-        return ValueForecast(
+        # Underflow cannot justify spending on an unreportable gain.
+        shown = _display(net)
+        enough = shown > 0 and net > _price(self.minimum_net)
+        decision = "stagnation" if stalled else "continue" if enough else "low-value"
+        estimate = ValueForecast(
             opportunity,
-            uses,
-            gain,
-            net,
-            math.fsum(item.investigation_cost for item in history),
+            _display(uses),
+            _display(gain),
+            shown,
+            _display(sum((_price(item.investigation_cost) for item in history), Fraction())),
             decision,
         )
+        return estimate, net
 
     def choose(
         self, opportunities: Sequence[Opportunity], *, available: float
     ) -> ValueForecast | None:
         """Choose the affordable round with highest net value, or explicitly stop."""
         _number("available", available)
-        eligible = (
-            estimate
-            for item in opportunities
-            if item.next_cost <= available
-            and (estimate := self.forecast(item)).decision == "continue"
-        )
-        return max(
-            eligible,
-            key=lambda item: (item.expected_net, -item.opportunity.next_cost),
-            default=None,
-        )
+        funds = _price(available)
+        best = None
+        ranking = None
+        for item in opportunities:
+            cost = _price(item.next_cost)
+            if cost > funds:
+                continue
+            estimate, net = self._estimate(item)
+            if estimate.decision == "continue" and (ranking is None or (net, -cost) > ranking):
+                ranking = (net, -cost)
+                best = estimate
+        return best

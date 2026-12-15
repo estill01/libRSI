@@ -421,60 +421,76 @@
     "source": [
       "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
       "src/librsi/sessions/policies.py::Policy._value",
-      "src/librsi/sessions/policies.py::Policy.decide"
+      "src/librsi/sessions/policies.py::Policy.decide",
+      "src/librsi/resources/allocation.py::AllocationPolicy._estimate",
+      "src/librsi/resources/allocation.py::AllocationPolicy.choose",
+      "src/librsi/resources/allocation.py::_discount"
     ],
     "tests": [
       "tests/test_spending_policies.py::test_ext_024_value",
       "tests/test_spending_policies.py::test_economic_risk_discount_does_not_reduce_losses",
-      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work"
+      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work",
+      "tests/test_allocation_precision.py::test_zero_and_decimal_margins_hold_at_exact_break_even",
+      "tests/test_allocation_precision.py::test_depth_discounts_only_gains_and_never_known_costs"
     ],
     "verdict": "covered",
-    "finding": "The policy prices future improvement and operating savings against the next investigation cost. Tests check a benefit of 12 and net value of 3, reject break-even purchases, retain projected losses and avoid rebilling historical work when planning from a resumed ledger.",
+    "finding": "The policy prices future improvement and operating savings against the next investigation cost. Tests check a benefit of 12 and net value of 3, reject break-even purchases, retain projected losses and avoid rebilling historical work when planning from a resumed ledger. The standalone allocator no longer funds a tied decimal purchase or discounts a known additional expense along with a potential gain.",
     "gap": ""
   },
   "ECO-006": {
     "source": [
       "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
       "src/librsi/sessions/forecast.py::forecast",
-      "src/librsi/sessions/forecast.py::trajectory"
+      "src/librsi/sessions/forecast.py::trajectory",
+      "src/librsi/resources/allocation.py::AllocationPolicy._estimate"
     ],
     "tests": [
       "tests/test_return_forecasts.py::test_ext_017_curve",
       "tests/test_return_forecasts.py::test_ext_018_forecast",
       "tests/test_return_forecasts.py::test_conditional_ceiling_requires_all_origins_and_supported_gains",
-      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work"
+      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work",
+      "tests/test_allocation_precision.py::test_depth_discounts_only_gains_and_never_known_costs",
+      "tests/test_allocation_precision.py::test_consumable_records_keep_failures_and_require_real_traffic"
     ],
     "verdict": "covered",
-    "finding": "The allocator bounds recent marginal value by remaining opportunity. Session forecasts estimate increments and conditional ceilings from observed gain and cost. Tests check a known saturation limit, withhold ceilings on noisy or unsupported histories and cap a resumed selector forecast at 0.1 per use.",
+    "finding": "The allocator bounds recent marginal value by remaining opportunity. Session forecasts estimate increments and conditional ceilings from observed gain and cost. Tests check a known saturation limit, withhold ceilings on noisy or unsupported histories and cap a resumed selector forecast at 0.1 per use. A one-pass history retains failed observations. The allocator caps mean net improvement before discounting the positive component.",
     "gap": ""
   },
   "ECO-007": {
     "source": [
       "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
-      "src/librsi/contextual.py::ReuseEconomics.discounted_uses"
+      "src/librsi/contextual.py::ReuseEconomics.discounted_uses",
+      "src/librsi/resources/allocation.py::AllocationPolicy._estimate"
     ],
     "tests": [
       "tests/test_resources.py::test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search",
       "tests/test_contextual_recursion.py::test_contextual_economics",
-      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work"
+      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work",
+      "tests/test_allocation_precision.py::test_integer_volumes_and_history_keep_the_last_spendable_unit",
+      "tests/test_allocation_precision.py::test_nonterminating_mean_and_discount_do_not_authorize_a_tie"
     ],
     "verdict": "covered",
-    "finding": "Utilization is estimated from recent equal-duration traffic and a planning horizon. Tests exclude an older high-traffic period, project 200 uses from the latest 80 and 120, and independently compute discounted future uses for a contextual selector.",
+    "finding": "Utilization is estimated from recent equal-duration traffic and a planning horizon. Tests exclude an older high-traffic period, project 200 uses from the latest 80 and 120, and independently compute discounted future uses for a contextual selector. Recent traffic enters the calculation as a rational mean. A nonterminating mean and three discounted periods preserve exact break-even.",
     "gap": ""
   },
   "ECO-008": {
     "source": [
       "src/librsi/resources/allocation.py::AllocationPolicy.choose",
       "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
-      "src/librsi/resources/ledger.py::Ledger.remaining_cost_usd"
+      "src/librsi/resources/ledger.py::Ledger.remaining_cost_usd",
+      "src/librsi/resources/allocation.py::AllocationPolicy._estimate",
+      "src/librsi/resources/allocation.py::_discount"
     ],
     "tests": [
       "tests/test_resources.py::test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search",
       "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work",
-      "tests/test_spending_policies.py::test_dollar_balance_can_only_narrow_funded_actions"
+      "tests/test_spending_policies.py::test_dollar_balance_can_only_narrow_funded_actions",
+      "tests/test_allocation_precision.py::test_zero_and_decimal_margins_hold_at_exact_break_even",
+      "tests/test_allocation_precision.py::test_integer_volumes_and_history_keep_the_last_spendable_unit",
+      "tests/test_allocation_precision.py::test_choose_uses_exact_returns_and_costs_before_display_rounding"
     ],
     "verdict": "covered",
-    "finding": "The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance.",
+    "finding": "The allocator ranks affordable rounds by expected net value. A restarted budget funds a cheaper predictor first, switches to selector tuning after failed evidence and permits no further purchase once both child accounts have spent the remaining balance. Selection now uses the unrounded figures for affordability, comparison with the minimum net, and ranking. Tests distinguish a tied amount from the next unit even above 2**53.",
     "gap": ""
   },
   "ECO-009": {
@@ -523,16 +539,19 @@
     "source": [
       "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
       "src/librsi/sessions/policies.py::Policy.decide",
-      "src/librsi/search/engine.py::SearchSession.ask"
+      "src/librsi/search/engine.py::SearchSession.ask",
+      "src/librsi/resources/allocation.py::AllocationPolicy._estimate"
     ],
     "tests": [
       "tests/test_resources.py::test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search",
       "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work",
       "tests/test_return_forecasts.py::test_ext_019_diminishing",
-      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers"
+      "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+      "tests/test_allocation_precision.py::test_zero_and_decimal_margins_hold_at_exact_break_even",
+      "tests/test_allocation_precision.py::test_consumable_records_keep_failures_and_require_real_traffic"
     ],
     "verdict": "covered",
-    "finding": "Explicit patience and value rules withhold funding after repeated failures. Tests stop a constant-score search at four trials, check two successive low-return bounds and redirect a recovered budget to another strategy when the first one stalls.",
+    "finding": "Explicit patience and value rules withhold funding after repeated failures. Tests stop a constant-score search at four trials, check two successive low-return bounds and redirect a recovered budget to another strategy when the first one stalls. The stop rule keeps a failed round even when the caller supplies a single-use iterator. It withholds additional budget at exact break-even.",
     "gap": ""
   },
   "ECO-012": {
@@ -540,17 +559,22 @@
       "src/librsi/recursion.py::evaluate_selector",
       "src/librsi/recursion.py::optimize_selector",
       "src/librsi/contextual.py::optimize_contextual",
-      "src/librsi/resources/allocation.py::AllocationPolicy.forecast"
+      "src/librsi/resources/allocation.py::AllocationPolicy.forecast",
+      "src/librsi/resources/allocation.py::AllocationPolicy._estimate",
+      "src/librsi/resources/allocation.py::AllocationPolicy.choose",
+      "src/librsi/resources/allocation.py::_discount"
     ],
     "tests": [
       "tests/test_recursive_optimization.py::test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain",
       "tests/test_recursive_optimization.py::test_feasibility_comes_before_cost_adjusted_gain_and_failed_work_is_charged",
       "tests/test_contextual_recursion.py::test_contextual_economics",
       "tests/test_contextual_profile.py::test_contextual_profile",
-      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work"
+      "tests/test_audit_controls.py::test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work",
+      "tests/test_allocation_precision.py::test_depth_discounts_only_gains_and_never_known_costs",
+      "tests/test_allocation_precision.py::test_nonterminating_mean_and_discount_do_not_authorize_a_tie"
     ],
     "verdict": "covered",
-    "finding": "Recursive evaluation subtracts nested work from utility, reserves the outer comparison and credits only the final downstream gain. Tests charge infeasible and lifted work, decline negative-value investigations and recover an economically justified selector choice with its prior invoice.",
+    "finding": "Recursive evaluation subtracts nested work from utility, reserves the outer comparison and credits only the final downstream gain. Tests charge infeasible and lifted work, decline negative-value investigations and recover an economically justified selector choice with its prior invoice. Discounting the positive component preserves the full recurring expense. Very deep discount powers use bounded precision with downward rounding.",
     "gap": ""
   },
   "BEN-001": {
