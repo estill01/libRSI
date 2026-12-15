@@ -436,6 +436,7 @@ class LibRSIService:
             )
 
     def capabilities(self) -> dict[str, Any]:
+        """Describe configured operations without granting authority for any request."""
         with self._lock:
             self._ensure_open()
             families = self.registry.configured_families
@@ -466,6 +467,11 @@ class LibRSIService:
                         *(
                             [f"autonomous.{item}" for item in OPERATIONS]
                             if self.autonomous_enabled
+                            else []
+                        ),
+                        *(
+                            ["intake.adapters", "intake.submit", "intake.status"]
+                            if self.intake_enabled
                             else []
                         ),
                     ],

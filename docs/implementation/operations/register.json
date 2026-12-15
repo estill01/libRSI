@@ -397,6 +397,29 @@
       "acceptance": "Bind a pinned Discovery policy to its eligible unassisted choice, advice or abstention, supporting history and costs. Keep unknown historical decisions, changed choices, qualification and measured benefit distinct.",
       "verify": "Read real learned, unavailable and abstained decisions in a fresh read-only client. Exercise replay, earlier journals, altered evidence, hidden fields and limits. Compare the original and final choices.",
       "state": "active",
+      "effect": "A learned choice replaced search with transfer in the existing 1,829-credit fixture. The pinned policy later became unavailable. The unassisted path remained eligible. Fourteen focused checks passed. Browser review pending.",
+      "evidence": [
+        "docs/implementation/operations/policy.md",
+        "tests/test_observe_research_policy.py"
+      ]
+    },
+    {
+      "id": "C10",
+      "title": "Connect questions, observations and diagnostic probes",
+      "needs": [
+        "C3",
+        "C4",
+        "E4"
+      ],
+      "capabilities": [
+        "K16",
+        "K20",
+        "K22",
+        "K49"
+      ],
+      "acceptance": "Distinguish a host asking for evidence from receiving a usable answer. Expose supported diagnostic contrasts without revealing hidden panels or inferring a cause, future permission or operating ceiling.",
+      "verify": "Reconcile accepted, blocked, disputed, expired and incomplete acquisitions and probe counts against the source. Test withholding, invalid associations, earlier steps, reported costs and the visible decision.",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
@@ -875,8 +898,12 @@
       "acceptance": "Advertise supported intake operations through the existing service capability record only when configured. Document each interface, its evidence owner and remaining authority checks.",
       "verify": "Exercise enabled and disabled registrations from Python and available transports. Run an external agent against a separate installation and reconcile its outcome and action roots in a watched profile.",
       "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "The same four action results were reconciled across two CLI processes, the service and the read-only viewer on the development installation. All three configured intake operations were discoverable via local HTTP and MCP. Separate wheel validation remains.",
+      "evidence": [
+        "docs/implementation/operations/interfaces.md",
+        "docs/implementation/operations/agent_consumer.py",
+        "tests/test_intake_capabilities.py"
+      ]
     },
     {
       "id": "H1",
@@ -1047,7 +1074,8 @@
         "C9",
         "D5",
         "D6",
-        "G7"
+        "G7",
+        "C10"
       ],
       "capabilities": [
         "K40",
