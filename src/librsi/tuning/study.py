@@ -243,10 +243,13 @@ class _Attempt:
     pilot_family: FrozenMap | None = None
     pilot_work: FrozenMap | None = None
     sampling: bool = False
+    validate_adapter: Check | None = None
 
     def check(self) -> None:
         if self.cancelled.is_set():
             raise Cancelled("local comparison cancelled")
+        if self.validate_adapter is not None:
+            self.validate_adapter()
 
 
 @dataclass(frozen=True, slots=True)

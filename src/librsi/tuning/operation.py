@@ -12,7 +12,7 @@ from typing import Any
 
 from ..autonomous import RSI, Budget, ImpactPolicy, Objective
 from ..identity import FrozenMap, canonical_json, digest
-from ..search import Choice, Integer, Real, Space
+from ..search import Choice, Integer, Real, Space, Strategy
 from ._binding import _fingerprint, signature
 from ._cases import Case
 from .activity import _label
@@ -130,6 +130,7 @@ def prepare_operation(
     repeats: int | None = None,
     seed: int = 0,
     search: str | Sequence[str] | None = None,
+    strategies: Mapping[str, Strategy] | None = None,
     profile: RSI | None = None,
     case_key: bytes | None = None,
     run_id: str | None = None,
@@ -138,8 +139,9 @@ def prepare_operation(
 
     The synchronous host callback exchanges one UTF-8 JSON document each way.
     Use a fixed public operation name and a version covering the implementation,
-    transport, external dependencies and host scoring rules. The host owns all
-    isolation, timeouts, trust and any effects of calling the operation.
+    transport, external dependencies, proposal sources and host scoring rules.
+    Register optional host strategies with an explicit budget, as in prepare().
+    The host owns isolation, timeouts, trust and any effects of calling the operation.
     """
     _label(name)
     _label(version)
@@ -152,15 +154,20 @@ def prepare_operation(
     if not isinstance(initial, Mapping):
         raise TypeError("supply an explicit operation baseline")
     domain = _space(space)
+    sources = dict(strategies or {})
     spec = dict(schema=_REQUEST, operation=name, version=version)
     protocol = dict(**spec, response_schema=_RESPONSE, max_bytes=_LIMIT)
 
-    # The registered transport is hidden behind dispatch. Bind its code and
-    # defaults explicitly in addition to the host-supplied foreign version.
+    # The transport is hidden behind dispatch. Bind visible callback code and
+    # defaults in addition to the host-supplied version for opaque dependencies.
     def revision() -> str:
-        return digest(
-            [protocol, root, _stamp(invoke), _stamp(measure) if measure is not None else None]
-        )
+        parts = [protocol, root, _stamp(invoke), _stamp(measure) if measure is not None else None]
+        if sources:
+            try:
+                parts.append({key: _stamp(source.propose) for key, source in sources.items()})
+            except AttributeError:
+                raise TypeError("a strategy needs a synchronous propose(context) method") from None
+        return digest(parts)
 
     stamp = revision()
 
@@ -169,11 +176,8 @@ def prepare_operation(
             raise ValueError("operation implementation changed after planning")
 
     def dispatch(value: Any, /, **config: Any) -> Any:
-        current()
         request = _encode(dict(**spec, config=config, input=value))
-        raw = invoke(request)
-        current()
-        return _output(raw, request)
+        return _output(invoke(request), request)
 
     # Give the ordinary case binder explicit keyword controls without evaluating
     # any source. A positional-only input keeps the operation's names separate.
@@ -201,6 +205,7 @@ def prepare_operation(
         repeats=repeats,
         seed=seed,
         search=search,
+        strategies=sources,
         profile=profile,
         case_key=case_key,
         run_id=run_id,
@@ -210,15 +215,12 @@ def prepare_operation(
         for row in rows:
             _encode(row.value, _LIMIT // 2, depth=1)
 
-    def check() -> None:
-        trial._check()
-        current()
-
+    # Use the shared guard around proposals as well as every application call.
+    # A source change during scoring must stop the next paid proposal.
+    trial._attempt.validate_adapter = current
     plan = FrozenMap({**trial.plan, "operation": protocol, "project_root": root})
 
     def validate(row: Case) -> None:
         _encode(row.value, _LIMIT // 2, depth=1)
 
-    return replace(
-        trial, plan=plan, _check=check, _source=replace(trial._source, validate=validate)
-    )
+    return replace(trial, plan=plan, _source=replace(trial._source, validate=validate))

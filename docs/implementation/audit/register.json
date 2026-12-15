@@ -5185,15 +5185,25 @@
     "R-24": {
       "title": "Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel",
       "needs": [
-        "R-23",
         "D-24",
+        "D-25",
+        "D-26",
+        "D-27",
+        "E-38",
         "H-78",
         "H-79",
         "H-80",
         "H-81",
         "H-82",
         "H-83",
-        "E-38"
+        "H-84",
+        "H-85",
+        "H-86",
+        "H-87",
+        "R-23",
+        "X-09",
+        "X-10",
+        "X-11"
       ],
       "state": "planned",
       "links": [
@@ -5262,6 +5272,200 @@
         "tests/test_batched_reservations.py::test_storage_failure_inside_batch_does_not_leave_partial_reservations",
         "tests/test_batched_reservations.py::test_invalid_protection_is_not_a_valid_receipt"
       ],
+      "effect": "not applicable"
+    },
+    "H-84": {
+      "title": "Compare observable Python answers and defaults consistently",
+      "needs": [
+        "H-60",
+        "D-14"
+      ],
+      "state": "planned",
+      "links": [
+        "EVA-011",
+        "EVA-012",
+        "DSC-016"
+      ],
+      "acceptance": "Protect mapping iteration order, literal types and the sign of zero in capture, trial, pilot and confirmation. Reject stale proofs from earlier comparison rules.",
+      "limit": "Exact value comparisons do not establish arbitrary application semantics, purity or runtime side effects.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-85": {
+      "title": "Use outer requests when projecting repeated work",
+      "needs": [
+        "D-22",
+        "D-23",
+        "H-70"
+      ],
+      "state": "planned",
+      "links": [
+        "B36",
+        "B46",
+        "ECO-007",
+        "ECO-008"
+      ],
+      "acceptance": "Distinguish recursive frames from independent uses in screening, cost estimates, ranking and pilot proposals. Retain raw call counts.",
+      "limit": "Caller-supplied usage and cost assumptions still determine estimates.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-86": {
+      "title": "Honor exact probe prices and preserve intervention evidence",
+      "needs": [
+        "H-75"
+      ],
+      "state": "planned",
+      "links": [
+        "EXP-004",
+        "EXP-005",
+        "EXP-006",
+        "EXP-007",
+        "EXP-009",
+        "EXP-010",
+        "EXP-011",
+        "EXP-014",
+        "EXP-015",
+        "EXP-016"
+      ],
+      "acceptance": "Compare cumulative costs before rounding. Check concurrent dispatch and protect controlled observations, grouped replication and mixture inputs from mutation.",
+      "limit": "These checks establish local protocol integrity. They cannot prove causal identification in a new application.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-87": {
+      "title": "Reconcile exact meter totals across worker settlement",
+      "needs": [
+        "H-05",
+        "H-22"
+      ],
+      "state": "planned",
+      "links": [
+        "B14",
+        "DST-010",
+        "DST-012"
+      ],
+      "acceptance": "Carry non-round-tripping usage through the worker protocol, reject disagreement with displayed totals, stop the group on overrun and replay lost replies without double billing.",
+      "limit": "Legacy peers can only report the precision they retained.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-25": {
+      "title": "Use a host-supplied search policy for external operations",
+      "needs": [
+        "D-05",
+        "D-10"
+      ],
+      "state": "checked",
+      "links": [
+        "B2",
+        "B14",
+        "T-01",
+        "B36",
+        "B46"
+      ],
+      "acceptance": "Feed a selected search strategy through the same budget, telemetry, change detection, replay and cancellation checks as the application operation.",
+      "limit": "Hosts own service deadlines, consent and actual remote enforcement.",
+      "refs": [
+        "src/librsi/tuning/operation.py",
+        "src/librsi/tuning/study.py",
+        "tests/test_tuning_operation_providers.py",
+        "docs/tuning-operation.md",
+        "tests/test_tuning_operation_providers.py::test_same_proposer_and_host_qualification_across_operation_and_callable",
+        "tests/test_tuning_operation_providers.py::test_builtin_operation_search_needs_no_provider_or_discretionary_spend",
+        "tests/test_tuning_operation_providers.py::test_explicit_allowance_and_reservation_precede_proposal",
+        "tests/test_tuning_operation_providers.py::test_proposer_cannot_add_controls_or_grant_permission",
+        "tests/test_tuning_operation_providers.py::test_cancellation_during_inference_stops_challenger_dispatch",
+        "tests/test_tuning_operation_providers.py::test_change_during_scoring_blocks_the_next_paid_proposal",
+        "tests/test_tuning_operation_providers.py::test_replay_reuses_the_invoice_only_for_the_same_proposer"
+      ],
+      "effect": "not applicable"
+    },
+    "D-26": {
+      "title": "Collect and price several approved operations in one fresh workflow",
+      "needs": [
+        "D-12",
+        "D-21",
+        "D-22",
+        "H-84",
+        "H-85"
+      ],
+      "state": "planned",
+      "links": [
+        "B36",
+        "B46",
+        "ECO-007",
+        "ECO-008"
+      ],
+      "acceptance": "Observe a set of distinct approved functions once with per-function caps, preserve explicit grouping and independent verification, and connect local plans to opportunity pricing without duplicate host dispatch.",
+      "limit": "A workflow is trusted host code. Observations, search, deployment and disclosure require separate decisions.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "D-27": {
+      "title": "Handle local integer-indexed records with stable evidence identities",
+      "needs": [
+        "H-84"
+      ],
+      "state": "planned",
+      "links": [
+        "B36",
+        "B46",
+        "EVA-011",
+        "EVA-012"
+      ],
+      "acceptance": "Accept bounded integer record keys alongside strings without aliasing literal types, invalidating earlier supported identities or loosening the external JSON contract.",
+      "limit": "Boolean, unbounded and custom keys are unsupported.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "X-09": {
+      "title": "Preserve graph inputs separately from the learned condition set",
+      "needs": [
+        "X-08"
+      ],
+      "state": "planned",
+      "links": [
+        "T-04",
+        "T-13",
+        "T-14",
+        "T-15"
+      ],
+      "acceptance": "Evaluate the full portable input set and bind a small preregistered training projection. Reject altered, selectively missing or substituted facts and replay prior records.",
+      "limit": "Local checks use generated controls only. They are not independent host observations.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "X-10": {
+      "title": "Reject provably impossible learning bounds with incomplete controls",
+      "needs": [
+        "X-07"
+      ],
+      "state": "planned",
+      "links": [
+        "T-13",
+        "T-15"
+      ],
+      "acceptance": "Apply the same conservative bound in training and field evaluation. Keep genuinely unknown comparisons unresolved.",
+      "limit": "Economic identifiers and cost estimates still require host confirmation.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "X-11": {
+      "title": "Let an installed recipient assess field feasibility locally",
+      "needs": [
+        "X-07",
+        "X-09",
+        "X-10"
+      ],
+      "state": "planned",
+      "links": [
+        "T-13",
+        "T-15"
+      ],
+      "acceptance": "Use the installed package to evaluate field sample sizes against the planned costs, uncertainty, multiplicity and family limits. Check parity with the original audit tool.",
+      "limit": "Feasibility calculations supply no recipient consent or field evidence.",
+      "refs": [],
       "effect": "not applicable"
     }
   }

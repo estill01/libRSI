@@ -120,6 +120,56 @@ plan before calling `run()`. Inspection supplies a name and a report
 fingerprint. It neither runs the manifest command nor establishes which
 foreign binary handled a request.
 
+## Use the same proposal sources as a Python study
+
+Pass `strategies`, `search` and an explicit `Budget` to use a host
+proposer. The operation still receives only its five request fields.
+With built-in search you can omit all three arguments. The default
+budget allows no model calls, tokens or external spend.
+
+For example, the [sensor study](tuning-providers.md) uses a knowledge
+calculation, a worker and an offline model. To reuse its proposer from a
+checkout, supply an operation that takes an integer reading and returns
+that reading plus the configured `setting`. Give the host a local SQLite
+path for the worker queue.
+
+```python
+from examples.provider_tuning import DEVELOPMENT, QUALIFICATION, SETTINGS, Providers
+from librsi.resources import Budget
+from librsi.tuning import Case, prepare_operation
+
+def sensor_trial(invoke, queue_path):
+    sources = Providers(queue_path)
+    references = dict((*DEVELOPMENT, *QUALIFICATION))
+
+    def rows(data):
+        return [Case(x, group=f"sensor-{x}") for x, _ in data]
+
+    return prepare_operation(
+        "sensor", rows(DEVELOPMENT), qualification=rows(QUALIFICATION),
+        invoke=invoke, version=sources.version,
+        initial={"setting": 1}, space={"setting": list(SETTINGS)},
+        objective="minimize loss",
+        measure=lambda output, case: {"loss": abs(output - references[case.value])},
+        trials=3, strategies={"custom": sources}, search="custom",
+        budget=Budget(evaluations=6, compute_units=22, model_calls=1,
+                      tokens=8, max_cost_usd=0.002),
+    )
+```
+
+Inspect `trial.plan` before calling `trial.run()`. A fresh queue uses
+20 operation calls, one graph calculation and one worker dispatch.
+The worker has a separate bounded ledger. The host charges the model
+through the proposal context's ledger. The setting of three ticks wins
+on the two held-out readings and the active setting stays at one.
+
+Register trusted synchronous `propose(context)` methods. Keep reference
+answers and qualification data out of requests to proposal sources.
+Only the host decides which measurements, external calls and later
+reviews to authorize. The host must meter each provider call through
+`context.ledger` and enforce any external limits. A proposal cannot
+expand the registered controls or authorize deployment.
+
 ## Keep evidence and authority with the host
 
 The request carries only the five fields above. Reference answers, group
@@ -139,8 +189,9 @@ uses a compute unit. Account separately for external time, fees and effects.
 
 For persistent studies, supply a private `case_key` of at least 32 bytes
 and a stable host version. The revision binds the operation, protocol,
-workspace report when supplied and visible Python callback code and defaults.
-The host must version the foreign implementation, dependencies, transport,
+workspace report when supplied and visible Python callback code and defaults,
+including each registered `propose` method. The host must version the foreign
+implementation, dependencies, transport, model, provider configuration,
 state captured by callbacks and correctness rules. Use a new versioned
 operation name or a fresh profile when these change. Replaying a completed
 study can return its retained result without contacting the peer.
