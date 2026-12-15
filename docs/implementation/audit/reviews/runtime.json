@@ -142,11 +142,16 @@
     ],
     "tests": [
       "tests/test_symbolic.py::test_algebraic_reduction_replays_and_executes_a_compatible_revision",
-      "tests/test_symbolic.py::test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality"
+      "tests/test_symbolic.py::test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality",
+      "tests/test_audit_symbolic_lean.py::test_lean_kernel_checks_export_and_independent_integer_specializations",
+      "tests/test_audit_symbolic_lean.py::test_lean_rejects_a_changed_coefficient_in_the_proof_itself",
+      "tests/test_audit_symbolic_lean.py::test_lean_export_rejects_forged_proofs_and_a_counterexample_with_a_witness",
+      "tests/test_audit_symbolic_lean.py::test_lean_core_refuses_to_drop_conditions_or_round_coefficients",
+      "tests/test_audit_symbolic_lean.py::test_lean_export_preserves_the_checked_ast_and_charges_replay"
     ],
-    "verdict": "partial",
-    "finding": "The integer-polynomial exporter replays the source proof and emits a real-valued Mathlib theorem. Tests check the theorem binder and ring tactic and reject conditional or fractional exports.",
-    "gap": "The Lean text is checked by substring. No test compiles the generated theorem with Lean and Mathlib."
+    "verdict": "covered",
+    "finding": "The integer-polynomial exporter replays the source proof and emits a real-valued Mathlib theorem. Tests check the theorem binder and ring tactic and reject conditional or fractional exports. The standalone core export was compiled by Lean 4.21.0. It proved three polynomial identities for arbitrary commutative rings, checked independent integer specializations and rejected a changed coefficient. The optional Mathlib output remains uncompiled here.",
+    "gap": ""
   },
   "DST-001": {
     "source": [

@@ -1906,7 +1906,7 @@ Support symbolic simplification, substitution and equivalence checking. Demonstr
 
 The simplifier ranks factorized and canceled forms by operation count. Tests bind a negative value before exponentiation, check reduced work and reject cancellation of a denominator at x = 1. Decimal tokens that change value during parsing now fail before substitution.
 
-**Implementation** — [`Expression.substitute`](../../../src/librsi/symbolic/algebra.py#L219), [`Expression.simplify`](../../../src/librsi/symbolic/algebra.py#L235), [`verify`](../../../src/librsi/symbolic/verification.py#L128)
+**Implementation** — [`Expression.substitute`](../../../src/librsi/symbolic/algebra.py#L219), [`Expression.simplify`](../../../src/librsi/symbolic/algebra.py#L235), [`verify`](../../../src/librsi/symbolic/verification.py#L153)
 
 **Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_closed_signatures_and_bounded_simplification`](../../../tests/test_symbolic.py#L133), [`test_exact_verification_rejects_silently_rounded_literals`](../../../tests/test_audit_runtime.py#L26)
 
@@ -1918,7 +1918,7 @@ Integrate Z3 for constraint satisfaction and counterexample discovery. Demonstra
 
 The Z3 query checks consistency before searching for a violation of equality, definedness or an invariant. An independent solver reports unsatisfiable for the simplified polynomial. Invalid rewrites produce witnesses at x = 1 and x = 0.
 
-**Implementation** — [`verify`](../../../src/librsi/symbolic/verification.py#L128), [`_condition`](../../../src/librsi/symbolic/algebra.py#L141)
+**Implementation** — [`verify`](../../../src/librsi/symbolic/verification.py#L153), [`_condition`](../../../src/librsi/symbolic/algebra.py#L141)
 
 **Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_exact_decimal_proof_and_domain_witness`](../../../tests/test_audit_runtime.py#L38)
 
@@ -1942,7 +1942,7 @@ Represent transformation invariants and verification conditions. Demonstrate exa
 
 Conditions cover denominator guards, input assumptions and output predicates. Tests distinguish a satisfiable domain with a failing output invariant from inconsistent assumptions, then check the executable precondition. Conditions with rounded literals or excessive expansion are rejected.
 
-**Implementation** — [`_condition`](../../../src/librsi/symbolic/algebra.py#L141), [`verify`](../../../src/librsi/symbolic/verification.py#L128), [`Expression.procedure`](../../../src/librsi/symbolic/algebra.py#L199)
+**Implementation** — [`_condition`](../../../src/librsi/symbolic/algebra.py#L141), [`verify`](../../../src/librsi/symbolic/verification.py#L153), [`Expression.procedure`](../../../src/librsi/symbolic/algebra.py#L199)
 
 **Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_exact_verification_rejects_silently_rounded_literals`](../../../tests/test_audit_runtime.py#L26), [`test_exact_decimal_proof_and_domain_witness`](../../../tests/test_audit_runtime.py#L38)
 
@@ -1954,7 +1954,7 @@ Implement algebraic discovery and symbolic regression. Demonstrate exact simplif
 
 Polynomial fitting tries full-rank bases in degree order and evaluates the rationalized expression. The cross-term test checks degree two, zero development error, an unseen prediction, exact equality to the reference and changed provenance after relabeling. Rank-deficient data yields no fit.
 
-**Implementation** — [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L38), [`PolynomialFit.record`](../../../src/librsi/symbolic/discovery.py#L26), [`verify`](../../../src/librsi/symbolic/verification.py#L128)
+**Implementation** — [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L38), [`PolynomialFit.record`](../../../src/librsi/symbolic/discovery.py#L26), [`verify`](../../../src/librsi/symbolic/verification.py#L153)
 
 **Assertions** — [`test_fit_discovers_cross_terms_and_preserves_development_provenance`](../../../tests/test_symbolic.py#L146), [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54)
 
@@ -1966,7 +1966,7 @@ Support mathematically verified substitutions under explicit assumptions. Demons
 
 Replacement rechecks the proof and attaches the same assumptions to the executable revision. The quotient rewrite fails at x = 1 and succeeds under x > 1. Tests reject changed solver text and decimals whose rational meaning would change during parsing.
 
-**Implementation** — [`verify`](../../../src/librsi/symbolic/verification.py#L128), [`Certificate.replacement`](../../../src/librsi/symbolic/verification.py#L80), [`_exact_tree`](../../../src/librsi/symbolic/algebra.py#L41)
+**Implementation** — [`verify`](../../../src/librsi/symbolic/verification.py#L153), [`Certificate.replacement`](../../../src/librsi/symbolic/verification.py#L80), [`_exact_tree`](../../../src/librsi/symbolic/algebra.py#L41)
 
 **Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_tampered_certificates_never_authorize_a_rewrite`](../../../tests/test_symbolic.py#L85), [`test_exact_verification_rejects_silently_rounded_literals`](../../../tests/test_audit_runtime.py#L26), [`test_exact_decimal_proof_and_domain_witness`](../../../tests/test_audit_runtime.py#L38)
 
@@ -1990,23 +1990,21 @@ Retain verification certificates and their dependencies. Demonstrate exact simpl
 
 A verification observation binds both procedure snapshots, conditions, SMT-LIB, solver versions, timeout and witness. Tests round-trip the observation, replay the exact proof and reject modified solver text or replacement expressions.
 
-**Implementation** — [`Certificate.record`](../../../src/librsi/symbolic/verification.py#L37), [`Certificate.replay`](../../../src/librsi/symbolic/verification.py#L56), [`verify`](../../../src/librsi/symbolic/verification.py#L128)
+**Implementation** — [`Certificate.record`](../../../src/librsi/symbolic/verification.py#L37), [`Certificate.replay`](../../../src/librsi/symbolic/verification.py#L56), [`verify`](../../../src/librsi/symbolic/verification.py#L153)
 
 **Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_tampered_certificates_never_authorize_a_rewrite`](../../../tests/test_symbolic.py#L85)
 
 ### SYM-010
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Introduce formal proof-assistant interoperability where appropriate. Demonstrate exact simplification and reject invalid substitutions with witnesses
 
-The integer-polynomial exporter replays the source proof and emits a real-valued Mathlib theorem. Tests check the theorem binder and ring tactic and reject conditional or fractional exports.
-
-**Limit** — The Lean text is checked by substring. No test compiles the generated theorem with Lean and Mathlib.
+The integer-polynomial exporter replays the source proof and emits a real-valued Mathlib theorem. Tests check the theorem binder and ring tactic and reject conditional or fractional exports. The standalone core export was compiled by Lean 4.21.0. It proved three polynomial identities for arbitrary commutative rings, checked independent integer specializations and rejected a changed coefficient. The optional Mathlib output remains uncompiled here.
 
 **Implementation** — [`Certificate.lean`](../../../src/librsi/symbolic/verification.py#L103), [`Certificate._require_proof`](../../../src/librsi/symbolic/verification.py#L73)
 
-**Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54)
+**Assertions** — [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54), [`test_lean_kernel_checks_export_and_independent_integer_specializations`](../../../tests/test_audit_symbolic_lean.py#L95), [`test_lean_rejects_a_changed_coefficient_in_the_proof_itself`](../../../tests/test_audit_symbolic_lean.py#L126), [`test_lean_export_rejects_forged_proofs_and_a_counterexample_with_a_witness`](../../../tests/test_audit_symbolic_lean.py#L41), [`test_lean_core_refuses_to_drop_conditions_or_round_coefficients`](../../../tests/test_audit_symbolic_lean.py#L56), [`test_lean_export_preserves_the_checked_ast_and_charges_replay`](../../../tests/test_audit_symbolic_lean.py#L20)
 
 ## B14 · Distributed execution
 

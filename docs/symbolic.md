@@ -65,12 +65,41 @@ load it with `serialize_record` and `deserialize_record`. Replay reconstructs
 the query from bounded terms and checks the full record. It never evaluates
 stored solver commands. Requalify when a solver dependency changes.
 
-The `smtlib` field can be checked with an external SMT solver. For an
-unconditional integer-coefficient polynomial identity, `proof.lean()` emits
-a Lean 4 theorem over the reals with a Mathlib `ring` proof. Write it to
-`Rewrite.lean` in a Mathlib project and run `lake env lean Rewrite.lean`.
-This export supplies a separate verification path. Lean is optional and
-libRSI does not claim a successful Lean check based on export alone.
+The `smtlib` field can be checked with an external SMT solver. Lean export
+replays the certificate and accepts unconditional polynomial identities
+written with integer literals. Assumptions, invariants, decimal literals
+and division are rejected. The guarded example above needs its original
+domain, so use an unconditional rewrite for Lean.
+
+```python
+from pathlib import Path
+from librsi.symbolic import Expression, verify
+
+original = Expression("x**2 + 2*x + 1 + y - y", ("x", "y"))
+proof = verify(original, original.simplify())
+Path("Rewrite.lean").write_text(proof.lean(library="core"), encoding="utf-8")
+```
+
+Run `lean Rewrite.lean` with a standalone Lean 4 compiler. The core export
+imports only `Init` and proves the identity for any `R : Type` with a
+`Lean.Grind.CommRing R` instance. Lean 4.21.0 marks its `grind` tactic
+experimental. The default `proof.lean()` targets the reals with Mathlib's
+`ring` tactic. To check that version, write its output to `Rewrite.lean`
+in a Mathlib project and run `lake env lean Rewrite.lean`.
+
+Lean is optional. Export returns source code only. Passing `ledger=budget`
+to `lean` charges the solver replay. Run the external compiler separately
+and check its result before relying on the theorem. A tactic can fail even
+for a valid identity.
+
+To repeat the core compiler checks from the repository, set `LIBRSI_LEAN`
+to the absolute path of a trusted standalone Lean 4 binary. Run
+`python -m pytest -q tests/test_audit_symbolic_lean.py`. Without the variable,
+the two compiler tests skip. With Lean 4.21.0 they checked the square above,
+`x^0 - (-x)^2 = 1 - x*x` and `(-2)^3 + 1 = -7`. Each proof was also used at
+`Int` and checked for unexpected axioms.
+Changing the coefficient of `x` from two to three caused Lean to reject
+the proof. These checks cover the core export only.
 
 ## Use the result in search
 

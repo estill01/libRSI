@@ -6,7 +6,7 @@ import ast
 from collections.abc import Sequence
 from dataclasses import dataclass
 from importlib.metadata import version
-from typing import Any
+from typing import Any, Literal
 
 from ..identity import FrozenMap
 from ..records import Observation
@@ -100,9 +100,28 @@ class Certificate:
             reduced[name] = dim if name in needed else Choice((dim.low,))
         return Space(reduced)
 
-    def lean(self) -> str:
-        """Export a Mathlib ring proof for the unconditional integer-polynomial fragment."""
-        self._require_proof(None)
+    def lean(
+        self,
+        *,
+        library: Literal["mathlib", "core"] = "mathlib",
+        ledger: Ledger | None = None,
+    ) -> str:
+        """Replay and export an unconditional integer-polynomial identity for Lean 4.
+
+        Mathlib targets the reals. Core targets any Lean.Grind.CommRing in Type.
+        The optional ledger covers replay. Run Lean separately to check the proof.
+        """
+        if library == "mathlib":
+            module, domain, parameters, tactic = "Mathlib", "ℝ", "", "ring"
+        elif library == "core":
+            module, domain = "Init", "R"
+            parameters = " {R : Type} [Lean.Grind.CommRing R]"
+            # Lean 4.21's bare grind can leave a variable raised to zero unreduced.
+            tactic = "grind [Lean.Grind.Semiring.pow_zero, Lean.Grind.Semiring.pow_one]"
+        else:
+            raise ValueError("Lean library must be 'mathlib' or 'core'")
+
+        self._require_proof(ledger)
         if self.assumptions or self.invariants:
             raise ValueError("Lean export requires an unconditional equality")
 
@@ -111,18 +130,24 @@ class Certificate:
                 return "v_" + node.id
             if isinstance(node, ast.Constant) and type(node.value) is int:
                 return str(node.value)
-            if isinstance(node, ast.UnaryOp):
+            if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub | ast.UAdd):
                 sign = "-" if isinstance(node.op, ast.USub) else ""
                 return f"({sign}{polynomial(node.operand)})"
-            if isinstance(node, ast.BinOp) and not isinstance(node.op, ast.Div):
+            if isinstance(node, ast.BinOp) and isinstance(
+                node.op, ast.Add | ast.Sub | ast.Mult | ast.Pow
+            ):
                 op = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Pow: "^"}[type(node.op)]
                 return f"({polynomial(node.left)} {op} {polynomial(node.right)})"
             raise ValueError("Lean export requires integer polynomials")
 
         args = " ".join("v_" + name for name in self.before.variables)
-        binder = f" ({args} : ℝ)" if args else ""
+        binder = f" ({args} : {domain})" if args else ""
         left, right = (polynomial(_parse(item.source)) for item in (self.before, self.after))
-        return f"import Mathlib\n\ntheorem librsi_equivalence{binder} : ({left} : ℝ) = {right} := by\n  ring\n"
+        return (
+            f"import {module}\n\n"
+            f"theorem librsi_equivalence{parameters}{binder} : ({left} : {domain}) = {right} := by\n"
+            f"  {tactic}\n"
+        )
 
 
 def verify(

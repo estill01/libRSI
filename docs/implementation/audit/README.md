@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 362 | 189
-partial | 23 | 6
+covered | 363 | 190
+partial | 22 | 5
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 6 | 1
@@ -68,6 +68,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-21](#h-21) Learn and independently test intermediate objectives | A-02 | checked | not applicable
 3 | [H-22](#h-22) Prevent repeated evaluator entry and replay lost settlement replies | H-05 | checked | not applicable
 3 | [H-23](#h-23) Keep incomplete project previews private and verify interrupted work | H-02 | checked | not applicable
+3 | [H-25](#h-25) Check exported identities with the Lean kernel | A-02 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -82,7 +83,7 @@ Wave | Task | Needs | State | Effect
 5 | [E-05](#e-05) Evaluate applications | D-04, D-05 | planned | untested
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -831,3 +832,18 @@ Related work includes KNW-010.
 - [`test_a_preexisting_pass_with_the_same_id_cannot_skip_transfer_revalidation`](../../../tests/test_audit_joint.py#L388)
 - [`test_withdrawal_during_native_verification_prevents_publication`](../../../tests/test_audit_joint.py#L429)
 - [`test_publication_recovery_preserves_a_measured_loss_after_source_withdrawal`](../../../tests/test_audit_joint.py#L454)
+
+### H-25
+
+**Check exported identities with the Lean kernel**
+
+Replay the source proof, export the same integer-polynomial statement and compile it independently. Reject a changed coefficient and prevent assumption loss.
+
+Opt-in tests require a local Lean executable. Only the core export was compiled. Lean 4.21 describes the grind tactic as experimental.
+
+Related work includes SYM-010.
+
+- [`test_lean_kernel_checks_export_and_independent_integer_specializations`](../../../tests/test_audit_symbolic_lean.py#L95)
+- [`test_lean_rejects_a_changed_coefficient_in_the_proof_itself`](../../../tests/test_audit_symbolic_lean.py#L126)
+- [`test_lean_export_rejects_forged_proofs_and_a_counterexample_with_a_witness`](../../../tests/test_audit_symbolic_lean.py#L41)
+- [`test_lean_core_refuses_to_drop_conditions_or_round_coefficients`](../../../tests/test_audit_symbolic_lean.py#L56)

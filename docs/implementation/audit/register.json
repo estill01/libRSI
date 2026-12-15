@@ -994,6 +994,7 @@
         "H-22",
         "H-23",
         "H-24",
+        "H-25",
         "R-01",
         "R-04",
         "R-05",
@@ -1421,6 +1422,25 @@
         "tests/test_audit_joint.py::test_a_preexisting_pass_with_the_same_id_cannot_skip_transfer_revalidation",
         "tests/test_audit_joint.py::test_withdrawal_during_native_verification_prevents_publication",
         "tests/test_audit_joint.py::test_publication_recovery_preserves_a_measured_loss_after_source_withdrawal"
+      ],
+      "effect": "not applicable"
+    },
+    "H-25": {
+      "title": "Check exported identities with the Lean kernel",
+      "needs": [
+        "A-02"
+      ],
+      "state": "checked",
+      "links": [
+        "SYM-010"
+      ],
+      "acceptance": "Replay the source proof, export the same integer-polynomial statement and compile it independently. Reject a changed coefficient and prevent assumption loss.",
+      "limit": "Opt-in tests require a local Lean executable. Only the core export was compiled. Lean 4.21 describes the grind tactic as experimental.",
+      "refs": [
+        "tests/test_audit_symbolic_lean.py::test_lean_kernel_checks_export_and_independent_integer_specializations",
+        "tests/test_audit_symbolic_lean.py::test_lean_rejects_a_changed_coefficient_in_the_proof_itself",
+        "tests/test_audit_symbolic_lean.py::test_lean_export_rejects_forged_proofs_and_a_counterexample_with_a_witness",
+        "tests/test_audit_symbolic_lean.py::test_lean_core_refuses_to_drop_conditions_or_round_coefficients"
       ],
       "effect": "not applicable"
     }
