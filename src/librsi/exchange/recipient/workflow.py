@@ -38,10 +38,10 @@ from ..contracts import (
     text,
     timestamp,
 )
-from ..portable import Publication, evaluate
+from ..portable import evaluate
 from ..registry import ExchangeError, Source
 from ..scoring import Profile, assess
-from . import _archive
+from . import _archive, _corrections
 from .choices import (
     Alternative,
     Candidate,
@@ -76,18 +76,6 @@ class Grant(Record):
         else:
             fingerprint(self.panel or "")
             one_of(self.basis or "", BASES)
-
-
-def _published(source: Source, candidate: Candidate, release: Release, now: int) -> bool:
-    lookup = getattr(source, "knowledge", None)
-    if lookup is None:
-        return False
-    publication = lookup(candidate.package, expected_root=candidate.expected_root)
-    return bool(
-        isinstance(publication, Publication)
-        and publication.matches(release, candidate.expected_root)
-        and publication.submitted_at <= now
-    )
 
 
 @dataclass(slots=True)
@@ -129,7 +117,9 @@ class _Pinned:
                     and digest(release.to_dict()) == self.decision.chosen.release
                     and (
                         not self.candidate.registered
-                        or _published(self.source, self.candidate, release, int(self.now()))
+                        or _corrections.published(
+                            self.source, self.candidate, release, int(self.now())
+                        )
                     )
                 ):
                     return release
@@ -359,18 +349,14 @@ class Agent(Journal):
         with self._db() as db:
             screens = self._rows(db, "exchange_screens")
             slots.check(screens, int(self._now()))
-        releases = []
-        publications: set[str] = set()
-        for candidate in candidates:
-            try:
-                item = source.get(candidate.package)
-                if not isinstance(item, Release) or item.root != candidate.package:
-                    continue
-                releases.append(item)
-                if candidate.registered and _published(source, candidate, item, int(self._now())):
-                    publications.add(item.root)
-            except (ExchangeError, OSError, ValueError, TypeError):
-                continue
+            issued = (
+                _corrections.latest(self._rows(db, "exchange_approvals"))
+                if candidates and screens
+                else {}
+            )
+        releases, publications, updates = _corrections.fetch(
+            source, candidates, policy.destination, self._now
+        )
         with self._db() as db:
             old = self._rows(db, "exchange_screens").get(study_id)
         prior = _trial_id(Decision.from_dict(old["decision"])) if old else None
@@ -410,6 +396,11 @@ class Agent(Journal):
                 ):
                     raise ValueError("conflicting or retired screen")
                 return previous
+            if updates and issued:
+                self._reconcile(db, screens, issued, updates, policy.destination, decision)
+            registered = next(
+                (c.registered for c in candidates if c.package == decision.selected), None
+            )
             self._append(
                 db,
                 "exchange_screens",
@@ -422,6 +413,7 @@ class Agent(Journal):
                     policy=policy.to_dict(),
                     decision=decision.to_dict(),
                     cohorts=cohorts,
+                    **({"requires_publication": registered} if registered is not None else {}),
                     scenario=dict(
                         uses=profile.uses,
                         value_per_unit=profile.value_per_unit,
@@ -433,6 +425,42 @@ class Agent(Journal):
                 ),
             )
         return decision
+
+    def _reconcile(
+        self,
+        db: sqlite3.Connection | None,
+        screens: dict[str, Row],
+        issued: dict[str, Row],
+        updates: dict[str, _corrections.Snapshot],
+        destination: str,
+        decision: Decision,
+    ) -> None:
+        """Retire affected leases atomically with the new evidence, without revoking trials."""
+        latest = _corrections.latest(self._rows(db, "exchange_approvals"))
+        revoked = self._rows(db, "exchange_revocations")
+        for row in screens.values():
+            package = row["decision"]["selected"]
+            if package not in updates or row["policy"]["destination"] != destination:
+                continue
+            earlier = Decision.from_dict(row["decision"])
+            key = _trial_id(earlier)
+            approval = issued.get(key)
+            if (
+                key in revoked
+                or not approval
+                or latest.get(key) != approval
+                or approval["release"] != earlier.chosen.release
+                or not earlier.screened_at <= decision.screened_at < approval["expires_at"]
+            ):
+                continue
+            reason = updates[package].change(earlier, row.get("requires_publication"))
+            if reason:
+                self._append(
+                    db,
+                    "exchange_invalidations",
+                    secrets.token_hex(16),
+                    dict(trial=key, at=decision.screened_at, reason=reason, screen=decision.root),
+                )
 
     def _screen(self, study_id: str) -> Row:
         with self._db() as db:

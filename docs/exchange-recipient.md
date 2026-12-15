@@ -101,6 +101,15 @@ audit = agent.audit(study)
 
 Use `recorded` only on observed cases. A scoring profile must explicitly accept any other basis. The host supplies the true case lineage and prespecifies the strata before seeing outcomes.
 
+### Changes observed in a separate screen
+
+A later screen can disable an older advice lease in the same owner profile. The agent checks the registry identity before and after reading the proposed packages. Both reads must identify the same non-sample registry, membership and approved destination. This check relies on the host's trusted source and transport. Each screen with candidates can make two identity calls. A missing or superseded graph can require a second read of its parent package. This traffic depends on the submitted slate and registry replies. No previous approvals, local facts or group digests are sent.
+
+* A confirmed package retirement (410), supersession or changed release snapshot invalidates advice based on that earlier package. This includes new evidence, even when the package ID is unchanged.
+* A confirmed graph replacement or missing pin affects only advice requiring that publication. The agent rechecks the parent snapshot after a graph 404 or 409. An independently pinned local graph remains usable while its parent release is current. New screens record `requires_publication` for the chosen trial. For older screens the candidate digest must match exactly to establish that registration was required.
+* A package 404, timeout, unverifiable identity or inconsistent parent cannot establish a correction. A later screen checks only its own named candidates. Other leases still need their own renewal or explicit revocation.
+* A new screen and its invalidations commit together. The check covers approvals already issued before the reads and still current at commit. The private audit records a reason and the new decision digest. Historical results remain available. No study is permanently revoked by this check.
+
 ## How selection works
 
 The unchanged baseline has zero incremental value. A feasible local alternative needs a matching workload, independent host-attested aggregate evidence, fresh observations, adequate support and any required stratum results. Its conservative value is the number of uses times a per-use margin, less setup. Previously spent study costs are sunk. The examples count those costs separately when comparing policies.

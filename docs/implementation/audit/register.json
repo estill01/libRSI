@@ -5949,7 +5949,7 @@
       "needs": [
         "H-92"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "EX-5",
         "T-08",
@@ -5957,7 +5957,20 @@
       ],
       "acceptance": "Invalidate matching uses after an authenticated package or graph change, with positive controls for independent local graphs, unrelated scopes and transient source failures.",
       "limit": "A snapshot from another source or an unverified failure is insufficient to change authority. Hosts are responsible for connecting the intended registry.",
-      "refs": [],
+      "refs": [
+        "src/librsi/exchange/recipient/workflow.py",
+        "src/librsi/exchange/recipient/_corrections.py",
+        "tests/test_exchange_screen_updates.py",
+        "docs/exchange-recipient.md",
+        "tests/test_exchange_screen_updates.py::test_confirmed_change_stops_older_leases_without_rewriting_the_trial",
+        "tests/test_exchange_screen_updates.py::test_a_missing_registered_graph_does_not_end_an_independent_local_graph_lease",
+        "tests/test_exchange_screen_updates.py::test_an_ambiguous_read_does_not_cancel_separate_authority",
+        "tests/test_exchange_screen_updates.py::test_correction_is_scoped_to_exact_package_and_owner",
+        "tests/test_exchange_screen_updates.py::test_reply_cannot_retroactively_cancel_a_new_approval",
+        "tests/test_exchange_screen_updates.py::test_older_screen_requires_exact_candidate_to_establish_registration",
+        "tests/test_exchange_screen_updates.py::test_identity_and_public_lookups_do_not_reveal_earlier_local_approval",
+        "tests/test_exchange_screen_updates.py::test_screen_and_invalidation_commit_together"
+      ],
       "effect": "not applicable"
     }
   }
