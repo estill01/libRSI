@@ -370,6 +370,7 @@ class RSIWorkflow:
         if resumed.transitions or resumed.progress != progress:
             raise ValueError("RSI progress is not the canonical persisted frontier")
 
+    @decoding_scope()
     def submit(
         self,
         progress: RSIProgress,

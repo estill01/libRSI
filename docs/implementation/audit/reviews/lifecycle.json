@@ -1084,16 +1084,20 @@
       "src/librsi/rsi/records.py::SelfChangeReview.__post_init__",
       "src/librsi/rsi/policy.py::SelfChangePolicy.approval",
       "src/librsi/autonomous/qualification.py::_IndependentReview.review",
-      "src/librsi/lifecycle/controller.py::Lifecycle.adopt"
+      "src/librsi/lifecycle/controller.py::Lifecycle.adopt",
+      "src/librsi/rsi/workflow.py::RSIWorkflow.submit",
+      "src/librsi/_operation.py::action_record"
     ],
     "tests": [
       "tests/test_block17_self_change_governance.py::test_same_actor_review_is_rejected_before_runtime_transition",
       "tests/test_block17_self_change_governance.py::test_activation_disabled_runs_every_gate_without_target_effect",
       "tests/test_block17_self_change_governance.py::test_accepted_self_change_uses_approval_bound_ordinary_application",
-      "tests/test_managed_lifecycle.py::test_only_verified_native_publication_can_change_serving_revision"
+      "tests/test_managed_lifecycle.py::test_only_verified_native_publication_can_change_serving_revision",
+      "tests/test_submission_replay.py::test_external_submission_reuses_its_own_evaluation_and_revalidates_on_retry",
+      "tests/test_block17_self_change_governance.py::test_stale_meta_target_rejects_start_and_submission"
     ],
     "verdict": "covered",
-    "finding": "The independent reviewer reads sealed measurements and governance binds the approved application. Tests reject the candidate author's review, run the gates with activation disabled, reject an unauthorized publication and check that verification cannot be downgraded.",
+    "finding": "The independent reviewer reads sealed measurements and governance binds the approved application. Tests reject the candidate author's review, run the gates with activation disabled, reject an unauthorized publication and check that verification cannot be downgraded. A repeated external submission revalidates authority and the full payload before returning the same forward action. Changed evaluation content or a stale target is rejected.",
     "gap": ""
   },
   "RSI-013": {

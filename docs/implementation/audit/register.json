@@ -6527,7 +6527,7 @@
         "R-26",
         "H-73"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "AUD-009",
         "E2E-007",
@@ -6536,7 +6536,23 @@
       ],
       "acceptance": "Avoid decoding identical immutable action payloads repeatedly within one decision. Recheck changed payloads, metadata, authority and stale evidence. Clear transient data after error and on exit.",
       "limit": "No result from one request can authorize work in a later request.",
-      "refs": [],
+      "refs": [
+        "src/librsi/_operation.py",
+        "src/librsi/rsi/workflow.py",
+        "src/librsi/improvement/workflow.py",
+        "src/librsi/investigation/workflow.py",
+        "src/librsi/application/workflow.py",
+        "tests/test_submission_replay.py",
+        "tests/test_block11_investigation_workflow.py::test_investigate_falsifies_one_branch_and_retains_supported_alternative",
+        "tests/test_block15_improvement_workflow.py::test_stepped_api_retries_transient_host_failure_with_exact_action",
+        "tests/test_block16_application_lifecycle.py::test_external_authority_can_submit_each_exact_pre_and_post_effect_state",
+        "tests/test_block17_self_change_governance.py::test_stale_meta_target_rejects_start_and_submission",
+        "tests/test_block17_self_change_governance.py::test_failed_post_activation_verification_rolls_back_exactly",
+        "tests/test_block17_self_change_governance.py::test_external_and_managed_control_planes_produce_the_same_result",
+        "tests/test_submission_replay.py::test_an_interrupted_owner_cannot_leave_a_reusable_context",
+        "tests/test_submission_replay.py::test_a_copied_context_in_another_thread_cannot_read_or_seed_the_owner",
+        "tests/test_submission_replay.py::test_external_submission_reuses_its_own_evaluation_and_revalidates_on_retry"
+      ],
       "effect": "not applicable"
     },
     "H-102": {

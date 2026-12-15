@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .._operation import decoding_scope
 from ..capabilities import CapabilityRegistry, DispatchPlan
 from ..errors import RSICapabilityError
 from ..governance import ApplicationGovernanceAuthority
@@ -224,6 +225,7 @@ class ApplicationWorkflow:
         if resumed.transitions or resumed.progress != progress:
             raise ValueError("application progress is not the canonical persisted frontier")
 
+    @decoding_scope()
     def submit(
         self,
         progress: ApplicationProgress,

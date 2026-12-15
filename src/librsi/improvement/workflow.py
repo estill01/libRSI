@@ -245,6 +245,7 @@ class ImprovementWorkflow:
         if resumed.transitions or resumed.progress != progress:
             raise ValueError("improvement progress is not the canonical persisted frontier")
 
+    @decoding_scope()
     def submit(
         self,
         progress: ImprovementProgress,
