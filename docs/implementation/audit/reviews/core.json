@@ -450,16 +450,29 @@
     "source": [
       "src/librsi/reasoning/jaz/session.py::Discovery.validate",
       "src/librsi/autonomous/qualification.py::Survey.compare",
-      "src/librsi/autonomous/qualification.py::govern"
+      "src/librsi/autonomous/qualification.py::govern",
+      "src/librsi/reasoning/jaz/session.py::Discovery._reviewed",
+      "src/librsi/reasoning/jaz/session.py::_Review.finish",
+      "src/librsi/reasoning/jaz/session.py::_Review.application",
+      "src/librsi/representations/learning.py::ProcedureAdapter._application_guard",
+      "src/librsi/representations/procedure.py::Procedure.to_dict",
+      "src/librsi/facade/learning_host.py::LearningHost.apply"
     ],
     "tests": [
       "tests/test_jaz.py::test_investigation_replay_and_independent_rejection",
       "tests/test_audit_core.py::test_jaz_revises_a_search_strategy_using_experiment_feedback",
-      "tests/test_discovery_lab.py::test_native_discovery_lab_qualifies_without_exposing_independent_cases"
+      "tests/test_discovery_lab.py::test_native_discovery_lab_qualifies_without_exposing_independent_cases",
+      "tests/test_audit_jaz.py::test_generated_versions_cannot_bypass_review_by_registration_or_composition",
+      "tests/test_audit_jaz.py::test_review_is_live_bound_to_the_final_proposal_and_revoked_by_rejection",
+      "tests/test_audit_jaz.py::test_failed_review_or_edited_evidence_withdraws_registration",
+      "tests/test_audit_jaz.py::test_historical_jaz_outputs_remain_development_data_and_keep_their_examples",
+      "tests/test_audit_jaz.py::test_native_adoption_rechecks_the_exact_review_before_the_store_effect",
+      "tests/test_audit_jaz.py::test_late_passing_reviewer_cannot_override_a_newer_rejection",
+      "tests/test_audit_jaz.py::test_applying_a_review_excludes_replacement_and_releases_after_interruption"
     ],
-    "verdict": "partial",
-    "finding": "Discovery.validate charges a separate evaluator and binds the verdict to the candidate snapshot and discovery root. Tests cover acceptance, rejection, same-model refusal and non-boolean answers. The calibration example independently qualifies a configuration before adoption.",
-    "gap": "The standalone validation result is advisory. No test makes adoption of that exact generated procedure conditional on its review receipt or proves that an independently rejected revision cannot enter through a host registration."
+    "verdict": "covered",
+    "finding": "Discovery.validate charges a separate evaluator and binds the verdict to the candidate snapshot and discovery root. Tests cover acceptance, rejection, same-model refusal and non-boolean answers. The calibration example independently qualifies a configuration before adoption. A current independent review is now required for the exact generated procedure at the native write. Copies and stale approvals fail. A delayed success cannot supersede a newer rejection. The current review can serve the approved revision after native verification. A fresh process needs a new review to authorize a new application.",
+    "gap": ""
   },
   "DSP-001": {
     "source": [

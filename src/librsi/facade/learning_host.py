@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from contextlib import nullcontext
 from statistics import fmean
 from typing import Any, Literal
 
@@ -409,11 +410,17 @@ class LearningHost:
                 raise ValueError(
                     "adaptive strategy activation requires native self-change approval"
                 )
-            observed = self.store.apply_snapshot(
-                expected=command.prior_snapshot,
-                replacement=command.candidate.snapshot,
-                effect_root=action.root,
-            )
+            # Resumed actions may have reused every proposal and measurement.
+            # Recheck the live host registration before changing the profile.
+            state = command.candidate.snapshot.state
+            guard = getattr(self.adapter, "_application_guard", None)
+            with guard(state) if guard else nullcontext():
+                self.adapter.validate_configuration(state)
+                observed = self.store.apply_snapshot(
+                    expected=command.prior_snapshot,
+                    replacement=command.candidate.snapshot,
+                    effect_root=action.root,
+                )
             return make_application_success(action=action, produced_snapshot=observed)
         application, _ = rollback_input_from_action(action)
         restored = self.store.apply_snapshot(

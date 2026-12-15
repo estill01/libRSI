@@ -77,10 +77,13 @@ class Procedure:
     stages: tuple[Procedure, ...] = ()
     transformations: tuple[str, ...] = ("tune", "substitute")
     parent: str | None = None
+    jaz_origin: str | None = None
 
     def __post_init__(self) -> None:
         if self.parent is not None:
             _identifier(self.parent)
+        if self.jaz_origin is not None:
+            _identifier(self.jaz_origin)
         for key in ("name", "kind", "implementation"):
             _identifier(getattr(self, key))
         for key in ("inputs", "outputs", "config", "dependencies", "parameters"):
@@ -149,6 +152,9 @@ class Procedure:
 
     def to_dict(self) -> dict[str, Any]:
         doc = {f.name: thaw(getattr(self, f.name)) for f in fields(self) if f.name != "stages"}
+        if self.jaz_origin is None:
+            # Preserve the wire format and roots of existing operator-owned programs.
+            doc.pop("jaz_origin")
         doc["stages"] = [item.to_dict() for item in self.stages]
         return doc
 
@@ -216,7 +222,9 @@ class Procedure:
             or not set(candidate.transformations) <= set(self.transformations)
         ):
             raise ValueError("incompatible substitution")
-        return replace(candidate, parent=self.root)
+        return replace(
+            candidate, parent=self.root, jaz_origin=candidate.jaz_origin or self.jaz_origin
+        )
 
     def replace_stage(self, candidate: Procedure) -> Procedure:
         by_name = {item.name: item for item in self.stages}

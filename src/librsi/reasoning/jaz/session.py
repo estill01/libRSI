@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from collections.abc import Callable, Mapping
-from contextlib import closing
+from _thread import LockType
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import closing, contextmanager
 from contextvars import Context
 from dataclasses import dataclass, field, replace
 from importlib.metadata import version
 from pathlib import Path
+from threading import Lock
 from typing import TYPE_CHECKING, Any
 
 from ...identity import FrozenMap, canonical_json, digest, thaw
@@ -37,12 +39,71 @@ Arithmetic accepts numbers, variables, + - * / % //, powers **0 through **8, com
 All outputs are proposals. You have no qualification or application authority."""
 
 
+@dataclass
+class _Review:
+    """Process-local authority. A copied observation alone cannot reinstate a review."""
+
+    issued_for: str | None = None
+    current: tuple[Observation, str] | None = None
+    generation: int = 0
+    applying: bool = False
+    lock: LockType = field(default_factory=Lock, repr=False)
+
+    def begin(self) -> int:
+        with self.lock:
+            if self.applying:
+                raise RuntimeError("retry validation after the pending procedure application")
+            self.generation += 1
+            self.current = None
+            return self.generation
+
+    def finish(self, generation: int, receipt: Observation) -> None:
+        with self.lock:
+            if generation != self.generation:
+                raise ValueError("a newer validation superseded this review")
+            if receipt.value["passed"]:
+                self.current = (receipt, receipt.root)
+
+    def require_current(self, receipt: Observation) -> None:
+        # Called under the lock. Only exact, locally issued observations qualify.
+        if (
+            type(receipt) is not Observation
+            or not self.current
+            or receipt is not self.current[0]
+            or receipt.root != self.current[1]
+            or digest(receipt.identity_payload()) != self.current[1]
+        ):
+            raise ValueError("require the latest successful independent review")
+
+    @contextmanager
+    def application(self, receipt: Observation) -> Iterator[None]:
+        with self.lock:
+            self.require_current(receipt)
+            if self.applying:
+                raise RuntimeError("another procedure application is in progress")
+            self.applying = True
+        try:
+            # Never hold a lock across a user-supplied operation.
+            yield
+        finally:
+            with self.lock:
+                self.applying = False
+
+
 @dataclass(frozen=True)
 class Discovery:
     session_id: str
     model_id: str
     turns: tuple[FrozenMap, ...]
     root: str
+    _review: _Review = field(default_factory=_Review, init=False, repr=False, compare=False)
+
+    def _fingerprint(self) -> str:
+        return digest((self.session_id, self.model_id, self.root, self.turns))
+
+    def _check_source(self) -> None:
+        if self._review.issued_for != self._fingerprint():
+            raise ValueError("use the unchanged discovery returned by Explorer.explore")
 
     @property
     def proposal(self) -> Any:
@@ -50,12 +111,22 @@ class Discovery:
 
     @property
     def procedures(self) -> dict[str, Procedure]:
-        return {
-            p.name: p
-            for t in self.turns
-            if "procedure" in t["observation"]
-            for p in [Procedure.from_dict(t["observation"]["procedure"])]
-        }
+        programs = {}
+        for turn in self.turns:
+            observation = turn["observation"]
+            if "procedure" not in observation:
+                continue
+            program = Procedure.from_dict(observation["procedure"])
+            if program.root != observation["root"]:
+                raise ValueError("the discovery contains a changed procedure")
+            if program.jaz_origin is None:
+                # Older journals still describe generated code. Do not let a
+                # missing provenance field turn it into an operator registration.
+                program = replace(
+                    program, jaz_origin=digest(("legacy-jaz", self.session_id, self.model_id))
+                )
+            programs[program.name] = program
+        return programs
 
     @property
     def candidate(self) -> Procedure | None:
@@ -71,10 +142,13 @@ class Discovery:
     def validate(
         self, *, reviewer_id: str, evaluate: Callable[[Procedure, Ledger], bool], ledger: Ledger
     ) -> Observation:
-        """Run a separate host evaluator. Its evidence conveys no right to activate."""
+        """Replace the current review. Native governance still decides activation."""
+        generation = self._review.begin()
+        self._check_source()
         program = self.candidate
         if (
             not program
+            or not isinstance(reviewer_id, str)
             or not reviewer_id.strip()
             or reviewer_id.strip() != reviewer_id
             or reviewer_id == self.model_id
@@ -82,33 +156,70 @@ class Discovery:
             raise ValueError("supply a candidate and independent evaluator")
         sub = ledger.child("validation")
         sub.charge(evaluations=1)
+        snapshot = program.snapshot
         passed = evaluate(program, sub)
         if type(passed) is not bool:
             raise ValueError("independent validation requires a boolean")
         sub.check()
-        return Observation(
+        self._check_source()
+        if snapshot != program.snapshot:
+            raise ValueError("a reviewer cannot modify the procedure it reviews")
+        receipt = Observation(
             kind="procedure.validation",
-            target_snapshot=program.snapshot,
+            target_snapshot=snapshot,
             value={"reviewer_id": reviewer_id, "discovery_root": self.root, "passed": passed},
-            source_refs=(program.snapshot.ref,),
+            source_refs=(snapshot.ref,),
         )
+        self._review.finish(generation, receipt)
+        return receipt
+
+    def _reviewed(self, receipt: Observation) -> Procedure:
+        """Resolve the exact final revision through the latest live successful review."""
+        self._check_source()
+        with self._review.lock:
+            self._review.require_current(receipt)
+        program = self.candidate
+        if (
+            not program
+            or not program.jaz_origin
+            or not receipt.valid
+            or receipt.kind != "procedure.validation"
+            or receipt.value["passed"] is not True
+            or receipt.value["discovery_root"] != self.root
+            or receipt.value["reviewer_id"] == self.model_id
+            or receipt.target_snapshot != program.snapshot
+            or receipt.source_refs != (program.snapshot.ref,)
+        ):
+            raise ValueError("the review does not match the generated procedure")
+        return program
 
     def distill(self, instructions: str, *, model_id: str | None = None) -> Procedure:
         """Translate actual successful development executions into DSPy examples."""
         program = self.candidate
+        revisions = set()
+        if program:
+            revisions.add(program.root)
+            # A journal from before origin tagging records the old final
+            # program root on the try command. Never include an earlier revision.
+            for turn in reversed(self.turns):
+                observation = turn["observation"]
+                if observation.get("procedure", {}).get("name") == program.name:
+                    revisions.add(observation["root"])
+                    break
         demos = [
             {
                 "task": canonical_json(json.loads(turn["command"])["inputs"]),
                 "result": canonical_json(o["outputs"]),
             }
             for turn in self.turns
-            if "outputs" in (o := turn["observation"]) and program and o["root"] == program.root
+            if "outputs" in (o := turn["observation"]) and o["root"] in revisions
         ]
         if not program or not demos:
             raise ValueError("distillation requires observed executions of the final revision")
         return replace(
             dspy_program(program.name, instructions, demos=demos, model_id=model_id),
             parent=program.root,
+            jaz_origin=program.jaz_origin,
         )
 
 
@@ -180,7 +291,9 @@ class Explorer:
             root = digest(
                 (identity, [(t["command"], t["observation"], t["done"]) for t in session.turns])
             )
-            return Discovery(session_id, self.model.model_id, tuple(session.turns), root)
+            result = Discovery(session_id, self.model.model_id, tuple(session.turns), root)
+            result._review.issued_for = result._fingerprint()
+            return result
 
 
 @dataclass
@@ -321,6 +434,10 @@ class _Session:
                 )
             else:
                 raise ValueError("unsupported procedure kind")
+            origin = digest(
+                ("jaz.v1", self.key, self.explorer.model.model_id, len(self.turns), cmd)
+            )
+            program = replace(program, jaz_origin=origin)
             if name in prior.procedures:
                 program = prior.procedures[name].substitute(program)
             return {"procedure": program.to_dict(), "root": program.root}

@@ -10,8 +10,8 @@ The 362 original requirements, 12 Exchange tasks and 20 transfer tasks retain th
 
 Review | All 394 | Original 196 with module references
 --- | ---: | ---:
-covered | 326 | 175
-partial | 41 | 19
+covered | 327 | 176
+partial | 40 | 18
 gap | 0 | 0
 inconclusive | 3 | 0
 external | 4 | 2
@@ -61,6 +61,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-14](#h-14) Authenticate measured service outcomes | A-03, H-08 | checked | not applicable
 3 | [H-15](#h-15) Protect cold starts and failed searches | A-02, H-03 | checked | not applicable
 3 | [H-16](#h-16) Measure interactions between adopted revisions | H-04 | checked | not applicable
+3 | [H-17](#h-17) Bind generated program review to application | H-04, A-02 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -629,3 +630,22 @@ Related work includes LIF-011.
 - [`test_negative_contrast_or_unsafe_control_cannot_authorize_joint_rollback`](../../../tests/test_audit_joint.py#L189)
 - [`test_joint_comparison_rejects_a_transitive_dependency_before_spending`](../../../tests/test_audit_joint.py#L209)
 - [`test_joint_commit_rolls_back_both_histories_on_second_append_failure`](../../../tests/test_audit_joint.py#L237)
+
+### H-17
+
+**Bind generated program review to application**
+
+Use only a currently reviewed generated procedure. A newer rejection blocks delayed approvals. Interrupted writes release the temporary guard.
+
+Operator-authored procedures are trusted. Review independence is a host responsibility. Reviews are process-local.
+
+Related work includes JAZ-012.
+
+- [`computational-procedures.md`](../../../docs/computational-procedures.md)
+- [`test_generated_versions_cannot_bypass_review_by_registration_or_composition`](../../../tests/test_audit_jaz.py#L73)
+- [`test_review_is_live_bound_to_the_final_proposal_and_revoked_by_rejection`](../../../tests/test_audit_jaz.py#L98)
+- [`test_failed_review_or_edited_evidence_withdraws_registration`](../../../tests/test_audit_jaz.py#L140)
+- [`test_historical_jaz_outputs_remain_development_data_and_keep_their_examples`](../../../tests/test_audit_jaz.py#L166)
+- [`test_native_adoption_rechecks_the_exact_review_before_the_store_effect`](../../../tests/test_audit_jaz.py#L271)
+- [`test_late_passing_reviewer_cannot_override_a_newer_rejection`](../../../tests/test_audit_jaz.py#L187)
+- [`test_applying_a_review_excludes_replacement_and_releases_after_interruption`](../../../tests/test_audit_jaz.py#L216)

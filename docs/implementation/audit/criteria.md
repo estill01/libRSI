@@ -128,7 +128,7 @@ Generalize existing target snapshots and component representations to describe e
 
 A pipeline produces a TargetSnapshot with child components and executable state. Rebuilding it from that state preserves its root. Replacing the shift stage changes only that component's currentness, and the rebuilt program executes with registered bindings.
 
-**Implementation** — [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L166), [`Procedure.from_dict`](../../../src/librsi/representations/procedure.py#L156), [`Procedure.run`](../../../src/librsi/representations/procedure.py#L241), [`TargetPolicy.compare`](../../../src/librsi/targets.py#L110)
+**Implementation** — [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L172), [`Procedure.from_dict`](../../../src/librsi/representations/procedure.py#L162), [`Procedure.run`](../../../src/librsi/representations/procedure.py#L249), [`TargetPolicy.compare`](../../../src/librsi/targets.py#L110)
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108)
 
@@ -140,7 +140,7 @@ Introduce typed input, output and capability declarations. Validate contracts, e
 
 Procedure signatures declare named inputs and outputs. The checks reject a boolean supplied for an integer, extra keys, an unknown output type and incompatible stage signatures. Missing capabilities or bindings prevent the registered computation from running.
 
-**Implementation** — [`_check`](../../../src/librsi/representations/procedure.py#L35), [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L81), [`Procedure._authorize`](../../../src/librsi/representations/procedure.py#L226)
+**Implementation** — [`_check`](../../../src/librsi/representations/procedure.py#L35), [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L82), [`Procedure._authorize`](../../../src/librsi/representations/procedure.py#L234)
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104), [`test_runtime_signature_and_conditions_checked`](../../../tests/test_procedures.py#L109)
 
@@ -152,7 +152,7 @@ Represent preconditions, postconditions, invariants and resource requirements. V
 
 The executor charges each stage before running it. A negative input fails the precondition, an oversized result fails the postcondition and the nested test independently breaches an invariant at each boundary. It checks the accumulated compute charges before and after each failure.
 
-**Implementation** — [`Procedure._execute`](../../../src/librsi/representations/procedure.py#L249), [`Procedure.run`](../../../src/librsi/representations/procedure.py#L241)
+**Implementation** — [`Procedure._execute`](../../../src/librsi/representations/procedure.py#L257), [`Procedure.run`](../../../src/librsi/representations/procedure.py#L249)
 
 **Assertions** — [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108), [`test_runtime_signature_and_conditions_checked`](../../../tests/test_procedures.py#L109), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35)
 
@@ -164,7 +164,7 @@ Support hierarchical decomposition and composition of computational procedures. 
 
 Nested pipelines carry a registered adjustment into an arithmetic check. The test reconstructs two levels from a snapshot, runs both stages and checks the exact output. Invalid stage types and first or final signature mismatches fail construction.
 
-**Implementation** — [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L81), [`Procedure._execute`](../../../src/librsi/representations/procedure.py#L249), [`Procedure.replace_stage`](../../../src/librsi/representations/procedure.py#L221)
+**Implementation** — [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L82), [`Procedure._execute`](../../../src/librsi/representations/procedure.py#L257), [`Procedure.replace_stage`](../../../src/librsi/representations/procedure.py#L229)
 
 **Assertions** — [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104)
 
@@ -176,7 +176,7 @@ Represent parameter spaces and permissible structural transformations. Validate 
 
 Declared dimensions constrain tuning and the transformation list admits only tuning or substitution. Tests reject an unknown edit, undeclared expression replacement and an out-of-range offset. Updating a real parent from 1.0 to 1 preserves its active child, while a genuine switch removes it.
 
-**Implementation** — [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L81), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L181), [`Procedure.substitute`](../../../src/librsi/representations/procedure.py#L201), [`Space.validate`](../../../src/librsi/search/space.py#L213)
+**Implementation** — [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L82), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187), [`Procedure.substitute`](../../../src/librsi/representations/procedure.py#L207), [`Space.validate`](../../../src/librsi/search/space.py#L213)
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104), [`test_switching_parameters_discards_only_previously_active_dimensions`](../../../tests/test_procedures.py#L199), [`test_revision_resolves_active_children_with_normalized_real_parent`](../../../tests/test_audit_core.py#L89)
 
@@ -188,7 +188,7 @@ Support versioned implementations with stable identities. Validate contracts, ex
 
 Each revision hashes the complete procedure document. The tests check that a revision points to the preceding root, that changing a child marks only that component stale and that reconstructing a nested workflow preserves its root.
 
-**Implementation** — [`Procedure.root`](../../../src/librsi/representations/procedure.py#L162), [`Procedure.to_dict`](../../../src/librsi/representations/procedure.py#L150), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L181), [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L166)
+**Implementation** — [`Procedure.root`](../../../src/librsi/representations/procedure.py#L168), [`Procedure.to_dict`](../../../src/librsi/representations/procedure.py#L153), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187), [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L172)
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108), [`test_revision_resolves_active_children_with_normalized_real_parent`](../../../tests/test_audit_core.py#L89)
 
@@ -200,7 +200,7 @@ Represent semantic and operational dependencies between components. Validate con
 
 The pipeline links adjacent stages by exact signatures and checks their capability and version requirements recursively. An incompatible connection fails at construction. A stale dependency on the last stage prevents the first callback and consumes no compute units.
 
-**Implementation** — [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L81), [`Procedure._authorize`](../../../src/librsi/representations/procedure.py#L226), [`Procedure._execute`](../../../src/librsi/representations/procedure.py#L249)
+**Implementation** — [`Procedure.__post_init__`](../../../src/librsi/representations/procedure.py#L82), [`Procedure._authorize`](../../../src/librsi/representations/procedure.py#L234), [`Procedure._execute`](../../../src/librsi/representations/procedure.py#L257)
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108), [`test_bad_procedures_rejected`](../../../tests/test_procedures.py#L104)
 
@@ -212,7 +212,7 @@ Support substitution of compatible implementations. Validate contracts, execute 
 
 A compatible replacement runs under the original interface and names its parent. Altering an input, dropping a postcondition or adding capability requirements is rejected. The native adapter also admits an alternative host implementation alongside arithmetic revisions.
 
-**Implementation** — [`Procedure.substitute`](../../../src/librsi/representations/procedure.py#L201), [`Procedure.replace_stage`](../../../src/librsi/representations/procedure.py#L221), [`ProcedureAdapter.__post_init__`](../../../src/librsi/representations/learning.py#L31)
+**Implementation** — [`Procedure.substitute`](../../../src/librsi/representations/procedure.py#L207), [`Procedure.replace_stage`](../../../src/librsi/representations/procedure.py#L229), [`ProcedureAdapter.__post_init__`](../../../src/librsi/representations/learning.py#L41)
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151)
 
@@ -224,7 +224,7 @@ Represent execution environments, dependencies and reproducibility requirements.
 
 The host supplies bindings, grants and exact dependency versions separately from the persisted procedure. A missing binding, absent dependency or stale calibration version blocks the workflow. Supplying the matching version permits the reconstructed pipeline to execute.
 
-**Implementation** — [`Environment`](../../../src/librsi/representations/procedure.py#L47), [`Procedure._authorize`](../../../src/librsi/representations/procedure.py#L226), [`Procedure.root`](../../../src/librsi/representations/procedure.py#L162)
+**Implementation** — [`Environment`](../../../src/librsi/representations/procedure.py#L47), [`Procedure._authorize`](../../../src/librsi/representations/procedure.py#L234), [`Procedure.root`](../../../src/librsi/representations/procedure.py#L168)
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_nested_pipeline_checks_dependencies_before_execution_and_invariants_after`](../../../tests/test_audit_core.py#L108)
 
@@ -236,7 +236,7 @@ Enable any eligible computational representation to become a recursive improveme
 
 A parameterized arithmetic procedure becomes a target versioned by its root. One recursive level evaluates two selector candidates under a 21-evaluation ceiling. A qualified offset remains a recommendation and the active implementation still runs unchanged. A procedure without tuning dimensions is refused.
 
-**Implementation** — [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L98), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L181)
+**Implementation** — [`Target.procedure`](../../../src/librsi/autonomous/contracts.py#L98), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L175), [`_selector`](../../../src/librsi/autonomous/engine.py#L43), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187)
 
 **Assertions** — [`test_parameterized_procedure_runs_a_bounded_recursive_comparison`](../../../tests/test_audit_core.py#L60), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133)
 
@@ -262,7 +262,7 @@ Implement a persistent, isolated exploratory execution environment. Offline JAZ 
 
 SQLite stores each turn under its session and prior digest. Reopening returns the same discovery without another model call. A changed task and a damaged journal fail, while attempts to read ungranted records or execute shell and file operations produce errors.
 
-**Implementation** — [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L148), [`_Session.load`](../../../src/librsi/reasoning/jaz/session.py#L200), [`_Session.begin`](../../../src/librsi/reasoning/jaz/session.py#L226), [`_Session.save`](../../../src/librsi/reasoning/jaz/session.py#L238), [`invoke`](../../../src/librsi/reasoning/jaz/driver.py#L12)
+**Implementation** — [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L259), [`_Session.load`](../../../src/librsi/reasoning/jaz/session.py#L313), [`_Session.begin`](../../../src/librsi/reasoning/jaz/session.py#L339), [`_Session.save`](../../../src/librsi/reasoning/jaz/session.py#L351), [`invoke`](../../../src/librsi/reasoning/jaz/driver.py#L12)
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost`](../../../tests/test_jaz.py#L134)
 
@@ -274,7 +274,7 @@ Expose authorized libRSI knowledge, experiment and artifact operations. Offline 
 
 An explicitly granted development case supplies an experiment that measures a generated function. A session-local hypothesis artifact survives replay. Private reads fail, a qualification record is refused at setup and measured residuals flow back only through the granted callback.
 
-**Implementation** — [`Explorer.__post_init__`](../../../src/librsi/reasoning/jaz/session.py#L131), [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`Discovery.artifacts`](../../../src/librsi/reasoning/jaz/session.py#L66)
+**Implementation** — [`Explorer.__post_init__`](../../../src/librsi/reasoning/jaz/session.py#L242), [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L394), [`Discovery.artifacts`](../../../src/librsi/reasoning/jaz/session.py#L137)
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_grants_and_limits`](../../../tests/test_jaz.py#L150), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177)
 
@@ -286,7 +286,7 @@ Support iterative hypothesis generation and computational investigation. Offline
 
 The exploratory loop returns a measured residual to the offline model. Its next command revises the strategy using that value. A second experiment records zero residual, and the new program names the original as its parent. The test also checks replay and separate review.
 
-**Implementation** — [`invoke`](../../../src/librsi/reasoning/jaz/driver.py#L12), [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`Discovery.procedures`](../../../src/librsi/reasoning/jaz/session.py#L52)
+**Implementation** — [`invoke`](../../../src/librsi/reasoning/jaz/driver.py#L12), [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L394), [`Discovery.procedures`](../../../src/librsi/reasoning/jaz/session.py#L113)
 
 **Assertions** — [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51)
 
@@ -298,7 +298,7 @@ Enable autonomous construction of analytical procedures. Offline JAZ sessions pr
 
 A model definition produces an executable arithmetic procedure that can be tried and run on a fresh input. Unsupported syntax in an untaken branch and ambiguous input declarations are rejected. A following valid definition runs without inheriting a rejected revision.
 
-**Implementation** — [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`Discovery.candidate`](../../../src/librsi/reasoning/jaz/session.py#L61), [`validate_expression`](../../../src/librsi/representations/expressions.py#L132), [`Procedure.run`](../../../src/librsi/representations/procedure.py#L241)
+**Implementation** — [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L394), [`Discovery.candidate`](../../../src/librsi/reasoning/jaz/session.py#L132), [`validate_expression`](../../../src/librsi/representations/expressions.py#L132), [`Procedure.run`](../../../src/librsi/representations/procedure.py#L249)
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_untrusted_ambiguous_fields_are_diagnosed_and_never_executed`](../../../tests/test_jaz.py#L217), [`test_jaz_definitions_require_explicit_distinct_inputs`](../../../tests/test_audit_core.py#L154)
 
@@ -310,7 +310,7 @@ Enable autonomous algorithm and heuristic discovery. Offline JAZ sessions produc
 
 Model commands construct both arithmetic rules and search heuristics. A generated rule abstains without an incumbent, then proposes a validated point. Another rule changes in response to development error and produces the expected proposal on a separate reviewer input.
 
-**Implementation** — [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`DiscoveredStrategy.propose`](../../../src/librsi/reasoning/jaz/program.py#L59), [`Space.validate`](../../../src/librsi/search/space.py#L213)
+**Implementation** — [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L394), [`DiscoveredStrategy.propose`](../../../src/librsi/reasoning/jaz/program.py#L59), [`Space.validate`](../../../src/librsi/search/space.py#L213)
 
 **Assertions** — [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177)
 
@@ -322,7 +322,7 @@ Enable construction of candidate DSPy modules and optimization strategies. Offli
 
 The define command creates a DSPy predictor and a separate numeric strategy. The predictor runs in a native reasoning action after optimization, and the strategy consumes the best trial's coordinates. Direct arithmetic execution of a DSPy candidate through the exploratory try command is refused.
 
-**Implementation** — [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`DiscoveredStrategy.propose`](../../../src/librsi/reasoning/jaz/program.py#L59), [`dspy_program`](../../../src/librsi/reasoning/dspy/program.py#L26)
+**Implementation** — [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L394), [`DiscoveredStrategy.propose`](../../../src/librsi/reasoning/jaz/program.py#L59), [`dspy_program`](../../../src/librsi/reasoning/dspy/program.py#L26)
 
 **Assertions** — [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177)
 
@@ -334,7 +334,7 @@ Capture execution provenance, intermediate artifacts, results and resource consu
 
 Journal rows contain the command, observation, completion flag and usage snapshot. Tests check successive model-call counts, experiment charges, token and cost totals, a saved artifact, measured scores and an interrupted call. Logical discovery identity is reproduced independently of timing.
 
-**Implementation** — [`_Session.save`](../../../src/librsi/reasoning/jaz/session.py#L238), [`Discovery.artifacts`](../../../src/librsi/reasoning/jaz/session.py#L66), [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L148), [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61)
+**Implementation** — [`_Session.save`](../../../src/librsi/reasoning/jaz/session.py#L351), [`Discovery.artifacts`](../../../src/librsi/reasoning/jaz/session.py#L137), [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L259), [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61)
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost`](../../../tests/test_jaz.py#L134)
 
@@ -346,7 +346,7 @@ Convert successful discoveries into reusable, versioned procedures. Offline JAZ 
 
 The latest definition for each name is rebuilt from the journal as a reusable Procedure. A second definition references its predecessor's root. Reopening reproduces the discovery, and the final arithmetic revision executes on an input outside its exploratory trials.
 
-**Implementation** — [`Discovery.procedures`](../../../src/librsi/reasoning/jaz/session.py#L52), [`Discovery.candidate`](../../../src/librsi/reasoning/jaz/session.py#L61), [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`Procedure.substitute`](../../../src/librsi/representations/procedure.py#L201)
+**Implementation** — [`Discovery.procedures`](../../../src/librsi/reasoning/jaz/session.py#L113), [`Discovery.candidate`](../../../src/librsi/reasoning/jaz/session.py#L132), [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L394), [`Procedure.substitute`](../../../src/librsi/representations/procedure.py#L207)
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177)
 
@@ -358,7 +358,7 @@ Enable JAZ to investigate and improve eligible libRSI components. Offline JAZ se
 
 A JAZ session investigates a libRSI search strategy through the actual proposal interface. It uses development error to revise the step, reduces the error from two to zero and passes a separately supplied search context. The result is a proposed component revision.
 
-**Implementation** — [`DiscoveredStrategy.propose`](../../../src/librsi/reasoning/jaz/program.py#L59), [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`Discovery.validate`](../../../src/librsi/reasoning/jaz/session.py#L71), [`SearchContext.best`](../../../src/librsi/search/records.py#L89)
+**Implementation** — [`DiscoveredStrategy.propose`](../../../src/librsi/reasoning/jaz/program.py#L59), [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L394), [`Discovery.validate`](../../../src/librsi/reasoning/jaz/session.py#L142), [`SearchContext.best`](../../../src/librsi/search/records.py#L89)
 
 **Assertions** — [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179)
 
@@ -370,23 +370,21 @@ Implement execution limits, cancellation, recovery and capability isolation. Off
 
 Turn and model-call limits, cancellation and capability restrictions are exercised offline. An interrupted turn blocks ordinary reopen, still consumes its allowance and can be reconciled only with an explicit boolean. Restored artifacts and the final bill are checked.
 
-**Implementation** — [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L148), [`_Session.load`](../../../src/librsi/reasoning/jaz/session.py#L200), [`_Session.begin`](../../../src/librsi/reasoning/jaz/session.py#L226), [`_Session.execute`](../../../src/librsi/reasoning/jaz/session.py#L259), [`invoke`](../../../src/librsi/reasoning/jaz/driver.py#L12)
+**Implementation** — [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L259), [`_Session.load`](../../../src/librsi/reasoning/jaz/session.py#L313), [`_Session.begin`](../../../src/librsi/reasoning/jaz/session.py#L339), [`_Session.execute`](../../../src/librsi/reasoning/jaz/session.py#L372), [`invoke`](../../../src/librsi/reasoning/jaz/driver.py#L12)
 
 **Assertions** — [`test_grants_and_limits`](../../../tests/test_jaz.py#L150), [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost`](../../../tests/test_jaz.py#L134), [`test_recovery_grant_must_be_explicit`](../../../tests/test_jaz.py#L212)
 
 ### JAZ-012
 
-**partial** · Earlier register verified · Evidence class S
+**covered** · Earlier register verified · Evidence class S
 
 Implement independent validation of generated procedures before adoption. Offline JAZ sessions produce validated, replayable discoveries within authority
 
-Discovery.validate charges a separate evaluator and binds the verdict to the candidate snapshot and discovery root. Tests cover acceptance, rejection, same-model refusal and non-boolean answers. The calibration example independently qualifies a configuration before adoption.
+Discovery.validate charges a separate evaluator and binds the verdict to the candidate snapshot and discovery root. Tests cover acceptance, rejection, same-model refusal and non-boolean answers. The calibration example independently qualifies a configuration before adoption. A current independent review is now required for the exact generated procedure at the native write. Copies and stale approvals fail. A delayed success cannot supersede a newer rejection. The current review can serve the approved revision after native verification. A fresh process needs a new review to authorize a new application.
 
-**Limit** — The standalone validation result is advisory. No test makes adoption of that exact generated procedure conditional on its review receipt or proves that an independently rejected revision cannot enter through a host registration.
+**Implementation** — [`Discovery.validate`](../../../src/librsi/reasoning/jaz/session.py#L142), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L98), [`govern`](../../../src/librsi/autonomous/qualification.py#L210), [`Discovery._reviewed`](../../../src/librsi/reasoning/jaz/session.py#L176), [`_Review.finish`](../../../src/librsi/reasoning/jaz/session.py#L60), [`_Review.application`](../../../src/librsi/reasoning/jaz/session.py#L79), [`ProcedureAdapter._application_guard`](../../../src/librsi/representations/learning.py#L91), [`Procedure.to_dict`](../../../src/librsi/representations/procedure.py#L153), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L406)
 
-**Implementation** — [`Discovery.validate`](../../../src/librsi/reasoning/jaz/session.py#L71), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L98), [`govern`](../../../src/librsi/autonomous/qualification.py#L210)
-
-**Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15)
+**Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_generated_versions_cannot_bypass_review_by_registration_or_composition`](../../../tests/test_audit_jaz.py#L73), [`test_review_is_live_bound_to_the_final_proposal_and_revoked_by_rejection`](../../../tests/test_audit_jaz.py#L98), [`test_failed_review_or_edited_evidence_withdraws_registration`](../../../tests/test_audit_jaz.py#L140), [`test_historical_jaz_outputs_remain_development_data_and_keep_their_examples`](../../../tests/test_audit_jaz.py#L166), [`test_native_adoption_rechecks_the_exact_review_before_the_store_effect`](../../../tests/test_audit_jaz.py#L271), [`test_late_passing_reviewer_cannot_override_a_newer_rejection`](../../../tests/test_audit_jaz.py#L187), [`test_applying_a_review_excludes_replacement_and_releases_after_interruption`](../../../tests/test_audit_jaz.py#L216)
 
 ### DSP-001
 
@@ -420,7 +418,7 @@ Represent DSPy programs as versioned improvement targets. Run real modules and o
 
 A DSPy program carries its dependency and configuration identity in a Procedure. The optimization record targets the original snapshot. Assertions check both candidate roots, the winner's parent and the root attached to a later native reasoning result.
 
-**Implementation** — [`dspy_program`](../../../src/librsi/reasoning/dspy/program.py#L26), [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L166), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L207)
+**Implementation** — [`dspy_program`](../../../src/librsi/reasoning/dspy/program.py#L26), [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L172), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L207)
 
 **Assertions** — [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236)
 
@@ -492,7 +490,7 @@ Implement JAZ-generated DSPy program construction. Run real modules and optimize
 
 An offline JAZ definition produces a DSPy Predict candidate. Its saved revision enters the actual reasoning backend and is scored before and after a demonstration edit. The resulting proposal preserves the native request lineage.
 
-**Implementation** — [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L281), [`dspy_program`](../../../src/librsi/reasoning/dspy/program.py#L26), [`DSPyBackend.respond`](../../../src/librsi/reasoning/dspy/program.py#L174)
+**Implementation** — [`_Session._execute`](../../../src/librsi/reasoning/jaz/session.py#L394), [`dspy_program`](../../../src/librsi/reasoning/dspy/program.py#L26), [`DSPyBackend.respond`](../../../src/librsi/reasoning/dspy/program.py#L174)
 
 **Assertions** — [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236)
 
@@ -504,7 +502,7 @@ Support conversion of successful exploratory procedures into optimized DSPy prog
 
 Distillation uses observed executions of the final arithmetic revision. A candidate without executions is rejected. The regression optimizes the resulting predictor with GEPA and checks both parent links plus agreement with the source function on a fresh input.
 
-**Implementation** — [`Discovery.distill`](../../../src/librsi/reasoning/jaz/session.py#L96), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L207), [`dspy_environment`](../../../src/librsi/reasoning/dspy/program.py#L112)
+**Implementation** — [`Discovery.distill`](../../../src/librsi/reasoning/jaz/session.py#L196), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L207), [`dspy_environment`](../../../src/librsi/reasoning/dspy/program.py#L112)
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_closed_command_language_and_dspy_generation`](../../../tests/test_jaz.py#L111), [`test_distilled_predictor_competes_with_arithmetic_and_original_program`](../../../tests/test_audit_core.py#L321)
 
@@ -528,7 +526,7 @@ Compare optimized programs against deterministic and alternative implementations
 
 The optimized predictor and its original version are both scored against the same deterministic arithmetic procedure on a fresh input. Another check compares a native DSPy explanation with the JAZ backend's reference output. These are local functional comparisons with scripted models.
 
-**Implementation** — [`dspy_environment`](../../../src/librsi/reasoning/dspy/program.py#L112), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L207), [`Procedure.run`](../../../src/librsi/representations/procedure.py#L241)
+**Implementation** — [`dspy_environment`](../../../src/librsi/reasoning/dspy/program.py#L112), [`optimize`](../../../src/librsi/reasoning/dspy/optimization.py#L207), [`Procedure.run`](../../../src/librsi/representations/procedure.py#L249)
 
 **Assertions** — [`test_distilled_predictor_competes_with_arithmetic_and_original_program`](../../../tests/test_audit_core.py#L321), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15)
 
@@ -1050,7 +1048,7 @@ Integrate existing matched-comparison development into standard workflows. Test 
 
 The adaptive loop constructs a common-cohort risk policy and the host supplies matched case assignments. An opted-in procedure passes adoption and restart. Selection tests replay matched gains, omit incomplete pairs and withhold approval on conflicting reviews.
 
-**Implementation** — [`AdaptiveLoop.learn`](../../../src/librsi/facade/learning.py#L167), [`LearningHost.compare`](../../../src/librsi/facade/learning_host.py#L306), [`ComparativeSelectionPolicy.select`](../../../src/librsi/comparison/policy.py#L481), [`paired_intervals`](../../../src/librsi/comparison/paired.py#L149)
+**Implementation** — [`AdaptiveLoop.learn`](../../../src/librsi/facade/learning.py#L167), [`LearningHost.compare`](../../../src/librsi/facade/learning_host.py#L307), [`ComparativeSelectionPolicy.select`](../../../src/librsi/comparison/policy.py#L481), [`paired_intervals`](../../../src/librsi/comparison/paired.py#L149)
 
 **Assertions** — [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151), [`test_constant_gain_preserves_matching_and_replays`](../../../tests/test_paired_comparison.py#L136), [`test_only_complete_pairs_contribute_even_with_one_invalid_arm`](../../../tests/test_paired_comparison.py#L186), [`test_disagreement_never_qualifies_for_reviewed_selection_or_renewal`](../../../tests/test_review_agreement.py#L55)
 
@@ -1378,7 +1376,7 @@ Support reusable, versioned libraries of discovered computational procedures. Pe
 
 Replicas of the same procedure share a content identity while observations and dependency pins distinguish their evidence. Tests preserve the procedure identity across families, reject incompatible pins and check the parent identity of a revised executable procedure.
 
-**Implementation** — [`Discovery.procedure_id`](../../../src/librsi/discovery/records.py#L124), [`DiscoveryLibrary.get`](../../../src/librsi/discovery/library.py#L111), [`DiscoveryLibrary._applicable`](../../../src/librsi/discovery/library.py#L187), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L181)
+**Implementation** — [`Discovery.procedure_id`](../../../src/librsi/discovery/records.py#L124), [`DiscoveryLibrary.get`](../../../src/librsi/discovery/library.py#L111), [`DiscoveryLibrary._applicable`](../../../src/librsi/discovery/library.py#L187), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187)
 
 **Assertions** — [`test_generalize_across_independent_runs_keep_contrary_observations`](../../../tests/test_discovery.py#L35), [`test_relevance_structure_and_revision_filters`](../../../tests/test_discovery.py#L72), [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35)
 
@@ -1610,7 +1608,7 @@ Attribute nested JAZ, DSPy and optimizer execution costs to their parent investi
 
 JAZ, DSPy and optimizer callbacks use the parent ledger through named children. Tests reconcile three model calls and eight tokens after interrupted JAZ work, five calls during predictor optimization and a single native invocation containing multiple model calls. A cancellation before dispatch refunds the reservation.
 
-**Implementation** — [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61), [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L148), [`_Adapter.evaluate`](../../../src/librsi/reasoning/dspy/optimization.py#L128), [`reason`](../../../src/librsi/facade/learning_reasoning.py#L25)
+**Implementation** — [`Model.complete`](../../../src/librsi/reasoning/inference.py#L61), [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L259), [`_Adapter.evaluate`](../../../src/librsi/reasoning/dspy/optimization.py#L128), [`reason`](../../../src/librsi/facade/learning_reasoning.py#L25)
 
 **Assertions** — [`test_interrupted_call_requires_explicit_reconciliation_and_preserves_cost`](../../../tests/test_jaz.py#L134), [`test_live_predictor_optimization_learns_from_failures_and_preserves_ancestry`](../../../tests/test_dspy.py#L105), [`test_adaptive_backend_ledger_is_separate_from_native_call_count`](../../../tests/test_resources.py#L193), [`test_model_settles_the_entire_invoice_before_reporting_failure`](../../../tests/test_audit_controls.py#L13), [`test_cancellation_during_before_send_refunds_without_invoking_provider`](../../../tests/test_audit_controls.py#L48)
 
@@ -1746,7 +1744,7 @@ Establish native versioned representations of internal reasoning programs. Bound
 
 Procedure snapshots encode stage identities, executable definitions and revision parents. Tests reconstruct the native snapshot, identify the sole revised stage, run a permission-checked reasoning program and recover a generated selector method by content identity.
 
-**Implementation** — [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L166), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L181), [`jaz_program`](../../../src/librsi/reasoning/jaz/program.py#L79), [`Hybrid.name`](../../../src/librsi/search/portfolio.py#L99)
+**Implementation** — [`Procedure.snapshot`](../../../src/librsi/representations/procedure.py#L172), [`Procedure.revise`](../../../src/librsi/representations/procedure.py#L187), [`jaz_program`](../../../src/librsi/reasoning/jaz/program.py#L79), [`Hybrid.name`](../../../src/librsi/search/portfolio.py#L99)
 
 **Assertions** — [`test_typed_snapshots_changes_and_compatible_substitution`](../../../tests/test_procedures.py#L35), [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179), [`test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks`](../../../tests/test_audit_lifecycle.py#L185)
 
@@ -1818,7 +1816,7 @@ Preserve rollback capability across recursive changes. Bounded downstream compet
 
 An unqualified selector leaves the prior parameters intact. After a self-change application, tests check the host and result both return to the exact baseline on failed verification and that rollback failure leaves authoritative state unknown.
 
-**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`SelfChangePolicy.result_fields`](../../../src/librsi/rsi/policy.py#L133), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L405), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500)
+**Implementation** — [`optimize_selector`](../../../src/librsi/recursion.py#L251), [`SelfChangePolicy.result_fields`](../../../src/librsi/rsi/policy.py#L133), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L406), [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500)
 
 **Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_failed_post_activation_verification_rolls_back_exactly`](../../../tests/test_block17_self_change_governance.py#L162), [`test_failed_rollback_never_claims_an_authoritative_state`](../../../tests/test_block17_self_change_governance.py#L184)
 
@@ -2464,7 +2462,7 @@ Separate timing and neutral ties from batch evidence while retaining old replay.
 
 The current learning host keeps timing in metadata and gives exact ties zero weight. Tests perturb elapsed time, reverse mixed evidence and reopen both pass versions. Six ties remain counterexamples in frozen v2 and become neutral in v3, with unchanged roots on replay.
 
-**Implementation** — [`LearningHost.measure`](../../../src/librsi/facade/learning_host.py#L89), [`LearningHost.experiment`](../../../src/librsi/facade/learning_host.py#L229), [`_BatchEvidenceAggregator._aggregate`](../../../src/librsi/epistemics.py#L385), [`AdaptiveLoop.learn`](../../../src/librsi/facade/learning.py#L167)
+**Implementation** — [`LearningHost.measure`](../../../src/librsi/facade/learning_host.py#L90), [`LearningHost.experiment`](../../../src/librsi/facade/learning_host.py#L230), [`_BatchEvidenceAggregator._aggregate`](../../../src/librsi/epistemics.py#L385), [`AdaptiveLoop.learn`](../../../src/librsi/facade/learning.py#L167)
 
 **Assertions** — [`test_telemetry_changes_only_metadata_and_legacy_is_preserved`](../../../tests/test_learning_reliability.py#L62), [`test_sparse_gain_and_frozen_v2_resume`](../../../tests/test_learning_evidence.py#L48), [`test_mixed_effects_do_not_clip_or_depend_on_evidence_order`](../../../tests/test_learning_evidence.py#L125)
 
@@ -2478,7 +2476,7 @@ Reconcile unavailable verification and retry interruptions on both stores. Repro
 
 A timeout produces an unavailable verification tied to the applied receipt. The test interrupts immediately after saving that result on both local stores, reopens each pending pass and checks a single failed measurement, exactly one rollback, the original active state and successful next-task execution.
 
-**Implementation** — [`LearningHost.verify`](../../../src/librsi/facade/learning_host.py#L426), [`recorded_action`](../../../src/librsi/facade/learning_workflows.py#L49), [`recurse`](../../../src/librsi/facade/learning_workflows.py#L198), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L405)
+**Implementation** — [`LearningHost.verify`](../../../src/librsi/facade/learning_host.py#L433), [`recorded_action`](../../../src/librsi/facade/learning_workflows.py#L49), [`recurse`](../../../src/librsi/facade/learning_workflows.py#L198), [`LearningHost.apply`](../../../src/librsi/facade/learning_host.py#L406)
 
 **Assertions** — [`test_verifier_timeout_is_durable_and_restores_authority`](../../../tests/test_learning_reliability.py#L126), [`test_verifier_infrastructure_failure_is_operational_and_rolls_back`](../../../tests/test_block16_application_lifecycle.py#L206)
 
@@ -2492,7 +2490,7 @@ Bind fresh measurements to application and verification identities. Reproduce th
 
 The verifier binds measurements to the exact application receipt and verification action. Tests reject pre-application, renamed and wrong-action batches even for an identical snapshot, accept freshly bound evidence and permit legacy unbound reports only in an existing historical prefix.
 
-**Implementation** — [`verification_inputs`](../../../src/librsi/application/actions.py#L185), [`ApplicationVerification.__post_init__`](../../../src/librsi/application/records.py#L395), [`ApplicationWorkflow.submit`](../../../src/librsi/application/workflow.py#L227), [`LearningHost.verify`](../../../src/librsi/facade/learning_host.py#L426)
+**Implementation** — [`verification_inputs`](../../../src/librsi/application/actions.py#L185), [`ApplicationVerification.__post_init__`](../../../src/librsi/application/records.py#L395), [`ApplicationWorkflow.submit`](../../../src/librsi/application/workflow.py#L227), [`LearningHost.verify`](../../../src/librsi/facade/learning_host.py#L433)
 
 **Assertions** — [`test_exact_applied_snapshot_still_requires_receipt_bound_trials`](../../../tests/test_block16_application_lifecycle.py#L1166), [`test_legacy_disagreement_cannot_authorize_a_new_effect_or_verify_one`](../../../tests/test_review_agreement.py#L124)
 
@@ -2562,7 +2560,7 @@ Detect baseline drift and use optional paired adaptive evaluation. Reproduce the
 
 Optional paired learning supplies case and cluster assignments plus workload and scorer identities. Comparative selection rejects changed baselines, invalidity masks and scorer drift. A paired procedure reaches verified activation, while independent comparisons separately require unique common-case assignments when requested.
 
-**Implementation** — [`cohort`](../../../src/librsi/comparison/paired.py#L171), [`validate_parallel`](../../../src/librsi/comparison/paired.py#L202), [`LearningHost.compare`](../../../src/librsi/facade/learning_host.py#L306), [`AdaptiveLoop.learn`](../../../src/librsi/facade/learning.py#L167)
+**Implementation** — [`cohort`](../../../src/librsi/comparison/paired.py#L171), [`validate_parallel`](../../../src/librsi/comparison/paired.py#L202), [`LearningHost.compare`](../../../src/librsi/facade/learning_host.py#L307), [`AdaptiveLoop.learn`](../../../src/librsi/facade/learning.py#L167)
 
 **Assertions** — [`test_cohort_rejects_baseline_drift_and_workload_or_scorer_changes`](../../../tests/test_paired_comparison.py#L297), [`test_independent_intervals_can_also_require_matching_baselines`](../../../tests/test_paired_comparison.py#L323), [`test_registered_expression_competes_with_host_code_and_survives_adoption`](../../../tests/test_procedures.py#L151), [`test_disagreement_never_qualifies_for_reviewed_selection_or_renewal`](../../../tests/test_review_agreement.py#L55)
 
@@ -2660,7 +2658,7 @@ Investigate the problem. Reproduce the named demonstration with independent data
 
 The calibration example investigates one outlier with deterministic JAZ, DSPy and GEPA callbacks. Tests check corrections of 10, 6 and 4, confine the reflection trace to three development readings and verify the adopted correction on an unseen input. A separate investigation exercises supporting and contradictory evidence.
 
-**Implementation** — [`run`](../../../examples/discovery_lab.py#L74), [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L148), [`GEPAProposer.propose`](../../../src/librsi/reasoning/dspy/optimization.py#L314), [`_development`](../../../src/librsi/autonomous/engine.py#L156)
+**Implementation** — [`run`](../../../examples/discovery_lab.py#L74), [`Explorer.explore`](../../../src/librsi/reasoning/jaz/session.py#L259), [`GEPAProposer.propose`](../../../src/librsi/reasoning/dspy/optimization.py#L314), [`_development`](../../../src/librsi/autonomous/engine.py#L156)
 
 **Assertions** — [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_intake_investigation_runs_through_existing_experiment_protocol`](../../../tests/test_goal_intake.py#L376)
 

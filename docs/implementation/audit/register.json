@@ -1147,6 +1147,30 @@
         "tests/test_audit_joint.py::test_joint_commit_rolls_back_both_histories_on_second_append_failure"
       ],
       "effect": "not applicable"
+    },
+    "H-17": {
+      "title": "Bind generated program review to application",
+      "needs": [
+        "H-04",
+        "A-02"
+      ],
+      "state": "checked",
+      "links": [
+        "JAZ-012"
+      ],
+      "acceptance": "Use only a currently reviewed generated procedure. A newer rejection blocks delayed approvals. Interrupted writes release the temporary guard.",
+      "limit": "Operator-authored procedures are trusted. Review independence is a host responsibility. Reviews are process-local.",
+      "refs": [
+        "docs/computational-procedures.md",
+        "tests/test_audit_jaz.py::test_generated_versions_cannot_bypass_review_by_registration_or_composition",
+        "tests/test_audit_jaz.py::test_review_is_live_bound_to_the_final_proposal_and_revoked_by_rejection",
+        "tests/test_audit_jaz.py::test_failed_review_or_edited_evidence_withdraws_registration",
+        "tests/test_audit_jaz.py::test_historical_jaz_outputs_remain_development_data_and_keep_their_examples",
+        "tests/test_audit_jaz.py::test_native_adoption_rechecks_the_exact_review_before_the_store_effect",
+        "tests/test_audit_jaz.py::test_late_passing_reviewer_cannot_override_a_newer_rejection",
+        "tests/test_audit_jaz.py::test_applying_a_review_excludes_replacement_and_releases_after_interruption"
+      ],
+      "effect": "not applicable"
     }
   }
 }

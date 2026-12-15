@@ -76,9 +76,11 @@ Use a parameterized procedure as the target of `RSI.improve`. For external
 bindings pass `Target.procedure(procedure, environment=host)`. Alternatively,
 `ProcedureAdapter` accepts a host allowlist of compatible programs in an
 `AdaptiveLoop`. Store a full `procedure.to_dict()` as its configuration.
-Register callable bindings again on restart. Only the registered revisions
-can execute. An independent reviewer, measurements, application receipt
-and verification remain necessary for native adoption.
+Register callable bindings again on restart. The adapter's `versions`
+tuple is the operator's own allowlist. A JAZ-generated revision, including
+one nested inside a pipeline, cannot enter through that tuple. See below
+for the separate review step. An independent native reviewer, measurements,
+application receipt and verification remain necessary for adoption.
 
 ## Exploratory JAZ sessions
 
@@ -121,6 +123,65 @@ Supply a pure `experiment(program, development_case, ledger)` callback and
 a versioned `experiment_id` to permit measured trials. Keep qualification,
 credentials and application authority out of all development grants.
 The host is responsible for genuine reviewer independence and data origin.
+
+### Register the reviewed revision
+
+Pass the discovery and the exact returned observation to `ProcedureAdapter`.
+The first operator-owned version supplies the interface and privilege limits.
+The following registration continues the example above.
+
+```python
+from librsi.representations import ProcedureAdapter
+
+baseline = Procedure(
+    "curve", "algorithm", "expression", {"x": "number"}, {"y": "number"},
+    config={"expressions": {"y": "x"}},
+)
+adapter = ProcedureAdapter(
+    "curve-loss-v1", (baseline,),
+    lambda output, case: abs(output["y"] - case.payload["expected"]),
+    ledger, discoveries=((result, evidence),),
+)
+assert result.candidate is not None
+adapter.validate_configuration(result.candidate.to_dict())
+```
+
+In an `AdaptiveLoop`, submit the unmodified candidate document as one
+configuration among distinct, registered alternatives. The adapter resolves
+the final procedure from the reviewed discovery. Dropping its origin or
+editing the program changes the revision and invalidates that match.
+Revisions and distilled programs need their own assessment. The original
+receipt covers only the exact final program. Direct execution in the
+development environment still works without an adoption review.
+
+Every new validation attempt on that discovery replaces its prior review.
+A rejection or failed evaluation withdraws the grant. When two checks
+overlap, only the most recently started check can issue a receipt. A
+superseded check raises `ValueError` even if it eventually succeeds. Its
+evaluator can still use the budget it was granted.
+
+The adapter checks the live review when resolving a generated configuration
+and again immediately before the native store changes its active snapshot,
+including on resume. While that store operation is in progress, starting
+another review or application of this discovery raises `RuntimeError`.
+Retry after the effect finishes. The claim is released even if the write
+raises. Resolve any uncertain store outcome through ordinary pass recovery.
+No lock is held during evaluator or store callbacks.
+
+The adapter ID incorporates the registered review digests so a different
+discovery or reviewer changes the recorded pass inputs. Keep the same
+registration for a pass and its feedback. On restart, reopen the exact
+session and independently evaluate it again before rebuilding the adapter.
+Copying or reloading an observation provides evidence only.
+
+The host owns the registration boundary. Keep `versions` restricted to
+programs you independently authored or already trust. Never reconstruct
+its entries from model replies, untrusted documents or edited discovery
+output. Procedure metadata cannot authenticate a host that deliberately
+claims authorship of a copy. The live review belongs to one discovery
+object within one process. Use one serialized owner for each learning
+profile. Reopening a session creates a new object. Withdrawal on one host
+cannot revoke a separate host's approval or undo an already committed effect.
 
 A file-backed session journals each intent before issuing the call and
 checks the hash chain on reopen. The same session ID resumes only with
