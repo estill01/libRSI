@@ -270,8 +270,11 @@
       "acceptance": "Use the same evidence for human, agent and downloaded views. Show why each stage mattered and what changed. Keep native work read-only.",
       "verify": "Verify the UI, service and reports agree on an adaptive pass and session. A prefix cannot display later findings.",
       "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "Text and JSON reports now preserve direct and nested control evidence including a paginated 28-operation, 40-control trial. Browser parity in progress.",
+      "evidence": [
+        "docs/implementation/operations/reports.md",
+        "tests/test_observe_decision_reports.py"
+      ]
     },
     {
       "id": "C5",
@@ -491,12 +494,13 @@
       "acceptance": "Report admission, withdrawal, outstanding calls, suppression and settlement separately. Preserve prepaid cost and censored losses.",
       "verify": "Exercise a blocked live measurement across two handles and a field collection with revoked consent. Assert no next dispatch and no fictitious termination.",
       "state": "checked",
-      "effect": "Two handles withdrew a prepaid study during one blocked callback. One returned and 511 were suppressed. After all 512 returned, withdrawal still withheld publication. Both cancellation and committed revocation suppressed 511 sends in the application adapter. Only revocation set withdrawn.",
+      "effect": "Two handles withdrew a prepaid study during one blocked callback. One returned and 511 were suppressed. After all 512 returned, withdrawal still withheld publication. Both cancellation and committed revocation suppressed 511 sends in the application adapter. Only revocation set withdrawn. Interrupted demonstrations retain settled charges and pending minima up to the last published boundary.",
       "evidence": [
         "docs/implementation/operations/transfer/measurement.md",
         "tests/test_exchange_progress.py::test_withdrawn_study_still_has_an_outstanding_callback",
         "tests/test_exchange_progress.py::test_final_observer_withdrawal_blocks_publication_after_all_calls_return",
-        "tests/test_observe_network.py"
+        "tests/test_observe_network.py",
+        "tests/test_observe_demo_interruption.py"
       ]
     },
     {
@@ -578,8 +582,11 @@
       "acceptance": "Give demonstrations the same decision reading path as hosts. Contrast a failed learning pass with a measured follow-up, and a controller changing action with new evidence.",
       "verify": "Exercise explicit demo access, recorded playback without effects and a newly executed native journey. Mark fixture inference and immutable historical results.",
       "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "Measured SQLite retry reopened at 3 commits vs 10, no late rows on one generated stream. Sparse verification restored the baseline. Browser checks in progress.",
+      "evidence": [
+        "docs/implementation/operations/adaptive-demo.md",
+        "tests/test_observe_adaptive_demo.py"
+      ]
     },
     {
       "id": "F4",

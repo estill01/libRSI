@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections import Counter
 from typing import TYPE_CHECKING, Any
 
-from .contracts import Context, Demo, Document, Outcome, require
+from ._demo_session import interrupted
+from .contracts import Context, Costs, Demo, Document, Outcome, require
 
 if TYPE_CHECKING:
     from ..discovery.invention import Artifact
@@ -239,7 +240,7 @@ def _reduce(ledger: Ledger) -> tuple[Any, Document]:
     )
 
 
-def _study(ctx: Context, route: str) -> Document:
+def _study(ctx: Context, route: str, previous: Costs) -> Document:
     from ..discovery import Action, DiscoverySpec
     from ..discovery.invention import Reformulation
     from ..sessions import (
@@ -282,6 +283,7 @@ def _study(ctx: Context, route: str) -> Document:
         ledger.charge(evaluations=1)
         rows = []
         for case in group.cases:
+            ctx.checkpoint()
             args = {"x": case.payload}
             if isinstance(procedure, Reformulation):
                 answer = procedure.run(
@@ -335,19 +337,23 @@ def _study(ctx: Context, route: str) -> Document:
     with Sessions(profile, host) as session:
         proposal = session.plan(Request())
         require(proposal["ready"], "The route needs additional permission or funding")
-        report = session.start("comparison", Request(expected_plan=proposal["root"]))
-        invoice = session.replay("comparison")["invoice"]
-        require(invoice["complete"], "A route has unresolved charges")
-        if not supplied and candidate is not None:
-            require(report["preparation"] == candidate.root, "The prepared procedure changed")
-        require(report["active"] == report["baseline"], "No deployment is allowed")
+        try:
+            report = session.start("comparison", Request(expected_plan=proposal["root"]))
+            invoice = session.replay("comparison")["invoice"]
+            require(invoice["complete"], "A route has unresolved charges")
+            if not supplied and candidate is not None:
+                require(report["preparation"] == candidate.root, "The prepared procedure changed")
+            require(report["active"] == report["baseline"], "No deployment is allowed")
 
-    # The same checked aggregate projection is available to a normal watch.
-    watcher = Native(profile)
-    [item] = watcher.view()["journals"]
-    checked = watcher.read(item["id"])
-    decision = checked["events"][-1]["evidence"]["decision"]
-    require(decision["invoice"]["spent"] == invoice["spent"], "Conflicting stage totals")
+            # The same checked aggregate projection is available to a normal watch.
+            watcher = Native(profile)
+            [item] = watcher.view()["journals"]
+            checked = watcher.read(item["id"])
+            decision = checked["events"][-1]["evidence"]["decision"]
+            require(decision["invoice"]["spent"] == invoice["spent"], "Conflicting stage totals")
+        except BaseException:
+            interrupted(ctx, session, "comparison", _ROUTES[route][0], previous)
+            raise
     outcome = (report["audit"] or {}).get("metrics", {}).get("exact", {})
     return dict(
         route=route,
@@ -416,7 +422,7 @@ def run(ctx: Context) -> Outcome:
         ctx.emit(
             "experiment", name, intent, source="DiscoverySpec · host registration", usage=usage
         )
-        row = _study(ctx, route)
+        row = _study(ctx, route, usage)
         for meter, amount in row["usage"].items():
             usage[meter] += amount
         decision = row["decision"]

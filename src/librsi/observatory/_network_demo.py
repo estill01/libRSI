@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import statistics
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -17,6 +17,7 @@ from ..exchange.recipient import Agent, Candidate, Grant, Impact, Policy
 from ..exchange.watch import Watch
 from ..resources import Budget, Ledger
 from ..sessions import Batch, Case, Cohort, Cohorts, Host, Request, Sessions
+from ._demo_session import interrupted
 from ._packing import COST, GROUPS, SETTINGS, TASK, _loopback, contribute, observe, panel, register
 from .contracts import Context, Demo, Outcome
 
@@ -76,10 +77,13 @@ def _session_host(path: Path, ctx: Context) -> Host:
     """Meter the same host's local investigation independently of transfer trials."""
     host = register(path, "north")
 
-    def evaluate_orders(config: Mapping[str, Any], cases: Cohort) -> Batch:
+    def evaluate_orders(config: Mapping[str, Any], cases: Cohort, *, ledger: Ledger) -> Batch:
         result = []
         for case in cases.cases:
             ctx.checkpoint()
+            # Sessions retains the arm ledger even when no Batch returns.
+            # The invoice below is inclusive of those per-order charges.
+            ledger.charge(evaluations=1, cost_usd=COST)
             result.append({"quality": observe(config, case).value})
         return Batch(result, actual={"evaluations": len(result), "dollars": COST * len(result)})
 
@@ -126,9 +130,13 @@ class _Study:
     def __init__(self, ctx: Context) -> None:
         self.ctx = ctx
         self.origin = _meter(_PILOT + GROUPS)
+        self.origin_returned = 0
         self.north = _meter(2 * GROUPS)
         self.decisions: dict[str, dict[str, Any]] = {}
         self.windows: dict[str, dict[str, Any]] = {}
+        self._window: (
+            tuple[MeasurementProgress, Callable[[MeasurementStatus], None], int | float] | None
+        ) = None
 
     def usage(self) -> dict[str, int | float]:
         a, b = self.origin.usage, self.north.usage
@@ -150,6 +158,7 @@ class _Study:
             public = status.to_dict()
             public["prepaid_scenario_usd"] = public.pop("cost_usd")
             if at_exit:
+                self._window = None
                 self.windows[name] = public
             self.ctx.emit(
                 "stage",
@@ -163,7 +172,39 @@ class _Study:
                 usage=self.usage(),
             )
 
-        return MeasurementProgress(on_update=report)
+        progress = MeasurementProgress(on_update=report)
+        self._window = progress, report, self.north.usage["evaluations"]
+        return progress
+
+    def report_stop(self) -> None:
+        # Cancellation during a progress notification detaches that observer.
+        # The native window still records its final suppressed callback count.
+        if self._window is not None:
+            progress, report, prior = self._window
+            status = progress.cached()
+            if status.stage == "stopped":
+                report(status)
+            elif status.stage == "waiting":
+                # A debit can survive a failed reservation commit. No callback
+                # gets dispatched until after that commit opens the window.
+                prepaid = self.north.usage["evaluations"] - prior
+                self.report_prepayment(_B, "B stopped before measurements began", prepaid, 0)
+
+    def report_prepayment(
+        self, actor: str, title: str, prepaid: int | float, returned: int
+    ) -> None:
+        if prepaid:
+            self.ctx.emit(
+                "checkpoint",
+                title,
+                f"{prepaid} evaluations prepaid at simulated rates. "
+                f"{returned} returned before the stop.",
+                actor=actor,
+                source="Ledger.usage",
+                evidence=dict(prepaid_evaluations=prepaid, returned=returned),
+                usage=self.usage(),
+                disposition="hold",
+            )
 
     def compare(self, config: Mapping[str, Any], case: Case) -> Observation:
         self.ctx.checkpoint()
@@ -175,26 +216,30 @@ class _Study:
         self.ctx.checkpoint()
         profile = directory / phase
         with Sessions(profile, host) as sessions:
-            report = sessions.start("packing", Request())
-            history = sessions.replay("packing")
-        [trial] = history["decisions"]
-        method = trial["chosen"]
-        expected = "density" if phase == "advised" else "value"
-        used = (trial.get("policy") or {}).get("source") == "exchange"
-        if (
-            method != expected
-            or used != (phase == "advised")
-            or report["active"] != report["baseline"]
-        ):
-            raise RuntimeError(
-                "The observed choice or deployment differs from the authorized scope"
-            )
-        reader = Native(profile)
-        [record] = reader.view()["journals"]
-        decision = reader.read(record["id"])["events"][-1]["evidence"]["decision"]
-        charges = decision["invoice"]["spent"]
-        if not decision["invoice"]["complete"] or charges != history["invoice"]["spent"]:
-            raise RuntimeError("Unresolved or inconsistent session charge")
+            try:
+                report = sessions.start("packing", Request())
+                history = sessions.replay("packing")
+                [trial] = history["decisions"]
+                method = trial["chosen"]
+                expected = "density" if phase == "advised" else "value"
+                used = (trial.get("policy") or {}).get("source") == "exchange"
+                if (
+                    method != expected
+                    or used != (phase == "advised")
+                    or report["active"] != report["baseline"]
+                ):
+                    raise RuntimeError(
+                        "The observed choice or deployment differs from the authorized scope"
+                    )
+                reader = Native(profile)
+                [record] = reader.view()["journals"]
+                decision = reader.read(record["id"])["events"][-1]["evidence"]["decision"]
+                charges = decision["invoice"]["spent"]
+                if not decision["invoice"]["complete"] or charges != history["invoice"]["spent"]:
+                    raise RuntimeError("Unresolved or inconsistent session charge")
+            except BaseException:
+                interrupted(self.ctx, sessions, "packing", f"B · {phase} session", self.usage())
+                raise
         self.decisions[phase] = dict(
             method=method,
             exchange_advice=used,
@@ -246,6 +291,7 @@ class _Study:
             self.ctx.checkpoint()
             result = observe(config, case)
             count += 1
+            self.origin_returned += 1
             return result
 
         return measure
@@ -275,6 +321,7 @@ class _Study:
             for case in pilot.cases:
                 ctx.checkpoint()
                 values.append(observe({"rule": rule}, case).value)
+                self.origin_returned += 1
             results[rule] = statistics.mean(values)
         gain = results["density"] - results["value"]
         ctx.emit(
@@ -694,11 +741,24 @@ def run(ctx: Context) -> Outcome:
                 "private": "orders, individual scores, budgets, local decisions",
             },
         )
-        lesson = study.investigate(catalog, writer)
+        try:
+            lesson = study.investigate(catalog, writer)
+        except BaseException:
+            study.report_prepayment(
+                _A,
+                "A stopped during the packing comparison",
+                study.origin.usage["evaluations"],
+                study.origin_returned,
+            )
+            raise
         if lesson is None:
             return study.hold("A did not verify a sufficient improvement on generated orders.")
         study.share(catalog, writer, editor, lesson)
-        result = study.receive(dispatch, reader, watch)
+        try:
+            result = study.receive(dispatch, reader, watch)
+        except BaseException:
+            study.report_stop()
+            raise
         outcome = (
             result
             if isinstance(result, Outcome)
