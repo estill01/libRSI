@@ -17,6 +17,7 @@ from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING, Any
 
 from ..autonomous import RSI, Budget, ImpactPolicy, Objective, Result, Target
+from ..autonomous.client import _gepa_inputs
 from ..experimental.evidence import _name
 from ..identity import FrozenMap, digest
 from ..objectives import _bound, _number, _reported
@@ -490,6 +491,13 @@ def prepare(
         search = "adaptive" if any(isinstance(d, Real) for d in binding.domain.values()) else "grid"
     if not isinstance(search, str):
         search = tuple(search)
+    # The guarded strategies below see keyed case identities. A GEPA method's
+    # raw feedback examples cannot be matched against those identities.
+    if _gepa_inputs(strategies, search):
+        raise ValueError(
+            "Callable tuning cannot match private GEPA examples to encoded inputs. "
+            "Use RSI.improve with declared development cases and fresh qualification cases"
+        )
     if not any(isinstance(d, Real) for d in binding.domain.values()):
         trials = sum(1 for _ in islice(binding.domain.grid(), trials + 1)) - 1
         if trials <= 0:

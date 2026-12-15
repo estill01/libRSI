@@ -176,15 +176,27 @@
     "source": [
       "src/librsi/evaluators.py::develop_evaluator",
       "src/librsi/experimental/evidence.py::EvidenceLedger.reserve",
-      "src/librsi/autonomous/calibration.py::CalibratedEvaluator.validate_monitor"
+      "src/librsi/autonomous/calibration.py::CalibratedEvaluator.validate_monitor",
+      "src/librsi/reasoning/dspy/optimization.py::GEPAProposer._binding",
+      "src/librsi/autonomous/client.py::_gepa_inputs",
+      "src/librsi/autonomous/contracts.py::Request.development_evidence",
+      "src/librsi/autonomous/contracts.py::Request.gepa_payloads",
+      "src/librsi/autonomous/journal.py::_fingerprints",
+      "src/librsi/tuning/study.py::prepare"
     ],
     "tests": [
       "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
       "tests/test_evaluators.py::test_inadequate_information_or_overlap_rejects_before_fit",
-      "tests/test_calibrated_evaluation.py::test_calibration_disjoint_from_all_cases_and_families_before_calls"
+      "tests/test_calibrated_evaluation.py::test_calibration_disjoint_from_all_cases_and_families_before_calls",
+      "tests/test_gepa_evidence.py::test_reflection_overlap_stops_before_dispatch",
+      "tests/test_gepa_evidence.py::test_tagged_private_examples_cannot_cross_runs_in_either_direction",
+      "tests/test_gepa_evidence.py::test_failed_reflection_keeps_its_reservations_across_reopen",
+      "tests/test_gepa_evidence.py::test_undeclared_groups_and_calibration_references_are_not_private_training",
+      "tests/test_gepa_evidence.py::test_gepa_inputs_are_frozen_reserved_and_replayed_without_more_calls",
+      "tests/test_gepa_evidence.py::test_private_cases_and_protected_groups_stay_disjoint_across_runs"
     ],
     "verdict": "covered",
-    "finding": "The calibration ledger reserves development, validation and qualification cohorts before fitting and records each exposure. Tests reconstruct the three stages, reject overlapping families before any charge and reject target cases that repeat calibration inputs under different names.",
+    "finding": "The calibration ledger reserves development, validation and qualification cohorts before fitting and records each exposure. Tests reconstruct the three stages, reject overlapping families before any charge and reject target cases that repeat calibration inputs under different names. Private GEPA examples enter the development reservation without increasing the number of scored cases. A failed reflection keeps its reservation on reopen. Tests check overlap across stages, runs, groups and calibration references.",
     "gap": ""
   },
   "EVA-011": {

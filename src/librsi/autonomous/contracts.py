@@ -5,9 +5,11 @@ from __future__ import annotations
 import inspect
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
+from functools import cached_property
 from typing import Any
 
 from ..experimental import EvidenceLedger
+from ..experimental.evidence import _case_identity
 from ..identity import FrozenMap, digest, freeze
 from ..objectives import Objective, _frequencies
 from ..recursion import COMPONENTS, RecursionPolicy, _minimum_cost, _support
@@ -169,6 +171,23 @@ class Target:
         )
 
 
+_STAGE_TAGS = (
+    "training",
+    "development",
+    "validation",
+    "qualification",
+    "verification",
+    "monitoring",
+)
+
+
+def _without_stage(case: Any) -> Any:
+    """A training or assessment tag cannot turn a repeated input into a fresh one."""
+    if isinstance(case, Mapping) and case.get("stage") in _STAGE_TAGS:
+        return {k: v for k, v in case.items() if k != "stage"}
+    return case
+
+
 @dataclass(frozen=True)
 class Request:
     target: Target
@@ -192,10 +211,42 @@ class Request:
     contextual: ContextualPolicy | None = None
     impact: ImpactPolicy | None = None
     frequencies: Mapping[str, Sequence[int]] | None = None
+    gepa: FrozenMap = field(default_factory=FrozenMap, kw_only=True, repr=False)
 
     @property
     def automatic(self) -> bool:
         return self.adoption == "automatic_if_qualified"
+
+    @cached_property
+    def development_evidence(self) -> Sequence[Any]:
+        """Reserve private optimizer inputs without adding them to the scoring cohort."""
+        if not self.gepa:
+            return self.development
+        rows = list(self.development)
+        seen = {digest(_without_stage(row)) for row in rows}
+        for method in self.gepa.values():
+            for row in method["cases"]:
+                key = digest(_without_stage(row))
+                if key not in seen:
+                    rows.append(row)
+                    seen.add(key)
+        return tuple(rows)
+
+    @cached_property
+    def gepa_payloads(self) -> frozenset[str]:
+        """Match assessments with and without stage labels, including earlier runs."""
+        aliases = set()
+        for method in self.gepa.values():
+            for row in method["cases"]:
+                payload = row.get("payload", row)
+                if not isinstance(payload, Mapping):
+                    continue
+                for tag in (None, *_STAGE_TAGS):
+                    data = _without_stage(payload) if tag is None else {**payload, "stage": tag}
+                    # An explicit payload can also appear as an ordinary
+                    # assessment row. Only strip case IDs on implicit rows.
+                    aliases.add(digest(data) if "payload" in row else _case_identity(data)[1])
+        return frozenset(aliases)
 
     def groups(self, cases: Sequence[Any]) -> tuple[str, ...]:
         if self.group_key is None:
@@ -248,7 +299,17 @@ class Request:
             groups = self.groups(cases)
             if len(cases) < 2 or (groups and len(set(groups)) < 2):
                 raise ValueError(f"{stage} needs at least two independent cases")
+            if self.gepa and stage == "development":
+                cases = tuple(self.development_evidence)
+                groups = self.groups(cases)
             self.evidence.reserve(stage, cases, families=groups or None)
+        # Preserve the exact fingerprints of all scoring cases for other runs.
+        # Extra aliases apply only to the optimizer's private examples.
+        if self.gepa:
+            aliases = self.gepa_payloads
+            for stage, split in self.evidence.to_dict()["splits"].items():
+                if split["protected"] and not aliases.isdisjoint(split["payloads"]):
+                    raise ValueError(f"evidence overlap between {stage} and GEPA development")
         if self.frequencies is not None:
             if self.automatic:
                 raise ValueError("frequency review requires recommendation-only adoption")
@@ -282,6 +343,11 @@ class Request:
     @property
     def identity(self) -> dict[str, Any]:
         return dict(
+            **(
+                {"gepa": {name: method["binding"] for name, method in self.gepa.items()}}
+                if self.gepa
+                else {}
+            ),
             **({"contextual": self.contextual.to_dict()} if self.contextual else {}),
             **({"impact": self.impact.to_dict()} if self.impact is not None else {}),
             **({"frequency_root": digest(self.frequencies)} if self.frequencies else {}),
@@ -382,6 +448,11 @@ class Request:
                 for s in ("development", "validation", "qualification", "verification")
             },
         )
+        if self.gepa:
+            plan["gepa"] = {
+                "examples": {name: len(method["cases"]) for name, method in self.gepa.items()},
+                "reserved_development": len(self.development_evidence),
+            }
         if self.frequencies:
             plan["request_mix"] = {
                 stage: dict(

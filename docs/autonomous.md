@@ -188,6 +188,42 @@ earlier time never establishes that it is still active. Read
   Signals can guide development. Direct observations decide qualification,
   verification and ongoing effectiveness.
 
+### Keep GEPA examples separate from assessment
+
+When you register a [GEPAProposer](computational-procedures.md) directly in
+`strategies`, it freezes its private examples at construction. It can reuse
+the target's development rows or supply separate development data. For
+example, two scoring cases and two reflection examples that share one row
+reserve three distinct development inputs. The target still scores two
+cases. Check `plan["gepa"]["examples"]` for the count per method and
+`plan["gepa"]["reserved_development"]` for the combined count.
+
+For every eligible direct GEPA method, including those in adaptive search,
+`plan` checks overlap with the requested validation, qualification and
+verification cases before dispatch. Supply the same `group_key` on private
+examples when grouping observations. Use stable case IDs and an explicit
+`payload` for the underlying input if labels or metadata vary. The report
+records the exact split fingerprints. The profile also compares GEPA inputs
+with and without standard stage tags, including those from earlier runs
+on this target. Keep the same profile for that check. It reserves all the
+examples even if a given method fails or never wins a trial.
+
+The run identity includes a digest of the program, model identity and
+limits, GEPA version, rounds and ordered examples. Change the strategy key
+when the host's feedback function changes. Reports from earlier versions
+that recorded only the method name remain available in `history()`. Check
+the original traces for overlap before relying on them. Use fresh
+assessment cases and a new run ID for a new comparison.
+
+Callable tuning (`prepare` and `tune`) encodes case identities before
+search. It declines a selected GEPA proposer because it cannot match the
+raw examples to those identities. Use `RSI.improve` directly with the
+development examples and fresh qualification cases.
+
+Hosts control data supplied through custom wrappers, demonstrations, model
+callbacks and standalone optimizer calls. Keep those inputs separate from
+assessment and protect saved traces, which can contain raw examples.
+
 ## Reuse and improve the optimizer
 
 The default adaptive portfolio allocates trials across applicable methods,

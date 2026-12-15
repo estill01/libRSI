@@ -240,6 +240,7 @@ class Journal:
         self.directory.mkdir(parents=True, exist_ok=True)
         self.name = request.target.name
         self.evidence = request.evidence
+        self._gepa_payloads = request.gepa_payloads
         # Keep the single-pass encoder for small rosters. Larger ones repeat
         # three lists of split fingerprints at every per-case checkpoint.
         rosters = (
@@ -256,7 +257,13 @@ class Journal:
         db.execute("BEGIN IMMEDIATE")
         existing = db.execute("SELECT body,root FROM runs WHERE id=?", (run_id,)).fetchone()
         if existing is None:
-            reserve(db, self.name, request.evidence, protect=request.contextual is not None)
+            reserve(
+                db,
+                self.name,
+                request.evidence,
+                protect=request.contextual is not None,
+                gepa_payloads=self._gepa_payloads,
+            )
             self.state: dict[str, Any] = {
                 "run_id": run_id,
                 "identity": identity,
@@ -404,6 +411,7 @@ class Journal:
                             and old.get("development_v2") != self.state.get("development_v2")
                         )
                         or ("frequency_root" in old["request"]) != ("frequency_root" in identity)
+                        or old["request"].get("gepa") != identity.get("gepa")
                         or ("secondary_losses_v1" in old) != (self.secondary_losses is not None)
                         or any(
                             digest(old["request"][key]) != digest(identity[key]) for key in fields
@@ -476,15 +484,13 @@ class Journal:
         # Carry forward only fingerprints, including those from earlier transfers.
         if not self.db.in_transaction:
             self.db.execute("BEGIN IMMEDIATE")
-        for stage, split in self.evidence.to_dict()["splits"].items():
-            for kind in ("ids", "payloads", "families"):
-                for key in set(split[kind]):
-                    seen = self.db.execute(
-                        "SELECT protected FROM splits WHERE name=? AND kind=? AND key=?",
-                        (name, kind, key),
-                    ).fetchone()
-                    if seen and (seen[0] or stage != "development"):
-                        return False
+        for stage, kind, key in _fingerprints(self.evidence, self._gepa_payloads):
+            seen = self.db.execute(
+                "SELECT protected FROM splits WHERE name=? AND kind=? AND key=?",
+                (name, kind, key),
+            ).fetchone()
+            if seen and (seen[0] or stage != "development"):
+                return False
         self.db.execute(
             """INSERT INTO splits SELECT ?,kind,key,protected FROM splits WHERE name=?
                ON CONFLICT(name,kind,key) DO UPDATE SET protected=max(protected,excluded.protected)""",
@@ -639,26 +645,38 @@ def owner(directory: Path, name: str) -> Iterator[sqlite3.Connection]:
             yield db
 
 
+def _fingerprints(
+    evidence: EvidenceLedger, gepa_payloads: frozenset[str]
+) -> Iterator[tuple[str, str, str]]:
+    for stage, split in evidence.to_dict()["splits"].items():
+        for kind in ("ids", "payloads", "families"):
+            keys = set(split[kind])
+            if stage == "development" and kind == "payloads":
+                keys.update(gepa_payloads)
+            for key in sorted(keys):
+                yield stage, kind, key
+
+
 def reserve(
-    db: sqlite3.Connection, name: str, evidence: EvidenceLedger, *, protect: bool = False
+    db: sqlite3.Connection,
+    name: str,
+    evidence: EvidenceLedger,
+    *,
+    protect: bool = False,
+    gepa_payloads: frozenset[str] = frozenset(),
 ) -> None:
     if not db.in_transaction:
         db.execute("BEGIN IMMEDIATE")
     # Reusing exposed development cases for development is permitted.
     # No earlier cohort may become a fresh independent test.
-    splits = evidence.to_dict()["splits"]
-    for stage, split in splits.items():
-        for kind in ("ids", "payloads", "families"):
-            for key in sorted(set(split[kind])):
-                seen = db.execute(
-                    "SELECT protected FROM splits WHERE name=? AND kind=? AND key=?",
-                    (name, kind, key),
-                ).fetchone()
-                if seen and (protect or seen[0] or stage != "development"):
-                    raise ValueError(
-                        "evidence already used by this target, supply fresh independent cases"
-                    )
-                db.execute(
-                    "INSERT OR IGNORE INTO splits VALUES (?,?,?,?)",
-                    (name, kind, key, int(protect or stage != "development")),
-                )
+    for stage, kind, key in _fingerprints(evidence, gepa_payloads):
+        seen = db.execute(
+            "SELECT protected FROM splits WHERE name=? AND kind=? AND key=?",
+            (name, kind, key),
+        ).fetchone()
+        if seen and (protect or seen[0] or stage != "development"):
+            raise ValueError("evidence already used by this target, supply fresh independent cases")
+        db.execute(
+            "INSERT OR IGNORE INTO splits VALUES (?,?,?,?)",
+            (name, kind, key, int(protect or stage != "development")),
+        )

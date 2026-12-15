@@ -4541,15 +4541,32 @@
         "H-19",
         "H-37"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "DSP-008",
         "EVA-010"
       ],
       "acceptance": "For a registered GEPA proposer, check the actual examples available to its reflection callback against the declared development cases. Stop overlap before exposing any data.",
-      "limit": "A host still has to attest to example ancestry and the internals of third-party adapters.",
-      "refs": [],
-      "effect": "untested"
+      "limit": "Opaque wrappers and host callbacks can introduce other data. Pre-upgrade histories cannot recover undeclared private examples. Callable tuning refuses a selected direct GEPA method because its case identities are encoded.",
+      "refs": [
+        "src/librsi/reasoning/dspy/optimization.py::GEPAProposer._binding",
+        "src/librsi/autonomous/client.py::_gepa_inputs",
+        "src/librsi/autonomous/contracts.py::Request.development_evidence",
+        "src/librsi/autonomous/contracts.py::Request.gepa_payloads",
+        "src/librsi/autonomous/journal.py::_fingerprints",
+        "src/librsi/tuning/study.py::prepare",
+        "tests/test_gepa_evidence.py::test_reflection_overlap_stops_before_dispatch",
+        "tests/test_gepa_evidence.py::test_stage_tags_cannot_hide_identical_untagged_inputs",
+        "tests/test_gepa_evidence.py::test_tagged_private_examples_cannot_cross_runs_in_either_direction",
+        "tests/test_gepa_evidence.py::test_callable_tuning_declines_only_selected_gepa_before_dispatch",
+        "tests/test_gepa_evidence.py::test_failed_reflection_keeps_its_reservations_across_reopen",
+        "tests/test_gepa_evidence.py::test_undeclared_groups_and_calibration_references_are_not_private_training",
+        "tests/test_gepa_evidence.py::test_gepa_inputs_are_frozen_reserved_and_replayed_without_more_calls",
+        "tests/test_gepa_evidence.py::test_private_cases_and_protected_groups_stay_disjoint_across_runs",
+        "tests/test_gepa_evidence.py::test_old_report_without_private_case_binding_is_historical_only",
+        "docs/autonomous.md"
+      ],
+      "effect": "not applicable"
     },
     "H-72": {
       "title": "Honor historical terminal decisions and exact native accounting together",

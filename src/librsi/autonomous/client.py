@@ -28,6 +28,24 @@ _BUDGET = Budget()
 _RECURSION = RecursionPolicy()
 
 
+def _gepa_inputs(
+    strategies: Mapping[str, Strategy] | None, search: str | Sequence[str]
+) -> FrozenMap:
+    """Bind private development data for directly registered GEPA methods."""
+    if not strategies:
+        return FrozenMap()
+    from ..reasoning.dspy import GEPAProposer
+
+    selected = {search} if isinstance(search, str) else set(search)
+    return FrozenMap(
+        {
+            name: {"binding": method._binding(), "cases": method.development_cases}
+            for name, method in strategies.items()
+            if isinstance(method, GEPAProposer) and (search == "adaptive" or name in selected)
+        }
+    )
+
+
 def _current(history: tuple[FrozenMap, ...], head: str, key: str) -> bool:
     """Permit the original lifecycle state or recovery of this exact publication."""
     latest = history[-1]
@@ -141,6 +159,7 @@ class RSI:
             contextual=contextual,
             impact=impact,
             frequencies=frequencies,
+            gepa=_gepa_inputs(strategies, search),
         )
         if isinstance(evaluator, CalibratedEvaluator):
             evaluator.validate(request)
@@ -225,6 +244,9 @@ class RSI:
     ) -> Result:
         from ..lifecycle import Lifecycle, RequalificationRequired
 
+        # Plan and dispatch against the same strategy objects, even if the
+        # caller changes its registry while this investigation is running.
+        strategies = dict(strategies or {})
         request = self._request(
             target=target,
             objective=objective,
@@ -318,7 +340,7 @@ class RSI:
                 survey = Survey(request, pending, evaluator)
                 try:
                     return engine.run(
-                        survey, library, lifecycle, dict(sorted((strategies or {}).items())), config
+                        survey, library, lifecycle, dict(sorted(strategies.items())), config
                     )
                 finally:
                     # finish() atomically published the immutable completed

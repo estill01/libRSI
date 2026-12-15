@@ -204,6 +204,22 @@ class _Adapter:
         return None
 
 
+def _development_examples(
+    development_cases: Sequence[Mapping[str, Any]], rounds: int
+) -> tuple[FrozenMap, ...]:
+    supplied = tuple(development_cases)
+    if type(rounds) is not int or rounds < 1 or not supplied:
+        raise ValueError("supply development cases and positive rounds")
+    if any(not isinstance(case, Mapping) for case in supplied):
+        raise TypeError("GEPA development examples must be mappings")
+    cases = tuple(FrozenMap(case) for case in supplied)
+    if any(c.get("stage", "development") not in ("training", "development") for c in cases):
+        raise ValueError("only development feedback may enter GEPA")
+    if len({digest(c) for c in cases}) != len(cases):
+        raise ValueError("duplicate development examples")
+    return cases
+
+
 def optimize(
     program: Procedure,
     development_cases: Sequence[Mapping[str, Any]],
@@ -219,15 +235,10 @@ def optimize(
 
     An explicit private trace sink sees both successes and invalid attempts,
     including development prompts and any returned model text. The original
-    exception still propagates. No independent samples enter the optimizer.
+    exception still propagates. This standalone call rejects explicit assessment
+    tags. The host must keep assessment inputs out of unlabelled examples.
     """
-    if type(rounds) is not int or rounds < 1 or not development_cases:
-        raise ValueError("supply development cases and positive rounds")
-    cases = [FrozenMap(case) for case in development_cases]
-    if any(c.get("stage", "development") not in ("training", "development") for c in cases):
-        raise ValueError("only development feedback may enter GEPA")
-    if len({digest(c) for c in cases}) != len(cases):
-        raise ValueError("duplicate development examples")
+    cases = list(_development_examples(development_cases, rounds))
     local = ledger.child("gepa")
     adapter = _Adapter(evaluate, reflection, local, capture_failure=save_trace is not None)
     before = _usage(local) if save_trace is not None else None
@@ -310,6 +321,27 @@ class GEPAProposer:
     rounds: int = 1
 
     save_trace: Callable[[Observation], None] | None = None
+
+    def __post_init__(self) -> None:
+        # Reserve the same data that the model can see, even if an application
+        # later reuses or mutates the list that supplied these examples.
+        cases = _development_examples(self.development_cases, self.rounds)
+        object.__setattr__(self, "development_cases", cases)
+
+    def _binding(self) -> str:
+        """Pin optimizer inputs. The strategy name versions the host evaluator."""
+        return digest(
+            [
+                "librsi.gepa.proposer.v1",
+                version("gepa"),
+                self.program.root,
+                self.reflection.model_id,
+                self.reflection.max_tokens,
+                self.reflection.max_cost_usd,
+                self.rounds,
+                self.development_cases,
+            ]
+        )
 
     def propose(self, context: SearchContext) -> Proposal | None:
         from ...search import Proposal

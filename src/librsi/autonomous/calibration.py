@@ -80,8 +80,12 @@ class CalibratedEvaluator:
         """Reject changes of criteria and reference leakage before the first trial."""
         if request.objective.root != self.result.plan.objective.root:
             raise ValueError("calibration requires the same objective")
+        if request.gepa and not request.gepa_payloads.isdisjoint(
+            key for split in self.result.evidence["splits"].values() for key in split["payloads"]
+        ):
+            raise ValueError("GEPA examples overlap evaluator references")
         for cases in (
-            request.development,
+            request.development_evidence,
             request.validation,
             request.qualification,
             request.verification,

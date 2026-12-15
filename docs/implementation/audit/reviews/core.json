@@ -662,14 +662,29 @@
     "source": [
       "src/librsi/reasoning/dspy/optimization.py::Feedback.__post_init__",
       "src/librsi/reasoning/dspy/optimization.py::optimize",
-      "src/librsi/autonomous/qualification.py::Survey.compare"
+      "src/librsi/autonomous/qualification.py::Survey.compare",
+      "src/librsi/reasoning/dspy/optimization.py::GEPAProposer._binding",
+      "src/librsi/autonomous/client.py::_gepa_inputs",
+      "src/librsi/autonomous/contracts.py::Request.development_evidence",
+      "src/librsi/autonomous/contracts.py::Request.gepa_payloads",
+      "src/librsi/autonomous/journal.py::_fingerprints",
+      "src/librsi/tuning/study.py::prepare"
     ],
     "tests": [
       "tests/test_dspy.py::test_reject_exposed_data_invalid_mutations_and_scores",
-      "tests/test_discovery_lab.py::test_native_discovery_lab_qualifies_without_exposing_independent_cases"
+      "tests/test_discovery_lab.py::test_native_discovery_lab_qualifies_without_exposing_independent_cases",
+      "tests/test_gepa_evidence.py::test_reflection_overlap_stops_before_dispatch",
+      "tests/test_gepa_evidence.py::test_stage_tags_cannot_hide_identical_untagged_inputs",
+      "tests/test_gepa_evidence.py::test_tagged_private_examples_cannot_cross_runs_in_either_direction",
+      "tests/test_gepa_evidence.py::test_callable_tuning_declines_only_selected_gepa_before_dispatch",
+      "tests/test_gepa_evidence.py::test_failed_reflection_keeps_its_reservations_across_reopen",
+      "tests/test_gepa_evidence.py::test_undeclared_groups_and_calibration_references_are_not_private_training",
+      "tests/test_gepa_evidence.py::test_gepa_inputs_are_frozen_reserved_and_replayed_without_more_calls",
+      "tests/test_gepa_evidence.py::test_private_cases_and_protected_groups_stay_disjoint_across_runs",
+      "tests/test_gepa_evidence.py::test_old_report_without_private_case_binding_is_historical_only"
     ],
     "verdict": "covered",
-    "finding": "The optimizer rejects qualification examples and verification feedback before using them for reflection. The calibration check reopens the saved GEPA trace and restricts the measured readings to the three development inputs. Qualification is recorded separately.",
+    "finding": "The optimizer rejects qualification examples and verification feedback before using them for reflection. The calibration check reopens the saved GEPA trace and restricts the measured readings to the three development inputs. Qualification is recorded separately. A directly registered GEPA method could train on cases reserved for independent assessment. Eligible methods now freeze and reserve their private examples before dispatch. The request binds the actual model, program, limits, rounds and examples. Prior incomplete bindings stay historical. Encoded callable tuning declines direct GEPA comparisons.",
     "gap": ""
   },
   "DSP-009": {
