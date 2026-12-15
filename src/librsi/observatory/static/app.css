@@ -1735,3 +1735,64 @@ dialog:has(.reviewFoot) {
 @media (max-width:520px) {.stageRead .between {align-items:flex-start;flex-direction:column}.splitScore>div{padding:9px}}
 
 .studyRank .bar {width:100%}
+
+/* Inspection views for an actual owner record */
+.trace,.traceCard,.traceSplit>*,.traceHero>*,.scoreRow>*,.checkRow>*,.sourceRecord, .sourceRecord .details dd {min-width:0;overflow-wrap:anywhere}
+.traceHero {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,1fr);gap:var(--gap);align-items:center;border-color:#d9daf3;background:linear-gradient(107deg,#fff 43%,#f3f3ff)}
+.traceHero h2 {font-size:clamp(18px,1.5vw,22px);letter-spacing:-.025em}
+.traceHero .eyebrow {margin:0;padding:0}
+.traceHero .actions:last-child {margin-top:6px}
+.traceHero .caution {display:flex;align-items:flex-start;gap:7px;color:#87531d;font-size:12.5px;margin-top:4px}
+.traceHero .caution .ico{width:15px;height:15px;flex:none;margin-top:2px}
+.traceFacts {display:grid;align-content:center;grid-template-columns:1fr 1fr;gap:18px 10px;border-left:1px solid var(--line);padding-left:clamp(15px,2vw,35px)}
+.traceFact{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere;align-content:start}
+.traceFact span,.traceFact small,.passTitle small{font-size:12.5px;color:var(--sub)}
+.traceFact b{font-size:clamp(16px,1.35vw,20px);letter-spacing:-.025em}
+.trace>.tabs{align-self:flex-start;flex-wrap:wrap;width:fit-content;background:#e9ecf5;gap:3px}
+.trace>.tabs button{padding:8px 15px;font-size:13px;white-space:normal;min-width:0}
+.traceSplit {display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:var(--gap);align-items:start}
+.traceSplit>* {min-width:0}
+.traceCard .between h2,.sourceRecord .between h2 {display:flex;align-items:center;gap:8px}
+.traceCard .between{gap:8px}
+.traceCard p, .sourceRecord p {font-size:13.5px}
+.traceCard h3,.traceCard h4{font-size:13.5px}
+.traceCard .tag,.traceHero .tag,.passTitle .tag{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.traceCard .line {padding-top:13px;margin-top:0}
+.traceItem,.scoreRow,.checkRow {width:100%;display:flex;text-align:left;align-items:center;gap:12px;padding:12px 0;min-width:0;color:var(--ink);font-size:13.5px;border-radius:5px}
+.traceItem:hover,.scoreRow:hover,.checkRow:hover {color:var(--purple);background:#f7f7ff}
+.traceItem>span,.scoreRow>span,.checkRow>span {min-width:0;overflow-wrap:anywhere}
+.traceItem small,.scoreRow small,.checkRow small {display:block;margin-top:3px;font-size:12px}
+.traceItem>.ico:last-child,.scoreRow>.ico:last-child,.checkRow>.ico:last-child {flex:none;color:var(--hint);width:14px}
+.traceItem .stepIndex{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;color:var(--purple);background:var(--tint);font-weight:600;font-size:12px;flex:none}
+.traceLink{padding:0 0 9px 38px;margin-top:-4px}
+.traceLink .link{font-size:12px}
+.traceNode+.traceNode,.scoreRow+.scoreRow,.checkRow+.checkRow,.criteriaBlock+.criteriaBlock{border-top:1px solid var(--line)}
+.scoreRow,.checkRow {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(100px,1fr) minmax(74px,auto) 14px;gap:5px 12px}
+.scoreRow .tag,.checkRow .tag {justify-self:end}
+.scoreRow small:first-of-type {font-variant-numeric:tabular-nums}
+.checkValues b{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.checkValues .ico{width:15px;color:var(--hint)}
+.checkExplanation{grid-column:1/-1;color:var(--sub);font-size:12px}
+.criteriaBlock+.criteriaBlock{padding-top:16px}
+.demoNotes summary {color:var(--purple);font-weight:600;font-size:13px}
+.demoNotes[open] .lessonPanel{margin:12px 0 0}
+.traceCard+.traceCard,.trace .stack.loose>.card {margin-bottom:0}
+@media(max-width:1070px){.traceSplit {grid-template-columns:minmax(0,1.45fr) minmax(268px,1fr)}.traceHero{grid-template-columns:minmax(0,1fr) minmax(300px,.9fr)}}
+@media(max-width:860px){.traceSplit,.traceHero {grid-template-columns:minmax(0,1fr)}.traceFacts{border:none;border-top:1px solid var(--line);padding:14px 0 0;grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:660px){.traceFacts{grid-template-columns:1fr 1fr;gap:14px}
+.trace>.tabs button {flex:1 1 auto;font-size:12px;padding:7px 8px}
+.scoreRow,.checkRow {grid-template-columns:minmax(0,1.2fr) minmax(72px,1fr) 16px;gap:6px}
+.scoreRow .tag,.checkRow .tag {grid-column:1;grid-row:2;justify-self:start}
+.scoreRow>.ico,.checkRow>.ico {grid-column:3;grid-row:1}
+.checkRow .checkExplanation{grid-column:1/-1}
+.passTitle{align-items:flex-start}
+.traceCard .details.compact div{display:flex;align-items:flex-start;flex-wrap:wrap;gap:5px}
+.traceCard .details.compact dd{text-align:left}
+}
+
+.modelEvidence,.modelEvidence .receipt,.modelEvidence dd,.modelEvidence .stack {min-width:0;overflow-wrap:anywhere}
+.modelEvidence>.stack.line{margin:0;padding-top:16px}
+.modelEvidence .link {align-self:flex-start}
+
+.rankLine {padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.rankLine>span small:last-child {display:block;margin-top:3px}

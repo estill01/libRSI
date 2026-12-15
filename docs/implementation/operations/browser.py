@@ -63,7 +63,7 @@ def consumer(cli: Path, home: Path):
                 proc.wait(timeout=15)
 
 
-def learning_profile(cli: Path, home: Path) -> Path:
+def learning_profile(cli: Path, home: Path, labels: Path | None = None) -> Path:
     profile = home / "adaptive"
     subprocess.run(
         [
@@ -72,6 +72,7 @@ def learning_profile(cli: Path, home: Path) -> Path:
             str(ROOT / "examples/adaptive_strategy.py"),
             "--data-dir",
             str(profile),
+            *(["--labels", str(labels)] if labels else []),
         ],
         cwd=home,
         env={"HOME": str(home), "LC_ALL": "C.UTF-8", "OPENBLAS_NUM_THREADS": "1"},
@@ -389,12 +390,250 @@ def retrieval(page: Page, binary: Path, home: Path, folder: Path) -> None:
     print("Verified all archived retrieval comparisons, mobile reload and failure on altered bytes")
 
 
+def journal(page: Page, url: str, kind: str) -> dict:
+    """Use a single public aggregate, without a private host import in the viewer."""
+    response = page.request.get(url + "api/native")
+    assert response.ok, response.text()
+    items = response.json()["journals"]
+    [key] = [row["id"] for row in items if row["kind"] == kind]
+    return page.request.get(url + "api/runs/" + key).json()
+
+
+def exports(page: Page, label="Export evidence") -> tuple[dict, str]:
+    click(page, label)
+    expect(page.locator("dialog")).to_contain_text("Export report")
+    data = []
+    for name in ["JSON snapshot", "Text report"]:
+        link = page.get_by_role("link", name=name).evaluate("a=>a.href")
+        assert link and "revision=" in link and "through=" in link
+        result = page.request.get(link)
+        assert result.ok
+        data.append(result.text())
+    page.keyboard.press("Escape")
+    return json.loads(data[0]), data[1]
+
+
+def learning(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    resize(page, 1360)
+    viewer = home / "lesson-reader"
+    viewer.mkdir()
+    labels = home / "approved.json"
+    profile = learning_profile(binary, viewer, labels)
+    before = snapshot(profile)
+    watched = ["--workspace", str(home / "viewer"), "--read-only", "--watch", str(profile)]
+    with serve(binary, home, *watched) as url:
+        record = journal(page, url, "learning")
+    with serve(binary, home, *watched, "--labels", str(labels)) as url:
+        view = journal(page, url, "learning")
+        assert view["revision"] != record["revision"]
+        route = "run/" + view["id"]
+        visit(page, url, route)
+        expect(page.locator(".traceHero")).to_contain_text("4.5 → 1.5")
+        expect(page.locator(".traceHero")).to_contain_text("Verification repeated 2 shadow cases")
+        expect(page.locator(".traceHero")).to_contain_text("Absolute error (distance units)")
+        expect(page.locator("h1")).to_contain_text("Integer offset search")
+        for text in [
+            "Reduce the distance",
+            "A local rule subtracts",
+            "No model is called",
+            "Try both offsets (+3 and +4)",
+            "Try only the largest offset (+4)",
+        ]:
+            expect(page.locator("#traceDetail")).to_contain_text(text)
+        expect(page.locator(".rankLine")).to_have_count(2)
+        expect(page.locator(".rankLine").first).to_contain_text("Nominee")
+        expect(page.locator(".rankLine").last).to_contain_text("Rank 2")
+        expect(page.locator("#traceDetail")).to_contain_text("Independent review")
+        expect(page.locator("#traceDetail")).to_contain_text("Host approval")
+        expect(page.locator("main [data-act=cancel],main [data-act=pause]")).to_have_count(0)
+        shot(page, folder, "adaptive-host")
+        screen = next(e for e in view["events"] if e["evidence"].get("stage") == "selection")
+        payload, report = exports(page)
+        assert payload == view and screen["evidence"]["handoff_root"] in report
+        assert "Screen  basis sole-leader" in report and "Absolute error (distance units)" in report
+        measurements = page.get_by_role("button", name="Measurements", exact=True)
+        measurements.focus()
+        page.keyboard.press("Enter")
+        expect(measurements).to_be_focused()
+        expect(measurements).to_have_attribute("aria-pressed", "true")
+        panel = page.locator(".checkRow").last
+        expect(panel).to_contain_text("Minimum 0.5")
+        panel.focus()
+        page.keyboard.press("Space")
+        expect(page.locator("dialog")).to_contain_text("2 wins")
+        expect(page.locator("dialog")).to_contain_text("Student standard error")
+        page.keyboard.press("Escape")
+        expect(panel).to_be_focused()
+        resize(page, 360)
+        shot(page, folder, "adaptive-pairs-mobile")
+        click(page, "Decision path")
+        page.locator(".rankLine").first.scroll_into_view_if_needed()
+        shot(page, folder, "adaptive-selection-mobile")
+        stop = screen["seq"] - 1
+        visit(page, url, route + "?at=" + str(stop))
+        expect(page.locator("#scrub")).to_have_value(str(stop))
+        expect(page.locator(".rankLine")).to_have_count(0)
+        expect(page.locator("main")).not_to_contain_text("Verified at pass end")
+        shortened, early = exports(page, f"Export through step {stop}")
+        assert shortened["seq"] == stop and not shortened.get("outcome")
+        for root in ("screen_root", "handoff_root"):
+            assert screen["evidence"][root] not in early + json.dumps(shortened)
+        click(page, "Show latest step")
+        expect(page.locator(".rankLine")).to_have_count(2)
+        resize(page, 1360)
+        click(page, "Child history", link=True)
+        expect(page.locator("h1")).not_to_contain_text("AdaptiveLoop")
+        expect(page.locator("main")).to_contain_text("Observed workspace")
+    assert before == snapshot(profile)
+    print(
+        "Verified the watched learning pass, annotated ranking, paired outcomes, keyboard, child, revision and prefix"
+    )
+
+
+def profiles(home: Path, name: str) -> Path:
+    python = Path(os.environ.get("LIBRSI_REVIEW_PYTHON", ROOT / ".venv/bin/python"))
+    destination = home / name
+    subprocess.run(
+        [
+            str(python.absolute()),
+            "-Bm",
+            "docs.implementation.operations.browser_profiles",
+            name,
+            str(destination),
+        ],
+        cwd=ROOT,
+        env={
+            "HOME": str(home),
+            "LC_ALL": "C.UTF-8",
+            "OPENBLAS_NUM_THREADS": "1",
+            "PATH": os.defpath,
+        },
+        check=True,
+        timeout=180,
+    )
+    return destination
+
+
+def reasoning(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    fixture = profiles(home, "reasoning")
+    before = snapshot(fixture)
+    resize(page, 1360)
+    with serve(binary, home, "--read-only", "--watch", str(fixture / "debits")) as url:
+        visit(page, url)
+        page.locator(".opRow").filter(has_text="Evaluation only").first.click(timeout=12000)
+        expect(page.locator("#traceDetail")).to_contain_text("Independent review")
+        expect(page.locator("#traceDetail")).to_contain_text("accepted")
+        expect(page.locator("#traceDetail")).not_to_contain_text("Recorded ·")
+        expect(page.locator(".traceHero")).not_to_contain_text("Verification repeated")
+        click(page, "Costs & models")
+        panel = page.locator("main .modelEvidence")
+        for label in [
+            "2 receipts",
+            "164",
+            "19 tokens",
+            "17 tokens",
+            "128 tokens",
+            "estimated",
+            "measured",
+            "Fallback 1",
+            "Reflection informed",
+            "2 with recorded training scores",
+        ]:
+            expect(panel).to_contain_text(label)
+        expect(panel.locator(".receipt")).to_have_count(3)
+        shot(page, folder, "routing-debits")
+        payload, text = exports(page)
+        sends = [event for event in payload["events"] if event["kind"] == "routing"]
+        assert len(sends) == 2 and payload["usage"]["tokens"] == 164
+        assert text.count("Token debit  ") == 3 and not payload["outcome"]["approved"]
+        assert all(e["evidence"]["request_root"] in text for e in sends)
+        resize(page, 360)
+        page.locator("[data-act=modelReceipt]").last.click()
+        expect(page.locator("dialog")).to_contain_text("SHA-256")
+        expect(page.locator("dialog")).to_contain_text("Attempt 2")
+        shot(page, folder, "provider-mobile")
+        page.keyboard.press("Escape")
+        visit(page, url, "run/" + payload["id"] + "?at=" + str(sends[0]["seq"]))
+        expect(page.locator("#scrub")).to_have_value(str(sends[0]["seq"]))
+        click(page, "Costs & models")
+        expect(panel.locator(".receipt")).to_have_count(1)
+        expect(panel).to_contain_text("19 tokens")
+        expect(panel).not_to_contain_text("Reflection informed")
+        expect(panel).not_to_contain_text("128 tokens")
+        click(page, "Decision path")
+        click(page, "Previous pass", link=True)
+        expect(page.locator(".traceHero")).to_contain_text("Failed")
+    resize(page, 1360)
+    with serve(binary, home, "--read-only", "--watch", str(fixture / "unknown")) as url:
+        visit(page, url, "run/" + journal(page, url, "learning")["id"])
+        expect(page.locator(".traceHero")).to_contain_text("A provider charge is uncertain")
+        expect(page.locator(".traceHero")).not_to_contain_text("Verification repeated")
+        click(page, "Costs & models")
+        for label in [
+            "Cost retained",
+            "Tokens retained",
+            "(unknown)",
+            "Unconfirmed",
+            "Check charges",
+        ]:
+            expect(panel).to_contain_text(label)
+        expect(panel).not_to_contain_text("(measured)")
+        shot(page, folder, "provider-unknown")
+    for name in ["optional", "withheld"]:
+        with serve(binary, home, "--workspace", str(fixture / name / "runs"), "--read-only") as url:
+            visit(page, url, "demo-history")
+            page.locator("#results a").first.click()
+            expect(panel).to_contain_text("1 receipt")
+            expect(panel.locator(".receipt")).to_have_count(1)
+            expect(panel).to_contain_text("42 tokens")
+            if name == "optional":
+                expect(panel).to_contain_text("Optional commentary after measurement")
+                expect(panel).to_contain_text("Add fresh cases")
+            else:
+                expect(panel).to_contain_text("Output withheld")
+                expect(panel).not_to_contain_text("Add fresh cases")
+            details, text = exports(page)
+            assert text.count("Token debit  42") == 1 and details["usage"]["tokens"] == 42
+            pending = next(
+                e["seq"]
+                for e in details["events"]
+                if e.get("evidence", {}).get("schema") == "librsi.model-request/v1"
+            )
+            visit(page, url, "run/" + details["id"] + "?at=" + str(pending))
+            expect(page.locator("main")).to_contain_text("Model use unconfirmed")
+            expect(page.locator("main")).not_to_contain_text("Add fresh cases")
+    assert before == snapshot(fixture)
+    with serve(binary, home, "--workspace", str(home / "providers")) as url:
+        seen = []
+
+        def record(req):
+            seen.append((req.url, req.method, req.post_data))
+
+        page.on("request", record)
+        visit(page, url, "connections")
+        expect(page.locator("main")).to_contain_text("Use Ollama locally")
+        click(page, "Add Ollama")
+        expect(page.locator("main")).to_contain_text("Check models")
+        expect(page.locator("main")).to_contain_text("1 registered")
+        resize(page, 360)
+        shot(page, folder, "local-provider-mobile")
+        assert all(u.startswith(url) for u, _, _ in seen)
+        [write] = [json.loads(body) for _, method, body in seen if method == "POST"]
+        assert write["action"] == "add" and write["provider"] == "ollama"
+        page.remove_listener("request", record)
+    print(
+        "Verified reflection, fallback, attribution, uncertain and withheld outcomes, local provider setup with no model traffic"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
     parser.add_argument("--browser")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--only", choices=["workspace", "lessons", "retrieval"])
+    parser.add_argument(
+        "--only", choices=["workspace", "lessons", "retrieval", "learning", "reasoning"]
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as directory, sync_playwright() as pw:
@@ -403,7 +642,7 @@ def main() -> None:
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         try:
-            for check in (workspace, lessons, retrieval):
+            for check in (workspace, lessons, retrieval, learning, reasoning):
                 if not args.only or check.__name__ == args.only:
                     check(page, args.cli.absolute(), Path(directory), args.output)
             assert not errors, errors

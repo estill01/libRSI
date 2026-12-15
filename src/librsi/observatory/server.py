@@ -28,6 +28,8 @@ ASSETS = {
     "lessons.js": "text/javascript",
     "retrieval.json": "application/json",
     "studies.js": "text/javascript",
+    "trace.js": "text/javascript",
+    "learning.js": "text/javascript",
     "history.js": "text/javascript",
     "goals.js": "text/javascript",
     "index.html": "text/html",

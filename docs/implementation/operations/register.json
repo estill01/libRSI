@@ -274,10 +274,12 @@
       "acceptance": "Use the same evidence for human, agent and downloaded views. Show why each stage mattered and what changed. Keep native work read-only.",
       "verify": "Verify the UI, service and reports agree on an adaptive pass and session. A prefix cannot display later findings.",
       "state": "active",
-      "effect": "Text and JSON reports now preserve direct and nested control evidence including a paginated 28-operation, 40-control trial. Browser parity in progress.",
+      "effect": "Browser, text and JSON agree for a labeled 16-step AdaptiveLoop pass with 18 adapter calls. Prefixes exclude later ranking and approval. Session UI check pending.",
       "evidence": [
         "docs/implementation/operations/reports.md",
-        "tests/test_observe_decision_reports.py"
+        "docs/implementation/operations/browser.py",
+        "tests/test_observe_decision_reports.py",
+        "tests/test_adaptive_strategy_labels.py"
       ]
     },
     {
@@ -411,9 +413,15 @@
       ],
       "acceptance": "Show actual attempts, role, provider, bill source, unknown amounts and disposition. Distinguish optional commentary from a tested proposal.",
       "verify": "Check concurrent and duplicate requests, fallback, replay and an uncertain result. A configured provider alone cannot earn proposal credit.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Three offline attempts reconcile to 164 tokens across reflection and generation. Withheld advice remains billed once. Uncertain charges stay unknown. No inference on provider registration.",
+      "evidence": [
+        "docs/implementation/operations/provider.md",
+        "docs/implementation/operations/browser.py",
+        "tests/test_learning_model_receipts.py::test_concurrent_identical_requests_bill_only_their_own_attempt",
+        "tests/test_learning_model_receipts.py::test_session_charge_survives_crash_before_submission_and_exact_replay",
+        "tests/test_observe_decision_reports.py::test_retained_model_allowance_stays_unconfirmed"
+      ]
     },
     {
       "id": "D4",

@@ -72,3 +72,27 @@ digests and aggregate measurements. Restrict access accordingly. The
 [focused checks](../../../tests/test_observe_decision_reports.py) compare
 read-only HTTP downloads with service records, early prefixes, failed sends,
 late settlement and native outcomes.
+
+## Recheck the learning view
+
+Run the [ordinary example](learning.md) with its optional caption file.
+Open the watched pass, then select **Measurements** by keyboard. Open
+the verification row to check the method and wins on the paired cases.
+This example's training means are 2.5, 0 and 0.5. Both candidates passed
+the screen, with lower improvement bounds of 2 and 1 respectively.
+Candidate 1 advanced. The same two shadow cases were measured again
+during verification (mean absolute error 4.5 to 1.5). Reports distinguish
+that observation from planned overlap in passes with no verification.
+
+**Decision path** shows the nomination and actual handoff separately.
+The screen can precede a handoff during recovery. Independent review does
+not authorize application. Inspect the approval reference, application,
+verification and eventual strategy individually. A child journal is a
+separate record with potentially overlapping charges. Select an earlier
+step before exporting to examine only the visible evidence.
+
+For a repeatable browser check, use the [driver](browser.py) with
+`--only learning` and separately `--only reasoning`. The latter uses a
+development interpreter at `.venv/bin/python` to generate test profiles.
+Override it with `LIBRSI_REVIEW_PYTHON`. The web server always uses the
+specified installed CLI. Only the driver requires Playwright.

@@ -99,12 +99,19 @@ const modelView = (() => {
     const edit = btn("policy", "Edit policy", "settings", "", "", !available().length && !active);
     const chips = plan.models
       .map(
-        (m, i) => `<div class="pair top">${ico("cpu", "accent")}<div><b>${esc(description(m))}</b><small>
+        (
+          m,
+          i,
+        ) => `<div class="pair top">${ico("cpu", "accent")}<div><b>${esc(description(m))}</b><small>
       ${i === 0 && plan.mode === "manual" ? "Default · " : ""}${esc(m.revision || "No separate revision pin")}</small></div></div>`,
       )
       .join("");
     doc.innerHTML =
-      heading("Connections", "Set the models a host may use when an investigation permits inference.", add) +
+      heading(
+        "Model connections",
+        "Choose providers for investigations that permit model use.",
+        add,
+      ) +
       `<div class="dashboard">
       <div class="stack loose">
         <section class="card stack loose"><div class="between"><h2>Model providers</h2>${tag(fmt(book.connections.length) + " registered")}</div>
@@ -114,13 +121,26 @@ const modelView = (() => {
             : empty(
                 "connections",
                 "No connections yet",
-                "All demos work offline. Add a hosted API, a local inference server or an adapter supplied by your host.",
+                "Choose a local inference server, a hosted API or a provider registered by your application. You can also use libRSI without a model.",
                 btn("addConnection", "Choose a provider", "plus"),
               )
         }
-        <small>Check models requests a catalog from that provider. It sends no task and requests no inference. A listing confirms neither quota nor support for a specific task.</small>
+        <small><b>Check models</b> requests a catalog from the provider. It sends no task and requests no inference. A listing confirms neither quota nor support for a specific task.</small>
         </section>
-        <section class="card stack"><h2>Host setup</h2>
+        ${
+          provider("ollama")?.local
+            ? `<section class="card stack">
+          <div class="between"><h2>Use Ollama locally</h2>${tag("Optional", "", "work")}</div>
+          <p>If Ollama is installed on the computer hosting Observatory, start it there with <code>ollama serve</code> unless it is already running. In another terminal, check which models are available.</p>
+          <pre tabindex="0">ollama list</pre>
+          <small>Installing a model separately can download files and use disk space. Choose an approved model that fits your task and context window.</small>
+          <p>Add the local provider, then choose <b>Check models</b>. Set call and token ceilings. A zero dollar cap can suit local inference. Compute and time still count.</p>
+          <div class="actions">${!registered("ollama") ? btn("add", "Add Ollama", "plus", "", "ollama") : tag("Registered", "green", "check")}</div>
+          <small>Adding a provider saves its registration. Observatory never runs an installer or downloads weights.</small>
+        </section>`
+            : ""
+        }
+        <section class="card stack"><h2>Other providers and host adapters</h2>
         <p>Keep credentials in the host environment. Register additional compatible endpoints with an operator-owned file or load a trusted Python provider at startup.</p>
         <details><summary>Setup commands and sources</summary>
         ${dl(book.providers.map((p) => [p.label, source(p)]))}
@@ -151,6 +171,11 @@ librsi observe --provider-factory my_app.models:register</pre>
         }
         <div class="actions">${edit}${active ? btn("off", "Turn off", "", "link") : ""}</div>
         <small>Saving a policy never launches work. New investigations still require a scoped disclosure and spending decision.</small>
+        <div class="stack line"><h3>What can a model do?</h3>
+          <p>The goal form can request advice after measurement. Host code can separately authorize proposals, reflection or candidate generation through a scoped session.</p>
+          <p>A model cannot approve its own work. Inspect the recorded role, attempts and debits in an investigation. A selected provider alone gives no evidence it ran.</p>
+          ${go("retrieval", "Inspect a recorded model investigation", "arrow", "link")}
+        </div>
       </section></div>`;
   }
   async function refresh(version) {
@@ -245,7 +270,9 @@ librsi observe --provider-factory my_app.models:register</pre>
     const pins = Object.keys(policy.roles).filter((role) => policy.roles[role] === index);
     if (pins.length)
       throw new ApiError(
-        "Reassign or clear these role pins before replacing this choice: " + pins.map(cap).join(", ") + ".",
+        "Reassign or clear these role pins before replacing this choice: " +
+          pins.map(cap).join(", ") +
+          ".",
       );
   }
   function reorder(index, drop = false) {
@@ -320,7 +347,8 @@ librsi observe --provider-factory my_app.models:register</pre>
   }
   function modeHint() {
     const mode = $("#modelMode").value;
-    for (const el of $("#policyFields").querySelectorAll("input,select")) el.disabled = mode === "off";
+    for (const el of $("#policyFields").querySelectorAll("input,select"))
+      el.disabled = mode === "off";
     $("#policyFields").hidden = mode === "off";
     $("#escalateRow").hidden = mode !== "auto";
     $("#preference").closest("label").hidden = mode === "off";
@@ -353,7 +381,8 @@ librsi observe --provider-factory my_app.models:register</pre>
       catalog = registered(id);
     const m = editing?.provider === id ? editing : {};
     if (!p || !catalog?.enabled || catalog.health === "changed") {
-      $("#modelFields").innerHTML = '<p class="notice">Enable this source before editing its model.</p>';
+      $("#modelFields").innerHTML =
+        '<p class="notice">Enable this source before editing its model.</p>';
       $("#choiceForm button[type=submit]").disabled = true;
       return;
     }
@@ -412,7 +441,9 @@ librsi observe --provider-factory my_app.models:register</pre>
             other.effort === m.effort,
         )
       )
-        throw new ApiError("That model and effort are already listed. Choose a different model or effort.");
+        throw new ApiError(
+          "That model and effort are already listed. Choose a different model or effort.",
+        );
       policy.models[editingIndex] = m;
       form();
       return;
@@ -421,7 +452,9 @@ librsi observe --provider-factory my_app.models:register</pre>
     capture();
     if (!policy.models.length) throw new ApiError("Select at least one approved model.");
     if (policy.tokens <= policy.output_tokens + 256)
-      throw new ApiError("Allow enough tokens for input and overhead as well as the requested output.");
+      throw new ApiError(
+        "Allow enough tokens for input and overhead as well as the requested output.",
+      );
     if (policy.escalate && policy.mode === "auto" && (policy.calls < 2 || policy.models.length < 2))
       throw new ApiError(
         "A fallback requires two choices and at least two calls. Add both or disable escalation.",
@@ -488,89 +521,212 @@ librsi observe --provider-factory my_app.models:register</pre>
   return { refresh, save, field, command };
 })();
 
+/* Only receipt-bearing events in the selected prefix can establish model use. */
+function isModelUse(value) {
+  return (
+    value?.schema === "librsi.model-use/v1" &&
+    Array.isArray(value.attempts) &&
+    value.attempts.every((a) => a && a.requested && typeof a.requested === "object")
+  );
+}
+function modelIdentity(receipt, identity) {
+  if (!identity) return "Not reported";
+  const part = (value) =>
+    value
+      ? receipt.identity_format === "sha256"
+        ? String(value).slice(0, 12) + "…"
+        : value
+      : "Unknown";
+  return part(identity.provider) + " / " + part(identity.model);
+}
 function receiptView(receipt) {
-  if (!receipt?.attempts) return "";
-  return `<section class="stack"><h4>Model receipt</h4>
-    ${dl([
+  if (!isModelUse(receipt)) return "";
+  const obscured = receipt.identity_format === "sha256";
+  return `<section class="stack modelEvidence">
+    <h3>Model receipt</h3>${dl([
       ["Role", cap(receipt.role)],
       ["Selection", cap(receipt.selection)],
       ["Eligible choices", receipt.eligibility?.eligible],
       ["Result", cap(receipt.status)],
-      ["Suggestion", cap(receipt.publication)],
+      ["Publication", cap(receipt.publication)],
+      ["Request digest", receipt.request_root],
+      ["Receipt digest", receipt.receipt_root],
+      ["Routing policy", receipt.policy],
     ])}
+    ${obscured ? '<p class="notice info">Provider and model identifiers are SHA-256 digests. Match them with known identifiers in the host. The complete values are in the event record.</p>' : ""}
     ${receipt.attempts
       .map((a, i) => {
         const asked = a.requested,
           got = a.reported || {};
-        return `<div class="receipt stack"><div class="between"><b>Attempt ${i + 1}</b>${statusTag(a.status)}</div>
+        const retained = a.token_source === "unknown" || a.cost_source === "unknown";
+        return `<div class="receipt stack">
+        <div class="between"><b>Attempt ${i + 1}${i ? " · Fallback" : ""}</b>${statusTag(a.status)}</div>
         ${dl([
-          ["Requested", asked.provider + " / " + asked.model],
-          ["Requested revision", asked.revision || "Unpinned"],
+          ["Requested provider / model", modelIdentity(receipt, asked)],
+          ["Provider revision", asked.provider_revision],
+          ["Model revision", asked.revision || "Unpinned"],
           ["Effort", asked.effort],
-          ["Reported account", got.provider || "Unknown"],
-          ["Reported model", got.model || "Unknown"],
+          ["Reported provider / model", modelIdentity(receipt, a.reported)],
           ["Reported revision", got.revision || "Unknown"],
           ["Reported effort", got.effort || "Unknown"],
           ["Reported tokens", a.tokens == null ? "Unknown" : fmt(a.tokens)],
-          ["Reported output tokens", a.output_tokens == null ? "Unknown" : fmt(a.output_tokens)],
-          ["Reported USD", a.cost_usd == null ? "Unknown" : money(a.cost_usd)],
-          ["Ledger", fmt(a.charged_tokens) + " tokens · " + money(a.charged_usd)],
+          ["Output tokens", a.output_tokens == null ? "Unknown" : fmt(a.output_tokens)],
+          ["Reported USD", money(a.cost_usd)],
+          ["Ledger debit", fmt(a.charged_tokens) + " tokens · " + money(a.charged_usd)],
+          ["Token source", cap(a.token_source)],
           ["Cost source", cap(a.cost_source)],
         ])}
-        <small>${a.cost_source === "estimated" ? "Ledger cost uses the configured upper rate." : a.cost_source === "unknown" ? "The host retained an allowance. The actual charge is unknown." : "The provider reported the amount."}</small></div>`;
+        <small>${
+          retained
+            ? "A retained allowance can exceed the final bill. Reconcile with the owner."
+            : a.cost_source === "estimated"
+              ? "Ledger cost uses the configured upper rate."
+              : "Usage comes from the provider. Verify the amount against the actual bill."
+        }</small>
+      </div>`;
       })
-      .join("")}</section>`;
+      .join("")}
+  </section>`;
 }
-
-// Only use the visible events, including when presenting a replay prefix.
 function modelUse(r) {
-  const event = r.events.findLast((e) => e.evidence?.schema === "librsi.model-use/v1");
-  const receipt = r.outcome?.evidence?.model_receipt || event?.evidence;
-  if (!receipt?.attempts) return null;
+  const rows = r.events
+    .filter((e) => isModelUse(e.evidence))
+    .map((event) => ({ event, receipt: event.evidence }));
+  // The optional goal reflection's terminal event repeats its routing record.
+  // Keep distinct routing events even if two calls used identical settings.
+  const terminal = r.outcome?.evidence?.model_receipt;
+  if (isModelUse(terminal)) {
+    if (!rows.length) rows.push({ event: r.events.at(-1), receipt: terminal });
+    else if (terminal.publication === "withheld")
+      rows.at(-1).receipt = { ...rows.at(-1).receipt, publication: "withheld" };
+  }
+  if (!rows.length) return null;
+  const attempts = rows.flatMap((row) => row.receipt.attempts);
   const source = (field) =>
-    receipt.attempts.some((a) => a[field] === "unknown")
+    !attempts.length || attempts.some((a) => !["measured", "estimated"].includes(a[field]))
       ? "unknown"
-      : receipt.attempts.some((a) => a[field] === "estimated")
+      : attempts.some((a) => a[field] === "estimated")
         ? "estimated"
         : "measured";
-  return { receipt, event, charges: source("cost_source"), tokens: source("token_source") };
+  return { rows, attempts, charges: source("cost_source"), tokens: source("token_source") };
+}
+function modelEffect(r, entry) {
+  const { event, receipt } = entry;
+  if (receipt.publication === "withheld") return "Output withheld. The charge may still apply.";
+  if (receipt.status !== "answer") return "This receipt cannot establish a usable answer.";
+  if (
+    r.mode === "native" &&
+    r.plan.key === "native-learning" &&
+    receipt.identity_format === "sha256"
+  ) {
+    const step = r.events.find(
+      (e) =>
+        e.seq > event.seq &&
+        e.evidence?.stage === receipt.role &&
+        e.evidence.model_evidence &&
+        e.evidence.request_root === receipt.request_root,
+    );
+    if (!step)
+      return "A response was recorded. Host validation and measurements need their own evidence.";
+    if (step.evidence.stage === "reflection")
+      return r.events.some((e) => e.seq > step.seq && e.evidence?.uses_reflection)
+        ? "Reflection informed a later proposal. The reviewer and measurements retain decision authority."
+        : "Advisory reflection. No use in a subsequent proposal is visible at this step.";
+    if (step.evidence.stage === "hypothesis-generation") {
+      const roots = step.evidence.candidate_roots || [];
+      const tested = new Set(
+        r.events
+          .filter(
+            (e) =>
+              e.seq > step.seq &&
+              e.evidence?.stage === "training-scores" &&
+              e.evidence.successful > 0 &&
+              roots.includes(e.evidence.strategy_root),
+          )
+          .map((e) => e.evidence.strategy_root),
+      );
+      return (
+        fmt(roots.length) +
+        " validated candidate" +
+        (roots.length === 1 ? "" : "s") +
+        " · " +
+        fmt(tested.size) +
+        " with recorded training scores. Selection and approval are separate."
+      );
+    }
+  }
+  if (receipt.role === "reflection" && event.source === "Connections")
+    return "Optional commentary after measurement. It cannot change the experimental result.";
+  return "A provider response alone establishes neither evaluation nor approval.";
 }
 function modelPanel(r) {
   const use = modelUse(r);
-  if (r.unconfirmed_model_use)
-    return '<section class="card stack"><h2>Model use unconfirmed</h2><p>There is no final receipt for this request. Totals cover only previous work. Check the host before retrying.</p></section>';
-  if (!use) return "";
-  const { receipt, event, charges, tokens } = use;
-  const last = receipt.attempts.at(-1);
-  const text =
-    receipt.publication === "withheld" || ["cancelled", "failed", "interrupted"].includes(r.state)
-      ? null
-      : r.outcome
-        ? r.outcome.evidence?.model_proposal
-        : event?.disposition === "proposed"
-          ? event.detail
-          : null;
-  const label =
-    charges === "unknown"
-      ? "Unknown cost · reserve retained"
-      : charges === "estimated"
-        ? "Estimated cost"
-        : "Reported cost";
-  return `<section class="card stack">
-    <div class="between"><h2>Model use</h2>${tag(text ? "Proposal only" : "No suggestion", text ? "violet" : "orange")}</div>
-    ${text ? `<p>${esc(text)} <small>Unverified. No additional work is authorized.</small></p>` : ""}
-    ${dl(
-      [
-        ["Selection", cap(receipt.selection)],
-        last && ["Requested", last.requested.provider + " / " + last.requested.model],
-        ["Calls", fmt(receipt.attempts.length)],
-        last && [
-          tokens === "unknown" ? "Token debit · actual unknown" : "Reported tokens",
-          fmt(r.usage.tokens),
-        ],
-        last && [label, money(r.usage.cost_usd)],
-      ],
-      "compact",
-    )}
-    ${btn("modelReceipt", "View model receipt", "arrow", "link", event?.seq ?? r.seq)}</section>`;
+  const unresolved = r.unconfirmed_model_use;
+  const warning = unresolved
+    ? '<p class="notice">No final receipt for the last request. Totals cover only previous work. Check the host before retrying.</p>'
+    : "";
+  if (!use) {
+    const count = r.usage.model_calls;
+    const scopes = r.events.filter(
+      (e) => e.evidence?.stage === "hypothesis-generation" || e.evidence?.stage === "reflection",
+    );
+    if (!unresolved && !scopes.length && !count) return "";
+    return `<section class="card stack"><h2>${unresolved ? "Model use unconfirmed" : "Reasoning and inference"}</h2>${warning}
+      ${count ? `<p>The host reported ${fmt(count)} model call${count === 1 ? "" : "s"} in its totals.</p>` : ""}
+      <p>${teaching.lesson(r) ? "This example uses local rules. It has no model receipt in view." : "No provider receipt is visible. A reasoning backend may use rules or a model. Its role, actual provider and price cannot be inferred from a connection."}</p></section>`;
+  }
+  const { rows, attempts, charges, tokens } = use;
+  const pending = charges === "unknown" || tokens === "unknown" || unresolved;
+  const reportedCost = r.usage.cost_usd ?? r.usage.dollars;
+  const aggregate = [
+    ["Provider attempts", fmt(attempts.length)],
+    [
+      tokens === "unknown" ? "Tokens retained" : "Run tokens",
+      r.usage.tokens == null ? "Unknown" : fmt(r.usage.tokens),
+    ],
+    [
+      charges === "unknown"
+        ? "Cost retained"
+        : charges === "estimated"
+          ? "Run cost · includes estimates"
+          : "Recorded run cost",
+      money(reportedCost),
+    ],
+  ];
+  return `<section class="card stack modelEvidence"><div class="between">
+      <h2>Model activity</h2>${pending ? tag("Check charges", "orange") : tag(fmt(rows.length) + " receipt" + (rows.length === 1 ? "" : "s"), "violet")}</div>
+      ${warning}${dl(aggregate, "compact")}
+      <small>The run totals already include the recorded attempts below. A role describes what the host requested. An answer can still fail its checks.</small>
+      ${rows
+        .map((entry) => {
+          const { event, receipt } = entry;
+          const text =
+            receipt.publication !== "withheld" &&
+            event.source === "Connections" &&
+            r.outcome?.evidence?.model_proposal;
+          return `<div class="stack line">
+          <div class="between"><h3>${esc(cap(receipt.role))}</h3>${statusTag(receipt.status)}</div>
+          ${event.captions?.receipt ? sub("Operator label", event.captions.receipt) : ""}
+          <p>${esc(modelEffect(r, entry))}</p>
+          ${text ? sub("Unverified suggestion", text) : ""}
+          ${receipt.attempts
+            .map(
+              (a, i) => `<div class="receipt stack tight">
+            <div class="between"><b>${i ? "Fallback " + i : "Attempt 1"}</b>${statusTag(a.status)}</div>
+            <small>${receipt.identity_format === "sha256" ? "Identifier digests" : "Requested"} · ${esc(modelIdentity(receipt, a.requested))}</small>
+            <small>${fmt(a.charged_tokens)} tokens (${esc(a.token_source)}) · ${money(a.charged_usd)} (${esc(a.cost_source)})</small>
+          </div>`,
+            )
+            .join("")}
+          ${btn("modelReceipt", "Inspect receipt · " + event.seq, "arrow", "link", event.seq)}
+        </div>`;
+        })
+        .join("")}</section>`;
+}
+function allModelReceipts(r) {
+  const use = modelUse(r);
+  return use
+    ? `<p>Each receipt describes work already counted above. An uncertain debit may be a retained allowance.</p>` +
+        use.rows.map((entry) => receiptView(entry.receipt)).join("")
+    : "";
 }

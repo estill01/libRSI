@@ -360,7 +360,15 @@ const resources = {
   memory_mb: "Memory (MB)",
 };
 const labelFor = (k) => obj(resources, k, cap(k));
-const valueFor = (k, v) => (v == null ? "Unknown" : k.endsWith("_usd") ? money(v) : fmt(v, 5));
+const valueFor = (k, v) =>
+  v == null
+    ? "Unknown"
+    : k.endsWith("_usd")
+      ? money(v)
+      : Number.isFinite(v) && v !== 0 && Math.abs(v) < 0.00001
+        ? String(v)
+        : fmt(v, 5);
+const isLimit = (k, use) => k === "candidate_limit" && use[k] == null;
 const isFinding = (e) => ["finding", "decision", "result"].includes(e.kind);
 const isTrial = (e) => e.kind === "experiment" || e.sample;
 const findings = (events) =>
@@ -375,7 +383,9 @@ function spendRows(r) {
     use = r.usage;
   return [...new Set([...Object.keys(limits), ...Object.keys(use)])].map((k) => [
     labelFor(k),
-    valueFor(k, use[k]) + (limits[k] != null ? " of " + valueFor(k, limits[k]) : ""),
+    isLimit(k, use)
+      ? "Up to " + valueFor(k, limits[k])
+      : valueFor(k, use[k]) + (limits[k] != null ? " of " + valueFor(k, limits[k]) : ""),
   ]);
 }
 function stats(r) {
@@ -799,7 +809,7 @@ function hover(point) {
 function budget(r) {
   const caps = r.plan.limits,
     used = r.usage;
-  const positive = Object.keys(caps).filter((k) => caps[k] > 0);
+  const positive = Object.keys(caps).filter((k) => caps[k] > 0 && !isLimit(k, used));
   const bars = positive
     .slice(0, 3)
     .map((k) => {
@@ -812,11 +822,13 @@ function budget(r) {
   return `<section class="card budget"><div class="cardTitle"><h2>Resource budget</h2>${btn("plan", "Method", "", "link")}</div>
   ${bars}
   ${dl(
-    [...new Set([...positive.slice(3), "model_calls", "tokens", "cost_usd"])]
+    [...new Set([...positive.slice(3), ...Object.keys(used), ...Object.keys(caps)])]
       .filter((k) => !positive.slice(0, 3).includes(k) && (k in used || k in caps))
       .map((k) => [
         labelFor(k),
-        valueFor(k, used[k]) + (caps[k] > 0 ? " / " + valueFor(k, caps[k]) : ""),
+        isLimit(k, used)
+          ? "Up to " + valueFor(k, caps[k])
+          : valueFor(k, used[k]) + (caps[k] != null ? " / " + valueFor(k, caps[k]) : ""),
       ]),
     "compact",
   )}
@@ -986,9 +998,11 @@ function present() {
     : tag(
         modeName(r.mode),
         r.mode === "live" ? "green" : "violet",
-        r.mode === "live" ? "activity" : "demos",
+        r.mode === "live" ? "activity" : r.mode === "native" ? "eye" : "demos",
       );
-  const badge = snapshot || r.mode === "example" || !terminal(r.state) ? "" : statusTag(r.state);
+  const rich = trace.read(r);
+  const badge =
+    rich || snapshot || r.mode === "example" || !terminal(r.state) ? "" : statusTag(r.state);
   const observed =
     r.mode === "native"
       ? `<p class="notice info">${esc(r.limitation || "Read-only native records. This view cannot control the host.")}</p><br>`
@@ -1010,6 +1024,11 @@ function present() {
     runButtons(r),
     `<div class="row">${scope}${badge}</div>`,
   );
+  if (rich) {
+    preserve(summary + (snapshot ? playbar() : "") + note + trace.layout(r, rich));
+    document.title = r.plan.title + " · libRSI Observatory";
+    return;
+  }
   const plan = `<div class="between line"><div class="pair note">${ico("layers")}${esc(teaching.lesson(r) ? "Demonstration history · " + (r.recorded_run || r.id) : r.plan.workload)}</div>
     <div class="row">${btn("plan", "Method & permissions", "target", "link")}</div></div>`;
   preserve(
@@ -1035,6 +1054,7 @@ function inspect(n) {
     out = e.outcome;
   const summary = `<div class="row">${tag("#" + n + " · " + cap(e.kind))}${e.disposition ? statusTag(e.disposition) : ""}${e.actor ? tag(e.actor, "violet") : ""}</div>
     <p>${esc(e.detail)}</p>
+    ${trace.detail(e, run)}
     ${
       sample
         ? dl([
@@ -1042,6 +1062,14 @@ function inspect(n) {
             ["Setting", sample.label],
             ["Value", fmt(sample.value, 7) + " " + sample.unit],
             ["Panel", cap(sample.phase)],
+            [
+              "Better",
+              sample.direction === "min"
+                ? "Lower"
+                : sample.direction === "max"
+                  ? "Higher"
+                  : "Not specified",
+            ],
           ])
         : ""
     }
@@ -1204,6 +1232,7 @@ async function navigate() {
   menu(false);
   dialog.close();
   playback = latest = run = null;
+  trace.reset();
   chartTab = "measure";
   metric = "";
   stream = "all";
@@ -1364,7 +1393,7 @@ async function action(name, value) {
     case "bill":
       return show(
         "Resource use",
-        `<p>${run.unconfirmed_model_use ? "Outstanding model use is unconfirmed. " : ""}Ledger totals and authorized ceilings at event ${run.seq}. A missing measurement is unknown. Allowances may be retained when the provider does not report usage.</p>${dl(spendRows(run), "compact")}${receiptView(modelUse(run)?.receipt)}${raw("Usage record", run.usage)}`,
+        `<p>${run.unconfirmed_model_use ? "Outstanding model use is unconfirmed. " : ""}Ledger totals and authorized ceilings at event ${run.seq}. A missing measurement is unknown. Allowances may be retained when the provider does not report usage.</p>${dl(spendRows(run), "compact")}${allModelReceipts(run)}${raw("Usage record", run.usage)}`,
       );
     case "event":
       return inspect(value);
@@ -1388,6 +1417,8 @@ async function action(name, value) {
         `<p>${plotState.points.length} plotted observations. Select one to see its source.</p>
       <div class="list">${plotState.points.map((p) => `<button data-act="event" data-v="${p.event.seq}" class="listItem"><span class="grow">#${p.event.seq} · ${esc(p.caption)}</span><b>${esc(p.text)}</b>${ico("right")}</button>`).join("")}</div>`,
       );
+    case "trace":
+      return trace.choose(value);
     case "mode":
       return library.filter(value);
     case "older":
