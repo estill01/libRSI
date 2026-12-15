@@ -43,12 +43,16 @@ Of 879 distinct named checks, 468 appear in those reports. For 207 of 394 criter
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-02
+**Locally actionable** · D-19, E-26, H-55, H-56, H-57
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-02, X-03, X-04
-2. R-03, X-05
+1. D-19, E-26, H-55, H-56, H-57, X-03, X-04
+2. D-20, X-05
+3. E-28, R-20
+4. E-27
+5. R-02
+6. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -148,6 +152,7 @@ Wave | Task | Needs | State | Effect
 7 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
 8 | [E-14](#e-14) Screen the best possible return before spending | E-13, H-35 | checked | not applicable
+8 | [H-56](#h-56) Reprice the final independent evidence with the original invoice | D-08, H-35 | planned | untested
 9 | [E-15](#e-15) Specify order-aware direct controls for the 512-use result | E-01, E-14 | reviewed | not applicable
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
 9 | [H-49](#h-49) Use the review population and exact values to freeze finalists | D-12, H-19 | checked | not applicable
@@ -169,6 +174,7 @@ Wave | Task | Needs | State | Effect
 14 | [H-47](#h-47) Reduce retry work on completed sessions | R-06, R-01, H-29 | measured | benefit
 14 | [H-48](#h-48) Support write-ahead logging on local investigation journals | R-06, R-01, H-39, H-40 | measured | benefit
 15 | [E-19](#e-19) Verify measured release differences and price cache warming | E-17 | measured | mixed
+15 | [H-57](#h-57) Reserve follow-up exposures before starting host measurements | H-34, H-40, H-48 | planned | untested
 15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | checked | not applicable
 16 | [A-08](#a-08) Resolve an installed case for every transfer criterion | A-05, R-14 | checked | not applicable
 16 | [R-15](#r-15) Separate Discovery replay latency from retry costs | R-14 | measured | mixed
@@ -181,11 +187,18 @@ Wave | Task | Needs | State | Effect
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
 21 | [H-52](#h-52) Preserve large counts from proposal comparison through history replay | H-49, E-23 | checked | not applicable
+22 | [H-55](#h-55) Settle recursive utility before rounding large observations | H-52, H-46 | planned | untested
 22 | [R-18](#r-18) Rebuild the public candidate after the field, search and application changes | R-16, H-51, H-52, D-16, D-17, E-24 | checked | not applicable
 23 | [E-25](#e-25) Compare serving costs to fixed and direct rules on fresh stores | E-24, R-18 | measured | mixed
 23 | [R-19](#r-19) Associate isolated field, history and application checks with their wheel | R-17, R-18 | checked | not applicable
-24 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
-25 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+24 | [D-19](#d-19) Freeze a comparison of the host's actual use of a recommendation | D-18, H-53, E-25 | planned | untested
+24 | [E-26](#e-26) Specify a fresh matched cost check for project screening | H-54, E-25 | planned | untested
+25 | [D-20](#d-20) Measure the recommended path under real serving and monitoring costs | D-19, H-56, H-57 | planned | untested
+26 | [E-28](#e-28) Check the value of a frozen recommendation on a fresh application panel | D-20, H-54 | planned | untested
+26 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, D-20, R-19 | planned | untested
+27 | [E-27](#e-27) Measure lookup costs on the same data in isolated builds | E-26, R-20 | planned | untested
+28 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+29 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -2580,3 +2593,93 @@ Related work includes EVA-011, EVA-012, DSC-089.
 - [`test_strict_whole_request_threshold_uses_paired_blocks_and_all_135_contrasts`](../../../tests/test_audit_serving.py#L51)
 - [`test_changed_installation_bills_inputs_and_witnesses_are_rejected`](../../../tests/test_audit_serving.py#L83)
 - [`test_retained_files_round_trip_and_duplicate_keys_are_refused`](../../../tests/test_audit_serving.py#L124)
+
+### H-55
+
+**Settle recursive utility before rounding large observations**
+
+Retain exact paired utility under adjacent counts, mixed prices and direct controls. Reject a spurious improvement before exposing protected data.
+
+A settled score cannot restore precision lost by an upstream evaluator.
+
+Related work includes SRC-010, EVA-012, E2E-009.
+
+### H-56
+
+**Reprice the final independent evidence with the original invoice**
+
+Keep all panels, current holds and exact charges. Reconstruct strict break-even under revised volume and inclusive host or additional costs. Never replace the original recommendation or active version.
+
+These are conditional estimates at the original measured effects.
+
+Related work includes EVA-011, DSC-089, B48.
+
+### H-57
+
+**Reserve follow-up exposures before starting host measurements**
+
+Fence later measurements using the same persistent target, locked source and approved plan. Exclude prior cases, preserve unsuccessful attempts, recover finished results without calls and block automatic retry after a crash.
+
+The host must reconcile actual work in progress at a hard exit.
+
+Related work includes DSC-010, DSC-016, B46.
+
+### D-19
+
+**Freeze a comparison of the host's actual use of a recommendation**
+
+Require disjoint independently checked inputs, fixed controls, bounded work and no further optimization. Preserve input identity and application constraints from the original plan.
+
+Host-supplied answers, independence and safety of repeated execution are assumptions.
+
+Related work includes DSC-016, EVA-011, EVA-012.
+
+### D-20
+
+**Measure the recommended path under real serving and monitoring costs**
+
+Run a separate opt-in trial against direct paths. Include lookup and execution, report protected or subgroup losses, and charge original and new work once. Enforce cancellation and prohibit deployment.
+
+A follow-up on a registered panel gives local experimental evidence, not field adoption authority.
+
+Related work includes DSC-016, EVA-011, EVA-012.
+
+### E-26
+
+**Specify a fresh matched cost check for project screening**
+
+Freeze comparison arms, snapshots, fresh workloads, clocks and interpretation before comparing the installed versions.
+
+The purpose is local serving cost. No change to the prior study's conclusions.
+
+Related work includes DSC-011, DSC-089.
+
+### E-27
+
+**Measure lookup costs on the same data in isolated builds**
+
+Keep deployment semantics fixed while checking policy choices and answer equivalence and measuring overhead against direct implementations.
+
+Host timers, workload and storage are specific to this experiment.
+
+Related work includes DSC-011, DSC-089.
+
+### E-28
+
+**Check the value of a frozen recommendation on a fresh application panel**
+
+Preserve all control results including holds and measure the complete cost of verifying advice alongside its value to a consumer.
+
+A scenario gives no general result across workloads or deployment environments.
+
+Related work includes DSC-089, EVA-011, EVA-012.
+
+### R-20
+
+**Rebuild and consume the public API after field and monitoring corrections**
+
+Verify source and distribution hashes and reproduce the changed application and numeric cases as independent consumers. Keep the earlier reports on their own builds.
+
+Local candidate work excludes CI, broad suites and registry publication.
+
+Related work includes DEP-004, DSC-089, REV-4.

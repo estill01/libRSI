@@ -1059,6 +1059,8 @@
         "D-16",
         "D-17",
         "D-18",
+        "D-19",
+        "D-20",
         "E-02",
         "E-04",
         "E-05",
@@ -1079,6 +1081,9 @@
         "E-23",
         "E-24",
         "E-25",
+        "E-26",
+        "E-27",
+        "E-28",
         "H-10",
         "H-11",
         "H-12",
@@ -1124,6 +1129,9 @@
         "H-52",
         "H-53",
         "H-54",
+        "H-55",
+        "H-56",
+        "H-57",
         "R-01",
         "R-04",
         "R-05",
@@ -1141,6 +1149,7 @@
         "R-17",
         "R-18",
         "R-19",
+        "R-20",
         "X-01",
         "X-02",
         "X-06",
@@ -3676,6 +3685,164 @@
         "tests/test_audit_serving.py::test_retained_files_round_trip_and_duplicate_keys_are_refused"
       ],
       "effect": "mixed"
+    },
+    "H-55": {
+      "title": "Settle recursive utility before rounding large observations",
+      "needs": [
+        "H-52",
+        "H-46"
+      ],
+      "state": "planned",
+      "links": [
+        "SRC-010",
+        "EVA-012",
+        "E2E-009"
+      ],
+      "acceptance": "Retain exact paired utility under adjacent counts, mixed prices and direct controls. Reject a spurious improvement before exposing protected data.",
+      "limit": "A settled score cannot restore precision lost by an upstream evaluator.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "H-56": {
+      "title": "Reprice the final independent evidence with the original invoice",
+      "needs": [
+        "D-08",
+        "H-35"
+      ],
+      "state": "planned",
+      "links": [
+        "EVA-011",
+        "DSC-089",
+        "B48"
+      ],
+      "acceptance": "Keep all panels, current holds and exact charges. Reconstruct strict break-even under revised volume and inclusive host or additional costs. Never replace the original recommendation or active version.",
+      "limit": "These are conditional estimates at the original measured effects.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "H-57": {
+      "title": "Reserve follow-up exposures before starting host measurements",
+      "needs": [
+        "H-34",
+        "H-40",
+        "H-48"
+      ],
+      "state": "planned",
+      "links": [
+        "DSC-010",
+        "DSC-016",
+        "B46"
+      ],
+      "acceptance": "Fence later measurements using the same persistent target, locked source and approved plan. Exclude prior cases, preserve unsuccessful attempts, recover finished results without calls and block automatic retry after a crash.",
+      "limit": "The host must reconcile actual work in progress at a hard exit.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "D-19": {
+      "title": "Freeze a comparison of the host's actual use of a recommendation",
+      "needs": [
+        "D-18",
+        "H-53",
+        "E-25"
+      ],
+      "state": "planned",
+      "links": [
+        "DSC-016",
+        "EVA-011",
+        "EVA-012"
+      ],
+      "acceptance": "Require disjoint independently checked inputs, fixed controls, bounded work and no further optimization. Preserve input identity and application constraints from the original plan.",
+      "limit": "Host-supplied answers, independence and safety of repeated execution are assumptions.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "D-20": {
+      "title": "Measure the recommended path under real serving and monitoring costs",
+      "needs": [
+        "D-19",
+        "H-56",
+        "H-57"
+      ],
+      "state": "planned",
+      "links": [
+        "DSC-016",
+        "EVA-011",
+        "EVA-012"
+      ],
+      "acceptance": "Run a separate opt-in trial against direct paths. Include lookup and execution, report protected or subgroup losses, and charge original and new work once. Enforce cancellation and prohibit deployment.",
+      "limit": "A follow-up on a registered panel gives local experimental evidence, not field adoption authority.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "E-26": {
+      "title": "Specify a fresh matched cost check for project screening",
+      "needs": [
+        "H-54",
+        "E-25"
+      ],
+      "state": "planned",
+      "links": [
+        "DSC-011",
+        "DSC-089"
+      ],
+      "acceptance": "Freeze comparison arms, snapshots, fresh workloads, clocks and interpretation before comparing the installed versions.",
+      "limit": "The purpose is local serving cost. No change to the prior study's conclusions.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "E-27": {
+      "title": "Measure lookup costs on the same data in isolated builds",
+      "needs": [
+        "E-26",
+        "R-20"
+      ],
+      "state": "planned",
+      "links": [
+        "DSC-011",
+        "DSC-089"
+      ],
+      "acceptance": "Keep deployment semantics fixed while checking policy choices and answer equivalence and measuring overhead against direct implementations.",
+      "limit": "Host timers, workload and storage are specific to this experiment.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "E-28": {
+      "title": "Check the value of a frozen recommendation on a fresh application panel",
+      "needs": [
+        "D-20",
+        "H-54"
+      ],
+      "state": "planned",
+      "links": [
+        "DSC-089",
+        "EVA-011",
+        "EVA-012"
+      ],
+      "acceptance": "Preserve all control results including holds and measure the complete cost of verifying advice alongside its value to a consumer.",
+      "limit": "A scenario gives no general result across workloads or deployment environments.",
+      "refs": [],
+      "effect": "untested"
+    },
+    "R-20": {
+      "title": "Rebuild and consume the public API after field and monitoring corrections",
+      "needs": [
+        "H-53",
+        "H-54",
+        "H-55",
+        "H-56",
+        "D-20",
+        "R-19"
+      ],
+      "state": "planned",
+      "links": [
+        "DEP-004",
+        "DSC-089",
+        "REV-4"
+      ],
+      "acceptance": "Verify source and distribution hashes and reproduce the changed application and numeric cases as independent consumers. Keep the earlier reports on their own builds.",
+      "limit": "Local candidate work excludes CI, broad suites and registry publication.",
+      "refs": [],
+      "effect": "untested"
     }
   }
 }
