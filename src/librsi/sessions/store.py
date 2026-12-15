@@ -252,7 +252,7 @@ class SessionStore(Scheduler):
         Only local state changes may run inside this short transaction. The
         caller retains a separate durable identity for crash recovery.
         """
-        with self._change(session_id) as (db, account):
+        with self._change(session_id, with_state=False) as (db, account):
             _revision(account, revision)
             require(account, stage)
             check_worker(db, account, lease)
@@ -437,7 +437,7 @@ class SessionStore(Scheduler):
         development: Sequence[str] = (),
     ) -> None:
         """Bind scoped case fingerprints to one action. Only development may repeat."""
-        with self._change(session_id) as (db, account):
+        with self._change(session_id, with_state=False) as (db, account):
             require(account, "monitoring")
             claim(db, session_id, action_id, fingerprints(keys), fingerprints(development))
 
@@ -487,7 +487,7 @@ class SessionStore(Scheduler):
         parts = [label(stage), amounts(quote), final, request, amounts(extra), keys, dev]
         # Preserve reservation identities for existing sessions.
         identity = digest([*parts, lifetime_hold] if lifetime_hold else parts)
-        with self._change(session_id) as (db, account):
+        with self._change(session_id, with_state=False) as (db, account):
             previous = receipt_row(db, session_id, action_id)
             if previous is not None:
                 if previous["identity"] != identity:
@@ -535,7 +535,7 @@ class SessionStore(Scheduler):
         lease: str | None = None,
     ) -> bool:
         """Only True authorizes a call. A dispatched receipt needs explicit reconciliation."""
-        with self._change(session_id) as (db, account):
+        with self._change(session_id, with_state=False) as (db, account):
             receipt = _action(db, session_id, action_id)
             if "released_reason" in receipt:
                 require(account, receipt["stage"])
@@ -569,7 +569,7 @@ class SessionStore(Scheduler):
         minimum = meters(cumulative)
         if not any(minimum.values()):
             return
-        with self._change(session_id) as (db, account):
+        with self._change(session_id, with_state=False) as (db, account):
             receipt = _action(db, session_id, action_id)
             if receipt["status"] != "dispatched":
                 raise ValueError("partial invoice requires an outstanding dispatch")
@@ -600,7 +600,7 @@ class SessionStore(Scheduler):
     def _dispute(self, session_id: str, action_id: str, claimed: Cost) -> Record:
         """Keep a disputed quote as evidence, leaving the full reservation open."""
         quote = amounts(meters(claimed))
-        with self._change(session_id) as (db, account):
+        with self._change(session_id, with_state=False) as (db, account):
             receipt = _action(db, session_id, action_id)
             prior = receipt.get("disputes", [])
             if any(item["claimed"] == quote for item in prior):
@@ -624,7 +624,7 @@ class SessionStore(Scheduler):
         if type(failed) is not bool or actual is None:
             raise TypeError("supply the actual charge and a boolean failure flag")
         costs = meters(actual)
-        with self._change(session_id) as (db, account):
+        with self._change(session_id, with_state=False) as (db, account):
             receipt = _action(db, session_id, action_id)
             if (
                 (receipt["status"] == "dispatched" or "dollars" in (receipt["actual"] or {}))
@@ -691,7 +691,7 @@ class SessionStore(Scheduler):
 
     def release(self, session_id: str, action_id: str) -> Record:
         """Return an unused hold. A possibly dispatched call can never be refunded here."""
-        with self._change(session_id) as (db, account):
+        with self._change(session_id, with_state=False) as (db, account):
             receipt = _action(db, session_id, action_id)
             if receipt["status"] == "released":
                 return receipt

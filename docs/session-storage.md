@@ -4,6 +4,58 @@
 
 `librsi.sessions.store.SessionStore` is the lower-level host interface. Its constructor opens no files. Only `create` can create a database. Inspection uses read-only connections, and an absent session raises `KeyError`. The optional `:memory:` database lives for one store instance and supports simulations.
 
+## Large checkpoints and upgrades
+
+Controller state smaller than 32 KiB in canonical UTF-8 stays in the account.
+For larger states the account holds the current phase and a digest of a
+checkpoint in the same database. The account, checkpoint, receipts and lease
+changes for one operation commit together. The checkpoint belongs to one
+session. Billing and lease renewal still read and hash its bytes, but skip
+decoding and rewriting the history. A controller update that changes the state
+replaces the checkpoint. Full snapshots still return the complete history.
+These checks detect accidental damage. Protect the file against unauthorized
+changes and rollback.
+
+Older inline accounts remain readable. A successful write can move a large
+state into the new representation. Older releases reject a split account.
+Before upgrading, stop workers and services, reconcile pending effects,
+close the stores and back up the **whole profile**. Keep all databases,
+artifacts and owner metadata together. For a database with a live write-ahead
+log, use SQLite's backup API. Verify the backup and upgrade all readers and
+writers together. To revert before any new work, stop all owners and restore
+the complete pre-upgrade copy to its original path. If the new installation
+has authorized or billed work, keep its current records. Restoring an older
+copy could repeat an effect or erase a charge.
+
+### Reproducing the write comparison
+
+Run `python -m benchmarks.session_storage --rounds 2 12 20 --samples 7`
+from a checkout. Run the same script with each version under test. It creates
+temporary profiles with a deterministic evaluator and completes the requested
+rounds before timing monitoring reservations, dispatches and settlements.
+Each sample covers all three transactions. The benchmark reopens the file
+and checks the state, costs and receipts. Compare the output digests across
+versions.
+
+One Linux run using CPython 3.12.14 and SQLite 3.53.1 gave these medians.
+The account size excludes the separately stored checkpoint. The final
+column counts SQLite page payload written to the log per sample.
+
+| Rounds | Writer | Account bytes | CPU ms | WAL page bytes |
+| ---: | --- | ---: | ---: | ---: |
+| 2 | Inline | 14,500 | 3.169 | 40,960 |
+| 2 | Updated | 14,500 | 3.404 | 40,960 |
+| 12 | Inline | 77,927 | 11.360 | 45,056 |
+| 12 | Updated | 691 | 1.723 | 32,768 |
+| 20 | Inline | 119,452 | 18.224 | 40,960 |
+| 20 | Updated | 692 | 1.953 | 32,768 |
+
+All three pairs produced identical digests. The two-round case remained
+inline and took slightly longer in this run. At 20 rounds, the separate
+checkpoint held 118,853 bytes. SQLite already avoids many unchanged page
+writes, so the largest saving was CPU time. Timings depend on local load,
+history and hardware.
+
 ## Admit work and reconcile the bill
 
 The following example uses a disposable database. It records a failed trial, protects a final audit and pays only its actual price.

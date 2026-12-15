@@ -71,6 +71,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-25](#h-25) Check exported identities with the Lean kernel | A-02 | checked | not applicable
 3 | [H-26](#h-26) Ground broad goals in available measurements and compare an admitted alternative | A-02 | checked | not applicable
 3 | [H-28](#h-28) Bind versioned internal components to independent downstream tasks | H-08 | checked | not applicable
+3 | [H-29](#h-29) Keep large session history off the billing write path | H-08 | measured | mixed
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
@@ -86,7 +87,7 @@ Wave | Task | Needs | State | Effect
 5 | [H-27](#h-27) Decide whether recursive pilots justify more work | E-04 | checked | not applicable
 5 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09 | planned | not applicable
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
-6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
+6 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, E-02, E-04, E-05, E-06, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, R-01, R-04, R-05, X-01, X-02 | planned | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -903,3 +904,22 @@ Related work includes RSI-001.
 - [`test_authorization_overlap_and_budget_checks_precede_any_component_call`](../../../tests/test_audit_components.py#L202)
 - [`test_native_program_revisions_pin_the_actual_code_and_protected_interface`](../../../tests/test_audit_components.py#L292)
 - [`test_aliases_cannot_fill_both_native_finalist_slots`](../../../tests/test_audit_components.py#L192)
+
+### H-29
+
+**Keep large session history off the billing write path**
+
+Match historical state and receipts across a lazy upgrade. Reject tampering and stale owner writes. Limit readiness work to the requested validated records.
+
+The 20-round median CPU fell from 18.224 to 1.953 ms locally. Two rounds regressed slightly. Hashing still reads all bytes and selective queries can still scan. Older readers reject split accounts.
+
+Related work includes AUD-009, ADP-014, API-008.
+
+- [`session-storage.md`](../../../docs/session-storage.md)
+- [`session_storage.py`](../../../benchmarks/session_storage.py)
+- [`test_billing_never_reencodes_or_updates_large_controller_state`](../../../tests/test_session_checkpoints.py#L32)
+- [`test_legacy_inline_snapshot_migrates_only_on_successful_write`](../../../tests/test_session_checkpoints.py#L70)
+- [`test_checkpoint_damage_blocks_dispatch_and_replacement`](../../../tests/test_session_checkpoints.py#L106)
+- [`test_lease_renewal_and_owner_cas_preserve_each_other`](../../../tests/test_session_checkpoints.py#L149)
+- [`test_latest_read_does_not_scan_all_prior_occurrences`](../../../tests/test_knowledge_window.py#L28)
+- [`test_last_row_and_projections_share_the_same_read_snapshot`](../../../tests/test_knowledge_window.py#L62)

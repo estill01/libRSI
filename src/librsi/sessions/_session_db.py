@@ -9,6 +9,7 @@ import threading
 import time
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
+from dataclasses import dataclass
 from decimal import localcontext
 from pathlib import Path
 from typing import Self
@@ -16,6 +17,13 @@ from typing import Self
 from ..identity import canonical_json, digest
 from ..resources.ledger import _ACCOUNTING
 from ._account import Record, advance, decode, encode, label, refund
+
+_CHECKPOINT_SCHEMA = """
+CREATE TABLE IF NOT EXISTS session_checkpoints (
+    session TEXT PRIMARY KEY REFERENCES session_accounts(id), body BLOB NOT NULL)
+"""
+_CHECKPOINT_TAG = "librsi.session.checkpoint.v1"
+_CHECKPOINT_BYTES = 32 * 1024
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS session_accounts (
@@ -150,14 +158,90 @@ def release_unused(db: sqlite3.Connection, account: Record, *, persist: bool) ->
     return updates
 
 
+@dataclass(frozen=True, slots=True)
+class _StateRef:
+    """Non-JSON sentinel for a verified checkpoint a metering operation cannot edit."""
+
+    root: str
+    phase: str | None
+
+
+def _state_root(sid: str, raw: bytes) -> str:
+    commitment = hashlib.sha256(canonical_json([_CHECKPOINT_TAG, sid]).encode())
+    commitment.update(raw)
+    return commitment.hexdigest()
+
+
+def _read_account(db: sqlite3.Connection, sid: str, *, with_state: bool) -> Record:
+    row = db.execute("SELECT body,root FROM session_accounts WHERE id=?", (label(sid),)).fetchone()
+    # Read-only inspection must also work on files predating the side table.
+    checkpoint = None
+    if db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='session_checkpoints'"
+    ).fetchone():
+        checkpoint = db.execute(
+            "SELECT body FROM session_checkpoints WHERE session=?", (sid,)
+        ).fetchone()
+    if row is None:
+        if checkpoint is not None:
+            raise ValueError("orphaned session checkpoint")
+        raise KeyError(sid)
+    # Bind the account to its storage format. Adding or dropping a checkpoint
+    # cannot turn a reference into inline application state. Older readers
+    # likewise reject a split account under the original digest key.
+    account = checked(row, sid, _CHECKPOINT_TAG, "account") if checkpoint else checked(row, sid)
+    assert account is not None
+    if checkpoint:
+        raw = checkpoint[0]
+        ref = _StateRef(**account["state"])
+        if not isinstance(raw, bytes) or _state_root(sid, raw) != ref.root:
+            raise ValueError("session checkpoint integrity check failed")
+        if with_state:
+            state = json.loads(raw)
+            if state.get("phase") != ref.phase:
+                raise ValueError("session checkpoint phase mismatch")
+            account["state"] = state
+        else:
+            account["state"] = ref
+    return account
+
+
 def save(db: sqlite3.Connection, account: Record) -> None:
     sid = account["session_id"]
     body = encode(account)
+    state = body["state"]
+    raw = None
+    document = None
+    if not isinstance(state, _StateRef):
+        # Avoid encoding the entire account twice in steady state. Try the
+        # previous representation first, including for legacy inline rows.
+        if not db.execute("SELECT 1 FROM session_checkpoints WHERE session=?", (sid,)).fetchone():
+            document = _encoded(body, sid)
+        if document is None or len(document[0].encode()) >= _CHECKPOINT_BYTES:
+            candidate = canonical_json(state).encode()
+            if len(candidate) >= _CHECKPOINT_BYTES:
+                raw = candidate
+                state = _StateRef(_state_root(sid, raw), state.get("phase"))
+            elif document is None:
+                document = _encoded(body, sid)
+                db.execute("DELETE FROM session_checkpoints WHERE session=?", (sid,))
+    if isinstance(state, _StateRef):
+        # Include the phase in the account digest for cross-session application fences.
+        body["state"] = {"root": state.root, "phase": state.phase}
+        document = _encoded(body, sid, _CHECKPOINT_TAG, "account")
+    assert document is not None
     db.execute(
         """INSERT INTO session_accounts VALUES (?,?,?)
            ON CONFLICT(id) DO UPDATE SET body=excluded.body,root=excluded.root""",
-        (sid, *_encoded(body, sid)),
+        (sid, *document),
     )
+    if raw is not None:
+        db.execute(
+            """INSERT INTO session_checkpoints VALUES (?,?)
+               ON CONFLICT(session) DO UPDATE SET body=excluded.body
+               WHERE body<>excluded.body""",
+            (sid, raw),
+        )
 
 
 class SessionDatabase:
@@ -209,6 +293,8 @@ class SessionDatabase:
                     raise KeyError("no session database")
                 with db:
                     db.execute("BEGIN" if read else "BEGIN IMMEDIATE")
+                    if not read:
+                        db.execute(_CHECKPOINT_SCHEMA)
                     yield db
             finally:
                 if self.path is not None:
@@ -221,13 +307,9 @@ class SessionDatabase:
         *,
         persist: bool = False,
         releases: dict[str, Record] | None = None,
+        with_state: bool = True,
     ) -> Record:
-        row = db.execute(
-            "SELECT body,root FROM session_accounts WHERE id=?", (label(sid),)
-        ).fetchone()
-        account = checked(row, sid)
-        if account is None:
-            raise KeyError(sid)
+        account = _read_account(db, sid, with_state=with_state)
         advance(decode(account), self.clock())
         if account["expired"]:
             updates = release_unused(db, account, persist=persist)
@@ -236,8 +318,10 @@ class SessionDatabase:
         return account
 
     @contextmanager
-    def _change(self, sid: str) -> Iterator[tuple[sqlite3.Connection, Record]]:
+    def _change(
+        self, sid: str, *, with_state: bool = True
+    ) -> Iterator[tuple[sqlite3.Connection, Record]]:
         with self._db() as db:
-            account = self._read(db, sid, persist=True)
+            account = self._read(db, sid, persist=True, with_state=with_state)
             yield db, account
             save(db, account)

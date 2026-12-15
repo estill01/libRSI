@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import sqlite3
-from collections.abc import Sequence
-from contextlib import closing
+from collections.abc import Iterator, Sequence
+from contextlib import closing, contextmanager
 from pathlib import Path
+from threading import RLock
 
 from ._operation import decoding_scope
 from .knowledge import (
@@ -32,6 +33,13 @@ from .records import (
 )
 from .sqlite_schema import KNOWLEDGE_SCHEMA_VERSION, migrate_knowledge_schema
 
+_OCCURRENCES = """
+    SELECT r.root, o.source_run_id, o.valid, o.stored_at,
+           r.record_type, r.schema_version, r.serialized, r.evidence_type
+    FROM knowledge_occurrences AS o
+    JOIN knowledge_records AS r ON r.root = o.record_root
+"""
+
 
 class SQLiteKnowledgeStore:
     """Thin, zero-service reference storage for reusable canonical knowledge."""
@@ -41,6 +49,7 @@ class SQLiteKnowledgeStore:
     def __init__(self, path: str | Path = ":memory:") -> None:
         if not isinstance(path, (str, Path)):
             raise TypeError("SQLite knowledge path must be text or a Path")
+        self._lock = RLock()
         self._connection = sqlite3.connect(str(path), check_same_thread=False)
         self._connection.row_factory = sqlite3.Row
         self._closed = False
@@ -60,6 +69,24 @@ class SQLiteKnowledgeStore:
     def _ensure_open(self) -> None:
         if self._closed:
             raise RuntimeError("SQLite knowledge store is closed")
+
+    @contextmanager
+    def _rows(self, sql: str, args: tuple[str, ...] = ()) -> Iterator[sqlite3.Cursor]:
+        """Keep canonical rows and auxiliary projections on one read snapshot."""
+        with self._lock:
+            self._ensure_open()
+            db = self._connection
+            # SQLite can finalize a cursor when fetching its last row, before
+            # we check the projections. Keep a caller-owned transaction intact.
+            owned = not db.in_transaction
+            if owned:
+                db.execute("BEGIN")
+            try:
+                with closing(db.execute(sql, args)) as rows:
+                    yield rows
+            finally:
+                if owned:
+                    db.rollback()
 
     @staticmethod
     def _write_items(writes: Sequence[KnowledgeWrite]) -> tuple[KnowledgeWrite, ...]:
@@ -275,16 +302,9 @@ class SQLiteKnowledgeStore:
         self._ensure_open()
         decoder = _DecodeCache()
         result = []
-        query = """
-            SELECT r.root, o.source_run_id, o.valid, o.stored_at,
-                   r.record_type, r.schema_version, r.serialized, r.evidence_type
-            FROM knowledge_occurrences AS o
-            JOIN knowledge_records AS r ON r.root = o.record_root
-            ORDER BY o.occurrence_id DESC
-        """
         # Retain validation even for unrelated or invalid rows. No decoded
         # record or database version is reused across operations.
-        with closing(self._connection.execute(query)) as rows:
+        with self._rows(_OCCURRENCES + " ORDER BY o.occurrence_id DESC") as rows:
             for row in rows:
                 record = self._validated_row(row, decoder)
                 valid = self._valid(row)
@@ -303,24 +323,17 @@ class SQLiteKnowledgeStore:
         result.reverse()
         return tuple(result)
 
-    def _stored(
-        self,
-        occurrence_id: int,
-        *,
-        current_snapshot: TargetSnapshot | None = None,
-    ) -> StoredKnowledge:
+    def _stored(self, occurrence_id: int) -> StoredKnowledge:
         row = self._connection.execute(
-            """
-            SELECT r.root, o.source_run_id, o.valid, o.stored_at,
-                   r.record_type, r.schema_version, r.serialized, r.evidence_type
-            FROM knowledge_occurrences AS o
-            JOIN knowledge_records AS r ON r.root = o.record_root
-            WHERE o.occurrence_id = ?
-            """,
-            (occurrence_id,),
+            _OCCURRENCES + " WHERE o.occurrence_id = ?", (occurrence_id,)
         ).fetchone()
         if row is None:  # pragma: no cover - internal transaction invariant
             raise RuntimeError("knowledge occurrence disappeared during retrieval")
+        return self._materialize(row, None)
+
+    def _materialize(
+        self, row: sqlite3.Row, current_snapshot: TargetSnapshot | None
+    ) -> StoredKnowledge:
         record = self._validated_row(row)
         return StoredKnowledge(
             record=record,
@@ -349,7 +362,7 @@ class SQLiteKnowledgeStore:
         serialized = tuple(validate_knowledge_record(item.record) for item in items)
         occurrence_ids: list[int] = []
         relationships: list[KnowledgeRelationship] = []
-        with self._connection:
+        with self._lock, self._connection:
             for item, payload in zip(items, serialized, strict=True):
                 self._insert_record(item.record, payload)
                 self._index_record(item.record)
@@ -374,37 +387,30 @@ class SQLiteKnowledgeStore:
         self._ensure_open()
         if not isinstance(root, str):
             raise TypeError("knowledge root must be text")
-        row = self._connection.execute(
+        with self._rows(
             """
             SELECT root, record_type, schema_version, serialized, evidence_type
             FROM knowledge_records WHERE root = ?
             """,
             (root,),
-        ).fetchone()
-        if row is None:
-            return None
-        return self._validated_row(row)
+        ) as rows:
+            row = rows.fetchone()
+            return None if row is None else self._validated_row(row)
 
     def query(self, query: KnowledgeQuery | None = None) -> tuple[StoredKnowledge, ...]:
         self._ensure_open()
         query = KnowledgeQuery() if query is None else query
         if not isinstance(query, KnowledgeQuery):
             raise TypeError("knowledge query must be a KnowledgeQuery")
-        rows = self._connection.execute(
-            """
-            SELECT o.occurrence_id
-            FROM knowledge_occurrences AS o
-            JOIN knowledge_records AS r ON r.root = o.record_root
-            ORDER BY o.occurrence_id DESC
-            """,
-        ).fetchall()
+        # Filter after canonical validation. A limit counts actual matches and
+        # must never let a corrupt auxiliary index decide which rows to skip.
+        with self._rows(_OCCURRENCES + " ORDER BY o.occurrence_id DESC") as rows:
+            return self._matches(rows, query)
 
+    def _matches(self, rows: sqlite3.Cursor, query: KnowledgeQuery) -> tuple[StoredKnowledge, ...]:
         results: list[StoredKnowledge] = []
         for row in rows:
-            stored = self._stored(
-                int(row["occurrence_id"]),
-                current_snapshot=query.current_snapshot,
-            )
+            stored = self._materialize(row, query.current_snapshot)
             record = stored.record
             if query.record_types and record.record_type not in query.record_types:
                 continue
@@ -448,30 +454,31 @@ class SQLiteKnowledgeStore:
             relationship = relationship.strip()
             if not relationship:
                 raise ValueError("knowledge relationship filter is required")
-        rows = self._connection.execute(
+        records: list[KnowledgeRelationship] = []
+        with self._rows(
             """
             SELECT root, record_type, schema_version, serialized, evidence_type
             FROM knowledge_records ORDER BY root
             """,
-        ).fetchall()
-        records: list[KnowledgeRelationship] = []
-        for row in rows:
-            record = self._validated_row(row)
-            if not isinstance(record, KnowledgeRelationship):
-                continue
-            if source is not None and record.source != source:
-                continue
-            if relationship is not None and record.relationship != relationship:
-                continue
-            if target is not None and record.target != target:
-                continue
-            records.append(record)
+        ) as rows:
+            for row in rows:
+                record = self._validated_row(row)
+                if not isinstance(record, KnowledgeRelationship):
+                    continue
+                if source is not None and record.source != source:
+                    continue
+                if relationship is not None and record.relationship != relationship:
+                    continue
+                if target is not None and record.target != target:
+                    continue
+                records.append(record)
         return tuple(records)
 
     def close(self) -> None:
-        if not self._closed:
-            self._connection.close()
-            self._closed = True
+        with self._lock:
+            if not self._closed:
+                self._connection.close()
+                self._closed = True
 
     def __enter__(self) -> SQLiteKnowledgeStore:
         self._ensure_open()

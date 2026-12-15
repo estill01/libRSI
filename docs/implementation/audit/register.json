@@ -1003,6 +1003,7 @@
         "H-26",
         "H-27",
         "H-28",
+        "H-29",
         "R-01",
         "R-04",
         "R-05",
@@ -1512,6 +1513,31 @@
         "tests/test_audit_components.py::test_aliases_cannot_fill_both_native_finalist_slots"
       ],
       "effect": "not applicable"
+    },
+    "H-29": {
+      "title": "Keep large session history off the billing write path",
+      "needs": [
+        "H-08"
+      ],
+      "state": "measured",
+      "links": [
+        "AUD-009",
+        "ADP-014",
+        "API-008"
+      ],
+      "acceptance": "Match historical state and receipts across a lazy upgrade. Reject tampering and stale owner writes. Limit readiness work to the requested validated records.",
+      "limit": "The 20-round median CPU fell from 18.224 to 1.953 ms locally. Two rounds regressed slightly. Hashing still reads all bytes and selective queries can still scan. Older readers reject split accounts.",
+      "refs": [
+        "docs/session-storage.md",
+        "benchmarks/session_storage.py",
+        "tests/test_session_checkpoints.py::test_billing_never_reencodes_or_updates_large_controller_state",
+        "tests/test_session_checkpoints.py::test_legacy_inline_snapshot_migrates_only_on_successful_write",
+        "tests/test_session_checkpoints.py::test_checkpoint_damage_blocks_dispatch_and_replacement",
+        "tests/test_session_checkpoints.py::test_lease_renewal_and_owner_cas_preserve_each_other",
+        "tests/test_knowledge_window.py::test_latest_read_does_not_scan_all_prior_occurrences",
+        "tests/test_knowledge_window.py::test_last_row_and_projections_share_the_same_read_snapshot"
+      ],
+      "effect": "mixed"
     }
   }
 }

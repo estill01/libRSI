@@ -88,7 +88,7 @@ class Scheduler(SessionDatabase):
         """Return a new fencing token, preserving the run identity across lease expiry."""
         label(worker)
         number(ttl, positive=True)
-        with self._change(session_id) as (db, a):
+        with self._change(session_id, with_state=False) as (db, a):
             if a["status"] in ("paused", "cancelled") or a["expired"]:
                 return None
             if a["now"] < a.get("defer_until", 0):
@@ -116,7 +116,7 @@ class Scheduler(SessionDatabase):
             return lease
 
     def renew(self, session_id: str, lease: str, *, ttl: float) -> Record:
-        with self._change(session_id) as (db, a):
+        with self._change(session_id, with_state=False) as (db, a):
             require(a, "monitoring")
             row = valid_lease(db, a, lease)
             row["expires_at"] = max(row["expires_at"], _until(a, ttl))
