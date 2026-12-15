@@ -642,9 +642,13 @@
       ],
       "acceptance": "Compare useful application policies with strongest cheap options, including no change, fresh traffic and protected requests. Report actual work and sensitivity to volume.",
       "verify": "Measure independent case panels, outputs, setup, recurring cost and verification. Preserve disadvantageous cases and distinguish local projections from deployment.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "measured",
+      "effect": "Frozen 1623e96 consumer ran 2,700 calls. All responses agreed with SQLite. Cutoff 4 beat scan on mixed traffic but missed the fixed cutoff 3 net gate. Small orders also failed. Held.",
+      "evidence": [
+        "docs/implementation/operations/applications/stockroom.md",
+        "docs/implementation/operations/applications/stockroom.json",
+        "tests/test_stockroom_receipt.py"
+      ]
     },
     {
       "id": "H1",

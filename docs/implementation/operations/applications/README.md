@@ -2,7 +2,7 @@
 
 [Worked host](../../../../examples/application_opportunities.py) ·
 [Regression checks](../../../../tests/test_tuning_opportunities.py) ·
-[Stockroom study design](protocol.md) ·
+[Stockroom study and results](stockroom.md) ·
 [Capability map](../capabilities.md#k26)
 
 Give the host control over observation, allowed experiments, costs and
