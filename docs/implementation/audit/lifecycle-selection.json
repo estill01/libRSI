@@ -1,0 +1,27 @@
+{
+  "tests": [
+    "tests/test_grounded_intake.py::test_unfamiliar_support_goal_reaches_independent_native_outcome[False]",
+    "tests/test_grounded_intake.py::test_unfamiliar_support_goal_reaches_independent_native_outcome[True]",
+    "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
+    "tests/test_calibrated_evaluation.py::test_direct_measurements_reject_proxy_winner_and_replay_without_calls",
+    "tests/test_discovery_lab.py::test_native_discovery_lab_qualifies_without_exposing_independent_cases",
+    "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms",
+    "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+    "tests/test_autonomous.py::test_held_out_never_reaches_optimization_or_changes_success",
+    "tests/test_autonomous.py::test_verified_internal_selector_is_reused_by_new_search",
+    "tests/test_autonomous.py::test_transfer_excludes_its_source_evidence_even_on_another_target",
+    "tests/test_autonomous.py::test_negative_transfer_is_not_recommended_again_in_the_recipient_family",
+    "tests/test_continuous_improvement.py::test_transfer_drift_replacement_and_restart",
+    "tests/test_maintenance_recovery.py::test_published_replacement_recovered_and_stale_adoption_guarded"
+  ],
+  "fixtures": [
+    "examples/continuous_improvement.py",
+    "examples/discovery_lab.py",
+    "examples/recursive_selector.py",
+    "examples/search_portfolio.py",
+    "examples/verified_selector.py",
+    "pyproject.toml",
+    "tests/__init__.py",
+    "tests/conftest.py"
+  ]
+}

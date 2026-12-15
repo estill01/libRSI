@@ -438,6 +438,8 @@ Discovery.validate charges a separate evaluator and binds the verdict to the can
 
 **Assertions** — [`test_investigation_replay_and_independent_rejection`](../../../tests/test_jaz.py#L51), [`test_jaz_revises_a_search_strategy_using_experiment_feedback`](../../../tests/test_audit_core.py#L177), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_generated_versions_cannot_bypass_review_by_registration_or_composition`](../../../tests/test_audit_jaz.py#L73), [`test_review_is_live_bound_to_the_final_proposal_and_revoked_by_rejection`](../../../tests/test_audit_jaz.py#L98), [`test_failed_review_or_edited_evidence_withdraws_registration`](../../../tests/test_audit_jaz.py#L140), [`test_historical_jaz_outputs_remain_development_data_and_keep_their_examples`](../../../tests/test_audit_jaz.py#L166), [`test_native_adoption_rechecks_the_exact_review_before_the_store_effect`](../../../tests/test_audit_jaz.py#L271), [`test_late_passing_reviewer_cannot_override_a_newer_rejection`](../../../tests/test_audit_jaz.py#L187), [`test_applying_a_review_excludes_replacement_and_releases_after_interruption`](../../../tests/test_audit_jaz.py#L216)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 10 cited functions
+
 [Historical records](graph.html#JAZ-012) · 2 of 10 checks recorded · 0 with matching files
 
 ### DSP-001
@@ -552,6 +554,8 @@ The optimizer rejects qualification examples and verification feedback before us
 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 2 passed · 2 of 11 cited functions
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 11 cited functions
+
 [Historical records](graph.html#DSP-008) · 2 of 11 checks recorded · 0 with matching files
 
 ### DSP-009
@@ -608,6 +612,8 @@ The optimized predictor and its original version are both scored against the sam
 
 **Assertions** — [`test_distilled_predictor_competes_with_arithmetic_and_original_program`](../../../tests/test_audit_core.py#L321), [`test_jaz_generated_dspy_reasoner_learns_a_demo_and_preserves_lineage`](../../../tests/test_audit_core.py#L236), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#DSP-012) · 1 of 3 checks recorded · 0 with matching files
 
 ## B3 · Stateful search
@@ -651,6 +657,8 @@ Each accepted score updates strategy history and earns a gain against the curren
 **Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L320), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L247), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L254)
 
 **Assertions** — [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_rederive_policy_and_forecast_even_after_outer_checksum_changes`](../../../tests/test_search_engine.py#L499)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#SRC-003) · 3 of 3 checks recorded · 0 with matching files
 
@@ -794,6 +802,8 @@ A restricted portfolio issues local and evolutionary proposals. Adaptive search 
 
 **Assertions** — [`test_mutation_crossover_local_and_constraint_variants`](../../../tests/test_search_engine.py#L353), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#SRC-012) · 3 of 3 checks recorded · 0 with matching files
 
 ## B7 · Adaptive strategy selection
@@ -810,6 +820,8 @@ Selector contexts describe conditional and structural dimensions, family, shape,
 
 **Assertions** — [`test_conditionals_structures_and_portable_identity`](../../../tests/test_search_engine.py#L43), [`test_task_characterization_uses_structure_without_reading_labels`](../../../tests/test_strategy_memory.py#L240), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#MAS-001) · 4 of 4 checks recorded · 0 with matching files
 
 ### MAS-002
@@ -823,6 +835,8 @@ The portfolio keeps up to 128 rewards per method and context. Tests compare each
 **Implementation** — [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L247), [`StrategyMemory.observe`](../../../src/librsi/strategy_memory.py#L295), [`_bounded`](../../../src/librsi/strategy_memory.py#L233), [`Journal.selector`](../../../src/librsi/autonomous/journal.py#L462), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_large_histories_keep_early_failures_and_bound_native_priors`](../../../tests/test_strategy_memory.py#L283), [`test_replay_and_import_preserve_failures`](../../../tests/test_strategy_memory.py#L115), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 5 cited functions
 
 [Historical records](graph.html#MAS-002) · 4 of 5 checks recorded · 0 with matching files
 
@@ -838,6 +852,8 @@ The adaptive menu depends on space structure. Tests select a numeric optimizer f
 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279), [`test_revision_drives_native_search`](../../../tests/test_strategy_memory.py#L47), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 4 cited functions
+
 [Historical records](graph.html#MAS-003) · 4 of 4 checks recorded · 0 with matching files
 
 ### MAS-004
@@ -851,6 +867,8 @@ Each issued ticket charges its chosen method under the shared allowance. With eq
 **Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L254), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L297), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#MAS-004) · 2 of 3 checks recorded · 0 with matching files
 
@@ -866,6 +884,8 @@ The contextual upper-confidence rule combines observed rewards, a discounted fam
 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_exploration_pays_for_untried_methods_at_equal_development_cost`](../../../tests/test_audit_search_paths.py#L14)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 5 cited functions
+
 [Historical records](graph.html#MAS-005) · 3 of 5 checks recorded · 0 with matching files
 
 ### MAS-006
@@ -879,6 +899,8 @@ For three observations with one win the test checks expected gain of one third, 
 **Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L254), [`_forecast`](../../../src/librsi/strategy_memory.py#L135), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_utility_contrasts_include_failed_and_partial_work`](../../../tests/test_strategy_memory.py#L202), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#MAS-006) · 2 of 3 checks recorded · 0 with matching files
 
@@ -894,6 +916,8 @@ A zero-reward streak stops search after four trials at patience two. Session spe
 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_ext_019_diminishing`](../../../tests/test_return_forecasts.py#L133), [`test_exploration_design`](../../../tests/test_exploration_study.py#L16), [`test_retained_exploration`](../../../tests/test_exploration_study.py#L50), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 5 cited functions
+
 [Historical records](graph.html#MAS-007) · 5 of 5 checks recorded · 0 with matching files
 
 ### MAS-008
@@ -908,6 +932,8 @@ On a plateau the selector rewards less-tried methods. A controlled five-evaluati
 
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#MAS-008) · 2 of 3 checks recorded · 0 with matching files
 
 ### MAS-009
@@ -921,6 +947,8 @@ Feedback from each accepted ticket changes later method ranking. Tests distingui
 **Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L448), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L160), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L254), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_checkpoint_recovery_rejects_drift_and_changed_observations`](../../../tests/test_search_engine.py#L210), [`test_rederive_policy_and_forecast_even_after_outer_checksum_changes`](../../../tests/test_search_engine.py#L499), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
 
 [Historical records](graph.html#MAS-009) · 3 of 4 checks recorded · 0 with matching files
 
@@ -938,6 +966,8 @@ Adaptive search ranks the observed parent strategies and splices their proposals
 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks`](../../../tests/test_audit_lifecycle.py#L185), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#MAS-010) · 2 of 3 checks recorded · 0 with matching files
 
 ## B7 · Adaptive strategy selection
@@ -954,6 +984,8 @@ Search settings become candidate revisions evaluated against the original select
 
 **Assertions** — [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L61), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#MAS-011) · 3 of 3 checks recorded · 0 with matching files
 
 ### MAS-012
@@ -968,6 +1000,8 @@ A reusable revision carries evidence and compatible method priors. Tests price e
 
 **Assertions** — [`test_revision_drives_native_search`](../../../tests/test_strategy_memory.py#L47), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#MAS-012) · 4 of 4 checks recorded · 0 with matching files
 
 ### MAS-013
@@ -981,6 +1015,8 @@ Unfamiliar families start without transferred weight and untried methods retain 
 **Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L254), [`TaskContext.relatedness`](../../../src/librsi/_strategy_evidence.py#L186), [`StrategyMemory.propose`](../../../src/librsi/strategy_memory.py#L330), [`compare`](../../../examples/search_portfolio.py#L64), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L160)
 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_unrelated_work_and_holdouts_are_rejected`](../../../tests/test_strategy_memory.py#L74), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_changed_family_matches_the_entire_cold_schedule_including_reinvented_methods`](../../../tests/test_audit_search_paths.py#L53), [`test_legacy_catalog_prefix_replays_strictly_without_recharging_the_pending_ticket`](../../../tests/test_audit_search_paths.py#L90)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 6 cited functions
 
 [Historical records](graph.html#MAS-013) · 3 of 6 checks recorded · 0 with matching files
 
@@ -998,6 +1034,8 @@ The portfolio creates named search programs from new expression trees and execut
 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks`](../../../tests/test_audit_lifecycle.py#L185)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#MAS-014) · 1 of 2 checks recorded · 0 with matching files
 
 ## B7 · Adaptive strategy selection
@@ -1013,6 +1051,8 @@ Four fixed methods, cold adaptation and a frozen transferred selector each recei
 **Implementation** — [`run_problem`](../../../examples/search_portfolio.py#L26), [`compare`](../../../examples/search_portfolio.py#L64), [`paired_effect`](../../../src/librsi/experimental/statistics.py#L39)
 
 **Assertions** — [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_contextual_full_invoices_and_failures`](../../../tests/test_contextual_study.py#L57)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#MAS-015) · 2 of 2 checks recorded · 2 with matching files
 
@@ -1058,6 +1098,8 @@ The evaluator fits individual and joint signal weights on development references
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#EVA-003) · 2 of 2 checks recorded · 0 with matching files
 
 ### EVA-004
@@ -1071,6 +1113,8 @@ The proxy search identifies an observable predictor of a separately supplied out
 **Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L355), [`evaluate_proxy`](../../../src/librsi/evaluators.py#L155), [`CalibratedEvaluator.development`](../../../src/librsi/autonomous/calibration.py#L115)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 2 cited functions
 
 [Historical records](graph.html#EVA-004) · 2 of 2 checks recorded · 0 with matching files
 
@@ -1086,6 +1130,8 @@ On separate qualification families, the useful predictor reaches unit predictive
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#EVA-005) · 2 of 2 checks recorded · 0 with matching files
 
 ### EVA-006
@@ -1099,6 +1145,8 @@ The nuisance check changes one signal between its extremes with the reference ou
 **Implementation** — [`evaluate_proxy`](../../../src/librsi/evaluators.py#L155), [`Counterexample`](../../../src/librsi/evaluators.py#L135)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_external_review_and_preconditions`](../../../tests/test_evaluators.py#L155)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#EVA-006) · 2 of 2 checks recorded · 0 with matching files
 
@@ -1114,6 +1162,8 @@ The incumbent and frozen challenger predict the same host-supplied external labe
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#EVA-007) · 2 of 2 checks recorded · 0 with matching files
 
 ### EVA-008
@@ -1127,6 +1177,8 @@ The quality report measures calibration by prediction bin, squared-error skill, 
 **Implementation** — [`EvaluatorQuality`](../../../src/librsi/evaluators.py#L144), [`evaluate_proxy`](../../../src/librsi/evaluators.py#L155), [`develop_evaluator`](../../../src/librsi/evaluators.py#L355)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_external_review_and_preconditions`](../../../tests/test_evaluators.py#L155)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#EVA-008) · 3 of 3 checks recorded · 0 with matching files
 
@@ -1144,6 +1196,8 @@ A qualifying replacement becomes the active development predictor. Tests show th
 
 [Installed cases](evidence/focused-267148e.json) · 267148e · 1 passed · 1 of 6 cited functions
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 6 cited functions
+
 [Historical records](graph.html#EVA-009) · 4 of 6 checks recorded · 0 with matching files
 
 ### EVA-010
@@ -1159,6 +1213,8 @@ The calibration ledger reserves development, validation and qualification cohort
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_inadequate_information_or_overlap_rejects_before_fit`](../../../tests/test_evaluators.py#L137), [`test_calibration_disjoint_from_all_cases_and_families_before_calls`](../../../tests/test_calibrated_evaluation.py#L133), [`test_reflection_overlap_stops_before_dispatch`](../../../tests/test_gepa_evidence.py#L92), [`test_tagged_private_examples_cannot_cross_runs_in_either_direction`](../../../tests/test_gepa_evidence.py#L122), [`test_failed_reflection_keeps_its_reservations_across_reopen`](../../../tests/test_gepa_evidence.py#L168), [`test_undeclared_groups_and_calibration_references_are_not_private_training`](../../../tests/test_gepa_evidence.py#L192), [`test_gepa_inputs_are_frozen_reserved_and_replayed_without_more_calls`](../../../tests/test_gepa_evidence.py#L208), [`test_private_cases_and_protected_groups_stay_disjoint_across_runs`](../../../tests/test_gepa_evidence.py#L246)
 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 2 passed · 2 of 9 cited functions
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 9 cited functions
 
 [Historical records](graph.html#EVA-010) · 3 of 9 checks recorded · 0 with matching files
 
@@ -1220,6 +1276,8 @@ The development seal binds the plan and incumbent to the calibration references.
 
 **Assertions** — [`test_qualified_evaluator_cannot_be_rebound_to_a_changed_plan`](../../../tests/test_audit_lifecycle.py#L118), [`test_legacy_evaluator_requires_the_registered_reference_rows`](../../../tests/test_audit_lifecycle.py#L128), [`test_protected_metrics_cannot_be_proxy_qualified_or_silently_redefined`](../../../tests/test_evaluators.py#L114), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#EVA-013) · 2 of 4 checks recorded · 0 with matching files
 
 ### EVA-014
@@ -1233,6 +1291,8 @@ One preselected challenger and its incumbent reach a separate family-level quali
 **Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L355), [`EvidenceLedger.seal`](../../../src/librsi/experimental/evidence.py#L132), [`CalibratedEvaluator.__post_init__`](../../../src/librsi/autonomous/calibration.py#L32)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_calibration_requires_qualified_report_and_original_seals`](../../../tests/test_calibrated_evaluation.py#L178), [`test_calibration_disjoint_from_all_cases_and_families_before_calls`](../../../tests/test_calibrated_evaluation.py#L133)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
 
 [Historical records](graph.html#EVA-014) · 4 of 4 checks recorded · 0 with matching files
 
@@ -1548,6 +1608,8 @@ Matched transfer charges both arms and stores the measured difference. Tests rec
 
 **Assertions** — [`test_matched_transfer_charges_each_case_and_suppresses_negative_transfer`](../../../tests/test_discovery.py#L180), [`test_negative_transfer_is_not_recommended_again_in_the_recipient_family`](../../../tests/test_autonomous.py#L354), [`test_secondary_loss_never_earns_recursive_or_transfer_credit`](../../../tests/test_exchange_lifecycle.py#L426)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#KNW-006) · 3 of 3 checks recorded · 0 with matching files
 
 ### KNW-007
@@ -1724,6 +1786,8 @@ Maintenance compares tracked and fallback measurements on the same cohort. Tests
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_drift_is_a_barrier_even_if_the_prior_configuration_returns`](../../../tests/test_longitudinal.py#L53), [`test_only_verified_native_publication_can_change_serving_revision`](../../../tests/test_managed_lifecycle.py#L30)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
+
 [Historical records](graph.html#LIF-004) · 3 of 3 checks recorded · 0 with matching files
 
 ### LIF-005
@@ -1737,6 +1801,8 @@ On drift the maintenance path funds a new improvement from the remaining budget.
 **Implementation** — [`monitor`](../../../src/librsi/autonomous/maintenance.py#L253), [`MaintenancePolicy._replacement`](../../../src/librsi/autonomous/maintenance.py#L92), [`run`](../../../src/librsi/autonomous/engine.py#L488)
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_monitoring_and_replacement_splits_are_independent_even_after_restart`](../../../tests/test_maintenance_recovery.py#L199), [`test_nested_replacement_replays_once_with_frozen_budget`](../../../tests/test_maintenance_recovery.py#L242)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#LIF-005) · 3 of 3 checks recorded · 0 with matching files
 
@@ -2056,6 +2122,8 @@ Explicit patience and value rules withhold funding after repeated failures. Test
 
 [Installed cases](evidence/installed-eabcdef.json) · eabcdef · 1 passed · 1 of 6 cited functions
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 6 cited functions
+
 [Historical records](graph.html#ECO-011) · 3 of 6 checks recorded · 0 with matching files
 
 ### ECO-012
@@ -2088,6 +2156,8 @@ The component factory checks a fixed inventory and rejects authorization as a ta
 
 **Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_two_native_components_verify_serve_and_restore_only_the_affected_prior`](../../../tests/test_audit_components.py#L31), [`test_inventory_reserves_the_native_selector_and_excludes_protected_roles`](../../../tests/test_audit_components.py#L110), [`test_proposal_claims_cannot_approve_a_losing_development_evaluator`](../../../tests/test_audit_components.py#L153), [`test_authorization_overlap_and_budget_checks_precede_any_component_call`](../../../tests/test_audit_components.py#L202), [`test_native_program_revisions_pin_the_actual_code_and_protected_interface`](../../../tests/test_audit_components.py#L292), [`test_aliases_cannot_fill_both_native_finalist_slots`](../../../tests/test_audit_components.py#L192)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 9 cited functions
+
 [Historical records](graph.html#RSI-001) · 3 of 9 checks recorded · 0 with matching files
 
 ### RSI-002
@@ -2115,6 +2185,8 @@ The internal selector target reaches the ordinary self-change workflow through t
 **Implementation** — [`govern`](../../../src/librsi/autonomous/qualification.py#L216), [`recurse`](../../../src/librsi/facade/learning_workflows.py#L220), [`RSIWorkflow.start`](../../../src/librsi/rsi/workflow.py#L261), [`SelfChangePolicy.approval`](../../../src/librsi/rsi/policy.py#L79)
 
 **Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_accepted_self_change_uses_approval_bound_ordinary_application`](../../../tests/test_block17_self_change_governance.py#L131), [`test_activation_disabled_runs_every_gate_without_target_effect`](../../../tests/test_block17_self_change_governance.py#L104)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 3 cited functions
 
 [Historical records](graph.html#RSI-003) · 3 of 3 checks recorded · 0 with matching files
 
@@ -2228,6 +2300,8 @@ The internal portfolio develops bounded search expressions from observed results
 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179), [`test_generated_hybrid_competes_against_fixed_search_on_unseen_tasks`](../../../tests/test_audit_lifecycle.py#L185), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#RSI-011) · 3 of 4 checks recorded · 0 with matching files
 
 ### RSI-012
@@ -2255,6 +2329,8 @@ Cumulative gain reports the accepted outer effect for one study and zero after r
 **Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L530), [`_selector`](../../../src/librsi/autonomous/engine.py#L48), [`RSI.history`](../../../src/librsi/autonomous/client.py#L453), [`summarize`](../../../benchmarks/recursion/analysis.py#L181), [`run`](../../../examples/selector_generations.py#L104), [`_panel`](../../../examples/selector_generations.py#L77)
 
 **Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L123), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L61), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92), [`test_successive_adoptions_recover_independent_native_reviews_and_fallbacks`](../../../tests/test_audit_selector_generations.py#L27), [`test_remeasure_against_fixed_initial_after_all_costs_and_detect_forgetting`](../../../tests/test_audit_selector_generations.py#L83), [`test_synthetic_study_cannot_change_an_existing_profile`](../../../tests/test_audit_selector_generations.py#L145)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 7 cited functions
 
 [Historical records](graph.html#RSI-013) · 3 of 7 checks recorded · 0 with matching files
 
@@ -2630,6 +2706,8 @@ JAZ and DSPy expose procedure environments and proposal adapters. Tests execute 
 
 **Assertions** — [`test_jaz_procedures_proposals_and_generated_strategy`](../../../tests/test_jaz.py#L179), [`test_dspy_uses_existing_typed_backend_and_preserves_native_lineage`](../../../tests/test_dspy.py#L34), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 4 cited functions
+
 [Historical records](graph.html#API-003) · 3 of 4 checks recorded · 0 with matching files
 
 ### API-004
@@ -2643,6 +2721,8 @@ Objective preparation recognizes scalar directions and maps other text to host-s
 **Implementation** — [`Objective.interpret`](../../../src/librsi/objectives.py#L183), [`RSI._request`](../../../src/librsi/autonomous/client.py#L128), [`_selector`](../../../src/librsi/autonomous/engine.py#L48), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L342), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md), [`ImprovementBinding.__post_init__`](../../../src/librsi/service/autonomous.py#L62)
 
 **Assertions** — [`test_objectives_keep_primary_directions_absolute_constraints_and_valid_values`](../../../tests/test_autonomous.py#L190), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78), [`test_ambiguous_goals_and_invalid_declarations_fail_at_registration`](../../../tests/test_audit_provider.py#L176)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 7 cited functions
 
 [Historical records](graph.html#API-004) · 4 of 7 checks recorded · 0 with matching files
 
@@ -2727,6 +2807,8 @@ The examples and domain guides demonstrate instrument calibration, meal planning
 **Implementation** — [`run`](../../../examples/discovery_lab.py#L74), [`run`](../../../examples/continuous_improvement.py#L50), [`run_example`](../../../examples/recursive_selector.py#L53), [`offline_binding`](../../../src/librsi/cli/autonomous.py#L12), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md)
 
 **Assertions** — [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 5 cited functions
 
 [Historical records](graph.html#API-010) · 3 of 5 checks recorded · 0 with matching files
 
@@ -3086,6 +3168,8 @@ The controlled comparison checks identical downstream probe counts and the portf
 
 **Assertions** — [`test_retained_qualification_replays_all_scores_and_paired_costs`](../../../tests/test_qualification_benchmark.py#L134), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L61), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92), [`test_reuse_payments_match_and_memory_flows_from_development_only`](../../../tests/test_audit_reuse.py#L34), [`test_stalled_search_reinvests_exact_remainder_without_repeated_configurations`](../../../tests/test_audit_reuse.py#L70), [`test_reuse_archive_reconciles_all_effects_and_rejects_altered_claims`](../../../tests/test_audit_recheck_reuse.py#L21), [`test_assignments_charges_restarts_and_memory_are_checked_per_job`](../../../tests/test_audit_recheck_reuse.py#L81), [`test_profile_preflight_prices_one_probe_and_holds_a_changed_or_excluded_list`](../../../tests/test_fixed_probes.py#L290), [`test_profile_distinguishes_pinned_development_from_protected_and_ambiguous_sources`](../../../tests/test_fixed_probes.py#L352)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 10 cited functions
+
 [Historical records](graph.html#AUD-011) · 3 of 10 checks recorded · 0 with matching files
 
 ## B0 · Reconcile revisions and dependencies
@@ -3118,6 +3202,8 @@ Intake translates a broad support-prompt goal to two hypotheses and a host-appro
 
 **Assertions** — [`test_broad_goal_becomes_measured_native_request_and_survives_restart`](../../../tests/test_goal_intake.py#L106), [`test_missing_information_creates_no_run_and_returns_specific_questions`](../../../tests/test_goal_intake.py#L136), [`test_model_cannot_invent_metrics_or_weaken_host_floor`](../../../tests/test_goal_intake.py#L169), [`test_unfamiliar_support_goal_reaches_independent_native_outcome`](../../../tests/test_grounded_intake.py#L302), [`test_queue_dispatch_uses_the_same_planner_and_real_paired_guardrail`](../../../tests/test_grounded_intake.py#L367), [`test_unclear_target_or_measurement_stops_before_any_native_run`](../../../tests/test_grounded_intake.py#L174), [`test_independent_cases_budget_and_registered_configurations_checked_before_work`](../../../tests/test_grounded_intake.py#L438), [`test_a_changed_baseline_or_failed_scorer_stops_without_consuming_fresh_cases`](../../../tests/test_grounded_intake.py#L482)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 1 of 8 cited functions
+
 [Historical records](graph.html#E2E-001) · 3 of 8 checks recorded · 0 with matching files
 
 ### E2E-002
@@ -3131,6 +3217,8 @@ The evaluator study learns an axis against external labels and checks calibratio
 **Implementation** — [`develop_evaluator`](../../../src/librsi/evaluators.py#L355), [`CalibratedEvaluator.development`](../../../src/librsi/autonomous/calibration.py#L115), [`Survey.sample`](../../../src/librsi/autonomous/qualification.py#L47)
 
 **Assertions** — [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58), [`test_failed_qualification_keeps_incumbent_and_does_not_rerank`](../../../tests/test_evaluators.py#L94), [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
 
 [Historical records](graph.html#E2E-002) · 3 of 3 checks recorded · 0 with matching files
 
@@ -3146,6 +3234,8 @@ The calibration example investigates one outlier with deterministic JAZ, DSPy an
 
 **Assertions** — [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15), [`test_intake_investigation_runs_through_existing_experiment_protocol`](../../../tests/test_goal_intake.py#L376)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#E2E-003) · 2 of 2 checks recorded · 0 with matching files
 
 ### E2E-004
@@ -3159,6 +3249,8 @@ The portfolio ranks available methods and synthesizes hybrid programs from trial
 **Implementation** — [`compare`](../../../examples/search_portfolio.py#L64), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L254), [`_invent`](../../../src/librsi/search/portfolio.py#L134), [`run_example`](../../../examples/recursive_selector.py#L53)
 
 **Assertions** — [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
 
 [Historical records](graph.html#E2E-004) · 3 of 3 checks recorded · 0 with matching files
 
@@ -3174,6 +3266,8 @@ Adaptive trials update method rewards and can stop on stagnation. Tests reconstr
 
 **Assertions** — [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_held_out_never_reaches_optimization_or_changes_success`](../../../tests/test_autonomous.py#L61)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 3 passed · 3 of 3 cited functions
+
 [Historical records](graph.html#E2E-005) · 3 of 3 checks recorded · 0 with matching files
 
 ### E2E-006
@@ -3187,6 +3281,8 @@ The first kitchen discovers a four-meal adjustment. The test checks eight simula
 **Implementation** — [`run`](../../../examples/continuous_improvement.py#L50), [`run`](../../../src/librsi/autonomous/engine.py#L488), [`Survey.compare`](../../../src/librsi/autonomous/qualification.py#L100), [`govern`](../../../src/librsi/autonomous/qualification.py#L216)
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_held_out_never_reaches_optimization_or_changes_success`](../../../tests/test_autonomous.py#L61)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 2 cited functions
 
 [Historical records](graph.html#E2E-006) · 2 of 2 checks recorded · 0 with matching files
 
@@ -3202,6 +3298,8 @@ Native approval changes the serving pointer only after qualification. Tests veri
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_native_publication_recovery_monitoring_and_requalification`](../../../tests/test_autonomous.py#L260)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
+
 [Historical records](graph.html#E2E-007) · 2 of 2 checks recorded · 0 with matching files
 
 ### E2E-008
@@ -3215,6 +3313,8 @@ The controlled two-probe family uses separate development, qualification and ver
 **Implementation** — [`run`](../../../examples/verified_selector.py#L39), [`RSI.search_selector`](../../../src/librsi/autonomous/client.py#L109), [`RSI.improve`](../../../src/librsi/autonomous/client.py#L253), [`_selector`](../../../src/librsi/autonomous/engine.py#L48)
 
 **Assertions** — [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_two_level_selector_study_replays_and_obeys_independent_decision`](../../../tests/test_search_examples.py#L47)
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 1 passed · 1 of 2 cited functions
 
 [Historical records](graph.html#E2E-008) · 2 of 2 checks recorded · 0 with matching files
 
@@ -3258,6 +3358,8 @@ The second kitchen starts with the first kitchen’s configuration and discovery
 
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_transfer_requires_independent_evidence_and_does_not_install`](../../../tests/test_autonomous.py#L116), [`test_transfer_excludes_its_source_evidence_even_on_another_target`](../../../tests/test_autonomous.py#L373)
 
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 3 cited functions
+
 [Historical records](graph.html#E2E-010) · 3 of 3 checks recorded · 0 with matching files
 
 ### E2E-011
@@ -3273,6 +3375,8 @@ An authorized monitoring tick can withdraw a degraded revision and launch a sepa
 **Assertions** — [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12), [`test_nested_replacement_replays_once_with_frozen_budget`](../../../tests/test_maintenance_recovery.py#L242), [`test_published_replacement_recovered_and_stale_adoption_guarded`](../../../tests/test_maintenance_recovery.py#L364), [`test_intervening_revision_fences_child_work`](../../../tests/test_maintenance_recovery.py#L283), [`test_resumed_advice_binds_current_pins_for_later_authorization`](../../../tests/test_review_dependencies.py#L116), [`test_parent_change_stops_further_work_and_reuse`](../../../tests/test_review_dependencies.py#L221), [`test_change_after_durable_issuance_stops_target_dispatch`](../../../tests/test_review_dependencies.py#L305)
 
 [Installed cases](evidence/installed-2eea04e.json) · 2eea04e · 1 passed · 1 of 7 cited functions
+
+[Installed cases](evidence/lifecycle-2eea04e.json) · 2eea04e · 2 passed · 2 of 7 cited functions
 
 [Historical records](graph.html#E2E-011) · 4 of 7 checks recorded · 0 with matching files
 

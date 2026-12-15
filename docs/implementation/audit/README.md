@@ -27,11 +27,11 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-2eea04e.json) on `2eea04e` contains 38 passing cases from 37 functions on CPython 3.12.14. The recorded candidate inputs match. 15 criteria cite at least one such function.
+The candidate wheel at `2eea04e` has 51 passing cases from 49 distinct functions across [38 cases on CPython 3.12.14](evidence/installed-2eea04e.json) and [13 cases on CPython 3.12.14](evidence/lifecycle-2eea04e.json). The recorded candidate inputs match. 66 criteria cite at least one such function.
 
-Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json), [20 passing cases on `61d6206`](evidence/installed-61d6206.json). Across all wheels 66 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
+Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json), [20 passing cases on `61d6206`](evidence/installed-61d6206.json). Across all wheels 113 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
-[Candidate and hashes](build-consumer.md) · [Application measurements](application-results.md) · [Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · [Pilot outcomes](pilot-results.md) · [Selection and rejected attempts](observations.md)
+[Candidate and hashes](build-consumer.md) · [Lifecycle checks](lifecycle.md) · [Application measurements](application-results.md) · [Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · [Pilot outcomes](pilot-results.md) · [Selection and rejected attempts](observations.md)
 
 ## Historical test records
 
@@ -43,12 +43,14 @@ Of 1245 distinct named checks, 468 appear in those reports. For 190 of 394 crite
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · R-02
+**Locally actionable** · H-101, H-102
 
 **Awaiting independent input** · X-03, X-04
 
-1. R-02, X-03, X-04
-2. R-03, X-05
+1. H-101, H-102, X-03, X-04
+2. R-27, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -276,8 +278,12 @@ Wave | Task | Needs | State | Effect
 34 | [R-23](#r-23) Rebuild and verify latest opportunity selection from a clean consumer | D-23, H-77, R-22 | checked | not applicable
 35 | [R-25](#r-25) Check installed utility artifacts against approved digests | R-23 | checked | not applicable
 36 | [R-24](#r-24) Exercise pilot handover, workload isolation, discovery and direct controls in the next wheel | D-24, D-25, D-26, D-27, D-28, D-29, D-30, D-31, D-32, D-33, E-38, E-39, E-40, E-41, E-42, H-100, H-78, H-79, H-80, H-81, H-82, H-83, H-84, H-85, H-86, H-87, H-88, H-89, H-90, H-91, H-92, H-93, H-94, H-95, H-96, H-97, H-98, H-99, R-23, R-25, X-09, X-10, X-11, X-12, X-13, X-14, X-15, X-16 | checked | not applicable
-37 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
-38 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+37 | [R-26](#r-26) Recheck goal intake through maintenance on the installed consumer | A-02, A-03, R-24 | checked | not applicable
+38 | [H-101](#h-101) Reduce repeated evidence reconstruction inside a synchronous decision | R-26, H-73 | planned | not applicable
+38 | [H-102](#h-102) Reduce repeated traversal of shared canonical records | R-26, H-73 | planned | not applicable
+39 | [R-27](#r-27) Measure native adoption costs and check upgraded readers | H-101, H-102 | planned | not applicable
+40 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, D-23, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, E-36, E-37, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, H-77, H-82, H-83, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, R-23, R-24, R-26, R-27, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+41 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -4718,3 +4724,60 @@ Related work includes ECO-008, DSC-016.
 - [`test_unavailable_plans_report_native_blockers_without_execution`](../../../tests/test_tuning_batch_plan.py#L229)
 - [`test_malformed_later_comparison_releases_earlier_plans`](../../../tests/test_tuning_batch_plan.py#L240)
 - [`test_change_during_final_plan_never_returns_a_partial_batch`](../../../tests/test_tuning_batch_plan.py#L259)
+
+### R-26
+
+**Recheck goal intake through maintenance on the installed consumer**
+
+Exercise each demonstration outside the checkout, including stale support answers, a misleading proxy, disjoint stage inputs, publication after independent review, cross-target rejections, transfer, drift and interrupted replacement.
+
+Each workflow uses its own data. One case may exercise only part of a requirement. The recursive comparison has separate outcome studies.
+
+Related work includes E2E-001, E2E-002, E2E-003, E2E-004, E2E-005, E2E-006, E2E-007, E2E-008, E2E-010, E2E-011.
+
+- [`lifecycle-selection.json`](../../../docs/implementation/audit/lifecycle-selection.json)
+- [`lifecycle.md`](../../../docs/implementation/audit/lifecycle.md)
+- [`lifecycle-2eea04e.json`](../../../docs/implementation/audit/evidence/lifecycle-2eea04e.json)
+- [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L167)
+- [`test_unfamiliar_support_goal_reaches_independent_native_outcome`](../../../tests/test_grounded_intake.py#L302)
+- [`test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases`](../../../tests/test_evaluators.py#L58)
+- [`test_direct_measurements_reject_proxy_winner_and_replay_without_calls`](../../../tests/test_calibrated_evaluation.py#L60)
+- [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15)
+- [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
+- [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324)
+- [`test_held_out_never_reaches_optimization_or_changes_success`](../../../tests/test_autonomous.py#L61)
+- [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427)
+- [`test_transfer_excludes_its_source_evidence_even_on_another_target`](../../../tests/test_autonomous.py#L373)
+- [`test_negative_transfer_is_not_recommended_again_in_the_recipient_family`](../../../tests/test_autonomous.py#L354)
+- [`test_transfer_drift_replacement_and_restart`](../../../tests/test_continuous_improvement.py#L12)
+- [`test_published_replacement_recovered_and_stale_adoption_guarded`](../../../tests/test_maintenance_recovery.py#L364)
+
+### H-101
+
+**Reduce repeated evidence reconstruction inside a synchronous decision**
+
+Avoid decoding identical immutable action payloads repeatedly within one decision. Recheck changed payloads, metadata, authority and stale evidence. Clear transient data after error and on exit.
+
+No result from one request can authorize work in a later request.
+
+Related work includes AUD-009, E2E-007, E2E-011, RSI-012.
+
+### H-102
+
+**Reduce repeated traversal of shared canonical records**
+
+Preserve identity, metadata, exact bytes and malformed-input failures. Bound transient reuse to one operation. Compare repeated canonical work on a runtime trace.
+
+All semantic records still require validation and exact replay.
+
+Related work includes AUD-009, REP-006, DST-006.
+
+### R-27
+
+**Measure native adoption costs and check upgraded readers**
+
+Use matched local runs, compare decisions, charges and public artifacts, and exercise a recovered application with prior evidence against an installed reader.
+
+Local cost measurements do not qualify production deployment.
+
+Related work includes AUD-009, E2E-007, E2E-011.

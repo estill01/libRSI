@@ -168,15 +168,22 @@ def test_installed_observations_resolve_to_exact_parameter_variants(data: plan.R
     record = data["installed"]
     assert "src/librsi/objectives.py" in record["changes"]
     assert set(record["changes"]) == {name for run in record["reports"] for name in run["changes"]}
-    assert len(record["cases"]) == 251 and len(record["tests"]) == 211
-    latest = record["reports"][-1]
+    assert len(record["cases"]) == 264 and len(record["tests"]) == 223
+    latest, lifecycle = record["reports"][-2:]
     assert latest["revision"] == record["candidate"]
     assert len({r["revision"] for r in record["reports"]}) == 8
     assert len(latest["cases"]) == 38 and len(latest["tests"]) == 37
-    assert not latest["changes"]
-    assert [len(r["cases"]) for r in record["reports"]] == [39, 20, 27, 26, 30, 13, 38, 20, 38]
+    assert not latest["changes"] and not lifecycle["changes"]
+    assert [len(r["cases"]) for r in record["reports"]] == [39, 20, 27, 26, 30, 13, 38, 20, 38, 13]
     assert not any(r["revision"].startswith("54fa99a") for r in record["reports"])
     assert latest["wheel"] != record["reports"][0]["wheel"]
+    assert latest["wheel"] == lifecycle["wheel"]
+    assert latest["tests"].keys().isdisjoint(lifecycle["tests"])
+    assert len(lifecycle["cases"]) == 13 and len(lifecycle["tests"]) == 12
+    for n in range(1, 12):
+        observations = plan.installed_cases(data, f"E2E-{n:03d}")["reports"]
+        expected = latest if n == 9 else lifecycle
+        assert expected["sha256"] in {r["sha256"] for r in observations}
     assert latest["sha256"] in {
         r["sha256"] for r in plan.installed_cases(data, "ECO-008")["reports"]
     }

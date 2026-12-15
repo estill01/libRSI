@@ -1188,6 +1188,8 @@
         "R-22",
         "R-23",
         "R-24",
+        "R-26",
+        "R-27",
         "X-01",
         "X-02",
         "X-06",
@@ -6475,6 +6477,100 @@
         "tests/test_tuning_batch_plan.py::test_malformed_later_comparison_releases_earlier_plans",
         "tests/test_tuning_batch_plan.py::test_change_during_final_plan_never_returns_a_partial_batch"
       ],
+      "effect": "not applicable"
+    },
+    "R-26": {
+      "title": "Recheck goal intake through maintenance on the installed consumer",
+      "needs": [
+        "A-02",
+        "A-03",
+        "R-24"
+      ],
+      "state": "checked",
+      "links": [
+        "E2E-001",
+        "E2E-002",
+        "E2E-003",
+        "E2E-004",
+        "E2E-005",
+        "E2E-006",
+        "E2E-007",
+        "E2E-008",
+        "E2E-010",
+        "E2E-011"
+      ],
+      "acceptance": "Exercise each demonstration outside the checkout, including stale support answers, a misleading proxy, disjoint stage inputs, publication after independent review, cross-target rejections, transfer, drift and interrupted replacement.",
+      "limit": "Each workflow uses its own data. One case may exercise only part of a requirement. The recursive comparison has separate outcome studies.",
+      "refs": [
+        "docs/implementation/audit/lifecycle-selection.json",
+        "docs/implementation/audit/lifecycle.md",
+        "docs/implementation/audit/evidence/lifecycle-2eea04e.json",
+        "tests/test_audit_plan.py::test_installed_observations_resolve_to_exact_parameter_variants",
+        "tests/test_grounded_intake.py::test_unfamiliar_support_goal_reaches_independent_native_outcome",
+        "tests/test_evaluators.py::test_infer_predictive_axis_investigate_exploitation_and_qualify_on_external_cases",
+        "tests/test_calibrated_evaluation.py::test_direct_measurements_reject_proxy_winner_and_replay_without_calls",
+        "tests/test_discovery_lab.py::test_native_discovery_lab_qualifies_without_exposing_independent_cases",
+        "tests/test_search_examples.py::test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms",
+        "tests/test_search_engine.py::test_adaptive_search_allocates_then_synthesizes_and_transfers",
+        "tests/test_autonomous.py::test_held_out_never_reaches_optimization_or_changes_success",
+        "tests/test_autonomous.py::test_verified_internal_selector_is_reused_by_new_search",
+        "tests/test_autonomous.py::test_transfer_excludes_its_source_evidence_even_on_another_target",
+        "tests/test_autonomous.py::test_negative_transfer_is_not_recommended_again_in_the_recipient_family",
+        "tests/test_continuous_improvement.py::test_transfer_drift_replacement_and_restart",
+        "tests/test_maintenance_recovery.py::test_published_replacement_recovered_and_stale_adoption_guarded"
+      ],
+      "effect": "not applicable"
+    },
+    "H-101": {
+      "title": "Reduce repeated evidence reconstruction inside a synchronous decision",
+      "needs": [
+        "R-26",
+        "H-73"
+      ],
+      "state": "planned",
+      "links": [
+        "AUD-009",
+        "E2E-007",
+        "E2E-011",
+        "RSI-012"
+      ],
+      "acceptance": "Avoid decoding identical immutable action payloads repeatedly within one decision. Recheck changed payloads, metadata, authority and stale evidence. Clear transient data after error and on exit.",
+      "limit": "No result from one request can authorize work in a later request.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "H-102": {
+      "title": "Reduce repeated traversal of shared canonical records",
+      "needs": [
+        "R-26",
+        "H-73"
+      ],
+      "state": "planned",
+      "links": [
+        "AUD-009",
+        "REP-006",
+        "DST-006"
+      ],
+      "acceptance": "Preserve identity, metadata, exact bytes and malformed-input failures. Bound transient reuse to one operation. Compare repeated canonical work on a runtime trace.",
+      "limit": "All semantic records still require validation and exact replay.",
+      "refs": [],
+      "effect": "not applicable"
+    },
+    "R-27": {
+      "title": "Measure native adoption costs and check upgraded readers",
+      "needs": [
+        "H-101",
+        "H-102"
+      ],
+      "state": "planned",
+      "links": [
+        "AUD-009",
+        "E2E-007",
+        "E2E-011"
+      ],
+      "acceptance": "Use matched local runs, compare decisions, charges and public artifacts, and exercise a recovered application with prior evidence against an installed reader.",
+      "limit": "Local cost measurements do not qualify production deployment.",
+      "refs": [],
       "effect": "not applicable"
     }
   }

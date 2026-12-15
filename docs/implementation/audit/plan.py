@@ -295,6 +295,13 @@ def installed_record() -> Row:
         target=build.LATEST,
         selection=HERE / "consumer-selection.json",
     )
+    lifecycle: Row = checker("wheel_checks").read_report(
+        ROOT,
+        HERE / "evidence/lifecycle-2eea04e.json",
+        pin="e8a662771d8ea183131d4b966e97907119f2c931fe762c53d0f9e0247b38928c",
+        target=build.LATEST,
+        selection=HERE / "lifecycle-selection.json",
+    )
     reports = [
         observation,
         transfer,
@@ -305,10 +312,15 @@ def installed_record() -> Row:
         authority,
         pilot,
         consumer,
+        lifecycle,
     ]
     check(
         all(observation[k] == transfer[k] for k in ("revision", "wheel", "python")),
         "different installed build",
+    )
+    check(
+        all(consumer[k] == lifecycle[k] for k in ("revision", "wheel", "python")),
+        "different lifecycle build",
     )
     tests = {ref: n for run in reports for ref, n in run["tests"].items()}
     check(len(tests) == sum(len(run["tests"]) for run in reports), "repeated observation")
@@ -424,16 +436,17 @@ def markdown(data: Row) -> str:
     observed = archived["counts"]
     installed = data["installed"]
     count = sum(bool(installed_cases(data, key)["cases"]) for key in items)
-    current = installed["reports"][-1]
-    current_count = sum(
-        bool(current["tests"].keys() & set(row.get("tests", ()))) for row in items.values()
-    )
+    revision = installed["candidate"]
+    current = [r for r in installed["reports"] if r["revision"] == revision]
+    earlier = [r for r in installed["reports"] if r["revision"] != revision]
+    names = {name for r in current for name in r["tests"]}
+    changed = {name for r in current for name in r["changes"]}
+    current_count = sum(bool(names.intersection(row.get("tests", ()))) for row in items.values())
     drift = (
-        f"{len(current['changes'])} candidate inputs have changed."
-        if current["changes"]
+        f"{len(changed)} candidate inputs have changed."
+        if changed
         else "The recorded candidate inputs match."
     )
-    earlier = installed["reports"][:-1]
     all_refs = archived["all_references"]
     weak = Counter(x.get("verdict", "unreviewed") for x in items.values() if x["evidence"] == "S")
     indirect = sum(bool(x["caveats"]) for x in data["sites"].values())
@@ -483,10 +496,14 @@ def markdown(data: Row) -> str:
         "",
         "## Installed checks",
         "",
-        f"The [candidate selection](evidence/{Path(current['receipt']).name}) on "
-        f"`{current['revision'][:7]}` contains {len(current['cases'])} passing cases from "
-        f"{len(current['tests'])} functions on CPython {current['python']}. {drift} "
-        f"{current_count} criteria cite at least one such function.",
+        f"The candidate wheel at `{revision[:7]}` has "
+        f"{sum(len(r['cases']) for r in current)} passing cases from {len(names)} distinct "
+        "functions across "
+        + " and ".join(
+            f"[{len(r['cases'])} cases on CPython {r['python']}](evidence/{Path(r['receipt']).name})"
+            for r in current
+        )
+        + f". {drift} {current_count} criteria cite at least one such function.",
         "",
         "Earlier selections include "
         + ", ".join(
@@ -498,7 +515,8 @@ def markdown(data: Row) -> str:
         "Use the **Installed case recorded** filter in the graph or "
         "`python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.",
         "",
-        "[Candidate and hashes](build-consumer.md) · [Application measurements](application-results.md) · "
+        "[Candidate and hashes](build-consumer.md) · [Lifecycle checks](lifecycle.md) · "
+        "[Application measurements](application-results.md) · "
         "[Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · "
         "[Pilot outcomes](pilot-results.md) · [Selection and rejected attempts](observations.md)",
         "",

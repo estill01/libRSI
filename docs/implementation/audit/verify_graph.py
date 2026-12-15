@@ -94,7 +94,7 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
         k for k, v in data["items"].items() if set(v["tests"]) & installed["tests"].keys()
     }
     receipts = set()
-    for key in ("T-08", "T-13", "EVA-011", "ECO-001", "ECO-008"):
+    for key in ("T-08", "T-13", "EVA-011", "ECO-001", "ECO-008", "E2E-001"):
         page.locator(f"#{key}").press("Enter")
         installed_rows = detail.locator(".installed")
         assert installed_rows.count() > 0
@@ -117,6 +117,7 @@ def inspect(page: Page, *, mobile: bool) -> dict[str, Any]:
         }
         assert set(ids()) == {k for k, v in data["items"].items() if set(v["tests"]) & names}
         if revision.startswith("2eea04e"):
+            assert {f"E2E-{n:03d}" for n in range(1, 12)} <= set(ids())
             assert {"E2E-009", "ECO-008", "T-13", "T-15", "DSC-016", "AUD-009"} <= set(ids())
         if revision.startswith("61d6206"):
             assert {"ECO-008", "AUD-009"} <= set(ids())
