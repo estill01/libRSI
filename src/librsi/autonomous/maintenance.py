@@ -161,6 +161,12 @@ def _measure(
         protected,
         passed,
     )
+    if reference == "fallback":
+        tick.state["fallback_check"] = {
+            "configuration": digest(state["fallback"]),
+            "evidence_id": observation.evidence_id,
+            "violations": comparison["fallback_violations"],
+        }
     tick.state.update(observation=asdict(observation), comparison=comparison)
     tick.save(ledger)
 
@@ -195,6 +201,7 @@ def _decision(
                 dependencies=target.dependencies,
                 expected_head=tick.state["prior"],
                 fallback_violations=violations,
+                fallback_checked=comparison.get("reference_role") == "fallback",
             )
         finally:
             # A replacement must also pay for time spent committing the decision.
@@ -202,13 +209,20 @@ def _decision(
         history = lifecycle.history(target.name)
     if index < len(history):
         event = history[index]
+        # An earlier failure may be enforced despite a clean same-tick
+        # measurement. Reconcile the sampled pair separately from the action.
+        # Older committed ticks only recorded adverse fallback reviews.
+        if "fallback_check" in tick.state:
+            matched = event.get("fallback_check") == FrozenMap(tick.state["fallback_check"])
+        else:
+            matched = event.get("fallback_review", {}).get("violations", ()) == tuple(violations)
         if (
             event["previous"] == tick.state["prior"]
             and event["now"] == policy.now
             and event.get("policy") == asdict(criteria)
             and event["authorized"] is authorized
             and tick.state["observation"] in event["observations"]
-            and event.get("fallback_review", {}).get("violations", ()) == tuple(violations)
+            and matched
         ):
             return event
     raise ValueError("monitoring evidence was superseded before publication")
@@ -275,12 +289,12 @@ def monitor(
             tick.begin(head, evidence, policy._replacement(), ledger)
         else:
             ledger = tick.account()
-        # A pre-upgrade tick may have persisted measurements without assessing
-        # the fallback. Rebuild that decision from its receipts before commit.
+        # A pre-upgrade tick may lack the paired fallback check. Bind its
+        # stored measurements to the unchanged sampled head before commit.
         if "observation" not in tick.state or (
             head["root"] == tick.state["prior"]
             and head["state"]["fallback"] is not None
-            and "fallback_violations" not in tick.state["comparison"]
+            and "fallback_check" not in tick.state
         ):
             if head["root"] != tick.state["prior"]:
                 raise ValueError("monitoring evidence was superseded before publication")

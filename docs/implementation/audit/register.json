@@ -4390,14 +4390,28 @@
       "needs": [
         "H-40"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "LIF-009"
       ],
       "acceptance": "Reopen a review that rejected both paths. Stop serving the failed fallback after enforcement and distinguish a fresh healthy measurement from an empty or unrelated observation.",
       "limit": "Monitoring remains cooperative. Independently check which revision an external host actually serves.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "src/librsi/lifecycle/controller.py::_fallback",
+        "src/librsi/autonomous/maintenance.py::_decision",
+        "src/librsi/autonomous/maintenance.py::_measure",
+        "docs/lifecycle.md",
+        "tests/test_monitor_fallback.py::test_enforce_after_restart_never_dispatches_to_the_failed_fallback",
+        "tests/test_monitor_fallback.py::test_authorized_retain_withdraws_a_serving_fallback_and_suspends_dependents",
+        "tests/test_monitor_fallback.py::test_a_healthy_tracked_revision_keeps_serving_without_the_bad_fallback",
+        "tests/test_monitor_fallback.py::test_fresh_later_paired_check_can_clear_a_pending_review",
+        "tests/test_monitor_fallback.py::test_silence_elapsed_time_and_expired_clearance_cannot_reopen_a_fallback",
+        "tests/test_monitor_fallback.py::test_paired_claim_rejects_an_unbound_stale_or_repeated_observation",
+        "tests/test_monitor_fallback.py::test_restart_after_same_tick_check_recovers_measurement_and_distinct_withdrawal",
+        "tests/test_monitor_fallback.py::test_restart_cannot_substitute_a_tracked_only_decision_for_a_paired_check",
+        "tests/test_monitor_fallback.py::test_upgrade_inflight_pair_uses_only_paid_samples_and_the_original_head"
+      ],
+      "effect": "not applicable"
     },
     "E-33": {
       "title": "Compare forecast and funded searches before studying a selector",

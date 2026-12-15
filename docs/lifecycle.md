@@ -82,6 +82,47 @@ collect independent fresh observations under the new conditions and pass
 `dependencies` with current digests to an authorized `monitor` call. Restore
 parents first. Reactivation cannot remove a dependency or change its name.
 
+## Enforce a fallback review
+
+An [autonomous maintenance tick](autonomous.md#monitor-replace-and-recover)
+checks both revisions when a fallback exists. If the fallback fails a
+protected constraint, an advisory tick records the failure in
+`fallback_review` and leaves serving unchanged. To apply the recommendation
+later, inspect the event and pass its exact head to the authorized call.
+
+```python
+review = registry.history(name)[-1]
+decision = registry.monitor(
+    name, policy=EffectivenessPolicy(max_age=5), now=review["now"],
+    context=review["decision"]["context"],
+    authorized=True, expected_head=review["root"],
+)
+```
+
+An intervening event makes that head stale. Reopen the history and review
+the new decision before authorizing it. A pending failure follows the exact
+fallback for this adoption across restarts and intervening observations.
+The authorized event links to the failure in `fallback_review_source` when
+it enforces an earlier review. Withdrawal also stops an already serving
+fallback and suspends dependents. The decision's `action` describes the
+tracked revision, so check the serving pointer even when it says `retain`.
+
+Before withdrawal, a strictly later paired check can clear a pending
+failure. Its evidence must still be current at authorization. The history
+records the measured pair in `fallback_check` and links a clearance to both
+the prior failure and new evidence in `fallback_clearance`. Silence, a
+same-tick pass, a tracked-only observation and the passage of time cannot
+clear the failure. A withdrawn fallback remains available for comparisons
+only.
+
+For direct monitoring, report failed metrics with `fallback_violations` and
+the exact `expected_head` sampled. Set `fallback_checked=True` only after
+measuring both revisions against the same protected criteria. Supply that
+head, one fresh observation of the tracked subject in the current context
+and tick, and all failed fallback metrics. An empty sequence with this
+attestation means the measured fallback passed. The host authenticates
+the measurement and grants authority separately.
+
 ## Check two independent adoptions together
 
 Use `investigate_adoptions` after both components have separately passed

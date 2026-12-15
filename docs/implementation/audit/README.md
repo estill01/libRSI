@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1223 distinct tests across the reviews and work register, including 429 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1232 distinct tests across the reviews and work register, including 436 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 12 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/installed-3239f26.json) on `3239f26` contains 13 passing cases from 10 functions on CPython 3.12.14. 14 candidate inputs have changed. 3 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json). Across all wheels 41 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 949 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 956 distinct named checks, 468 appear in those reports. For 206 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · E-33, H-67, H-68
+**Locally actionable** · E-33, H-68
 
 **Awaiting independent input** · X-03, X-04
 
-1. E-33, H-67, H-68, X-03, X-04
+1. E-33, H-68, X-03, X-04
 2. R-22, X-05
 3. R-02
 4. R-03
@@ -151,7 +151,7 @@ Wave | Task | Needs | State | Effect
 7 | [E-18](#e-18) Bound returns against the last known restore count | E-13 | measured | adverse
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
 7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | measured | mixed
-7 | [H-67](#h-67) Carry adverse fallback evidence into an authorized rollback | H-40 | active | untested
+7 | [H-67](#h-67) Carry adverse fallback evidence into an authorized rollback | H-40 | checked | not applicable
 7 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
 8 | [E-14](#e-14) Screen the best possible return before spending | E-13, H-35 | checked | not applicable
@@ -840,9 +840,9 @@ Host-supplied safety measurements need a meaningful rule. A negative interaction
 Related work includes LIF-011.
 
 - [`lifecycle.md`](../../../docs/lifecycle.md)
-- [`Lifecycle.investigate_adoptions`](../../../src/librsi/lifecycle/controller.py#L420)
-- [`Lifecycle.interaction_result`](../../../src/librsi/lifecycle/controller.py#L415)
-- [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L500)
+- [`Lifecycle.investigate_adoptions`](../../../src/librsi/lifecycle/controller.py#L490)
+- [`Lifecycle.interaction_result`](../../../src/librsi/lifecycle/controller.py#L485)
+- [`Lifecycle.monitor`](../../../src/librsi/lifecycle/controller.py#L570)
 - [`_interaction_report`](../../../src/librsi/lifecycle/components.py#L126)
 - [`test_measured_joint_failure_ties_rollback_and_recovery_to_two_verified_passes`](../../../tests/test_audit_joint.py#L84)
 - [`test_joint_study_refuses_unverified_stale_or_incomplete_inputs`](../../../tests/test_audit_joint.py#L146)
@@ -3111,6 +3111,20 @@ Reopen a review that rejected both paths. Stop serving the failed fallback after
 Monitoring remains cooperative. Independently check which revision an external host actually serves.
 
 Related work includes LIF-009.
+
+- [`_fallback`](../../../src/librsi/lifecycle/controller.py#L42)
+- [`_decision`](../../../src/librsi/autonomous/maintenance.py#L174)
+- [`_measure`](../../../src/librsi/autonomous/maintenance.py#L106)
+- [`lifecycle.md`](../../../docs/lifecycle.md)
+- [`test_enforce_after_restart_never_dispatches_to_the_failed_fallback`](../../../tests/test_monitor_fallback.py#L98)
+- [`test_authorized_retain_withdraws_a_serving_fallback_and_suspends_dependents`](../../../tests/test_monitor_fallback.py#L125)
+- [`test_a_healthy_tracked_revision_keeps_serving_without_the_bad_fallback`](../../../tests/test_monitor_fallback.py#L142)
+- [`test_fresh_later_paired_check_can_clear_a_pending_review`](../../../tests/test_monitor_fallback.py#L151)
+- [`test_silence_elapsed_time_and_expired_clearance_cannot_reopen_a_fallback`](../../../tests/test_monitor_fallback.py#L170)
+- [`test_paired_claim_rejects_an_unbound_stale_or_repeated_observation`](../../../tests/test_monitor_fallback.py#L183)
+- [`test_restart_after_same_tick_check_recovers_measurement_and_distinct_withdrawal`](../../../tests/test_monitor_fallback.py#L219)
+- [`test_restart_cannot_substitute_a_tracked_only_decision_for_a_paired_check`](../../../tests/test_monitor_fallback.py#L250)
+- [`test_upgrade_inflight_pair_uses_only_paid_samples_and_the_original_head`](../../../tests/test_monitor_fallback.py#L268)
 
 ### E-33
 

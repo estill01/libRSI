@@ -39,6 +39,76 @@ def _config(value: Mapping[str, Any]) -> FrozenMap:
     return FrozenMap(value)
 
 
+def _fallback(
+    history: list[dict[str, Any]],
+    decision: EffectivenessDecision,
+    paired: Observation | None,
+    violations: list[str],
+    authorized: bool,
+) -> dict[str, Any]:
+    """Apply unresolved protected failures to this adoption's exact fallback."""
+    state = history[-1]["state"]
+    if state["fallback"] is None:
+        return {}
+    revision = digest(state["fallback"])
+    details: dict[str, Any] = {}
+    if paired is not None:
+        details["fallback_check"] = {
+            "configuration": revision,
+            "evidence_id": paired.evidence_id,
+            "violations": violations,
+        }
+
+    if authorized and not violations:
+        # Recommendations persist across intervening events and restarts. A
+        # positive recheck must postdate the failure and still be in scope.
+        current = set(decision.evidence_ids)
+        clean = (
+            (paired.observed_at, paired.evidence_id)
+            if paired is not None and paired.evidence_id in current
+            else None
+        )
+        for event in reversed(history[state["epoch"] :]):
+            if event.get("fallback_clearance", {}).get("configuration") == revision:
+                break
+            review = event.get("fallback_review")
+            if review and review["configuration"] == revision:
+                if review["withdrawn"]:
+                    break
+                if clean is not None and clean[0] > event["now"]:
+                    details["fallback_clearance"] = {
+                        "configuration": revision,
+                        "review": event["root"],
+                        "evidence_id": clean[1],
+                    }
+                    break
+                violations = review["violations"]
+                details["fallback_review_source"] = event["root"]
+                break
+            check = event.get("fallback_check")
+            if (
+                clean is None
+                and check
+                and check["configuration"] == revision
+                and not check["violations"]
+                and check["evidence_id"] in current
+            ):
+                clean = (event["now"], check["evidence_id"])
+
+    if violations:
+        details["fallback_review"] = {
+            "configuration": revision,
+            "violations": violations,
+            "withdrawn": authorized,
+        }
+        if authorized:
+            if digest(state["active"]) == revision:
+                state["active"] = None
+            state["withdrawn_fallback"] = state["fallback"]
+            state["fallback"] = None
+    return details
+
+
 def _native(
     proof: str,
     *,
@@ -509,12 +579,15 @@ class Lifecycle:
         dependencies: Mapping[str, str] | None = None,
         expected_head: str | None = None,
         fallback_violations: Sequence[str] = (),
+        fallback_checked: bool = False,
         interaction_id: str | None = None,
     ) -> EffectivenessDecision:
         """Persist evidence, optionally requiring an unchanged head since sampling.
 
         A report of protected failures on the fallback identifies the exact
         sampled head. An authorized withdrawal also covers a serving fallback.
+        To attest a fresh paired assessment, supply fallback_checked=True,
+        the sampled head and one new observation from the same tick.
         The rejected revision remains available as a measurement reference.
         An interaction ID requests a separate authorized rollback using the
         paired evidence while both original lifecycle heads are still current.
@@ -523,6 +596,8 @@ class Lifecycle:
             raise TypeError(
                 "monitoring requires an effectiveness policy and explicit boolean authority"
             )
+        if type(fallback_checked) is not bool:
+            raise TypeError("fallback_checked must be boolean")
         if isinstance(fallback_violations, str):
             raise TypeError("supply the violated fallback metrics as a sequence")
         violations = sorted({_name(metric) for metric in fallback_violations})
@@ -532,10 +607,14 @@ class Lifecycle:
             if expected_head is not None and expected_head != prior["root"]:
                 raise ValueError("monitoring evidence was superseded before publication")
             state = prior["state"]
+            if (violations or fallback_checked) and (
+                expected_head is None or state["fallback"] is None
+            ):
+                raise ValueError("fallback evidence requires the exact monitored head and revision")
             if interaction_id is not None:
                 if not authorized:
                     raise PermissionError("interaction rollback requires explicit authority")
-                if observations or violations or dependencies is not None:
+                if observations or violations or fallback_checked or dependencies is not None:
                     raise ValueError("assess the paired interaction separately")
                 study = self._interaction(name, _name(interaction_id), current=True)
                 measured = study["request"]["now"]
@@ -573,7 +652,8 @@ class Lifecycle:
                         stale=True,
                     )
                 )
-            for row in observations:
+            submitted = tuple(observations)
+            for row in submitted:
                 if type(row) is not Observation:
                     raise TypeError("monitoring requires longitudinal observations")
                 if row.evidence_id in known:
@@ -581,6 +661,18 @@ class Lifecycle:
                         raise ValueError("conflicting monitoring evidence")
                     continue
                 new.append(row)
+            paired = None
+            if fallback_checked:
+                if (
+                    len(submitted) != 1
+                    or submitted[0].evidence_id in known
+                    or submitted[0].observed_at != now
+                    or submitted[0].context != context
+                    or submitted[0].stale
+                    or submitted[0].disposition == "inconclusive"
+                ):
+                    raise ValueError("a paired fallback check requires one fresh observation")
+                paired = submitted[0]
             decision = policy.assess(
                 [*known.values(), *new],
                 subject=state["subject"],
@@ -591,26 +683,11 @@ class Lifecycle:
             )
             previous = digest(state["active"])
             state["context"] = context
-            details: dict[str, Any] = {}
+            details = _fallback(history, decision, paired, violations, authorized)
             if interaction_id is not None:
                 if study["root"] not in decision.failure_ids:
                     raise ValueError("joint failure does not govern this decision")
                 details["interaction_review"] = interaction_id
-            if violations:
-                if expected_head is None or state["fallback"] is None:
-                    raise ValueError(
-                        "fallback evidence requires the exact monitored head and revision"
-                    )
-                details["fallback_review"] = {
-                    "configuration": digest(state["fallback"]),
-                    "violations": violations,
-                    "withdrawn": authorized,
-                }
-                if authorized:
-                    if previous == digest(state["fallback"]):
-                        state["active"] = None
-                    state["withdrawn_fallback"] = state["fallback"]
-                    state["fallback"] = None
             if authorized and decision.action != "retain":
                 if decision.action == "reactivate":
                     if state["rebind"] and dependencies is None:

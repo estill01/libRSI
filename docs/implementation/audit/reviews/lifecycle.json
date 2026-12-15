@@ -674,15 +674,24 @@
     "source": [
       "src/librsi/autonomous/maintenance.py::_measure",
       "src/librsi/lifecycle/controller.py::Lifecycle.monitor",
-      "src/librsi/lifecycle/controller.py::Lifecycle._cascade"
+      "src/librsi/lifecycle/controller.py::Lifecycle._cascade",
+      "src/librsi/lifecycle/controller.py::_fallback",
+      "src/librsi/autonomous/maintenance.py::_decision"
     ],
     "tests": [
       "tests/test_autonomous.py::test_native_publication_recovery_monitoring_and_requalification",
       "tests/test_exchange_lifecycle.py::test_failing_fallback_is_withdrawn_before_serving_and_on_reopen",
-      "tests/test_exchange_lifecycle.py::test_retiring_invalidated_dependent_never_restores_stale_fallback"
+      "tests/test_exchange_lifecycle.py::test_retiring_invalidated_dependent_never_restores_stale_fallback",
+      "tests/test_monitor_fallback.py::test_enforce_after_restart_never_dispatches_to_the_failed_fallback",
+      "tests/test_monitor_fallback.py::test_authorized_retain_withdraws_a_serving_fallback_and_suspends_dependents",
+      "tests/test_monitor_fallback.py::test_fresh_later_paired_check_can_clear_a_pending_review",
+      "tests/test_monitor_fallback.py::test_silence_elapsed_time_and_expired_clearance_cannot_reopen_a_fallback",
+      "tests/test_monitor_fallback.py::test_paired_claim_rejects_an_unbound_stale_or_repeated_observation",
+      "tests/test_monitor_fallback.py::test_restart_cannot_substitute_a_tracked_only_decision_for_a_paired_check",
+      "tests/test_monitor_fallback.py::test_upgrade_inflight_pair_uses_only_paid_samples_and_the_original_head"
     ],
     "verdict": "covered",
-    "finding": "Authorized protective failure moves service to the prior safe configuration. Tests withdraw a harmful fallback, keep the service unavailable across an interrupted commit and reopen, and prevent a retired dependent from serving an obsolete fallback.",
+    "finding": "Authorized protective failure moves service to the prior safe configuration. Tests withdraw a harmful fallback, keep the service unavailable across an interrupted commit and reopen, and prevent a retired dependent from serving an obsolete fallback. An advisory tick had rejected both revisions but a subsequent enforcement could still serve the failed fallback. An authorized decision now enforces unresolved failures for the specific adoption across restarts. A fresh paired check can clear a pending failure. Stale or unrelated evidence cannot.",
     "gap": ""
   },
   "LIF-010": {
