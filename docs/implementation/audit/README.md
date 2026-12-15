@@ -160,10 +160,11 @@ Wave | Task | Needs | State | Effect
 15 | [E-19](#e-19) Verify measured release differences and price cache warming | E-17 | measured | mixed
 15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | checked | not applicable
 16 | [A-08](#a-08) Resolve an installed case for every transfer criterion | A-05, R-14 | checked | not applicable
-16 | [E-20](#e-20) Check a new application mix and include host preparation in repayment | D-14, R-14 | implemented | untested
 16 | [R-15](#r-15) Separate Discovery replay latency from retry costs | R-14 | measured | mixed
+16 | [R-16](#r-16) Identify the candidate after the independent application review | R-14, H-49, D-14, H-50 | checked | not applicable
 17 | [A-09](#a-09) Resolve each acceptance review to executed cases and accountable inputs | A-06, A-07, A-08 | checked | not applicable
-18 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, X-01, X-02 | planned | not applicable
+17 | [E-20](#e-20) Check a new application mix and include host preparation in repayment | D-14, R-14, R-16 | implemented | untested
+18 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, X-01, X-02 | planned | not applicable
 19 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -1733,10 +1734,10 @@ Related work includes REV-4, DSC-089.
 
 - [`build.md`](../../../docs/implementation/audit/build.md)
 - [`build-22ee979.json`](../../../docs/implementation/audit/evidence/build-22ee979.json)
-- [`assemble`](../../../docs/implementation/audit/candidate.py#L123)
+- [`assemble`](../../../docs/implementation/audit/candidate.py#L153)
 - [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
 - [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
-- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L31)
+- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L44)
 - [`build-267148e.json`](../../../docs/implementation/audit/evidence/build-267148e.json)
 
 ### H-43
@@ -2027,7 +2028,7 @@ Review [all 20 criteria](graph.html#A-08) in this group.
 - [`installed_record`](../../../docs/implementation/audit/plan.py#L233)
 - [`verify_graph.py`](../../../docs/implementation/audit/verify_graph.py)
 - [`test_exact_transfer_receipt_binds_one_reviewed_case_per_criterion`](../../../tests/test_audit_transfer_observe.py#L14)
-- [`test_mismatched_or_incomplete_observation_is_rejected`](../../../tests/test_audit_transfer_observe.py#L25)
+- [`test_mismatched_or_incomplete_observation_is_rejected`](../../../tests/test_audit_transfer_observe.py#L29)
 - [`test_installed_observations_resolve_to_exact_parameter_variants`](../../../tests/test_audit_plan.py#L167)
 
 ### A-09
@@ -2165,3 +2166,20 @@ Related work includes DSC-089, DSC-084.
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
 - [`main`](../../../examples/stockroom/run.py#L75)
 - [`main`](../../../examples/digit_search/lookup.py#L66)
+
+### R-16
+
+**Identify the candidate after the independent application review**
+
+Produce identical wheel bytes directly and via each normalized source archive. Check payloads, installation target and license. Make both historical and current checks reproducible.
+
+The local c5d2660 build retains version 0.3.0. Identify development products by digest. The 267148e observations have different inputs.
+
+Related work includes REV-4, DEP-004, DSC-090.
+
+- [`build-current.md`](../../../docs/implementation/audit/build-current.md)
+- [`validate`](../../../docs/implementation/audit/candidate.py#L240)
+- [`build-c5d2660.json`](../../../docs/implementation/audit/evidence/build-c5d2660.json)
+- [`rebuild.sh`](../../../docs/implementation/audit/rebuild.sh)
+- [`test_record_binds_sources_generated_members_and_both_wheels`](../../../tests/test_audit_candidate.py#L15)
+- [`test_one_replaced_member_cannot_pass_as_an_independent_rebuild`](../../../tests/test_audit_candidate.py#L44)

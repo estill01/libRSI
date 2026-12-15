@@ -1,4 +1,7 @@
-# Reproduce the candidate pair
+# Reproduce the earlier 267148e pair
+
+The [new candidate](build-current.md) includes later ranking, request mix
+and capped control changes. The commands below select the earlier build.
 
 The integrated [source revision](https://github.com/estill01/libRSI/commit/267148e610e7f9244bcbe1c519ed44dd69e2e427) is
 `267148e610e7f9244bcbe1c519ed44dd69e2e427`. Later review commits attach observations to that revision.
@@ -42,14 +45,14 @@ The script uses `umask 022` for package file modes inside its own private direct
 
 ~~~sh
 candidate=$(mktemp -d)/export
-sh docs/implementation/audit/rebuild.sh "$candidate"
-python -IB docs/implementation/audit/candidate.py --dist "$candidate/dist"
+sh docs/implementation/audit/rebuild.sh "$candidate" 267148e
+python -IB docs/implementation/audit/candidate.py --build 267148e --receipt-only --dist "$candidate/dist"
 ~~~
 
 The replay uses two separate extractions of the checked Git archive and retains new
 measurements in `$candidate/build.json`. Creation times and upstream archive hashes can differ.
 The two output hashes must match the table. Repeating this procedure in a third directory
 also passed. For a quick check without rebuilding, run
-`python -IB docs/implementation/audit/candidate.py`. It checks the reviewed receipt and the
-current input bytes only. The source archive intentionally omits audit reports and the
+`python -IB docs/implementation/audit/candidate.py --build 267148e --receipt-only`.
+It checks the earlier receipt and reports changed inputs separately. The source archive intentionally omits audit reports and the
 repository test suite. Use the complete checkout for the independent checks.

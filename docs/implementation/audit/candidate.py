@@ -17,7 +17,7 @@ import tarfile
 import zlib
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 from zipfile import ZipFile
 
 type Row = dict[str, Any]
@@ -53,6 +53,32 @@ AUDIT = "tests/block26_release_audit.py"
 NORMALIZER = "tools/reproducible_sdist.py"
 
 
+class Target(NamedTuple):
+    revision: str
+    source: str
+    digests: dict[str, str]
+    members: int
+    files: int
+    receipt: Path
+    pin: str
+
+
+# Keep the original Python defaults for callers checking historical observations.
+PREVIOUS = Target(REVISION, SOURCE, DIGESTS, 365, 902, RECEIPT, PIN)
+CURRENT = Target(
+    "c5d26605f8cd8fe6e29583e8fcfc829fe052d2c6",
+    "eda39dd6cefbe8c98d97ed619254a8cc20924e969a78e6de77dfa4cf66bc4597",
+    {
+        WHEEL: "61508691a677fa928ecdcf11b9fb00df838a0f690519bb8c8268ce6bc3f3a49f",
+        SDIST: "588c642ef81f23739cf20ee6a939413b4e5cf99e80a29e61bf6c7ababd8bc968",
+    },
+    366,
+    903,
+    HERE / "evidence/build-c5d2660.json",
+    "a59cda8feed863613da01e69f9da6a5a7f31094fcbbbd2a298e39b3dda6b1870",
+)
+
+
 def require(condition: object, reason: str) -> None:
     if not condition:
         raise ValueError(reason)
@@ -69,12 +95,16 @@ def fingerprint(values: dict[str, str]) -> str:
     ).hexdigest()
 
 
-def read_tar(path: Path, *, prefix: str = "", git: bool = False) -> dict[str, str]:
+def read_tar(
+    path: Path, *, prefix: str = "", git: bool = False, target: Target = PREVIOUS
+) -> dict[str, str]:
     """Index regular files in local build output. Never extract or follow links."""
     inventory: dict[str, str] = {}
     with tarfile.open(path) as archive:
         if git:
-            require(archive.pax_headers.get("comment") == REVISION, "different archive revision")
+            require(
+                archive.pax_headers.get("comment") == target.revision, "different archive revision"
+            )
         for obj in archive:
             if obj.isdir():
                 continue
@@ -98,11 +128,11 @@ def read_tar(path: Path, *, prefix: str = "", git: bool = False) -> dict[str, st
     return inventory
 
 
-def artifacts(directory: Path) -> dict[str, str]:
+def artifacts(directory: Path, target: Target = PREVIOUS) -> dict[str, str]:
     values = {
         path.name: sha(path) for path in directory.iterdir() if path.suffix in {".whl", ".gz"}
     }
-    require(values == DIGESTS, "unexpected or changed distribution")
+    require(values == target.digests, "unexpected or changed distribution")
     return values
 
 
@@ -120,15 +150,15 @@ def check_payload(
     return entries
 
 
-def assemble(directory: Path) -> Row:
+def assemble(directory: Path, target: Target = PREVIOUS) -> Row:
     require(
-        (directory / "head").read_text().strip() == REVISION
-        and sha(directory / "source.tar") == SOURCE,
+        (directory / "head").read_text().strip() == target.revision
+        and sha(directory / "source.tar") == target.source,
         "different source snapshot",
     )
-    source = read_tar(directory / "source.tar", git=True)
+    source = read_tar(directory / "source.tar", git=True, target=target)
     dist = directory / "dist"
-    hashes = artifacts(dist)
+    hashes = artifacts(dist, target)
     meta_reports = []
     epoch = int((directory / "epoch").read_text())
     entries = read_tar(dist / SDIST, prefix="librsi-0.3.0/")
@@ -146,7 +176,7 @@ def assemble(directory: Path) -> Row:
     for stage in ("first", "second"):
         root = directory / stage
         require(
-            artifacts(root / "dist") == json.loads((root / "audit.json").read_bytes()),
+            artifacts(root / "dist", target) == json.loads((root / "audit.json").read_bytes()),
             "MIT audit receipt mismatch",
         )
         raw = root / "raw"
@@ -168,7 +198,7 @@ def assemble(directory: Path) -> Row:
             dict(
                 raw_sdist=expected["input_sha256"],
                 direct_wheel=sha(raw / WHEEL),
-                rebuilt=artifacts(root / "dist"),
+                rebuilt=artifacts(root / "dist", target),
             )
         )
     env = dict(
@@ -182,8 +212,8 @@ def assemble(directory: Path) -> Row:
     )
     return dict(
         schema="librsi.build/v1",
-        revision=REVISION,
-        archive=SOURCE,
+        revision=target.revision,
+        archive=target.source,
         environment=env,
         epoch=epoch,
         umask="022",
@@ -207,19 +237,19 @@ def changed(root: Path, inputs: dict[str, str]) -> list[str]:
     )
 
 
-def validate(record: Row) -> None:
+def validate(record: Row, target: Target = PREVIOUS) -> None:
     require(
         record["schema"] == "librsi.build/v1"
-        and record["archive"] == SOURCE
-        and record["revision"] == REVISION
+        and record["archive"] == target.source
+        and record["revision"] == target.revision
         and record["license"] == "MIT",
         "wrong candidate",
     )
     require(
-        record["artifacts"] == DIGESTS
+        record["artifacts"] == target.digests
         and len(record["builds"]) == 2
         and all(
-            b["direct_wheel"] == DIGESTS[WHEEL] and b["rebuilt"] == DIGESTS
+            b["direct_wheel"] == target.digests[WHEEL] and b["rebuilt"] == target.digests
             for b in record["builds"]
         ),
         "build disagreement",
@@ -228,8 +258,8 @@ def validate(record: Row) -> None:
     files = {k: v for k, v in inputs.items() if k not in (AUDIT, NORMALIZER)}
     require(
         set(record["generated"]) == GENERATED
-        and record["members"] == sum(k.startswith("src/librsi/") for k in files) == 365
-        and record["source_files"] == len(files) == 902
+        and record["members"] == sum(k.startswith("src/librsi/") for k in files) == target.members
+        and record["source_files"] == len(files) == target.files
         and record["sdist_files"] == len(files) + len(GENERATED)
         and fingerprint({**files, **record["generated"]}) == record["payload"],
         "incomplete payload",
@@ -240,11 +270,11 @@ def validate(record: Row) -> None:
     )
 
 
-def reviewed() -> Row:
-    raw = RECEIPT.read_bytes()
-    require(hashlib.sha256(raw).hexdigest() == PIN, "unreviewed build receipt")
+def reviewed(target: Target = PREVIOUS) -> Row:
+    raw = target.receipt.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == target.pin, "unreviewed build receipt")
     record: Row = json.loads(raw)
-    validate(record)
+    validate(record, target)
     return record
 
 
@@ -252,18 +282,30 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assemble", type=Path)
     parser.add_argument("--dist", type=Path, help="also verify a rebuilt or copied pair")
+    targets = {item.revision[:7]: item for item in (CURRENT, PREVIOUS)}
+    parser.add_argument("--build", choices=targets, default=CURRENT.revision[:7])
+    parser.add_argument(
+        "--receipt-only",
+        action="store_true",
+        help="check historical records without comparing working files",
+    )
     args = parser.parse_args()
+    target = targets[args.build]
     if args.assemble:
-        row = assemble(args.assemble)
-        validate(row)
+        row = assemble(args.assemble, target)
+        validate(row, target)
         print(json.dumps(row, sort_keys=True, indent=2))
         return
-    row = reviewed()
+    row = reviewed(target)
     edits = changed(ROOT, row["inputs"])
-    require(not edits, f"changed build inputs: {edits}")
+    if not args.receipt_only:
+        require(not edits, f"changed build inputs: {edits}")
     if args.dist:
-        artifacts(args.dist)
-    print(f"Verified {REVISION} and {len(row['inputs'])} build inputs")
+        artifacts(args.dist, target)
+    print(
+        f"Verified build receipt for {target.revision}. "
+        f"{len(edits)} of {len(row['inputs'])} inputs differ from this checkout."
+    )
     if args.dist:
         print("Both artifacts match the reviewed build.")
 

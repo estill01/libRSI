@@ -14,7 +14,11 @@ REPORT = observer.HERE / "evidence/transfer-checks-267148e.json"
 def test_exact_transfer_receipt_binds_one_reviewed_case_per_criterion(tmp_path: Path) -> None:
     record = observer.read_report(observer.HERE.parents[2], REPORT, PIN)
     assert record["tests"] == dict.fromkeys(observer.selection().values(), 1)
-    assert not record["changes"]
+    # This is evidence on the preceding wheel. Recompute drift for every recorded path.
+    assert "src/librsi/objectives.py" in record["changes"]
+    assert record["changes"] == observer.helper("candidate").changed(
+        observer.HERE.parents[2], json.loads(REPORT.read_bytes())["inputs"]
+    )
     changed = tmp_path / REPORT.name
     changed.write_bytes(REPORT.read_bytes() + b" ")
     with pytest.raises(ValueError, match="unreviewed"):

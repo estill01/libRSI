@@ -14,7 +14,20 @@ from docs.implementation.audit import candidate as c
 
 def test_record_binds_sources_generated_members_and_both_wheels() -> None:
     receipt = c.reviewed()
-    assert c.changed(c.ROOT, receipt["inputs"]) == []
+    changes = c.changed(c.ROOT, receipt["inputs"])
+    assert "src/librsi/objectives.py" in changes
+    latest = c.reviewed(c.CURRENT)
+    assert not c.changed(c.ROOT, latest["inputs"])
+    assert latest["members"] == 366 and latest["sdist_files"] == 911
+    assert len(latest["inputs"]) == 905
+    with pytest.raises(ValueError, match="wrong candidate"):
+        c.validate(latest)
+    with pytest.raises(ValueError, match="wrong candidate"):
+        c.validate(receipt, c.CURRENT)
+    mixed = deepcopy(latest)
+    mixed["artifacts"] = receipt["artifacts"]
+    with pytest.raises(ValueError, match="disagreement"):
+        c.validate(mixed, c.CURRENT)
     assert receipt["members"] == 365 and receipt["sdist_files"] == 910
     assert len(receipt["inputs"]) == 904
     for key in (c.WHEEL, c.SDIST):

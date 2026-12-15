@@ -1117,6 +1117,7 @@
         "R-13",
         "R-14",
         "R-15",
+        "R-16",
         "X-01",
         "X-02"
       ],
@@ -3108,7 +3109,8 @@
       "title": "Check a new application mix and include host preparation in repayment",
       "needs": [
         "D-14",
-        "R-14"
+        "R-14",
+        "R-16"
       ],
       "state": "implemented",
       "links": [
@@ -3124,6 +3126,32 @@
         "examples/digit_search/lookup.py::main"
       ],
       "effect": "untested"
+    },
+    "R-16": {
+      "title": "Identify the candidate after the independent application review",
+      "needs": [
+        "R-14",
+        "H-49",
+        "D-14",
+        "H-50"
+      ],
+      "state": "checked",
+      "links": [
+        "REV-4",
+        "DEP-004",
+        "DSC-090"
+      ],
+      "acceptance": "Produce identical wheel bytes directly and via each normalized source archive. Check payloads, installation target and license. Make both historical and current checks reproducible.",
+      "limit": "The local c5d2660 build retains version 0.3.0. Identify development products by digest. The 267148e observations have different inputs.",
+      "refs": [
+        "docs/implementation/audit/build-current.md",
+        "docs/implementation/audit/candidate.py::validate",
+        "docs/implementation/audit/evidence/build-c5d2660.json",
+        "docs/implementation/audit/rebuild.sh",
+        "tests/test_audit_candidate.py::test_record_binds_sources_generated_members_and_both_wheels",
+        "tests/test_audit_candidate.py::test_one_replaced_member_cannot_pass_as_an_independent_rebuild"
+      ],
+      "effect": "not applicable"
     }
   }
 }
