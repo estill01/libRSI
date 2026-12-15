@@ -1,0 +1,163 @@
+"""Safe finite knob discovery on explicitly registered, trusted local functions."""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import inspect
+import marshal
+import sys
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any, Literal, get_args, get_origin
+
+from ..experimental.evidence import _name
+from ..identity import FrozenMap, digest
+from ..search import Space
+from ._cases import Case, _safe
+
+type Fn = Callable[..., Any]
+
+
+def signature(fn: Fn) -> inspect.Signature:
+    if not callable(fn) or any(
+        check(f)
+        for f in (fn, type(fn).__call__)
+        for check in (
+            inspect.isgeneratorfunction,
+            inspect.isasyncgenfunction,
+            inspect.iscoroutinefunction,
+        )
+    ):
+        raise TypeError("register a synchronous callable returning an ordinary result")
+    # Never evaluate string annotations to discover options.
+    if sys.version_info >= (3, 14):
+        from annotationlib import Format
+
+        return inspect.signature(fn, annotation_format=Format.STRING)
+    return inspect.signature(fn, eval_str=False)
+
+
+def _literal(annotation: Any) -> tuple[Any, ...]:
+    if isinstance(annotation, str) and len(annotation) < 4096:
+        try:
+            node = ast.parse(annotation, mode="eval").body
+            if not isinstance(node, ast.Subscript) or ast.unparse(node.value) not in (
+                "Literal",
+                "typing.Literal",
+            ):
+                return ()
+            values = ast.literal_eval(node.slice)
+        except (ValueError, SyntaxError, RecursionError, TypeError):
+            return ()
+        options = values if isinstance(values, tuple) else (values,)
+    elif get_origin(annotation) is Literal:
+        options = get_args(annotation)
+    else:
+        return ()
+    if not 2 <= len(options) <= 256 or any(
+        type(v) not in (int, bool, str, type(None)) for v in options
+    ):
+        return ()
+    return tuple(options)
+
+
+def parameters(fn: Fn) -> FrozenMap:
+    """Identify finite keyword-only Literal choices. Other knobs require explicit space."""
+    options = {}
+    for name, p in signature(fn).parameters.items():
+        if p.kind == p.KEYWORD_ONLY and p.default is not p.empty:
+            values = _literal(p.annotation)
+            if values and any(type(p.default) is type(v) and p.default == v for v in values):
+                options[name] = values
+    return FrozenMap(options)
+
+
+def _fingerprint(fn: Fn) -> str:
+    code = getattr(fn, "__code__", None)
+    defaults = getattr(fn, "__defaults__", None)
+    keywords = getattr(fn, "__kwdefaults__", None)
+    _safe((defaults, keywords), [1 << 20])
+    return hashlib.sha256(marshal.dumps((code, defaults, keywords), 2)).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class Binding:
+    function: Fn
+    options: Mapping[str, Fn]
+    domain: Space
+    initial: FrozenMap
+    revision: str
+    implementation_root: str
+    live: Callable[[], None]
+
+    def select(self, config: Mapping[str, Any]) -> tuple[Fn, dict[str, Any]]:
+        values = self.domain.validate(config).to_dict()
+        if self.options:
+            return self.options[values["method"]], {}
+        return self.function, values
+
+
+def bind_function(
+    fn: Fn,
+    *,
+    alternatives: Mapping[str, Fn] | None,
+    space: Space | Mapping[str, Any] | None,
+    initial: Mapping[str, Any] | None,
+    version: str | None,
+    scorer: Fn | None,
+) -> Binding:
+    sig = signature(fn)
+    options = {}
+    if alternatives is not None:
+        if (
+            not alternatives
+            or "current" in alternatives
+            or space is not None
+            or initial is not None
+        ):
+            raise ValueError("choose distinct function alternatives or one parameter space")
+        options = {"current": fn, **{_name(k): v for k, v in alternatives.items()}}
+        if len(set(map(id, options.values()))) != len(options):
+            raise ValueError("a repeated function cannot be a separate alternative")
+        domain = Space({"method": tuple(options)})
+        base = domain.validate({"method": "current"})
+    else:
+        if space is None:
+            space = parameters(fn)
+        if not space:
+            raise ValueError("no finite Literal options found, supply space or alternatives")
+        domain = space if isinstance(space, Space) else Space(space)
+        controls: dict[str, Any] = {}
+        for key in domain:
+            p = sig.parameters.get(key)
+            if p is None or p.kind not in (p.KEYWORD_ONLY, p.POSITIONAL_OR_KEYWORD):
+                raise ValueError("tuning parameters must be named callable arguments")
+            if domain[key].when and p.default is p.empty:
+                raise ValueError("a conditional parameter requires a callable default")
+            if p.default is not p.empty and domain[key].active(controls):
+                controls[key] = p.default
+        base = domain.validate(controls if initial is None else initial)
+    callbacks = list(options.values()) if options else [fn]
+    if scorer is not None:
+        signature(scorer).bind(None, None)
+        callbacks.append(scorer)
+    stamps = [_fingerprint(f) for f in callbacks]
+    if version is None and any(not inspect.isfunction(f) for f in callbacks):
+        raise ValueError("register a version covering all opaque callable implementations")
+    revision = _name(version) if version is not None else digest(stamps)
+
+    def check() -> None:
+        if stamps != [_fingerprint(f) for f in callbacks]:
+            raise ValueError("callable code or defaults changed after planning")
+
+    return Binding(fn, options, domain, base, revision, digest(stamps), check)
+
+
+def validate_calls(binding: Binding, cases: Sequence[Case]) -> None:
+    """Check alternate signatures before dispatch. No call is made here."""
+    for alt in binding.options.values():
+        sig = signature(alt)
+        for case in cases:
+            args, kwargs = case.arguments()
+            sig.bind(*args, **kwargs)

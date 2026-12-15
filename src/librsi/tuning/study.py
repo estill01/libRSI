@@ -1,0 +1,376 @@
+"""Minimal local comparisons over the native autonomous engine. Nothing deploys here."""
+
+from __future__ import annotations
+
+import hmac
+import re
+import secrets
+import threading
+import time
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from itertools import islice
+from statistics import median
+from tempfile import TemporaryDirectory
+from typing import Any
+
+from ..autonomous import RSI, Budget, Objective, Result, Target
+from ..experimental.evidence import _name
+from ..experimental.statistics import _number
+from ..identity import FrozenMap, digest
+from ..resources import BudgetExceeded, Cancelled, Ledger
+from ..search import Proposal, Real, SearchContext, Space, Strategy
+from ._binding import Binding, Fn, bind_function, signature, validate_calls
+from ._cases import Case, Roster, bind
+
+type Measure = Callable[[Any, Case], Mapping[str, float]]
+type Check = Callable[[], None]
+
+
+def _goal(objective: Objective | str | None, roster: Roster, measure: Measure | None) -> Objective:
+    if objective is None:
+        if measure is not None:
+            raise ValueError("specify the direction and metric for a custom measurement")
+        goal = Objective(minimize="elapsed_ns")
+    else:
+        goal = Objective.interpret(objective)
+        if isinstance(objective, str) and not re.fullmatch(
+            r"(?:increase|maximize|reduce|minimize|decrease)\s+[A-Za-z_][A-Za-z0-9_.-]*",
+            objective.strip(),
+            re.I,
+        ):
+            raise ValueError("specify a directional objective or use goal intake")
+    if "matches_reference" in goal.priorities or any(
+        k == "matches_reference" for k, _, _ in goal.rules
+    ):
+        raise ValueError("reference validation is a protected condition")
+    fields = set(goal.priorities) | {k for k, _, _ in goal.rules}
+    if measure is None and (fields != {"elapsed_ns"} or not roster.labeled):
+        raise ValueError("supply an independent measurement or reference answers for timed cases")
+    if roster.labeled:
+        goal = replace(goal, constraints=(*goal.constraints, "matches_reference == 1"))
+    return goal
+
+
+def _same(expected: Any, value: Any) -> bool:
+    """Check built-in values without accepting booleans as integer answers."""
+    if type(expected) is not type(value):
+        return False
+    if type(expected) in (list, tuple):
+        return len(value) == len(expected) and all(
+            _same(x, y) for x, y in zip(expected, value, strict=True)
+        )
+    if type(expected) is dict:
+        return expected.keys() == value.keys() and all(
+            _same(v, value[k]) for k, v in expected.items()
+        )
+    return bool(expected == value)
+
+
+def _measure(
+    binding: Binding, roster: Roster, judge: Measure | None, repeats: int, check: Check
+) -> Callable[..., dict[str, float]]:
+    def evaluate(configuration: FrozenMap, token: FrozenMap, *, ledger: Ledger) -> dict[str, float]:
+        fn, knobs = binding.select(configuration)
+        samples = []
+        matched = True
+        for i in range(repeats):
+            check()
+            if i:
+                ledger.charge(compute_units=1)
+            case = roster.copy(token)
+            args, kwargs = case.arguments()
+            ledger.check()
+            before = time.perf_counter_ns()
+            value = fn(*args, **kwargs, **knobs)
+            elapsed = time.perf_counter_ns() - before
+            check()
+            ledger.check()
+            reference = roster.copy(token)
+            if reference.labeled:
+                matched &= _same(reference.expected, value)
+            measured = judge(value, reference) if judge is not None else {}
+            check()
+            if not isinstance(measured, Mapping):
+                raise ValueError("measurement must return named metrics")
+            metrics = dict(measured)
+            if {"elapsed_ns", "matches_reference"}.intersection(metrics):
+                raise ValueError("a measurement cannot supply protected observations")
+            metrics["elapsed_ns"] = elapsed
+            samples.append(metrics)
+        result = {k: float(median(_number(s[k]) for s in samples)) for k in samples[0]}
+        if roster.labeled:
+            result["matches_reference"] = float(matched)
+        return result
+
+    return evaluate
+
+
+@dataclass(frozen=True, slots=True)
+class Recommendation:
+    """The native receipt, baseline and qualified configuration, if one survived."""
+
+    plan: FrozenMap
+    result: Result
+
+    @property
+    def config(self) -> FrozenMap | None:
+        if (
+            self.result.disposition == "qualified"
+            and self.result.improvements["qualification"]["accepted"]
+        ):
+            return self.result.best_candidate
+        return None
+
+    @property
+    def fallback(self) -> FrozenMap:
+        return self.result.active
+
+    def net_lower(
+        self,
+        *,
+        uses: int,
+        value_per_unit: float,
+        investigation_cost: float,
+        per_use_cost: float = 0.0,
+    ) -> float | None:
+        """Price the primary lower limit at a stated volume. No deployment authority."""
+        if (
+            type(uses) is not int
+            or uses < 0
+            or any(_number(x) < 0 for x in (value_per_unit, investigation_cost, per_use_cost))
+        ):
+            raise ValueError("use nonnegative volume and prices")
+        if self.config is None:
+            return None
+        primary = self.plan["objective"]["priorities"][0]
+        lower = self.result.improvements["qualification"]["metrics"][primary]["lower"]
+        return _number(uses * (lower * value_per_unit - per_use_cost) - investigation_cost)
+
+
+@dataclass(slots=True)
+class _Attempt:
+    gate: threading.Lock = field(default_factory=threading.Lock)
+    cancelled: threading.Event = field(default_factory=threading.Event)
+    started: bool = False
+    result: Recommendation | None = None
+
+    def check(self) -> None:
+        if self.cancelled.is_set():
+            raise Cancelled("local comparison cancelled")
+
+
+@dataclass(frozen=True, slots=True)
+class Trial:
+    """A single-use, recommendation-only comparison with an inspectable plan."""
+
+    plan: FrozenMap
+    _run: Callable[[], Result] = field(repr=False)
+    _check: Check = field(repr=False)
+    _attempt: _Attempt = field(repr=False)
+
+    def cancel(self) -> None:
+        """Prevent further local dispatch. Already running host code must return."""
+        self._attempt.cancelled.set()
+
+    def run(self) -> Recommendation:
+        """Authorize this local comparison on the prepared inputs only."""
+        attempt = self._attempt
+        self._check()
+        with attempt.gate:
+            if attempt.result is not None:
+                return attempt.result
+            if attempt.started:
+                raise RuntimeError("comparison already started or interrupted")
+            if not self.plan["ready"]:
+                raise BudgetExceeded("insufficient budget for the planned comparison")
+            attempt.started = True
+        result = self._run()
+        self._check()
+        with attempt.gate:
+            attempt.result = Recommendation(self.plan, result)
+            return attempt.result
+
+    def choice(self) -> FrozenMap:
+        """Check freshness before returning a recommendation or the existing baseline."""
+        self._check()
+        result = self._attempt.result
+        if result is None:
+            raise RuntimeError("complete the comparison first")
+        return result.config or result.fallback
+
+
+@dataclass(frozen=True, slots=True)
+class _Guarded:
+    source: Strategy
+    check: Check
+
+    def propose(self, context: SearchContext) -> Mapping[str, Any] | Proposal | None:
+        self.check()
+        proposal = self.source.propose(context)
+        self.check()
+        return proposal
+
+
+def _scores(actual: Mapping[str, float], token: FrozenMap) -> Mapping[str, float]:
+    return actual
+
+
+def prepare(
+    function: Fn,
+    cases: Sequence[Case],
+    *,
+    qualification: Sequence[Case] | None = None,
+    alternatives: Mapping[str, Fn] | None = None,
+    space: Space | Mapping[str, Any] | None = None,
+    initial: Mapping[str, Any] | None = None,
+    objective: Objective | str | None = None,
+    measure: Measure | None = None,
+    name: str | None = None,
+    version: str | None = None,
+    trials: int = 8,
+    budget: Budget | None = None,
+    repeats: int | None = None,
+    seed: int = 0,
+    search: str | Sequence[str] | None = None,
+    strategies: Mapping[str, Strategy] | None = None,
+    profile: RSI | None = None,
+    case_key: bytes | None = None,
+    run_id: str | None = None,
+) -> Trial:
+    """Plan a pure callable experiment without invoking it, a scorer or any proposal source.
+
+    Cases and outputs stay in memory. A persistent profile needs a stable private
+    case key and host revision covering all callables and measurement semantics.
+    """
+    if type(trials) is not int or not 1 <= trials <= 4096:
+        raise ValueError("supply a positive challenger count of at most 4096")
+    if profile is not None and (not isinstance(profile, RSI) or not version or case_key is None):
+        raise ValueError("persistent studies require a profile, version and private case key")
+    if case_key is not None and (type(case_key) is not bytes or len(case_key) < 32):
+        raise ValueError("supply at least 32 private bytes for case identities")
+    if strategies and (version is None or budget is None):
+        raise ValueError("register a strategy version and its explicit resource allowance")
+    if run_id is not None:
+        _name(run_id)
+    if repeats is None:
+        repeats = 1 if measure is not None else 3
+    if type(repeats) is not int or not 1 <= repeats <= 101 or measure is not None and repeats != 1:
+        raise ValueError("use 1 to 101 repeats for timing, one for custom measurement")
+    key = case_key or secrets.token_bytes(32)
+    binding = bind_function(
+        function,
+        alternatives=alternatives,
+        space=space,
+        initial=initial,
+        version=version,
+        scorer=measure,
+    )
+    roster = bind(
+        cases,
+        qualification,
+        signature=signature(function),
+        knobs={} if binding.options else binding.initial,
+        names=() if binding.options else tuple(binding.domain),
+        key=key,
+    )
+    validate_calls(binding, tuple(roster.cases.values()))
+    goal = _goal(objective, roster, measure)
+    component = _name(name if name is not None else getattr(function, "__name__", "callable"))
+    if search is None:
+        search = "adaptive" if any(isinstance(d, Real) for d in binding.domain.values()) else "grid"
+    if not isinstance(search, str):
+        search = tuple(search)
+    if not any(isinstance(d, Real) for d in binding.domain.values()):
+        trials = sum(1 for _ in islice(binding.domain.grid(), trials + 1)) - 1
+        if trials <= 0:
+            raise ValueError("the registered search space has no challenger")
+    if budget is None:
+        budget = Budget(evaluations=trials + 3, model_calls=0, tokens=0, max_cost_usd=0)
+    if not isinstance(budget, Budget):
+        raise TypeError("use a native Budget")
+    cap = min(budget.evaluations, trials + 3)
+    if budget.compute_units is not None:
+        affordable = (int(budget.compute_units) // repeats - 2 * len(roster.qualification)) // len(
+            roster.development
+        )
+        cap = min(cap, max(0, affordable) + 2)
+    maximum = (
+        (1 + max(0, cap - 3)) * len(roster.development) + 2 * len(roster.qualification)
+    ) * repeats
+    if budget.compute_units is None:
+        budget = replace(budget, compute_units=maximum)
+    budget = replace(budget, evaluations=cap)
+    attempt = _Attempt()
+
+    def check() -> None:
+        attempt.check()
+        binding.live()
+
+    target = Target(
+        component,
+        binding.initial,
+        binding.domain,
+        _measure(binding, roster, measure, repeats, check),
+        binding.revision,
+        "local-callable",
+    )
+    kwargs: dict[str, Any] = dict(
+        target=target,
+        objective=goal,
+        evaluator=_scores,
+        development_cases=roster.development,
+        qualification_cases=roster.qualification,
+        group_key="group",
+        scorer_id=digest(
+            [
+                "tuning-v1",
+                binding.revision,
+                binding.implementation_root,
+                hmac.digest(key, b"librsi/identity/v1", "sha256").hex(),
+                repeats,
+                roster.labeled,
+            ]
+        ),
+        budget=budget,
+        seed=seed,
+        transfer=False,
+        adoption="recommend",
+        run_id=run_id,
+        search=search,
+        strategies={k: _Guarded(v, check) for k, v in strategies.items()} if strategies else None,
+    )
+    preview = (profile or RSI.open(".")).plan(**kwargs)
+    if (
+        repeats > 1
+        and budget.compute_units is not None
+        and budget.compute_units < repeats * preview["minimum_samples"]
+    ):
+        preview["blockers"].append("insufficient-repeat-budget")
+    preview.update(
+        ready=not preview["blockers"],
+        component=component,
+        revision=binding.revision,
+        implementation_root=binding.implementation_root,
+        initial=binding.initial,
+        space=binding.domain.to_dict(),
+        groups=roster.groups,
+        repeats=repeats,
+        maximum_calls=maximum,
+        search=search,
+        workload_root=digest([roster.development, roster.qualification]),
+        persistence=profile is not None,
+    )
+
+    def execute() -> Result:
+        if profile is not None:
+            return profile.improve(**kwargs)
+        with TemporaryDirectory(prefix="librsi-") as directory:
+            return RSI.open(directory).improve(**kwargs)
+
+    return Trial(FrozenMap(preview), execute, check, attempt)
+
+
+def tune(function: Fn, cases: Sequence[Case], **options: Any) -> Recommendation:
+    """Authorize one local comparison. See prepare to inspect limits first."""
+    return prepare(function, cases, **options).run()

@@ -25,11 +25,10 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. D-03, X-03, X-04
-2. D-04, D-05, X-05
-3. E-05, R-01
-4. R-02
-5. R-03
+1. D-04, D-05, X-03, X-04
+2. E-05, R-01, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -51,7 +50,7 @@ Wave | Task | Needs | State | Effect
 2 | [H-07](#h-07) Reconcile invoices from receipts | A-01 | checked | not applicable
 2 | [H-08](#h-08) Recover interrupted application | A-01 | checked | not applicable
 2 | [H-10](#h-10) Incremental durable reads | A-01 | measured | benefit
-3 | [D-03](#d-03) Run an independent comparison | D-02, H-02, H-03 | active | not applicable
+3 | [D-03](#d-03) Run an independent comparison | D-02, H-02, H-03 | checked | not applicable
 3 | [D-06](#d-06) Locate hotspots in an existing trusted workload | D-01, D-02 | checked | not applicable
 3 | [E-03](#e-03) Freeze recursion comparison | E-01 | reviewed | not applicable
 3 | [E-06](#e-06) Repeat the contextual routing study | H-01, A-05 | measured | adverse
@@ -77,8 +76,8 @@ Wave | Task | Needs | State | Effect
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
 3 | [X-02](#x-02) Challenge the portable contract | H-06 | checked | not applicable
-4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | planned | not applicable
-4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | planned | not applicable
+4 | [D-04](#d-04) Connect project evidence | D-01, D-03 | active | not applicable
+4 | [D-05](#d-05) Verify replaceable providers | D-03, H-05 | active | not applicable
 4 | [E-04](#e-04) Measure the value of recursion | E-03 | measured | adverse
 4 | [H-18](#h-18) Keep field evidence and authorization distinct | X-01 | checked | not applicable
 4 | [H-24](#h-24) Consolidate transfer evidence without hiding earlier losses | H-11 | checked | not applicable
@@ -367,9 +366,19 @@ Related work includes DSC-012, DSC-013, B37.
 
 Turn a selected target into bounded local comparison and validate the frozen winner on disjoint families with guardrails and a fallback.
 
-Hosts supply trusted methods and independent outcomes. No automatic external changes.
+Only registered, trusted pure callables. Cancellation fences later dispatch. Results are recommendations. Clocks, unobserved dependency drift and true group independence need host checks.
 
 Related work includes B4, B17, B19, B22.
+
+- [`tuning.md`](../../../docs/tuning.md)
+- [`prepare`](../../../src/librsi/tuning/study.py#L219)
+- [`test_plan_discovers_literal_choices_then_tests_only_a_frozen_winner_on_unseen_groups`](../../../tests/test_tuning_study.py#L16)
+- [`test_held_out_failure_retains_priced_incumbent_and_cannot_trigger_reranking`](../../../tests/test_tuning_study.py#L51)
+- [`test_defaults_time_exact_answers_on_copies_and_never_accept_a_fast_boolean`](../../../tests/test_tuning_study.py#L73)
+- [`test_persistent_replay_excludes_arguments_answers_and_family_names`](../../../tests/test_tuning_study.py#L113)
+- [`test_repeated_inputs_changed_labels_and_correlated_group_cannot_buy_evidence`](../../../tests/test_tuning_study.py#L149)
+- [`test_budget_refusal_precedes_execution_and_stale_defaults_invalidate_the_plan`](../../../tests/test_tuning_study.py#L180)
+- [`test_cancellation_before_start_and_during_host_callback_prevent_further_dispatch`](../../../tests/test_tuning_study.py#L195)
 
 ### D-04
 

@@ -730,7 +730,7 @@
         "H-02",
         "H-03"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "B4",
         "B17",
@@ -738,8 +738,18 @@
         "B22"
       ],
       "acceptance": "Turn a selected target into bounded local comparison and validate the frozen winner on disjoint families with guardrails and a fallback.",
-      "limit": "Hosts supply trusted methods and independent outcomes. No automatic external changes.",
-      "refs": [],
+      "limit": "Only registered, trusted pure callables. Cancellation fences later dispatch. Results are recommendations. Clocks, unobserved dependency drift and true group independence need host checks.",
+      "refs": [
+        "docs/tuning.md",
+        "src/librsi/tuning/study.py::prepare",
+        "tests/test_tuning_study.py::test_plan_discovers_literal_choices_then_tests_only_a_frozen_winner_on_unseen_groups",
+        "tests/test_tuning_study.py::test_held_out_failure_retains_priced_incumbent_and_cannot_trigger_reranking",
+        "tests/test_tuning_study.py::test_defaults_time_exact_answers_on_copies_and_never_accept_a_fast_boolean",
+        "tests/test_tuning_study.py::test_persistent_replay_excludes_arguments_answers_and_family_names",
+        "tests/test_tuning_study.py::test_repeated_inputs_changed_labels_and_correlated_group_cannot_buy_evidence",
+        "tests/test_tuning_study.py::test_budget_refusal_precedes_execution_and_stale_defaults_invalidate_the_plan",
+        "tests/test_tuning_study.py::test_cancellation_before_start_and_during_host_callback_prevent_further_dispatch"
+      ],
       "effect": "not applicable"
     },
     "D-04": {
@@ -748,7 +758,7 @@
         "D-01",
         "D-03"
       ],
-      "state": "planned",
+      "state": "active",
       "links": [
         "B36",
         "B46"
@@ -764,7 +774,7 @@
         "D-03",
         "H-05"
       ],
-      "state": "planned",
+      "state": "active",
       "links": [
         "B2",
         "B14",

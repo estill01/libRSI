@@ -1,0 +1,125 @@
+# Improve an existing function locally
+
+Install libRSI on Python 3.12 to 3.14. Register a trusted, side-effect-free
+function and independent examples. No account, model or external endpoint
+is needed. For a function with keyword-only `Literal` choices, the smallest
+timing comparison is `tune(function, cases)`. Each `Case(value, answer)`
+supplies a required exact result. A result of `None` for the recommended
+configuration means keep the baseline.
+
+## A complete comparison
+
+This example optimizes encoded size and checks every decoded payload.
+The six development and four qualification inputs represent different
+messages. Use real independent families for consequential decisions.
+
+```python
+from typing import Literal
+import zlib
+
+from librsi.autonomous import Objective
+from librsi.tuning import Case, prepare
+
+def encode(payload, *, level: Literal[0, 1, 6, 9] = 0):
+    return zlib.compress(payload, level)
+
+def measure(encoded, case):
+    return {
+        "bytes": len(encoded),
+        "correct": int(zlib.decompress(encoded) == case.value),
+    }
+
+def messages(labels):
+    return [Case((word.encode() + b"\n") * (9000 // (len(word)+1)))
+            for word in labels]
+
+trial = prepare(
+    encode,
+    messages(["opened", "found", "waiting", "priority", "public", "done"]),
+    qualification=messages(["private", "checked", "shown", "meeting"]),
+    objective=Objective(minimize="bytes", constraints=["correct == 1"]),
+    measure=measure,
+)
+assert trial.plan["ready"] and trial.plan["maximum_calls"] == 32
+report = trial.run()
+print(report.config, report.result.disposition, report.result.resource_usage)
+print(trial.choice())
+```
+
+`prepare` validates the plan without invoking the function, scorer or
+proposal sources. Calling `run` authorizes the local comparison. The
+baseline, development attempts and two final arms share a single native
+budget. The plan permits four × six development calls and two × four
+qualification calls. Only the frozen winner and baseline reach the last
+four cases. A failure there cannot trigger another choice. The host
+decides whether to act. No source, serving configuration or running
+application is changed.
+
+## Other interfaces
+
+* Use `tune(fn, cases, **options)` for `prepare(fn, cases,
+  **options).run()`. Inspect `report.result.improvements` for the matched
+  differences and intervals. `report.fallback` is the incumbent.
+  `trial.choice()` rechecks the callable before returning the qualified
+  configuration or the fallback. A failed or cancelled comparison has
+  no choice.
+* Use `space={"size": [1, 2, 4]}` for explicit knobs. Defaults define
+  the incumbent unless `initial` is supplied. `parameters(fn)` discovers
+  only simple finite keyword-only `Literal` options with valid defaults.
+  Boolean switches, continuous bounds, operational permissions and
+  missing defaults need host input. Keep operational flags out of tuning.
+* Alternatively pass `alternatives={"linear": faster_fn}` for direct
+  substitutes with compatible arguments. The result uses `method`
+  with the baseline label `current`. Use `Case.call((a, b), {"mode": 1},
+  expected=answer)` for several arguments. Simple built-in literals,
+  string-keyed dictionaries and bytes are supported, with bounded depth
+  and total size. Every call receives a fresh copy.
+* Set `group` on each case to keep related inputs together. Omit
+  `qualification` to hold out the last third of unique groups, at least
+  two, in first occurrence order. Each side needs two groups at minimum.
+  Repeated inputs and cross-split family reuse are rejected. The host
+  must still supply truly independent examples. Chronological or grouped
+  data often warrants an explicit split and many more groups.
+* Measured objectives can use `"minimize work"`, `"maximize quality"`
+  or a native `Objective` with guardrails. For approximate predictions
+  keep answers in the independent scorer. Supplying `Case.expected`
+  means exact equality, including the result type. With only labeled
+  cases the default minimizes the median of three per-call elapsed
+  times and requires every answer to match. Host timings include
+  scheduler noise, cache and order effects. Recheck on representative
+  workloads before acting. No noisy timing claim follows from a tiny
+  difference.
+* The default requests up to eight challengers. Finite grids use only
+  available combinations. The plan can shrink to fit a native `Budget`.
+  Custom proposers need a version and explicit budget. The default
+  local plan allocates zero model calls, tokens or external spend.
+  Host code is trusted, with cooperative limits. `trial.cancel()`
+  stops later dispatch and cannot terminate arbitrary in-flight Python.
+  A failed callback interrupts the experiment. Do not retry side effects
+  as though they were pure measurements.
+* `report.net_lower(uses=100, value_per_unit=0.01, investigation_cost=20,
+  per_use_cost=0.3)` prices the lower limit on the primary improvement.
+  Include unsuccessful work and independent verification in investigation
+  cost. Use a common value unit. Account for implementation and monitoring
+  and check the [recursion decision](reuse.md) separately.
+
+## Evidence and replay
+
+By default the native investigation uses a temporary local profile.
+A trial instance reuses its completed result. To keep a journal, pass
+`profile=RSI.open(directory)`, a stable `name`, an explicit `version`
+covering all callbacks and dependencies, and a private `case_key` of at
+least 32 random bytes managed by the host. Preserve the same key and
+profile across restarts. The binding rejects a changed key. A matching
+request reuses its saved measurements. Changing the workload requires
+fresh independent evidence. The existing native journal owns exposure
+and recovery. Interrupted host calls may have to run again.
+
+Inputs, groups and answers are represented by keyed commitments. The
+local journal still stores metric values, labels, options and provider
+provenance. Keep these and any exported result private unless authorized.
+The checks cannot discover hidden mutation in a closure or a remote
+dependency. Version changes explicitly and review them before registration.
+
+Find candidates with [application inspection](understand.md),
+[local activity](activity.md) and [workload profiles](tuning-profile.md).
