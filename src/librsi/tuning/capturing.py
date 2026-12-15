@@ -18,10 +18,11 @@ from ..resources import Cancelled
 from ..search import Space
 from ._binding import bind_function, signature
 from ._cases import Case, _canonical, _commit
+from ._regressions import normalize
 from .activity import Activity, _label
 from .project import Project
 from .routing import Route
-from .study import Measure, Trial, _same
+from .study import Measure, Trial, _objective, _same
 from .study import prepare as _prepare
 
 __all__ = ["Capture", "capture"]
@@ -146,7 +147,8 @@ class Capture[**P, R]:
         ):
             raise ValueError("group by a declared input argument outside the tuning space")
         if project is not None:
-            component, _ = project.bind(function)
+            component, examples = project.bind(function)
+            normalize(binding, examples)
             if name is not None and name != component:
                 raise ValueError("name differs from the inspected function")
             name = component
@@ -377,6 +379,13 @@ class Capture[**P, R]:
         allow_partial: bool = False,
     ) -> Trial:
         """Hand one quiescent window to native planning, without authorizing replay."""
+        # Simple request errors do not require another observation window.
+        # Inspect caller-supplied objects outside the capture lock.
+        _objective(objective, measure)
+        if measure is not None:
+            signature(measure).bind(None, None)
+        if (impact is None) != (verification is None):
+            raise ValueError("supply an impact policy and fresh verification cases together")
         if type(allow_partial) is not bool:
             raise TypeError("supply an explicit partial-window decision")
         with self._gate:

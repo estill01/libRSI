@@ -1057,6 +1057,7 @@
         "D-14",
         "D-15",
         "D-16",
+        "D-17",
         "E-02",
         "E-04",
         "E-05",
@@ -3429,6 +3430,33 @@
         "tests/test_service_map.py::test_only_the_visible_instance_receives_links",
         "tests/test_service_map.py::test_ambiguous_receivers_and_nonlocal_control_flow_stay_unresolved",
         "tests/test_service_map.py::test_reject_custom_dispatch_and_wrong_arguments_without_importing"
+      ],
+      "effect": "not applicable"
+    },
+    "D-17": {
+      "title": "Preserve captured inputs through request corrections and check explicit project settings",
+      "needs": [
+        "D-12",
+        "D-13"
+      ],
+      "state": "checked",
+      "links": [
+        "B36",
+        "DSC-089"
+      ],
+      "acceptance": "Report ineligible functions before running a profile. Refuse contradictory or incomplete control-specific assertions, reconcile invariant examples without pooling their evidence, charge each tested arm, and let a host correct a missing scorer before consuming a window.",
+      "limit": "Only supported literal assertions and up to 256 independent, scalar settings. Test inspection for matching requires permission. After native planning begins, errors still consume the window to prevent replay of held-out evidence.",
+      "refs": [
+        "src/librsi/tuning/_regressions.py::normalize",
+        "src/librsi/tuning/scouting.py::NoEligibleControls",
+        "src/librsi/tuning/capturing.py::Capture.prepare",
+        "docs/tuning-project.md",
+        "tests/test_tuning_preflight.py::test_control_specific_contract_is_paid_per_candidate_and_can_veto",
+        "tests/test_tuning_preflight.py::test_incomplete_contradictory_or_unregistered_test_rows_fail_before_collect",
+        "tests/test_tuning_preflight.py::test_stripping_a_control_loses_no_freshness_fence_or_override_check",
+        "tests/test_tuning_preflight.py::test_default_test_counts_as_one_of_the_settings_and_double_counts_are_avoided",
+        "tests/test_tuning_preflight.py::test_correcting_the_goal_reuses_the_unopened_window_without_new_calls",
+        "tests/test_tuning_preflight.py::test_all_skipped_controls_report_reason_before_profiling"
       ],
       "effect": "not applicable"
     }

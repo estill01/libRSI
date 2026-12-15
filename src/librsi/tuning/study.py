@@ -25,6 +25,7 @@ from ..search import Proposal, Real, SearchContext, Space, Strategy
 from ..search.history import _check_names
 from ._binding import Binding, Fn, bind_function, signature, validate_calls
 from ._cases import Case, Roster, bind
+from ._regressions import normalize
 from .project import Project
 from .routing import Resolution, Route, bind_route
 
@@ -32,7 +33,7 @@ type Measure = Callable[[Any, Case], Mapping[str, float]]
 type Check = Callable[[], None]
 
 
-def _goal(objective: Objective | str | None, roster: Roster, measure: Measure | None) -> Objective:
+def _objective(objective: Objective | str | None, measure: Measure | None) -> Objective:
     if objective is None:
         if measure is not None:
             raise ValueError("specify the direction and metric for a custom measurement")
@@ -50,7 +51,14 @@ def _goal(objective: Objective | str | None, roster: Roster, measure: Measure | 
     ):
         raise ValueError("reference validation is a protected condition")
     fields = set(goal.priorities) | {k for k, _, _ in goal.rules}
-    if measure is None and (fields != {"elapsed_ns"} or not roster.labeled):
+    if measure is None and fields != {"elapsed_ns"}:
+        raise ValueError("supply measure= for metrics other than elapsed_ns")
+    return goal
+
+
+def _goal(objective: Objective | str | None, roster: Roster, measure: Measure | None) -> Objective:
+    goal = _objective(objective, measure)
+    if measure is None and not roster.labeled:
         raise ValueError("supply an independent measurement or reference answers for timed cases")
     if roster.labeled or roster.regressions:
         goal = replace(goal, constraints=(*goal.constraints, "matches_reference == 1"))
@@ -325,8 +333,10 @@ def prepare(
     )
     regressions: tuple[Case, ...] = ()
     source_root = None
+    matrix = None
     if project is not None:
         inspected, regressions = project.bind(function)
+        regressions, matrix = normalize(binding, regressions)
         if name is not None and name != inspected:
             raise ValueError("registered name differs from the inspected component")
         name = inspected
@@ -484,6 +494,8 @@ def prepare(
         if project is not None:
             project.check()
 
+    if matrix is not None:
+        preview["regression_matrix"] = matrix
     if projection is not None:
         preview["routing"] = projection.record()
     return Trial(FrozenMap(preview), execute, current, attempt, resolution)

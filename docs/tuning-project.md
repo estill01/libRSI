@@ -105,8 +105,9 @@ among registered trials by self time and check measurement coverage.
   bytecode and literal defaults to the inspected file. libRSI neither imports
   project code in the scanner nor executes test modules. It recognizes
   a limited set of direct literal assertions. Review `regression_cases`.
-  Separate fixtures that set the controls themselves, repeat evaluation
-  inputs or require more complex setup. Supply independent checks yourself.
+  Keep these inputs separate from every evaluation split. Supply
+  independent checks for tests that require more complex setup. See
+  [control-specific tests](#tests-that-select-a-control) below.
 * `run` checks inventory freshness before and after measurement.
   `trial.choice()` rechecks before returning the qualified setting or the
   original one. Keep persistent profiles and generated logs outside the
@@ -122,3 +123,34 @@ among registered trials by self time and check measurement coverage.
 
 Read [activity](activity.md) for instrumentation options and
 [workload profiling](tuning-profile.md) for locating hot functions.
+
+## Tests that select a control
+
+Consider two assertions in an application where `lookup` has exactly
+two settings and both should return the same answer.
+
+```python
+def test_empty():
+    assert lookup([], method="scan") == 0
+    assert lookup([], method="index") == 0
+```
+
+For each input that specifies a control, the supported assertions must
+cover every registered configuration and agree on the exact typed answer.
+A call with the control omitted represents its declared default. The
+planner keeps one check of the empty input per tested arm and phase.
+That input can veto a change. It never counts as a fresh sample. The
+original tests remain in the inspected project. A comparison can examine
+only a subset of the settings. It does not run the project's test suite.
+
+`trial.plan["regression_matrix"]` reports the source example count,
+the number of distinct checks, the number of inputs with explicit controls
+and the size of the settings menu. This summary is present when the plan
+uses a control-specific assertion. Only independent keyword-only controls
+with a finite menu of up to 256 scalar configurations qualify.
+
+Incomplete tables, incompatible types or answers and settings outside
+the declared menu fail before a project capture is opened. If the outputs
+are legitimately different across settings, supply a separate direct
+comparison and an independent correctness check appropriate for the
+operation. Never drop an inconvenient assertion to make an option win.

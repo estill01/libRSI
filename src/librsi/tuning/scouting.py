@@ -19,6 +19,16 @@ from .profiling import ProfileReport, profile_workload
 from .project import Project
 
 
+class NoEligibleControls(ValueError):
+    """Eligibility failed before profiling. Inspect skipped for per-component reasons."""
+
+    def __init__(self, skipped: Mapping[str, str]) -> None:
+        super().__init__(
+            "no eligible controls, inspect .skipped or register a space or alternatives with prepare"
+        )
+        self.skipped = FrozenMap(skipped)
+
+
 def _checked_controls(function: Fn, declaration: ast.arguments) -> FrozenMap:
     """Literal choices live outside function bytecode. Verify their source too."""
     options = parameters(function)
@@ -105,8 +115,9 @@ def scout(
 
     A plain fixed-signature Python function is eligible when it matches the
     approved project and exposes usable keyword-only Literal controls. With
-    match_tests=True, also compare functions without controls whose supported
-    local tests and signatures match. This authorizes reading literal examples
+    match_tests=True, also precheck control-specific assertions and compare
+    functions without controls whose supported local tests and signatures
+    match. This authorizes reading literal examples
     for matching, not replay. The returned ranking includes no example values.
     Call capture() explicitly to authorize collection for the chosen function.
     """
@@ -124,6 +135,7 @@ def scout(
     functions: dict[str, Fn] = {}
     skipped: dict[str, str] = {}
     unconfigured: dict[str, Fn] = {}
+    bindings = {}
     for function in allow:
         name, declaration = snapshot._match(function, inventory)
         if name in functions or name in skipped:
@@ -137,20 +149,25 @@ def scout(
             unconfigured[name] = function
             skipped[name] = "no-matching-tests" if match_tests else "no-literal-controls"
             continue
-        bind_function(
+        bindings[name] = bind_function(
             function, alternatives=None, space=knobs, initial=None, version=None, scorer=None
         )
         controls[name] = knobs
         functions[name] = function
     del inventory
-    substitutes = match(snapshot, unconfigured) if match_tests and unconfigured else {}
+    substitutes: dict[str, tuple[str, ...]] = {}
+    if match_tests and (unconfigured or bindings):
+        substitutes, incompatible = match(snapshot, unconfigured, bindings)
+        for name in sorted(incompatible):
+            skipped[name] = "incompatible-project-tests"
+            del controls[name], functions[name]
     for name, others in substitutes.items():
         function = unconfigured[name]
         controls[name] = FrozenMap({"method": ("current", *others)})
         functions[name] = function
         del skipped[name]
     if not functions:
-        raise ValueError("no eligible controls, register a space or alternatives with prepare")
+        raise NoEligibleControls(skipped)
     if isinstance(workload, ProfileReport):
         report = workload
     else:

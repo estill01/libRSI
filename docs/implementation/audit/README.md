@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1075 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1081 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. 7 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. 9 candidate inputs have changed. 3 criteria cite at least one such function.
 
 The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-checks-267148e.json) selections on `267148e` contain 59 passing cases on that earlier build. Across both wheels 35 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -155,6 +155,7 @@ Wave | Task | Needs | State | Effect
 10 | [D-14](#d-14) Account for repeated requests in local recommendations | H-49, D-12 | checked | not applicable
 10 | [E-16](#e-16) Test whether the long-horizon result beats simpler policies | E-15 | measured | mixed
 11 | [D-15](#d-15) Learn bounded setting changes from request sizes | D-14, D-12 | checked | not applicable
+11 | [D-17](#d-17) Preserve captured inputs through request corrections and check explicit project settings | D-12, D-13 | checked | not applicable
 11 | [H-46](#h-46) Challenge contextual proposals against direct policies before use | E-16, H-40 | checked | not applicable
 11 | [H-50](#h-50) Compare recursive investment to direct methods that stop early | E-14, E-16 | checked | not applicable
 12 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, E-14, E-15, E-16, H-39, H-42, H-43, H-44, H-45, H-46, R-10, R-11 | checked | not applicable
@@ -175,7 +176,7 @@ Wave | Task | Needs | State | Effect
 18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
-21 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+21 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 22 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -462,7 +463,7 @@ Only registered, trusted pure callables. Cancellation fences later dispatch. Res
 Related work includes B4, B17, B19, B22.
 
 - [`tuning.md`](../../../docs/tuning.md)
-- [`prepare`](../../../src/librsi/tuning/study.py#L264)
+- [`prepare`](../../../src/librsi/tuning/study.py#L272)
 - [`test_plan_discovers_literal_choices_then_tests_only_a_frozen_winner_on_unseen_groups`](../../../tests/test_tuning_study.py#L16)
 - [`test_held_out_failure_retains_priced_incumbent_and_cannot_trigger_reranking`](../../../tests/test_tuning_study.py#L51)
 - [`test_defaults_time_exact_answers_on_copies_and_never_accept_a_fast_boolean`](../../../tests/test_tuning_study.py#L73)
@@ -1255,7 +1256,7 @@ Use a fresh study and independent cases for changed callable conventions. Host d
 Related work includes B36, B46.
 
 - [`validate_calls`](../../../src/librsi/tuning/_binding.py#L192)
-- [`Recommendation.net_lower`](../../../src/librsi/tuning/study.py#L155)
+- [`Recommendation.net_lower`](../../../src/librsi/tuning/study.py#L163)
 - [`test_pricing_preserves_exact_decimal_break_even_and_refuses_overflow`](../../../tests/test_tuning_study.py#L259)
 - [`test_case_representation_and_shared_containers_cannot_replay_old_scores`](../../../tests/test_tuning_study.py#L299)
 - [`test_registration_refuses_lossy_baselines_and_invalid_proposers_before_any_calls`](../../../tests/test_tuning_study.py#L332)
@@ -1345,8 +1346,8 @@ Capture holds approved input and answer snapshots locally. Replaying the same an
 
 Related work includes B36, B46.
 
-- [`capture`](../../../src/librsi/tuning/capturing.py#L436)
-- [`Capture.prepare`](../../../src/librsi/tuning/capturing.py#L365)
+- [`capture`](../../../src/librsi/tuning/capturing.py#L445)
+- [`Capture.prepare`](../../../src/librsi/tuning/capturing.py#L367)
 - [`tuning-capture.md`](../../../docs/tuning-capture.md)
 - [`test_capture_replays_pre_call_inputs_and_original_answers_on_a_frozen_split`](../../../tests/test_tuning_capture.py#L25)
 - [`test_no_hooks_payload_serialization_or_silent_omissions`](../../../tests/test_tuning_capture.py#L108)
@@ -1721,9 +1722,9 @@ CPython monitoring observes explicitly approved, synchronous module-level code. 
 
 Related work includes B36, B46.
 
-- [`scout`](../../../src/librsi/tuning/scouting.py#L95)
+- [`scout`](../../../src/librsi/tuning/scouting.py#L105)
 - [`collect`](../../../src/librsi/tuning/_collection.py#L120)
-- [`Capture.collect`](../../../src/librsi/tuning/capturing.py#L354)
+- [`Capture.collect`](../../../src/librsi/tuning/capturing.py#L356)
 - [`run.py`](../../../examples/stockroom/run.py)
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
 - [`test_rank_collect_then_qualify_a_fresh_workflow`](../../../tests/test_tuning_scout.py#L65)
@@ -1814,7 +1815,7 @@ The focused cases ran on CPython 3.12.14, 3.13.5 and 3.14.10. In a local 27,940-
 Related work includes DSC-089.
 
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
-- [`_checked_controls`](../../../src/librsi/tuning/scouting.py#L22)
+- [`_checked_controls`](../../../src/librsi/tuning/scouting.py#L32)
 - [`_monitor`](../../../src/librsi/tuning/profiling.py#L49)
 - [`test_scout_rejects_stale_literal_choices_before_the_replay`](../../../tests/test_tuning_scout.py#L234)
 - [`test_scout_checks_literal_controls_without_evaluating_other_annotations`](../../../tests/test_tuning_scout.py#L243)
@@ -1832,8 +1833,8 @@ Requires an explicitly trusted caller and stable application. Matching tests aut
 
 Related work includes DSC-089.
 
-- [`match`](../../../src/librsi/tuning/_peers.py#L51)
-- [`scout`](../../../src/librsi/tuning/scouting.py#L95)
+- [`match`](../../../src/librsi/tuning/_peers.py#L52)
+- [`scout`](../../../src/librsi/tuning/scouting.py#L105)
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
 - [`main`](../../../examples/digit_search/lookup.py#L66)
 - [`test_matching_assertions_shortlist_without_running_a_substitute`](../../../tests/test_tuning_substitutes.py#L75)
@@ -2095,7 +2096,7 @@ Related work includes EVA-011, EVA-012, DSC-089.
 
 - [`Objective._request_mix`](../../../src/librsi/objectives.py#L242)
 - [`Development.regresses`](../../../src/librsi/autonomous/ranking.py#L46)
-- [`Capture._finish`](../../../src/librsi/tuning/capturing.py#L300)
+- [`Capture._finish`](../../../src/librsi/tuning/capturing.py#L302)
 - [`verify_impact`](../../../src/librsi/autonomous/impact.py#L146)
 - [`test_repeated_traffic_vetoes_an_apparent_win_without_inflating_groups`](../../../tests/test_request_mix.py#L16)
 - [`test_upfront_counts_choose_a_safer_finalist_without_sending_counts_to_the_operation`](../../../tests/test_request_mix.py#L72)
@@ -2322,7 +2323,7 @@ One explicit argument and a finite settings menu. A threshold interpolates betwe
 Related work includes EVA-011, EVA-012, DSC-089.
 
 - [`bind_route`](../../../src/librsi/tuning/routing.py#L293)
-- [`Trial.choice_for`](../../../src/librsi/tuning/study.py#L242)
+- [`Trial.choice_for`](../../../src/librsi/tuning/study.py#L250)
 - [`tuning-route.md`](../../../docs/tuning-route.md)
 - [`test_cutoffs_only_from_development_and_charge_every_call_including_holds`](../../../tests/test_tuning_routing.py#L39)
 - [`test_changed_traffic_vetoes_qualified_route_and_default_is_preserved`](../../../tests/test_tuning_routing.py#L96)
@@ -2399,3 +2400,24 @@ Related work includes B36, DSC-012, DSC-013.
 - [`test_only_the_visible_instance_receives_links`](../../../tests/test_service_map.py#L87)
 - [`test_ambiguous_receivers_and_nonlocal_control_flow_stay_unresolved`](../../../tests/test_service_map.py#L115)
 - [`test_reject_custom_dispatch_and_wrong_arguments_without_importing`](../../../tests/test_service_map.py#L196)
+
+### D-17
+
+**Preserve captured inputs through request corrections and check explicit project settings**
+
+Report ineligible functions before running a profile. Refuse contradictory or incomplete control-specific assertions, reconcile invariant examples without pooling their evidence, charge each tested arm, and let a host correct a missing scorer before consuming a window.
+
+Only supported literal assertions and up to 256 independent, scalar settings. Test inspection for matching requires permission. After native planning begins, errors still consume the window to prevent replay of held-out evidence.
+
+Related work includes B36, DSC-089.
+
+- [`normalize`](../../../src/librsi/tuning/_regressions.py#L20)
+- [`NoEligibleControls`](../../../src/librsi/tuning/scouting.py#L22)
+- [`Capture.prepare`](../../../src/librsi/tuning/capturing.py#L367)
+- [`tuning-project.md`](../../../docs/tuning-project.md)
+- [`test_control_specific_contract_is_paid_per_candidate_and_can_veto`](../../../tests/test_tuning_preflight.py#L55)
+- [`test_incomplete_contradictory_or_unregistered_test_rows_fail_before_collect`](../../../tests/test_tuning_preflight.py#L89)
+- [`test_stripping_a_control_loses_no_freshness_fence_or_override_check`](../../../tests/test_tuning_preflight.py#L102)
+- [`test_default_test_counts_as_one_of_the_settings_and_double_counts_are_avoided`](../../../tests/test_tuning_preflight.py#L116)
+- [`test_correcting_the_goal_reuses_the_unopened_window_without_new_calls`](../../../tests/test_tuning_preflight.py#L126)
+- [`test_all_skipped_controls_report_reason_before_profiling`](../../../tests/test_tuning_preflight.py#L148)

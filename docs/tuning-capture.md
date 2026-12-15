@@ -173,7 +173,10 @@ the defined **group** as one use.
   window or review the omissions and explicitly use
   `prepare(allow_partial=True)`. This cannot override stale code,
   conflicting answers or the required independent groups.
-* Wait for admitted calls to finish before preparing. Once native planning
+* Wait for admitted calls to finish before preparing. An invalid goal,
+  missing scorer, mismatched scorer signature or unpaired impact policy
+  and verification inputs can be corrected before handoff. Use `cancel()`
+  to discard the examples if you decide to stop. Once native planning
   begins, the handoff consumes the window, even if planning fails or
   reports insufficient budget. Before handoff, `observed.cancel()` clears
   stored examples and ignores late completions. It cannot stop host code.

@@ -13,8 +13,9 @@ from collections.abc import Mapping
 from typing import Any
 
 from ..discovery.understand import Example, _scan
-from ._binding import Fn, _shape, signature
-from ._cases import _canonical, _safe
+from ._binding import Binding, Fn, _shape, signature
+from ._cases import Case, _canonical, _safe
+from ._regressions import normalize
 from .project import Project
 
 
@@ -48,11 +49,23 @@ def _panel(fn: Fn, examples: Mapping[str, Example]) -> bytes | None:
     return _key((_shape(sig), tuple(sorted(panel.items()))))
 
 
-def match(project: Project, allowed: Mapping[str, Fn]) -> dict[str, tuple[str, ...]]:
+def match(
+    project: Project, allowed: Mapping[str, Fn], controls: Mapping[str, Binding]
+) -> tuple[dict[str, tuple[str, ...]], set[str]]:
     """Compare approved names only, in one snapshot. Never publish values or their hashes."""
     app, cases = _scan(project.directory, project.exclude)
     if app.root != project.application.root:
         raise ValueError("application map changed while comparing local examples")
+    incompatible = set(cases.conflicts).intersection(controls)
+    for name, binding in controls.items():
+        examples = tuple(
+            Case.call(args, kwargs, expected=answer)
+            for args, kwargs, answer in cases.examples.get(name, {}).values()
+        )
+        try:
+            normalize(binding, examples)
+        except ValueError:
+            incompatible.add(name)
     groups: dict[bytes, list[str]] = defaultdict(list)
     for name, fn in allowed.items():
         if name not in cases.conflicts and (key := _panel(fn, cases.examples.get(name, {}))):
@@ -62,4 +75,4 @@ def match(project: Project, allowed: Mapping[str, Fn]) -> dict[str, tuple[str, .
         for group in groups.values()
         if len(group) > 1
         for name in group
-    }
+    }, incompatible

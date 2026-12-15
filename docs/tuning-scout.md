@@ -96,7 +96,10 @@ else:
    Inspect `ranking.controls` before replay. The allowed operations must
    be safe across **all** declared choices. For functions without controls, see the
    [implementation comparison](#find-another-implementation-without-adding-any-settings)
-   or use [prepare](tuning.md) with a host-defined menu.
+   or use [prepare](tuning.md) with a host-defined menu. When no controls
+   are eligible, `scout` raises `NoEligibleControls` before profiling.
+   Import it from `librsi.tuning` and inspect the exception's `skipped`
+   mapping for each component's reason.
 3. **Collect only if authorized.** `ranking.capture()` opens a private
    window for the top lead. Choose a different eligible function with
    `component=...`. A wrapper call can supply individual examples.
@@ -109,7 +112,9 @@ else:
 4. **Compare.** `prepare()` checks exact agreement with the recorded answers
    and defaults to minimizing elapsed time. Give it `measure=...` and
    `objective="minimize bytes"` for a host metric, or an `Objective`
-   with explicit constraints. The example uses [fresh verification
+   with explicit constraints. A malformed objective or missing scorer
+   leaves the window available for a corrected request. The example
+   uses [fresh verification
    cases](tuning-impact.md) to check correctness and costs after qualification.
    Review `trial.plan`. `run()` is the authorization to spend on comparison.
    The budget covers trial measurements only. In the example the two
@@ -144,8 +149,12 @@ if ranking.lead:
 ```
 
 `match_tests=True` authorizes looking at local [literal assertions](understand.md#opt-into-local-examples)
-for these functions. The default is off. For functions without Literal
-controls, the profiler can then rank an alternative implementation plan if
+for the approved functions. The default is off. With this option enabled,
+scout also checks [control-specific tests](tuning-project.md#tests-that-select-a-control)
+before profiling and skips components with `incompatible-project-tests`.
+With it disabled, the control-specific check first runs when you open a
+project capture. For functions without Literal controls, the profiler
+can rank an alternative implementation plan when all these conditions hold.
 
 * Both functions have the same argument names, positions, modes and defaults.
 * All supported input and answer pairs match after argument binding.

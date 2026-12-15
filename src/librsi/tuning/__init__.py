@@ -8,7 +8,7 @@ from .operation import prepare_operation
 from .profiling import FunctionProfile, ProfileReport, profile_workload
 from .project import Project
 from .routing import Route
-from .scouting import Scout, scout
+from .scouting import NoEligibleControls, Scout, scout
 from .selection import Investigation, select
 from .study import Recommendation, Trial, prepare, tune
 from .workspace import Workspace, workspace
@@ -19,6 +19,7 @@ __all__ = [
     "capture",
     "Project",
     "Route",
+    "NoEligibleControls",
     "Scout",
     "scout",
     "Investigation",
