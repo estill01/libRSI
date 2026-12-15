@@ -631,7 +631,7 @@
         "O-29",
         "O-30"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Exercise desktop and narrow layouts, live progress, ambiguous input, error states and historical playback. Retain screenshots and address material issues.",
       "verify": "Run focused real-browser checks and review the rendered images.",
       "limit": "Testing on a local browser is not universal accessibility certification.",
@@ -639,7 +639,13 @@
         "docs/implementation/observatory/browser.py::first_visit",
         "docs/implementation/observatory/browser.py::control",
         "docs/implementation/observatory/browser.py::retry",
-        "docs/implementation/observatory/browser.py::transfer"
+        "docs/implementation/observatory/browser.py::transfer",
+        "docs/implementation/observatory/browser-notes.md",
+        "docs/assets/observatory.png",
+        "docs/implementation/observatory/screens/goal.png",
+        "docs/implementation/observatory/screens/network.png",
+        "docs/implementation/observatory/screens/replay.png",
+        "docs/implementation/observatory/screens/mobile.png"
       ]
     },
     {

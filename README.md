@@ -42,6 +42,8 @@ can request a comparison and retrieve a report without a browser.
 [Configure models](docs/observatory-models.md) ·
 [Join a network](docs/observatory-network.md)
 
+[![Observatory comparing archive sizes, showing the independent result and unchanged setting](docs/assets/observatory.png)](docs/observatory.md)
+
 ## Where to start
 
 | What you have | First step |

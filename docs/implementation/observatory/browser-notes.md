@@ -195,3 +195,48 @@ ID returned the same report. With the launcher at `c6830e4`, this was
 byte-identical to `librsi demo --report`. The single stored comparison had
 32 events and 18 scores. Its three held-out pairs averaged eight rule lookups
 for a scan and one for the index, with matching answers and no model calls.
+
+## Reproduce the browser check
+
+Use an installed `librsi` with the `server` extra. The review machine had
+Playwright 1.62.0 and Chromium 156.0.8078.79. These are optional testing
+tools. The browser check uses a temporary home, a new loopback port and
+synthetic demos with no API keys. Use a new output directory. On the local
+Linux review host the command was equivalent to the following.
+
+```sh
+python -IB docs/implementation/observatory/browser.py \
+  --bin /path/to/venv/bin/librsi --browser /usr/bin/chromium ./screens
+```
+
+The check aborts the first status request, verifies loading and failure,
+then recovers and checks for zero writes. It opens an empty history and
+reviews a vague goal and a 17-score allowance before accepting the preview
+at 18. No experiment runs during those steps. It starts, pauses and resumes
+a real archive comparison. A dropped poll shows a stale view until contact
+returns. Cancelling a second comparison leaves its record visible.
+
+A separate check forwards a launch request to the real server and drops its
+response. An early build launched twice on retry after reload. Repeating that
+sequence now recovers one original ID. A deliberate new launch after receipt
+creates a distinct study. A network demo then runs all 3,104 evaluations.
+At event 18 of 28 the structured download exactly matched the authoritative
+prefix, including the initial transfer and excluding the subsequent loss.
+The browser stepped back and forward and resumed at 4×. The launcher restarted
+on the same port in read-only mode. The completed and cancelled records were
+visible and the workspace hashes stayed unchanged.
+
+### Screens captured from Chromium
+
+| View | What to inspect |
+| --- | --- |
+| [Overview at 1360 × 960](../../assets/observatory.png) | Recorded example, measured reduction, extra encoding time and active level. |
+| [Overview at 375 × 812](screens/mobile.png) | Navigation menu, primary actions, four metrics and the nine-point curve. |
+| [Goal review](screens/goal.png) | Accuracy protection, permitted work, units and score ceiling. |
+| [Network replay](screens/replay.png) | Three exchanges observed, initial trial gain and 2,080 evaluations so far. |
+| [Completed network study](screens/network.png) | Five exchanges, counterexample in the new workload and withdrawal. |
+
+These are local checks of selected interactions and viewport sizes. They
+do not certify accessibility or compatibility with every browser. Costs
+marked illustrative in the screenshots are simulated. The samples do not
+establish field transfer.

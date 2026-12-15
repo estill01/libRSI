@@ -12,7 +12,7 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-32, O-33
+**Frontier** O-33
 
 ```mermaid
 flowchart TD
@@ -158,7 +158,7 @@ Wave | Work | Owner | Needs | Status
 6 | [O-29](#o-29) See what crosses the network | Interface | O-07, O-24, O-25 | measured
 6 | [O-33](#o-33) Rebuild and verify the installed experience | Release | O-30, O-31 | active
 7 | [O-27](#o-27) Make findings discoverable | Interface | O-09, O-10, O-11 | checked
-8 | [O-32](#o-32) Check usability at two widths | Release | O-26, O-27, O-28, O-29, O-30 | active
+8 | [O-32](#o-32) Check usability at two widths | Release | O-26, O-27, O-28, O-29, O-30 | checked
 9 | [O-34](#o-34) Assess maintenance readiness | Release | O-06, O-08, O-12, O-32, O-33 | planned
 10 | [O-36](#o-36) Qualify production deployment | Evidence | O-34 | external
 
@@ -624,6 +624,12 @@ Testing on a local browser is not universal accessibility certification.
 - [`control`](browser.py)
 - [`retry`](browser.py)
 - [`transfer`](browser.py)
+- [`browser-notes.md`](browser-notes.md)
+- [`observatory.png`](../../assets/observatory.png)
+- [`goal.png`](screens/goal.png)
+- [`network.png`](screens/network.png)
+- [`replay.png`](screens/replay.png)
+- [`mobile.png`](screens/mobile.png)
 
 ### O-34
 

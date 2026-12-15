@@ -1,788 +1,1444 @@
 /* A read-first client of the same projections as the terminal and Python host. */
 "use strict";
 
-const $ = selector => document.querySelector(selector);
-const esc = value => String(value ?? "").replace(/[&<>"']/g, ch =>
-  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
+const $ = (selector) => document.querySelector(selector);
+const esc = (value) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch],
+  );
 const icons = {
-  overview:"M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z",
-  runs:"M8 3h8M10 3v7L4 19a1.4 1.4 0 0 0 1.3 2h13.4a1.4 1.4 0 0 0 1.3-2l-6-9V3M7.5 14h9",
-  findings:"M8 16c0-3-3-3.5-3-7.2a7 7 0 1 1 14 0C19 12.5 16 13 16 16ZM9 19h6m-5 3h4",
-  network:"M9 2.5h6v6H9zM2 15.5h6v6H2zM16 15.5h6v6h-6zM12 8.5V12M5 15.5V12h14v3.5",
-  demos:"M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 9l5 3.5-5 3.5z",
-  connections:"M8 3v6m8-6v6M5 9h14M6 9v3a6 6 0 0 0 12 0V9M12 18v4",
-  guide:"M12 6c-2-2-6-2-10-1v14c4-1 8-1 10 1 2-2 6-2 10-1V5c-4-1-8-1-10 1v14",
-  menu:"M3 5h18M3 12h18M3 19h18",
-  settings:"M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6",
-  work:"M3 5h18v12H3zM9 21h6M12 17v4",
-  right:"M9 6l6 6-6 6",back:"M15 6l-6 6 6 6",arrow:"M4 12h16m-6-6 6 6-6 6",
-  plus:"M12 5v14M5 12h14",close:"M6 6l12 12M18 6 6 18",
-  pause:"M7 4h3v16H7zM14 4h3v16h-3z",play:"M6 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5a1 1 0 0 0-1.5.9Z",
-  prev:"M6 5v14M18 5 8 12l10 7z",next:"M18 5v14M6 5l10 7-10 7z",stop:"M5 5h14v14H5z",
-  replay:"M3 4v6h6M3.6 10a8.5 8.5 0 1 1 .9 7M12 7v5l3 2",
-  check:"m5 12 4 4 10-10",done:"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-13 0 3 3 5-6",
-  baseline:"M4 19h16M6 15V9m6 6V5m6 10v-3",chart:"M3 19V4m0 15h18M6 14l4-5 4 3 6-7",
-  down:"M5 6l13 13M6 19h12V7",up:"m5 18 13-13M6 5h12v12",
-  trend:"m3 6 7 7 4-4 7 8m-7 0h7v-7",layers:"m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5",
-  clock:"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 6v6l3 2",
-  box:"M4 4h16v4H4zM5 8v12h14V8m-9 5h4",
-  cpu:"M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3",
-  copy:"M9 9h12v12H9zM5 15H3V3h12v2",
-  activity:"M2 12h5l3-8 4 16 3-8h5",
-  file:"M6 2h8l5 5v15H5V2zM14 2v6h5m-10 5h6m-6 4h5",
-  save:"M12 3v12M7 10l5 5 5-5M4 16v5h16v-5",
-  pin:"M12 22s7-8 7-13a7 7 0 1 0-14 0c0 5 7 13 7 13ZM15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
-  eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
-  help:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9 9a3 3 0 0 1 6 0c0 3-3 2-3 5m0 3v.2",
-  shield:"M12 2 4 5v6q0 6 8 11 8-5 8-11V5zM9 11l2 2 4-4",
-  target:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm-4 0v.01",
-  coin:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM15 8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9m3 0v2m0-12v2",
+  overview: "M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z",
+  runs: "M8 3h8M10 3v7L4 19a1.4 1.4 0 0 0 1.3 2h13.4a1.4 1.4 0 0 0 1.3-2l-6-9V3M7.5 14h9",
+  findings: "M8 16c0-3-3-3.5-3-7.2a7 7 0 1 1 14 0C19 12.5 16 13 16 16ZM9 19h6m-5 3h4",
+  network: "M9 2.5h6v6H9zM2 15.5h6v6H2zM16 15.5h6v6h-6zM12 8.5V12M5 15.5V12h14v3.5",
+  demos: "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 9l5 3.5-5 3.5z",
+  connections: "M8 3v6m8-6v6M5 9h14M6 9v3a6 6 0 0 0 12 0V9M12 18v4",
+  guide: "M12 6c-2-2-6-2-10-1v14c4-1 8-1 10 1 2-2 6-2 10-1V5c-4-1-8-1-10 1v14",
+  menu: "M3 5h18M3 12h18M3 19h18",
+  settings: "M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6",
+  work: "M3 5h18v12H3zM9 21h6M12 17v4",
+  right: "M9 6l6 6-6 6",
+  back: "M15 6l-6 6 6 6",
+  arrow: "M4 12h16m-6-6 6 6-6 6",
+  plus: "M12 5v14M5 12h14",
+  close: "M6 6l12 12M18 6 6 18",
+  pause: "M7 4h3v16H7zM14 4h3v16h-3z",
+  play: "M6 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5a1 1 0 0 0-1.5.9Z",
+  prev: "M6 5v14M18 5 8 12l10 7z",
+  next: "M18 5v14M6 5l10 7-10 7z",
+  stop: "M5 5h14v14H5z",
+  replay: "M3 4v6h6M3.6 10a8.5 8.5 0 1 1 .9 7M12 7v5l3 2",
+  check: "m5 12 4 4 10-10",
+  done: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-13 0 3 3 5-6",
+  baseline: "M4 19h16M6 15V9m6 6V5m6 10v-3",
+  chart: "M3 19V4m0 15h18M6 14l4-5 4 3 6-7",
+  down: "M5 6l13 13M6 19h12V7",
+  up: "m5 18 13-13M6 5h12v12",
+  trend: "m3 6 7 7 4-4 7 8m-7 0h7v-7",
+  layers: "m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5",
+  clock: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 6v6l3 2",
+  box: "M4 4h16v4H4zM5 8v12h14V8m-9 5h4",
+  cpu: "M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3",
+  copy: "M9 9h12v12H9zM5 15H3V3h12v2",
+  activity: "M2 12h5l3-8 4 16 3-8h5",
+  file: "M6 2h8l5 5v15H5V2zM14 2v6h5m-10 5h6m-6 4h5",
+  save: "M12 3v12M7 10l5 5 5-5M4 16v5h16v-5",
+  pin: "M12 22s7-8 7-13a7 7 0 1 0-14 0c0 5 7 13 7 13ZM15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+  eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
+  help: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9 9a3 3 0 0 1 6 0c0 3-3 2-3 5m0 3v.2",
+  shield: "M12 2 4 5v6q0 6 8 11 8-5 8-11V5zM9 11l2 2 4-4",
+  target: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm-4 0v.01",
+  coin: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM15 8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9m3 0v2m0-12v2",
 };
-const ico = (name,extra="") => !name ? "" : `<svg aria-hidden="true" class="ico ${extra}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${["play","pause","stop"].includes(name)?"currentColor":"none"}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]||icons.file}"/></svg>`;
-const glyph = (icon,shade="") => `<span class="glyph ${shade}">${ico(icon)}</span>`;
-const tag = (label,color="",icon="") => `<span class="tag ${color}">${icon==="dot"?'<i class="dot"></i>':ico(icon)}${esc(label)}</span>`;
-const btn = (action,label,icon="",style="",value="",disabled=false) =>
-  `<button type="button" data-act="${esc(action)}" data-v="${esc(value)}" class="${style.includes("link")?"":"btn"} ${style}" ${disabled?"disabled":""}>${ico(icon)}${esc(label)}</button>`;
-const iconBtn = (action,name,label,disabled=false) => `<button type="button" data-act="${action}" class="iconBtn" title="${esc(label)}" aria-label="${esc(label)}" ${disabled?"disabled":""}>${ico(name)}</button>`;
-const go = (route,label,icon="",style="btn") => `<a href="#${esc(route)}" class="${style}">${ico(icon)}${esc(label)}</a>`;
-const cap = key => String(key||"").replace(/[-_]+/g," ").replace(/^./, c=>c.toUpperCase());
-const fmt = (number,precision=2) => Number.isFinite(number)? number.toLocaleString("en-US",{maximumFractionDigits:precision}):"—";
+const ico = (name, extra = "") =>
+  !name
+    ? ""
+    : `<svg aria-hidden="true" class="ico ${extra}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${["play", "pause", "stop"].includes(name) ? "currentColor" : "none"}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name] || icons.file}"/></svg>`;
+const glyph = (icon, shade = "") => `<span class="glyph ${shade}">${ico(icon)}</span>`;
+const tag = (label, color = "", icon = "") =>
+  `<span class="tag ${color}">${icon === "dot" ? '<i class="dot"></i>' : ico(icon)}${esc(label)}</span>`;
+const btn = (action, label, icon = "", style = "", value = "", disabled = false) =>
+  `<button type="button" data-act="${esc(action)}" data-v="${esc(value)}" class="${style.includes("link") ? "" : "btn"} ${style}" ${disabled ? "disabled" : ""}>${ico(icon)}${esc(label)}</button>`;
+const iconBtn = (action, name, label, disabled = false) =>
+  `<button type="button" data-act="${action}" class="iconBtn" title="${esc(label)}" aria-label="${esc(label)}" ${disabled ? "disabled" : ""}>${ico(name)}</button>`;
+const go = (route, label, icon = "", style = "btn") =>
+  `<a href="#${esc(route)}" class="${style}">${ico(icon)}${esc(label)}</a>`;
+const cap = (key) =>
+  String(key || "")
+    .replace(/[-_]+/g, " ")
+    .replace(/^./, (c) => c.toUpperCase());
+const fmt = (number, precision = 2) =>
+  Number.isFinite(number) ? number.toLocaleString("en-US", { maximumFractionDigits: precision }) : "—";
 // A ceiling or debit must never round down to a smaller authorization.
-const money = n => {
-  if(!Number.isFinite(n))return "Unknown";
-  const amount=n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:12});
-  return "$"+(Number(amount.replaceAll(",",""))===n?amount:String(n));
+const money = (n) => {
+  if (!Number.isFinite(n)) return "Unknown";
+  const amount = n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 12 });
+  return "$" + (Number(amount.replaceAll(",", "")) === n ? amount : String(n));
 };
-const date = stamp => stamp?new Date(stamp).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Time unavailable";
-const elapsed = (end,begin) => {
+const date = (stamp) =>
+  stamp
+    ? new Date(stamp).toLocaleString(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      })
+    : "Time unavailable";
+const elapsed = (end, begin) => {
   if (!end || !begin) return "—";
-  const s=(Date.parse(end)-Date.parse(begin))/1000;
-  if (!(s>=0)) return "—";
-  return s<60 ? fmt(s,2)+" s" : s<3600 ? Math.floor(s/60)+"m "+Math.floor(s%60)+"s" : Math.floor(s/3600)+"h "+Math.floor((s%3600)/60)+"m";
+  const s = (Date.parse(end) - Date.parse(begin)) / 1000;
+  if (!(s >= 0)) return "—";
+  return s < 60
+    ? fmt(s, 2) + " s"
+    : s < 3600
+      ? Math.floor(s / 60) + "m " + Math.floor(s % 60) + "s"
+      : Math.floor(s / 3600) + "h " + Math.floor((s % 3600) / 60) + "m";
 };
-const obj = (map,key,otherwise) => Object.hasOwn(map,key)?map[key]:otherwise;
-const terminal = state => ["failed","cancelled","interrupted","completed","unavailable"].includes(state);
-const tone = status => {
-  if (/^(qualified|verified|completed|accepted|passed|active|adopted|recovered|replicated|healthy|available|connected)$/.test(status)) return "green";
+const obj = (map, key, otherwise) => (Object.hasOwn(map, key) ? map[key] : otherwise);
+const terminal = (state) =>
+  ["failed", "cancelled", "interrupted", "completed", "unavailable"].includes(state);
+const tone = (status) => {
+  if (
+    /^(qualified|verified|completed|accepted|passed|active|adopted|recovered|replicated|healthy|available|connected)$/.test(
+      status,
+    )
+  )
+    return "green";
   if (/^(failed|revoked|error|invalid|unavailable|withdrawn)$/.test(status)) return "red";
-  if (/^(hold|rejected|paused|pausing|cancelled|abstained|interrupted|declined|suspended|warning|expired|refused|adverse|cancelling)$/.test(status)) return "orange";
+  if (
+    /^(hold|rejected|paused|pausing|cancelled|abstained|interrupted|declined|suspended|warning|expired|refused|adverse|cancelling)$/.test(
+      status,
+    )
+  )
+    return "orange";
   return "violet";
 };
-const statusTag = state => tag(cap(state),tone(state),state==="completed"?"check":"dot");
-const modeName = mode => obj({example:"Recorded demo",demo:"Local demo",live:"Application",native:"Observed workspace"},mode,"Recording");
-const demoIcon = key => obj({archive:"box",context:"layers",network:"network",discovery:"target",routing:"cpu",economics:"coin",recursion:"replay",recovery:"shield"},key,"runs");
-const heading = (title,description,actions="",tags="") => `<section class="heading"><div><div class="title"><h1>${esc(title)}</h1>${tags}</div>${description?`<p>${esc(description)}</p>`:""}</div>${actions?`<div class="actions">${actions}</div>`:""}</section>`;
-const empty = (name,title,detail,actions="") => `<div class="empty">${glyph(name,"large")}<h3>${esc(title)}</h3><p>${esc(detail)}</p>${actions?`<div class="actions">${actions}</div>`:""}</div>`;
-const dl = (rows,extra="") => `<dl class="details ${extra}">${rows.filter(r=>r&&r[1]!==undefined&&r[1]!==null&&r[1]!=="").map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
-const raw = (label,data) => `<details><summary>${esc(label)}</summary><pre tabindex="0">${esc(JSON.stringify(data,null,2))}</pre></details>`;
-const sub = (label,text) => text?`<div class="stack tight"><h4>${esc(label)}</h4><p>${esc(text)}</p></div>`:"";
-const list = items => `<ul>${items.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`;
-const tabs = (action,pairs,current,name) => `<div role="group" aria-label="${esc(name)}" class="tabs">${pairs.map(([v,l])=>`<button aria-pressed="${current===v}" data-act="${action}" data-v="${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
+const statusTag = (state) => tag(cap(state), tone(state), state === "completed" ? "check" : "dot");
+const modeName = (mode) =>
+  obj(
+    { example: "Recorded demo", demo: "Local demo", live: "Application", native: "Observed workspace" },
+    mode,
+    "Recording",
+  );
+const demoIcon = (key) =>
+  obj(
+    {
+      archive: "box",
+      context: "layers",
+      network: "network",
+      discovery: "target",
+      routing: "cpu",
+      economics: "coin",
+      recursion: "replay",
+      recovery: "shield",
+    },
+    key,
+    "runs",
+  );
+const heading = (title, description, actions = "", tags = "") =>
+  `<section class="heading"><div><div class="title"><h1>${esc(title)}</h1>${tags}</div>${description ? `<p>${esc(description)}</p>` : ""}</div>${actions ? `<div class="actions">${actions}</div>` : ""}</section>`;
+const empty = (name, title, detail, actions = "") =>
+  `<div class="empty">${glyph(name, "large")}<h3>${esc(title)}</h3><p>${esc(detail)}</p>${actions ? `<div class="actions">${actions}</div>` : ""}</div>`;
+const dl = (rows, extra = "") =>
+  `<dl class="details ${extra}">${rows
+    .filter((r) => r && r[1] !== undefined && r[1] !== null && r[1] !== "")
+    .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+    .join("")}</dl>`;
+const raw = (label, data) =>
+  `<details><summary>${esc(label)}</summary><pre tabindex="0">${esc(JSON.stringify(data, null, 2))}</pre></details>`;
+const sub = (label, text) =>
+  text ? `<div class="stack tight"><h4>${esc(label)}</h4><p>${esc(text)}</p></div>` : "";
+const list = (items) => `<ul>${items.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`;
+const tabs = (action, pairs, current, name) =>
+  `<div role="group" aria-label="${esc(name)}" class="tabs">${pairs.map(([v, l]) => `<button aria-pressed="${current === v}" data-act="${action}" data-v="${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
 
-const pages={overview:"Overview",runs:"Investigations",findings:"Findings",network:"Network",demos:"Demo catalog",connections:"Connections"};
-const doc=$("#content"), dialog=$("#popup");
-let info, route, historyRows=[], run, latest, generation=0, poll, subtitle, stale=false, sending=false;
-let playback=null, timer, speed=1, chartTab="measure", metric="", stream="all", seen=6, lastFinding=0;
+const pages = {
+  overview: "Overview",
+  runs: "Investigations",
+  findings: "Findings",
+  network: "Network",
+  demos: "Demo catalog",
+  connections: "Connections",
+};
+const doc = $("#content"),
+  dialog = $("#popup");
+let info,
+  route,
+  historyRows = [],
+  run,
+  latest,
+  generation = 0,
+  poll,
+  subtitle,
+  stale = false,
+  sending = false;
+let playback = null,
+  timer,
+  speed = 1,
+  chartTab = "measure",
+  metric = "",
+  stream = "all",
+  seen = 6,
+  lastFinding = 0;
 let toastTimer, restoreFocus;
 const offline = document.getElementById("recordings") ? JSON.parse($("#recordings").textContent) : null;
 // Each frame is a serialized public snapshot header. Keep the original
 // number spelling and event bytes when exporting independently verifiable JSON.
-function exportText({id,seq}){
-  const source=offline.runs.find(r=>r.id===id);
-  return source.frames[seq-1].slice(0,-1)+',"events":['+source.events.slice(0,seq).join(",")+"]}";
+function exportText({ id, seq }) {
+  const source = offline.runs.find((r) => r.id === id);
+  return source.frames[seq - 1].slice(0, -1) + ',"events":[' + source.events.slice(0, seq).join(",") + "]}";
 }
-const offlineRuns = (offline?.runs||[]).map(r=>JSON.parse(exportText({id:r.id,seq:r.frames.length})));
-const dataPath = id=>"/api/runs/"+encodeURIComponent(id);
-const urlFor = id=>"run/"+encodeURIComponent(id);
+const offlineRuns = (offline?.runs || []).map((r) =>
+  JSON.parse(exportText({ id: r.id, seq: r.frames.length })),
+);
+const dataPath = (id) => "/api/runs/" + encodeURIComponent(id);
+const urlFor = (id) => "run/" + encodeURIComponent(id);
 function toast(message) {
   clearTimeout(toastTimer);
-  $("#toast").hidden=false;
-  $("#toast").textContent=message;
-  toastTimer=setTimeout(()=>{$("#toast").hidden=true;},4500);
+  $("#toast").hidden = false;
+  $("#toast").textContent = message;
+  toastTimer = setTimeout(() => {
+    $("#toast").hidden = true;
+  }, 4500);
 }
-function fault(message="") {
-  stale=Boolean(message);
-  $("#fault").hidden=!stale;
-  $("#fault").innerHTML=stale?`<div class="between"><span>${esc(message)}</span>${btn("retry","Refresh","replay","sm")}</div>`:"";
-  if(info) host();
+function fault(message = "") {
+  stale = Boolean(message);
+  $("#fault").hidden = !stale;
+  $("#fault").innerHTML = stale
+    ? `<div class="between"><span>${esc(message)}</span>${btn("retry", "Refresh", "replay", "sm")}</div>`
+    : "";
+  if (info) host();
 }
 class ApiError extends Error {}
 async function api(path, payload) {
   if (offline) throw new ApiError("This recording is read-only.");
   let response;
   try {
-    response=await fetch(path,{cache:"no-store",credentials:"omit",redirect:"error",
-      ...(payload===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json","X-Observatory":info.action_key||""},body:JSON.stringify(payload)})});
+    response = await fetch(path, {
+      cache: "no-store",
+      credentials: "omit",
+      redirect: "error",
+      ...(payload === undefined
+        ? {}
+        : {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Observatory": info.action_key || "" },
+            body: JSON.stringify(payload),
+          }),
+    });
   } catch {
-    throw new ApiError(payload===undefined ? "Connection lost. The last observation may be stale." : "No receipt. Check history before retrying. An operation may still be active.");
+    throw new ApiError(
+      payload === undefined
+        ? "Connection lost. The last observation may be stale."
+        : "No receipt. Check history before retrying. An operation may still be active.",
+    );
   }
-  const data=await response.json().catch(()=>null);
-  if(!response.ok || !data) throw new ApiError(data?.error || "The service could not confirm this operation.");
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data)
+    throw new ApiError(data?.error || "The service could not confirm this operation.");
   return data;
 }
-function show(title,html) {
+function show(title, html) {
   stopPlay();
-  if(run&&playback!=null)present();
-  $("#popup").innerHTML=`<div class="dialogTitle"><h2 id="dialogTitle">${esc(title)}</h2>${iconBtn("close","close","Close")}</div><div class="dialogBody"><div hidden class="notice" role="alert" id="modalError"></div>${html}</div>`;
-  if(!dialog.open) {
-    restoreFocus=document.activeElement;
+  if (run && playback != null) present();
+  $("#popup").innerHTML =
+    `<div class="dialogTitle"><h2 id="dialogTitle">${esc(title)}</h2>${iconBtn("close", "close", "Close")}</div><div class="dialogBody"><div hidden class="notice" role="alert" id="modalError"></div>${html}</div>`;
+  if (!dialog.open) {
+    restoreFocus = document.activeElement;
     dialog.showModal();
   }
-  dialog.scrollTop=0;
-  (dialog.querySelector("[autofocus]")||dialog.querySelector("button")).focus({preventScroll:true});
+  dialog.scrollTop = 0;
+  (dialog.querySelector("[autofocus]") || dialog.querySelector("button")).focus({ preventScroll: true });
 }
 function problem(e) {
-  const message=e instanceof ApiError?e.message:"The view is unavailable. Refresh the workspace and inspect the last saved report.";
-  if(dialog.open && $("#modalError")) {
-    $("#modalError").hidden=false;
-    $("#modalError").textContent=message;
-    dialog.scrollTop=0;
+  const message =
+    e instanceof ApiError
+      ? e.message
+      : "The view is unavailable. Refresh the workspace and inspect the last saved report.";
+  if (dialog.open && $("#modalError")) {
+    $("#modalError").hidden = false;
+    $("#modalError").textContent = message;
+    dialog.scrollTop = 0;
   } else fault(message);
 }
-function menu(open=!$("#rail").classList.contains("open")) {
-  $("#rail").classList.toggle("open",open);
-  $("#menu")?.setAttribute("aria-expanded",String(open));
-  $("#veil").hidden=!open;
-  $(".shell").inert=open;
-  if(open) $(".brand").focus();
+function menu(open = !$("#rail").classList.contains("open")) {
+  $("#rail").classList.toggle("open", open);
+  $("#menu")?.setAttribute("aria-expanded", String(open));
+  $("#veil").hidden = !open;
+  $(".shell").inert = open;
+  if (open) $(".brand").focus();
 }
 function host() {
-  const title=offline?"Offline replay":stale?"Data unavailable":info.workspace;
-  const status=offline?"Read-only copy":stale?"Refresh to reconnect":info.readonly?"Read-only monitoring":"Local service online";
-  $("#railEnd").innerHTML=`<button class="nav" data-act="tour">${ico("guide")}Quick tour</button>
-    <div class="pair host ${stale?"stale":""}"><i class="dot"></i><div><b>${esc(title)}</b><small>${esc(status)}</small></div></div>`;
+  const title = offline ? "Offline replay" : stale ? "Data unavailable" : info.workspace;
+  const status = offline
+    ? "Read-only copy"
+    : stale
+      ? "Refresh to reconnect"
+      : info.readonly
+        ? "Read-only monitoring"
+        : "Local service online";
+  $("#railEnd").innerHTML = `<button class="nav" data-act="tour">${ico("guide")}Quick tour</button>
+    <div class="pair host ${stale ? "stale" : ""}"><i class="dot"></i><div><b>${esc(title)}</b><small>${esc(status)}</small></div></div>`;
 }
 function shell() {
-  const current=route==="run"?"runs":route;
-  $("#pages").innerHTML=Object.entries(pages).filter(([k])=>k!=="connections"||info.features.connections).map(([key,title])=>
-    `${key==="overview"?'<div class="eyebrow">Workspace</div>':key==="demos"?'<div class="eyebrow">Tools</div>':""}
-    <a href="#${key}" class="nav" ${current===key?'aria-current="page"':""}>${ico(key)}${title}</a>`).join("");
+  const current = route === "run" ? "runs" : route;
+  $("#pages").innerHTML = Object.entries(pages)
+    .filter(([k]) => k !== "connections" || info.features.connections)
+    .map(
+      ([key, title]) =>
+        `${key === "overview" ? '<div class="eyebrow">Workspace</div>' : key === "demos" ? '<div class="eyebrow">Tools</div>' : ""}
+    <a href="#${key}" class="nav" ${current === key ? 'aria-current="page"' : ""}>${ico(key)}${title}</a>`,
+    )
+    .join("");
   host();
-  const title=route==="run"?"Investigation":obj(pages,route,"Overview");
-  $("#mast").innerHTML=`<div class="crumbs"><button class="iconBtn" data-act="menu" id="menu" aria-label="Open navigation" aria-expanded="false">${ico("menu")}</button>
-    <span class="wide pair sub">${ico("work")} ${offline?"Offline replay":"Workspace"}</span>${ico("right","wide")}<b>${title}</b></div>
-    <div class="row">${info.readonly?tag("Read only","","eye"):info.features.goals?btn("new","New investigation","plus","primary"):go("demos","Browse demos","demos","btn primary")}</div>`;
-  document.title=title+" · libRSI Observatory";
+  const title = route === "run" ? "Investigation" : obj(pages, route, "Overview");
+  $("#mast").innerHTML =
+    `<div class="crumbs"><button class="iconBtn" data-act="menu" id="menu" aria-label="Open navigation" aria-expanded="false">${ico("menu")}</button>
+    <span class="wide pair sub">${ico("work")} ${offline ? "Offline replay" : "Workspace"}</span>${ico("right", "wide")}<b>${title}</b></div>
+    <div class="row">${info.readonly ? tag("Read only", "", "eye") : info.features.goals ? btn("new", "New investigation", "plus", "primary") : go("demos", "Browse demos", "demos", "btn primary")}</div>`;
+  document.title = title + " · libRSI Observatory";
 }
 
 /* Plot measured points and cumulative invoices only. No interpolation of
    missing measurements and no decision threshold or eligibility logic here. */
-const resources={cost_usd:"Cost (USD)",compute_units:"Compute units",model_calls:"Model calls",tokens:"Tokens",evaluations:"Evaluations",seconds:"Seconds",memory_mb:"Memory (MB)"};
-const labelFor=k=>obj(resources,k,cap(k));
-const valueFor=(k,v)=>v==null?"Unknown":k==="cost_usd"?money(v):fmt(v,5);
-const isFinding=e=>["finding","decision","result"].includes(e.kind);
-const isTrial=e=>e.kind==="experiment" || e.sample;
-const findings = events => events.filter((e,i)=>isFinding(e) && !(e.kind==="result" && events[i-1]?.kind==="finding" && events[i-1]?.title===e.title));
-const measurements = r=>r.events.filter(e=>e.sample&&Number.isFinite(e.sample.value));
-function spendRows(r){
-  const limits=r.plan.limits, use=r.usage;
-  return [...new Set([...Object.keys(limits),...Object.keys(use)])].map(k=>[
-    labelFor(k),valueFor(k,use[k])+(limits[k]!=null?" of "+valueFor(k,limits[k]):"")]);
+const resources = {
+  cost_usd: "Cost (USD)",
+  compute_units: "Compute units",
+  model_calls: "Model calls",
+  tokens: "Tokens",
+  evaluations: "Evaluations",
+  seconds: "Seconds",
+  memory_mb: "Memory (MB)",
+};
+const labelFor = (k) => obj(resources, k, cap(k));
+const valueFor = (k, v) => (v == null ? "Unknown" : k === "cost_usd" ? money(v) : fmt(v, 5));
+const isFinding = (e) => ["finding", "decision", "result"].includes(e.kind);
+const isTrial = (e) => e.kind === "experiment" || e.sample;
+const findings = (events) =>
+  events.filter(
+    (e, i) =>
+      isFinding(e) &&
+      !(e.kind === "result" && events[i - 1]?.kind === "finding" && events[i - 1]?.title === e.title),
+  );
+const measurements = (r) => r.events.filter((e) => e.sample && Number.isFinite(e.sample.value));
+function spendRows(r) {
+  const limits = r.plan.limits,
+    use = r.usage;
+  return [...new Set([...Object.keys(limits), ...Object.keys(use)])].map((k) => [
+    labelFor(k),
+    valueFor(k, use[k]) + (limits[k] != null ? " of " + valueFor(k, limits[k]) : ""),
+  ]);
 }
-function stats(r){
-  const out=r.outcome, usage=r.usage, limit=r.plan.limits;
-  const evals=usage.evaluations, calls=usage.model_calls;
-  const stat=(icon,label,value,unit,note,css="")=>`<div class="stat"><span class="pair">${ico(icon)}${esc(label)}</span><b class="${css}">${value}${unit?` <em>${esc(unit)}</em>`:""}</b><small>${esc(note)}</small></div>`;
-  const time=stat("clock","Elapsed time",elapsed(r.updated,r.started),"",terminal(r.state)?"Recorded duration":"At last observation");
-  const use=modelUse(r);
-  const cost=r.unconfirmed_model_use?stat("coin","Model cost","Pending","","Usage unconfirmed"):stat("coin",use?.charges==="unknown"?"Cost reserved":use?.charges==="estimated"?"Estimated cost":"Cost recorded",usage.cost_usd!=null?money(usage.cost_usd):limit.cost_usd===0?"$0 cap":"—","",
-    use?.charges==="unknown"?"Actual charge unknown":calls!=null ? fmt(calls)+" model call"+(calls===1?"":"s"):limit.model_calls===0?"No inference authorized":"Usage unconfirmed");
-  const checks=evals!=null||limit.evaluations!=null?stat("runs","Evaluations",fmt(evals),limit.evaluations?" / "+fmt(limit.evaluations):"",elapsed(r.updated,r.started)+" elapsed"):
-    stat("runs","Experiments",fmt(r.events.filter(isTrial).length),"","Observed so far");
-  const qual=r.plan.key==="archive"&&out?.evidence?.qualification;
+function stats(r) {
+  const out = r.outcome,
+    usage = r.usage,
+    limit = r.plan.limits;
+  const evals = usage.evaluations,
+    calls = usage.model_calls;
+  const stat = (icon, label, value, unit, note, css = "") =>
+    `<div class="stat"><span class="pair">${ico(icon)}${esc(label)}</span><b class="${css}">${value}${unit ? ` <em>${esc(unit)}</em>` : ""}</b><small>${esc(note)}</small></div>`;
+  const time = stat(
+    "clock",
+    "Elapsed time",
+    elapsed(r.updated, r.started),
+    "",
+    terminal(r.state) ? "Recorded duration" : "At last observation",
+  );
+  const use = modelUse(r);
+  const cost = r.unconfirmed_model_use
+    ? stat("coin", "Model cost", "Pending", "", "Usage unconfirmed")
+    : stat(
+        "coin",
+        use?.charges === "unknown"
+          ? "Cost reserved"
+          : use?.charges === "estimated"
+            ? "Estimated cost"
+            : "Cost recorded",
+        usage.cost_usd != null ? money(usage.cost_usd) : limit.cost_usd === 0 ? "$0 cap" : "—",
+        "",
+        use?.charges === "unknown"
+          ? "Actual charge unknown"
+          : calls != null
+            ? fmt(calls) + " model call" + (calls === 1 ? "" : "s")
+            : limit.model_calls === 0
+              ? "No inference authorized"
+              : "Usage unconfirmed",
+      );
+  const checks =
+    evals != null || limit.evaluations != null
+      ? stat(
+          "runs",
+          "Evaluations",
+          fmt(evals),
+          limit.evaluations ? " / " + fmt(limit.evaluations) : "",
+          elapsed(r.updated, r.started) + " elapsed",
+        )
+      : stat("runs", "Experiments", fmt(r.events.filter(isTrial).length), "", "Observed so far");
+  const qual = r.plan.key === "archive" && out?.evidence?.qualification;
   let metrics;
-  if(r.mode==="native"){
-    const event=r.events.at(-1), ev=event.evidence||{};
-    const count=stat("activity","Events",fmt(r.seq),"","In this snapshot");
-    const used=Object.keys(usage).find(k=>usage[k]>0)||Object.keys(limit)[0];
-    const bill=used?stat("cpu",labelFor(used),fmt(usage[used]),limit[used]?" / "+fmt(limit[used]):"","Reported by host"):stat("eye","Scope","Local","","Read-only journal");
-    metrics=count+(ev.actions!=null?stat("layers","Actions",fmt(ev.actions),"","Requested")+stat("clock","Pending",fmt(ev.pending),"","Unsettled work"):
-      stat("runs","Experiments",fmt(r.events.filter(isTrial).length),"","Recorded")+stat("findings","Decisions",fmt(r.events.filter(e=>e.kind==="decision").length),"","Recorded"))+bill;
-  }else if(qual&&qual.metrics?.bytes?.baseline>0){
-    const scores=qual.metrics.bytes, pct=100*scores.mean/scores.baseline;
-    metrics=stat("baseline","Baseline",fmt(scores.baseline/1000,2),"kB","Level 1 · fresh logs")+
-      stat("done",qual.accepted?"Verified size":"Tested size",fmt(scores.candidate/1000,2),"kB",out.verified.split(" ·")[0]+" · "+fmt(scores.n)+" paired checks")+
-      stat("trend","Size reduction",ico(pct>=0?"down":"up")+fmt(Math.abs(pct),1)+"%","",fmt(Math.abs(scores.mean)/1000,2)+" kB "+(pct>=0?"saved":"added")+" per file",pct>=0?"good":"danger")+checks;
-  }else{
-    metrics=checks+stat("findings","Findings",fmt(findings(r.events).length),"",fmt(r.seq)+" recorded events")+
-      (usage.scenario_usd!=null||limit.scenario_usd!=null?stat("coin","Illustrative cost",money(usage.scenario_usd),"","Synthetic price schedule"):
-       usage.prepaid_usd!=null||limit.prepaid_usd!=null?stat("coin","Prepaid cost",money(usage.prepaid_usd),"","Host valuation"):
-       usage.compute_units!=null||limit.compute_units!=null?stat("cpu","Compute units",fmt(usage.compute_units),limit.compute_units?" / "+fmt(limit.compute_units):"",limit.compute_units?"Authorized ceiling":"Reported by host"):stat("chart","Measurements",fmt(measurements(r).length),"","Plotted comparisons"))+
-      (evals==null&&limit.evaluations==null?time:
-       usage.cost_usd==null&&limit.cost_usd==null?stat("chart","Observations",fmt(measurements(r).length),"","Plotted measurements"):cost);
+  if (r.mode === "native") {
+    const event = r.events.at(-1),
+      ev = event.evidence || {};
+    const count = stat("activity", "Events", fmt(r.seq), "", "In this snapshot");
+    const used = Object.keys(usage).find((k) => usage[k] > 0) || Object.keys(limit)[0];
+    const bill = used
+      ? stat(
+          "cpu",
+          labelFor(used),
+          fmt(usage[used]),
+          limit[used] ? " / " + fmt(limit[used]) : "",
+          "Reported by host",
+        )
+      : stat("eye", "Scope", "Local", "", "Read-only journal");
+    metrics =
+      count +
+      (ev.actions != null
+        ? stat("layers", "Actions", fmt(ev.actions), "", "Requested") +
+          stat("clock", "Pending", fmt(ev.pending), "", "Unsettled work")
+        : stat("runs", "Experiments", fmt(r.events.filter(isTrial).length), "", "Recorded") +
+          stat(
+            "findings",
+            "Decisions",
+            fmt(r.events.filter((e) => e.kind === "decision").length),
+            "",
+            "Recorded",
+          )) +
+      bill;
+  } else if (qual && qual.metrics?.bytes?.baseline > 0) {
+    const scores = qual.metrics.bytes,
+      pct = (100 * scores.mean) / scores.baseline;
+    metrics =
+      stat("baseline", "Baseline", fmt(scores.baseline / 1000, 2), "kB", "Level 1 · fresh logs") +
+      stat(
+        "done",
+        qual.accepted ? "Verified size" : "Tested size",
+        fmt(scores.candidate / 1000, 2),
+        "kB",
+        out.verified.split(" ·")[0] + " · " + fmt(scores.n) + " paired checks",
+      ) +
+      stat(
+        "trend",
+        "Size reduction",
+        ico(pct >= 0 ? "down" : "up") + fmt(Math.abs(pct), 1) + "%",
+        "",
+        fmt(Math.abs(scores.mean) / 1000, 2) + " kB " + (pct >= 0 ? "saved" : "added") + " per file",
+        pct >= 0 ? "good" : "danger",
+      ) +
+      checks;
+  } else {
+    metrics =
+      checks +
+      stat("findings", "Findings", fmt(findings(r.events).length), "", fmt(r.seq) + " recorded events") +
+      (usage.scenario_usd != null || limit.scenario_usd != null
+        ? stat("coin", "Illustrative cost", money(usage.scenario_usd), "", "Synthetic price schedule")
+        : usage.prepaid_usd != null || limit.prepaid_usd != null
+          ? stat("coin", "Prepaid cost", money(usage.prepaid_usd), "", "Host valuation")
+          : usage.compute_units != null || limit.compute_units != null
+            ? stat(
+                "cpu",
+                "Compute units",
+                fmt(usage.compute_units),
+                limit.compute_units ? " / " + fmt(limit.compute_units) : "",
+                limit.compute_units ? "Authorized ceiling" : "Reported by host",
+              )
+            : stat("chart", "Measurements", fmt(measurements(r).length), "", "Plotted comparisons")) +
+      (evals == null && limit.evaluations == null
+        ? time
+        : usage.cost_usd == null && limit.cost_usd == null
+          ? stat("chart", "Observations", fmt(measurements(r).length), "", "Plotted measurements")
+          : cost);
   }
   return `<section aria-label="Investigation metrics" class="stats">${metrics}</section>`;
 }
-function chart(r){
-  const samples=measurements(r), archive=r.plan.key==="archive", metrics=[...new Set(samples.map(e=>JSON.stringify([e.sample.metric,e.sample.unit,e.sample.direction])))];
-  const budgets=[...new Set(["compute_units","evaluations","cost_usd","tokens","model_calls",...Object.keys(r.usage)])].filter(k=>r.events.some(e=>Number.isFinite(e.usage?.[k])));
-  const base=samples.find(e=>e.sample.phase==="baseline");
-  const peers=base?samples.filter(({sample:s,seq})=>seq>base.seq&&s.phase==="candidate"&&s.metric===base.sample.metric&&s.unit===base.sample.unit&&s.direction===base.sample.direction):[];
-  const axes=base?budgets.filter(k=>Number.isFinite(base.usage?.[k])&&peers.some(e=>e.usage?.[k]>base.usage[k])):[];
-  if(chartTab==="gain"&&!axes.length)chartTab="measure";
-  if(r.mode==="native"&&!metrics.length&&budgets.length)chartTab="usage";
-  const choose=chartTab==="measure"?metrics:chartTab==="gain"?axes:budgets;
-  const selected=choose.includes(metric)?metric:choose[0];
-  const groups=samples.filter(e=>JSON.stringify([e.sample.metric,e.sample.unit,e.sample.direction])===selected);
-  const options=choose.length<2?"":`<select id="metric" aria-label="Plot series">${choose.map(k=>`<option value="${esc(k)}" ${selected===k?"selected":""}>${esc(chartTab==="measure"?JSON.parse(k)[0]:labelFor(k))}</option>`).join("")}</select>`;
-  const m=groups[0]?.sample, invoice=chartTab==="usage", benefit=chartTab==="gain";
-  const points=[];
-  let baseline,subtitle,footer;
-  if(invoice){
-    let prev=NaN;
-    for(const e of r.events){
-      const value=e.usage?.[selected];
-      if(Number.isFinite(value)&&value!==prev) {
-        prev=value;
-        points.push({event:e,label:"#"+e.seq,value,caption:"Event "+e.seq+" · "+e.title,text:valueFor(selected,value)});
+function chart(r) {
+  const samples = measurements(r),
+    archive = r.plan.key === "archive",
+    metrics = [
+      ...new Set(samples.map((e) => JSON.stringify([e.sample.metric, e.sample.unit, e.sample.direction]))),
+    ];
+  const budgets = [
+    ...new Set([
+      "compute_units",
+      "evaluations",
+      "cost_usd",
+      "tokens",
+      "model_calls",
+      ...Object.keys(r.usage),
+    ]),
+  ].filter((k) => r.events.some((e) => Number.isFinite(e.usage?.[k])));
+  const base = samples.find((e) => e.sample.phase === "baseline");
+  const peers = base
+    ? samples.filter(
+        ({ sample: s, seq }) =>
+          seq > base.seq &&
+          s.phase === "candidate" &&
+          s.metric === base.sample.metric &&
+          s.unit === base.sample.unit &&
+          s.direction === base.sample.direction,
+      )
+    : [];
+  const axes = base
+    ? budgets.filter(
+        (k) => Number.isFinite(base.usage?.[k]) && peers.some((e) => e.usage?.[k] > base.usage[k]),
+      )
+    : [];
+  if (chartTab === "gain" && !axes.length) chartTab = "measure";
+  if (r.mode === "native" && !metrics.length && budgets.length) chartTab = "usage";
+  const choose = chartTab === "measure" ? metrics : chartTab === "gain" ? axes : budgets;
+  const selected = choose.includes(metric) ? metric : choose[0];
+  const groups = samples.filter(
+    (e) => JSON.stringify([e.sample.metric, e.sample.unit, e.sample.direction]) === selected,
+  );
+  const options =
+    choose.length < 2
+      ? ""
+      : `<select id="metric" aria-label="Plot series">${choose.map((k) => `<option value="${esc(k)}" ${selected === k ? "selected" : ""}>${esc(chartTab === "measure" ? JSON.parse(k)[0] : labelFor(k))}</option>`).join("")}</select>`;
+  const m = groups[0]?.sample,
+    invoice = chartTab === "usage",
+    benefit = chartTab === "gain";
+  const points = [];
+  let baseline, subtitle, footer;
+  if (invoice) {
+    let prev = NaN;
+    for (const e of r.events) {
+      const value = e.usage?.[selected];
+      if (Number.isFinite(value) && value !== prev) {
+        prev = value;
+        points.push({
+          event: e,
+          label: "#" + e.seq,
+          value,
+          caption: "Event " + e.seq + " · " + e.title,
+          text: valueFor(selected, value),
+        });
       }
     }
-    subtitle=selected?labelFor(selected):"Usage";
-    footer="Cumulative totals at each reported change";
-  }else if(benefit){
-    for(const e of [base,...peers]){
-      if(!Number.isFinite(e.usage?.[selected]))continue;
-      const s=e.sample;
-      const value=(s.value-base.sample.value)*(s.direction==="min"?-1:1);
-      points.push({event:e,label:valueFor(selected,e.usage[selected]),caption:s.label+" · "+valueFor(selected,e.usage[selected])+" "+labelFor(selected).toLowerCase(),value,text:fmt(value)+" "+s.unit});
+    subtitle = selected ? labelFor(selected) : "Usage";
+    footer = "Cumulative totals at each reported change";
+  } else if (benefit) {
+    for (const e of [base, ...peers]) {
+      if (!Number.isFinite(e.usage?.[selected])) continue;
+      const s = e.sample;
+      const value = (s.value - base.sample.value) * (s.direction === "min" ? -1 : 1);
+      points.push({
+        event: e,
+        label: valueFor(selected, e.usage[selected]),
+        caption:
+          s.label + " · " + valueFor(selected, e.usage[selected]) + " " + labelFor(selected).toLowerCase(),
+        value,
+        text: fmt(value) + " " + s.unit,
+      });
     }
-    subtitle=base?base.sample.metric+" gain ("+base.sample.unit+")":"Comparison";
-    baseline=0;
-    footer=selected?"Gain over first baseline by cumulative "+labelFor(selected).toLowerCase():"Cumulative cost unavailable";
-  }else{
-    for(const e of groups){
-      const s=e.sample;
-      if(archive&&s.phase==="qualification")continue;
-      if(s.phase==="baseline"&&baseline==null)baseline=s.value;
-      points.push({event:e,label:s.label,caption:s.label+" · "+cap(s.phase),value:archive?s.value/1000:s.value,text:fmt(s.value)+" "+s.unit});
+    subtitle = base ? base.sample.metric + " gain (" + base.sample.unit + ")" : "Comparison";
+    baseline = 0;
+    footer = selected
+      ? "Gain over first baseline by cumulative " + labelFor(selected).toLowerCase()
+      : "Cumulative cost unavailable";
+  } else {
+    for (const e of groups) {
+      const s = e.sample;
+      if (archive && s.phase === "qualification") continue;
+      if (s.phase === "baseline" && baseline == null) baseline = s.value;
+      points.push({
+        event: e,
+        label: s.label,
+        caption: s.label + " · " + cap(s.phase),
+        value: archive ? s.value / 1000 : s.value,
+        text: fmt(s.value) + " " + s.unit,
+      });
     }
-    if(archive&&baseline!=null)baseline/=1000;
-    else if(!archive)baseline=undefined;
-    subtitle=m?cap(m.metric)+(m.unit?" ("+(archive?"kB":m.unit)+")":""):"Measurements";
-    footer=archive?"10 development files per level · Lower is better":m?(m.direction==="min"?"Lower":"Higher")+" is better · Observations in recorded order":"Recorded observations";
+    if (archive && baseline != null) baseline /= 1000;
+    else if (!archive) baseline = undefined;
+    subtitle = m ? cap(m.metric) + (m.unit ? " (" + (archive ? "kB" : m.unit) + ")" : "") : "Measurements";
+    footer = archive
+      ? "10 development files per level · Lower is better"
+      : m
+        ? (m.direction === "min" ? "Lower" : "Higher") + " is better · Observations in recorded order"
+        : "Recorded observations";
   }
-  const modes=r.mode==="native"&&!metrics.length?[["usage","Resources"]]:[["measure","Performance"],["usage","Resources"]];
-  if(axes.length)modes.push(["gain","Gain vs. cost"]);
-  const phase=points.length?`<div class="legend"><span class="pair tight"><i></i>${esc(subtitle)}</span>${baseline!=null?'<span class="pair tight"><i class="base"></i>Baseline</span>':""}</div>${options}
+  const modes =
+    r.mode === "native" && !metrics.length
+      ? [["usage", "Resources"]]
+      : [
+          ["measure", "Performance"],
+          ["usage", "Resources"],
+        ];
+  if (axes.length) modes.push(["gain", "Gain vs. cost"]);
+  const phase = points.length
+    ? `<div class="legend"><span class="pair tight"><i></i>${esc(subtitle)}</span>${baseline != null ? '<span class="pair tight"><i class="base"></i>Baseline</span>' : ""}</div>${options}
     <div id="plot"></div><div id="tip" class="tip" hidden></div>
-    <div class="chartFoot"><small>${esc(footer)}</small>${btn("data","View data","layers","link")}</div>`:
-    empty(invoice?"cpu":"chart",terminal(r.state)?"No comparable series":"Waiting for measurements",invoice?"No resource totals are available in this snapshot.":"Select an activity below to inspect the available evidence.",r.usage&&Object.keys(r.usage).length&&!invoice?btn("chart","See resource use","cpu","sm","usage"):"");
-  plotState={points,baseline,subtitle,invoice,benefit,archive,selected};
-  return `<section class="card chart" aria-label="Investigation plot"><div class="cardTitle"><h2>${invoice?"Resource use":benefit?"Gain by cost":"Experiment results"}</h2>${tabs("chart",modes,chartTab,"Chart view")}</div>${phase}</section>`;
+    <div class="chartFoot"><small>${esc(footer)}</small>${btn("data", "View data", "layers", "link")}</div>`
+    : empty(
+        invoice ? "cpu" : "chart",
+        terminal(r.state) ? "No comparable series" : "Waiting for measurements",
+        invoice
+          ? "No resource totals are available in this snapshot."
+          : "Select an activity below to inspect the available evidence.",
+        r.usage && Object.keys(r.usage).length && !invoice
+          ? btn("chart", "See resource use", "cpu", "sm", "usage")
+          : "",
+      );
+  plotState = { points, baseline, subtitle, invoice, benefit, archive, selected };
+  return `<section class="card chart" aria-label="Investigation plot"><div class="cardTitle"><h2>${invoice ? "Resource use" : benefit ? "Gain by cost" : "Experiment results"}</h2>${tabs("chart", modes, chartTab, "Chart view")}</div>${phase}</section>`;
 }
 let plotState;
-function comparisons({points},target){
-  const min=Math.min(0,...points.map(p=>p.value)),max=Math.max(0,...points.map(p=>p.value));
+function comparisons({ points }, target) {
+  const min = Math.min(0, ...points.map((p) => p.value)),
+    max = Math.max(0, ...points.map((p) => p.value));
   // Use a common zero for all bars, preserving the sign of observed changes.
-  const at=value=>Math.max(0,Math.min(100,(value-min)/(max-min||1)*100));
-  const zero=at(0);
-  const outcomes=new Map(run.events.filter(e=>e.evidence?.alternative).map(e=>[e.evidence.alternative,e]));
-  target.innerHTML=`<div class="comparisons">${points.map(p=>{
-    const x=at(p.value), stage=p.event.sample.phase;
-    const finding=stage==="candidate"&&outcomes.get(p.label);
-    const denied=finding?.disposition==="rejected";
-    const phase=obj({baseline:"Development",candidate:"Candidate",qualification:"Qualification",monitor:"Monitoring"},stage,"Observed");
-    const color=denied?"#b95b23":x<zero?"#c64e63":stage==="baseline"?"#919cb4":"#705ce6";
-    const note=finding?.disposition?cap(finding.disposition):phase;
-    return `<div class="compare">
+  const at = (value) => Math.max(0, Math.min(100, ((value - min) / (max - min || 1)) * 100));
+  const zero = at(0);
+  const outcomes = new Map(
+    run.events.filter((e) => e.evidence?.alternative).map((e) => [e.evidence.alternative, e]),
+  );
+  target.innerHTML = `<div class="comparisons">${points
+    .map((p) => {
+      const x = at(p.value),
+        stage = p.event.sample.phase;
+      const finding = stage === "candidate" && outcomes.get(p.label);
+      const denied = finding?.disposition === "rejected";
+      const phase = obj(
+        {
+          baseline: "Development",
+          candidate: "Candidate",
+          qualification: "Qualification",
+          monitor: "Monitoring",
+        },
+        stage,
+        "Observed",
+      );
+      const color = denied ? "#b95b23" : x < zero ? "#c64e63" : stage === "baseline" ? "#919cb4" : "#705ce6";
+      const note = finding?.disposition ? cap(finding.disposition) : phase;
+      return `<div class="compare">
       <button class="measure" data-act="event" data-v="${p.event.seq}">
       <span><b>${esc(p.label)}</b><small>${esc(note)}</small></span>
       <svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true">
         <rect x="0" y="3" width="100" height="8" rx="2" fill="#f1f2f8"/>
-        <rect x="${Math.min(x,zero)}" y="3" width="${Math.abs(x-zero)}" height="8" rx="1.7" fill="${color}"/>
+        <rect x="${Math.min(x, zero)}" y="3" width="${Math.abs(x - zero)}" height="8" rx="1.7" fill="${color}"/>
         <path d="M${zero} 1v12" stroke="#7b839a" stroke-width="1" vector-effect="non-scaling-stroke"/>
-      </svg><b>${esc(fmt(p.value,2))}</b>
+      </svg><b>${esc(fmt(p.value, 2))}</b>
       </button>
-      ${denied?btn("event","Why it failed","help","link",finding.seq):""}
+      ${denied ? btn("event", "Why it failed", "help", "link", finding.seq) : ""}
     </div>`;
-  }).join("")}</div>`;
+    })
+    .join("")}</div>`;
 }
-function draw(){
-  const target=$("#plot");
-  if(!target||!plotState)return;
-  const {points,baseline,subtitle,archive,invoice,benefit}=plotState;
-  if(!archive&&!invoice&&!benefit){comparisons(plotState,target);return;}
-  const w=Math.max(target.clientWidth,226), h=w<410?190:w<560?205:225;
-  const values=points.map(p=>p.value);
-  if(baseline!=null)values.push(baseline);
-  if(invoice)values.push(0);
-  const bottom=Math.min(...values),top=Math.max(...values);
-  const delta=top-bottom || Math.abs(top)*.25||1, raw=delta/4, factor=10**Math.floor(Math.log10(raw));
-  const step=([1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(v=>v*factor>=raw)||10)*factor;
-  const lo=Math.floor(bottom/step)*step, hi=bottom===top?lo+step*2:Math.ceil(top/step)*step;
-  const steps=Math.round((hi-lo)/step), ticks=Array.from({length:steps+1},(_,i)=>lo+i*step);
-  const num=n=>Math.abs(n)>99999||(n!==0&&Math.abs(n)<0.001)?n.toExponential(1):fmt(n,5);
-  const left=Math.min(w*.25,Math.max(28,Math.max(...ticks.map(v=>num(v).length))*7+10));
-  const right=w-(invoice?18:archive&&!benefit?23:27);
-  const y=v=>16+(h-54)*(hi-v)/(hi-lo);
-  const axis=points.map((p,i)=>benefit?p.event.usage[plotState.selected]:invoice?p.event.seq:i);
-  const scaled=axis.at(-1)>axis[0]&&axis.every((n,i)=>i===0||n>axis[i-1]);
-  if(!scaled&&benefit){comparisons(plotState,target);return;}
-  const x=i=>points.length===1?(left+right)/2:left+(right-left)*(scaled?(axis[i]-axis[0])/(axis.at(-1)-axis[0]):i/(points.length-1));
-  const path=points.map((p,i)=>invoice&&i?`H${x(i)}V${y(p.value)}`:`${i?"L":"M"}${x(i)} ${y(p.value)}`).join(" ");
-  const every=Math.ceil(points.length/(Math.max(2,Math.floor((right-left)/(archive?43:72))+1)));
-  const skip=Math.max(every,1);
-  let lastLabel=-Infinity;
-  const line=archive||invoice||benefit;
-  target.innerHTML=`<svg class="plot" viewBox="0 0 ${w} ${h}" role="group" aria-label="${esc(subtitle)}">
+function draw() {
+  const target = $("#plot");
+  if (!target || !plotState) return;
+  const { points, baseline, subtitle, archive, invoice, benefit } = plotState;
+  if (!archive && !invoice && !benefit) {
+    comparisons(plotState, target);
+    return;
+  }
+  const w = Math.max(target.clientWidth, 226),
+    h = w < 410 ? 190 : w < 560 ? 205 : 225;
+  const values = points.map((p) => p.value);
+  if (baseline != null) values.push(baseline);
+  if (invoice) values.push(0);
+  const bottom = Math.min(...values),
+    top = Math.max(...values);
+  const delta = top - bottom || Math.abs(top) * 0.25 || 1,
+    raw = delta / 4,
+    factor = 10 ** Math.floor(Math.log10(raw));
+  const step = ([1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((v) => v * factor >= raw) || 10) * factor;
+  const lo = Math.floor(bottom / step) * step,
+    hi = bottom === top ? lo + step * 2 : Math.ceil(top / step) * step;
+  const steps = Math.round((hi - lo) / step),
+    ticks = Array.from({ length: steps + 1 }, (_, i) => lo + i * step);
+  const num = (n) =>
+    Math.abs(n) > 99999 || (n !== 0 && Math.abs(n) < 0.001) ? n.toExponential(1) : fmt(n, 5);
+  const left = Math.min(w * 0.25, Math.max(28, Math.max(...ticks.map((v) => num(v).length)) * 7 + 10));
+  const right = w - (invoice ? 18 : archive && !benefit ? 23 : 27);
+  const y = (v) => 16 + ((h - 54) * (hi - v)) / (hi - lo);
+  const axis = points.map((p, i) =>
+    benefit ? p.event.usage[plotState.selected] : invoice ? p.event.seq : i,
+  );
+  const scaled = axis.at(-1) > axis[0] && axis.every((n, i) => i === 0 || n > axis[i - 1]);
+  if (!scaled && benefit) {
+    comparisons(plotState, target);
+    return;
+  }
+  const x = (i) =>
+    points.length === 1
+      ? (left + right) / 2
+      : left +
+        (right - left) * (scaled ? (axis[i] - axis[0]) / (axis.at(-1) - axis[0]) : i / (points.length - 1));
+  const path = points
+    .map((p, i) => (invoice && i ? `H${x(i)}V${y(p.value)}` : `${i ? "L" : "M"}${x(i)} ${y(p.value)}`))
+    .join(" ");
+  const every = Math.ceil(points.length / Math.max(2, Math.floor((right - left) / (archive ? 43 : 72)) + 1));
+  const skip = Math.max(every, 1);
+  let lastLabel = -Infinity;
+  const line = archive || invoice || benefit;
+  target.innerHTML = `<svg class="plot" viewBox="0 0 ${w} ${h}" role="group" aria-label="${esc(subtitle)}">
   <defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
     <stop offset="0%" stop-color="#7561ee" stop-opacity=".22"/><stop offset="100%" stop-color="#7561ee" stop-opacity=".015"/>
   </linearGradient></defs>
-  ${ticks.map(v=>`<path d="M${left} ${y(v)}H${right}" stroke="#e9ebf2"/><text x="${left-10}" y="${y(v)+4}" text-anchor="end">${num(v)}</text>`).join("")}
-  ${baseline!=null?`<path d="M${left} ${y(baseline)}H${right}" stroke="#929db6" stroke-width="1.35" stroke-dasharray="5 5"/>`:""}
-  ${line?`<path d="${path}V${y(lo)}H${x(0)}Z" fill="url(#fill)"/><path d="${path}" stroke="#6551e8" stroke-width="2.8" stroke-linejoin="round" fill="none"/>`:""}
-  ${points.map((p,i)=>{
-    const tx=x(i),ty=y(p.value), label=archive&&!invoice&&!benefit?p.label.replace("Level ","L"):p.label;
-    const selected=i===points.length-1;
-    const name=label.length>(w<520?7:11)?("#"+p.event.seq):label;
-    const spacing=archive&&!invoice?28:58;
-    const showLabel=selected||(!(i%skip)&&tx>lastLabel+spacing&&tx<right-spacing);
-    if(showLabel)lastLabel=tx;
-    return `<g class="point" data-act="event" data-v="${p.event.seq}" tabindex="0" role="button" aria-label="${esc(p.caption+" · "+p.text)}">
-      ${!line?`<path d="M${tx} ${y(Math.min(hi,Math.max(lo,0)))}V${ty}" stroke="#dfdbfd" stroke-width="${Math.min((right-left)/points.length*.36,30)}"/>`:""}
-      <circle class="halo" cx="${tx}" cy="${ty}" r="10" fill="#e6e1ff" opacity="${selected?1:0}"/>
-      <circle class="pin" cx="${tx}" cy="${ty}" r="${selected?5:4}" fill="${selected?"#5745db":"white"}" stroke="#6551e8" stroke-width="2.4"/>
+  ${ticks.map((v) => `<path d="M${left} ${y(v)}H${right}" stroke="#e9ebf2"/><text x="${left - 10}" y="${y(v) + 4}" text-anchor="end">${num(v)}</text>`).join("")}
+  ${baseline != null ? `<path d="M${left} ${y(baseline)}H${right}" stroke="#929db6" stroke-width="1.35" stroke-dasharray="5 5"/>` : ""}
+  ${line ? `<path d="${path}V${y(lo)}H${x(0)}Z" fill="url(#fill)"/><path d="${path}" stroke="#6551e8" stroke-width="2.8" stroke-linejoin="round" fill="none"/>` : ""}
+  ${points
+    .map((p, i) => {
+      const tx = x(i),
+        ty = y(p.value),
+        label = archive && !invoice && !benefit ? p.label.replace("Level ", "L") : p.label;
+      const selected = i === points.length - 1;
+      const name = label.length > (w < 520 ? 7 : 11) ? "#" + p.event.seq : label;
+      const spacing = archive && !invoice ? 28 : 58;
+      const showLabel = selected || (!(i % skip) && tx > lastLabel + spacing && tx < right - spacing);
+      if (showLabel) lastLabel = tx;
+      return `<g class="point" data-act="event" data-v="${p.event.seq}" tabindex="0" role="button" aria-label="${esc(p.caption + " · " + p.text)}">
+      ${!line ? `<path d="M${tx} ${y(Math.min(hi, Math.max(lo, 0)))}V${ty}" stroke="#dfdbfd" stroke-width="${Math.min(((right - left) / points.length) * 0.36, 30)}"/>` : ""}
+      <circle class="halo" cx="${tx}" cy="${ty}" r="10" fill="#e6e1ff" opacity="${selected ? 1 : 0}"/>
+      <circle class="pin" cx="${tx}" cy="${ty}" r="${selected ? 5 : 4}" fill="${selected ? "#5745db" : "white"}" stroke="#6551e8" stroke-width="2.4"/>
       <circle cx="${tx}" cy="${ty}" r="13" fill="transparent"/>
-      ${showLabel?`<text x="${tx}" y="${h-13}" text-anchor="middle">${esc(name)}</text>`:""}</g>`;
-  }).join("")}</svg>`;
+      ${showLabel ? `<text x="${tx}" y="${h - 13}" text-anchor="middle">${esc(name)}</text>` : ""}</g>`;
+    })
+    .join("")}</svg>`;
 }
-function hover(point){
-  const tip=$("#tip");
-  if(!tip)return;
-  if(!point){tip.hidden=true;return;}
-  const p=plotState.points.find(p=>p.event.seq==point.dataset.v);
-  if(!p)return;
-  tip.innerHTML=`<small>${esc(p.caption)}</small><b>${esc(p.text)}</b>`;
-  tip.hidden=false;
-  const parent=$(".chart").getBoundingClientRect(),pos=point.querySelector("circle").getBoundingClientRect();
-  tip.style.left=Math.max(4,Math.min(parent.width-tip.offsetWidth-4,pos.left-parent.left-tip.offsetWidth/2+10))+"px";
-  tip.style.top=Math.max(4,pos.top-parent.top-tip.offsetHeight-5)+"px";
+function hover(point) {
+  const tip = $("#tip");
+  if (!tip) return;
+  if (!point) {
+    tip.hidden = true;
+    return;
+  }
+  const p = plotState.points.find((p) => p.event.seq == point.dataset.v);
+  if (!p) return;
+  tip.innerHTML = `<small>${esc(p.caption)}</small><b>${esc(p.text)}</b>`;
+  tip.hidden = false;
+  const parent = $(".chart").getBoundingClientRect(),
+    pos = point.querySelector("circle").getBoundingClientRect();
+  tip.style.left =
+    Math.max(
+      4,
+      Math.min(parent.width - tip.offsetWidth - 4, pos.left - parent.left - tip.offsetWidth / 2 + 10),
+    ) + "px";
+  tip.style.top = Math.max(4, pos.top - parent.top - tip.offsetHeight - 5) + "px";
 }
 
-function budget(r){
-  const caps=r.plan.limits,used=r.usage;
-  const positive=Object.keys(caps).filter(k=>caps[k]>0);
-  const bars=positive.slice(0,3).map(k=>{
-    const value=used[k],limit=caps[k];
-    return `<div class="between note"><span>${esc(labelFor(k))}</span><span><b class="${value>limit?"danger":""}">${esc(valueFor(k,value))}</b> / ${esc(valueFor(k,limit))}</span></div>
-    <progress class="bar" aria-label="${esc(labelFor(k))}" ${value!=null?`value="${value}"`:""} max="${limit}"></progress>`;
-  }).join("");
-  return `<section class="card budget"><div class="cardTitle"><h2>Resource budget</h2>${btn("plan","View plan","","link")}</div>
+function budget(r) {
+  const caps = r.plan.limits,
+    used = r.usage;
+  const positive = Object.keys(caps).filter((k) => caps[k] > 0);
+  const bars = positive
+    .slice(0, 3)
+    .map((k) => {
+      const value = used[k],
+        limit = caps[k];
+      return `<div class="between note"><span>${esc(labelFor(k))}</span><span><b class="${value > limit ? "danger" : ""}">${esc(valueFor(k, value))}</b> / ${esc(valueFor(k, limit))}</span></div>
+    <progress class="bar" aria-label="${esc(labelFor(k))}" ${value != null ? `value="${value}"` : ""} max="${limit}"></progress>`;
+    })
+    .join("");
+  return `<section class="card budget"><div class="cardTitle"><h2>Resource budget</h2>${btn("plan", "View plan", "", "link")}</div>
   ${bars}
-  ${dl(["model_calls","tokens","cost_usd"].filter(k=>!positive.slice(0,3).includes(k)&&(k in used||k in caps)).map(k=>[labelFor(k),valueFor(k,used[k])]),"compact")}
-    ${r.mode==="native"&&!Object.keys(used).length?'<p class="note">This checkpoint carries no usage totals.</p>':""}
-  ${r.unconfirmed_model_use?'<p class="notice">Last settled totals only. Check any outstanding model charge.</p>':r.state==="completed"?"":playback!=null?'<p class="note line">Only charges known at this step are included.</p>':'<p class="note line">Unsettled work can still incur charges.</p>'}
-  <div class="line">${btn("bill","All resources","cpu","link")}</div></section>`;
+  ${dl(
+    ["model_calls", "tokens", "cost_usd"]
+      .filter((k) => !positive.slice(0, 3).includes(k) && (k in used || k in caps))
+      .map((k) => [labelFor(k), valueFor(k, used[k])]),
+    "compact",
+  )}
+    ${r.mode === "native" && !Object.keys(used).length ? '<p class="note">This checkpoint carries no usage totals.</p>' : ""}
+  ${r.unconfirmed_model_use ? '<p class="notice">Last settled totals only. Check any outstanding model charge.</p>' : r.state === "completed" ? "" : playback != null ? '<p class="note line">Only charges known at this step are included.</p>' : '<p class="note line">Unsettled work can still incur charges.</p>'}
+  <div class="line">${btn("bill", "All resources", "cpu", "link")}</div></section>`;
 }
-function issue(r){
-  const last=r.events.at(-1);
-  if(playback!=null){
-    return last.next_step||last.limitation||"This view shows the evidence saved at this step. Playback cannot restart work.";
+function issue(r) {
+  const last = r.events.at(-1);
+  if (playback != null) {
+    return (
+      last.next_step ||
+      last.limitation ||
+      "This view shows the evidence saved at this step. Playback cannot restart work."
+    );
   }
-  if(r.state==="paused"&&(info.readonly||r.mode==="native"))return "Only the owning host can resume or cancel this investigation.";
-  return r.state==="paused"?"Resume or cancel to continue.":r.state==="cancelling"?"Waiting for work already dispatched.":r.state==="pausing"?"Waiting for a safe place to pause.":last.next_step||last.limitation||"No action required.";
+  if (r.state === "paused" && (info.readonly || r.mode === "native"))
+    return "Only the owning host can resume or cancel this investigation.";
+  return r.state === "paused"
+    ? "Resume or cancel to continue."
+    : r.state === "cancelling"
+      ? "Waiting for work already dispatched."
+      : r.state === "pausing"
+        ? "Waiting for a safe place to pause."
+        : last.next_step || last.limitation || "No action required.";
 }
-function decision(r){
-  const out=r.outcome,last=r.events.at(-1), result=out||last;
+function decision(r) {
+  const out = r.outcome,
+    last = r.events.at(-1),
+    result = out || last;
   return `<section class="card decision">
-    <div class="cardTitle"><h2>${ico(out?"findings":"activity","accent")}${out?r.mode==="native"?"Host outcome":"Key finding":terminal(r.state)?"Last observation":playback!=null?"Recorded activity":"Current activity"}</h2>
-    ${out?statusTag(out.decision):statusTag(r.state)}</div>
-    <h3>${esc(result.title)}</h3><p>${esc(out?.summary||last.detail)}</p>
-    ${out?dl([["Verification",out.verified],["Authorization",out.approved],["In use",out.active]],"line"):
-    `<div class="line stack tight"><h4>${terminal(r.state)?"Status":playback!=null?"At this step":"Up next"}</h4><p>${esc(issue(r))}</p></div><br>`}
-    <button class="link" data-act="event" data-v="${last.seq}">${out?"Inspect evidence":"Inspect activity"} ${ico("arrow")}</button></section>`;
+    <div class="cardTitle"><h2>${ico(out ? "findings" : "activity", "accent")}${out ? (r.mode === "native" ? "Host outcome" : "Key finding") : terminal(r.state) ? "Last observation" : playback != null ? "Recorded activity" : "Current activity"}</h2>
+    ${out ? statusTag(out.decision) : statusTag(r.state)}</div>
+    <h3>${esc(result.title)}</h3><p>${esc(out?.summary || last.detail)}</p>
+    ${
+      out
+        ? dl(
+            [
+              ["Verification", out.verified],
+              ["Authorization", out.approved],
+              ["In use", out.active],
+            ],
+            "line",
+          )
+        : `<div class="line stack tight"><h4>${terminal(r.state) ? "Status" : playback != null ? "At this step" : "Up next"}</h4><p>${esc(issue(r))}</p></div><br>`
+    }
+    <button class="link" data-act="event" data-v="${last.seq}">${out ? "Inspect evidence" : "Inspect activity"} ${ico("arrow")}</button></section>`;
 }
-const entryStyle={plan:["target",""],stage:["layers","blue"],status:["activity","gray"],experiment:["runs","blue"],finding:["findings",""],decision:["shield",""],result:["done","green"],routing:["cpu",""],network:["network","blue"],checkpoint:["replay","gray"]};
-function eventItem(e,r){
-  const [icon,shade]=obj(entryStyle,e.kind,["file","gray"]);
-  const detail=e.actor||e.disposition||e.sample?.phase||e.kind;
-  const title=e.kind==="result"&&r.events[e.seq-2]?.title===e.title?"Decision recorded · "+cap(e.disposition):e.title;
+const entryStyle = {
+  plan: ["target", ""],
+  stage: ["layers", "blue"],
+  status: ["activity", "gray"],
+  experiment: ["runs", "blue"],
+  finding: ["findings", ""],
+  decision: ["shield", ""],
+  result: ["done", "green"],
+  routing: ["cpu", ""],
+  network: ["network", "blue"],
+  checkpoint: ["replay", "gray"],
+};
+function eventItem(e, r) {
+  const [icon, shade] = obj(entryStyle, e.kind, ["file", "gray"]);
+  const detail = e.actor || e.disposition || e.sample?.phase || e.kind;
+  const title =
+    e.kind === "result" && r.events[e.seq - 2]?.title === e.title
+      ? "Decision recorded · " + cap(e.disposition)
+      : e.title;
   return `<button class="listItem" data-act="event" data-v="${e.seq}">
-    ${glyph(icon,e.disposition&&tone(e.disposition)==="orange"?"orange":shade)}
+    ${glyph(icon, e.disposition && tone(e.disposition) === "orange" ? "orange" : shade)}
     <span class="grow"><span class="itemTitle">${esc(title)}</span>
-    <small>#${e.seq} · ${esc(cap(e.kind))}${detail===e.kind?"":" · "+esc(cap(detail))}</small></span>
-    ${e.sample?`<b class="note wide">${esc(fmt(e.sample.value,2)+" "+e.sample.unit)}</b>`:""}
-    ${e.at&&r.started?`<small>+${elapsed(e.at,r.started)}</small>`:""}${ico("right")}</button>`;
+    <small>#${e.seq} · ${esc(cap(e.kind))}${detail === e.kind ? "" : " · " + esc(cap(detail))}</small></span>
+    ${e.sample ? `<b class="note wide">${esc(fmt(e.sample.value, 2) + " " + e.sample.unit)}</b>` : ""}
+    ${e.at && r.started ? `<small>+${elapsed(e.at, r.started)}</small>` : ""}${ico("right")}</button>`;
 }
 function activity(r) {
-  const rows=(stream==="trials"?r.events.filter(isTrial):stream==="findings"?findings(r.events):stream==="network"?r.events.filter(e=>e.kind==="network"):r.events).slice().reverse();
-  const choices=[["all","All"],["trials","Experiments"],["findings","Findings"]];
-  if(r.events.some(e=>e.kind==="network"))choices.push(["network","Network"]);
+  const rows = (
+    stream === "trials"
+      ? r.events.filter(isTrial)
+      : stream === "findings"
+        ? findings(r.events)
+        : stream === "network"
+          ? r.events.filter((e) => e.kind === "network")
+          : r.events
+  )
+    .slice()
+    .reverse();
+  const choices = [
+    ["all", "All"],
+    ["trials", "Experiments"],
+    ["findings", "Findings"],
+  ];
+  if (r.events.some((e) => e.kind === "network")) choices.push(["network", "Network"]);
   return `<section class="card" id="activity"><div class="cardTitle"><h2>Activity <span class="counter">${rows.length}</span></h2>
-    ${tabs("filter",choices,stream,"Activity filter")}</div>
-    ${!rows.length?empty("activity","No "+(stream==="trials"?"experiments":stream)+" here","This part of the timeline has no matching events."):
-      `<div class="list">${rows.slice(0,seen).map(e=>eventItem(e,r)).join("")}</div>`}
-    ${seen<rows.length?`<div class="line">${btn("more","Show more activity","","link")}</div>`:""}
+    ${tabs("filter", choices, stream, "Activity filter")}</div>
+    ${
+      !rows.length
+        ? empty(
+            "activity",
+            "No " + (stream === "trials" ? "experiments" : stream) + " here",
+            "This part of the timeline has no matching events.",
+          )
+        : `<div class="list">${rows
+            .slice(0, seen)
+            .map((e) => eventItem(e, r))
+            .join("")}</div>`
+    }
+    ${seen < rows.length ? `<div class="line">${btn("more", "Show more activity", "", "link")}</div>` : ""}
     </section>`;
 }
 function playbar() {
-  const end=latest.seq;
+  const end = latest.seq;
   return `<section class="controls" aria-label="Replay controls"><div class="pair">
-    ${iconBtn("prev","prev","Previous event",playback<=1)}
-    ${iconBtn("play",timer?"pause":"play",timer?"Pause playback":"Play recording")}
-    ${iconBtn("next","next","Next event",playback>=end)}</div>
+    ${iconBtn("prev", "prev", "Previous event", playback <= 1)}
+    ${iconBtn("play", timer ? "pause" : "play", timer ? "Pause playback" : "Play recording")}
+    ${iconBtn("next", "next", "Next event", playback >= end)}</div>
     <input aria-label="Event position" type="range" id="scrub" min="1" max="${end}" value="${playback}">
     <span class="note pos">${playback} of ${end}</span>
-    <select id="speed" aria-label="Playback speed">${[.5,1,2,4,8].map(s=>`<option value="${s}" ${s===speed?"selected":""}>${s}×</option>`).join("")}</select>
-    ${btn("end","Exit replay","close","sm")}</section>`;
+    <select id="speed" aria-label="Playback speed">${[0.5, 1, 2, 4, 8].map((s) => `<option value="${s}" ${s === speed ? "selected" : ""}>${s}×</option>`).join("")}</select>
+    ${btn("end", "Exit replay", "close", "sm")}</section>`;
 }
-function runButtons(r){
-  if(playback!=null)return btn("plan","Plan","target")+btn("export","Export","save");
-  const closed=terminal(r.state);
-  let buttons=closed&&r.seq>1?btn("replay","Replay","replay"):"";
-  if(closed) buttons+=btn("export","Export","save");
-  const fromDemo=info.demos.some(d=>d.key===r.plan.key)&&["example","demo"].includes(r.mode);
-  if(!info.readonly && r.mode!=="native"){
-    if(!closed){
-      if(["running","paused","pausing"].includes(r.state)){
-        buttons+=r.state==="running"?btn("pause","Pause","pause"):btn("resume","Resume","play","primary");
+function runButtons(r) {
+  if (playback != null) return btn("plan", "Plan", "target") + btn("export", "Export", "save");
+  const closed = terminal(r.state);
+  let buttons = closed && r.seq > 1 ? btn("replay", "Replay", "replay") : "";
+  if (closed) buttons += btn("export", "Export", "save");
+  const fromDemo = info.demos.some((d) => d.key === r.plan.key) && ["example", "demo"].includes(r.mode);
+  if (!info.readonly && r.mode !== "native") {
+    if (!closed) {
+      if (["running", "paused", "pausing"].includes(r.state)) {
+        buttons +=
+          r.state === "running" ? btn("pause", "Pause", "pause") : btn("resume", "Resume", "play", "primary");
       }
-      if(r.state!=="cancelling")buttons+=btn("cancel","Cancel","stop","danger");
-    }
-    else if(fromDemo)buttons+=btn("demo",r.mode==="example"?"Run demo":"Run again","play","primary",r.plan.key);
+      if (r.state !== "cancelling") buttons += btn("cancel", "Cancel", "stop", "danger");
+    } else if (fromDemo)
+      buttons += btn("demo", r.mode === "example" ? "Run demo" : "Run again", "play", "primary", r.plan.key);
   }
   return buttons;
 }
 function preserve(html) {
-  const el=document.activeElement, focused=el&&doc.contains(el);
-  const anchor=focused?{action:el.dataset.act,v:el.dataset.v,id:el.id}:null;
-  doc.innerHTML=html;
+  const el = document.activeElement,
+    focused = el && doc.contains(el);
+  const anchor = focused ? { action: el.dataset.act, v: el.dataset.v, id: el.id } : null;
+  doc.innerHTML = html;
   draw();
-  if(anchor){
-    const replacement=Array.from(doc.querySelectorAll("button,[tabindex],input,select,a")).find(n=>
-      anchor.id?n.id===anchor.id:anchor.action&&n.dataset.act===anchor.action&&n.dataset.v===anchor.v);
-    replacement?.focus({preventScroll:true});
+  if (anchor) {
+    const replacement = Array.from(doc.querySelectorAll("button,[tabindex],input,select,a")).find((n) =>
+      anchor.id
+        ? n.id === anchor.id
+        : anchor.action && n.dataset.act === anchor.action && n.dataset.v === anchor.v,
+    );
+    replacement?.focus({ preventScroll: true });
   }
 }
-function present(){
-  const r=run;
-  const snapshot=playback!=null;
-  const scope=snapshot?tag("Replay","violet","replay"):tag(modeName(r.mode),r.mode==="live"?"green":"violet",r.mode==="live"?"activity":"demos");
-  const badge=snapshot||r.mode==="example"||!terminal(r.state)?"":statusTag(r.state);
-  const observed=r.mode==="native"?`<p class="notice info">${esc(r.limitation||"Read-only native records. This view cannot control the host.")}</p><br>`:
-    route==="overview"&&info.features.native?`<div class="between notice info"><span class="pair">${ico("eye")}A local workspace is attached.</span>${go("runs","Inspect journals","arrow","link")}</div><br>`:"";
-  const last=r.events.at(-1);
-  const note=[["interrupted","failed","cancelled"].includes(r.state)&&(last.detail||"Usage can be incomplete."),last.cleanup]
-    .filter(Boolean).map(message=>`<div class="notice">${esc(message)}</div><br>`).join("");
-  const summary=heading(r.plan.title,r.plan.objective,runButtons(r),`<div class="row">${scope}${badge}</div>`);
-  const plan=`<div class="between line"><div class="pair note">${ico("layers")}${esc(r.plan.workload)}</div>
-    <div class="row">${btn("plan","Plan & limits","target","link")}${btn("export","Report","save","link")}</div></div>`;
-  preserve(summary+(snapshot?playbar():"")+observed+note+stats(r)+networkView.trace(r)+`<div class="dashboard">
+function present() {
+  const r = run;
+  const snapshot = playback != null;
+  const scope = snapshot
+    ? tag("Replay", "violet", "replay")
+    : tag(modeName(r.mode), r.mode === "live" ? "green" : "violet", r.mode === "live" ? "activity" : "demos");
+  const badge = snapshot || r.mode === "example" || !terminal(r.state) ? "" : statusTag(r.state);
+  const observed =
+    r.mode === "native"
+      ? `<p class="notice info">${esc(r.limitation || "Read-only native records. This view cannot control the host.")}</p><br>`
+      : route === "overview" && info.features.native
+        ? `<div class="between notice info"><span class="pair">${ico("eye")}A local workspace is attached.</span>${go("runs", "Inspect journals", "arrow", "link")}</div><br>`
+        : "";
+  const last = r.events.at(-1);
+  const note = [
+    ["interrupted", "failed", "cancelled"].includes(r.state) && (last.detail || "Usage can be incomplete."),
+    last.cleanup,
+  ]
+    .filter(Boolean)
+    .map((message) => `<div class="notice">${esc(message)}</div><br>`)
+    .join("");
+  const summary = heading(
+    r.plan.title,
+    r.plan.objective,
+    runButtons(r),
+    `<div class="row">${scope}${badge}</div>`,
+  );
+  const plan = `<div class="between line"><div class="pair note">${ico("layers")}${esc(r.plan.workload)}</div>
+    <div class="row">${btn("plan", "Plan & limits", "target", "link")}${btn("export", "Report", "save", "link")}</div></div>`;
+  preserve(
+    summary +
+      (snapshot ? playbar() : "") +
+      observed +
+      note +
+      stats(r) +
+      networkView.trace(r) +
+      `<div class="dashboard">
     ${chart(r)}${decision(r)}${activity(r)}
-    <div class="stack loose">${modelPanel(r)}${budget(r)}${r.outcome?`<section class="card stack"><h2>Next step</h2><p>${esc(r.outcome.next_step)}</p><small>${esc(r.outcome.limitation)}</small></section>`:""}</div>
-    </div>`+plan);
-  document.title=r.plan.title+" · libRSI Observatory";
+    <div class="stack loose">${modelPanel(r)}${budget(r)}${r.outcome ? `<section class="card stack"><h2>Next step</h2><p>${esc(r.outcome.next_step)}</p><small>${esc(r.outcome.limitation)}</small></section>` : ""}</div>
+    </div>` +
+      plan,
+  );
+  document.title = r.plan.title + " · libRSI Observatory";
 }
 function inspect(n) {
-  const e=run.events.find(item=>item.seq===Number(n));
-  if(!e)return;
-  const sample=e.sample, out=e.outcome;
-  const summary=`<div class="row">${tag("#"+n+" · "+cap(e.kind))}${e.disposition?statusTag(e.disposition):""}${e.actor?tag(e.actor,"violet"):""}</div>
+  const e = run.events.find((item) => item.seq === Number(n));
+  if (!e) return;
+  const sample = e.sample,
+    out = e.outcome;
+  const summary = `<div class="row">${tag("#" + n + " · " + cap(e.kind))}${e.disposition ? statusTag(e.disposition) : ""}${e.actor ? tag(e.actor, "violet") : ""}</div>
     <p>${esc(e.detail)}</p>
-    ${sample?dl([["Measurement",sample.metric],["Setting",sample.label],["Value",fmt(sample.value,7)+" "+sample.unit],["Panel",cap(sample.phase)]]):""}
-    ${out?dl([["Baseline",out.baseline],["Best observed",out.observed],["Verified",out.verified],["Approval",out.approved],["Active",out.active]]):""}
-    ${sub("Limitations",e.limitation||out?.limitation)}${sub("Next step",e.next_step||out?.next_step)}
-    ${Object.keys(e.usage||{}).length?`<div class="stack"><h4>Ledger totals</h4>${dl(Object.entries(e.usage).map(([k,v])=>[labelFor(k),valueFor(k,v)]),"compact")}</div>`:""}
-    ${receiptView(out?.evidence?.model_receipt||(e.evidence?.schema==="librsi.model-use/v1"?e.evidence:null))}
-    <div class="stack line">${dl([["Source",e.source||out?.source||"Local supervisor"],["Observed",e.at],["State",cap(e.state)],["Run",run.recorded_run||run.id]])}</div>
-    ${Object.keys(out?.evidence||e.evidence||{}).length?raw("Supporting evidence",out?.evidence||e.evidence):""}
-    ${raw("Event record",e)}
-    <div class="actions foot">${terminal(run.state)||playback!=null?btn("asOf","View at this point","clock","link",n):""}${btn("event","Previous","back","",Number(n)-1,Number(n)<=1)}${btn("event","Next event","right","",Number(n)+1,Number(n)>=run.seq)}</div>`;
-  show(e.title,summary);
+    ${
+      sample
+        ? dl([
+            ["Measurement", sample.metric],
+            ["Setting", sample.label],
+            ["Value", fmt(sample.value, 7) + " " + sample.unit],
+            ["Panel", cap(sample.phase)],
+          ])
+        : ""
+    }
+    ${
+      out
+        ? dl([
+            ["Baseline", out.baseline],
+            ["Best observed", out.observed],
+            ["Verified", out.verified],
+            ["Approval", out.approved],
+            ["Active", out.active],
+          ])
+        : ""
+    }
+    ${sub("Limitations", e.limitation || out?.limitation)}${sub("Next step", e.next_step || out?.next_step)}
+    ${
+      Object.keys(e.usage || {}).length
+        ? `<div class="stack"><h4>Ledger totals</h4>${dl(
+            Object.entries(e.usage).map(([k, v]) => [labelFor(k), valueFor(k, v)]),
+            "compact",
+          )}</div>`
+        : ""
+    }
+    ${receiptView(out?.evidence?.model_receipt || (e.evidence?.schema === "librsi.model-use/v1" ? e.evidence : null))}
+    <div class="stack line">${dl([
+      ["Source", e.source || out?.source || "Local supervisor"],
+      ["Observed", e.at],
+      ["State", cap(e.state)],
+      ["Run", run.recorded_run || run.id],
+    ])}</div>
+    ${Object.keys(out?.evidence || e.evidence || {}).length ? raw("Supporting evidence", out?.evidence || e.evidence) : ""}
+    ${raw("Event record", e)}
+    <div class="actions foot">${terminal(run.state) || playback != null ? btn("asOf", "View at this point", "clock", "link", n) : ""}${btn("event", "Previous", "back", "", Number(n) - 1, Number(n) <= 1)}${btn("event", "Next event", "right", "", Number(n) + 1, Number(n) >= run.seq)}</div>`;
+  show(e.title, summary);
 }
-function viewPlan(p,launch=false) {
-  show(p.title,`<div class="row">${tag(p.capability,"violet")}</div>${sub("Objective",p.objective)}${sub("Workload",p.workload)}
-    ${sub("Method",p.method)}<div><h4>Constraints</h4>${list(p.constraints)}</div>
-    <h4>Resource ceilings</h4>${dl(Object.entries(p.limits).map(([k,v])=>[labelFor(k),valueFor(k,v)]),"compact")}
-    ${launch?`<section class="stack tight"><h4>Run from a terminal</h4><pre>librsi demo ${esc(p.key)}</pre>
-      <p>Stop the browser service first or choose another workspace. Each new launch clears its temporary files and keeps a local report for replay.</p></section>`:""}
-    ${p.requires?.length?sub("Prerequisites",p.requires.join(", ")+(p.setup?" · "+p.setup:" · Available when recorded or checked")):launch?sub("Prerequisites","Base installation. No accounts, downloaded data or external services."):""}
-    ${launch&&!info.readonly?`<div class="actions foot">${btn("demo","Run demo","play","primary",p.key,!p.available)}</div>`:""}`);
+function viewPlan(p, launch = false) {
+  show(
+    p.title,
+    `<div class="row">${tag(p.capability, "violet")}</div>${sub("Objective", p.objective)}${sub("Workload", p.workload)}
+    ${sub("Method", p.method)}<div><h4>Constraints</h4>${list(p.constraints)}</div>
+    <h4>Resource ceilings</h4>${dl(
+      Object.entries(p.limits).map(([k, v]) => [labelFor(k), valueFor(k, v)]),
+      "compact",
+    )}
+    ${
+      launch
+        ? `<section class="stack tight"><h4>Run from a terminal</h4><pre>librsi demo ${esc(p.key)}</pre>
+      <p>Stop the browser service first or choose another workspace. Each new launch clears its temporary files and keeps a local report for replay.</p></section>`
+        : ""
+    }
+    ${p.requires?.length ? sub("Prerequisites", p.requires.join(", ") + (p.setup ? " · " + p.setup : " · Available when recorded or checked")) : launch ? sub("Prerequisites", "Base installation. No accounts, downloaded data or external services.") : ""}
+    ${launch && !info.readonly ? `<div class="actions foot">${btn("demo", "Run demo", "play", "primary", p.key, !p.available)}</div>` : ""}`,
+  );
 }
 
-function catalog(){
-  const tile = d=>{
-    const saved=historyRows.find(r=>r.plan?.key===d.key&&r.outcome&&r.mode==="demo");
-    return `<article class="card tile"><div class="between">${glyph(demoIcon(d.key),"large")}${tag(d.capability)}</div>
+function catalog() {
+  const tile = (d) => {
+    const saved = historyRows.find((r) => r.plan?.key === d.key && r.outcome && r.mode === "demo");
+    return `<article class="card tile"><div class="between">${glyph(demoIcon(d.key), "large")}${tag(d.capability)}</div>
       <h2>${esc(d.title)}</h2><p>${esc(d.summary)}</p>
       <small>${esc(d.workload)}</small>
-      <div class="row note">${ico("runs")}Up to ${fmt(d.limits.evaluations)} evaluations${d.requires.length?" · Server extra":""}</div>
-      ${d.available?"":`<div class="notice">${esc(d.setup)}</div>`}
+      <div class="row note">${ico("runs")}Up to ${fmt(d.limits.evaluations)} evaluations${d.requires.length ? " · Server extra" : ""}</div>
+      ${d.available ? "" : `<div class="notice">${esc(d.setup)}</div>`}
       <div class="actions">
-      ${!info.readonly?btn("demo","Run demo","play","primary",d.key,!d.available):""}
-      ${saved?go(urlFor(saved.id),offline?"Open recording":"Last run","replay"):""}
-      ${btn("detail","Details","","link",d.key)}</div></article>`;
+      ${!info.readonly ? btn("demo", "Run demo", "play", "primary", d.key, !d.available) : ""}
+      ${saved ? go(urlFor(saved.id), offline ? "Open recording" : "Last run", "replay") : ""}
+      ${btn("detail", "Details", "", "link", d.key)}</div></article>`;
   };
-  doc.innerHTML=heading("Demo catalog",offline?"Explore recorded runs. Replay makes no network requests.":"Each launch starts with clean local state. No accounts or paid model calls.",btn("tour","Quick tour","guide"))+
-    `<div class="tiles">${info.demos.map(tile).join("")}</div>`;
+  doc.innerHTML =
+    heading(
+      "Demo catalog",
+      offline
+        ? "Explore recorded runs. Replay makes no network requests."
+        : "Each launch starts with clean local state. No accounts or paid model calls.",
+      btn("tour", "Quick tour", "guide"),
+    ) + `<div class="tiles">${info.demos.map(tile).join("")}</div>`;
 }
-function tour(){
-  const step=(title,minutes,details,id)=>{
-    const demo=info.demos.find(d=>d.key===id);
-    const recent=historyRows.find(r=>r.plan?.key===id&&r.outcome&&r.mode==="demo");
-    const action=(!info.readonly&&demo&&id!=="archive")?btn("demo","Run "+id,"play","link",demo.key,!demo.available):"";
-    const link=id==="archive"?go(urlFor(info.recording),"Archive example","box","link"):
-      recent?go(urlFor(recent.id),"View recording","replay","link"):"";
-    return `<li><div class="stack tight"><div class="between"><h4>${esc(title)}</h4>${tag(minutes+" min")}</div>
+function tour() {
+  const step = (title, minutes, details, id) => {
+    const demo = info.demos.find((d) => d.key === id);
+    const recent = historyRows.find((r) => r.plan?.key === id && r.outcome && r.mode === "demo");
+    const action =
+      !info.readonly && demo && id !== "archive"
+        ? btn("demo", "Run " + id, "play", "link", demo.key, !demo.available)
+        : "";
+    const link =
+      id === "archive"
+        ? go(urlFor(info.recording), "Archive example", "box", "link")
+        : recent
+          ? go(urlFor(recent.id), "View recording", "replay", "link")
+          : "";
+    return `<li><div class="stack tight"><div class="between"><h4>${esc(title)}</h4>${tag(minutes + " min")}</div>
       <p>${esc(details)}</p><div class="actions">${link}${action}</div></div></li>`;
   };
-  show("A seven-minute tour",`<p>Open Quick tour again from any page to pick up the next step. ${offline?"All examples are recorded.":"These short demos use generated cases and no external accounts."}</p>
+  show(
+    "A seven-minute tour",
+    `<p>Open Quick tour again from any page to pick up the next step. ${offline ? "All examples are recorded." : "These short demos use generated cases and no external accounts."}</p>
     <ol class="tour">
-    ${step("Compare two settings",2,"Open the archive example. Select a point on the curve. Compare its development score with the eight fresh checks. Which setting is still active?","archive")}
-    ${step("Find a counterexample",1,"Open the index study. In Activity, select Findings. Check why a single lookup and a batch of 32 lead to different decisions.","context")}
-    ${step("Watch a lesson travel",3,"Follow A’s measured gain to B’s local trial. Select that trial and choose View at this point. Play forward until the order mix changes. Open Exchange activity to see what was shared.","network")}
-    ${step("Explain the decision",1,"Notice why the fixed setting changes the value of further research. Use Export to save a report at the selected event.","economics")}
+    ${step("Compare two settings", 2, "Open the archive example. Select a point on the curve. Compare its development score with the eight fresh checks. Which setting is still active?", "archive")}
+    ${step("Find a counterexample", 1, "Open the index study. In Activity, select Findings. Check why a single lookup and a batch of 32 lead to different decisions.", "context")}
+    ${step("Watch a lesson travel", 3, "Follow A’s measured gain to B’s local trial. Select that trial and choose View at this point. Play forward until the order mix changes. Open Exchange activity to see what was shared.", "network")}
+    ${step("Explain the decision", 1, "Notice why the fixed setting changes the value of further research. Use Export to save a report at the selected event.", "economics")}
     </ol>
-    <div class="actions foot">${go("demos","Demo catalog","demos")}${go(urlFor(info.recording),"Start tour","arrow","btn primary")}</div>`);
+    <div class="actions foot">${go("demos", "Demo catalog", "demos")}${go(urlFor(info.recording), "Start tour", "arrow", "btn primary")}</div>`,
+  );
 }
 let exported;
-function exportRun(){
-  const r=run;
-  exported=r;
-  const link=style=>dataPath(r.id)+"/report?style="+style+"&through="+r.seq+"&revision="+encodeURIComponent(r.revision);
-  const action=(style,title)=>offline?btn("download",title,"save","",style):`<a class="btn" href="${esc(link(style))}" download>${ico("save")}${title}</a>`;
-  show("Export report",`<h3>${esc(r.plan.title)}</h3>
+function exportRun() {
+  const r = run;
+  exported = r;
+  const link = (style) =>
+    dataPath(r.id) +
+    "/report?style=" +
+    style +
+    "&through=" +
+    r.seq +
+    "&revision=" +
+    encodeURIComponent(r.revision);
+  const action = (style, title) =>
+    offline
+      ? btn("download", title, "save", "", style)
+      : `<a class="btn" href="${esc(link(style))}" download>${ico("save")}${title}</a>`;
+  show(
+    "Export report",
+    `<h3>${esc(r.plan.title)}</h3>
     <p>Includes the observations through event ${r.seq} and their evidence references. Check your data policy before sharing.</p>
-    ${dl([["Source",modeName(r.mode)],["Status",cap(r.state)],["Run",r.id],["As of",r.updated]])}
-    <div class="actions foot">${offline?"":action("text","Text report")}${action("json","JSON snapshot")}</div>`);
+    ${dl([
+      ["Source", modeName(r.mode)],
+      ["Status", cap(r.state)],
+      ["Run", r.id],
+      ["As of", r.updated],
+    ])}
+    <div class="actions foot">${offline ? "" : action("text", "Text report")}${action("json", "JSON snapshot")}</div>`,
+  );
 }
-function recording(id,n){
-  const full=offlineRuns.find(r=>r.id===id);
-  if(!full)throw new ApiError("Choose a run included in this offline copy.");
-  if(!n||n===full.seq)return full;
-  return JSON.parse(exportText({id,seq:n}));
+function recording(id, n) {
+  const full = offlineRuns.find((r) => r.id === id);
+  if (!full) throw new ApiError("Choose a run included in this offline copy.");
+  if (!n || n === full.seq) return full;
+  return JSON.parse(exportText({ id, seq: n }));
 }
-async function getRun(id,n) {
-  const pin=n&&id.startsWith("native-")?"&revision="+encodeURIComponent(latest.revision):"";
-  return offline?recording(id,n):api(dataPath(id)+(n?"?through="+n+pin:""));
+async function getRun(id, n) {
+  const pin = n && id.startsWith("native-") ? "&revision=" + encodeURIComponent(latest.revision) : "";
+  return offline ? recording(id, n) : api(dataPath(id) + (n ? "?through=" + n + pin : ""));
 }
 async function getHistory() {
-  if(offline)return offlineRuns;
+  if (offline) return offlineRuns;
   return (await api("/api/runs")).runs;
 }
-function stopPlay(){
+function stopPlay() {
   ++seekNumber;
   clearTimeout(timer);
-  timer=null;
+  timer = null;
 }
-let seekNumber=0;
-async function seek(n,play=false) {
+let seekNumber = 0;
+async function seek(n, play = false) {
   stopPlay();
-  const seq=seekNumber, version=generation;
-  const event=Math.max(1,Math.min(latest.seq,n));
-  const visible=await getRun(latest.id,event);
-  if(seq!==seekNumber||version!==generation)return;
-  run=visible;
-  playback=event;
-  if(play&&event<latest.seq)timer=setTimeout(()=>seek(event+1,true).catch(problem),1100/speed);
-  history.replaceState(null,"","#"+urlFor(run.id)+"?at="+event);
+  const seq = seekNumber,
+    version = generation;
+  const event = Math.max(1, Math.min(latest.seq, n));
+  const visible = await getRun(latest.id, event);
+  if (seq !== seekNumber || version !== generation) return;
+  run = visible;
+  playback = event;
+  if (play && event < latest.seq)
+    timer = setTimeout(() => seek(event + 1, true).catch(problem), 1100 / speed);
+  history.replaceState(null, "", "#" + urlFor(run.id) + "?at=" + event);
   present();
 }
-function schedule(version){
+function schedule(version) {
   clearTimeout(poll);
-  if(!offline&&playback==null&&run&&(!terminal(run.state)||run.mode==="native"))poll=setTimeout(()=>observe(version),run.mode==="native"?2200:480);
+  if (!offline && playback == null && run && (!terminal(run.state) || run.mode === "native"))
+    poll = setTimeout(() => observe(version), run.mode === "native" ? 2200 : 480);
 }
 async function observe(version) {
-  if(version!==generation||playback!=null||!run)return;
+  if (version !== generation || playback != null || !run) return;
   try {
-    const data=await getRun(run.id);
-    if(version!==generation||playback!=null)return;
-    if(stale)fault();
-    if(run.revision!==data.revision&&(run.mode==="native"||data.seq>=run.seq)){
-      const recent=findings(data.events);
-      if(recent.length>lastFinding)toast("New finding · "+recent.at(-1).title);
-      lastFinding=recent.length;
-      latest=run=data;
+    const data = await getRun(run.id);
+    if (version !== generation || playback != null) return;
+    if (stale) fault();
+    if (run.revision !== data.revision && (run.mode === "native" || data.seq >= run.seq)) {
+      const recent = findings(data.events);
+      if (recent.length > lastFinding) toast("New finding · " + recent.at(-1).title);
+      lastFinding = recent.length;
+      latest = run = data;
       present();
     }
-  }catch(e) {if(version===generation)problem(e);}
-  if(version===generation)schedule(version);
+  } catch (e) {
+    if (version === generation) problem(e);
+  }
+  if (version === generation) schedule(version);
 }
-async function navigate(){
-  const version=++generation;
-  $("#toast").hidden=true;
+async function navigate() {
+  const version = ++generation;
+  $("#toast").hidden = true;
   clearTimeout(poll);
   stopPlay();
   menu(false);
   dialog.close();
-  playback=latest=run=null;
-  chartTab="measure"; metric="";stream="all";seen=6;
+  playback = latest = run = null;
+  chartTab = "measure";
+  metric = "";
+  stream = "all";
+  seen = 6;
 
-  const [path,params]=location.hash.slice(1).split("?");
-  const [page,id]=path.split("/");
-  route=page==="run"||Object.hasOwn(pages,page)?page:"overview";
-  window.scrollTo(0,0);
-  doc.innerHTML='<div class="loading" role="status">Reading local evidence…</div>';
+  const [path, params] = location.hash.slice(1).split("?");
+  const [page, id] = path.split("/");
+  route = page === "run" || Object.hasOwn(pages, page) ? page : "overview";
+  window.scrollTo(0, 0);
+  doc.innerHTML = '<div class="loading" role="status">Reading local evidence…</div>';
   try {
-    const [configuration,rows]=await Promise.all([offline?offline.info:api("/api/status"),getHistory()]);
-    if(version!==generation)return;
-    info=configuration;historyRows=rows;
-    fault();shell();
-    if(route==="overview"||route==="run"){
-      const rid=route==="run"&&id?id:historyRows.find(r=>r.plan&&!terminal(r.state))?.id||historyRows.find(r=>r.plan)?.id||info.recording;
-      const full=await getRun(rid);
-      if(version!==generation)return;
-      latest=run=full;
-      lastFinding=findings(run.events).length;
-      const seq=Number(new URLSearchParams(params).get("at"));
-      if(Number.isInteger(seq)&&seq>=1&&seq<=run.seq)await seek(seq);
+    const [configuration, rows] = await Promise.all([
+      offline ? offline.info : api("/api/status"),
+      getHistory(),
+    ]);
+    if (version !== generation) return;
+    info = configuration;
+    historyRows = rows;
+    fault();
+    shell();
+    if (route === "overview" || route === "run") {
+      const rid =
+        route === "run" && id
+          ? id
+          : historyRows.find((r) => r.plan && !terminal(r.state))?.id ||
+            historyRows.find((r) => r.plan)?.id ||
+            info.recording;
+      const full = await getRun(rid);
+      if (version !== generation) return;
+      latest = run = full;
+      lastFinding = findings(run.events).length;
+      const seq = Number(new URLSearchParams(params).get("at"));
+      if (Number.isInteger(seq) && seq >= 1 && seq <= run.seq) await seek(seq);
       else {
         present();
-        const event=Number(new URLSearchParams(params).get("inspect"));
-        if(Number.isInteger(event)&&event>=1&&event<=run.seq)inspect(event);
+        const event = Number(new URLSearchParams(params).get("inspect"));
+        if (Number.isInteger(event) && event >= 1 && event <= run.seq) inspect(event);
         schedule(version);
       }
       return;
     }
-    if(route==="runs"||route==="findings")library.page();
-    if(route==="demos")catalog();
-    if(route==="network")await networkView.read(version);
-    if(route==="connections"){
-      if(info.features.connections)await modelView.refresh(version);
-      else doc.innerHTML=empty("connections","Model connections are disabled","The host must enable this integration at startup.",go("overview","Return to overview"));
+    if (route === "runs" || route === "findings") library.page();
+    if (route === "demos") catalog();
+    if (route === "network") await networkView.read(version);
+    if (route === "connections") {
+      if (info.features.connections) await modelView.refresh(version);
+      else
+        doc.innerHTML = empty(
+          "connections",
+          "Model connections are disabled",
+          "The host must enable this integration at startup.",
+          go("overview", "Return to overview"),
+        );
     }
-  } catch(e) {
-    if(version!==generation)return;
+  } catch (e) {
+    if (version !== generation) return;
     problem(e);
-    doc.innerHTML=empty("help","Cannot load this view","Check the local service and workspace. Refreshing only reads existing records.",btn("retry","Try again","replay"));
+    doc.innerHTML = empty(
+      "help",
+      "Cannot load this view",
+      "Check the local service and workspace. Refreshing only reads existing records.",
+      btn("retry", "Try again", "replay"),
+    );
   }
 }
 
 // A lost HTTP response is ambiguous. Carry the same ID across reloads of
 // this tab until a receipt arrives. Store only a digest and a random ID.
 // Browsers with storage disabled retain the retry key in memory.
-const submissionIDs=new Map();
+const submissionIDs = new Map();
 async function submit(request) {
-  if(info.readonly||sending)return;
-  sending=true;
+  if (info.readonly || sending) return;
+  sending = true;
   try {
-    const bytes=new TextEncoder().encode(JSON.stringify(request));
-    const digest=await crypto.subtle.digest("SHA-256",bytes);
-    const key="librsi.pending."+btoa(String.fromCharCode(...new Uint8Array(digest)));
-    let submission=submissionIDs.get(key);
-    if(!submission){
-      try {submission=sessionStorage.getItem(key);} catch { /* Tab storage unavailable. */ }
-      if(!submission)submission=crypto.randomUUID();
-      submissionIDs.set(key,submission);
-      try {sessionStorage.setItem(key,submission);} catch { /* Keep the in-memory ID. */ }
+    const bytes = new TextEncoder().encode(JSON.stringify(request));
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const key = "librsi.pending." + btoa(String.fromCharCode(...new Uint8Array(digest)));
+    let submission = submissionIDs.get(key);
+    if (!submission) {
+      try {
+        submission = sessionStorage.getItem(key);
+      } catch {
+        /* Tab storage unavailable. */
+      }
+      if (!submission) submission = crypto.randomUUID();
+      submissionIDs.set(key, submission);
+      try {
+        sessionStorage.setItem(key, submission);
+      } catch {
+        /* Keep the in-memory ID. */
+      }
     }
-    const receipt=await api("/api/runs",{...request,submission});
-    location.hash=urlFor(receipt.id);
+    const receipt = await api("/api/runs", { ...request, submission });
+    location.hash = urlFor(receipt.id);
     submissionIDs.delete(key);
-    try {sessionStorage.removeItem(key);} catch { /* Keep the confirmed receipt. */ }
-    dialog.close();
-  } finally {sending=false;}
-}
-async function action(name,value) {
-  switch(name){
-    case "new":return goalsView.open();
-    case "modelReceipt":return inspect(value);
-    case "startGoal":return goalsView.start();
-    case "editGoal":return goalsView.edit();
-    case "suggest":return goalsView.suggest(value);
-    case "retry":return navigate();
-    case "menu":return menu();
-    case "close":return dialog.close();
-    case "demo":return submit({demo:value});
-    case "detail":return viewPlan(info.demos.find(d=>d.key===value),true);
-    case "plan":return viewPlan(run.plan);
-    case "bill":return show("Resource use",`<p>${run.unconfirmed_model_use?"Outstanding model use is unconfirmed. ":""}Ledger totals and authorized ceilings at event ${run.seq}. A missing measurement is unknown. Allowances may be retained when the provider does not report usage.</p>${dl(spendRows(run),"compact")}${receiptView(modelUse(run)?.receipt)}${raw("Usage record",run.usage)}`);
-    case "event":return inspect(value);
-    case "export":return exportRun();
-    case "download":{
-      const a=document.createElement("a");
-      a.href=URL.createObjectURL(new Blob([exportText(exported)],{type:"application/json"}));
-      a.download=exported.id+"-"+exported.seq+".json";
-      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return;
+    try {
+      sessionStorage.removeItem(key);
+    } catch {
+      /* Keep the confirmed receipt. */
     }
-    case "tour":return tour();
-    case "exchanges":return networkView.exchanges();
-    case "data":return show(plotState.subtitle,`<p>${plotState.points.length} plotted observations. Select one to see its source.</p>
-      <div class="list">${plotState.points.map(p=>`<button data-act="event" data-v="${p.event.seq}" class="listItem"><span class="grow">#${p.event.seq} · ${esc(p.caption)}</span><b>${esc(p.text)}</b>${ico("right")}</button>`).join("")}</div>`);
-    case "mode":return library.filter(value);
-    case "older":return library.older();
-    case "chart":metric="";chartTab=value;return present();
-    case "filter":stream=value;seen=6;return present();
-    case "more":seen+=20;return present();
-    case "replay":$("#toast").hidden=true;clearTimeout(poll);return seek(1,true);
-    case "asOf":dialog.close();clearTimeout(poll);$("#toast").hidden=true;return seek(Number(value));
-    case "prev":return seek(playback-1);
-    case "next":return seek(playback+1);
-    case "play":return seek(!timer&&playback===latest.seq?1:playback,!timer);
+    dialog.close();
+  } finally {
+    sending = false;
+  }
+}
+async function action(name, value) {
+  switch (name) {
+    case "new":
+      return goalsView.open();
+    case "modelReceipt":
+      return inspect(value);
+    case "startGoal":
+      return goalsView.start();
+    case "editGoal":
+      return goalsView.edit();
+    case "suggest":
+      return goalsView.suggest(value);
+    case "retry":
+      return navigate();
+    case "menu":
+      return menu();
+    case "close":
+      return dialog.close();
+    case "demo":
+      return submit({ demo: value });
+    case "detail":
+      return viewPlan(
+        info.demos.find((d) => d.key === value),
+        true,
+      );
+    case "plan":
+      return viewPlan(run.plan);
+    case "bill":
+      return show(
+        "Resource use",
+        `<p>${run.unconfirmed_model_use ? "Outstanding model use is unconfirmed. " : ""}Ledger totals and authorized ceilings at event ${run.seq}. A missing measurement is unknown. Allowances may be retained when the provider does not report usage.</p>${dl(spendRows(run), "compact")}${receiptView(modelUse(run)?.receipt)}${raw("Usage record", run.usage)}`,
+      );
+    case "event":
+      return inspect(value);
+    case "export":
+      return exportRun();
+    case "download": {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([exportText(exported)], { type: "application/json" }));
+      a.download = exported.id + "-" + exported.seq + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      return;
+    }
+    case "tour":
+      return tour();
+    case "exchanges":
+      return networkView.exchanges();
+    case "data":
+      return show(
+        plotState.subtitle,
+        `<p>${plotState.points.length} plotted observations. Select one to see its source.</p>
+      <div class="list">${plotState.points.map((p) => `<button data-act="event" data-v="${p.event.seq}" class="listItem"><span class="grow">#${p.event.seq} · ${esc(p.caption)}</span><b>${esc(p.text)}</b>${ico("right")}</button>`).join("")}</div>`,
+      );
+    case "mode":
+      return library.filter(value);
+    case "older":
+      return library.older();
+    case "chart":
+      metric = "";
+      chartTab = value;
+      return present();
+    case "filter":
+      stream = value;
+      seen = 6;
+      return present();
+    case "more":
+      seen += 20;
+      return present();
+    case "replay":
+      $("#toast").hidden = true;
+      clearTimeout(poll);
+      return seek(1, true);
+    case "asOf":
+      dialog.close();
+      clearTimeout(poll);
+      $("#toast").hidden = true;
+      return seek(Number(value));
+    case "prev":
+      return seek(playback - 1);
+    case "next":
+      return seek(playback + 1);
+    case "play":
+      return seek(!timer && playback === latest.seq ? 1 : playback, !timer);
     case "end":
-      history.replaceState(null,"","#"+urlFor(latest.id));
+      history.replaceState(null, "", "#" + urlFor(latest.id));
       return navigate();
     case "pause":
     case "resume":
     case "cancel": {
-      const id=run.id;
-      const data=await api(dataPath(id)+"/control",{action:name});
-      if(run?.id===id&&playback==null){
-        latest=run=data;present();schedule(generation);
+      const id = run.id;
+      const data = await api(dataPath(id) + "/control", { action: name });
+      if (run?.id === id && playback == null) {
+        latest = run = data;
+        present();
+        schedule(generation);
       }
       return;
     }
     default:
-      if(route==="connections")return modelView.command(name,value);
-      if(route==="network")return networkView.command(name,value);
+      if (route === "connections") return modelView.command(name, value);
+      if (route === "network") return networkView.command(name, value);
   }
 }
-async function dispatch(button){
-  if(button.hasAttribute("disabled"))return;
-  if(button.dataset.pending)return;
-  try{
-    button.dataset.pending="yes";
-    button.setAttribute("aria-busy","true");
-    await action(button.dataset.act,button.dataset.v);
-  }catch(e){problem(e);}
-  finally{delete button.dataset.pending;button.removeAttribute("aria-busy");}
+async function dispatch(button) {
+  if (button.hasAttribute("disabled")) return;
+  if (button.dataset.pending) return;
+  try {
+    button.dataset.pending = "yes";
+    button.setAttribute("aria-busy", "true");
+    await action(button.dataset.act, button.dataset.v);
+  } catch (e) {
+    problem(e);
+  } finally {
+    delete button.dataset.pending;
+    button.removeAttribute("aria-busy");
+  }
 }
-document.addEventListener("click",e=>{
-  const button=e.target.closest("[data-act]");
-  if(button)return void dispatch(button);
-  const link=e.target.closest("a[href^='#']");
-  if(link){
-    menu(false);dialog.close();
-    if(link.hash==="#content"){e.preventDefault();doc.focus();return;}
-    if(link.hash===location.hash){e.preventDefault();navigate();}
+document.addEventListener("click", (e) => {
+  const button = e.target.closest("[data-act]");
+  if (button) return void dispatch(button);
+  const link = e.target.closest("a[href^='#']");
+  if (link) {
+    menu(false);
+    dialog.close();
+    if (link.hash === "#content") {
+      e.preventDefault();
+      doc.focus();
+      return;
+    }
+    if (link.hash === location.hash) {
+      e.preventDefault();
+      navigate();
+    }
   }
 });
-document.addEventListener("keydown",e=>{
-  if(e.key==="Escape")menu(false);
-  if(["Enter"," "].includes(e.key)&&e.target.closest(".point")){
-    e.preventDefault();dispatch(e.target.closest(".point"));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") menu(false);
+  if (["Enter", " "].includes(e.key) && e.target.closest(".point")) {
+    e.preventDefault();
+    dispatch(e.target.closest(".point"));
   }
 });
-dialog.addEventListener("close",()=>{
-  if(restoreFocus?.isConnected)restoreFocus.focus({preventScroll:true});
+dialog.addEventListener("close", () => {
+  if (restoreFocus?.isConnected) restoreFocus.focus({ preventScroll: true });
 });
-["focusin","pointerover"].forEach(name=>document.addEventListener(name,e=>{
-  const hit=e.target.closest(".point");
-  if(hit)hover(hit);
-}));
-["focusout","pointerout"].forEach(name=>document.addEventListener(name,e=>{
-  if(e.target.closest(".point"))hover(null);
-}));
-document.addEventListener("input",e=>{
-  if(e.target.id==="search")library.search(e.target.value);
-  if(e.target.id==="scrub")stopPlay();
+["focusin", "pointerover"].forEach((name) =>
+  document.addEventListener(name, (e) => {
+    const hit = e.target.closest(".point");
+    if (hit) hover(hit);
+  }),
+);
+["focusout", "pointerout"].forEach((name) =>
+  document.addEventListener(name, (e) => {
+    if (e.target.closest(".point")) hover(null);
+  }),
+);
+document.addEventListener("input", (e) => {
+  if (e.target.id === "search") library.search(e.target.value);
+  if (e.target.id === "scrub") stopPlay();
 });
-document.addEventListener("submit",e=>{
+document.addEventListener("submit", (e) => {
   e.preventDefault();
-  if(e.target.id==="goalForm")goalsView.preview(e).catch(problem);
-  if(["choiceForm","policyForm"].includes(e.target.id))modelView.save(e.target.id).catch(problem);
+  if (e.target.id === "goalForm") goalsView.preview(e).catch(problem);
+  if (["choiceForm", "policyForm"].includes(e.target.id)) modelView.save(e.target.id).catch(problem);
 });
-document.addEventListener("change",e=>{
-  if(e.target.id==="target"){goalsView.form(e.target.value);return;}
-  if(route==="connections")modelView.field(e.target);
-  const el=e.target;
-  if(el.id==="metric"){metric=el.value;present();}
-  if(el.id==="scrub")seek(Number(el.value)).catch(problem);
-  if(el.id==="speed"){speed=Number(el.value);seek(playback,Boolean(timer)).catch(problem);}
+document.addEventListener("change", (e) => {
+  if (e.target.id === "target") {
+    goalsView.form(e.target.value);
+    return;
+  }
+  if (route === "connections") modelView.field(e.target);
+  const el = e.target;
+  if (el.id === "metric") {
+    metric = el.value;
+    present();
+  }
+  if (el.id === "scrub") seek(Number(el.value)).catch(problem);
+  if (el.id === "speed") {
+    speed = Number(el.value);
+    seek(playback, Boolean(timer)).catch(problem);
+  }
 });
-window.addEventListener("hashchange",navigate);
-window.addEventListener("resize",()=>{
-  if(innerWidth>1050)menu(false);
+window.addEventListener("hashchange", navigate);
+window.addEventListener("resize", () => {
+  if (innerWidth > 1050) menu(false);
   draw();
 });
 navigate();
