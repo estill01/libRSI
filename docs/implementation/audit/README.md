@@ -173,7 +173,7 @@ Wave | Task | Needs | State | Effect
 10 | [E-34](#e-34) Evaluate a local opportunity choice on the framework's own storage | D-22, H-72, H-73 | reviewed | untested
 11 | [D-15](#d-15) Learn bounded setting changes from request sizes | D-14, D-12 | checked | not applicable
 11 | [D-17](#d-17) Preserve captured inputs through request corrections and check explicit project settings | D-12, D-13 | checked | not applicable
-11 | [E-35](#e-35) Compare measured storage returns and actual restoration on fresh search results | E-34 | planned | untested
+11 | [E-35](#e-35) Compare measured storage returns and actual restoration on fresh search results | E-34 | active | untested
 11 | [H-46](#h-46) Challenge contextual proposals against direct policies before use | E-16, H-40 | checked | not applicable
 11 | [H-50](#h-50) Compare recursive investment to direct methods that stop early | E-14, E-16 | checked | not applicable
 12 | [D-18](#d-18) Resolve multiple requests with a shared source check | D-15 | checked | not applicable
@@ -223,7 +223,7 @@ Wave | Task | Needs | State | Effect
 31 | [H-62](#h-62) Settle a serving recommendation against the complete host clock | E-28, H-59, H-60, H-61 | checked | not applicable
 32 | [R-21](#r-21) Verify the host accounting interface in an isolated install | R-20, H-62 | checked | not applicable
 33 | [E-32](#e-32) Reconcile the three observed follow-up invoices with inclusive elapsed time | R-21, E-28 | checked | not applicable
-33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, D-22, E-34 | planned | untested
+33 | [R-22](#r-22) Qualify the revised budget and onboarding paths in a fresh installation | R-21, H-65, D-21, H-66, H-67, H-68, E-33, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, D-22, E-34 | active | untested
 34 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, D-18, D-19, D-20, D-21, D-22, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, E-24, E-25, E-26, E-27, E-28, E-29, E-30, E-31, E-32, E-33, E-34, E-35, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, H-53, H-54, H-55, H-56, H-57, H-58, H-59, H-60, H-61, H-62, H-63, H-64, H-65, H-66, H-67, H-68, H-69, H-70, H-71, H-72, H-73, H-74, H-75, H-76, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, R-18, R-19, R-20, R-21, R-22, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
 35 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -3095,6 +3095,44 @@ Observed Linux configurations and selected paths do not cover CI, all versions o
 
 Related work includes DEP-004, REV-4, DSC-089, ECO-001.
 
+- [`authority-selection.json`](../../../docs/implementation/audit/authority-selection.json)
+- [`upgrade_consumer.py`](../../../docs/implementation/audit/upgrade_consumer.py)
+- [`test_enforce_after_restart_never_dispatches_to_the_failed_fallback`](../../../tests/test_monitor_fallback.py#L98)
+- [`test_silence_elapsed_time_and_expired_clearance_cannot_reopen_a_fallback`](../../../tests/test_monitor_fallback.py#L170)
+- [`test_upgrade_inflight_pair_uses_only_paid_samples_and_the_original_head`](../../../tests/test_monitor_fallback.py#L268)
+- [`test_boolean_candidate_cannot_inherit_integer_baselines_guardrail`](../../../tests/test_autonomous_config_identity.py#L47)
+- [`test_transfer_and_rejection_history_separate_typed_choices`](../../../tests/test_autonomous_config_identity.py#L150)
+- [`test_profile_cannot_supply_the_assumed_searches_or_count_target_calls`](../../../tests/test_selector_preflight.py#L43)
+- [`test_paid_comparison_respects_the_affordable_candidate_limit_and_replays`](../../../tests/test_selector_preflight.py#L161)
+- [`test_plausible_forecast_cannot_bypass_an_observed_direct_veto`](../../../tests/test_selector_preflight.py#L203)
+- [`test_frozen_explicit_switches_survive_profiling_collection_and_qualification`](../../../tests/test_tuning_scout_spaces.py#L46)
+- [`test_menu_replaces_only_its_function_controls_and_respects_project_tests`](../../../tests/test_tuning_scout_spaces.py#L95)
+- [`test_host_receives_original_revision_for_serving_and_comparison`](../../../tests/test_procedure_baseline.py#L47)
+- [`test_expression_report_replays_but_changed_host_adapter_requires_new_profile`](../../../tests/test_procedure_baseline.py#L73)
+- [`test_named_charges_round_trip_without_hiding_a_unit_or_billing_twice`](../../../tests/test_ledger_invoices.py#L15)
+- [`test_metered_overrun_remains_stopped_and_deduplicated_after_owner_recovery`](../../../tests/test_ledger_invoices.py#L37)
+- [`test_parallel_charges_and_owner_restart_share_the_decimal_limit`](../../../tests/test_runtime_amounts.py#L57)
+- [`test_result_detail_survives_an_unchanged_v1_summary_and_governs_the_next_action`](../../../tests/test_runtime_amounts.py#L123)
+- [`test_three_full_quotes_fit_and_survive_each_retry`](../../../tests/test_improvement_amounts.py#L32)
+- [`test_controller_checks_distinct_large_amounts_before_creating_a_run`](../../../tests/test_improvement_amounts.py#L116)
+- [`test_resume_after_receipt_requires_the_original_improvement_request`](../../../tests/test_learning_quote_recovery.py#L24)
+- [`test_historical_binary_summary_never_grants_an_overrun_on_resume`](../../../tests/test_runtime_recovery.py#L197)
+- [`test_terminal_v1_rounding_refusal_can_only_replay_the_original_stop`](../../../tests/test_runtime_recovery.py#L256)
+- [`test_large_float_result_cannot_round_down_to_the_providers_integer_cap`](../../../tests/test_runtime_recovery.py#L361)
+- [`test_independent_handles_recover_an_interrupted_writer_and_serialize_competitors`](../../../tests/test_runtime_concurrency.py#L110)
+- [`test_zero_and_decimal_margins_hold_at_exact_break_even`](../../../tests/test_allocation_precision.py#L16)
+- [`test_depth_discounts_only_gains_and_never_known_costs`](../../../tests/test_allocation_precision.py#L67)
+- [`test_session_rejects_full_obligation_before_dispatch_and_on_reopen`](../../../tests/test_session_value_precision.py#L100)
+- [`test_unaffordable_fractional_charge_cannot_displace_a_funded_route`](../../../tests/test_session_value_precision.py#L146)
+- [`test_profile_selection_and_scout_check_the_unrounded_coverage`](../../../tests/test_opportunity_order.py#L90)
+- [`test_failed_reflection_keeps_its_reservations_across_reopen`](../../../tests/test_gepa_evidence.py#L168)
+- [`test_gepa_inputs_are_frozen_reserved_and_replayed_without_more_calls`](../../../tests/test_gepa_evidence.py#L208)
+- [`test_registered_solver_continues_past_rejected_symbolic_models`](../../../tests/test_solver_filters.py#L16)
+- [`test_busiest_trial_loses_to_a_better_net_and_only_the_winner_runs`](../../../tests/test_tuning_priorities.py#L41)
+- [`test_positive_forecast_does_not_weaken_qualification_or_retry_the_runner_up`](../../../tests/test_tuning_priorities.py#L75)
+- [`test_measured_upper_bound_keeps_an_indivisible_unit_and_blocks_ties`](../../../tests/test_tuning_priorities.py#L145)
+- [`test_short_reuse_window_stops_after_sampling`](../../../tests/test_runtime_storage_example.py#L13)
+
 ### H-66
 
 **Bind the incumbent to the actual procedure the host serves**
@@ -3395,3 +3433,5 @@ Apply the frozen protocol to the installed candidate. Keep every loss, report fi
 The benchmark prices final file bytes separately from noisy timing, without automatic adoption.
 
 Related work includes ECO-008, AUD-009.
+
+- [`runtime_observe.py`](../../../docs/implementation/audit/runtime_observe.py)
