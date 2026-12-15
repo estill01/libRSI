@@ -18,6 +18,7 @@ from .routing import Route
 from .scouting import NoEligibleControls, Scout, scout
 from .selection import Investigation, select
 from .study import Recommendation, Trial, prepare, tune
+from .timing import TrialTiming
 from .workspace import Workspace, workspace
 
 __all__ = [
@@ -40,6 +41,7 @@ __all__ = [
     "pilot_record",
     "resume_pilot",
     "TrialDecision",
+    "TrialTiming",
     "TrialEstimate",
     "FunctionProfile",
     "ProfileReport",

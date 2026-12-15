@@ -31,6 +31,7 @@ from ._follow_plan import Controls, Mode, Panels, Source
 from ._regressions import normalize
 from .project import Project
 from .routing import Resolution, Route, bind_route
+from .timing import Dispatch, TrialTiming
 
 if TYPE_CHECKING:
     from .followup import FollowUp
@@ -244,6 +245,7 @@ class _Attempt:
     cancelled: threading.Event = field(default_factory=threading.Event)
     started: bool = False
     result: Recommendation | None = None
+    timing: TrialTiming | None = None
     followup: FrozenMap | None = None
     pilot: Roster | None = None
     pilot_family: FrozenMap | None = None
@@ -287,6 +289,9 @@ class Trial:
 
     def run(self) -> Recommendation:
         """Authorize this local comparison on the prepared inputs only."""
+        return self._execute()
+
+    def _execute(self, dispatch: Dispatch | None = None) -> Recommendation:
         attempt = self._attempt
         self._check()
         with attempt.gate:
@@ -303,6 +308,8 @@ class Trial:
         self._check()
         with attempt.gate:
             attempt.result = Recommendation(self.plan, result)
+            if dispatch is not None and attempt.pilot_work is None:
+                attempt.timing = dispatch.finish(result, self.plan["maximum_calls"])
             return attempt.result
 
     def prepare_followup(

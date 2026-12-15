@@ -16,6 +16,7 @@ from .activity import Opportunity as Lead
 from .profiling import ProfileReport
 from .selection import Investigation, _candidates
 from .study import Recommendation, Trial
+from .timing import Dispatch, TrialTiming
 
 _DEFAULT_POLICY = AllocationPolicy()
 
@@ -78,6 +79,17 @@ class TrialDecision:
     investigation: Investigation | None
     report: FrozenMap
 
+    @property
+    def timing(self) -> TrialTiming | None:
+        """The original measured dispatch, if this exact decision started it."""
+        plan = self.investigation
+        if plan is None:
+            return None
+        attempt = plan.trial._attempt
+        with attempt.gate:
+            record = attempt.timing
+            return record if record and record.decision == self.report["root"] else None
+
     def run(self) -> Recommendation:
         """Run just the selected local trial, subject to its original checks."""
         plan = self.investigation
@@ -94,6 +106,9 @@ class TrialDecision:
             or self.report["trials"][selected]["plan"] != digest(plan.trial.plan)
         ):
             raise ValueError("the selected trial differs from the recorded decision")
+        price = self.report["trials"][selected].get("pricing")
+        if price and "timing" in price and plan.trial.available:
+            return plan.trial._execute(Dispatch.begin(root, price["timing"]))
         return plan.run()
 
 
@@ -200,6 +215,9 @@ def _prioritize(
             continue
         if price is not None and not price["setup_covered"]:
             row.update(decision="unpriced-overhead")
+            continue
+        if price is not None and price["timing"]["required"] and not price["timing"]["matched"]:
+            row.update(decision="no-comparable-timing")
             continue
         if price is not None and price["uses"] >= 2**63:
             row.update(decision="unbounded-horizon")

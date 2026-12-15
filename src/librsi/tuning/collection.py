@@ -18,6 +18,7 @@ from .capturing import Capture, _Verification
 from .priorities import TrialDecision, TrialEstimate, _prioritize
 from .routing import Route
 from .study import Measure, Trial
+from .timing import History, TrialTiming, shape
 
 if TYPE_CHECKING:
     from .scouting import Scout
@@ -108,7 +109,7 @@ class CaptureSet:
             )
             for name in names
         }
-        self._plans: dict[str, Trial] = {}
+        self._plans: dict[str, tuple[Trial, str]] = {}
         self._lock = Lock()
         self._state = "open"
 
@@ -130,7 +131,7 @@ class CaptureSet:
             self._state = "cancelled"
             plans = tuple(self._plans.values())
             self._plans.clear()
-        for trial in plans:
+        for trial, _ in plans:
             trial.cancel()
         for window in self._windows.values():
             # A successful handoff belongs to a Trial. An in-flight prepare
@@ -171,11 +172,12 @@ class CaptureSet:
             if name not in self._windows:
                 raise ValueError("operation is outside this collection")
         trial = self._windows[name].prepare(**options)
+        structure = shape(trial)
         with self._lock:
             if self._state == "cancelled":
                 trial.cancel()
                 raise Cancelled("collection cancelled")
-            self._plans[name] = trial
+            self._plans[name] = (trial, structure)
         return trial
 
     def prioritize(
@@ -186,12 +188,17 @@ class CaptureSet:
         call_floor_ns: Setting[int] = 0,
         overhead_ns: Setting[int] = 0,
         maximum_calls: int | None = None,
+        history: Sequence[TrialTiming] = (),
+        timing_scope: str = "local",
+        require_timing: bool = False,
     ) -> TrialDecision:
         """Screen the prepared elapsed-time trials in whole ns, without authorizing execution.
 
         Charge the larger of a measured time estimate and the declared impact
         charges converted to time. Account for the entire call ceiling, including
-        verification. For a trial with an impact review, its setup_cost
+        verification. Prior complete dispatches can raise the estimate for
+        a matching plan and runtime in the same host-defined timing scope.
+        For a trial with an impact review, its setup_cost
         must cover the host's fixed overhead before automatic selection.
         Use the explicit prioritize API for other objectives and price units.
         """
@@ -202,6 +209,7 @@ class CaptureSet:
             raise ValueError("prepare at least one trial first")
         if not isinstance(policy, AllocationPolicy):
             raise TypeError("supply an allocation policy")
+        timings = History(history, timing_scope, require_timing)
         ranking = self._ranking
         ranking._project.check()
         names = tuple(plans)
@@ -210,7 +218,7 @@ class CaptureSet:
         profiles = {p.component: p for p in ranking.profile.functions}
         estimates = []
         prices = {}
-        for name, trial in plans.items():
+        for name, (trial, structure) in plans.items():
             impact = trial.plan.get("impact")
             goal = trial.plan["objective"]
             if goal["priorities"][0] != "elapsed_ns" or "elapsed_ns" not in goal["minimize"]:
@@ -223,7 +231,8 @@ class CaptureSet:
             # expense of replay and counts each recursion tree only once.
             average = ceil(Fraction(row.total_ns, row.outer_calls))
             rate = max(average, _ns(floors[name]))
-            work = rate * count
+            timing = timings.quote(structure, count)
+            work = max(rate * count, timing["floor_ns"])
             setup = _ns(overhead[name])
             uses = row.outer_calls * policy.periods
             declared = running = required = 0
@@ -251,6 +260,8 @@ class CaptureSet:
                     observed_ns=row.total_ns,
                     call_floor_ns=floors[name],
                     estimated_call_ns=rate,
+                    callback_ns=rate * count,
+                    timing=timing,
                     execution_ns=work,
                     overhead_ns=setup,
                     setup_ns=ceil(fixed),

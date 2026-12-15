@@ -5835,7 +5835,7 @@
         "D-26",
         "H-75"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "ECO-007",
         "ECO-008",
@@ -5844,7 +5844,20 @@
       ],
       "acceptance": "Include the actual host work of earlier comparable local trials when screening fresh observations. Keep cold and warm costs distinguishable, preserve original prices and require matching trial structure.",
       "limit": "No portable guarantee about future setup time or workload. External delays and adoption remain host assumptions.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/timing.py",
+        "src/librsi/tuning/collection.py",
+        "src/librsi/tuning/study.py",
+        "src/librsi/tuning/priorities.py",
+        "src/librsi/tuning/__init__.py",
+        "tests/test_tuning_timings.py",
+        "docs/tuning-scout.md",
+        "tests/test_tuning_timings.py::test_costed_dispatch_reverses_a_fresh_offer_without_reusing_its_result",
+        "tests/test_tuning_timings.py::test_changed_structure_or_runtime_requires_a_fresh_cost_estimate",
+        "tests/test_tuning_timings.py::test_a_full_held_review_counts_time_once_at_the_new_rate",
+        "tests/test_tuning_timings.py::test_early_exit_cancellation_and_separate_dispatch_cannot_create_a_full_sample",
+        "tests/test_tuning_timings.py::test_only_distinct_compatible_well_formed_history_can_set_a_floor"
+      ],
       "effect": "not applicable"
     },
     "H-90": {

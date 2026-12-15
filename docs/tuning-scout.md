@@ -207,6 +207,67 @@ before the study. A shorter verification horizon caps both decisions.
   via `prioritize(ranking.profile, estimates, application=ranking.application,
   unit=unit, available=limit)`. Keep all estimates in the same unit.
 
+## Estimate the next investigation from completed runs
+
+The first callback estimate can miss most of the work. On a short operation
+the framework can spend more time copying inputs, recording evidence and
+computing the comparison than it spends calling the function. A measured
+decision keeps a local `TrialTiming` after `decision.run()` returns. Use it
+when screening **new** inputs in the same execution environment.
+
+```python
+from librsi.tuning import TrialTiming
+
+# Supply only records your own worker has approved for this workload.
+history = [TrialTiming.from_dict(row) for row in saved_timings]
+decision = batch.prioritize(
+    available_ns=1_200_000_000,
+    policy=AllocationPolicy(periods=200),
+    history=history,
+    timing_scope="warehouse-worker-v1",
+)
+if decision.investigation:
+    result = decision.run()
+    timing = decision.timing
+    if timing is not None:
+        saved_timings.append(timing.to_dict())
+```
+
+`saved_timings` is host-managed. Start with an empty list. Each later
+iteration needs a newly collected and prepared `batch`. The call to `run`
+still needs separate authorization. The resulting timing has no effect on
+the original decision, qualification, impact report or settings. Calling
+`run` again reuses the original result without measuring the lookup.
+An interrupted run, a direct `trial.run()` outside the decision or a pilot
+cannot supply a new timing here.
+
+The `pricing.timing` record for each operation explains how history affected
+its quote. The default `timing_scope` is `"local"`. Change it when the
+worker class, dependency versions, host services or other material conditions
+change. A match additionally checks the project and callable revision, plan
+structure, panels, request frequencies, grouped size and type summaries,
+interpreter, SQLite and relevant scientific imports. `cold` and `warm` describe
+whether `scipy.special` was loaded at dispatch. Other caches and host load
+remain unobserved. No input values or answers appear in timing records.
+A digest detects a changed receipt given the original hash. It does not
+authenticate an external source.
+
+- A completed trial counts when it consumed the full call ceiling, even
+  when the final verdict was to keep the current setting. An early rejection
+  remains visible as incomplete. History has no effect on verification inputs
+  or claims of effectiveness.
+- The floor is the largest elapsed or ledger time among matching full runs.
+  The forecast uses the larger of this floor and `callback_ns`. It applies
+  today's clock and compute prices and adds setup and serving charges.
+  A timing cannot reduce a price. The wall clock runs from dispatch through
+  the native trial and local cleanup. Separately price scouting, collection,
+  planning, deployment, ongoing service and the rest of the host workflow.
+- Use `require_timing=True` to withhold decisions without a match. The
+  default permits a first investigation within the host's limits. A change
+  in imports after a match requires repricing before starting. Use at most
+  4,096 records, retain the high costs and review whether older conditions
+  still apply. Enforce spending limits separately.
+
 ## Approve settings without changing the function
 
 Suppose your application already calls
