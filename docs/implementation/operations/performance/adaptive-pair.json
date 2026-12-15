@@ -1,0 +1,240 @@
+{
+  "baseline": "7239c3597fcf3160ccda9140d069887c50f53dbe",
+  "machine": "x86_64",
+  "measure_sha256": "559aa8fde2d0ac7bada97f98c4a965b65f763b5029009a5145fd7150df891d87",
+  "os": "Linux",
+  "overlay_sha256": {
+    "records.py": "c7181896c6e533789c9909839680655c3d53105bad6aa1be15b1dc20c2c5942c",
+    "runtime/engine.py": "604f703e7e9fc11ccf72ffaddaada0b4bfd1f60ebb61e1e5050aef2f8f3b33ad",
+    "runtime/records.py": "40195fc17a6dbf2a6a42179aa173f9fbec06ca0edec50cc1d36f9f9c06a9db57",
+    "runtime/sqlite.py": "bf3788d9c3959c6501c6ab7e5e474ff42a1443913508273b8acc460c9824dcd6"
+  },
+  "profiles": {
+    "compressed": {
+      "artifact_bytes": 846239,
+      "calls": [
+        20,
+        1,
+        1
+      ],
+      "events": {
+        "pass-1:activation:application": 6,
+        "pass-1:governance": 8,
+        "pass-1:ideas": 4,
+        "pass-1:improvement": 4,
+        "pass-1:investigate": 10
+      },
+      "profile_sha256": "bd6c490c6a3321a8fb1bd2baf8c106de0c760f4ea707915d3fef0313c988c86b",
+      "result": {
+        "disposition": "verified",
+        "native": "55f875362ecb585489e98ce0f9efeffb801277ae5cb79acc1f4585a7a6e96e0f",
+        "strategy": "85e0aa15afe7ef7f18bb20d28c952976360399de92b2f08c6246089fcb3c1cdb"
+      },
+      "roots": {
+        "pass-1:activation:application": "1f64d3fc744a26138c7124531e2b7f70c57d95d85142011fef1c531cfa4de0d3",
+        "pass-1:governance": "a8d154057867c32343f40c0d88fb3022e92b6c038725c5aa2ae285b5c255b62c",
+        "pass-1:ideas": "b115e35544a1450a159214ab32ec7607be347e07b350ef802bb6ca7c2a65c06d",
+        "pass-1:improvement": "fec85b57a4595039457a52213673901a84c9f8c231b10e67306855de517b636c",
+        "pass-1:investigate": "09201caad478e7d7cbf328fccbae43a7ddd9189c702fc5eef60ad4c2c1a6fb70"
+      },
+      "samples": {
+        "history": {
+          "cpu_us": {
+            "after": [
+              1360365,
+              1252060,
+              1485756,
+              1487292
+            ],
+            "before": [
+              1631119,
+              1582858,
+              1509012,
+              1545286
+            ]
+          },
+          "peak_bytes": {
+            "after": [
+              56836444,
+              56836595
+            ],
+            "before": [
+              56836375,
+              56835913
+            ]
+          },
+          "wall_us": {
+            "after": [
+              1364067,
+              1252888,
+              1493662,
+              1501333
+            ],
+            "before": [
+              1632381,
+              1589522,
+              1516203,
+              1548181
+            ]
+          }
+        },
+        "sqlite": {
+          "cpu_us": {
+            "after": [
+              404221,
+              365098,
+              375286,
+              342955
+            ],
+            "before": [
+              630194,
+              481727,
+              493197,
+              623569
+            ]
+          },
+          "peak_bytes": {
+            "after": [
+              13252540,
+              13252770
+            ],
+            "before": [
+              17280417,
+              17281856
+            ]
+          },
+          "wall_us": {
+            "after": [
+              406064,
+              365127,
+              375342,
+              343027
+            ],
+            "before": [
+              630201,
+              481731,
+              493284,
+              635833
+            ]
+          }
+        }
+      },
+      "sqlite_bytes": 2293760
+    },
+    "plain": {
+      "artifact_bytes": 8500343,
+      "calls": [
+        20,
+        1,
+        1
+      ],
+      "events": {
+        "pass-1:activation:application": 6,
+        "pass-1:governance": 8,
+        "pass-1:ideas": 4,
+        "pass-1:improvement": 4,
+        "pass-1:investigate": 10
+      },
+      "profile_sha256": "cba9aa90d473d5f08b08bd8e9d4609f83a81b05d683e8f8e8d01d07e9fefc1a5",
+      "result": {
+        "disposition": "verified",
+        "native": "55f875362ecb585489e98ce0f9efeffb801277ae5cb79acc1f4585a7a6e96e0f",
+        "strategy": "85e0aa15afe7ef7f18bb20d28c952976360399de92b2f08c6246089fcb3c1cdb"
+      },
+      "roots": {
+        "pass-1:activation:application": "1f64d3fc744a26138c7124531e2b7f70c57d95d85142011fef1c531cfa4de0d3",
+        "pass-1:governance": "a8d154057867c32343f40c0d88fb3022e92b6c038725c5aa2ae285b5c255b62c",
+        "pass-1:ideas": "b115e35544a1450a159214ab32ec7607be347e07b350ef802bb6ca7c2a65c06d",
+        "pass-1:improvement": "fec85b57a4595039457a52213673901a84c9f8c231b10e67306855de517b636c",
+        "pass-1:investigate": "09201caad478e7d7cbf328fccbae43a7ddd9189c702fc5eef60ad4c2c1a6fb70"
+      },
+      "samples": {
+        "history": {
+          "cpu_us": {
+            "after": [
+              1272145,
+              1345887,
+              1336225,
+              1299407
+            ],
+            "before": [
+              1473956,
+              1480784,
+              1531302,
+              1566120
+            ]
+          },
+          "peak_bytes": {
+            "after": [
+              56836408,
+              56836147
+            ],
+            "before": [
+              56836403,
+              56836241
+            ]
+          },
+          "wall_us": {
+            "after": [
+              1284910,
+              1354964,
+              1348559,
+              1308613
+            ],
+            "before": [
+              1475075,
+              1490935,
+              1550572,
+              1576286
+            ]
+          }
+        },
+        "sqlite": {
+          "cpu_us": {
+            "after": [
+              366535,
+              339280,
+              324042,
+              343539
+            ],
+            "before": [
+              458348,
+              444806,
+              475447,
+              437754
+            ]
+          },
+          "peak_bytes": {
+            "after": [
+              13764837,
+              13763895
+            ],
+            "before": [
+              17729113,
+              17729795
+            ]
+          },
+          "wall_us": {
+            "after": [
+              366943,
+              339281,
+              324441,
+              343693
+            ],
+            "before": [
+              458490,
+              445854,
+              476316,
+              437828
+            ]
+          }
+        }
+      },
+      "sqlite_bytes": 20123648
+    }
+  },
+  "python": "3.12.14",
+  "script_sha256": "80095a1725789316f09e9467035f3494c361e9e0bed49e5a5044f3d5ccc67da5",
+  "sqlite": "3.53.1",
+  "zlib": "1.3.2"
+}

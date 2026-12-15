@@ -54,6 +54,31 @@ The 129-event plain history retained 12,404,585 bytes of encoded projections at 
 
 The 9-event and 129-event plain files occupied 208,896 and 13,049,856 bytes respectively. The compressed long file occupied 2,621,440 bytes with the same final state root. All versions matched the corresponding database digest. Compression saved space and cost extra CPU on the long candidate append. Increasing the action count 16-fold still increased plain file size about 62-fold and candidate status CPU about 24-fold.
 
+## A settled AdaptiveLoop investigation
+
+The [application probe](adaptive.py) uses the existing [integer strategy adapter, proposer and reviewer](../../../../tests/test_adaptive_loop.py) from the archived baseline. Run it with the same development install.
+
+```sh
+python -IB docs/implementation/operations/performance/adaptive.py > /tmp/adaptive-comparison.json
+```
+
+The [December 15 samples](adaptive-pair.json) use exactly the same four replacement files as the synthetic trial, from `5a2a161279c4fa90520f4f2fd464b54515ace700`. For each storage mode the baseline generates one disposable profile with two training cases, two shadow cases and activation enabled. This exercises the existing default verification policy. It reached a verified local strategy after 20 adapter calls, one proposal response and one independent review. The recorded calls array follows that order. These are deterministic host implementations. The example makes no claim of field effectiveness or external model use.
+
+Both versions read the same settled profile. Each fresh process first opens and resumes all five SQLite histories, then separately opens the learning store and calls `AdaptiveLoop.history(limit=1)`. The second operation includes its own runtime reads and reconstruction of bound evidence. It follows a previous read in the same process, so this is a warm file access. Every reader returned identical terminal roots and strategy without another callback. The combined digest over profile contents stayed fixed within each arm. Freshly generated paths and timing metadata can change it on reruns.
+
+Four alternating pairs measured elapsed and process CPU time. Two additional pairs measured Python allocations separately. These medians use the same units and baseline → candidate convention as above.
+
+| Storage | Reader | Wall ms | CPU ms | Peak Python MB |
+| --- | --- | ---: | ---: | ---: |
+| Plain | Five runtime histories | 452.17 → 341.49 | 451.58 → 341.41 | 17.73 → 13.76 |
+| Plain | Complete learning history | 1,520.75 → 1,328.59 | 1,506.04 → 1,317.82 | 56.84 → 56.84 |
+| Compressed | Five runtime histories | 561.74 → 370.23 | 558.38 → 370.19 | 17.28 → 13.25 |
+| Compressed | Complete learning history | 1,568.85 → 1,428.86 | 1,564.07 → 1,423.06 | 56.84 → 56.84 |
+
+There were 32 events. The plain database occupied 20,123,648 bytes plus 8,500,343 bytes of artifacts. The existing [optional compression](../../../storage.md) reduced these to 2,293,760 and 846,239 bytes with matching state and result roots. These sizes exclude the profile index. Compression helps disk use here. Loading a complete learning record still expands those bytes, and its 56.84 MB allocation peak did not improve with the SQLite changes.
+
+For an operational view, list bounded identifiers first and request full verified history for the selected pass. Avoid repeated full history loads on every status update. Keep the integrity checks on every evidence read, including expanded size limits. Reducing the cost of decoding nested result artifacts is a separate opportunity. These timings exclude rendering, the additional Observatory integrity checks and application execution.
+
 ## Scope and limits
 
 This comparison measures bounded local persistence with synthetic results. It excludes provider time, application callbacks and rendering. Allocation peaks exclude SQLite's native allocations and OS caches. Wall time on a shared machine can vary. Byte equality is specific to identical inputs and the same SQLite build. No timing threshold controls admission or release.
