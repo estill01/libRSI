@@ -23,6 +23,7 @@ from ..contracts import (
     timestamp,
 )
 from ..portable import Fact
+from ..portable._records import MAX_INPUTS
 
 
 def _labels(items: tuple[str, ...], maximum: int) -> tuple[str, ...]:
@@ -64,7 +65,7 @@ class Design(Record):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Family(Record):
-    """One independent unit. Consent and holdout pin separate host receipts."""
+    """One independent unit with frozen inputs for the entire compiled graph."""
 
     family: str
     host: str
@@ -88,8 +89,8 @@ class Family(Record):
             fingerprint(value)
         if len(set(self.identities)) != len(self.identities):
             raise ValueError("expected distinct family, lineage, panel and receipt identities")
-        if not isinstance(self.facts, Mapping) or len(self.facts) > 3:
-            raise ValueError("supply the prespecified context")
+        if not isinstance(self.facts, Mapping) or len(self.facts) > MAX_INPUTS:
+            raise ValueError(f"supply at most {MAX_INPUTS} portable inputs")
         facts = {symbol(k): nested(Fact, v).to_dict() for k, v in self.facts.items()}
         if not isinstance(self.infeasible, Mapping) or len(self.infeasible) > 32:
             raise ValueError("record each infeasible alternative and its reason")
@@ -100,6 +101,12 @@ class Family(Record):
     @property
     def identities(self) -> tuple[str, ...]:
         return (self.family, self.panel, self.consent, self.holdout, *self.lineage)
+
+    def outcome_facts(self, plan: Plan) -> Data:
+        """Project only the prespecified features, preserving any missing inputs."""
+        return FrozenMap(
+            {f.name: self.facts[f.name] for f in plan.features if f.name in self.facts}
+        )
 
 
 @dataclass(frozen=True, slots=True)

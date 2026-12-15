@@ -193,6 +193,22 @@ class Outcome(Record):
             return None
         return self.benefit - self.cost - comparator
 
+    @property
+    def increment_ceiling(self) -> int | None:
+        """Known feasible controls bound the increment even when others are missing."""
+        if self.benefit is None:
+            return None
+        known = (o.net for o in self.alternatives if o.feasible and o.net is not None)
+        return self.benefit - self.cost - max(0, max(known, default=0))
+
+    def _outside_bound(self, bound: int) -> bool:
+        # A missing comparator can only reduce the increment. An upper violation
+        # needs the whole slate, while a lower violation can already be certain.
+        ceiling = self.increment_ceiling
+        return ceiling is not None and (
+            ceiling < -bound or (ceiling > bound and self.best_local is not None)
+        )
+
 
 def from_decision(
     plan: Plan,

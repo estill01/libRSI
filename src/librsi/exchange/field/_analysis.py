@@ -7,7 +7,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
 from ...identity import digest
-from ..conditions import Outcome, Plan
+from ..conditions import Plan
 from ..contracts import Record, integer
 from ._records import Clearance, Design, Observation, Registration, Screen
 
@@ -100,14 +100,6 @@ def project(
     return tuple(results)
 
 
-def _ceiling(row: Outcome) -> int | None:
-    """A missing feasible comparator can only make measured transfer worse."""
-    if row.benefit is None:
-        return None
-    known = (o.net for o in row.alternatives if o.feasible and o.net is not None)
-    return row.benefit - row.cost - max(0, max(known, default=0))
-
-
 @dataclass(frozen=True, slots=True)
 class Case(Record):
     """Actual transfer errors and net policy comparisons are distinct."""
@@ -123,13 +115,13 @@ class Case(Record):
 
     @property
     def loss(self) -> bool:
-        measured = _ceiling(self.observation.outcome)
+        measured = self.observation.outcome.increment_ceiling
         return measured is not None and measured < 0
 
     @property
     def net_loss(self) -> bool:
         row = self.observation.outcome
-        measured = _ceiling(row) if self.screen.selected else 0
+        measured = row.increment_ceiling if self.screen.selected else 0
         return measured is not None and measured < self.charge - row.cost
 
     @property
@@ -185,11 +177,15 @@ class Report(Record):
 
 def _case(study: Registration, screen: Screen, obs: Observation) -> Case:
     design, plan, family, row = study.design, study.plan, screen.family, obs.outcome
+    # A v1 host may already have copied every graph binding into an Outcome
+    # when the complete mapping fits its three-feature limit. Keep those exact
+    # records replayable. Otherwise require the exact study feature projection.
+    facts = family.facts if row.facts.keys() == family.facts.keys() else family.outcome_facts(plan)
     if (
         row.family != family.family
         or obs.panel != family.panel
         or row.lineage != family.lineage
-        or digest(row.to_dict()["facts"]) != digest(family.to_dict()["facts"])
+        or digest(row.facts) != digest(facts)
     ):
         raise ValueError("changed family, panel, ancestry or facts")
     if tuple(o.method for o in row.alternatives) != design.alternatives or any(
@@ -218,8 +214,7 @@ def _case(study: Registration, screen: Screen, obs: Observation) -> Case:
         issues.append("breach")
     if charge > design.per_family:
         issues.append("cost_overrun")
-    ceiling = _ceiling(row)
-    if ceiling is not None and (ceiling < -plan.bound or best is not None and ceiling > plan.bound):
+    if row._outside_bound(plan.bound):
         issues.append("outside_bound")
     local = increment if screen.selected else 0
     blanket = 0 if screen.selected else increment

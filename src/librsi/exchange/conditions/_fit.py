@@ -234,7 +234,7 @@ def _phase(
         if seen & identities:
             raise ValueError("project families and their lineage must be disjoint")
         seen.update(identities)
-        if row.increment is not None and abs(row.increment) > plan.bound:
+        if row._outside_bound(plan.bound):
             raise ValueError("signed benefit exceeds the prespecified bound")
         context = _context(plan, row, issues)
         if context is None:

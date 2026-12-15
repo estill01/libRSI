@@ -24,6 +24,9 @@ and never reopen their panels.
    for 200 families and 100 expected selections in that population and stratum.
 2. Enroll one `Family` per independent unit with frozen facts, lineage, panel,
    host, population, stratum, consent and fresh holdout receipt digests.
+   Supply `Family.facts` for the entire compiled graph, including the original
+   requirements, exceptions and calculations. It accepts up to 32 declared
+   inputs. The learned condition still uses at most three features.
    Explain each infeasible method before measuring. The incumbent always
    remains available. Keep personal identifiers out of the ledger.
 3. Call `ledger.register(design, families, release=release, plan=plan,
@@ -38,6 +41,26 @@ and never reopen their panels.
 4. Inspect `capacity(study)`. Insufficient support, cost, power or an impossible
    allocation blocks observation. Reservations persist even on an infeasible
    design. Plan adequate sample sizes before enrolling anyone.
+
+## Bind the screen and the measurement
+
+Suppose an original graph requires an audit and checks operating costs. A
+new condition adds a threshold on batch size. A large batch still needs
+the original checks. Freeze the audit, cost and size facts together at
+enrollment. A failed or missing requirement holds the family. A forecast
+cannot establish eligibility. Include held families in the comparisons.
+
+For both a measured and a censored `conditions.Outcome`, set its `facts`
+to `screen.family.outcome_facts(study.plan)`. This copies only the registered
+study features. A missing feature stays missing. The registration retains
+the full graph inputs and the screen receipt binds their revisions. Use the
+frozen facts in every callback. Changed values or revisions, dropped study
+features and partially copied sets of additional inputs invalidate the
+measurement and consume the reservation.
+
+Existing hosts that copied the complete registered mapping into an outcome
+can keep doing so when it fits the three-fact limit. Their original
+registration and report digests remain replayable.
 
 ## Host obligations
 

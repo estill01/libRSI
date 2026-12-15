@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1393 distinct tests across the reviews and work register, including 538 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1398 distinct tests across the reviews and work register, including 538 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 26 candidate inputs have changed. 2 criteria cite at least one such function.
+The [candidate selection](evidence/installed-61d6206.json) on `61d6206` contains 20 passing cases from 18 functions on CPython 3.12.14. 30 candidate inputs have changed. 2 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json), [26 passing cases on `deea5f9`](evidence/installed-deea5f9.json), [30 passing cases on `bab6fae`](evidence/installed-bab6fae.json), [13 passing cases on `3239f26`](evidence/installed-3239f26.json), [38 passing cases on `eabcdef`](evidence/installed-eabcdef.json). Across all wheels 61 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,21 +37,20 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1069 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1074 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-26, D-27, H-86, H-87, X-09, X-10
+**Locally actionable** · D-26, D-27, H-86, H-87, X-11
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-26, D-27, H-86, H-87, X-03, X-04, X-09, X-10
-2. X-05, X-11
-3. R-24
-4. R-02
-5. R-03
+1. D-26, D-27, H-86, H-87, X-03, X-04, X-11
+2. R-24, X-05
+3. R-02
+4. R-03
 
 Wave | Task | Needs | State | Effect
 --- | --- | --- | --- | ---
@@ -153,8 +152,8 @@ Wave | Task | Needs | State | Effect
 6 | [H-72](#h-72) Honor historical terminal decisions and exact native accounting together | H-64 | checked | not applicable
 6 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18, X-07 | external | untested
 6 | [X-04](#x-04) Obtain independent review | X-02, X-06, X-08 | external | not applicable
-6 | [X-09](#x-09) Preserve graph inputs separately from the learned condition set | X-08 | planned | not applicable
-6 | [X-10](#x-10) Reject provably impossible learning bounds with incomplete controls | X-07 | planned | not applicable
+6 | [X-09](#x-09) Preserve graph inputs separately from the learned condition set | X-08 | checked | not applicable
+6 | [X-10](#x-10) Reject provably impossible learning bounds with incomplete controls | X-07 | checked | not applicable
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
 7 | [E-18](#e-18) Bound returns against the last known restore count | E-13 | measured | adverse
@@ -963,7 +962,7 @@ Both host checks require a trusted idempotent permission function. Earlier studi
 Related work includes T-13, T-15.
 
 - [`_reserve_clearance`](../../../src/librsi/exchange/field/_ledger.py#L73)
-- [`_case`](../../../src/librsi/exchange/field/_analysis.py#L186)
+- [`_case`](../../../src/librsi/exchange/field/_analysis.py#L178)
 - [`test_compilation_or_training_cannot_supply_new_clearance`](../../../tests/test_audit_field_limits.py#L16)
 - [`test_ancestral_source_identity_cannot_be_a_fresh_measurement`](../../../tests/test_audit_field_limits.py#L31)
 - [`test_preregistration_is_rechecked_after_authorization`](../../../tests/test_audit_field_limits.py#L45)
@@ -3917,6 +3916,15 @@ Local checks use generated controls only. They are not independent host observat
 
 Related work includes T-04, T-13, T-14, T-15.
 
+- [`_records.py`](../../../src/librsi/exchange/field/_records.py)
+- [`_analysis.py`](../../../src/librsi/exchange/field/_analysis.py)
+- [`exchange-field.md`](../../../docs/exchange-field.md)
+- [`test_field_graph.py`](../../../tests/test_field_graph.py)
+- [`test_full_base_screen_frozen_feature_projection_and_replay`](../../../tests/test_field_graph.py#L99)
+- [`test_projected_inputs_cannot_be_rebound_dropped_or_partially_padded`](../../../tests/test_field_graph.py#L152)
+- [`test_portable_input_limit_does_not_expand_the_search_or_outcome`](../../../tests/test_field_graph.py#L181)
+- [`test_legacy_study_with_all_base_facts_in_outcome_keeps_its_pins`](../../../tests/test_field_graph.py#L202)
+
 ### X-10
 
 **Reject provably impossible learning bounds with incomplete controls**
@@ -3926,6 +3934,12 @@ Apply the same conservative bound in training and field evaluation. Keep genuine
 Economic identifiers and cost estimates still require host confirmation.
 
 Related work includes T-13, T-15.
+
+- [`_records.py`](../../../src/librsi/exchange/conditions/_records.py)
+- [`_fit.py`](../../../src/librsi/exchange/conditions/_fit.py)
+- [`exchange-conditions.md`](../../../docs/exchange-conditions.md)
+- [`test_exchange_condition_bounds.py`](../../../tests/test_exchange_condition_bounds.py)
+- [`test_obvious_bound_violations_cannot_disappear_into_incomplete_controls`](../../../tests/test_exchange_condition_bounds.py#L15)
 
 ### X-11
 

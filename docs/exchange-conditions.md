@@ -72,7 +72,9 @@ best local = max(0, all feasible local net outcomes)
 increment  = observed transfer benefit − transfer cost − best local
 ```
 
-This comparator gives the local methods the benefit of the best realized feasible choice per family. Retain negative increments. Keep missing results explicit. If a feasible `Local` has no measured net, the transfer benefit is missing, or measurement failed, the increment is unknown. Preserve costs, failures and breaches on every attempt. A completely measured breach remains visible and vetoes the branch. An observed increment beyond the declared bound invalidates the study.
+This comparator gives the local methods the benefit of the best realized feasible choice per family. Retain negative increments. Keep missing results explicit. If a feasible `Local` has no measured net, the transfer benefit is missing, or measurement failed, the increment is unknown. Preserve costs, failures and breaches on every attempt. A completely measured breach remains visible and vetoes the branch.
+
+Training and validation reject proven violations of the declared increment bound, including on held families. When a benefit is reported, `Outcome.increment_ceiling` subtracts the transfer cost and the best known feasible local net, including zero. A missing control can only lower the actual increment. A ceiling below `-bound` therefore invalidates the study even with a missing control or a failure. A ceiling above `bound` proves a violation only when all feasible controls are known. An incomplete comparison still contributes no measured increment.
 
 Use `from_decision` with an existing recipient slate to recover its pre-decision facts, candidate identity and feasible local methods. Preserve the exact candidate graph with `base_root=candidate.expected_root`. The host supplies independent, common-horizon measurements. Projected option values and conditional forecasts are excluded. In the following call, `panel_id` identifies the final paired comparison.
 

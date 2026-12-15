@@ -5447,7 +5447,7 @@
       "needs": [
         "X-08"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "T-04",
         "T-13",
@@ -5456,7 +5456,16 @@
       ],
       "acceptance": "Evaluate the full portable input set and bind a small preregistered training projection. Reject altered, selectively missing or substituted facts and replay prior records.",
       "limit": "Local checks use generated controls only. They are not independent host observations.",
-      "refs": [],
+      "refs": [
+        "src/librsi/exchange/field/_records.py",
+        "src/librsi/exchange/field/_analysis.py",
+        "docs/exchange-field.md",
+        "tests/test_field_graph.py",
+        "tests/test_field_graph.py::test_full_base_screen_frozen_feature_projection_and_replay",
+        "tests/test_field_graph.py::test_projected_inputs_cannot_be_rebound_dropped_or_partially_padded",
+        "tests/test_field_graph.py::test_portable_input_limit_does_not_expand_the_search_or_outcome",
+        "tests/test_field_graph.py::test_legacy_study_with_all_base_facts_in_outcome_keeps_its_pins"
+      ],
       "effect": "not applicable"
     },
     "X-10": {
@@ -5464,14 +5473,20 @@
       "needs": [
         "X-07"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "T-13",
         "T-15"
       ],
       "acceptance": "Apply the same conservative bound in training and field evaluation. Keep genuinely unknown comparisons unresolved.",
       "limit": "Economic identifiers and cost estimates still require host confirmation.",
-      "refs": [],
+      "refs": [
+        "src/librsi/exchange/conditions/_records.py",
+        "src/librsi/exchange/conditions/_fit.py",
+        "docs/exchange-conditions.md",
+        "tests/test_exchange_condition_bounds.py",
+        "tests/test_exchange_condition_bounds.py::test_obvious_bound_violations_cannot_disappear_into_incomplete_controls"
+      ],
       "effect": "not applicable"
     },
     "X-11": {
