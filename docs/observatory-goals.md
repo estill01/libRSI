@@ -1,6 +1,7 @@
 # Investigate an application goal
 
-Run `librsi observe` with the server extra installed and select **Message classification**.
+Run `librsi observe` with the server extra installed and select
+**New investigation → Message classification**.
 Keep model use off. Try the suggested goal.
 
 > Reduce the cost of my classification workflow while maintaining at least 98% accuracy.

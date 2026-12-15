@@ -735,9 +735,9 @@ function budget(r) {
   return `<section class="card budget"><div class="cardTitle"><h2>Resource budget</h2>${btn("plan", "View plan", "", "link")}</div>
   ${bars}
   ${dl(
-    ["model_calls", "tokens", "cost_usd"]
+    [...new Set([...positive.slice(3), "model_calls", "tokens", "cost_usd"])]
       .filter((k) => !positive.slice(0, 3).includes(k) && (k in used || k in caps))
-      .map((k) => [labelFor(k), valueFor(k, used[k])]),
+      .map((k) => [labelFor(k), valueFor(k, used[k]) + (caps[k] > 0 ? " / " + valueFor(k, caps[k]) : "")]),
     "compact",
   )}
     ${r.mode === "native" && !Object.keys(used).length ? '<p class="note">This checkpoint carries no usage totals.</p>' : ""}
