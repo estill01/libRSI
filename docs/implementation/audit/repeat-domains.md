@@ -1,0 +1,85 @@
+# Repeat the seven public Discovery comparisons
+
+Use [repeat_domains.py](repeat_domains.py) when a source revision needs fresh execution on the [registered workloads](../../discovery-studies.md). This is a **public regression experiment**. The qualification and replication panels were already exposed. Repeating them measures another implementation on those cases. It provides no new population sample, field evidence or permission to deploy.
+
+## Inputs
+
+Use a trusted, complete Git archive of the candidate and the separately pinned comparator wheel. The runner checks the archive's commit ID, records its SHA-256, stages only the harness, library, project lock and public study files, and checks the historical manifest against its existing pin. Git archive metadata alone cannot authenticate an untrusted file. Preserve the commit and archive digest independently.
+
+Use Linux and the frozen Python dependencies. The rehearsal used CPython 3.12.14 and uv 0.13.9. The commands assume the pinned wheels are already available in the local uv cache. Supply the cache location through `UV_CACHE_DIR` if needed. Start from the repository root.
+
+~~~bash
+set -eu
+umask 077
+work=$(mktemp -d)
+revision=$(git rev-parse HEAD)
+git archive --format=tar "$revision" > "$work/source.tar"
+sha256sum "$work/source.tar"
+mkdir "$work/lock" "$work/prior"
+tar -xf "$work/source.tar" -C "$work/lock" pyproject.toml uv.lock
+(
+  cd "$work/lock"
+  UV_PROJECT_ENVIRONMENT="$work/env" uv sync --frozen --offline --no-build \
+    --no-dev --no-install-project --no-python-downloads --python 3.12.14 --link-mode copy
+)
+~~~
+
+The earlier 0.3.0 wheel used for the digits comparator is distinct from other builds bearing the same version. To recreate it from the pinned commit with cached build dependencies, keep the owner-only umask during extraction and build.
+
+~~~bash
+git archive 8d0c0ab87867e1f2ef6771af6d8874c66f26814d -- \
+  src/librsi pyproject.toml README.md LICENSE MANIFEST.in > "$work/prior.tar"
+tar -xf "$work/prior.tar" -C "$work/prior"
+(
+  cd "$work/prior"
+  SOURCE_DATE_EPOCH=1794458522 uv build --offline --no-python-downloads \
+    --wheel --python 3.12.14
+)
+wheel="$work/prior/dist/librsi-0.3.0-py3-none-any.whl"
+expected=7f6b8738886fdd7fdd4640c3708d2e82456b5c9d4b7370766f723ef0f1da7bd9
+printf '%s  %s\n' "$expected" "$wheel" | sha256sum -c -
+~~~
+
+The local data consist of SciPy API links, masked calls from scikit-learn test files, NumPy validation vectors, dependency names and the pinned packaging implementation, MIT-licensed job-shop instances, Wine and Wisconsin observations, and handwritten digits. The masked-call model is fitted locally. The run allows zero remote model calls and zero paid spend. Each arm has the original cap of 1,024 charged operations and 180 elapsed seconds. Local timing results can change with hardware and contention. Record other machine activity and avoid competing CPU workloads.
+
+## Run and retain
+
+~~~bash
+runner=docs/implementation/audit/repeat_domains.py
+"$work/env/bin/python" -IB "$runner" --run \
+  --source "$work/source.tar" --revision "$revision" \
+  --prior-wheel "$wheel" --output "$work/result" > "$work/independent.json"
+~~~
+
+Use a new destination each time. The example assumes a successful exit and a separate copy of the source archive. Before measuring, the runner checks the complete registered design, source inventory, phase assignments, coverage of all inputs and historical wheel. The runner saves the raw observations, selected-arm locks, setup and execution invoices, controls, summary and manifest in `result/study/`. It keeps the command streams and `run.json` alongside that directory. Preserve the entire result directory, the independent report, and the separately printed SHA-256 of `run.json`. That digest binds the archive identity, observation manifest, execution, logs and resource measurements. It does not attest to the truth of the clock or any unobserved execution.
+
+The 900-second launcher timeout applies to each subprocess. A nonzero exit can indicate a measured regression. Inspect the comparison and independent report. A decline beyond a registered practical margin or an increase in failures flags the corresponding target arm. An interrupted, blocked or inconsistent job has no verified complete report. Keep its directory and logs. There is no mid-experiment resume. Resolve the issue before initiating a separate, explicitly labeled repeat. Keep both results and disclose all attempts.
+
+## Independently replay a result
+
+Set `pin` from the independently retained digest. The check only reads the output files and the [pinned arithmetic checker](recheck_discovery.py). It requires SciPy. Its command does not fit models or run any candidate.
+
+~~~bash
+"$work/env/bin/python" -IB "$runner" --check "$pin" --output "$work/result" \
+  > "$work/replayed.json"
+cmp "$work/independent.json" "$work/replayed.json"
+~~~
+
+Review all 18 primary comparisons as signed effects under their prespecified practical margins. Inspect the 104 paired contrasts, including simpler alternatives, censoring, failures and setup costs. Treat equal realized effects with no observed variance as inconclusive under the registered rule. Examine stable, novel and reversal streams separately, with early and late measurements and the full history cost. A missing supported crossover means the data do not support a finite break-even horizon at the registered price. A declined learner describes the retained fallback. It does not identify what would have happened if the rejected policy had been deployed.
+
+The repeated run uses measurement version 2. Recovery time now starts after loss of a previously verified target. It includes the final attempt even if recovery fails. The original records counted all final-generation time. Cross-version comparisons should use the retained scores and failure counts, keeping the two recovery definitions separate.
+
+
+## Cost of the rehearsal
+
+The first run on `7765e142ad96c84963b189b7b1c2576b760c251f` used a new archive and a fresh environment. The earlier benchmark remains unchanged. These figures are for capacity planning on a comparable Linux host.
+
+| Step | Elapsed seconds | Child CPU seconds | Sampled peak RSS |
+| --- | ---: | ---: | ---: |
+| Freeze | 4.51 | 4.49 | 136 MiB |
+| Measure seven domains | 37.31 | 35.25 | 443 MiB |
+| Native replay and comparison | 3.96 | 3.94 | 155 MiB |
+
+The measurements exclude environment setup, archive staging and the independent replay. The launcher samples Linux process group RSS at about 100 ms intervals. Short peaks can be missed and shared pages can be counted more than once. The output consumed about 2.6 MiB, the frozen environment about 695 MiB, and the Git archive about 69 MiB. Allow additional space for temporary files and the dependency cache.
+
+The rehearsal reconciled 9,987 receipts across 49 arms, including 7,664 held-out observations. Total billed arm time was 28.626 seconds. Four primary comparisons showed practical benefit, six practical equivalence and eight insufficient evidence. The registered regression rule flagged none. In all six stream strata the learner was declined, the retained quality matched adaptive search and no finite crossover was supported. These numbers describe this rehearsal only. A later candidate needs its own receipt.
