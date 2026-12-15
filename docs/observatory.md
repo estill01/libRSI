@@ -193,6 +193,13 @@ a stale plan, stale record or full queue. Read the current state before
 deciding whether the previous approval still applies. A 403 can mean lost
 authority or a restarted server. Never retry with broader permissions.
 
+If the browser loses the launch response, inspect **Investigations** first.
+A retry with the same request in that tab reuses its pending submission ID.
+Tab storage holds a request digest and a random ID until receipt. When
+storage is disabled, this protection lasts only until the tab reloads.
+Other tabs and new browser sessions can create new IDs. Agents should
+persist their own IDs before issuing requests.
+
 The same projections and operations are available from
 [`Service`](../src/librsi/observatory/service.py) in process. A custom host
 can use [`Observatory`](../src/librsi/observatory/supervisor.py) with a

@@ -156,7 +156,7 @@ Wave | Work | Owner | Needs | Status
 6 | [O-26](#o-26) Launch from a stated goal | Interface | O-07, O-14, O-15 | checked
 6 | [O-28](#o-28) Configure models with explicit scope | Interface | O-07, O-20, O-21, O-23 | checked
 6 | [O-29](#o-29) See what crosses the network | Interface | O-07, O-24, O-25 | measured
-6 | [O-33](#o-33) Rebuild and verify the installed experience | Release | O-30, O-31 | planned
+6 | [O-33](#o-33) Rebuild and verify the installed experience | Release | O-30, O-31 | active
 7 | [O-27](#o-27) Make findings discoverable | Interface | O-09, O-10, O-11 | checked
 8 | [O-32](#o-32) Check usability at two widths | Release | O-26, O-27, O-28, O-29, O-30 | active
 9 | [O-34](#o-34) Assess maintenance readiness | Release | O-06, O-08, O-12, O-32, O-33 | planned
@@ -619,6 +619,11 @@ Exercise desktop and narrow layouts, live progress, ambiguous input, error state
 **Verification** · Run focused real-browser checks and review the rendered images.
 
 Testing on a local browser is not universal accessibility certification.
+
+- [`first_visit`](browser.py)
+- [`control`](browser.py)
+- [`retry`](browser.py)
+- [`transfer`](browser.py)
 
 ### O-34
 

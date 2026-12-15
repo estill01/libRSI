@@ -371,21 +371,25 @@ function budget(r){
   ${bars}
   ${dl(["model_calls","tokens","cost_usd"].filter(k=>!positive.slice(0,3).includes(k)&&(k in used||k in caps)).map(k=>[labelFor(k),valueFor(k,used[k])]),"compact")}
     ${r.mode==="native"&&!Object.keys(used).length?'<p class="note">This checkpoint carries no usage totals.</p>':""}
-  ${r.unconfirmed_model_use?'<p class="notice">Last settled totals only. Check any outstanding model charge.</p>':r.state==="completed"?"":'<p class="note line">Unsettled work can still incur charges.</p>'}
+  ${r.unconfirmed_model_use?'<p class="notice">Last settled totals only. Check any outstanding model charge.</p>':r.state==="completed"?"":playback!=null?'<p class="note line">Only charges known at this step are included.</p>':'<p class="note line">Unsettled work can still incur charges.</p>'}
   <div class="line">${btn("bill","All resources","cpu","link")}</div></section>`;
 }
 function issue(r){
   const last=r.events.at(-1);
+  if(playback!=null){
+    return last.next_step||last.limitation||"This view shows the evidence saved at this step. Playback cannot restart work.";
+  }
+  if(r.state==="paused"&&(info.readonly||r.mode==="native"))return "Only the owning host can resume or cancel this investigation.";
   return r.state==="paused"?"Resume or cancel to continue.":r.state==="cancelling"?"Waiting for work already dispatched.":r.state==="pausing"?"Waiting for a safe place to pause.":last.next_step||last.limitation||"No action required.";
 }
 function decision(r){
   const out=r.outcome,last=r.events.at(-1), result=out||last;
   return `<section class="card decision">
-    <div class="cardTitle"><h2>${ico(out?"findings":"activity","accent")}${out?r.mode==="native"?"Host outcome":"Key finding":terminal(r.state)?"Last observation":"Current activity"}</h2>
+    <div class="cardTitle"><h2>${ico(out?"findings":"activity","accent")}${out?r.mode==="native"?"Host outcome":"Key finding":terminal(r.state)?"Last observation":playback!=null?"Recorded activity":"Current activity"}</h2>
     ${out?statusTag(out.decision):statusTag(r.state)}</div>
     <h3>${esc(result.title)}</h3><p>${esc(out?.summary||last.detail)}</p>
     ${out?dl([["Verification",out.verified],["Authorization",out.approved],["In use",out.active]],"line"):
-    `<div class="line stack tight"><h4>${terminal(r.state)?"Status":"Up next"}</h4><p>${esc(issue(r))}</p></div><br>`}
+    `<div class="line stack tight"><h4>${terminal(r.state)?"Status":playback!=null?"At this step":"Up next"}</h4><p>${esc(issue(r))}</p></div><br>`}
     <button class="link" data-act="event" data-v="${last.seq}">${out?"Inspect evidence":"Inspect activity"} ${ico("arrow")}</button></section>`;
 }
 const entryStyle={plan:["target",""],stage:["layers","blue"],status:["activity","gray"],experiment:["runs","blue"],finding:["findings",""],decision:["shield",""],result:["done","green"],routing:["cpu",""],network:["network","blue"],checkpoint:["replay","gray"]};
@@ -644,17 +648,29 @@ async function navigate(){
   }
 }
 
+// A lost HTTP response is ambiguous. Carry the same ID across reloads of
+// this tab until a receipt arrives. Store only a digest and a random ID.
+// Browsers with storage disabled retain the retry key in memory.
 const submissionIDs=new Map();
 async function submit(request) {
   if(info.readonly||sending)return;
-  const key=JSON.stringify(request);
-  if(!submissionIDs.has(key))submissionIDs.set(key,crypto.randomUUID());
   sending=true;
   try {
-    const receipt=await api("/api/runs",{...request,submission:submissionIDs.get(key)});
-    submissionIDs.delete(key);
-    dialog.close();
+    const bytes=new TextEncoder().encode(JSON.stringify(request));
+    const digest=await crypto.subtle.digest("SHA-256",bytes);
+    const key="librsi.pending."+btoa(String.fromCharCode(...new Uint8Array(digest)));
+    let submission=submissionIDs.get(key);
+    if(!submission){
+      try {submission=sessionStorage.getItem(key);} catch { /* Tab storage unavailable. */ }
+      if(!submission)submission=crypto.randomUUID();
+      submissionIDs.set(key,submission);
+      try {sessionStorage.setItem(key,submission);} catch { /* Keep the in-memory ID. */ }
+    }
+    const receipt=await api("/api/runs",{...request,submission});
     location.hash=urlFor(receipt.id);
+    submissionIDs.delete(key);
+    try {sessionStorage.removeItem(key);} catch { /* Keep the confirmed receipt. */ }
+    dialog.close();
   } finally {sending=false;}
 }
 async function action(name,value) {

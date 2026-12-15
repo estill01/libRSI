@@ -635,7 +635,12 @@
       "acceptance": "Exercise desktop and narrow layouts, live progress, ambiguous input, error states and historical playback. Retain screenshots and address material issues.",
       "verify": "Run focused real-browser checks and review the rendered images.",
       "limit": "Testing on a local browser is not universal accessibility certification.",
-      "evidence": []
+      "evidence": [
+        "docs/implementation/observatory/browser.py::first_visit",
+        "docs/implementation/observatory/browser.py::control",
+        "docs/implementation/observatory/browser.py::retry",
+        "docs/implementation/observatory/browser.py::transfer"
+      ]
     },
     {
       "id": "O-33",
@@ -645,7 +650,7 @@
         "O-30",
         "O-31"
       ],
-      "status": "planned",
+      "status": "active",
       "acceptance": "Build the package, verify distributed assets, launch from the source and wheel in isolated environments and run with and without optional support.",
       "verify": "Record artifacts, interpreter versions, precise commands, outcomes and limits.",
       "limit": "No CI or broad regression run.",

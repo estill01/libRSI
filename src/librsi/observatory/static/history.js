@@ -43,10 +43,12 @@ const library = (()=>{
       &&(!search||[r.id,r.plan?.title,r.plan?.objective,r.latest,r.outcome?.title,r.outcome?.summary,r.outcome?.decision,
         ...evidence(r).map(f=>[f.title,f.detail,f.actor,f.disposition].join(" "))].join(" ").toLowerCase().includes(search)));
     const items=filtered.filter(r=>!scope||r.plan&&(r.outcome||evidence(r).length)).map(scope?group:entry).join("");
-    const none=search||source!=="all"?"Try another filter, search term or page.":"Start with an offline demo or a registered target. The bundled archive recording lives separately.";
+    const filtering=search||source!=="all"||canPage;
+    const emptyTitle=filtering?(scope?"No matching findings":"No matching investigations"):(scope?"No findings yet":"No investigations yet");
+    const none=filtering?"Try another filter, search term or page.":info.readonly?"This view only shows the selected history. You can still explore the separate archive recording.":"Start a demo or a registered comparison, or explore the archive recording without starting a run.";
     const older=canPage&&!offline?`<div class="line actions">${btn("older","Load earlier records","replay","sm")}<small>Searching loaded history</small></div>`:"";
-    $("#results").innerHTML=(items||empty(scope?"findings":"runs",scope?"No matching findings":"No matching investigations",none,
-      go("demos","Browse demos","demos")+go(urlFor(info.recording),"Archive recording","box")))+older;
+    $("#results").innerHTML=(items||empty(scope?"findings":"runs",emptyTitle,none,
+      go(urlFor(info.recording),"Archive recording","box")))+older;
   }
   async function older(){
     const captured=revision;
