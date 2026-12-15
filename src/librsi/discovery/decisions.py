@@ -336,6 +336,12 @@ def _research(
         policy = spec.memory.active(
             scope=spec.family, dependencies=spec.dependencies, expected=spec.policy_root
         )
+        # The next ranking can replace state["decision"]. Retain this single
+        # selection's fallback as an offset in the funded intent menu. No
+        # second authority check or later lookup can reconstruct this choice.
+        review = decision["policy_review"] = dict(
+            stage=stage, fallback_index=list(rows).index(fallback), reason="revision_unavailable"
+        )
         if policy:
             advice = policy.choose(
                 stage=stage,
@@ -344,6 +350,7 @@ def _research(
                 fallback=fallback,
                 budget=token["available"].get("dollars", 0),
             )
+            review["reason"] = advice.reason
             if not advice.abstained and advice.choice in menu:
                 decision["research"] = {"source": policy.root, **advice.to_dict()}
                 return advice.choice

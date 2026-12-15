@@ -120,6 +120,9 @@ def intent(
     )
     ranking = decision["discovery"]
     selected = options[index]
+    if "policy_review" in decision:
+        # Additive v1 evidence. An absent review cannot establish a fallback.
+        body["policy_review"] = decision["policy_review"]
     if "origin" in selected:
         # Optional within v1. Historical intent IDs cover exactly their
         # original fields. No backfill, host callbacks or inferred lineage.

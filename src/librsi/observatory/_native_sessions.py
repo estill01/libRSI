@@ -33,6 +33,7 @@ _PHASES = {
 _KINDS = {
     "probe",
     "acquisition",
+    "transfer",
     "invention",
     "search",
     "measurement",
@@ -211,6 +212,80 @@ def _advice(row: Document) -> str | None:
     return "learned_policy" if _root(source) else _code(source, {"catalog", "exchange"})
 
 
+def _research_policy(row: Document) -> Document | None:
+    """Read only the latest sealed selection, never the operator's private research log."""
+    intent = row.get("intent") or {}
+    review = intent.get("policy_review")
+    accepted = _advice(row) == "learned_policy"
+    if "learning_withheld" in row or (review is None and not accepted):
+        return None
+    chosen = intent["chosen"]
+    policy = intent["policy"]
+    result: Document = dict(
+        stage=None, changed=None, fallback_kind=None, fallback_quoted_dollars=None, estimate=None
+    )
+    if review is not None:
+        index = _count(review["fallback_index"])
+        require(index < len(intent["eligible"]), "Missing policy fallback")
+        fallback = intent["eligible"][index]
+        result.update(
+            stage=_code(review["stage"], {"generation", "diagnosis", "experiment", "persistence"}),
+            changed=chosen != fallback,
+            fallback_kind=_code(intent["predictions"][fallback]["kind"], _KINDS, "registered"),
+            fallback_quoted_dollars=_quantity(intent["costs"][fallback]),
+        )
+        if not accepted:
+            reason = _code(
+                review["reason"],
+                {"insufficient_overlap", "no_positive_evidence", "revision_unavailable"},
+            )
+            require(
+                policy is None and not result["changed"] and reason != "unknown",
+                "Conflicting fallback evidence",
+            )
+            return dict(
+                **result,
+                reason=reason,
+                status="unavailable" if reason == "revision_unavailable" else "abstained",
+            )
+        require(
+            review["reason"] == policy["reason"]
+            and fallback in policy["estimates"]
+            and intent["costs"][chosen] <= intent["costs"][fallback],
+            "Inconsistent policy menu",
+        )
+    # Older accepted recommendations contain the estimate but no recorded
+    # default. A prediction or the position of an alternative cannot replace it.
+    require(
+        policy["choice"] == chosen
+        and policy["abstained"] is False
+        and policy["policy"] == policy["source"],
+        "Inconsistent policy recommendation",
+    )
+    estimate = policy["estimates"][chosen]
+    counts = {
+        name: _count(estimate[name])
+        for name in ("support", "attempts", "missing", "failures", "families")
+    }
+    require(
+        counts["support"] + counts["missing"] <= counts["attempts"]
+        and max(counts["families"], counts["failures"]) <= counts["attempts"],
+        "Inconsistent policy support",
+    )
+    result.update(
+        status="advised",
+        reason=_code(policy["reason"], {"contextual", "exploration"}),
+        estimate={
+            **counts,
+            **{
+                name: _quantity(estimate[name])
+                for name in ("estimate", "uncertainty", "score", "historical_cost")
+            },
+        },
+    )
+    return result
+
+
 def _choice(row: Document, pending: bool) -> Document:
     """Show the eligible set as recorded at selection time, never as current consent."""
     intent = row.get("intent")
@@ -387,6 +462,8 @@ def _decision(account: Document, receipts: list[Document]) -> Document:
         if latest
         else dict(selected=None, eligible_count=None, alternatives=None)
     )
+    if latest and (policy := _research_policy(latest)):
+        choices["research_policy"] = policy
     if latest and "discovery_schema" not in state:
         prepared = any(
             r["stage"] == "preparation"
@@ -514,6 +591,31 @@ def finish(
         lines.append(
             "A selection recorded advice. Its separate contribution to the outcome is unknown."
         )
+    if policy := decision.get("research_policy"):
+        if policy["status"] == "unavailable":
+            lines.append(
+                "The pinned policy was unavailable at selection. The default stayed in place."
+            )
+        elif policy["status"] == "abstained":
+            lines.append(
+                "Too little matching history. The policy kept the default."
+                if policy["reason"] == "insufficient_overlap"
+                else "No positive evidence for a switch. The policy kept the default."
+            )
+        else:
+            changed = policy["changed"]
+            lines.append(
+                "The policy changed the default selection."
+                if changed
+                else "The policy agreed with the default selection."
+                if changed is False
+                else "The default selection was not recorded."
+            )
+            info = policy["estimate"]
+            lines.append(
+                f"Historical support came from {info['support']} distinct evidence groups "
+                f"across {info['attempts']} attempts. Past costs are separate from this bill."
+            )
     recommended = decision["recommendation_round"]
     verified = "No qualified recommendation recorded"
     if recommended:
