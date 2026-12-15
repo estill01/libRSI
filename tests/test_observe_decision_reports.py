@@ -79,6 +79,16 @@ def test_ordinary_model_pass_download_preserves_actions_gates_and_operator_label
             assert f"threshold {row['threshold']:.12g} · decision {row['decision']}" in text
         for event in view["events"]:
             evidence = event["evidence"]
+            if evidence.get("stage") == "selection":
+                assert "Screen  basis sole-leader · winner 1" in text
+                assert "Screened candidate  ordinal 1 · eligible yes · rank 1" in text
+                assert evidence["handoff_root"] in text and evidence["screen_root"] in text
+                before_screen = report(service.read(key, through=event["seq"] - 1))
+                assert "Screened candidate" not in before_screen
+                assert evidence["handoff_root"] not in before_screen
+            if evidence.get("stage") == "governance":
+                assert "Governance  independent review accepted" in text
+                assert evidence["approval_root"] in text
             if "child" in evidence:
                 assert evidence["child"]["journal"] in text
             if event["kind"] == "routing":
@@ -108,6 +118,7 @@ def test_retained_model_allowance_stays_unconfirmed(tmp_path):
         view = Service(reader, native=watcher).read(_key(watcher, "learning"))
     text = report(view)
     assert "Attempt 1  unconfirmed" in text
+    assert "Planned panel overlap  2" in text and "repeated cases" not in text
     assert "unknown charges 1" in text and "retained allowance" in text
     assert "usage unknown" in text and "cost unknown" in text
     assert view["usage"]["tokens"] == ledger.usage["tokens"] > 0

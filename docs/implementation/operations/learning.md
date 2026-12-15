@@ -47,20 +47,40 @@ Compare `screen_root` with `store.cached(pass_id, "screening").root` on the owne
 
 ## Name what is safe to show
 
-The default hides case content, configuration, host names, metric names, error messages, prompts and model aliases. If the team needs domain language, the operator can pass `Native(path, labels=captions)` or `--labels reviewed.json`. Map a journal ID to a short title, an input root to the objective, a metric root to a score and unit, or a strategy root to a description of the change. For example, use these owner-approved values when writing the separate file.
+The default hides case content, configuration, host names, metric names, error messages, prompts and model aliases. The [ordinary host example](../../../examples/adaptive_strategy.py) can export a separate caption file. Pick a new file. Review the eight entries before opening the viewer.
+
+```sh
+python examples/adaptive_strategy.py --data-dir /tmp/learning-example --labels /tmp/offset-captions.json
+cat /tmp/offset-captions.json
+librsi observe --watch /tmp/learning-example --labels /tmp/offset-captions.json --read-only
+```
+
+The first command writes a new file without overwriting an existing one. It checks the saved result and matches known configurations by snapshot root. Only the last command loads the labels into Observatory. The history title is **Integer offset search**. The first step explains the purpose, starting strategy and error unit. Later steps explain how the host constructs alternatives and how a separate rule reviews them. There is no model call.
+
+For your application, use the opaque journal handle from `Native.view()` for the history title. Match the saved input root before adding captions. Start with the reviewed terms your team uses for each task, metric and setting. The following example assumes the host has `attempt`, `engine`, a profile directory and a selected journal handle.
 
 ```python
 import json
+from pathlib import Path
+from librsi.observatory.native import Native
 
+source = Native(Path(profile_directory))
+opening = source.read(handle, through=1)["events"][0]["evidence"]
+if opening["input_root"] != attempt.inputs.root:
+    raise ValueError("Choose the matching learning pass")
 captions = {
+    handle: "Integer offset search",
     attempt.inputs.root: "Reduce distance to each requested output",
     attempt.inputs.target_snapshot.root: "One fixed offset",
-    engine.policy.metric.root: "Mean error in output units",
+    engine.policy.metric.root: "Absolute error (distance units)",
 }
-if attempt.result and attempt.result.adopted:
-    captions[attempt.result.strategy_after.root] = "Offsets inferred from training examples"
-Path("reviewed.json").write_text(json.dumps(captions), encoding="utf-8")
+if attempt.proposal:
+    captions[attempt.proposal.root] = "Compare all observed offsets with the largest offset alone."
+with Path("reviewed.json").open("x", encoding="utf-8") as output:
+    json.dump(captions, output, indent=2)
 ```
+
+Use `store.snapshot(approved_configuration).root` for a setting. Check it against the baseline or a proposal’s `candidate_roots`. Describe what that setting does without revealing a later score or decision. The same root can appear before selection and in other passes. Keep proposal text, task payloads and private identifiers out of the map.
 
 Only matching roots already present on a visible step receive captions. Use the label appropriate to the actual host. The reviewer owns disclosure. Captions are local annotations, never evidence from a watched writer. The file is optional, capped at 1 MiB and 4,096 labels of up to 160 characters. Changing it and restarting changes the presentation revision. No file is discovered automatically.
 

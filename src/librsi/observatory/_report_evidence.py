@@ -47,8 +47,16 @@ def _learning(lines: list[str], data: Document) -> None:
         "reflected reasoning_calls model_receipts provider_attempts unknown_charges",
     )
     _row(
-        lines, "Review", data, "independent_review activation_requested verification repeated_cases"
+        lines,
+        "Review",
+        data,
+        "independent_review activation_requested verification"
+        + (" repeated_cases" if data.get("verification") else ""),
     )
+    if not data.get("verification") and data.get("repeated_cases"):
+        lines.append(
+            f"Planned panel overlap  {_value(data['repeated_cases'])} cases. No verification result."
+        )
     _row(lines, "Strategy at this checkpoint", data, "rolled_back active_changed")
     _roots(lines, data, "input_root result_root baseline_root after_root")
     lines.append(
@@ -76,7 +84,12 @@ def _learn_stage(lines: list[str], row: Document) -> None:
         for item in row.get("hypotheses", []):
             _row(lines, "Hypothesis", item, "ordinal status")
     elif stage == "selection":
-        _roots(lines, row, "screen_root")
+        _row(lines, "Screen", row, "basis winner")
+        if order := row.get("objective_order"):
+            lines.append("Objective order  " + ", ".join(_value(v) for v in order))
+        for entry in row.get("rankings", []):
+            _row(lines, "Screened candidate", entry, "ordinal eligible rank")
+        _roots(lines, row, "screen_root handoff_root")
         for root in row.get("selected", []):
             lines.append(f"Selected root  {root}")
     elif stage in {"training", "historical", "forward-shadow", "verification"}:
@@ -92,6 +105,7 @@ def _learn_stage(lines: list[str], row: Document) -> None:
     elif stage == "training-scores":
         _roots(lines, row, "strategy_root metric_root")
     elif stage == "governance":
+        _row(lines, "Governance", row, "independent_review decision")
         _roots(lines, row, "review_root approval_root")
     elif stage == "application":
         _roots(lines, row, "application_root applied_root")
@@ -374,6 +388,11 @@ def event(run: Document, item: Document) -> list[str]:
     native = run["mode"] == "native"
     if native and key == "native-learning":
         _learn_stage(lines, row)
+    elif run["mode"] in {"demo", "example"} and key == "adaptive" and "pass_number" in row:
+        _learn_stage(lines, row)
+        decision_row = row.get("decision")
+        if isinstance(decision_row, dict) and decision_row.get("workflow") == "learning":
+            _learning(lines, decision_row)
     elif native and key == "native-investigation":
         _investigation_stage(lines, row)
     elif native and key == "native-session" and "maximum" in row:

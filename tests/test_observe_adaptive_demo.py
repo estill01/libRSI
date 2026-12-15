@@ -194,3 +194,13 @@ def test_demo_playback_cannot_change_an_application_or_repeat_work(
         assert first["usage"]["evaluations"] == 8
         assert record["outcome"]["evidence"]["result_root"] not in json.dumps(first)
         assert replay.read(key)["outcome"] == record["outcome"]
+        from librsi.observatory.reports import report
+
+        initial = report(first)
+        latest = report(record)
+        assert (
+            "Screen  basis none-accepted" in initial and "Screen  basis sole-leader" not in initial
+        )
+        assert "Approval root" not in initial and "Approval root" in latest
+        assert "Screen  basis sole-leader" in latest and "Pass  sequence 2" in latest
+        assert "active changed no" in initial and "active changed yes" in latest

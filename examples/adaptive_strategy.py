@@ -3,6 +3,9 @@
 Run with an installed libRSI wheel; no optional dependencies or model calls:
     python examples/adaptive_strategy.py --data-dir ./adaptive-demo
 
+Optionally add --labels ./reviewed.json to write a separate caption map.
+Inspect that file before explicitly loading it in Observatory.
+
 Replace IdeaAdapter with your consumer's isolated executor/scorer, FeedbackProposer
 with a configured ReasoningBackend, and EvidenceReviewer with independent review.
 The orchestration remains unchanged. Each profile gets its own directory.
@@ -12,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from collections.abc import Mapping
 from contextlib import suppress
 from pathlib import Path
@@ -130,7 +134,57 @@ def make_loop(store: LocalLearningStore, *, pause: bool = False) -> AdaptiveLoop
     )
 
 
-def run_demo(directory: Path, *, profile_id: str = "idea-generator") -> dict[str, Any]:
+def _write_labels(store: LocalLearningStore, result_root: str, path: Path) -> None:
+    """Bind only reviewed example language to a checked pass. No automatic discovery."""
+    from librsi.observatory.native import Native
+
+    source = Native(store.directory)
+    matches = []
+    for journal in source.view()["journals"]:
+        if journal["kind"] == "learning":
+            view = source.read(journal["id"])
+            if view["events"][-1]["evidence"]["decision"]["result_root"] == result_root:
+                matches.append(view)
+    if len(matches) != 1:
+        raise ValueError("Could not identify one saved example pass")
+    view = matches[0]
+    evidence = {e["evidence"].get("stage"): e["evidence"] for e in view["events"]}
+    inputs = evidence["inputs"]
+    proposal = evidence["hypothesis-generation"]
+    # Match approved settings by identity, never by which proposal wins or by free text.
+    settings = {
+        store.snapshot({"offsets": [1]}).root: "Add 1 to the input",
+        store.snapshot({"offsets": [3, 4]}).root: "Try both offsets (+3 and +4)",
+        store.snapshot({"offsets": [4]}).root: "Try only the largest offset (+4)",
+    }
+    if set(settings) != {inputs["baseline_root"], *proposal["candidate_roots"]}:
+        raise ValueError("Review the example captions for these settings")
+    labels = {
+        view["id"]: "Integer offset search",
+        inputs[
+            "input_root"
+        ]: "Reduce the distance from the closest generated number to the target.",
+        inputs["metric_root"]: "Absolute error (distance units)",
+        proposal[
+            "result_root"
+        ]: "A local rule subtracts each input from its target, then tries all distinct offsets or just the largest. No model is called.",
+        evidence["governance"][
+            "review_root"
+        ]: "A separate rule checks the measured shadow evaluation.",
+        **settings,
+    }
+    with open(
+        path, "x", encoding="utf-8", opener=lambda p, flags: os.open(p, flags, 0o600)
+    ) as stream:
+        json.dump(labels, stream, indent=2, sort_keys=True)
+        stream.write("\n")
+
+
+def run_demo(
+    directory: Path, *, profile_id: str = "idea-generator", labels: Path | None = None
+) -> dict[str, Any]:
+    if labels is not None and (labels.exists() or labels.is_symlink()):
+        raise FileExistsError("Choose a new file for --labels")
     training = (
         LearningCase("ordinary-a", {"base": 0, "target": 3}),
         LearningCase("ordinary-b", {"base": 10, "target": 14}),
@@ -163,6 +217,8 @@ def run_demo(directory: Path, *, profile_id: str = "idea-generator") -> dict[str
             or store.active != result.strategy_after
         ):
             raise RuntimeError("the next task did not use the accepted strategy")
+        if labels is not None:
+            _write_labels(store, result.native.root, labels)
         return {
             "profile": profile_id,
             "resumed_saved_pass": resumed,
@@ -182,5 +238,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--profile", default="idea-generator")
+    parser.add_argument(
+        "--labels", type=Path, metavar="PATH", help="Write example captions to a new JSON file"
+    )
     args = parser.parse_args()
-    print(json.dumps(run_demo(args.data_dir, profile_id=args.profile), indent=2))
+    try:
+        summary = run_demo(args.data_dir, profile_id=args.profile, labels=args.labels)
+    except FileExistsError as exc:
+        parser.error(str(exc))
+    print(json.dumps(summary, indent=2))
