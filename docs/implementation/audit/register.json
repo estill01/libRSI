@@ -3719,7 +3719,7 @@
         "D-08",
         "H-35"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "EVA-011",
         "DSC-089",
@@ -3727,8 +3727,20 @@
       ],
       "acceptance": "Keep all panels, current holds and exact charges. Reconstruct strict break-even under revised volume and inclusive host or additional costs. Never replace the original recommendation or active version.",
       "limit": "These are conditional estimates at the original measured effects.",
-      "refs": [],
-      "effect": "untested"
+      "refs": [
+        "src/librsi/autonomous/scenario.py::reprice_impact",
+        "src/librsi/autonomous/contracts.py::Result.reprice_impact",
+        "src/librsi/tuning/study.py::Recommendation.reprice_impact",
+        "docs/tuning-impact.md",
+        "tests/test_impact_scenarios.py::test_short_horizon_reverses_the_verification_projection_without_another_call",
+        "tests/test_impact_scenarios.py::test_inclusive_host_time_and_advice_cost_apply_once_to_every_panel",
+        "tests/test_impact_scenarios.py::test_original_vetoes_survive_improving_prices",
+        "tests/test_impact_scenarios.py::test_exact_group_bound_and_extra_per_use_cost_preserve_strict_ties",
+        "tests/test_impact_scenarios.py::test_exact_prior_bill_survives_round_trip_and_low_decimal_precision",
+        "tests/test_impact_scenarios.py::test_missing_paid_impact_is_distinct_from_a_bad_receipt",
+        "tests/test_impact_scenarios.py::test_nonsensical_or_nonfinite_scenarios_fail_closed"
+      ],
+      "effect": "not applicable"
     },
     "H-57": {
       "title": "Reserve follow-up exposures before starting host measurements",

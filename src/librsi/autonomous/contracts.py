@@ -438,6 +438,31 @@ class Result:
     def adopted(self) -> bool:
         return self.disposition == "verified"
 
+    def reprice_impact(
+        self,
+        *,
+        uses: int | None = None,
+        value_per_unit: float | None = None,
+        extra_cost: float = 0.0,
+        extra_per_use_cost: float = 0.0,
+        host_seconds: float | None = None,
+    ) -> FrozenMap | None:
+        """Reprice paid verification as advice, preserving all original vetoes.
+
+        Host time includes the recorded measurement interval. Supply only
+        additional charges in the two extra cost fields. No callbacks run.
+        """
+        from .scenario import reprice_impact
+
+        return reprice_impact(
+            self,
+            uses=uses,
+            value_per_unit=value_per_unit,
+            extra_cost=extra_cost,
+            extra_per_use_cost=extra_per_use_cost,
+            host_seconds=host_seconds,
+        )
+
     def to_dict(self) -> dict[str, Any]:
         return FrozenMap(vars(self)).to_dict()
 

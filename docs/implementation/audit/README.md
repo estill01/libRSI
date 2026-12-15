@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1117 distinct tests across the reviews and work register, including 377 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1124 distinct tests across the reviews and work register, including 380 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/installed-deea5f9.json) on `deea5f9` contains 26 passing cases from 22 functions on CPython 3.12.14. 6 candidate inputs have changed. 11 criteria cite at least one such function.
+The [candidate selection](evidence/installed-deea5f9.json) on `deea5f9` contains 26 passing cases from 22 functions on CPython 3.12.14. 8 candidate inputs have changed. 11 criteria cite at least one such function.
 
 Earlier selections include [39 passing cases on `267148e`](evidence/focused-267148e.json), [20 passing cases on `267148e`](evidence/transfer-checks-267148e.json), [27 passing cases on `c5d2660`](evidence/ranking-c5d2660.json). Across all wheels 40 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 881 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 70 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 884 distinct named checks, 468 appear in those reports. For 207 of 394 criteria, every named check has a record. For 70 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-19, E-26, H-56, H-57
+**Locally actionable** · D-19, E-26, H-57
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-19, E-26, H-56, H-57, X-03, X-04
+1. D-19, E-26, H-57, X-03, X-04
 2. D-20, X-05
 3. E-28, R-20
 4. E-27
@@ -152,7 +152,7 @@ Wave | Task | Needs | State | Effect
 7 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
 8 | [E-14](#e-14) Screen the best possible return before spending | E-13, H-35 | checked | not applicable
-8 | [H-56](#h-56) Reprice the final independent evidence with the original invoice | D-08, H-35 | planned | untested
+8 | [H-56](#h-56) Reprice the final independent evidence with the original invoice | D-08, H-35 | checked | not applicable
 9 | [E-15](#e-15) Specify order-aware direct controls for the 512-use result | E-01, E-14 | reviewed | not applicable
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
 9 | [H-49](#h-49) Use the review population and exact values to freeze finalists | D-12, H-19 | checked | not applicable
@@ -484,7 +484,7 @@ Only registered, trusted pure callables. Cancellation fences later dispatch. Res
 Related work includes B4, B17, B19, B22.
 
 - [`tuning.md`](../../../docs/tuning.md)
-- [`prepare`](../../../src/librsi/tuning/study.py#L292)
+- [`prepare`](../../../src/librsi/tuning/study.py#L310)
 - [`test_plan_discovers_literal_choices_then_tests_only_a_frozen_winner_on_unseen_groups`](../../../tests/test_tuning_study.py#L16)
 - [`test_held_out_failure_retains_priced_incumbent_and_cannot_trigger_reranking`](../../../tests/test_tuning_study.py#L51)
 - [`test_defaults_time_exact_answers_on_copies_and_never_accept_a_fast_boolean`](../../../tests/test_tuning_study.py#L73)
@@ -1277,7 +1277,7 @@ Use a fresh study and independent cases for changed callable conventions. Host d
 Related work includes B36, B46.
 
 - [`validate_calls`](../../../src/librsi/tuning/_binding.py#L192)
-- [`Recommendation.net_lower`](../../../src/librsi/tuning/study.py#L163)
+- [`Recommendation.net_lower`](../../../src/librsi/tuning/study.py#L181)
 - [`test_pricing_preserves_exact_decimal_break_even_and_refuses_overflow`](../../../tests/test_tuning_study.py#L259)
 - [`test_case_representation_and_shared_containers_cannot_replay_old_scores`](../../../tests/test_tuning_study.py#L299)
 - [`test_registration_refuses_lossy_baselines_and_invalid_proposers_before_any_calls`](../../../tests/test_tuning_study.py#L332)
@@ -2344,7 +2344,7 @@ One explicit argument and a finite settings menu. A threshold interpolates betwe
 Related work includes EVA-011, EVA-012, DSC-089.
 
 - [`bind_route`](../../../src/librsi/tuning/routing.py#L296)
-- [`Trial.choice_for`](../../../src/librsi/tuning/study.py#L250)
+- [`Trial.choice_for`](../../../src/librsi/tuning/study.py#L268)
 - [`tuning-route.md`](../../../docs/tuning-route.md)
 - [`test_cutoffs_only_from_development_and_charge_every_call_including_holds`](../../../tests/test_tuning_routing.py#L39)
 - [`test_changed_traffic_vetoes_qualified_route_and_default_is_preserved`](../../../tests/test_tuning_routing.py#L96)
@@ -2477,7 +2477,7 @@ A host must keep the snapshot and inputs stable. Advice does not confer executio
 
 Related work includes EVA-012, DSC-089.
 
-- [`Trial.choices_for`](../../../src/librsi/tuning/study.py#L255)
+- [`Trial.choices_for`](../../../src/librsi/tuning/study.py#L273)
 - [`tuning-route.md`](../../../docs/tuning-route.md)
 - [`test_batch_uses_the_same_frozen_advice_with_two_inventory_checks`](../../../tests/test_tuning_batch.py#L48)
 - [`test_no_partial_advice_on_cancellation_or_source_change`](../../../tests/test_tuning_batch.py#L75)
@@ -2623,6 +2623,18 @@ Keep all panels, current holds and exact charges. Reconstruct strict break-even 
 These are conditional estimates at the original measured effects.
 
 Related work includes EVA-011, DSC-089, B48.
+
+- [`reprice_impact`](../../../src/librsi/autonomous/scenario.py#L267)
+- [`Result.reprice_impact`](../../../src/librsi/autonomous/contracts.py#L441)
+- [`Recommendation.reprice_impact`](../../../src/librsi/tuning/study.py#L163)
+- [`tuning-impact.md`](../../../docs/tuning-impact.md)
+- [`test_short_horizon_reverses_the_verification_projection_without_another_call`](../../../tests/test_impact_scenarios.py#L24)
+- [`test_inclusive_host_time_and_advice_cost_apply_once_to_every_panel`](../../../tests/test_impact_scenarios.py#L92)
+- [`test_original_vetoes_survive_improving_prices`](../../../tests/test_impact_scenarios.py#L123)
+- [`test_exact_group_bound_and_extra_per_use_cost_preserve_strict_ties`](../../../tests/test_impact_scenarios.py#L148)
+- [`test_exact_prior_bill_survives_round_trip_and_low_decimal_precision`](../../../tests/test_impact_scenarios.py#L185)
+- [`test_missing_paid_impact_is_distinct_from_a_bad_receipt`](../../../tests/test_impact_scenarios.py#L213)
+- [`test_nonsensical_or_nonfinite_scenarios_fail_closed`](../../../tests/test_impact_scenarios.py#L243)
 
 ### H-57
 

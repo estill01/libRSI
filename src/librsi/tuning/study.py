@@ -160,6 +160,24 @@ class Recommendation:
         review = self.result.verification
         return review if review.get("schema") == "librsi.impact-result/v1" else None
 
+    def reprice_impact(
+        self,
+        *,
+        uses: int | None = None,
+        value_per_unit: float | None = None,
+        extra_cost: float = 0.0,
+        extra_per_use_cost: float = 0.0,
+        host_seconds: float | None = None,
+    ) -> FrozenMap | None:
+        """Reprice every fresh impact comparison, retaining all original holds."""
+        return self.result.reprice_impact(
+            uses=uses,
+            value_per_unit=value_per_unit,
+            extra_cost=extra_cost,
+            extra_per_use_cost=extra_per_use_cost,
+            host_seconds=host_seconds,
+        )
+
     def net_lower(
         self,
         *,
@@ -168,7 +186,7 @@ class Recommendation:
         investigation_cost: float,
         per_use_cost: float = 0.0,
     ) -> float | None:
-        """Price the primary lower limit at a stated volume. No deployment authority."""
+        """Price qualification only. For the separate paid comparison use reprice_impact."""
         if (
             type(uses) is not int
             or uses < 0

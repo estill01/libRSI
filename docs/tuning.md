@@ -129,7 +129,9 @@ application is changed.
   [impact policy](tuning-impact.md) with separate verification inputs.
   Its cost and case-loss checks can veto a qualified setting.
 * `report.net_lower(uses=100, value_per_unit=0.01, investigation_cost=20,
-  per_use_cost=0.3)` prices the lower limit on the primary improvement.
+  per_use_cost=0.3)` prices the primary **qualification** lower limit.
+  For later verification use [`report.reprice_impact(uses=100)`](tuning-impact.md#reprice-a-verified-result).
+  This also includes every fixed comparison and the recorded investigation bill.
   Include unsuccessful work and independent verification in investigation
   cost. Use a common value unit. Account for implementation and monitoring
   and check the [recursion decision](reuse.md) separately.

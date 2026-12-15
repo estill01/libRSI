@@ -128,6 +128,46 @@ For decisions use the recorded checks and `first_passing_use`. Recomputing
 from rounded display values can turn a tie into a spurious gain. No
 arithmetic convention can correct biased data or guarantee future use.
 
+## Reprice a verified result
+
+`report.net_lower(...)` answers a question about qualification. The primary
+effect can change on later data. For example, saving 99 reads during
+qualification and only one on fresh requests changes a one-use projection
+from +49 to −49 at a price of one per read and a setup cost of 50. The
+second estimate needs 51 uses for strictly positive net value.
+
+For a trial with paid verification, use its fresh observations for any new
+volume or cost assumptions. The same method works on the native `Result`.
+
+```python
+scenario = report.reprice_impact(
+    uses=12_000,
+    extra_cost=40,
+    extra_per_use_cost=0.003,
+)
+if scenario is not None:
+    print(scenario["worst"], scenario["first_passing_use"])
+    print(scenario["accepted"], scenario["reasons"])
+```
+
+* An omitted `uses` or `value_per_unit` retains the original assumption.
+  `extra_cost` adds a single charge. `extra_per_use_cost` adds ongoing
+  overhead, for example advisory lookup at the registered use size.
+  Express each in the original currency.
+* Optional `host_seconds` is the full clock for the investigation including
+  the time already charged. Only excess time adds cost at the original
+  `cost_per_second`. Enter this separately from other expenses to avoid
+  counting it twice.
+* The method returns `None` if no paid verification occurred. Otherwise it
+  verifies the original receipt and returns a separate read-only scenario.
+  Inspect `source_root`, `observed_root`, `original` and the original and
+  revised projections for every panel and control. The lowest conservative
+  net value determines the reported break-even horizon.
+* `clears_net` answers the financial question. `accepted` also requires
+  every original gate to have passed. Changing the price cannot clear a
+  previous hold. No new calls run, the reviewed evidence stays fixed and
+  the active configuration and deployment authority stay unchanged.
+
 ## Native profiles
 
 The [autonomous API](autonomous.md) accepts `impact=ImpactPolicy(...)`

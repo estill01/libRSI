@@ -198,7 +198,8 @@
       "src/librsi/objectives.py::Objective._rank",
       "src/librsi/objectives.py::Objective._request_mix",
       "src/librsi/autonomous/ranking.py::Development.regresses",
-      "src/librsi/tuning/study.py::Trial.choice_for"
+      "src/librsi/tuning/study.py::Trial.choice_for",
+      "src/librsi/autonomous/scenario.py::reprice_impact"
     ],
     "tests": [
       "tests/test_goal_contracts.py::test_combined_goals_share_an_executable_contract",
@@ -210,10 +211,13 @@
       "tests/test_request_mix.py::test_final_impact_panel_can_refuse_a_profitable_group_projection",
       "tests/test_request_mix.py::test_exact_counts_reject_secondary_loss_masked_by_rounded_absolute_means",
       "tests/test_search_counts.py::test_reward_uses_first_changed_component_and_exact_mixed_endpoints",
-      "tests/test_tuning_routing.py::test_changed_traffic_vetoes_qualified_route_and_default_is_preserved"
+      "tests/test_tuning_routing.py::test_changed_traffic_vetoes_qualified_route_and_default_is_preserved",
+      "tests/test_impact_scenarios.py::test_short_horizon_reverses_the_verification_projection_without_another_call",
+      "tests/test_impact_scenarios.py::test_inclusive_host_time_and_advice_cost_apply_once_to_every_panel",
+      "tests/test_impact_scenarios.py::test_original_vetoes_survive_improving_prices"
     ],
     "verdict": "covered",
-    "finding": "Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail. Callable and operation investigations now apply the same equal-group means before and after freezing a candidate. An absolute constraint still excludes a single bad case. For supplied request counts, a per-request regression can now block a group-level win. Counts do not supply independent evidence. A first-difference reward preserves the priority of a higher-ranked component even for adjacent large counts. A separate routing check withholds a qualified policy after an adverse change of mix.",
+    "finding": "Combined requests resolve into typed objective and constraint criteria. Tests preserve two nondominated alternatives without a priority order, select different candidates when priorities change and restore the baseline when verification fails a guardrail. Callable and operation investigations now apply the same equal-group means before and after freezing a candidate. An absolute constraint still excludes a single bad case. For supplied request counts, a per-request regression can now block a group-level win. Counts do not supply independent evidence. A first-difference reward preserves the priority of a higher-ranked component even for adjacent large counts. A separate routing check withholds a qualified policy after an adverse change of mix. One-use projections in a controlled case changed from +49 on qualification to −49 on a fresh comparison. Repricing the final review retains all controls and existing holds.",
     "gap": ""
   },
   "EVA-012": {
