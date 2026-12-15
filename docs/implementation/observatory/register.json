@@ -681,11 +681,18 @@
         "O-32",
         "O-33"
       ],
-      "status": "active",
+      "status": "checked",
       "acceptance": "Recheck actionable audit findings and document remaining production, field and scientific questions with the handoff.",
       "verify": "Compare acceptance evidence to the saved baseline and independent observations.",
       "limit": "A local demonstration alone does not authorize release or production use.",
-      "evidence": []
+      "evidence": [
+        "docs/implementation/observatory/assessment.md",
+        "docs/implementation/observatory/wheel-cases.json",
+        "docs/implementation/observatory/installation.md",
+        "docs/implementation/audit/release.md",
+        "docs/implementation/audit/retain.py",
+        "docs/implementation/verify_predecessor.py"
+      ]
     },
     {
       "id": "O-35",
@@ -698,7 +705,11 @@
       "acceptance": "T-13 and T-14 require consenting independent projects and a separate source reviewer before any T-15 scope decision.",
       "verify": "Review external responses, comparisons and protected groups.",
       "limit": "Open pending independent participation.",
-      "evidence": []
+      "evidence": [
+        "docs/implementation/audit/field-readiness.md",
+        "docs/implementation/audit/compatibility/README.md",
+        "docs/exchange-field.md"
+      ]
     },
     {
       "id": "O-36",
@@ -711,7 +722,10 @@
       "acceptance": "Establish deployment-level reliability and authorized rollbacks in representative supported environments.",
       "verify": "Independent operational qualification and the deferred release gates.",
       "limit": "Outside this local operational interface review.",
-      "evidence": []
+      "evidence": [
+        "docs/implementation/observatory/assessment.md",
+        "docs/implementation/audit/release.md"
+      ]
     }
   ]
 }

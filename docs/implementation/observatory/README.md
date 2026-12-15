@@ -8,11 +8,13 @@ Edit [register.json](register.json) and run `python plan.py` in this directory. 
 
 [Interactive graph](graph.html) · [Scope and verification](method.md) · [Graph tool](plan.py)
 
+[Maintenance decision](assessment.md) · [Installed build](installation.md) · [Browser checks and screenshots](browser-notes.md) · [Seven-minute tour](../../observatory.md#give-a-seven-minute-tour)
+
 ## Parallel work
 
 Tasks in a wave have no dependencies on each other. Start any task once its own parents clear. A checked item has focused behavioral evidence. A measured item has an experiment, including inconclusive and unfavorable results. External items require additional inputs or independent observations.
 
-**Frontier** O-34
+**Frontier** No local tasks ready
 
 ```mermaid
 flowchart TD
@@ -159,7 +161,7 @@ Wave | Work | Owner | Needs | Status
 6 | [O-33](#o-33) Rebuild and verify the installed experience | Release | O-30, O-31 | checked
 7 | [O-27](#o-27) Make findings discoverable | Interface | O-09, O-10, O-11 | checked
 8 | [O-32](#o-32) Check usability at two widths | Release | O-26, O-27, O-28, O-29, O-30 | checked
-9 | [O-34](#o-34) Assess maintenance readiness | Release | O-06, O-08, O-12, O-32, O-33 | active
+9 | [O-34](#o-34) Assess maintenance readiness | Release | O-06, O-08, O-12, O-32, O-33 | checked
 10 | [O-36](#o-36) Qualify production deployment | Evidence | O-34 | external
 
 ## Acceptance and limits
@@ -231,6 +233,10 @@ T-13 and T-14 require consenting independent projects and a separate source revi
 **Verification** · Review external responses, comparisons and protected groups.
 
 Open pending independent participation.
+
+- [`field-readiness.md`](../audit/field-readiness.md)
+- [`README.md`](../audit/compatibility/README.md)
+- [`exchange-field.md`](../../exchange-field.md)
 
 ### O-03
 
@@ -647,6 +653,13 @@ Recheck actionable audit findings and document remaining production, field and s
 
 A local demonstration alone does not authorize release or production use.
 
+- [`assessment.md`](assessment.md)
+- [`wheel-cases.json`](wheel-cases.json)
+- [`installation.md`](installation.md)
+- [`release.md`](../audit/release.md)
+- [`retain.py`](../audit/retain.py)
+- [`verify_predecessor.py`](../verify_predecessor.py)
+
 ### O-36
 
 Establish deployment-level reliability and authorized rollbacks in representative supported environments.
@@ -654,3 +667,6 @@ Establish deployment-level reliability and authorized rollbacks in representativ
 **Verification** · Independent operational qualification and the deferred release gates.
 
 Outside this local operational interface review.
+
+- [`assessment.md`](assessment.md)
+- [`release.md`](../audit/release.md)

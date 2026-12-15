@@ -2,6 +2,8 @@
 
 The [Observatory implementation plan](observatory/README.md) tracks the
 operational interface and its [interactive graph](observatory/graph.html).
+Read the [maintenance decision](observatory/assessment.md) for intended use,
+[installed results](observatory/installation.md) and open evidence requests.
 The [frozen audit](https://github.com/estill01/libRSI/tree/91a1f44e6906d1cfed60d0f7c879b2180fa4ccad)
 remains independently reproducible at that revision.
 

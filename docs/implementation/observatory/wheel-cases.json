@@ -1,0 +1,87 @@
+{
+  "build_commit": "cee69cbd3739cf20e9459b15ecaea03bb8631b8b",
+  "wheel_sha256": "bea5770046c55ff4ab0580875cff6e49fb5a0460e36d84a452950349288275e5",
+  "python": "3.12.14",
+  "pytest": "9.2.0",
+  "started": "2026-12-15T18:56:43.693828+00:00",
+  "seconds": 2.5,
+  "requested": [
+    "tests/test_observe_goals_intake.py::test_percentage_constraints_preserve_registered_floor_and_direction",
+    "tests/test_observe_workspace.py::test_duplicate_concurrent_submission_restart_and_edit",
+    "tests/test_observe_workspace.py::test_interrupted_without_dispatch_or_mutating_read",
+    "tests/test_observe_native.py::test_live_runtime_replays_current_prefix_only_and_rejects_tampering",
+    "tests/test_observe_connections_routing.py::test_concurrent_sessions_share_one_budget_and_checkpoints_precede_calls",
+    "tests/test_observe_connections_routing.py::test_shorter_request_cannot_expand_reviewed_model_scope",
+    "tests/test_observe_model_accounting.py::test_native_admission_denial_cannot_trigger_second_expert",
+    "tests/test_observe_network.py::test_revoke_during_pause_stops_even_the_first_prepaid_callback",
+    "tests/test_observe_network.py::test_disconnect_stops_future_callbacks_and_invalidates_queued_plan",
+    "tests/test_observe_network.py::test_permission_ending_with_the_last_score_cannot_confirm_a_trial"
+  ],
+  "test_inputs_sha256": {
+    "pyproject.toml": "168b8cfddeaad0731daa585b55dc30ce071791a53a21f2d9f16b53f8fa9cbc65",
+    "tests/conftest.py": "e438e0f86687f0031e7ec68794f8e9cbd08b7667e1c732d261a6353d176e39b6",
+    "tests/test_observe_connections_routing.py": "f2884412ae2ce2cc9fd0984fd6c485ea6a0bf7acb4550636d955b5ec7568d6d0",
+    "tests/test_observe_goals_intake.py": "67589a7f09140f22659b55af2a22af7d6dd42591b998f2a27ef436b926450a55",
+    "tests/test_observe_model_accounting.py": "1a6d2e72676a2dcde4d10933b20936745174f808acef6c70ed3a9819b99c8b31",
+    "tests/test_observe_native.py": "9fd8a53f3e2231c7f01ffefe5d72651e63a812a7a2f8a478af428dc89fd36298",
+    "tests/test_observe_network.py": "6bcfb4b1080fe0d1084036dcccc8ac0609fe19cb76759bca60a5022803c44a8c",
+    "tests/test_observe_workspace.py": "a128212534de4d11bdff0b688573f5eaff9f78a16721167f00d6b70bff77357f"
+  },
+  "cases": [
+    {
+      "node": "tests/test_observe_goals_intake.py::test_percentage_constraints_preserve_registered_floor_and_direction",
+      "outcome": "passed",
+      "seconds": 0.073
+    },
+    {
+      "node": "tests/test_observe_workspace.py::test_duplicate_concurrent_submission_restart_and_edit",
+      "outcome": "passed",
+      "seconds": 0.047
+    },
+    {
+      "node": "tests/test_observe_workspace.py::test_interrupted_without_dispatch_or_mutating_read",
+      "outcome": "passed",
+      "seconds": 0.015
+    },
+    {
+      "node": "tests/test_observe_native.py::test_live_runtime_replays_current_prefix_only_and_rejects_tampering[runtime.sqlite]",
+      "outcome": "passed",
+      "seconds": 0.224
+    },
+    {
+      "node": "tests/test_observe_native.py::test_live_runtime_replays_current_prefix_only_and_rejects_tampering[runtime.sqlite3]",
+      "outcome": "passed",
+      "seconds": 0.066
+    },
+    {
+      "node": "tests/test_observe_connections_routing.py::test_concurrent_sessions_share_one_budget_and_checkpoints_precede_calls",
+      "outcome": "passed",
+      "seconds": 0.069
+    },
+    {
+      "node": "tests/test_observe_connections_routing.py::test_shorter_request_cannot_expand_reviewed_model_scope",
+      "outcome": "passed",
+      "seconds": 0.017
+    },
+    {
+      "node": "tests/test_observe_model_accounting.py::test_native_admission_denial_cannot_trigger_second_expert",
+      "outcome": "passed",
+      "seconds": 0.001
+    },
+    {
+      "node": "tests/test_observe_network.py::test_revoke_during_pause_stops_even_the_first_prepaid_callback",
+      "outcome": "passed",
+      "seconds": 0.451
+    },
+    {
+      "node": "tests/test_observe_network.py::test_disconnect_stops_future_callbacks_and_invalidates_queued_plan",
+      "outcome": "passed",
+      "seconds": 0.407
+    },
+    {
+      "node": "tests/test_observe_network.py::test_permission_ending_with_the_last_score_cannot_confirm_a_trial",
+      "outcome": "passed",
+      "seconds": 0.402
+    }
+  ]
+}

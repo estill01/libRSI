@@ -120,6 +120,9 @@ def markdown(plan: dict, rows: dict[str, dict], waves: list[list[str]]) -> str:
         "",
         "[Interactive graph](graph.html) · [Scope and verification](method.md) · [Graph tool](plan.py)",
         "",
+        "[Maintenance decision](assessment.md) · [Installed build](installation.md) · "
+        "[Browser checks and screenshots](browser-notes.md) · [Seven-minute tour](../../observatory.md#give-a-seven-minute-tour)",
+        "",
         "## Parallel work",
         "",
         "Tasks in a wave have no dependencies on each other. Start any task once its own "
