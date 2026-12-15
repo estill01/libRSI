@@ -1,0 +1,2448 @@
+{
+  "observer": "9519a57b3aa07095d148ec6f9e5ac94cec45783b5fa821e71f98ee8410c14161",
+  "protocol": "e5d540a388bd59e6e2566f18c131c69bfe36073572642ef8590d7ed52b15a43a",
+  "python": "3.12.14",
+  "rows": [
+    {
+      "pair": 1,
+      "read": {
+        "build": "08a7215309e102164e2b98338ec33fdbb592977d72c3fac8c9e84f78df277eea",
+        "calls": [],
+        "cpu_ns": 5012003,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "9e78e99a6e1ef0ffed3dbad874fa4685924ad655910861e30097d239a184d8e0",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 23.789582227997016,
+            "tokens": 0
+          },
+          "result": "9e78e99a6e1ef0ffed3dbad874fa4685924ad655910861e30097d239a184d8e0",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 47004,
+        "revision": "b28c087355bfdea63191ea71e8339bf346f10fd7",
+        "scores": [],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 5016765
+      },
+      "write": {
+        "build": "6ad9ea6f8bef1deb21b81d811f571bbd771629b70389889236b7d7b82218175f",
+        "calls": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            20,
+            0,
+            20
+          ],
+          [
+            21,
+            0,
+            21
+          ],
+          [
+            20,
+            2,
+            22
+          ],
+          [
+            21,
+            2,
+            23
+          ],
+          [
+            30,
+            0,
+            30
+          ],
+          [
+            31,
+            0,
+            31
+          ],
+          [
+            30,
+            2,
+            32
+          ],
+          [
+            31,
+            2,
+            33
+          ]
+        ],
+        "cpu_ns": 23497407735,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "9e78e99a6e1ef0ffed3dbad874fa4685924ad655910861e30097d239a184d8e0",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 23.789582227997016,
+            "tokens": 0
+          },
+          "result": "9e78e99a6e1ef0ffed3dbad874fa4685924ad655910861e30097d239a184d8e0",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 180680,
+        "revision": "2eea04e3e46f42a4838828dcdbeb04268aa2ac4e",
+        "scores": [
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            20,
+            20,
+            22
+          ],
+          [
+            21,
+            21,
+            23
+          ],
+          [
+            20,
+            22,
+            22
+          ],
+          [
+            21,
+            23,
+            23
+          ],
+          [
+            30,
+            30,
+            32
+          ],
+          [
+            31,
+            31,
+            33
+          ],
+          [
+            30,
+            32,
+            32
+          ],
+          [
+            31,
+            33,
+            33
+          ]
+        ],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 23824731124
+      }
+    },
+    {
+      "pair": 1,
+      "read": {
+        "build": "6ad9ea6f8bef1deb21b81d811f571bbd771629b70389889236b7d7b82218175f",
+        "calls": [],
+        "cpu_ns": 4556414,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "65d1d0efb210cef6cb61107e75263351104f6eb7e5dedaf5adb91e455d4de2a9",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 9.563703557003464,
+            "tokens": 0
+          },
+          "result": "65d1d0efb210cef6cb61107e75263351104f6eb7e5dedaf5adb91e455d4de2a9",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 47004,
+        "revision": "2eea04e3e46f42a4838828dcdbeb04268aa2ac4e",
+        "scores": [],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 4560717
+      },
+      "write": {
+        "build": "08a7215309e102164e2b98338ec33fdbb592977d72c3fac8c9e84f78df277eea",
+        "calls": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            20,
+            0,
+            20
+          ],
+          [
+            21,
+            0,
+            21
+          ],
+          [
+            20,
+            2,
+            22
+          ],
+          [
+            21,
+            2,
+            23
+          ],
+          [
+            30,
+            0,
+            30
+          ],
+          [
+            31,
+            0,
+            31
+          ],
+          [
+            30,
+            2,
+            32
+          ],
+          [
+            31,
+            2,
+            33
+          ]
+        ],
+        "cpu_ns": 9428999346,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "65d1d0efb210cef6cb61107e75263351104f6eb7e5dedaf5adb91e455d4de2a9",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 9.563703557003464,
+            "tokens": 0
+          },
+          "result": "65d1d0efb210cef6cb61107e75263351104f6eb7e5dedaf5adb91e455d4de2a9",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 154668,
+        "revision": "b28c087355bfdea63191ea71e8339bf346f10fd7",
+        "scores": [
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            20,
+            20,
+            22
+          ],
+          [
+            21,
+            21,
+            23
+          ],
+          [
+            20,
+            22,
+            22
+          ],
+          [
+            21,
+            23,
+            23
+          ],
+          [
+            30,
+            30,
+            32
+          ],
+          [
+            31,
+            31,
+            33
+          ],
+          [
+            30,
+            32,
+            32
+          ],
+          [
+            31,
+            33,
+            33
+          ]
+        ],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 9601555008
+      }
+    },
+    {
+      "pair": 2,
+      "read": {
+        "build": "6ad9ea6f8bef1deb21b81d811f571bbd771629b70389889236b7d7b82218175f",
+        "calls": [],
+        "cpu_ns": 5197290,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "9de94bfaa711f0ea9045285695eba011424a952c1135d95640e1ec6028b9447c",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 9.766851459004101,
+            "tokens": 0
+          },
+          "result": "9de94bfaa711f0ea9045285695eba011424a952c1135d95640e1ec6028b9447c",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 47004,
+        "revision": "2eea04e3e46f42a4838828dcdbeb04268aa2ac4e",
+        "scores": [],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 5201848
+      },
+      "write": {
+        "build": "08a7215309e102164e2b98338ec33fdbb592977d72c3fac8c9e84f78df277eea",
+        "calls": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            20,
+            0,
+            20
+          ],
+          [
+            21,
+            0,
+            21
+          ],
+          [
+            20,
+            2,
+            22
+          ],
+          [
+            21,
+            2,
+            23
+          ],
+          [
+            30,
+            0,
+            30
+          ],
+          [
+            31,
+            0,
+            31
+          ],
+          [
+            30,
+            2,
+            32
+          ],
+          [
+            31,
+            2,
+            33
+          ]
+        ],
+        "cpu_ns": 9617106469,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "9de94bfaa711f0ea9045285695eba011424a952c1135d95640e1ec6028b9447c",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 9.766851459004101,
+            "tokens": 0
+          },
+          "result": "9de94bfaa711f0ea9045285695eba011424a952c1135d95640e1ec6028b9447c",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 153964,
+        "revision": "b28c087355bfdea63191ea71e8339bf346f10fd7",
+        "scores": [
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            20,
+            20,
+            22
+          ],
+          [
+            21,
+            21,
+            23
+          ],
+          [
+            20,
+            22,
+            22
+          ],
+          [
+            21,
+            23,
+            23
+          ],
+          [
+            30,
+            30,
+            32
+          ],
+          [
+            31,
+            31,
+            33
+          ],
+          [
+            30,
+            32,
+            32
+          ],
+          [
+            31,
+            33,
+            33
+          ]
+        ],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 9802547578
+      }
+    },
+    {
+      "pair": 2,
+      "read": {
+        "build": "08a7215309e102164e2b98338ec33fdbb592977d72c3fac8c9e84f78df277eea",
+        "calls": [],
+        "cpu_ns": 6020598,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "a6dc2944963192b376a30f6916eb6bbbeded153816a9b0897cf05487f1bbd08d",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 21.845115391995932,
+            "tokens": 0
+          },
+          "result": "a6dc2944963192b376a30f6916eb6bbbeded153816a9b0897cf05487f1bbd08d",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 47004,
+        "revision": "b28c087355bfdea63191ea71e8339bf346f10fd7",
+        "scores": [],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 6025192
+      },
+      "write": {
+        "build": "6ad9ea6f8bef1deb21b81d811f571bbd771629b70389889236b7d7b82218175f",
+        "calls": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            20,
+            0,
+            20
+          ],
+          [
+            21,
+            0,
+            21
+          ],
+          [
+            20,
+            2,
+            22
+          ],
+          [
+            21,
+            2,
+            23
+          ],
+          [
+            30,
+            0,
+            30
+          ],
+          [
+            31,
+            0,
+            31
+          ],
+          [
+            30,
+            2,
+            32
+          ],
+          [
+            31,
+            2,
+            33
+          ]
+        ],
+        "cpu_ns": 21665556510,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "a6dc2944963192b376a30f6916eb6bbbeded153816a9b0897cf05487f1bbd08d",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 21.845115391995932,
+            "tokens": 0
+          },
+          "result": "a6dc2944963192b376a30f6916eb6bbbeded153816a9b0897cf05487f1bbd08d",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 181712,
+        "revision": "2eea04e3e46f42a4838828dcdbeb04268aa2ac4e",
+        "scores": [
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            20,
+            20,
+            22
+          ],
+          [
+            21,
+            21,
+            23
+          ],
+          [
+            20,
+            22,
+            22
+          ],
+          [
+            21,
+            23,
+            23
+          ],
+          [
+            30,
+            30,
+            32
+          ],
+          [
+            31,
+            31,
+            33
+          ],
+          [
+            30,
+            32,
+            32
+          ],
+          [
+            31,
+            33,
+            33
+          ]
+        ],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 21879272496
+      }
+    },
+    {
+      "pair": 3,
+      "read": {
+        "build": "6ad9ea6f8bef1deb21b81d811f571bbd771629b70389889236b7d7b82218175f",
+        "calls": [],
+        "cpu_ns": 5542805,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "3a9737659b6f3d3af46456d8c57499ae902bd5162c2752d4c39b480d14004c48",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 10.64907044499705,
+            "tokens": 0
+          },
+          "result": "3a9737659b6f3d3af46456d8c57499ae902bd5162c2752d4c39b480d14004c48",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 47004,
+        "revision": "2eea04e3e46f42a4838828dcdbeb04268aa2ac4e",
+        "scores": [],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 5547698
+      },
+      "write": {
+        "build": "08a7215309e102164e2b98338ec33fdbb592977d72c3fac8c9e84f78df277eea",
+        "calls": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            20,
+            0,
+            20
+          ],
+          [
+            21,
+            0,
+            21
+          ],
+          [
+            20,
+            2,
+            22
+          ],
+          [
+            21,
+            2,
+            23
+          ],
+          [
+            30,
+            0,
+            30
+          ],
+          [
+            31,
+            0,
+            31
+          ],
+          [
+            30,
+            2,
+            32
+          ],
+          [
+            31,
+            2,
+            33
+          ]
+        ],
+        "cpu_ns": 10485168657,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "3a9737659b6f3d3af46456d8c57499ae902bd5162c2752d4c39b480d14004c48",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 10.64907044499705,
+            "tokens": 0
+          },
+          "result": "3a9737659b6f3d3af46456d8c57499ae902bd5162c2752d4c39b480d14004c48",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 152848,
+        "revision": "b28c087355bfdea63191ea71e8339bf346f10fd7",
+        "scores": [
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            20,
+            20,
+            22
+          ],
+          [
+            21,
+            21,
+            23
+          ],
+          [
+            20,
+            22,
+            22
+          ],
+          [
+            21,
+            23,
+            23
+          ],
+          [
+            30,
+            30,
+            32
+          ],
+          [
+            31,
+            31,
+            33
+          ],
+          [
+            30,
+            32,
+            32
+          ],
+          [
+            31,
+            33,
+            33
+          ]
+        ],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 10678895692
+      }
+    },
+    {
+      "pair": 3,
+      "read": {
+        "build": "08a7215309e102164e2b98338ec33fdbb592977d72c3fac8c9e84f78df277eea",
+        "calls": [],
+        "cpu_ns": 5832708,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "9a5e654ab6204f8e9298902e996ac18f52076328bfd61f04a3abc915cf48d87a",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 24.007119820998923,
+            "tokens": 0
+          },
+          "result": "9a5e654ab6204f8e9298902e996ac18f52076328bfd61f04a3abc915cf48d87a",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 47004,
+        "revision": "b28c087355bfdea63191ea71e8339bf346f10fd7",
+        "scores": [],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 5837116
+      },
+      "write": {
+        "build": "6ad9ea6f8bef1deb21b81d811f571bbd771629b70389889236b7d7b82218175f",
+        "calls": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            20,
+            0,
+            20
+          ],
+          [
+            21,
+            0,
+            21
+          ],
+          [
+            20,
+            2,
+            22
+          ],
+          [
+            21,
+            2,
+            23
+          ],
+          [
+            30,
+            0,
+            30
+          ],
+          [
+            31,
+            0,
+            31
+          ],
+          [
+            30,
+            2,
+            32
+          ],
+          [
+            31,
+            2,
+            33
+          ]
+        ],
+        "cpu_ns": 23581584195,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "9a5e654ab6204f8e9298902e996ac18f52076328bfd61f04a3abc915cf48d87a",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 24.007119820998923,
+            "tokens": 0
+          },
+          "result": "9a5e654ab6204f8e9298902e996ac18f52076328bfd61f04a3abc915cf48d87a",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 182004,
+        "revision": "2eea04e3e46f42a4838828dcdbeb04268aa2ac4e",
+        "scores": [
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            20,
+            20,
+            22
+          ],
+          [
+            21,
+            21,
+            23
+          ],
+          [
+            20,
+            22,
+            22
+          ],
+          [
+            21,
+            23,
+            23
+          ],
+          [
+            30,
+            30,
+            32
+          ],
+          [
+            31,
+            31,
+            33
+          ],
+          [
+            30,
+            32,
+            32
+          ],
+          [
+            31,
+            33,
+            33
+          ]
+        ],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 24046977840
+      }
+    },
+    {
+      "pair": 4,
+      "read": {
+        "build": "08a7215309e102164e2b98338ec33fdbb592977d72c3fac8c9e84f78df277eea",
+        "calls": [],
+        "cpu_ns": 5886808,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "7a6afb6600d91281e07793dd55cd839e564a47e66dde5fee59bc93746156b4cc",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 22.56915641499654,
+            "tokens": 0
+          },
+          "result": "7a6afb6600d91281e07793dd55cd839e564a47e66dde5fee59bc93746156b4cc",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 47004,
+        "revision": "b28c087355bfdea63191ea71e8339bf346f10fd7",
+        "scores": [],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 5890804
+      },
+      "write": {
+        "build": "6ad9ea6f8bef1deb21b81d811f571bbd771629b70389889236b7d7b82218175f",
+        "calls": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            20,
+            0,
+            20
+          ],
+          [
+            21,
+            0,
+            21
+          ],
+          [
+            20,
+            2,
+            22
+          ],
+          [
+            21,
+            2,
+            23
+          ],
+          [
+            30,
+            0,
+            30
+          ],
+          [
+            31,
+            0,
+            31
+          ],
+          [
+            30,
+            2,
+            32
+          ],
+          [
+            31,
+            2,
+            33
+          ]
+        ],
+        "cpu_ns": 22352977707,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "7a6afb6600d91281e07793dd55cd839e564a47e66dde5fee59bc93746156b4cc",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 22.56915641499654,
+            "tokens": 0
+          },
+          "result": "7a6afb6600d91281e07793dd55cd839e564a47e66dde5fee59bc93746156b4cc",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 181744,
+        "revision": "2eea04e3e46f42a4838828dcdbeb04268aa2ac4e",
+        "scores": [
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            20,
+            20,
+            22
+          ],
+          [
+            21,
+            21,
+            23
+          ],
+          [
+            20,
+            22,
+            22
+          ],
+          [
+            21,
+            23,
+            23
+          ],
+          [
+            30,
+            30,
+            32
+          ],
+          [
+            31,
+            31,
+            33
+          ],
+          [
+            30,
+            32,
+            32
+          ],
+          [
+            31,
+            33,
+            33
+          ]
+        ],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 22601123917
+      }
+    },
+    {
+      "pair": 4,
+      "read": {
+        "build": "6ad9ea6f8bef1deb21b81d811f571bbd771629b70389889236b7d7b82218175f",
+        "calls": [],
+        "cpu_ns": 5588563,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "96b97131e4a7595f8cbb6fc22b406a29bc1aa23488796608509e12d138f41f2e",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 9.851200643999618,
+            "tokens": 0
+          },
+          "result": "96b97131e4a7595f8cbb6fc22b406a29bc1aa23488796608509e12d138f41f2e",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 47004,
+        "revision": "2eea04e3e46f42a4838828dcdbeb04268aa2ac4e",
+        "scores": [],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 5593916
+      },
+      "write": {
+        "build": "08a7215309e102164e2b98338ec33fdbb592977d72c3fac8c9e84f78df277eea",
+        "calls": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            20,
+            0,
+            20
+          ],
+          [
+            21,
+            0,
+            21
+          ],
+          [
+            20,
+            2,
+            22
+          ],
+          [
+            21,
+            2,
+            23
+          ],
+          [
+            30,
+            0,
+            30
+          ],
+          [
+            31,
+            0,
+            31
+          ],
+          [
+            30,
+            2,
+            32
+          ],
+          [
+            31,
+            2,
+            33
+          ]
+        ],
+        "cpu_ns": 9695302356,
+        "files": 393,
+        "outcome": {
+          "decision": "verified",
+          "history": "96b97131e4a7595f8cbb6fc22b406a29bc1aa23488796608509e12d138f41f2e",
+          "offset": 2,
+          "receipt": "5864706c9ed43dc425f3f2a9048c135f9ff61af949c2bde36857ba92a51fb07a",
+          "repeats": 0,
+          "resources": {
+            "compute_units": 24.0,
+            "cost_usd": 0.0,
+            "evaluations": 12,
+            "memory_mb": 0.0,
+            "model_calls": 0,
+            "seconds": 9.851200643999618,
+            "tokens": 0
+          },
+          "result": "96b97131e4a7595f8cbb6fc22b406a29bc1aa23488796608509e12d138f41f2e",
+          "served": 42,
+          "verification": "verified"
+        },
+        "peak_kib": 164788,
+        "revision": "b28c087355bfdea63191ea71e8339bf346f10fd7",
+        "scores": [
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            20,
+            20,
+            22
+          ],
+          [
+            21,
+            21,
+            23
+          ],
+          [
+            20,
+            22,
+            22
+          ],
+          [
+            21,
+            23,
+            23
+          ],
+          [
+            30,
+            30,
+            32
+          ],
+          [
+            31,
+            31,
+            33
+          ],
+          [
+            30,
+            32,
+            32
+          ],
+          [
+            31,
+            33,
+            33
+          ]
+        ],
+        "versions": "fa2f119499c6f42122e768734bf8694cd5a926322d3a9928e7c4e0617218bb50",
+        "wall_ns": 9902628061
+      }
+    }
+  ],
+  "schema": "librsi.adoption-comparison.v1"
+}

@@ -1056,7 +1056,10 @@
       "src/librsi/autonomous/maintenance.py::monitor",
       "src/librsi/autonomous/monitoring_journal.py::MonitoringJournal.measurement",
       "src/librsi/autonomous/monitoring_journal.py::MonitoringJournal.finish",
-      "src/librsi/autonomous/maintenance.py::_measure"
+      "src/librsi/autonomous/maintenance.py::_measure",
+      "docs/implementation/audit/build-activation.md",
+      "docs/implementation/audit/activation.py::worker",
+      "docs/implementation/audit/activation_check.py::compare"
     ],
     "tests": [
       "tests/test_continuous_improvement.py::test_transfer_drift_replacement_and_restart",
@@ -1065,10 +1068,12 @@
       "tests/test_maintenance_recovery.py::test_intervening_revision_fences_child_work",
       "tests/test_review_dependencies.py::test_resumed_advice_binds_current_pins_for_later_authorization",
       "tests/test_review_dependencies.py::test_parent_change_stops_further_work_and_reuse",
-      "tests/test_review_dependencies.py::test_change_after_durable_issuance_stops_target_dispatch"
+      "tests/test_review_dependencies.py::test_change_after_durable_issuance_stops_target_dispatch",
+      "tests/test_audit_activation.py::test_cross_installation_readers_preserve_the_bill_and_every_measurement",
+      "tests/test_audit_activation.py::test_rereading_or_reordering_a_comparison_cannot_supply_missing_pairs"
     ],
     "verdict": "covered",
-    "finding": "An authorized monitoring tick can withdraw a degraded revision and launch a separately qualified child run. Tests recover interrupted handoffs, preserve the remaining budget and reject stale publication after a newer revision. The host schedules ticks and supplies fresh cases. A resumed capacity comparison rejects a superseded dependency, charges the lost attempt and the two current measurements, and leaves the dependent suspended when the new configuration violates its cap.",
+    "finding": "An authorized monitoring tick can withdraw a degraded revision and launch a separately qualified child run. Tests recover interrupted handoffs, preserve the remaining budget and reject stale publication after a newer revision. The host schedules ticks and supplies fresh cases. A resumed capacity comparison rejects a superseded dependency, charges the lost attempt and the two current measurements, and leaves the dependent suspended when the new configuration violates its cap. In eight independent processes alternating two installed builds, restarting a committed adoption returned its exact receipt, history and served output without additional measurements.",
     "gap": ""
   }
 }

@@ -1,0 +1,483 @@
+{
+  "archive": "91001f5897f85f5ffa1c764a9e35a8ff48b8db042ba729d7f17668173a9fbb65",
+  "checks": {
+    "3.12.14": {
+      "baseline": {
+        "accepted": true,
+        "active": {
+          "chooser": "sort"
+        },
+        "control": "baseline",
+        "deployment_authorized": false,
+        "followup_calls": 144,
+        "operations": [
+          "run:summarize",
+          "run:top_charge"
+        ],
+        "reviewed": {
+          "chooser": "single"
+        },
+        "state": "checked"
+      },
+      "freight": {
+        "active": {
+          "method": "scan"
+        },
+        "calls": 132.0,
+        "collected": {
+          "run:summarize": 12,
+          "run:top_charge": 12
+        },
+        "decision": "check in use",
+        "elapsed_seconds": 0.90799074,
+        "first_passing_use": 8730,
+        "selected": "run:summarize",
+        "suggested": {
+          "method": "index"
+        },
+        "timing": {
+          "calls": 132,
+          "decision": "2581453347108dc1e7073b25b57a4f925fd54640f25be2d05568cebad2b2ad7b",
+          "elapsed_ns": 778427191,
+          "ledger_ns": 757885139,
+          "maximum_calls": 132,
+          "root": "be13d3e0d717da08965e417e6e08b53e56918671c7dbbcf66bdef8d8bf948a85",
+          "runtime": "4dbbd24ea1de359b26b89ae17d0094d0e2f83b4badc202eadcb3ff4ea86ed625",
+          "schema": "librsi.trial-timing/v1",
+          "shape": "ebdc965d0be5751d6cdb5ea12108a99d6d82c4d8332fedd63796f85a648b2ade",
+          "startup": "cold"
+        }
+      },
+      "function": {
+        "accepted": false,
+        "active": {
+          "chooser": "sort"
+        },
+        "control": "function",
+        "deployment_authorized": false,
+        "followup_calls": 216,
+        "operations": [
+          "run:summarize",
+          "run:top_charge"
+        ],
+        "reviewed": {
+          "chooser": "sort"
+        },
+        "state": "checked"
+      },
+      "installation": {
+        "backend_versions": {
+          "dspy": "3.5.0",
+          "gepa": "0.1.4",
+          "jaz-lang": "0.2.1",
+          "networkx": "3.7",
+          "numpy": "2.5.5",
+          "optuna": "5.1.0",
+          "scikit-learn": "1.10.0",
+          "scipy": "1.18.1",
+          "sympy": "1.14.0",
+          "z3-solver": "5.5.0.0"
+        },
+        "exchange": "private, 3 web assets, embedded",
+        "import_seconds": 0.3621204390001367,
+        "recommendation": "qualified",
+        "verified_members": 393
+      },
+      "operation": {
+        "bytes_saved_per_log": 84.0,
+        "calls": 8.0,
+        "choice": {
+          "merge": true
+        },
+        "decision": "qualified"
+      },
+      "schedule": {
+        "available": 2,
+        "calls": 0,
+        "cells": 112,
+        "controls": {
+          "complement": {
+            "cost": "10013/50000",
+            "gross": "0",
+            "mean": "35097983648822457/400000000000000",
+            "net": "-778368627/1250000000",
+            "order": [
+              "ready-fraction",
+              "ready-steps"
+            ],
+            "same": true
+          },
+          "leader": {
+            "cost": "1/10",
+            "gross": "30075499875549/400000000000000",
+            "mean": "8766977037236727/100000000000000",
+            "net": "-259106460764451/400000000000000",
+            "order": [
+              "ready-fraction"
+            ],
+            "same": false
+          },
+          "top_two": {
+            "cost": "1/5",
+            "gross": "30075499875549/400000000000000",
+            "mean": "8766977037236727/100000000000000",
+            "net": "-219106460764451/400000000000000",
+            "order": [
+              "ready-fraction",
+              "ready-tail"
+            ],
+            "same": false
+          }
+        },
+        "decline": true,
+        "groups": 8,
+        "mean": "35097983648822457/400000000000000",
+        "method": "e4b3fcc3619d6bb3e71e9e95ce0bba1b4eca99d399b5ec9a30f8c8e61adc9038",
+        "pairs": 13,
+        "price": "1028693627/1250000000",
+        "proposed": [
+          "ready-steps",
+          "ready-fraction"
+        ],
+        "root": "ca88db0ff7add6cc0ee0c4bbbc2a9b648259433f14dc7140f874c11d136bb894"
+      },
+      "setting": {
+        "accepted": false,
+        "active": {
+          "chooser": "sort"
+        },
+        "control": "setting",
+        "deployment_authorized": false,
+        "followup_calls": 0,
+        "operations": [
+          "run:summarize",
+          "run:top_charge"
+        ],
+        "reviewed": null,
+        "state": "already-available"
+      }
+    },
+    "3.13.5": {
+      "baseline": {
+        "accepted": true,
+        "active": {
+          "chooser": "sort"
+        },
+        "control": "baseline",
+        "deployment_authorized": false,
+        "followup_calls": 144,
+        "operations": [
+          "run:summarize",
+          "run:top_charge"
+        ],
+        "reviewed": {
+          "chooser": "single"
+        },
+        "state": "checked"
+      },
+      "freight": {
+        "active": {
+          "method": "scan"
+        },
+        "calls": 132.0,
+        "collected": {
+          "run:summarize": 12,
+          "run:top_charge": 12
+        },
+        "decision": "check in use",
+        "elapsed_seconds": 0.831532715,
+        "first_passing_use": 7069,
+        "selected": "run:summarize",
+        "suggested": {
+          "method": "index"
+        },
+        "timing": {
+          "calls": 132,
+          "decision": "5e169ff647dca08d935c19917ff19c36ba8806c32439a3e0c0f5f4f519045cbf",
+          "elapsed_ns": 725077492,
+          "ledger_ns": 698672737,
+          "maximum_calls": 132,
+          "root": "75e5de2efe6a8feab9a847b109862693c71d41a69e3d81b96340716f593e6a0b",
+          "runtime": "472ce7ae7fa33f33ca032a979b42e2707ab6e0f5765e6b5e4289ce501112ecf6",
+          "schema": "librsi.trial-timing/v1",
+          "shape": "3490b51493b9b3bf8210e0f20e5d75e4dd9cbea0467b55918e0fb6ad13c3ebaf",
+          "startup": "cold"
+        }
+      },
+      "function": {
+        "accepted": false,
+        "active": {
+          "chooser": "sort"
+        },
+        "control": "function",
+        "deployment_authorized": false,
+        "followup_calls": 216,
+        "operations": [
+          "run:summarize",
+          "run:top_charge"
+        ],
+        "reviewed": {
+          "chooser": "sort"
+        },
+        "state": "checked"
+      },
+      "installation": {
+        "backend_versions": {
+          "dspy": "3.5.0",
+          "gepa": "0.1.4",
+          "jaz-lang": "0.2.1",
+          "networkx": "3.7",
+          "numpy": "2.5.5",
+          "optuna": "5.1.0",
+          "scikit-learn": "1.10.0",
+          "scipy": "1.18.1",
+          "sympy": "1.14.0",
+          "z3-solver": "5.5.0.0"
+        },
+        "exchange": "private, 3 web assets, embedded",
+        "import_seconds": 0.298794843001815,
+        "recommendation": "qualified",
+        "verified_members": 393
+      },
+      "operation": {
+        "bytes_saved_per_log": 84.0,
+        "calls": 8.0,
+        "choice": {
+          "merge": true
+        },
+        "decision": "qualified"
+      },
+      "schedule": {
+        "available": 2,
+        "calls": 0,
+        "cells": 112,
+        "controls": {
+          "complement": {
+            "cost": "10013/50000",
+            "gross": "0",
+            "mean": "35097983648822457/400000000000000",
+            "net": "-778368627/1250000000",
+            "order": [
+              "ready-fraction",
+              "ready-steps"
+            ],
+            "same": true
+          },
+          "leader": {
+            "cost": "1/10",
+            "gross": "30075499875549/400000000000000",
+            "mean": "8766977037236727/100000000000000",
+            "net": "-259106460764451/400000000000000",
+            "order": [
+              "ready-fraction"
+            ],
+            "same": false
+          },
+          "top_two": {
+            "cost": "1/5",
+            "gross": "30075499875549/400000000000000",
+            "mean": "8766977037236727/100000000000000",
+            "net": "-219106460764451/400000000000000",
+            "order": [
+              "ready-fraction",
+              "ready-tail"
+            ],
+            "same": false
+          }
+        },
+        "decline": true,
+        "groups": 8,
+        "mean": "35097983648822457/400000000000000",
+        "method": "e4b3fcc3619d6bb3e71e9e95ce0bba1b4eca99d399b5ec9a30f8c8e61adc9038",
+        "pairs": 13,
+        "price": "1028693627/1250000000",
+        "proposed": [
+          "ready-steps",
+          "ready-fraction"
+        ],
+        "root": "ca88db0ff7add6cc0ee0c4bbbc2a9b648259433f14dc7140f874c11d136bb894"
+      },
+      "setting": {
+        "accepted": false,
+        "active": {
+          "chooser": "sort"
+        },
+        "control": "setting",
+        "deployment_authorized": false,
+        "followup_calls": 0,
+        "operations": [
+          "run:summarize",
+          "run:top_charge"
+        ],
+        "reviewed": null,
+        "state": "already-available"
+      }
+    },
+    "3.14.10": {
+      "baseline": {
+        "accepted": true,
+        "active": {
+          "chooser": "sort"
+        },
+        "control": "baseline",
+        "deployment_authorized": false,
+        "followup_calls": 144,
+        "operations": [
+          "run:summarize",
+          "run:top_charge"
+        ],
+        "reviewed": {
+          "chooser": "single"
+        },
+        "state": "checked"
+      },
+      "freight": {
+        "active": {
+          "method": "scan"
+        },
+        "calls": 132.0,
+        "collected": {
+          "run:summarize": 12,
+          "run:top_charge": 12
+        },
+        "decision": "check in use",
+        "elapsed_seconds": 0.690314626,
+        "first_passing_use": 6614,
+        "selected": "run:summarize",
+        "suggested": {
+          "method": "index"
+        },
+        "timing": {
+          "calls": 132,
+          "decision": "2775442e35318d24d94893c279fae23dd79c8de24112dafd3024d8c72b10d69e",
+          "elapsed_ns": 586838266,
+          "ledger_ns": 571067658,
+          "maximum_calls": 132,
+          "root": "718be0da7eb100dc166fb316bef1bd05660c2fd8c95f39f2e1679104615fdd02",
+          "runtime": "2d7d7d57e1ad481762ca3c43efbbc44904b1ab726e6bd431f3f96656b82f982c",
+          "schema": "librsi.trial-timing/v1",
+          "shape": "6b030de822488b10dcf6b48f8dab36721f9bff2da17ae409fca5b17917cdc721",
+          "startup": "cold"
+        }
+      },
+      "function": {
+        "accepted": false,
+        "active": {
+          "chooser": "sort"
+        },
+        "control": "function",
+        "deployment_authorized": false,
+        "followup_calls": 216,
+        "operations": [
+          "run:summarize",
+          "run:top_charge"
+        ],
+        "reviewed": {
+          "chooser": "sort"
+        },
+        "state": "checked"
+      },
+      "installation": {
+        "backend_versions": {
+          "dspy": "3.5.0",
+          "gepa": "0.1.4",
+          "jaz-lang": "0.2.1",
+          "networkx": "3.7",
+          "numpy": "2.5.5",
+          "optuna": "5.1.0",
+          "scikit-learn": "1.10.0",
+          "scipy": "1.18.1",
+          "sympy": "1.14.0",
+          "z3-solver": "5.5.0.0"
+        },
+        "exchange": "private, 3 web assets, embedded",
+        "import_seconds": 0.3996464930023649,
+        "recommendation": "qualified",
+        "verified_members": 393
+      },
+      "operation": {
+        "bytes_saved_per_log": 84.0,
+        "calls": 8.0,
+        "choice": {
+          "merge": true
+        },
+        "decision": "qualified"
+      },
+      "schedule": {
+        "available": 2,
+        "calls": 0,
+        "cells": 112,
+        "controls": {
+          "complement": {
+            "cost": "10013/50000",
+            "gross": "0",
+            "mean": "35097983648822457/400000000000000",
+            "net": "-778368627/1250000000",
+            "order": [
+              "ready-fraction",
+              "ready-steps"
+            ],
+            "same": true
+          },
+          "leader": {
+            "cost": "1/10",
+            "gross": "30075499875549/400000000000000",
+            "mean": "8766977037236727/100000000000000",
+            "net": "-259106460764451/400000000000000",
+            "order": [
+              "ready-fraction"
+            ],
+            "same": false
+          },
+          "top_two": {
+            "cost": "1/5",
+            "gross": "30075499875549/400000000000000",
+            "mean": "8766977037236727/100000000000000",
+            "net": "-219106460764451/400000000000000",
+            "order": [
+              "ready-fraction",
+              "ready-tail"
+            ],
+            "same": false
+          }
+        },
+        "decline": true,
+        "groups": 8,
+        "mean": "35097983648822457/400000000000000",
+        "method": "e4b3fcc3619d6bb3e71e9e95ce0bba1b4eca99d399b5ec9a30f8c8e61adc9038",
+        "pairs": 13,
+        "price": "1028693627/1250000000",
+        "proposed": [
+          "ready-steps",
+          "ready-fraction"
+        ],
+        "root": "ca88db0ff7add6cc0ee0c4bbbc2a9b648259433f14dc7140f874c11d136bb894"
+      },
+      "setting": {
+        "accepted": false,
+        "active": {
+          "chooser": "sort"
+        },
+        "control": "setting",
+        "deployment_authorized": false,
+        "followup_calls": 0,
+        "operations": [
+          "run:summarize",
+          "run:top_charge"
+        ],
+        "reviewed": null,
+        "state": "already-available"
+      }
+    }
+  },
+  "node": "v24.22.3",
+  "revision": "b28c087355bfdea63191ea71e8339bf346f10fd7",
+  "scripts": {
+    "docs/implementation/audit/scheduling/pair_consumer.py": "aebe4bbff8c6d529870b128e18005c8ee300972b02b00f6b889fb783dcccafac",
+    "examples/freight/run.py": "91e405bb97072628a71f0fb05b8f8ed87caea9fde0d41e47932d1001690a6b9a",
+    "examples/freight_job.py": "55e7a4da596ce43038eccf9032b6008d3850eccd364c7990a4ca614f531d6558",
+    "examples/operation_tuning.py": "a0b6ecc70b3679e48a634949caf36f49081c95b5e204f9fc6694031d37d8550e",
+    "tools/check_install.py": "7708730678b312e749e77d6bd86363575a9b9b9dd398d8ca78ee063258626fb8"
+  },
+  "wheel": "3b75baa737b568c4d1db32f525c4b2eae84e2658543436c18b75a7b643c78741"
+}

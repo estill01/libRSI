@@ -277,7 +277,8 @@
       "docs/implementation/audit/review_upgrade.py::validate",
       "docs/implementation/audit/build-readiness.md",
       "docs/implementation/audit/pilot_upgrade.py::run",
-      "docs/implementation/audit/wheel_checks.py::validate"
+      "docs/implementation/audit/wheel_checks.py::validate",
+      "docs/implementation/audit/build-activation.md"
     ],
     "tests": [
       "tests/test_exchange_release.py::test_only_reviewed_exchange_assets_ship",
@@ -294,7 +295,7 @@
       "tests/test_audit_consumers.py::test_installed_host_examples_use_the_reviewed_inputs_and_keep_the_incumbent"
     ],
     "verdict": "partial",
-    "finding": "The archived 0.3.0 final wheel 64a55c850e7a belongs to inventory f61c5c20468e. Checks match both recorded builds at each stage and retain the two original failures. The combined 2,226 cases include focused corrective runs and eight new controls. The archived coverage calculation replaces counts for the two corrected modules. Source tests verify the license, exports, locked dependencies and static assets. 22ee979 matches the two normalized builds, four wheels and fresh installed workflows. On eabcdef two source exports yielded the same normalized distribution and all four wheel builds agreed. The imported calibration helper was missing from the first isolated collection. Adding the helper alone allowed all 38 selected cases to run and pass. The first consumer build passed 35 of 37 cases. Both timing-dependent assumptions were corrected while keeping all 945 build inputs identical. All 38 cases then passed from 2eea04e. The earlier pilot was readable but authorized no calls.",
-    "gap": "The current broad regression and coverage gates remain unexecuted. The 38 selected installed cases and local examples cover only their specified behavior."
+    "finding": "The archived 0.3.0 final wheel 64a55c850e7a belongs to inventory f61c5c20468e. Checks match both recorded builds at each stage and retain the two original failures. The combined 2,226 cases include focused corrective runs and eight new controls. The archived coverage calculation replaces counts for the two corrected modules. Source tests verify the license, exports, locked dependencies and static assets. 22ee979 matches the two normalized builds, four wheels and fresh installed workflows. On eabcdef two source exports yielded the same normalized distribution and all four wheel builds agreed. The imported calibration helper was missing from the first isolated collection. Adding the helper alone allowed all 38 selected cases to run and pass. The first consumer build passed 35 of 37 cases. Both timing-dependent assumptions were corrected while keeping all 945 build inputs identical. All 38 cases then passed from 2eea04e. The earlier pilot was readable but authorized no calls. On b28c087 the 37 runtime cases and 13 lifecycle cases passed in separate isolated selections. Clean installs on three Python versions kept the application and direct-control decisions.",
+    "gap": "The current broad regression and coverage gates remain unexecuted. Only selected cases and application examples ran on this wheel."
   }
 }

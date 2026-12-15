@@ -6593,19 +6593,30 @@
         "H-105",
         "H-106"
       ],
-      "state": "planned",
+      "state": "measured",
       "links": [
         "AUD-009",
         "E2E-007",
         "E2E-011"
       ],
       "acceptance": "Use matched local runs, compare decisions, charges and public artifacts, and exercise a recovered application with prior evidence against an installed reader.",
-      "limit": "Local cost measurements do not qualify production deployment.",
+      "limit": "The paired result covers one known local workload on one Linux host. The older and newer readers each reopened four completed profiles. No general downgrade, throughput or deployment claim follows.",
       "refs": [
         "docs/implementation/audit/activation-protocol.md",
-        "docs/implementation/audit/evidence/build-b28c087.json"
+        "docs/implementation/audit/evidence/build-b28c087.json",
+        "docs/implementation/audit/build-activation.md",
+        "docs/implementation/audit/activation.py::worker",
+        "docs/implementation/audit/activation_check.py::compare",
+        "docs/implementation/audit/evidence/installed-b28c087.json",
+        "docs/implementation/audit/evidence/lifecycle-b28c087.json",
+        "docs/implementation/audit/evidence/adoption-b28c087.json",
+        "docs/implementation/audit/evidence/consumers-b28c087.json",
+        "tests/test_audit_consumers.py::test_installed_host_examples_use_the_reviewed_inputs_and_keep_the_incumbent",
+        "tests/test_audit_activation.py::test_cross_installation_readers_preserve_the_bill_and_every_measurement",
+        "tests/test_audit_activation.py::test_rereading_or_reordering_a_comparison_cannot_supply_missing_pairs",
+        "tests/test_audit_activation.py::test_consistent_but_wrong_clocks_charges_and_answers_are_rejected"
       ],
-      "effect": "not applicable"
+      "effect": "benefit"
     },
     "H-103": {
       "title": "Reject ambiguous records and distinguish exact metadata during decode",

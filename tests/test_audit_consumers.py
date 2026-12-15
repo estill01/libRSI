@@ -7,6 +7,8 @@ import json
 from hashlib import sha256
 from typing import Any
 
+import pytest
+
 from docs.implementation.audit import candidate, pilot_upgrade, wheel_checks
 from librsi.tuning import TrialTiming
 
@@ -83,19 +85,28 @@ def test_legacy_receipt_replayed_with_no_authority_on_either_installation() -> N
         assert before["archived"] == after["archived"] == pilot_upgrade.archived()
 
 
-def test_installed_host_examples_use_the_reviewed_inputs_and_keep_the_incumbent() -> None:
-    obs = _receipt(
-        "consumers-2eea04e.json", "98c6b574facf2d7eeaf752fe3622e81ec4b501a400ef74941a506b13c081917d"
-    )
-    assert obs["revision"] == ACCEPTED.revision and obs["archive"] == ACCEPTED.source
-    assert obs["wheel"] == ACCEPTED.digests[candidate.WHEEL] and obs["node"] == "v24.22.3"
+@pytest.mark.parametrize(
+    ("name", "pin"),
+    [
+        ("2eea04e", "98c6b574facf2d7eeaf752fe3622e81ec4b501a400ef74941a506b13c081917d"),
+        ("b28c087", "1533ee23bb698bad6c4e2b4c12c4041d08f965dac1a4c580786c1a18e5fe1b62"),
+    ],
+    ids=["consumer", "activation"],
+)
+def test_installed_host_examples_use_the_reviewed_inputs_and_keep_the_incumbent(
+    name: str, pin: str
+) -> None:
+    target = candidate.TARGETS[name]
+    obs = _receipt(f"consumers-{name}.json", pin)
+    assert obs["revision"] == target.revision and obs["archive"] == target.source
+    assert obs["wheel"] == target.digests[candidate.WHEEL] and obs["node"] == "v24.22.3"
     assert len(obs["scripts"]) == 5
     for name, h in obs["scripts"].items():
         assert candidate.sha(candidate.ROOT / name) == h
     assert set(obs["checks"]) == {"3.12.14", "3.13.5", "3.14.10"}
     for r in obs["checks"].values():
         check = r["installation"]
-        assert check["verified_members"] == ACCEPTED.members == 393
+        assert check["verified_members"] == target.members == 393
         assert check["recommendation"] == "qualified" and len(check["backend_versions"]) == 10
         assert r["operation"] == dict(
             decision="qualified", choice={"merge": True}, calls=8.0, bytes_saved_per_log=84

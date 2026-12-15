@@ -552,7 +552,7 @@ def markdown(data: Row) -> str:
         "Use the **Installed case recorded** filter in the graph or "
         "`python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.",
         "",
-        "[Candidate build](evidence/build-b28c087.json) · [Previous wheel](build-consumer.md) · "
+        "[Current build and measured adoption](build-activation.md) · [Previous wheel](build-consumer.md) · "
         "[Lifecycle checks](lifecycle.md) · "
         "[Application measurements](application-results.md) · "
         "[Original serving costs](routing/README.md) · [Matched builds and later checks](routing/serving-results.md) · "
