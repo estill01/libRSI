@@ -88,3 +88,7 @@ git archive --format=tar 6dd322a8a0fc190b6351c12e39cab0cae23286ba \
     --run "$work/ceiling.json.gz" > "$work/report.json"
 )
 ~~~
+
+The [subsequent sensitivity analysis](restore-rule.md) adds all fixed
+intervals, a rule based on prior restore counts and explicit monitoring costs.
+It uses the same observations after opening the registered results.

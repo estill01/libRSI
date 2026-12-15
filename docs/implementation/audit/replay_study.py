@@ -2,6 +2,11 @@
 
 Uses the locked scipy and scikit-learn data distribution. Never imports libRSI,
 the workload runner, the application implementations or a model provider.
+
+By default compare the pinned observations, build inputs and original reference
+archive without requiring a historical checkout. Choose --revision to select
+the registered measurement and --source-archive to verify a fresh Git export
+of that revision. See software-timing.md for the complete commands.
 """
 
 from __future__ import annotations
@@ -21,7 +26,7 @@ from collections.abc import Callable, Sequence
 from functools import lru_cache
 from pathlib import Path
 from statistics import fmean
-from typing import Any
+from typing import Any, NamedTuple
 from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
@@ -47,10 +52,9 @@ def check(ok: object, reason: str) -> None:
 
 
 def match(path: Path, expected: str) -> None:
-    check(
-        hashlib.sha256(path.read_bytes()).hexdigest() == expected,
-        f"unexpected bytes for {path.name}",
-    )
+    with path.open("rb") as stream:
+        actual = hashlib.file_digest(stream, "sha256").hexdigest()
+    check(actual == expected, f"unexpected bytes for {path.name}")
 
 
 def module(name: str) -> Any:
@@ -62,11 +66,12 @@ def module(name: str) -> Any:
     return target
 
 
-def unpack(root: Path) -> Row:
+def unpack(root: Path, *, revision: str = "267148e", source_archive: Path | None = None) -> Row:
     """Pin the complete container before interpreting path names or contents."""
-    match(ARCHIVE, ZIP_PIN)
-    match(SCORECARD, RESULT_PIN)
-    with ZipFile(ARCHIVE) as package:
+    study = history(revision)
+    match(study.archive, study.zip_pin)
+    match(study.scorecard, study.result_pin)
+    with ZipFile(study.archive) as package:
         for member in package.infolist():
             path = root / member.filename
             check(
@@ -77,15 +82,13 @@ def unpack(root: Path) -> Row:
             with path.open("xb") as dest:
                 dest.write(package.read(member))
     receipt = root / "run.json"
-    match(receipt, RUN_PIN)
+    match(receipt, study.run_pin)
     run: Row = json.loads(receipt.read_bytes())
-    build = module("candidate")
-    reviewed = build.reviewed()
-    check(
-        run["revision"] == reviewed["revision"]
-        and run["source_archive_sha256"] == reviewed["archive"],
-        "different source archive",
-    )
+    build = EVIDENCE / f"build-{revision}.json"
+    match(build, study.build_pin)
+    reviewed = json.loads(build.read_bytes())
+    frozen = json.loads((root / "study/frozen.json").read_bytes())
+    verify_sources(run, reviewed, frozen, source_archive)
     match(HERE / "repeat_domains.py", run["launcher_sha256"])
     match(HERE / "recheck_discovery.py", run["checker_sha256"])
     check(
@@ -96,9 +99,6 @@ def unpack(root: Path) -> Row:
         ),
         "incomplete study",
     )
-    frozen = json.loads((root / "study/frozen.json").read_bytes())
-    for key, value in frozen["sources"].items():
-        match(HERE.parents[2] / key, value)
     return run
 
 
@@ -242,28 +242,43 @@ def labels(folder: Path, procedure: Any, audit: Any) -> bytes:
     return json.dumps(records, sort_keys=True, separators=(",", ":")).encode()
 
 
-def reconcile(*, export: Path | None = None) -> Row:
+def reconcile(
+    *, revision: str = "267148e", source_archive: Path | None = None, export: Path | None = None
+) -> Row:
     if not __debug__:
         raise ValueError("enable assertions")
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
-        unpack(root)
+        study = history(revision)
+        unpack(root, revision=revision, source_archive=source_archive)
         procedures = module("repeat_domains")
         audit = procedures.checker()
-        measured = procedures.reconcile(root, RUN_PIN, audit)
-        check(json.loads(SCORECARD.read_bytes()) == measured, "changed scorecard")
+        measured = procedures.reconcile(root, study.run_pin, audit)
+        check(json.loads(study.scorecard.read_bytes()) == measured, "changed scorecard")
+        reference = "benchmarks/discovery"
+        previous = procedures.verify_study(
+            HERE.parents[1] / reference, audit.ARCHIVES[reference], audit
+        )
+        verify_deltas(
+            previous,
+            audit.read(root / "study/summary.json"),
+            audit.read(root / "study/protocol.json"),
+            audit.read(root / "check.log"),
+        )
         reconstructed = labels(root / "study", procedures, audit)
         if export:
             with export.open("xb") as dest:
                 dest.write(gzip.compress(reconstructed, mtime=0))
         else:
-            match(PREDICTIONS, LABEL_PIN)
+            match(study.predictions, study.label_pin)
             check(
-                gzip.decompress(PREDICTIONS.read_bytes()) == reconstructed,
+                gzip.decompress(study.predictions.read_bytes()) == reconstructed,
                 "different reconstructed labels",
             )
         counts = Counter(r["phase"] for r in json.loads(reconstructed))
         return dict(
+            revision=revision,
+            source_archive_checked=source_archive is not None,
             outcomes=measured["outcomes"],
             counts=measured["counts"],
             digit_streams=dict(counts),
@@ -272,9 +287,113 @@ def reconcile(*, export: Path | None = None) -> Row:
         )
 
 
+def verify_deltas(previous: Row, current: Row, protocol: Row, logged: Row) -> None:
+    """Check the candidate's regression log against both pinned releases."""
+    check(
+        previous["complete"]
+        and current["complete"]
+        and previous["protocol"] == current["protocol"] == protocol["root"]
+        and previous["domains"].keys() == current["domains"].keys() == protocol["studies"].keys()
+        and logged["previous"] == previous["release"]
+        and logged["current"] == current["release"],
+        "incompatible comparison releases",
+    )
+    expected: Row = {}
+    for domain, plan in protocol["studies"].items():
+        before = previous["domains"][domain]["panels"]
+        after = current["domains"][domain]["panels"]
+        margin = plan["domain"]["margin"]
+        check(before.keys() == after.keys(), "different study panels")
+        for stage, panels in before.items():
+            check(panels.keys() == after[stage].keys(), "different study regimes")
+            for regime, panel in panels.items():
+                observation = after[stage][regime]
+                target = panel["target"]
+                check(target == observation["target"], "different target arm")
+                old, new = panel["arms"][target], observation["arms"][target]
+                change = new["quality"] - old["quality"]
+                failures = new["failed"] - old["failed"]
+                expected[f"{domain}/{stage}/{regime}"] = dict(
+                    delta=change,
+                    change_in_failures=failures,
+                    regression=change < -margin or failures > 0,
+                )
+    # JSON distinguishes a regression flag from a numerically equal zero or one.
+    check(
+        len(expected) == 18
+        and json.dumps(logged["changes"], sort_keys=True) == json.dumps(expected, sort_keys=True),
+        "incorrect between-release deltas",
+    )
+    check(
+        isinstance(logged["regressions"], list)
+        and sorted(logged["regressions"])
+        == sorted(k for k, row in expected.items() if row["regression"]),
+        "incorrect regression list",
+    )
+
+
+class Study(NamedTuple):
+    archive: Path
+    scorecard: Path
+    predictions: Path
+    zip_pin: str
+    run_pin: str
+    result_pin: str
+    label_pin: str
+    build_pin: str
+
+
+def history(revision: str) -> Study:
+    """Bind each historical run to its own build, evidence and labels."""
+    if revision == "267148e":
+        return Study(
+            ARCHIVE,
+            SCORECARD,
+            PREDICTIONS,
+            ZIP_PIN,
+            RUN_PIN,
+            RESULT_PIN,
+            LABEL_PIN,
+            "c547cf4d5ad185cd5ff96f6c3d71e919277699ec126acea91431386c618042dd",
+        )
+    if revision == "22ee979":
+        return Study(
+            EVIDENCE / "domains-22ee979.zip",
+            EVIDENCE / "domains-22ee979.json",
+            EVIDENCE / "digits-22ee979.json.gz",
+            "03a29a267d9cea836dbeabbebea7a153ea217bb0aabacd5d102ef1c4fdea2c95",
+            "09a3340d5cb2274c2dcd9e340ea812a70942165969455a5479abf58570a6374f",
+            "b040648b6200195b49222f0bcdcbc3f76d148da4c227f72b362519ed59019531",
+            "ee6d86c4a32068a5eb5eb1c7cc15e932f381b167923ea7a596a23b283f385a9d",
+            "4a4bb22d99158d07dc676155c56878affb0ceae52071f5f983c43883e49e3b14",
+        )
+    raise ValueError("unknown historical study")
+
+
+def verify_sources(run: Row, build: Row, frozen: Row, source_archive: Path | None) -> None:
+    """Compare the original source records, independent of the caller's working tree."""
+    check(
+        run["revision"] == build["revision"] and run["source_archive_sha256"] == build["archive"],
+        "different source archive",
+    )
+    # Reconstruct the full registered inventory, including the study harness and lock.
+    sources = {
+        name: digest
+        for name, digest in build["inputs"].items()
+        if name in {"pyproject.toml", "uv.lock"}
+        or (name.startswith("src/librsi/") and name.endswith((".py", ".json")))
+        or (name.startswith("benchmarks/discovery/") and name.endswith(".py"))
+    }
+    check(sources == frozen["sources"], "study sources differ from original build inputs")
+    if source_archive is not None:
+        match(source_archive, build["archive"])
+
+
 if __name__ == "__main__":
     if not sys.flags.isolated:
         sys.exit("use python -IB")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export", type=Path, help="write new derived labels to an unused path")
-    print(json.dumps(reconcile(export=parser.parse_args().export), sort_keys=True))
+    parser.add_argument("--revision", choices=("22ee979", "267148e"), default="267148e")
+    parser.add_argument("--source-archive", type=Path, help="also verify an exact Git tar export")
+    print(json.dumps(reconcile(**vars(parser.parse_args())), sort_keys=True))

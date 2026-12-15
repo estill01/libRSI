@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1011 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1023 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -35,7 +35,7 @@ The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-ch
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 845 distinct named checks, 468 appear in those reports. For 211 of 394 criteria, every named check has a record. For 72 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 851 distinct named checks, 468 appear in those reports. For 211 of 394 criteria, every named check has a record. For 72 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
@@ -136,6 +136,7 @@ Wave | Task | Needs | State | Effect
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
 7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
 7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
+7 | [E-18](#e-18) Bound returns against the last known restore count | E-13 | measured | adverse
 7 | [H-35](#h-35) Preserve strict economic comparisons at break-even | H-27, D-08 | checked | not applicable
 7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | measured | mixed
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
@@ -155,11 +156,12 @@ Wave | Task | Needs | State | Effect
 14 | [E-17](#e-17) Reconstruct the recursive workload's missing prediction labels | E-12 | checked | not applicable
 14 | [H-47](#h-47) Reduce retry work on completed sessions | R-06, R-01, H-29 | measured | benefit
 14 | [H-48](#h-48) Support write-ahead logging on local investigation journals | R-06, R-01, H-39, H-40 | measured | benefit
+15 | [E-19](#e-19) Verify measured release differences and price cache warming | E-17 | measured | mixed
 15 | [R-14](#r-14) Qualify follow-up storage and replay changes | H-47, H-48, R-12, E-17 | checked | not applicable
 16 | [A-08](#a-08) Resolve an installed case for every transfer criterion | A-05, R-14 | checked | not applicable
 16 | [R-15](#r-15) Separate Discovery replay latency from retry costs | R-14 | measured | mixed
 17 | [A-09](#a-09) Resolve each acceptance review to executed cases and accountable inputs | A-06, A-07, A-08 | checked | not applicable
-18 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, X-01, X-02 | planned | not applicable
+18 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, X-01, X-02 | planned | not applicable
 19 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
@@ -2104,3 +2106,45 @@ Related work includes E2E-009.
 - [`test_ceiling_checks_the_direct_option_at_actual_spend`](../../../tests/test_reuse_capped.py#L141)
 - [`test_large_common_gain_cannot_hide_stream_variation`](../../../tests/test_reuse_capped.py#L176)
 - [`test_finite_mean_despite_overflowing_sum_and_reject_unreportable_bounds`](../../../tests/test_reuse_capped.py#L189)
+
+### E-18
+
+**Bound returns against the last known restore count**
+
+Check all 32 fixed choices and a rule using only the last fault count. Reconcile correction costs, cold starts and limits after switching against exact short schedules.
+
+Secondary analysis after viewing the 32 logs. Accurate prior fault counts and the fixed mix are assumptions. The rule prices logical bytes. No policy was deployed.
+
+Related work includes E2E-009.
+
+- [`restore-rule.md`](../../../docs/implementation/audit/restore-rule.md)
+- [`sensitivity`](../../../docs/implementation/audit/restore_rule.py#L125)
+- [`choose`](../../../docs/implementation/audit/restore_rule.py#L23)
+- [`checkpoint-ceiling.json.gz`](../../../docs/implementation/audit/evidence/checkpoint-ceiling.json.gz)
+- [`test_every_fixed_interval_uses_pre_fault_expectations`](../../../tests/test_audit_restore_rule.py#L19)
+- [`test_switch_cost_matches_every_short_schedule`](../../../tests/test_audit_restore_rule.py#L50)
+- [`test_joint_comparison_respects_the_same_mix_and_integer_ties`](../../../tests/test_audit_restore_rule.py#L73)
+- [`test_cold_start_switches_and_overhead_preserve_strict_ties`](../../../tests/test_audit_restore_rule.py#L89)
+- [`test_restore_events_can_be_counted_before_selecting_next_log`](../../../tests/test_audit_restore_rule.py#L133)
+
+### E-19
+
+**Verify measured release differences and price cache warming**
+
+Independently reconstruct all 18 changes and failure flags against the original release. Distinguish first-touch losses from recurring savings and charge each setup bill.
+
+On the retained software workload the exploratory time crossover takes about 4.5 to 4.6 million warm calls against the release. Adaptive search obtained the same cache more cheaply. No fresh cold-start distribution was sampled.
+
+Related work includes DSC-084, DSC-090, E2E-009.
+
+- [`verify_deltas`](../../../docs/implementation/audit/replay_study.py#L290)
+- [`analyze`](../../../docs/implementation/audit/software_timing.py#L107)
+- [`software-timing.md`](../../../docs/implementation/audit/software-timing.md)
+- [`domains-267148e.zip`](../../../docs/implementation/audit/evidence/domains-267148e.zip)
+- [`test_warm_time_crossover_charges_setup_and_both_panels`](../../../tests/test_audit_software_timing.py#L13)
+- [`test_payback_must_beat_the_fixed_cost_even_on_exact_ties`](../../../tests/test_audit_software_timing.py#L46)
+- [`test_unpinned_or_inconsistent_observations_are_rejected`](../../../tests/test_audit_software_timing.py#L53)
+- [`test_replay_checks_target_deltas_against_the_original_release`](../../../tests/test_audit_study_deltas.py#L26)
+- [`test_mismatched_build_source_or_fresh_archive_rejected`](../../../tests/test_audit_study_deltas.py#L49)
+- [`test_self_consistent_log_cannot_rewrite_a_loss_or_a_panel`](../../../tests/test_audit_study_deltas.py#L72)
+- [`test_strict_margin_and_an_extra_failure_independently_determine_regression`](../../../tests/test_audit_study_deltas.py#L86)

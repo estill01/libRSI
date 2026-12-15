@@ -1060,6 +1060,8 @@
         "E-15",
         "E-16",
         "E-17",
+        "E-18",
+        "E-19",
         "H-10",
         "H-11",
         "H-12",
@@ -3048,6 +3050,58 @@
         "tests/test_reuse_capped.py::test_finite_mean_despite_overflowing_sum_and_reject_unreportable_bounds"
       ],
       "effect": "not applicable"
+    },
+    "E-18": {
+      "title": "Bound returns against the last known restore count",
+      "needs": [
+        "E-13"
+      ],
+      "state": "measured",
+      "links": [
+        "E2E-009"
+      ],
+      "acceptance": "Check all 32 fixed choices and a rule using only the last fault count. Reconcile correction costs, cold starts and limits after switching against exact short schedules.",
+      "limit": "Secondary analysis after viewing the 32 logs. Accurate prior fault counts and the fixed mix are assumptions. The rule prices logical bytes. No policy was deployed.",
+      "refs": [
+        "docs/implementation/audit/restore-rule.md",
+        "docs/implementation/audit/restore_rule.py::sensitivity",
+        "docs/implementation/audit/restore_rule.py::choose",
+        "docs/implementation/audit/evidence/checkpoint-ceiling.json.gz",
+        "tests/test_audit_restore_rule.py::test_every_fixed_interval_uses_pre_fault_expectations",
+        "tests/test_audit_restore_rule.py::test_switch_cost_matches_every_short_schedule",
+        "tests/test_audit_restore_rule.py::test_joint_comparison_respects_the_same_mix_and_integer_ties",
+        "tests/test_audit_restore_rule.py::test_cold_start_switches_and_overhead_preserve_strict_ties",
+        "tests/test_audit_restore_rule.py::test_restore_events_can_be_counted_before_selecting_next_log"
+      ],
+      "effect": "adverse"
+    },
+    "E-19": {
+      "title": "Verify measured release differences and price cache warming",
+      "needs": [
+        "E-17"
+      ],
+      "state": "measured",
+      "links": [
+        "DSC-084",
+        "DSC-090",
+        "E2E-009"
+      ],
+      "acceptance": "Independently reconstruct all 18 changes and failure flags against the original release. Distinguish first-touch losses from recurring savings and charge each setup bill.",
+      "limit": "On the retained software workload the exploratory time crossover takes about 4.5 to 4.6 million warm calls against the release. Adaptive search obtained the same cache more cheaply. No fresh cold-start distribution was sampled.",
+      "refs": [
+        "docs/implementation/audit/replay_study.py::verify_deltas",
+        "docs/implementation/audit/software_timing.py::analyze",
+        "docs/implementation/audit/software-timing.md",
+        "docs/implementation/audit/evidence/domains-267148e.zip",
+        "tests/test_audit_software_timing.py::test_warm_time_crossover_charges_setup_and_both_panels",
+        "tests/test_audit_software_timing.py::test_payback_must_beat_the_fixed_cost_even_on_exact_ties",
+        "tests/test_audit_software_timing.py::test_unpinned_or_inconsistent_observations_are_rejected",
+        "tests/test_audit_study_deltas.py::test_replay_checks_target_deltas_against_the_original_release",
+        "tests/test_audit_study_deltas.py::test_mismatched_build_source_or_fresh_archive_rejected",
+        "tests/test_audit_study_deltas.py::test_self_consistent_log_cannot_rewrite_a_loss_or_a_panel",
+        "tests/test_audit_study_deltas.py::test_strict_margin_and_an_extra_failure_independently_determine_regression"
+      ],
+      "effect": "mixed"
     }
   }
 }

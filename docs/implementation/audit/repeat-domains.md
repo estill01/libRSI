@@ -182,3 +182,8 @@ The follow-up billed 28.444 s across arms and took 37.43 s elapsed, 35.48 child 
 and about 434 MiB sampled peak RSS for the measurement step. Native freeze and checking took
 4.57 and 4.48 s respectively. Run `python -IB docs/implementation/audit/replay_study.py`
 for the checksum, effect and prediction checks without executing the workloads.
+
+For elapsed-time payback on cold and warm operations, and checking both
+historical builds independently of later working files, see
+[software timing](software-timing.md). The replay now reconstructs all 18
+quality and failure changes against the original release.

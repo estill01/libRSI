@@ -1182,15 +1182,20 @@
       "benchmarks/discovery/protocol.py::stream_seed",
       "benchmarks/discovery/results.py::_panel",
       "benchmarks/discovery/results.py::_contrast",
-      "docs/implementation/audit/replay_study.py::outcomes"
+      "docs/implementation/audit/replay_study.py::outcomes",
+      "docs/implementation/audit/replay_study.py::verify_deltas",
+      "docs/implementation/audit/software_timing.py::analyze"
     ],
     "tests": [
       "tests/test_dsc_outcomes.py::test_dsc_084_replicate",
       "tests/test_audit_replay_study.py::test_scalar_replay_requires_real_gate_and_retained_answer",
-      "tests/test_audit_replay_study.py::test_all_reconstructed_generation_records_have_observation_keys"
+      "tests/test_audit_replay_study.py::test_all_reconstructed_generation_records_have_observation_keys",
+      "tests/test_audit_study_deltas.py::test_replay_checks_target_deltas_against_the_original_release",
+      "tests/test_audit_study_deltas.py::test_self_consistent_log_cannot_rewrite_a_loss_or_a_panel",
+      "tests/test_audit_software_timing.py::test_payback_must_beat_the_fixed_cost_even_on_exact_ties"
     ],
     "verdict": "inconclusive",
-    "finding": "The archived replication panel uses disjoint entities and separate seed streams. Paired intervals and break-even checks remain separate by regime. The declined learner matches adaptive quality in all six strata. No cumulative gain or finite break-even horizon is established. A separate scalar calculation on 22ee979 agrees over all 7,152 generations. The learner again declined and incurred 0.322 s more billed time overall.",
+    "finding": "The archived replication panel uses disjoint entities and separate seed streams. Paired intervals and break-even checks remain separate by regime. The declined learner matches adaptive quality in all six strata. No cumulative gain or finite break-even horizon is established. A separate scalar calculation on 22ee979 agrees over all 7,152 generations. The learner again declined and incurred 0.322 s more billed time overall. Both recorded reruns now reconcile 18 quality and failure differences against the original release. Repaying setup from elapsed time saved alone is harder than clearing a hot-call utility comparison.",
     "gap": "The retained result is inconclusive for benefit. No approved learner displaced adaptive search on these panels."
   },
   "DSC-085": {
