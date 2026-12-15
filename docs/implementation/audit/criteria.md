@@ -1856,17 +1856,15 @@ The independent reviewer reads sealed measurements and governance binds the appr
 
 ### RSI-013
 
-**partial** · Earlier register verified · Evidence class N
+**covered** · Earlier register verified · Evidence class N
 
 Measure cumulative improvement across successive generations. Bounded downstream competition on unseen cases, prior fallback, no self-approval
 
-Cumulative gain reports the accepted outer effect for one study and zero after rejection. Tests exclude nested gains from that number and show a reviewed selector serving a later task. The registered study compares both snapshots against the initial selector and charges both attempts. Neither snapshot qualified.
+Cumulative gain reports the accepted outer effect for one study and zero after rejection. Tests exclude nested gains from that number and show a reviewed selector serving a later task. The registered study compares both snapshots against the initial selector and charges both attempts. Neither snapshot qualified. A separate engineered fixture actually adopts two reviewed policies and measures both against the same original on 36 fresh tasks. Recomputing all probes finds eight earlier gains lost in the mixed panel. The second revision retains 0.778 net quality points after all measured work at the illustrative prices. No general transfer claim follows.
 
-**Limit** — No assertion measures net downstream change over successive adopted selector generations against the same initial reference while accounting for each generation's cost.
+**Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L238), [`_selector`](../../../src/librsi/autonomous/engine.py#L45), [`RSI.history`](../../../src/librsi/autonomous/client.py#L301), [`summarize`](../../../benchmarks/recursion/analysis.py#L153), [`run`](../../../examples/selector_generations.py#L104), [`_panel`](../../../examples/selector_generations.py#L77)
 
-**Implementation** — [`RecursiveStudy.cumulative_gain`](../../../src/librsi/recursion.py#L238), [`_selector`](../../../src/librsi/autonomous/engine.py#L45), [`RSI.history`](../../../src/librsi/autonomous/client.py#L301), [`summarize`](../../../benchmarks/recursion/analysis.py#L153)
-
-**Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92)
+**Assertions** — [`test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain`](../../../tests/test_recursive_optimization.py#L103), [`test_real_selector_competition_separates_development_from_unseen_tasks`](../../../tests/test_recursive_optimization.py#L53), [`test_verified_internal_selector_is_reused_by_new_search`](../../../tests/test_autonomous.py#L427), [`test_measured_recursion_pays_for_attempts_and_reports_all_32_controls`](../../../tests/test_audit_reuse.py#L92), [`test_successive_adoptions_recover_independent_native_reviews_and_fallbacks`](../../../tests/test_audit_selector_generations.py#L27), [`test_remeasure_against_fixed_initial_after_all_costs_and_detect_forgetting`](../../../tests/test_audit_selector_generations.py#L83), [`test_synthetic_study_cannot_change_an_existing_profile`](../../../tests/test_audit_selector_generations.py#L145)
 
 ### RSI-014
 

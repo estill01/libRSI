@@ -1,0 +1,2013 @@
+{
+  "scope": "Deliberately favorable synthetic fixture. Results describe these fixed cases only.",
+  "target": "librsi.search-selector",
+  "initial": {
+    "diversity": 0.25,
+    "exploration": 1.0,
+    "patience": 8,
+    "transfer": 0.5
+  },
+  "generations": [
+    {
+      "run_id": "selector-generation-1",
+      "native_root": "69c716160bf397f82bbb4588ca9317c37ee135f349b83f676c44e69fa2dad418",
+      "decision": "verified",
+      "prior": {
+        "diversity": 0.25,
+        "exploration": 1.0,
+        "patience": 8,
+        "transfer": 0.5
+      },
+      "active": {
+        "diversity": 0.39442881427733756,
+        "exploration": 2.8494200700942525,
+        "patience": 4,
+        "transfer": 0.5521064222554904
+      },
+      "verification_mode": "disjoint",
+      "qualification_per_probe": {
+        "alpha": 0.025,
+        "baseline": 2.7913215077907205,
+        "candidate": 3.247771354189557,
+        "deltas": [
+          0.4994793168167204,
+          0.4992432327370988,
+          0.3305819165984234,
+          0.496494919443105
+        ],
+        "losses": 0,
+        "lower": 0.2811964155159238,
+        "mean": 0.4564498463988369,
+        "method": "student",
+        "n": 4,
+        "threshold": 0.05,
+        "ties": 0,
+        "upper": 0.63170327728175,
+        "wins": 4
+      },
+      "usage": {
+        "compute_units": 144.0,
+        "cost_usd": 0.0,
+        "evaluations": 12,
+        "memory_mb": 0.0,
+        "model_calls": 0,
+        "seconds": 30.265484858999116,
+        "tokens": 0
+      },
+      "cumulative_usage": {
+        "evaluations": 12,
+        "model_calls": 0,
+        "tokens": 0,
+        "cost_usd": 0.0,
+        "compute_units": 144.0,
+        "memory_mb": 0.0,
+        "seconds": 30.297285747999922
+      },
+      "gross_mixed_gain": 12.537701345877355,
+      "cumulative_adoption_cost": 1.56,
+      "net_vs_initial": 7.6177013458773555,
+      "net_after_all_work": 6.057701345877355,
+      "net_after_all_work_at_double_price": -0.42229865412264544
+    },
+    {
+      "run_id": "selector-generation-2",
+      "native_root": "c546597650ccb77290ce0014bf92cbf8cb4a44312f893883f90bf8c1730c946b",
+      "decision": "verified",
+      "prior": {
+        "diversity": 0.39442881427733756,
+        "exploration": 2.8494200700942525,
+        "patience": 4,
+        "transfer": 0.5521064222554904
+      },
+      "active": {
+        "diversity": 0.47861173876484264,
+        "exploration": 1.2497937350533785,
+        "patience": 14,
+        "transfer": 0.22915231997838892
+      },
+      "verification_mode": "disjoint",
+      "qualification_per_probe": {
+        "alpha": 0.025,
+        "baseline": 3.626511941184681,
+        "candidate": 3.7499756128697834,
+        "deltas": [
+          0.12332468375854688,
+          0.12213412147083069,
+          0.12453831197830478,
+          0.12385756953272598
+        ],
+        "losses": 0,
+        "lower": 0.12134190268222138,
+        "mean": 0.12346367168510208,
+        "method": "student",
+        "n": 4,
+        "threshold": 0.05,
+        "ties": 0,
+        "upper": 0.1255854406879828,
+        "wins": 4
+      },
+      "usage": {
+        "compute_units": 144.0,
+        "cost_usd": 0.0,
+        "evaluations": 12,
+        "memory_mb": 0.0,
+        "model_calls": 0,
+        "seconds": 31.15735210300045,
+        "tokens": 0
+      },
+      "cumulative_usage": {
+        "evaluations": 24,
+        "model_calls": 0,
+        "tokens": 0,
+        "cost_usd": 0.0,
+        "compute_units": 288.0,
+        "memory_mb": 0.0,
+        "seconds": 61.47177494300013
+      },
+      "gross_mixed_gain": 7.2582032220693105,
+      "cumulative_adoption_cost": 3.12,
+      "net_vs_initial": 0.7782032220693105,
+      "net_after_all_work": 0.77820322206931,
+      "net_after_all_work_at_double_price": -5.70179677793069
+    }
+  ],
+  "panels": {
+    "mixed": {
+      "rows": [
+        {
+          "radius": 0.2489928798923934,
+          "incumbent": 4.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.999983639797414
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.999983639797414
+            }
+          ]
+        },
+        {
+          "radius": 0.25975787655726634,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.144616507449197
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.998588849972167
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.144616507449197
+            }
+          ]
+        },
+        {
+          "radius": 0.4963942105698309,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.999947234834183
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.753618790461546
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.999947234834183
+            }
+          ]
+        },
+        {
+          "radius": 0.24484251017029945,
+          "incumbent": 4.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.99955628601827
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.99955628601827
+            }
+          ]
+        },
+        {
+          "radius": 0.25519452476533916,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.079763300562393
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.999585667559863
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.079763300562393
+            }
+          ]
+        },
+        {
+          "radius": 0.4842226502715023,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.998938358458089
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.766026010224083
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.998938358458089
+            }
+          ]
+        },
+        {
+          "radius": 0.26828860949848876,
+          "incumbent": 4.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.254083356373252
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.995353168715225
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.995353168715225
+            }
+          ]
+        },
+        {
+          "radius": 0.22403155179137701,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.986563887778608
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            }
+          ]
+        },
+        {
+          "radius": 0.47893944733925936,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.99806634803121
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.771503241873821
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.99806634803121
+            }
+          ]
+        },
+        {
+          "radius": 0.2522869031206664,
+          "incumbent": 4.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.035930094186815
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.999917831355479
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.999917831355479
+            }
+          ]
+        },
+        {
+          "radius": 0.26628184492372275,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.229625703273111
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.996261269908807
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.229625703273111
+            }
+          ]
+        },
+        {
+          "radius": 0.4822453144731626,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.998644529920504
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.768069487101709
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.998644529920504
+            }
+          ]
+        },
+        {
+          "radius": 0.224473402862037,
+          "incumbent": 4.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.987068286679078
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.987068286679078
+            }
+          ]
+        },
+        {
+          "radius": 0.24925436190376324,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.999991051079629
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            }
+          ]
+        },
+        {
+          "radius": 0.4853184712845314,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.999084857097365
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.764896878744324
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.999084857097365
+            }
+          ]
+        },
+        {
+          "radius": 0.2737091206431561,
+          "incumbent": 4.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.316473177686472
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.992496699249909
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.992496699249909
+            }
+          ]
+        },
+        {
+          "radius": 0.26692922345507675,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.237599100080407
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.995977631742013
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.237599100080407
+            }
+          ]
+        },
+        {
+          "radius": 0.48512000925883786,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.999059179122511
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.765101196554589
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.999059179122511
+            }
+          ]
+        },
+        {
+          "radius": 0.24807021713772098,
+          "incumbent": 4.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.999939484359121
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.999939484359121
+            }
+          ]
+        },
+        {
+          "radius": 0.23852047009263788,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.997683688867458
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            }
+          ]
+        },
+        {
+          "radius": 0.482777499561401,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.998727381105684
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.767518737482712
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.998727381105684
+            }
+          ]
+        },
+        {
+          "radius": 0.25720009558321677,
+          "incumbent": 4.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.108841873962657
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.999216328104012
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.999216328104012
+            }
+          ]
+        },
+        {
+          "radius": 0.25881697898200257,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.131623755584432
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.99883947611348
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.131623755584432
+            }
+          ]
+        },
+        {
+          "radius": 0.48604970543361786,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.999176231108292
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.764144744970615
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.999176231108292
+            }
+          ]
+        }
+      ],
+      "first_vs_initial": {
+        "total": 12.537701345877355,
+        "mean": 0.5224042227448898,
+        "lower": 0.5224042227448898,
+        "upper": 0.5224042227448898,
+        "n": 24,
+        "wins": 16,
+        "ties": 0,
+        "losses": 8,
+        "alpha": 0.05,
+        "method": "finite"
+      },
+      "second_vs_initial": {
+        "total": 7.2582032220693105,
+        "mean": 0.3024251342528879,
+        "lower": 0.3024251342528879,
+        "upper": 0.3024251342528879,
+        "n": 24,
+        "wins": 8,
+        "ties": 16,
+        "losses": 0,
+        "alpha": 0.05,
+        "method": "finite"
+      },
+      "second_vs_first": {
+        "total": -5.279498123808045,
+        "mean": -0.21997908849200187,
+        "lower": -0.21997908849200187,
+        "upper": -0.21997908849200187,
+        "n": 24,
+        "wins": 8,
+        "ties": 8,
+        "losses": 8,
+        "alpha": 0.05,
+        "method": "finite"
+      },
+      "gains_lost": 8,
+      "usage": {
+        "evaluations": 3,
+        "model_calls": 0,
+        "tokens": 0,
+        "cost_usd": 0.0,
+        "compute_units": 216.0,
+        "memory_mb": 0.0,
+        "seconds": 0.027246962999925017
+      }
+    },
+    "narrow_strong": {
+      "rows": [
+        {
+          "radius": 0.24050625694461303,
+          "incumbent": 4.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.998441803629689
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.998441803629689
+            }
+          ]
+        },
+        {
+          "radius": 0.27614645740060356,
+          "incumbent": 4.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.342873485292767
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.991035073022996
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.991035073022996
+            }
+          ]
+        },
+        {
+          "radius": 0.24305384430941684,
+          "incumbent": 4.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.999183259601788
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.999183259601788
+            }
+          ]
+        },
+        {
+          "radius": 0.24005601847124458,
+          "incumbent": 4.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.99828408638389
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.99828408638389
+            }
+          ]
+        }
+      ],
+      "first_vs_initial": {
+        "total": 3.6440707373455954,
+        "mean": 0.9110176843363988,
+        "lower": 0.9110176843363988,
+        "upper": 0.9110176843363988,
+        "n": 4,
+        "wins": 4,
+        "ties": 0,
+        "losses": 0,
+        "alpha": 0.05,
+        "method": "finite"
+      },
+      "second_vs_initial": {
+        "total": 3.6440707373455954,
+        "mean": 0.9110176843363988,
+        "lower": 0.9110176843363988,
+        "upper": 0.9110176843363988,
+        "n": 4,
+        "wins": 4,
+        "ties": 0,
+        "losses": 0,
+        "alpha": 0.05,
+        "method": "finite"
+      },
+      "second_vs_first": {
+        "total": 0.0,
+        "mean": 0.0,
+        "lower": 0.0,
+        "upper": 0.0,
+        "n": 4,
+        "wins": 0,
+        "ties": 4,
+        "losses": 0,
+        "alpha": 0.05,
+        "method": "finite"
+      },
+      "gains_lost": 0,
+      "usage": {
+        "evaluations": 3,
+        "model_calls": 0,
+        "tokens": 0,
+        "cost_usd": 0.0,
+        "compute_units": 36.0,
+        "memory_mb": 0.0,
+        "seconds": 0.0043512839984032325
+      }
+    },
+    "narrow_weak": {
+      "rows": [
+        {
+          "radius": 0.25746081246766583,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.112554756565908
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.999160250068918
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.112554756565908
+            }
+          ]
+        },
+        {
+          "radius": 0.2730688689392396,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.309372650982908
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.99286312286109
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.309372650982908
+            }
+          ]
+        },
+        {
+          "radius": 0.22186052259450237,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.983913113710715
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            }
+          ]
+        },
+        {
+          "radius": 0.22490156323108018,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.987546013310395
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.0
+            }
+          ]
+        }
+      ],
+      "first_vs_initial": {
+        "total": 3.5415550924023016,
+        "mean": 0.8853887731005754,
+        "lower": 0.8853887731005754,
+        "upper": 0.8853887731005754,
+        "n": 4,
+        "wins": 4,
+        "ties": 0,
+        "losses": 0,
+        "alpha": 0.05,
+        "method": "finite"
+      },
+      "second_vs_initial": {
+        "total": 0.0,
+        "mean": 0.0,
+        "lower": 0.0,
+        "upper": 0.0,
+        "n": 4,
+        "wins": 0,
+        "ties": 4,
+        "losses": 0,
+        "alpha": 0.05,
+        "method": "finite"
+      },
+      "second_vs_first": {
+        "total": -3.5415550924023016,
+        "mean": -0.8853887731005754,
+        "lower": -0.8853887731005754,
+        "upper": -0.8853887731005754,
+        "n": 4,
+        "wins": 0,
+        "ties": 0,
+        "losses": 4,
+        "alpha": 0.05,
+        "method": "finite"
+      },
+      "gains_lost": 4,
+      "usage": {
+        "evaluations": 3,
+        "model_calls": 0,
+        "tokens": 0,
+        "cost_usd": 0.0,
+        "compute_units": 36.0,
+        "memory_mb": 0.0,
+        "seconds": 0.004297855999539024
+      }
+    },
+    "wide_weak": {
+      "rows": [
+        {
+          "radius": 0.48096156127119616,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.998433097678872
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.769400332935252
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.998433097678872
+            }
+          ]
+        },
+        {
+          "radius": 0.496563487453395,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.999952105427335
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.753448321599471
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.999952105427335
+            }
+          ]
+        },
+        {
+          "radius": 0.48116034742332225,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.998466915404835
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.769194040944326
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.998466915404835
+            }
+          ]
+        },
+        {
+          "radius": 0.4786816475858644,
+          "incumbent": 2.5,
+          "probes": [
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.998016584420746
+            },
+            {
+              "x": [
+                0.5,
+                0.25
+              ],
+              "methods": [
+                "scipy",
+                "local"
+              ],
+              "quality": 9.771771923156647
+            },
+            {
+              "x": [
+                0.5,
+                1.0
+              ],
+              "methods": [
+                "scipy",
+                "scipy"
+              ],
+              "quality": 9.998016584420746
+            }
+          ]
+        }
+      ],
+      "first_vs_initial": {
+        "total": -0.9310540842960915,
+        "mean": -0.23276352107402287,
+        "lower": -0.23276352107402287,
+        "upper": -0.23276352107402287,
+        "n": 4,
+        "wins": 0,
+        "ties": 0,
+        "losses": 4,
+        "alpha": 0.05,
+        "method": "finite"
+      },
+      "second_vs_initial": {
+        "total": 0.0,
+        "mean": 0.0,
+        "lower": 0.0,
+        "upper": 0.0,
+        "n": 4,
+        "wins": 0,
+        "ties": 4,
+        "losses": 0,
+        "alpha": 0.05,
+        "method": "finite"
+      },
+      "second_vs_first": {
+        "total": 0.9310540842960915,
+        "mean": 0.23276352107402287,
+        "lower": 0.23276352107402287,
+        "upper": 0.23276352107402287,
+        "n": 4,
+        "wins": 4,
+        "ties": 0,
+        "losses": 0,
+        "alpha": 0.05,
+        "method": "finite"
+      },
+      "gains_lost": 0,
+      "usage": {
+        "evaluations": 3,
+        "model_calls": 0,
+        "tokens": 0,
+        "cost_usd": 0.0,
+        "compute_units": 36.0,
+        "memory_mb": 0.0,
+        "seconds": 0.004256934000295587
+      }
+    }
+  },
+  "evidence": {
+    "version": 1,
+    "splits": {
+      "dev-1": {
+        "ids": [
+          "40d5d3925a12bc9aa7f04fd725c2577a28bbb87ab76f7867ff70e77b45e24775",
+          "8246a4e4b6e47181d62d6d34be9df99e5129b946a77d416b8fea8e11a8706187",
+          "353277265fe114c94d0b8bfdcf65da77fed7fb630128dfa09a879835f5206859",
+          "c0c5d516040f063eac22d43337dfbba2b3aad47e6c16cf1e30e9b65810b0ee81"
+        ],
+        "payloads": [
+          "40d5d3925a12bc9aa7f04fd725c2577a28bbb87ab76f7867ff70e77b45e24775",
+          "8246a4e4b6e47181d62d6d34be9df99e5129b946a77d416b8fea8e11a8706187",
+          "353277265fe114c94d0b8bfdcf65da77fed7fb630128dfa09a879835f5206859",
+          "c0c5d516040f063eac22d43337dfbba2b3aad47e6c16cf1e30e9b65810b0ee81"
+        ],
+        "families": [],
+        "protected": false
+      },
+      "qual-1": {
+        "ids": [
+          "30425d3b69dc165ce40c246af0753901c404479629d8e2025bcfdcf751d4cb9d",
+          "fcce8ed82a21efdd2c4d5704912511e88422a42b88acbe6f71debeff8d7b90e0",
+          "d76917c89ce7f0a7dd9a53d0cb645de2f2a699c7053f6896c62e8aff84894f33",
+          "44f1ccd3b0e5caf0ce7ef1a4737db68282a4a7f1304de937b1e5f05d81bf7279"
+        ],
+        "payloads": [
+          "30425d3b69dc165ce40c246af0753901c404479629d8e2025bcfdcf751d4cb9d",
+          "fcce8ed82a21efdd2c4d5704912511e88422a42b88acbe6f71debeff8d7b90e0",
+          "d76917c89ce7f0a7dd9a53d0cb645de2f2a699c7053f6896c62e8aff84894f33",
+          "44f1ccd3b0e5caf0ce7ef1a4737db68282a4a7f1304de937b1e5f05d81bf7279"
+        ],
+        "families": [],
+        "protected": true
+      },
+      "verify-1": {
+        "ids": [
+          "b8569f4d8ac8e1970a50d776275eb054a0d0d44b75c271fc9ba1f41503affa21",
+          "f3889a8b176e8e4c7685f9f2f42ecbfd9d45fc646f02efadc701ec065252ae57",
+          "8c7637ea436424a064797694f8aa8459013dc7ca8d9c2c82b42847de9015507c",
+          "0dad9ad52b76b60211cb91a1cc3536d4cd1c7265d24d9df6bf0762e34dc69228"
+        ],
+        "payloads": [
+          "b8569f4d8ac8e1970a50d776275eb054a0d0d44b75c271fc9ba1f41503affa21",
+          "f3889a8b176e8e4c7685f9f2f42ecbfd9d45fc646f02efadc701ec065252ae57",
+          "8c7637ea436424a064797694f8aa8459013dc7ca8d9c2c82b42847de9015507c",
+          "0dad9ad52b76b60211cb91a1cc3536d4cd1c7265d24d9df6bf0762e34dc69228"
+        ],
+        "families": [],
+        "protected": true
+      },
+      "dev-2": {
+        "ids": [
+          "80e57e320e6e6be0a9d3916cb5248b61d3c259485c1785024cb338b47288cc69",
+          "12cb4401aa8a00e3c70cee6cac121d220313940a01ed6d56f16e70deabf4a4d2",
+          "d9f911b447cd8d6eb4afd6ab8b2706bb1a21863f714f14709441820a79186c1a",
+          "628e18c61d733335fd608bc11a7c790a07ddc9bc2516f840d7c28f3867e75286"
+        ],
+        "payloads": [
+          "80e57e320e6e6be0a9d3916cb5248b61d3c259485c1785024cb338b47288cc69",
+          "12cb4401aa8a00e3c70cee6cac121d220313940a01ed6d56f16e70deabf4a4d2",
+          "d9f911b447cd8d6eb4afd6ab8b2706bb1a21863f714f14709441820a79186c1a",
+          "628e18c61d733335fd608bc11a7c790a07ddc9bc2516f840d7c28f3867e75286"
+        ],
+        "families": [],
+        "protected": false
+      },
+      "qual-2": {
+        "ids": [
+          "80505003e16460372e8787faf20ed0f36cae52915a845101a82559f1717cf420",
+          "c29aa31b3eeb945b04b0a8c957d04885deac02ddf97b09ff5f5c5592f028f123",
+          "5232f9cf8d4261c67db07560d6b8edd1412df81840d1642b57affad1e1a33832",
+          "68a12730115d20a514796c27aa2ebc9702e0d09612a8fa5a90c4eff48e31fd71"
+        ],
+        "payloads": [
+          "80505003e16460372e8787faf20ed0f36cae52915a845101a82559f1717cf420",
+          "c29aa31b3eeb945b04b0a8c957d04885deac02ddf97b09ff5f5c5592f028f123",
+          "5232f9cf8d4261c67db07560d6b8edd1412df81840d1642b57affad1e1a33832",
+          "68a12730115d20a514796c27aa2ebc9702e0d09612a8fa5a90c4eff48e31fd71"
+        ],
+        "families": [],
+        "protected": true
+      },
+      "verify-2": {
+        "ids": [
+          "6faec0d527022138490ed8bc676729bf0c79541d6eccc84079b0d6230c9b8bda",
+          "40b23667d8d3ded6a986ebef1c2e04f2ff66b80e18e418d036d1236b97cf2332",
+          "2b43065b1db1ea7458c9341290102f2afd6a1b9e7386004aee6e535a6b61aba2",
+          "8747a787d8abe677654d6c581d6d8a9d13d314719daadf946c25c01feeac64e9"
+        ],
+        "payloads": [
+          "6faec0d527022138490ed8bc676729bf0c79541d6eccc84079b0d6230c9b8bda",
+          "40b23667d8d3ded6a986ebef1c2e04f2ff66b80e18e418d036d1236b97cf2332",
+          "2b43065b1db1ea7458c9341290102f2afd6a1b9e7386004aee6e535a6b61aba2",
+          "8747a787d8abe677654d6c581d6d8a9d13d314719daadf946c25c01feeac64e9"
+        ],
+        "families": [],
+        "protected": true
+      },
+      "mixed": {
+        "ids": [
+          "eff04943e6ca4670cc6644ef3d895149e9a116c19a5b52bfc9d741786a2cb9df",
+          "8c493113073ce8d4df9cec91d0f0e91461e4cc2593bedd87589ea4c703f900d2",
+          "814b21333f3e3e946b8529b5ebabadcbab14582227a018eecaac8dd975511c7e",
+          "727404fb3aaabbedb2bc6e8cef51eed109b407eff68c2c470e248142d0a1a321",
+          "86bee70eddaef478a184d7bc97b405a1907a002f9a62abd6cc84d2eb5b47a863",
+          "bc2712899a61bf17a2b4ea3a78540ae2bbdacc1bb5d4aa7279dae0e6dbc165e9",
+          "742b74345c38e769a1dda0eefd207046aceb8a7afa7b57b03fa5c1492097a544",
+          "dfb0294fbc220495e40b6ccb94e2e8f14f782ae31c01bd20213fedbc7b91fc44",
+          "395005a8b75743a0f3131c30a0da5a2b0beadf3ccbf67b61a5a52696ffc9c7a2",
+          "47fe2d8c473afa3464ad656196d9dce4b3b8091e8fb4eb25b6c88edd153690ad",
+          "f1a7a245c7b069317173afe1102be8c04d96b380ccafa234ad0be077d219dfe9",
+          "3ce930ec811c644a36005fef93aba07cdda3f112d64be844c502c2010f312614",
+          "2c11f4b5d92442ff6801885414b9f6c3afe5f764f29967e6ff25610e20d7167e",
+          "e2a33d9bdd76a698051e586ac594e84ad1ee6a3fe625bee25969a7ffdcdb60ab",
+          "1968011ca80f01e8d9abdb392d7ac1b02808acbbeeaf4f0ae5c293b3b2c75e7f",
+          "43aa806c03a3481589f386166cd5fb50a7a89c449b04603cd7d245487defc061",
+          "4b34c2c741cab1c102f1dac5cd2bb2524531d20140e460af2d699e32be04aa76",
+          "3b986b4a577f4886e7085eb89ab6bd547d3aa8ce27372cf1b740d0c80e16145b",
+          "62905dea92cbcc5a4a8554ace39019f454e217abfe83099dadaf20cbe4e5c3d9",
+          "f212d84314aa6e1cb3a760a56a497837753e5c0675449d604582ad6e99c20abb",
+          "aa823bd311abdbc81d9b03ab00526e249c35ca3c609e149ec2c67e025da9551b",
+          "4354b9d407be36de3a601ea567dcc6366d90a7d75b612be13189804a80bf2f38",
+          "b02f9b66d0e29f4d13480fc0e7ec25227377390e2967f75f45fcde5311c33e46",
+          "e6369b46a9ead75cb9bcb1ef484a22d8b4ba7f031afd930702b3f8ac5ddb5a7f"
+        ],
+        "payloads": [
+          "eff04943e6ca4670cc6644ef3d895149e9a116c19a5b52bfc9d741786a2cb9df",
+          "8c493113073ce8d4df9cec91d0f0e91461e4cc2593bedd87589ea4c703f900d2",
+          "814b21333f3e3e946b8529b5ebabadcbab14582227a018eecaac8dd975511c7e",
+          "727404fb3aaabbedb2bc6e8cef51eed109b407eff68c2c470e248142d0a1a321",
+          "86bee70eddaef478a184d7bc97b405a1907a002f9a62abd6cc84d2eb5b47a863",
+          "bc2712899a61bf17a2b4ea3a78540ae2bbdacc1bb5d4aa7279dae0e6dbc165e9",
+          "742b74345c38e769a1dda0eefd207046aceb8a7afa7b57b03fa5c1492097a544",
+          "dfb0294fbc220495e40b6ccb94e2e8f14f782ae31c01bd20213fedbc7b91fc44",
+          "395005a8b75743a0f3131c30a0da5a2b0beadf3ccbf67b61a5a52696ffc9c7a2",
+          "47fe2d8c473afa3464ad656196d9dce4b3b8091e8fb4eb25b6c88edd153690ad",
+          "f1a7a245c7b069317173afe1102be8c04d96b380ccafa234ad0be077d219dfe9",
+          "3ce930ec811c644a36005fef93aba07cdda3f112d64be844c502c2010f312614",
+          "2c11f4b5d92442ff6801885414b9f6c3afe5f764f29967e6ff25610e20d7167e",
+          "e2a33d9bdd76a698051e586ac594e84ad1ee6a3fe625bee25969a7ffdcdb60ab",
+          "1968011ca80f01e8d9abdb392d7ac1b02808acbbeeaf4f0ae5c293b3b2c75e7f",
+          "43aa806c03a3481589f386166cd5fb50a7a89c449b04603cd7d245487defc061",
+          "4b34c2c741cab1c102f1dac5cd2bb2524531d20140e460af2d699e32be04aa76",
+          "3b986b4a577f4886e7085eb89ab6bd547d3aa8ce27372cf1b740d0c80e16145b",
+          "62905dea92cbcc5a4a8554ace39019f454e217abfe83099dadaf20cbe4e5c3d9",
+          "f212d84314aa6e1cb3a760a56a497837753e5c0675449d604582ad6e99c20abb",
+          "aa823bd311abdbc81d9b03ab00526e249c35ca3c609e149ec2c67e025da9551b",
+          "4354b9d407be36de3a601ea567dcc6366d90a7d75b612be13189804a80bf2f38",
+          "b02f9b66d0e29f4d13480fc0e7ec25227377390e2967f75f45fcde5311c33e46",
+          "e6369b46a9ead75cb9bcb1ef484a22d8b4ba7f031afd930702b3f8ac5ddb5a7f"
+        ],
+        "families": [],
+        "protected": true
+      },
+      "narrow_strong": {
+        "ids": [
+          "d8cd455efbaa06ed82fe69e8f21244174b1e34988fdd2eb78264e9fbe8555c6d",
+          "2ce859536c5f0615e989d5ef19f4d034b5a377eaf7cab83fe21e7f3d4adf4c35",
+          "66fe2e34719e4ea8a79e2c72d73f11d247cb2a634096c745e7ed1d4cfaf2db4d",
+          "7e3066d183acb35c012aa86d9cb2b827b96c9d130ac63bd5237eb8efb598cead"
+        ],
+        "payloads": [
+          "d8cd455efbaa06ed82fe69e8f21244174b1e34988fdd2eb78264e9fbe8555c6d",
+          "2ce859536c5f0615e989d5ef19f4d034b5a377eaf7cab83fe21e7f3d4adf4c35",
+          "66fe2e34719e4ea8a79e2c72d73f11d247cb2a634096c745e7ed1d4cfaf2db4d",
+          "7e3066d183acb35c012aa86d9cb2b827b96c9d130ac63bd5237eb8efb598cead"
+        ],
+        "families": [],
+        "protected": true
+      },
+      "narrow_weak": {
+        "ids": [
+          "3f05281df4b582de47a1d32b50fbaef62e07dfef291fa14e87e29cc799bb9ddd",
+          "4dd42bc053da24e469544c5a149187130f8352a2d2ba1419b2e8ff58d49078e1",
+          "53da06599e8eab7ae59bb0d58a1eb9397812c5018410feb01a3ad8eb269516ca",
+          "b50f2946c552e483100a2225cf5112cf07ebabb11a7adbea889c5c090da44561"
+        ],
+        "payloads": [
+          "3f05281df4b582de47a1d32b50fbaef62e07dfef291fa14e87e29cc799bb9ddd",
+          "4dd42bc053da24e469544c5a149187130f8352a2d2ba1419b2e8ff58d49078e1",
+          "53da06599e8eab7ae59bb0d58a1eb9397812c5018410feb01a3ad8eb269516ca",
+          "b50f2946c552e483100a2225cf5112cf07ebabb11a7adbea889c5c090da44561"
+        ],
+        "families": [],
+        "protected": true
+      },
+      "wide_weak": {
+        "ids": [
+          "04880865d27d4f5d02bf0cbb104768f20eb49f81d47e9b577d1cdefd8e9ba86c",
+          "3591062ed0ad87f94aecf0913f27b8bdfd57109a3ce3736674413697892e8d85",
+          "88cfb82216e25a7bd38f54c484a649f9eac8f0d28cdc757238935930d39dec31",
+          "542e354735983aff99e7553467ff89683a2e6a8206173310e1155d81a2b92ac1"
+        ],
+        "payloads": [
+          "04880865d27d4f5d02bf0cbb104768f20eb49f81d47e9b577d1cdefd8e9ba86c",
+          "3591062ed0ad87f94aecf0913f27b8bdfd57109a3ce3736674413697892e8d85",
+          "88cfb82216e25a7bd38f54c484a649f9eac8f0d28cdc757238935930d39dec31",
+          "542e354735983aff99e7553467ff89683a2e6a8206173310e1155d81a2b92ac1"
+        ],
+        "families": [],
+        "protected": true
+      }
+    },
+    "seals": {
+      "mixed": [
+        "two-probe-generations-v1",
+        "007bf4dcdcf8f9461d6315e18693c7901d840f0d64f2ebc47811604bcbcb088f",
+        "35a42afe2e05f54dcdc34ff7decb078ce08a2c34a62639dfa948dcacd09cb16f",
+        "c1efedd6f932d0e22b43e822957f27d0f407d8bc5feb84b5342bda944ba1bc55"
+      ],
+      "narrow_strong": [
+        "two-probe-generations-v1",
+        "007bf4dcdcf8f9461d6315e18693c7901d840f0d64f2ebc47811604bcbcb088f",
+        "35a42afe2e05f54dcdc34ff7decb078ce08a2c34a62639dfa948dcacd09cb16f",
+        "c1efedd6f932d0e22b43e822957f27d0f407d8bc5feb84b5342bda944ba1bc55"
+      ],
+      "narrow_weak": [
+        "two-probe-generations-v1",
+        "007bf4dcdcf8f9461d6315e18693c7901d840f0d64f2ebc47811604bcbcb088f",
+        "35a42afe2e05f54dcdc34ff7decb078ce08a2c34a62639dfa948dcacd09cb16f",
+        "c1efedd6f932d0e22b43e822957f27d0f407d8bc5feb84b5342bda944ba1bc55"
+      ],
+      "wide_weak": [
+        "two-probe-generations-v1",
+        "007bf4dcdcf8f9461d6315e18693c7901d840f0d64f2ebc47811604bcbcb088f",
+        "35a42afe2e05f54dcdc34ff7decb078ce08a2c34a62639dfa948dcacd09cb16f",
+        "c1efedd6f932d0e22b43e822957f27d0f407d8bc5feb84b5342bda944ba1bc55"
+      ]
+    },
+    "exposures": [
+      {
+        "stage": "mixed",
+        "recipient": "fixed-comparison",
+        "purpose": "audit"
+      },
+      {
+        "stage": "narrow_strong",
+        "recipient": "fixed-comparison",
+        "purpose": "audit"
+      },
+      {
+        "stage": "narrow_weak",
+        "recipient": "fixed-comparison",
+        "purpose": "audit"
+      },
+      {
+        "stage": "wide_weak",
+        "recipient": "fixed-comparison",
+        "purpose": "audit"
+      }
+    ],
+    "root": "2aa814ca0e04436bb318d9f4e7fe4ed41f561cb3cb0a46c4f3e6060bb4be0314"
+  },
+  "quality_points_per_evaluation_and_per_compute_unit": 0.01,
+  "final_usage": {
+    "evaluations": 12,
+    "model_calls": 0,
+    "tokens": 0,
+    "cost_usd": 0.0,
+    "compute_units": 324.0,
+    "memory_mb": 0.0,
+    "seconds": 0.040396795999186
+  },
+  "total_usage": {
+    "evaluations": 36,
+    "model_calls": 0,
+    "tokens": 0,
+    "cost_usd": 0.0,
+    "compute_units": 612.0,
+    "memory_mb": 0.0,
+    "seconds": 61.51240885799962
+  }
+}

@@ -906,17 +906,22 @@
       "src/librsi/recursion.py::RecursiveStudy.cumulative_gain",
       "src/librsi/autonomous/engine.py::_selector",
       "src/librsi/autonomous/client.py::RSI.history",
-      "benchmarks/recursion/analysis.py::summarize"
+      "benchmarks/recursion/analysis.py::summarize",
+      "examples/selector_generations.py::run",
+      "examples/selector_generations.py::_panel"
     ],
     "tests": [
       "tests/test_recursive_optimization.py::test_reserve_outer_comparison_before_lifting_and_count_only_outer_gain",
       "tests/test_recursive_optimization.py::test_real_selector_competition_separates_development_from_unseen_tasks",
       "tests/test_autonomous.py::test_verified_internal_selector_is_reused_by_new_search",
-      "tests/test_audit_reuse.py::test_measured_recursion_pays_for_attempts_and_reports_all_32_controls"
+      "tests/test_audit_reuse.py::test_measured_recursion_pays_for_attempts_and_reports_all_32_controls",
+      "tests/test_audit_selector_generations.py::test_successive_adoptions_recover_independent_native_reviews_and_fallbacks",
+      "tests/test_audit_selector_generations.py::test_remeasure_against_fixed_initial_after_all_costs_and_detect_forgetting",
+      "tests/test_audit_selector_generations.py::test_synthetic_study_cannot_change_an_existing_profile"
     ],
-    "verdict": "partial",
-    "finding": "Cumulative gain reports the accepted outer effect for one study and zero after rejection. Tests exclude nested gains from that number and show a reviewed selector serving a later task. The registered study compares both snapshots against the initial selector and charges both attempts. Neither snapshot qualified.",
-    "gap": "No assertion measures net downstream change over successive adopted selector generations against the same initial reference while accounting for each generation's cost."
+    "verdict": "covered",
+    "finding": "Cumulative gain reports the accepted outer effect for one study and zero after rejection. Tests exclude nested gains from that number and show a reviewed selector serving a later task. The registered study compares both snapshots against the initial selector and charges both attempts. Neither snapshot qualified. A separate engineered fixture actually adopts two reviewed policies and measures both against the same original on 36 fresh tasks. Recomputing all probes finds eight earlier gains lost in the mixed panel. The second revision retains 0.778 net quality points after all measured work at the illustrative prices. No general transfer claim follows.",
+    "gap": ""
   },
   "RSI-014": {
     "source": [

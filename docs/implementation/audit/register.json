@@ -984,6 +984,7 @@
         "E-04",
         "E-05",
         "E-06",
+        "E-07",
         "H-10",
         "H-11",
         "H-12",
@@ -1536,6 +1537,27 @@
         "tests/test_session_checkpoints.py::test_lease_renewal_and_owner_cas_preserve_each_other",
         "tests/test_knowledge_window.py::test_latest_read_does_not_scan_all_prior_occurrences",
         "tests/test_knowledge_window.py::test_last_row_and_projections_share_the_same_read_snapshot"
+      ],
+      "effect": "mixed"
+    },
+    "E-07": {
+      "title": "Trace two real selector adoptions on a favorable fixture",
+      "needs": [
+        "E-04"
+      ],
+      "state": "measured",
+      "links": [
+        "RSI-013",
+        "E2E-009"
+      ],
+      "acceptance": "Recompute realized downstream changes against the same initial policy on unseen cases. Include accumulated charges, break-even sensitivity, lost gains, native review and previous fallback.",
+      "limit": "A controlled engineering example only. Eight of 24 mixed tasks lost prior gains and doubling the prices erased both net gains. Exclude this example from the registered comparison.",
+      "refs": [
+        "docs/selector-generations.md",
+        "docs/implementation/audit/evidence/selector-generations.json",
+        "tests/test_audit_selector_generations.py::test_successive_adoptions_recover_independent_native_reviews_and_fallbacks",
+        "tests/test_audit_selector_generations.py::test_remeasure_against_fixed_initial_after_all_costs_and_detect_forgetting",
+        "tests/test_audit_selector_generations.py::test_synthetic_study_cannot_change_an_existing_profile"
       ],
       "effect": "mixed"
     }
