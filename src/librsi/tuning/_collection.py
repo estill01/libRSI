@@ -46,7 +46,7 @@ class _Calls:
         self.named = []
         self.knobs = {}
         for name, p in window._signature.parameters.items():
-            if name in window._binding.domain:
+            if name in window._knobs:
                 if p.kind != p.KEYWORD_ONLY or p.default is p.empty:
                     raise ValueError("collect only controls with keyword-only defaults")
                 self.knobs[name] = p.default

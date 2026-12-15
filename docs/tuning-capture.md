@@ -73,6 +73,13 @@ excluded. Keep operational permissions outside the menu. With an inspected
 function and uses its inspected component name. Literal project tests
 remain separate regression checks.
 
+For an operation with no adjustable arguments, give the wrapper approved
+substitutes, such as `capture(fetch, alternatives={"batch": fetch_in_bulk})`.
+Collect normal calls on `fetch`. The comparison uses `method` to identify
+the implementation. Any real input called `method` keeps its original role.
+Do not pass a parameter space at the same time. To find candidate functions
+using your own tests, see [matching local examples](tuning-scout.md#find-another-implementation-without-adding-any-settings).
+
 Pass `group="account"` when an argument named `account` identifies related
 requests. Group values must be normalized nonempty strings or integers.
 An integer and its decimal text identify the same family. By default each

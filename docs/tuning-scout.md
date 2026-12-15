@@ -73,8 +73,9 @@ else:
    and the map must cover at least half of observed self time. Use
    `minimum_calls` and `minimum_time_coverage` to set explicit thresholds.
    Inspect `ranking.controls` before replay. The allowed operations must
-   be safe across **all** declared choices. If no function supplies finite
-   controls, use [prepare](tuning.md) with a host-defined menu or alternative.
+   be safe across **all** declared choices. For functions without controls, see the
+   [implementation comparison](#find-another-implementation-without-adding-any-settings)
+   or use [prepare](tuning.md) with a host-defined menu.
 3. **Collect only if authorized.** `ranking.capture()` opens a private
    window for the top lead. Choose a different eligible function with
    `component=...`. A wrapper call can supply individual examples.
@@ -94,6 +95,70 @@ else:
    configurations each visit 8 development, 4 qualification and 8
    verification stores up to three times, giving at most 120 calls.
    The host owns both original replays and their separate costs.
+
+## Find another implementation without adding any settings
+
+Two approved functions might accept the same arguments and have the same
+examples in the project's tests. To see whether an application already has
+a substitute for an expensive operation, authorize a local comparison of
+these examples. The [digit search application](../examples/digit_search/lookup.py)
+finds the closest image and breaks ties by gallery order.
+
+```sh
+python -I examples/digit_search/lookup.py
+```
+
+Neither function has annotations or tuning controls. `nearest` scans the
+gallery in Python. `vectorized` converts to NumPy on each request. The
+application still calls `nearest`. With those functions and a representative
+first workload, the host asks for suggestions using
+
+```python
+ranking = scout(
+    "./app", initial_workload,
+    allow=[nearest, vectorized], match_tests=True,
+)
+if ranking.lead:
+    print(ranking.substitutes[ranking.lead.component])
+```
+
+`match_tests=True` authorizes looking at local [literal assertions](understand.md#opt-into-local-examples)
+for these functions. The default is off. For functions without Literal
+controls, the profiler can then rank an alternative implementation plan if
+
+* Both functions have the same argument names, positions, modes and defaults.
+* All supported input and answer pairs match after argument binding.
+  At least two distinct inputs and two distinct answers are required.
+  A conflict, extra example or repeated exposure disqualifies the match.
+* The original operation meets the workload thresholds. A substitute can
+  be absent from the original workload.
+
+Only admit functions that are safe to try on each other's inputs. Two tests
+cannot establish semantic equivalence. Unsupported tests may impose other
+conditions, and a function can still mishandle inputs outside that sample.
+Review the component names in `substitutes`. `capture()` fixes this menu.
+Its `collect` call observes the original operation. Only `trial.run()`
+authorizes comparisons. Each arm pays to check the shared regression
+examples at each stage. Those inputs cannot supply fresh evidence. If the
+functions are already known, use `capture(lookup, alternatives={"index": other})`
+with trusted callables and your own examples. The host is responsible for
+the alternative's provenance and application tests in that form.
+
+The [two shared tests](../examples/digit_search/test_lookup.py) include a tie.
+The example uses 26 disjoint requests, each with one query and 64 gallery
+images from scikit-learn's local copy of the
+[UCI digits dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html).
+Six profile the workload, twelve supply the replay window, and eight provide
+fresh answers computed with `math.dist`. The last panel measures time, including
+NumPy conversion. Qualification uses 8 development and 4 held-out requests.
+Across all three comparison stages the cap is 120 timed calls plus 12
+checks of the two examples. A proposed method must still pass the final
+impact policy. It assumes 200,000 similar searches at one common value per
+second spent or saved. Profile, observation, oracle, installation and
+maintenance costs are outside this illustration. The input range keeps
+integer arithmetic exact. Recheck sizes, ranges, memory and tie semantics
+before considering another dataset. These timings cannot establish benefit
+for new galleries or independence across writers.
 
 ## Changing an application between replays
 

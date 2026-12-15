@@ -115,6 +115,7 @@ class Capture[**P, R]:
         name: str | None,
         activity: Activity | None,
         project: Project | None,
+        alternatives: Mapping[str, Callable[P, R]] | None = None,
     ) -> None:
         if type(capacity) is not int or not 4 <= capacity <= 4096:
             raise ValueError("choose a capacity of 4 to 4096 cases")
@@ -125,13 +126,20 @@ class Capture[**P, R]:
         if activity is not None and type(activity) is not Activity:
             raise TypeError("supply a local Activity meter")
         binding = bind_function(
-            function, alternatives=None, space=space, initial=None, version=None, scorer=None
+            function,
+            alternatives=alternatives,
+            space=space,
+            initial=None,
+            version=None,
+            scorer=None,
         )
         sig = signature(function)
+        # An alternative's "method" label selects a callable, not an argument.
+        self._knobs = frozenset() if binding.options else frozenset(binding.domain)
         if group is not None and (
             type(group) is not str
             or group not in sig.parameters
-            or group in binding.domain
+            or group in self._knobs
             or sig.parameters[group].kind
             in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
         ):
@@ -263,13 +271,13 @@ class Capture[**P, R]:
                 if any(type(k) is not str for k in kwargs):
                     raise TypeError
                 supplied = self._signature.bind(*args, **kwargs)
-                if any(k in supplied.arguments for k in self._binding.domain):
+                if any(k in supplied.arguments for k in self._knobs):
                     self._counts["overrides"] += 1
                     return None
                 (before, named), size = _snapshot((args, kwargs), self._max_bytes - self._used)
                 call = self._signature.bind(*before, **named)
                 call.apply_defaults()
-                inputs = {k: v for k, v in call.arguments.items() if k not in self._binding.domain}
+                inputs = {k: v for k, v in call.arguments.items() if k not in self._knobs}
                 group = self._family(inputs)
                 identity = _commit(self._key, "input", _canonical(inputs))
             except _TooLarge:
@@ -387,7 +395,9 @@ class Capture[**P, R]:
             trial = _prepare(
                 self._binding.function,
                 cases,
-                space=self._binding.domain,
+                space=None if self._binding.options else self._binding.domain,
+                alternatives={k: fn for k, fn in self._binding.options.items() if k != "current"}
+                or None,
                 name=self._name,
                 objective=objective,
                 measure=measure,
@@ -423,8 +433,9 @@ def capture[**P, R](
     name: str | None = None,
     activity: Activity | None = None,
     project: Project | None = None,
+    alternatives: Mapping[str, Callable[P, R]] | None = None,
 ) -> Capture[P, R]:
-    """Collect a bounded chronological window of successful, original-default calls."""
+    """Collect successful calls. Compare either registered substitutes or parameter choices."""
     return Capture(
         function,
         capacity=capacity,
@@ -434,4 +445,5 @@ def capture[**P, R](
         name=name,
         activity=activity,
         project=project,
+        alternatives=alternatives,
     )

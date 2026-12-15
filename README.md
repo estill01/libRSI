@@ -57,6 +57,10 @@ answers for eight new stores. The budget allows up to 120 trial calls.
 Compare `suggested` to `active` in the output. The service keeps its
 original method. Timings depend on the machine.
 
+For functions without tuning parameters, the [digit search example](examples/digit_search/lookup.py)
+finds two implementations with matching project tests and compares them
+on fresh requests. Run `python -I examples/digit_search/lookup.py`.
+
 To use the same approach with a trusted, synchronous Python application,
 provide two fresh replays and the functions you approve for inspection.
 For a function with a keyword-only `Literal` setting, the first step is

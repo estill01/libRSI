@@ -1034,6 +1034,7 @@
         "D-10",
         "D-11",
         "D-12",
+        "D-13",
         "E-02",
         "E-04",
         "E-05",
@@ -2474,16 +2475,17 @@
       "title": "Freeze the candidate and compare independent builds",
       "needs": [
         "A-07",
+        "D-10",
+        "D-12",
+        "D-13",
+        "E-13",
         "H-39",
         "H-42",
         "H-43",
         "H-44",
         "H-45",
-        "D-10",
-        "D-12",
         "R-10",
-        "R-11",
-        "E-13"
+        "R-11"
       ],
       "state": "planned",
       "links": [
@@ -2576,6 +2578,33 @@
         "tests/test_tuning_scout.py::test_scout_compiles_each_module_once_per_inventory_and_rechecks_defaults",
         "tests/test_tuning_scout.py::test_abandoned_profiler_slot_releases_callbacks_and_allows_retry",
         "tests/test_tuning_scout.py::test_collection_cleanup_leaves_new_profiler_owner_in_place"
+      ],
+      "effect": "not applicable"
+    },
+    "D-13": {
+      "title": "Find substitutes for functions without tuning parameters",
+      "needs": [
+        "H-45",
+        "D-12",
+        "D-09"
+      ],
+      "state": "checked",
+      "links": [
+        "DSC-089"
+      ],
+      "acceptance": "Accept explicit alternative implementations or infer a shortlist among approved functions with equivalent supported regression panels. Keep the profiler, capture, budget, fresh input, answer and verification gates.",
+      "limit": "Requires an explicitly trusted caller and stable application. Matching tests authorize no replay, deployment or general equivalence claim. The image demo compares exact integer distances with an independent oracle on a small public panel.",
+      "refs": [
+        "src/librsi/tuning/_peers.py::match",
+        "src/librsi/tuning/scouting.py::scout",
+        "docs/tuning-scout.md",
+        "examples/digit_search/lookup.py::main",
+        "tests/test_tuning_substitutes.py::test_matching_assertions_shortlist_without_running_a_substitute",
+        "tests/test_tuning_substitutes.py::test_permission_budget_and_fresh_answers_still_govern_an_inferred_comparison",
+        "tests/test_tuning_substitutes.py::test_distinct_supported_tests_and_consistent_evidence_required",
+        "tests/test_tuning_substitutes.py::test_reject_stale_substitute_and_project_inputs_in_fresh_panel",
+        "tests/test_tuning_substitutes.py::test_explicit_alternative_capture_keeps_real_method_argument",
+        "tests/test_tuning_substitutes.py::test_image_search_oracle_matches_every_request_and_breaks_ties_in_order"
       ],
       "effect": "not applicable"
     }

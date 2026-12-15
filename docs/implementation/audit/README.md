@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 939 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 945 distinct tests across the reviews and work register, including 364 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -134,12 +134,13 @@ Wave | Task | Needs | State | Effect
 7 | [H-39](#h-39) Avoid repeated writes of immutable split identities | H-34, H-40 | measured | mixed
 8 | [D-12](#d-12) Find and investigate controls in trusted workflows | D-09, D-11 | checked | not applicable
 9 | [H-45](#h-45) Keep profiling and control discovery fresh across interpreter versions | D-12 | checked | not applicable
-10 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, H-39, H-42, H-43, H-44, H-45, D-10, D-12, R-10, R-11, E-13 | planned | not applicable
-11 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
-11 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
-11 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | implemented | not applicable
-12 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
-13 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+10 | [D-13](#d-13) Find substitutes for functions without tuning parameters | H-45, D-12, D-09 | checked | not applicable
+11 | [R-13](#r-13) Freeze the candidate and compare independent builds | A-07, D-10, D-12, D-13, E-13, H-39, H-42, H-43, H-44, H-45, R-10, R-11 | planned | not applicable
+12 | [E-12](#e-12) Repeat the seven application protocols | E-02, R-13 | active | untested
+12 | [R-01](#r-01) Verify an isolated installation | D-04, H-08, H-09, R-13 | planned | not applicable
+12 | [R-12](#r-12) Bind focused checks and measured outcomes to a candidate | R-11, R-13 | implemented | not applicable
+13 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, X-01, X-02 | planned | not applicable
+14 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -1290,8 +1291,8 @@ Capture holds approved input and answer snapshots locally. Replaying the same an
 
 Related work includes B36, B46.
 
-- [`capture`](../../../src/librsi/tuning/capturing.py#L416)
-- [`Capture.prepare`](../../../src/librsi/tuning/capturing.py#L355)
+- [`capture`](../../../src/librsi/tuning/capturing.py#L426)
+- [`Capture.prepare`](../../../src/librsi/tuning/capturing.py#L363)
 - [`tuning-capture.md`](../../../docs/tuning-capture.md)
 - [`test_capture_replays_pre_call_inputs_and_original_answers_on_a_frozen_split`](../../../tests/test_tuning_capture.py#L25)
 - [`test_no_hooks_payload_serialization_or_silent_omissions`](../../../tests/test_tuning_capture.py#L108)
@@ -1650,9 +1651,9 @@ CPython monitoring observes explicitly approved, synchronous module-level code. 
 
 Related work includes B36, B46.
 
-- [`scout`](../../../src/librsi/tuning/scouting.py#L83)
+- [`scout`](../../../src/librsi/tuning/scouting.py#L95)
 - [`collect`](../../../src/librsi/tuning/_collection.py#L111)
-- [`Capture.collect`](../../../src/librsi/tuning/capturing.py#L344)
+- [`Capture.collect`](../../../src/librsi/tuning/capturing.py#L352)
 - [`run.py`](../../../examples/stockroom/run.py)
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
 - [`test_rank_collect_then_qualify_a_fresh_workflow`](../../../tests/test_tuning_scout.py#L65)
@@ -1735,10 +1736,31 @@ The focused cases ran on CPython 3.12.14, 3.13.5 and 3.14.10. In a local 27,940-
 Related work includes DSC-089.
 
 - [`tuning-scout.md`](../../../docs/tuning-scout.md)
-- [`_checked_controls`](../../../src/librsi/tuning/scouting.py#L21)
+- [`_checked_controls`](../../../src/librsi/tuning/scouting.py#L22)
 - [`_monitor`](../../../src/librsi/tuning/profiling.py#L49)
 - [`test_scout_rejects_stale_literal_choices_before_the_replay`](../../../tests/test_tuning_scout.py#L234)
 - [`test_scout_checks_literal_controls_without_evaluating_other_annotations`](../../../tests/test_tuning_scout.py#L243)
 - [`test_scout_compiles_each_module_once_per_inventory_and_rechecks_defaults`](../../../tests/test_tuning_scout.py#L267)
 - [`test_abandoned_profiler_slot_releases_callbacks_and_allows_retry`](../../../tests/test_tuning_scout.py#L300)
 - [`test_collection_cleanup_leaves_new_profiler_owner_in_place`](../../../tests/test_tuning_scout.py#L329)
+
+### D-13
+
+**Find substitutes for functions without tuning parameters**
+
+Accept explicit alternative implementations or infer a shortlist among approved functions with equivalent supported regression panels. Keep the profiler, capture, budget, fresh input, answer and verification gates.
+
+Requires an explicitly trusted caller and stable application. Matching tests authorize no replay, deployment or general equivalence claim. The image demo compares exact integer distances with an independent oracle on a small public panel.
+
+Related work includes DSC-089.
+
+- [`match`](../../../src/librsi/tuning/_peers.py#L51)
+- [`scout`](../../../src/librsi/tuning/scouting.py#L95)
+- [`tuning-scout.md`](../../../docs/tuning-scout.md)
+- [`main`](../../../examples/digit_search/lookup.py#L65)
+- [`test_matching_assertions_shortlist_without_running_a_substitute`](../../../tests/test_tuning_substitutes.py#L75)
+- [`test_permission_budget_and_fresh_answers_still_govern_an_inferred_comparison`](../../../tests/test_tuning_substitutes.py#L113)
+- [`test_distinct_supported_tests_and_consistent_evidence_required`](../../../tests/test_tuning_substitutes.py#L142)
+- [`test_reject_stale_substitute_and_project_inputs_in_fresh_panel`](../../../tests/test_tuning_substitutes.py#L159)
+- [`test_explicit_alternative_capture_keeps_real_method_argument`](../../../tests/test_tuning_substitutes.py#L178)
+- [`test_image_search_oracle_matches_every_request_and_breaks_ties_in_order`](../../../tests/test_tuning_substitutes.py#L195)
