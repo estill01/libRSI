@@ -3,6 +3,8 @@
 from ._binding import parameters
 from ._cases import Case
 from .activity import Activity, Opportunity
+from .capturing import Capture, capture
+from .operation import prepare_operation
 from .profiling import FunctionProfile, ProfileReport, profile_workload
 from .project import Project
 from .selection import Investigation, select
@@ -11,6 +13,8 @@ from .workspace import Workspace, workspace
 
 __all__ = [
     "Activity",
+    "Capture",
+    "capture",
     "Project",
     "Investigation",
     "select",
@@ -25,5 +29,6 @@ __all__ = [
     "Recommendation",
     "Trial",
     "prepare",
+    "prepare_operation",
     "tune",
 ]

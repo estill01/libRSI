@@ -75,6 +75,11 @@ package ID. Use it only if your measurements correspond to that boundary.
 The scanner visits local subdirectories directly. It never follows paths
 from workspace membership, dependencies, imports or declared entry points.
 
+To investigate a registered operation, give [prepare_operation](tuning-operation.md)
+the same report, an explicit implementation version and a host callback.
+The supplied JavaScript example validates both the decoded data and the
+amount of work saved.
+
 ## Scope, identity and privacy
 
 The scanner uses descriptor-relative access on supported systems. It rejects

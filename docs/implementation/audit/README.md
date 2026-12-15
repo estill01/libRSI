@@ -31,7 +31,7 @@ Of 773 distinct named checks, 468 appear in those reports. For 227 of 394 criter
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. D-09, D-10, D-11, E-12, R-01, X-03, X-04
+1. D-11, E-12, R-01, X-03, X-04
 2. R-02, X-05
 3. R-03
 
@@ -108,8 +108,8 @@ Wave | Task | Needs | State | Effect
 5 | [X-03](#x-03) Obtain independent field outcomes | X-01, H-18 | external | untested
 6 | [D-08](#d-08) Challenge recommendations on fresh workload and cost panels | D-04, E-05 | checked | not applicable
 6 | [X-05](#x-05) Decide transfer scope | X-03, X-04 | planned | untested
-7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | active | not applicable
-7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | active | not applicable
+7 | [D-09](#d-09) Start from bounded local observations | D-08, D-02 | checked | not applicable
+7 | [D-10](#d-10) Connect an independently implemented operation | D-08, D-07 | checked | not applicable
 8 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, D-06, D-07, D-08, D-09, D-10, D-11, E-02, E-04, E-05, E-06, E-07, E-11, E-12, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, R-01, R-04, R-05, R-06, R-07, R-08, X-01, X-02 | planned | not applicable
 9 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
@@ -1250,9 +1250,19 @@ Related work includes B46, B47, B48.
 
 Observe an explicitly registered function, minimize and bound local retention and convert one window into an authorized experiment. Preserve caller behavior and stop on contradictory evidence.
 
-Baseline equivalence does not establish independent correctness.
+Capture holds approved input and answer snapshots locally. Replaying the same answers only establishes compatibility. Independence requires fresh host evidence. Running calls remain cooperative.
 
 Related work includes B36, B46.
+
+- [`capture`](../../../src/librsi/tuning/capturing.py#L395)
+- [`Capture.prepare`](../../../src/librsi/tuning/capturing.py#L334)
+- [`tuning-capture.md`](../../../docs/tuning-capture.md)
+- [`test_capture_replays_pre_call_inputs_and_original_answers_on_a_frozen_split`](../../../tests/test_tuning_capture.py#L25)
+- [`test_no_hooks_payload_serialization_or_silent_omissions`](../../../tests/test_tuning_capture.py#L108)
+- [`test_failure_and_contradictory_duplicate_do_not_leave_bad_evidence`](../../../tests/test_tuning_capture.py#L155)
+- [`test_cancel_while_planning_cannot_deliver_a_trial`](../../../tests/test_tuning_capture.py#L250)
+- [`test_aggregate_quota_reserves_inputs_and_releases_a_rejected_answer`](../../../tests/test_tuning_capture.py#L431)
+- [`test_native_impact_receives_only_fresh_families_and_can_veto_a_fast_replay`](../../../tests/test_tuning_capture.py#L383)
 
 ### D-10
 
@@ -1260,9 +1270,17 @@ Related work includes B36, B46.
 
 Send only a typed configuration and one input to a registered operation. Validate replies and qualify against host-owned criteria. Demonstrate outside Python.
 
-The operator owns transport authorization, timeout and disclosure.
+The JavaScript demonstration saved 84 bytes per synthetic log. The host owns transport authority, timeouts, disclosure and independent scoring. Matching a request hash does not authenticate a service.
 
 Related work includes B36, B46.
+
+- [`prepare_operation`](../../../src/librsi/tuning/operation.py#L114)
+- [`tuning-operation.md`](../../../docs/tuning-operation.md)
+- [`operation_tuning.py`](../../../examples/operation_tuning.py)
+- [`test_workspace_ranking_delivers_only_the_validated_point_and_a_fresh_input`](../../../tests/test_tuning_operation.py#L48)
+- [`test_request_digest_refuses_a_crossed_reply_before_the_judge_sees_it`](../../../tests/test_tuning_operation.py#L138)
+- [`test_verification_charges_fixed_control_and_preserves_hidden_panels`](../../../tests/test_tuning_operation.py#L250)
+- [`test_fixed_javascript_encoder_qualifies_after_independent_round_trip`](../../../tests/test_tuning_operation.py#L298)
 
 ### D-11
 

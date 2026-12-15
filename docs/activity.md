@@ -51,6 +51,10 @@ Pass `application=understand(directory)` to `rank` to attach
 Application labels, filenames and aggregate usage can still be sensitive.
 Keep the resulting report local unless there is explicit authority to share.
 
+A [bounded replay window](tuning-capture.md) can also feed this meter
+when you have permission to collect actual calls and their answers.
+The meter itself keeps only aggregates.
+
 The meter is thread-safe and bounded by operation count. Use
 `meter.snapshot(reset=True)` for an atomic rotation. A call belongs to
 the window in which it finishes. New labels beyond capacity, counter

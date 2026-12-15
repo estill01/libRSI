@@ -130,6 +130,11 @@ provenance. Keep these and any exported result private unless authorized.
 The checks cannot discover hidden mutation in a closure or a remote
 dependency. Version changes explicitly and review them before registration.
 
+If you already have representative traffic and permission to retain a few
+examples in memory, [capture a replay window](tuning-capture.md) around
+one function. A separate planning step keeps observation and experimentation
+independently controllable.
+
 Follow [the project example](tuning-project.md) to use existing tests as
 vetoes and select one of several measured leads. Find candidates with
 [application inspection](understand.md),
@@ -138,4 +143,5 @@ vetoes and select one of several measured leads. Find candidates with
 See the [replaceable provider example](tuning-providers.md) for local
 proposals from typed computations, a model and a worker using the same
 independent qualification. [Mixed workspace inspection](tuning-workspace.md)
-can locate named operations outside Python.
+can locate named operations outside Python. Use a [host-owned operation
+adapter](tuning-operation.md) to compare settings across that boundary.

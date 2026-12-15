@@ -1,0 +1,152 @@
+# Capture one local replay window
+
+Use `capture` when a trusted synchronous Python function already receives
+representative calls and it is safe to run those inputs again. Only calls
+through the returned wrapper are observed. No global hook is installed.
+Calling the original function bypasses collection.
+
+**Authorize data collection first.** The wrapper keeps copies of complete
+inputs and successful answers in process memory. Do not wrap calls carrying
+credentials, personal data or other information that you lack permission
+to retain and replay. Choose a short window and a stable public operation
+name. For aggregate timing alone, use [Activity](activity.md).
+
+## Collect, inspect, then authorize replay
+
+This example compares two ways to select a maximum from a nonempty list
+of integers. The caller supplies each original input once. The wrapper
+keeps the existing function's result as the expected answer.
+
+```python
+from typing import Literal
+
+from librsi.tuning import capture
+
+
+def highest(values, *, method: Literal["sort", "scan"] = "sort"):
+    return sorted(values)[-1] if method == "sort" else max(values)
+
+
+observed = capture(highest, capacity=6, max_bytes=64 * 1024)
+for n in (24, 31, 48, 52, 67, 79):
+    answer = observed(list(range(n, 0, -1)))
+    assert answer == n
+
+window = observed.summary()
+assert window["accepted"] == 6 and window["dropped"] == 0
+trial = observed.prepare()
+print(trial.plan["maximum_calls"], trial.plan["budget"])
+```
+
+Here the six ordinary calls fill the window. Planning calls neither the
+function nor a scorer. Review the proposed cost. Only the following call
+authorizes additional work.
+
+```python
+recommendation = trial.run()
+print(recommendation.config, recommendation.result.resource_usage)
+```
+
+The default timing comparison permits up to 36 **additional** function
+calls. Both settings run three times on each of four development inputs,
+then the baseline and finalist run three times on each of two held-out
+inputs. A missing recommendation means keep the baseline. Tiny timing
+differences depend on host and workload. Nothing is deployed or trained.
+
+## Choose the evidence
+
+Replay checks compatibility with previously observed behavior. It can
+preserve a bug. Every answer must match on every repeat, including the
+result type. A custom scorer receives a separate copy of the case and
+cannot remove this check. For a single positional argument use
+`case.value`. For any call use `args, kwargs = case.arguments()`.
+
+Named keyword-only `Literal` defaults provide an automatic finite menu.
+For other supported arguments, supply a space at collection time, for
+example `capture(highest, space={"method": ["sort", "scan"]})`. Calls that
+explicitly set a tuning argument, even to its default, are forwarded and
+excluded. Keep operational permissions outside the menu. With an inspected
+`project=Project.inspect(directory)`, the wrapper verifies the registered
+function and uses its inspected component name. Literal project tests
+remain separate regression checks.
+
+Pass `group="account"` when an argument named `account` identifies related
+requests. Group values must be normalized nonempty strings or integers.
+An integer and its decimal text identify the same family. By default each
+distinct input is its own family. The first appearance of each family
+sets the order. The last third of families, at least two, are held out.
+Collect at least four distinct families. Correlated calls, short windows,
+early cutoffs and dropped cases can bias this sample. The split alone
+cannot establish independence or representativeness.
+
+For independent confirmation, provide fresh host answers and an
+`ImpactPolicy` **before** replay. This separate example uses the same
+function as above and six new calls. The prices are illustrative.
+
+```python
+from librsi.autonomous import ImpactPolicy
+from librsi.tuning import Case
+
+next_window = capture(highest, capacity=6)
+for n in (11, 13, 15, 17, 19, 21):
+    next_window(list(range(n)))
+
+policy = ImpactPolicy(uses=1000, value_per_unit=1e-9, compute_unit_cost=1e-6)
+verified_trial = next_window.prepare(
+    verification=[Case([2, 9, 4], 9), Case([-3, -7, -2], -2)],
+    impact=policy,
+)
+assert verified_trial.plan["maximum_calls"] == 48
+```
+
+Only a qualified winner reaches verification. A failure there withholds
+the recommendation. You can supply a mapping from panel names to case
+sequences. Every panel needs fresh, disjoint groups. A declared grouping
+argument also determines verification groups. Keep these inputs out of
+prior calls, tuning, prompts and development. Each new window is local
+and has no history of earlier windows.
+
+## Inspect omissions and ownership
+
+* `summary()` reports counts, state and retained payload bytes. It contains
+  no inputs, answers, family labels or exception messages. `observed.activity`
+  records durations and failures of admitted calls, including duplicates.
+  To compare several operations, pass a shared `activity=Activity()`, use
+  distinct names, then call `select(meter, trials)`.
+* Capacity defaults to 32 unique examples and may range from 4 to 4,096.
+  The payload quota defaults to 1 MiB and can reach 8 MiB. It sums the
+  sizes of built-in values and containers using `sys.getsizeof`, including
+  pending inputs. Bookkeeping, temporary copies, host memory and later
+  trial storage are outside this quota. The combined study, including
+  verification, also has the [native limits](tuning.md).
+* Inputs are copied before dispatch and answers before returning them.
+  Use finite built-in numbers, booleans, strings, bytes, `None`, lists,
+  tuples and dictionaries with plain string keys. Deep structures,
+  cycles, repeated container references and arbitrary objects are
+  unsupported. The wrapper calls no object copy or serialization hooks.
+* `duplicates` do not buy extra evidence. Contradictory answers or changed
+  code or defaults invalidate the window. `after_capacity` counts later
+  calls beyond the cutoff. They still run normally. Overlapping duplicate
+  inputs and requests arriving while all slots are reserved count as
+  `overlap`. Concurrent distinct inputs retain admission order even if
+  they finish in a different order.
+* `unsupported`, `too_large`, `failed`, `overlap` and `activity_dropped`
+  contribute to `dropped`. A host exception propagates unchanged. No
+  failed example is retained. If any omissions occurred, collect a new
+  window or review the omissions and explicitly use
+  `prepare(allow_partial=True)`. This cannot override stale code,
+  conflicting answers or the required independent groups.
+* Wait for admitted calls to finish before preparing. Once native planning
+  begins, the handoff consumes the window, even if planning fails or
+  reports insufficient budget. Before handoff, `observed.cancel()` clears
+  stored examples and ignores late completions. It cannot stop host code.
+  After handoff use `trial.cancel()` and release references to the trial.
+  Cancellation stops further dispatch. Python provides no secure memory
+  erasure. Further wrapper calls still invoke the original function.
+
+Use pure deterministic functions with stable defaults and dependencies.
+The wrapper cannot detect every closure, global or external change. The
+native study uses a temporary local profile and keyed case identities.
+Names, options, metrics and policy metadata may still be sensitive.
+Trusted functions and scorers run with the host's permissions and see
+the values they process. Keep their side effects and logs under control.
