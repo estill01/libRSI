@@ -1334,7 +1334,9 @@ class _DecodeCache:
         payload = _read_json(serialized)
         if not isinstance(payload, Mapping):
             raise ValueError("serialized semantic record must contain a JSON object")
-        return self.decode(payload)
+        # Only this parser produces plain JSON values with checked string
+        # keys. A later decode(mapping) on the same cache must not assume that.
+        return _record_from_dict(payload, _ParsedCache(self.records, len(serialized)))
 
     def fingerprint(self, value: Any) -> bytes:
         value_type = type(value)
@@ -1372,6 +1374,30 @@ class _DecodeCache:
         if len(self.scalars) < 512 and len(scalar) <= 256:
             self.scalars[key] = result
         return result
+
+
+class _ParsedCache(_DecodeCache):
+    """Hash the complete parsed envelope, including metadata, in one native pass."""
+
+    def __init__(self, records: dict[bytes, SemanticRecord], characters: int) -> None:
+        super().__init__()
+        self.records = records
+        # Nested records would otherwise re-encode a large leaf once per
+        # ancestor. After a few input lengths, use the memoized tree walk for
+        # the remainder of this document, including all recursive calls.
+        self._remaining = 4 * characters
+
+    def fingerprint(self, value: Any) -> bytes:
+        if self._remaining > 0:
+            try:
+                text = _dump_prepared(value)
+            except RecursionError:
+                self._remaining = 0
+            else:
+                self._remaining -= len(text)
+                # The prefix distinguishes this key from a 32-byte tree hash.
+                return b"J" + hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
+        return super().fingerprint(value)
 
 
 def _record_from_dict(payload: Mapping[str, Any], cache: _DecodeCache) -> SemanticRecord:

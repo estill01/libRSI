@@ -6589,7 +6589,8 @@
         "H-102",
         "H-103",
         "H-104",
-        "H-105"
+        "H-105",
+        "H-106"
       ],
       "state": "planned",
       "links": [
@@ -6676,12 +6677,33 @@
         "H-102",
         "H-103"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "AUD-009"
       ],
       "acceptance": "Reuse exact parsed documents without recursively hashing each scalar. Preserve typed metadata, revalidate changed content even under a repeated root and keep arbitrary user mappings on the checked path.",
       "limit": "The optimization may use only parser-owned values and keys for the duration of one read. Bound work on deep hierarchies.",
+      "refs": [
+        "src/librsi/records.py",
+        "tests/test_record_reading.py",
+        "tests/test_record_reading.py::test_large_parsed_measurement_does_not_hash_each_bin",
+        "tests/test_record_reading.py::test_exact_parsed_content_can_repeat_but_a_claimed_root_cannot_hide_a_changed_row",
+        "tests/test_record_reading.py::test_parser_reuse_does_not_weaken_validation_for_caller_owned_mappings",
+        "tests/test_record_reading.py::test_deep_record_chains_bound_repeated_json_work_and_validate_the_leaf"
+      ],
+      "effect": "not applicable"
+    },
+    "H-106": {
+      "title": "Persist a workflow update in one checked runtime transaction",
+      "needs": [
+        "H-105"
+      ],
+      "state": "planned",
+      "links": [
+        "AUD-009"
+      ],
+      "acceptance": "Check each new event by strict deterministic replay, re-read stored projections before commit, preserve accepted duplicates and stop at conflicting or damaged rows. Cover reopening, multi-run updates, cancellation, concurrent handles and replaceable backends. Bound prefix reads per update.",
+      "limit": "A batch may commit only already produced transitions. Never hold a database lock across callbacks or infer that a host effect completed.",
       "refs": [],
       "effect": "not applicable"
     }
