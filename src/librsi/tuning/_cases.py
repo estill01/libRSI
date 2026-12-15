@@ -79,6 +79,10 @@ class Case:
         return (self.value,), {}
 
 
+def _record_key(key: Any) -> bool:
+    return type(key) is str or (type(key) is int and key.bit_length() <= 1024)
+
+
 def _safe(value: Any, limit: list[int], depth: int = 0) -> None:
     # Avoid executing arbitrary serialization or copy hooks. Bounded built-in
     # literals can be copied independently for every candidate and scorer.
@@ -97,8 +101,8 @@ def _safe(value: Any, limit: list[int], depth: int = 0) -> None:
             _safe(item, limit, depth + 1)
     elif kind is dict:
         for key, item in value.items():
-            if type(key) is not str:
-                raise ValueError("case mappings require string keys")
+            if not _record_key(key):
+                raise ValueError("case mappings require string or bounded integer keys")
             _safe(key, limit, depth + 1)
             _safe(item, limit, depth + 1)
     else:
@@ -110,7 +114,10 @@ def _safe(value: Any, limit: list[int], depth: int = 0) -> None:
 def _canonical(value: Any) -> Any:
     # Refuse to count reordered keys or list/tuple coercion as independent evidence.
     if isinstance(value, dict):
-        return ("map", tuple((k, _canonical(value[k])) for k in sorted(value)))
+        # Keep text-only commitments byte-for-byte compatible. Order mixed
+        # keys by type first so numeric identifiers never become text.
+        ordered = sorted(value, key=lambda k: (type(k) is str, k))
+        return ("map", tuple((k, _canonical(value[k])) for k in ordered))
     if isinstance(value, (tuple, list)):
         return ("items", tuple(_canonical(x) for x in value))
     if type(value) is float:

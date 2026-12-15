@@ -164,7 +164,9 @@ the defined **group** as one use.
   verification, also has the [native limits](tuning.md).
 * Inputs are copied before dispatch and answers before returning them.
   Use finite built-in numbers, booleans, strings, bytes, `None`, lists,
-  tuples and dictionaries with plain string keys. Deep structures,
+  tuples and dictionaries with plain string or bounded integer keys
+  (up to 1,024 bits). A local dictionary can use both kinds at once.
+  No conversion to JSON text occurs. Deep structures,
   cycles, repeated container references and arbitrary objects are
   unsupported. The wrapper calls no object copy or serialization hooks.
 * `duplicates` increase frequency only when replaying one call represents

@@ -5430,7 +5430,7 @@
       "needs": [
         "H-84"
       ],
-      "state": "planned",
+      "state": "checked",
       "links": [
         "B36",
         "B46",
@@ -5439,7 +5439,19 @@
       ],
       "acceptance": "Accept bounded integer record keys alongside strings without aliasing literal types, invalidating earlier supported identities or loosening the external JSON contract.",
       "limit": "Boolean, unbounded and custom keys are unsupported.",
-      "refs": [],
+      "refs": [
+        "src/librsi/tuning/_cases.py",
+        "src/librsi/tuning/capturing.py",
+        "tests/test_tuning_local_records.py",
+        "docs/tuning.md",
+        "docs/tuning-capture.md",
+        "tests/test_tuning_capture.py::test_invalid_group_or_literal_tree_cannot_supply_an_example",
+        "tests/test_tuning_operation.py::test_wire_rejects_ambiguous_nonportable_oversized_and_extra_fields",
+        "tests/test_tuning_local_records.py::test_indexed_answers_survive_capture_qualification_and_private_replay",
+        "tests/test_tuning_local_records.py::test_input_exposure_ignores_order_preserving_preexisting_text_commitments",
+        "tests/test_tuning_local_records.py::test_no_implicit_key_coercion_on_capture_or_native_cases",
+        "tests/test_tuning_local_records.py::test_equivalent_numeric_keys_are_wrong_answers_and_cannot_cross_json"
+      ],
       "effect": "not applicable"
     },
     "X-09": {

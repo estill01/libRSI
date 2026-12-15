@@ -18,7 +18,7 @@ from ..identity import FrozenMap
 from ..resources import Cancelled
 from ..search import Space
 from ._binding import _shape, bind_function, signature
-from ._cases import Case, _canonical, _commit, family, group_argument
+from ._cases import Case, _canonical, _commit, _record_key, family, group_argument
 from ._regressions import normalize
 from .activity import Activity, _label
 from .project import Project
@@ -72,7 +72,7 @@ def _snapshot(value: Any, available: int) -> tuple[Any, int]:
         if kind is dict:
             result = {}
             for key, item in x.items():
-                if type(key) is not str:
+                if not _record_key(key):
                     raise TypeError
                 charge(getsizeof(key))
                 result[key] = copy(item, depth + 1)

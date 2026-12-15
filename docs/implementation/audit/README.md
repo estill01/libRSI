@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1398 distinct tests across the reviews and work register, including 538 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1404 distinct tests across the reviews and work register, including 542 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -37,17 +37,17 @@ Earlier selections include [39 passing cases on `267148e`](evidence/focused-2671
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 1074 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 1078 distinct named checks, 468 appear in those reports. For 198 of 394 criteria, every named check has a record. For 68 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward each step. A local task can proceed when all its dependencies are complete. Independent input is needed for external work.
 
-**Locally actionable** · D-26, D-27, H-86, H-87, X-11
+**Locally actionable** · D-26, H-86, H-87, X-11
 
 **Awaiting independent input** · X-03, X-04
 
-1. D-26, D-27, H-86, H-87, X-03, X-04, X-11
+1. D-26, H-86, H-87, X-03, X-04, X-11
 2. R-24, X-05
 3. R-02
 4. R-03
@@ -238,7 +238,7 @@ Wave | Task | Needs | State | Effect
 28 | [H-61](#h-61) Validate each serving alternative on the requests it can receive | H-60 | checked | not applicable
 28 | [H-84](#h-84) Compare observable Python answers and defaults consistently | H-60, D-14 | checked | not applicable
 29 | [D-26](#d-26) Collect and price several approved operations in one fresh workflow | D-12, D-21, D-22, H-84, H-85 | planned | not applicable
-29 | [D-27](#d-27) Handle local integer-indexed records with stable evidence identities | H-84 | planned | not applicable
+29 | [D-27](#d-27) Handle local integer-indexed records with stable evidence identities | H-84 | checked | not applicable
 29 | [R-20](#r-20) Rebuild and consume the public API after field and monitoring corrections | H-53, H-54, H-55, H-56, H-58, H-59, H-60, H-61, D-20, E-30, R-19 | checked | not applicable
 30 | [E-27](#e-27) Measure lookup costs on the same data in isolated builds | E-26, R-20 | measured | mixed
 30 | [E-28](#e-28) Check the value of a frozen recommendation on a fresh application panel | D-20, H-54, H-59, E-26, R-20 | measured | adverse
@@ -3681,8 +3681,8 @@ A declared input argument connects project tests and requests. Arbitrary host la
 
 Related work includes EVA-012, DSC-016, DSC-089.
 
-- [`grouped`](../../../src/librsi/tuning/_cases.py#L194)
-- [`freeze_calls`](../../../src/librsi/tuning/_cases.py#L277)
+- [`grouped`](../../../src/librsi/tuning/_cases.py#L201)
+- [`freeze_calls`](../../../src/librsi/tuning/_cases.py#L284)
 - [`test_capture_keeps_project_families_out_of_each_split`](../../../tests/test_tuning_project_families.py#L63)
 - [`test_pilot_and_later_panels_cannot_reuse_related_project_checks`](../../../tests/test_tuning_project_families.py#L82)
 - [`test_explicit_grouping_applies_to_keywords_defaults_and_caller_labels`](../../../tests/test_tuning_project_families.py#L118)
@@ -3905,6 +3905,18 @@ Accept bounded integer record keys alongside strings without aliasing literal ty
 Boolean, unbounded and custom keys are unsupported.
 
 Related work includes B36, B46, EVA-011, EVA-012.
+
+- [`_cases.py`](../../../src/librsi/tuning/_cases.py)
+- [`capturing.py`](../../../src/librsi/tuning/capturing.py)
+- [`test_tuning_local_records.py`](../../../tests/test_tuning_local_records.py)
+- [`tuning.md`](../../../docs/tuning.md)
+- [`tuning-capture.md`](../../../docs/tuning-capture.md)
+- [`test_invalid_group_or_literal_tree_cannot_supply_an_example`](../../../tests/test_tuning_capture.py#L449)
+- [`test_wire_rejects_ambiguous_nonportable_oversized_and_extra_fields`](../../../tests/test_tuning_operation.py#L158)
+- [`test_indexed_answers_survive_capture_qualification_and_private_replay`](../../../tests/test_tuning_local_records.py#L24)
+- [`test_input_exposure_ignores_order_preserving_preexisting_text_commitments`](../../../tests/test_tuning_local_records.py#L71)
+- [`test_no_implicit_key_coercion_on_capture_or_native_cases`](../../../tests/test_tuning_local_records.py#L88)
+- [`test_equivalent_numeric_keys_are_wrong_answers_and_cannot_cross_json`](../../../tests/test_tuning_local_records.py#L97)
 
 ### X-09
 

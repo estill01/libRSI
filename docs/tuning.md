@@ -90,7 +90,8 @@ application is changed.
   Wrap an incompatible implementation behind that public signature.
   Use `Case.call((a, b), {"mode": 1},
   expected=answer)` for several arguments. Simple built-in literals,
-  string-keyed dictionaries and bytes are supported, with bounded depth
+  dictionaries with plain string or integer keys and bytes are supported,
+  with bounded depth
   and total size. Every call receives a fresh copy.
 * Set `group` on each case to keep related inputs together. Or pass
   `prepare(..., group="account")` to derive labels from that input
@@ -103,6 +104,10 @@ application is changed.
   With arbitrary case labels alone the library can only check project
   tests for matching inputs. The host is responsible for related groups.
   A change of grouping argument changes the saved measurement contract.
+* Integer keys are limited to 1,024 bits. A local part number `7` and the
+  string `"7"` remain distinct. Boolean, floating and custom keys are
+  rejected. The [JSON operation adapter](tuning-operation.md) still requires
+  string keys. Reordering a dictionary cannot buy an independent example.
 * Omit
   `qualification` to hold out the last third of unique groups, at least
   two, in first occurrence order. Each side needs two groups at minimum.

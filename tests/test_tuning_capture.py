@@ -458,7 +458,7 @@ def test_invalid_group_or_literal_tree_cannot_supply_an_example():
     deep: Any = 1
     for _ in range(40):
         deep = [deep]
-    for tree in (cycle, deep, {1: "key"}, (b"hello", set[int]())):
+    for tree in (cycle, deep, {1.0: "key"}, (b"hello", set[int]())):
         assert nested(tree) is tree
     assert nested.summary()["unsupported"] == 4
     assert nested.summary()["bytes"] == 0
