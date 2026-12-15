@@ -155,7 +155,12 @@ tickets can be evaluated in parallel, and `search(..., workers=N)` uses
 threaded batches with deterministic result ordering. Keep the same batch
 width when reproducing an experiment. Use thread-safe evaluators.
 Cancellation is cooperative through `ledger.cancel()`. A running external
-operation needs its own cancellation or timeout support.
+operation needs its own cancellation or timeout support. The search session
+checks the billed strategy's ledger before accepting each returned score,
+including delayed `tell()` calls and parallel answers. A cancelled or expired
+branch retains its charge. A late score cannot influence the next proposal
+or enter a saved checkpoint. An answer already accepted and durably saved
+before cancellation can still be recovered.
 
 The coordinator saves pending ticket identities before charging, then
 records outcomes atomically. Resume reconstructs the portfolio and forecasts

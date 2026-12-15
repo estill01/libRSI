@@ -460,16 +460,20 @@
       "src/librsi/resources/ledger.py::Ledger.resume",
       "src/librsi/search/engine.py::SearchSession._restore",
       "src/librsi/search/engine.py::SearchSession._issue",
-      "src/librsi/autonomous/journal.py::Journal.save"
+      "src/librsi/autonomous/journal.py::Journal.save",
+      "src/librsi/search/engine.py::SearchSession._completed"
     ],
     "tests": [
       "tests/test_search_engine.py::test_interrupt_pending_provider_restores_exact_ticket_and_last_charge",
       "tests/test_search_engine.py::test_resume_partly_completed_parallel_batch",
       "tests/test_audit_controls.py::test_interrupted_search_never_reissues_work_from_a_stopped_branch",
-      "tests/test_contextual_profile.py::test_contextual_profile"
+      "tests/test_contextual_profile.py::test_contextual_profile",
+      "tests/test_search_branch_completion.py::test_final_score_from_a_stopped_strategy_is_neither_applied_nor_saved",
+      "tests/test_search_branch_completion.py::test_manual_tell_after_parent_cancellation_does_not_update_portfolio",
+      "tests/test_search_branch_completion.py::test_previously_saved_peer_answer_survives_later_branch_cancellation"
     ],
     "verdict": "covered",
-    "finding": "Search recovery replays observations and restores pending tickets under the original invoices. Tests complete a partially observed parallel batch without new charges, reject work on stopped branches and resume a qualified selector decision from its saved digest with an exact evaluation count.",
+    "finding": "Search recovery replays observations and restores pending tickets under the original invoices. Tests complete a partially observed parallel batch without new charges, reject work on stopped branches and resume a qualified selector decision from its saved digest with an exact evaluation count. Search now rejects a late score from a cancelled or expired branch while preserving the charge and a previously saved peer answer.",
     "gap": ""
   },
   "ECO-011": {

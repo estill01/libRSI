@@ -612,7 +612,7 @@ Define a common, stateful search strategy interface. Multiple strategies, feedba
 
 Native and custom proposers receive a common SearchContext containing observations, pending exclusions, seed and shared ledger. A provider sees the remaining allowance decrease after each trial. Manual iteration rejects a copied ticket or an out-of-order observation.
 
-**Implementation** — [`Strategy`](../../../src/librsi/search/records.py#L97), [`SearchContext`](../../../src/librsi/search/records.py#L79), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L435)
+**Implementation** — [`Strategy`](../../../src/librsi/search/records.py#L97), [`SearchContext`](../../../src/librsi/search/records.py#L79), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L441)
 
 **Assertions** — [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_mutation_crossover_local_and_constraint_variants`](../../../tests/test_search_engine.py#L353)
 
@@ -640,7 +640,7 @@ Support iterative proposal, observation and search-state updates. Multiple strat
 
 Each accepted score updates strategy history and earns a gain against the current incumbent. Only a better score becomes the new incumbent. Tests check an exact one-unit reward, the use of transferred history and rejection of saved forecasts or selector settings inconsistent with replayed observations.
 
-**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L312), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248)
+**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L318), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248)
 
 **Assertions** — [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_rederive_policy_and_forecast_even_after_outer_checksum_changes`](../../../tests/test_search_engine.py#L499)
 
@@ -668,7 +668,7 @@ Support discovery of previously unspecified search dimensions. Multiple strategi
 
 An authorized discovery can add a parameter conditioned on an existing dimension. The regression reopens its pending ticket, records the result and reopens the completed search without double charging. Disabled discovery, redefinition and invalid parent references are rejected.
 
-**Implementation** — [`Space.extend`](../../../src/librsi/search/space.py#L211), [`_decode_dimensions`](../../../src/librsi/search/space.py#L147), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L158), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L312), [`search_proposal`](../../../src/librsi/reasoning/inference.py#L111)
+**Implementation** — [`Space.extend`](../../../src/librsi/search/space.py#L211), [`_decode_dimensions`](../../../src/librsi/search/space.py#L147), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L158), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L318), [`search_proposal`](../../../src/librsi/reasoning/inference.py#L111)
 
 **Assertions** — [`test_unlisted_dimensions_require_authorization_and_survive_restart`](../../../tests/test_search_engine.py#L251), [`test_discovered_child_survives_issue_observation_and_restart`](../../../tests/test_audit_core.py#L371), [`test_model_proposal_resolves_conditions_against_existing_space`](../../../tests/test_audit_core.py#L416)
 
@@ -696,7 +696,7 @@ Support parallel and sequential search strategies. Multiple strategies, feedback
 
 A two-worker barrier forces concurrent evaluation and assertions require results in issue order. Sequential ticket handling rejects out-of-order feedback. Restarting a partly observed batch restores the other three tickets and keeps the original four evaluation charges.
 
-**Implementation** — [`search`](../../../src/librsi/search/engine.py#L489), [`SearchSession._batch`](../../../src/librsi/search/engine.py#L443), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L435)
+**Implementation** — [`search`](../../../src/librsi/search/engine.py#L499), [`SearchSession._batch`](../../../src/librsi/search/engine.py#L452), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L441)
 
 **Assertions** — [`test_parallel_evaluations_accept_in_issue_order`](../../../tests/test_search_engine.py#L173), [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_resume_partly_completed_parallel_batch`](../../../tests/test_search_engine.py#L455)
 
@@ -708,13 +708,13 @@ A two-worker barrier forces concurrent evaluation and assertions require results
 
 Support search checkpoints, continuation and cancellation. Multiple strategies, feedback, restart, Pareto and abstention tests pass
 
-The continued search matches the uninterrupted result root. A pending paid proposal resumes with one model call and one evaluation. Cancellation stops new work, and a cancelled or expired child account cannot redispatch a restored ticket. Changed request identity or feedback invalidates the checkpoint.
+The continued search matches the uninterrupted result root. A pending paid proposal resumes with one model call and one evaluation. Cancellation stops new work, and a cancelled or expired child account cannot redispatch a restored ticket. Changed request identity or feedback invalidates the checkpoint. Search now rejects a late score from a cancelled or expired branch while preserving the charge and a previously saved peer answer.
 
-**Implementation** — [`SearchSession._save`](../../../src/librsi/search/engine.py#L250), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L158), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L295), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335)
+**Implementation** — [`SearchSession._save`](../../../src/librsi/search/engine.py#L250), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L158), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L295), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340), [`SearchSession._completed`](../../../src/librsi/search/engine.py#L312)
 
-**Assertions** — [`test_checkpoint_recovery_rejects_drift_and_changed_observations`](../../../tests/test_search_engine.py#L210), [`test_interrupt_pending_provider_restores_exact_ticket_and_last_charge`](../../../tests/test_search_engine.py#L421), [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_interrupted_search_never_reissues_work_from_a_stopped_branch`](../../../tests/test_audit_controls.py#L117)
+**Assertions** — [`test_checkpoint_recovery_rejects_drift_and_changed_observations`](../../../tests/test_search_engine.py#L210), [`test_interrupt_pending_provider_restores_exact_ticket_and_last_charge`](../../../tests/test_search_engine.py#L421), [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152), [`test_interrupted_search_never_reissues_work_from_a_stopped_branch`](../../../tests/test_audit_controls.py#L117), [`test_final_score_from_a_stopped_strategy_is_neither_applied_nor_saved`](../../../tests/test_search_branch_completion.py#L20), [`test_manual_tell_after_parent_cancellation_does_not_update_portfolio`](../../../tests/test_search_branch_completion.py#L67), [`test_previously_saved_peer_answer_survives_later_branch_cancellation`](../../../tests/test_search_branch_completion.py#L80)
 
-[Historical records](graph.html#SRC-008) · 3 of 4 checks recorded · 0 with matching files
+[Historical records](graph.html#SRC-008) · 3 of 7 checks recorded · 0 with matching files
 
 ### SRC-009
 
@@ -724,7 +724,7 @@ Implement candidate deduplication and equivalence detection. Multiple strategies
 
 The host can exclude incumbents and map distinct configurations to one equivalence key. The grid test accepts only four feasible equivalence classes after exclusions. The resumed search visits sixteen distinct points, and outstanding tickets remain distinct through a batch restart.
 
-**Implementation** — [`SearchSession._key`](../../../src/librsi/search/engine.py#L287), [`SearchSession._eligible`](../../../src/librsi/search/engine.py#L290), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335)
+**Implementation** — [`SearchSession._key`](../../../src/librsi/search/engine.py#L287), [`SearchSession._eligible`](../../../src/librsi/search/engine.py#L290), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340)
 
 **Assertions** — [`test_budget_pareto_equivalence_and_explicit_abstention`](../../../tests/test_search_engine.py#L109), [`test_checkpoint_recovery_rejects_drift_and_changed_observations`](../../../tests/test_search_engine.py#L210), [`test_resume_partly_completed_parallel_batch`](../../../tests/test_search_engine.py#L455)
 
@@ -738,7 +738,7 @@ Implement multi-objective optimization and Pareto frontier maintenance. Multiple
 
 The frontier retains incomparable configurations and both alternatives with equal nondominated scores. Dominated trials are removed and the lexicographic best is checked separately. Inconsistent score lengths fail both observation and Pareto ranking.
 
-**Implementation** — [`pareto`](../../../src/librsi/search/records.py#L60), [`SearchResult.front`](../../../src/librsi/search/records.py#L126), [`SearchResult.best`](../../../src/librsi/search/records.py#L130), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L312)
+**Implementation** — [`pareto`](../../../src/librsi/search/records.py#L60), [`SearchResult.front`](../../../src/librsi/search/records.py#L126), [`SearchResult.best`](../../../src/librsi/search/records.py#L130), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L318)
 
 **Assertions** — [`test_budget_pareto_equivalence_and_explicit_abstention`](../../../tests/test_search_engine.py#L109), [`test_rederive_policy_and_forecast_even_after_outer_checksum_changes`](../../../tests/test_search_engine.py#L499), [`test_ticket_binding_manual_iteration_and_cancellation`](../../../tests/test_search_engine.py#L152)
 
@@ -752,7 +752,7 @@ Support explicit abstention when no justified candidate exists. Multiple strateg
 
 A custom method returning None produces an abstained result with no best trial. Grid exhaustion and budget exhaustion have separate outcomes. The native bridge raises Abstained when no development candidates remain or when the adaptive investigation lacks competing candidates.
 
-**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`SearchProposer.propose`](../../../src/librsi/search/bridges.py#L36), [`ProposalBackend.respond`](../../../src/librsi/search/bridges.py#L80)
+**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340), [`SearchProposer.propose`](../../../src/librsi/search/bridges.py#L36), [`ProposalBackend.respond`](../../../src/librsi/search/bridges.py#L80)
 
 **Assertions** — [`test_budget_pareto_equivalence_and_explicit_abstention`](../../../tests/test_search_engine.py#L109), [`test_search_output_remains_proposal_only`](../../../tests/test_search_bridges.py#L27), [`test_native_proposal_bound_to_reasoning_request`](../../../tests/test_search_bridges.py#L55)
 
@@ -766,7 +766,7 @@ Support composition of heterogeneous search strategies. Multiple strategies, fee
 
 A restricted portfolio issues local and evolutionary proposals. Adaptive search allocates across at least four methods, synthesizes reusable hybrids and executes them. The calibration test also attributes three distinct proposals to JAZ, DSPy and GEPA under one search budget.
 
-**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`Hybrid.propose`](../../../src/librsi/search/portfolio.py#L105), [`_invent`](../../../src/librsi/search/portfolio.py#L133), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335)
+**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`Hybrid.propose`](../../../src/librsi/search/portfolio.py#L105), [`_invent`](../../../src/librsi/search/portfolio.py#L133), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340)
 
 **Assertions** — [`test_mutation_crossover_local_and_constraint_variants`](../../../tests/test_search_engine.py#L353), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_native_discovery_lab_qualifies_without_exposing_independent_cases`](../../../tests/test_discovery_lab.py#L15)
 
@@ -810,7 +810,7 @@ Implement autonomous selection of applicable search methods. Assess on unseen ta
 
 The adaptive menu depends on space structure. Tests select a numeric optimizer first on a real space, demonstrate solver abstention for unsupported spaces and switch to grid after learning on a discrete family. The held-out study compares the adaptive menu with four fixed methods.
 
-**Implementation** — [`Portfolio.__init__`](../../../src/librsi/search/portfolio.py#L186), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`Portfolio.__init__`](../../../src/librsi/search/portfolio.py#L186), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_scipy_z3_and_optuna_receive_bounded_structured_assessments`](../../../tests/test_search_engine.py#L279), [`test_revision_drives_native_search`](../../../tests/test_strategy_memory.py#L47), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -824,7 +824,7 @@ Implement adaptive allocation of budget among competing search methods. Assess o
 
 Each issued ticket charges its chosen method under the shared allowance. With equal five-trial budgets, the test changes which method gets the final evaluation as gains flatten. The unseen comparison counts initial measurements and development against every arm’s total allowance.
 
-**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L295), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L295), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_shared_nested_ledger_and_proposal_only_context`](../../../tests/test_search_engine.py#L189), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -838,7 +838,7 @@ Implement contextual multi-armed bandit methods for strategy selection. Assess o
 
 The contextual upper-confidence rule combines observed rewards, a discounted family prior and a count-dependent exploration term. Tests check positive prior weight in a compatible context, zero weight after a family change and a changed allocation when outcomes differ. The held-out comparison includes both cold and transferred selectors. Holding development cost fixed while changing exploration from zero to one to two changes the selected method at the predicted exploration bonus. A pending ticket lowers priority without adding a fictitious observation.
 
-**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L312), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`SearchSession._observe`](../../../src/librsi/search/engine.py#L318), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_exploration_pays_for_untried_methods_at_equal_development_cost`](../../../tests/test_audit_search_paths.py#L14)
 
@@ -866,7 +866,7 @@ Detect stagnation and diminishing returns. Assess on unseen tasks against fixed 
 
 A zero-reward streak stops search after four trials at patience two. Session spending separately checks successive marginal-return bounds, redirects to a funded alternative and distinguishes uncertain returns. A matched-budget study evaluates plateau and exploration policies on held-out seeds.
 
-**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`Policy._checks`](../../../src/librsi/sessions/policies.py#L239), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`trial`](../../../benchmarks/exploration.py#L191), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340), [`Policy._checks`](../../../src/librsi/sessions/policies.py#L239), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`trial`](../../../benchmarks/exploration.py#L191), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_ext_019_diminishing`](../../../tests/test_return_forecasts.py#L133), [`test_exploration_design`](../../../tests/test_exploration_study.py#L16), [`test_retained_exploration`](../../../tests/test_exploration_study.py#L50), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -880,7 +880,7 @@ Promote diversity where search strategies converge prematurely. Assess on unseen
 
 On a plateau the selector rewards less-tried methods. A controlled five-evaluation comparison changes the last method from the numeric optimizer to local search only with stalled scores and the diversity term enabled. The ordinary selector also competes on the same unseen workloads as fixed methods.
 
-**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -894,7 +894,7 @@ Develop adaptive sequences of optimization methods. Assess on unseen tasks again
 
 Feedback from each accepted ticket changes later method ranking. Tests distinguish two schedules after different observations, reproduce the uninterrupted result after restart and reject a rewritten forecast. The unseen comparison retains each arm’s trial sequence and recomputes its best score.
 
-**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L435), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L158), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`compare`](../../../examples/search_portfolio.py#L64)
+**Implementation** — [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340), [`SearchSession.tell`](../../../src/librsi/search/engine.py#L441), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L158), [`Portfolio.ranking`](../../../src/librsi/search/portfolio.py#L248), [`compare`](../../../examples/search_portfolio.py#L64)
 
 **Assertions** — [`test_portfolio_forecasts_and_diversity_change_the_equal_budget_schedule`](../../../tests/test_audit_controls.py#L225), [`test_checkpoint_recovery_rejects_drift_and_changed_observations`](../../../tests/test_search_engine.py#L210), [`test_rederive_policy_and_forecast_even_after_outer_checksum_changes`](../../../tests/test_search_engine.py#L499), [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16)
 
@@ -1946,13 +1946,13 @@ Component deletions identify a candidate saving nine cost units with zero measur
 
 Support checkpointing and continuation of valuable incomplete investigations. Nested accounting reconciles after restart without exceeding caps
 
-Search recovery replays observations and restores pending tickets under the original invoices. Tests complete a partially observed parallel batch without new charges, reject work on stopped branches and resume a qualified selector decision from its saved digest with an exact evaluation count.
+Search recovery replays observations and restores pending tickets under the original invoices. Tests complete a partially observed parallel batch without new charges, reject work on stopped branches and resume a qualified selector decision from its saved digest with an exact evaluation count. Search now rejects a late score from a cancelled or expired branch while preserving the charge and a previously saved peer answer.
 
-**Implementation** — [`Ledger.checkpoint`](../../../src/librsi/resources/ledger.py#L388), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L414), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L158), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L295), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L195)
+**Implementation** — [`Ledger.checkpoint`](../../../src/librsi/resources/ledger.py#L388), [`Ledger.resume`](../../../src/librsi/resources/ledger.py#L414), [`SearchSession._restore`](../../../src/librsi/search/engine.py#L158), [`SearchSession._issue`](../../../src/librsi/search/engine.py#L295), [`Journal.save`](../../../src/librsi/autonomous/journal.py#L195), [`SearchSession._completed`](../../../src/librsi/search/engine.py#L312)
 
-**Assertions** — [`test_interrupt_pending_provider_restores_exact_ticket_and_last_charge`](../../../tests/test_search_engine.py#L421), [`test_resume_partly_completed_parallel_batch`](../../../tests/test_search_engine.py#L455), [`test_interrupted_search_never_reissues_work_from_a_stopped_branch`](../../../tests/test_audit_controls.py#L117), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24)
+**Assertions** — [`test_interrupt_pending_provider_restores_exact_ticket_and_last_charge`](../../../tests/test_search_engine.py#L421), [`test_resume_partly_completed_parallel_batch`](../../../tests/test_search_engine.py#L455), [`test_interrupted_search_never_reissues_work_from_a_stopped_branch`](../../../tests/test_audit_controls.py#L117), [`test_contextual_profile`](../../../tests/test_contextual_profile.py#L24), [`test_final_score_from_a_stopped_strategy_is_neither_applied_nor_saved`](../../../tests/test_search_branch_completion.py#L20), [`test_manual_tell_after_parent_cancellation_does_not_update_portfolio`](../../../tests/test_search_branch_completion.py#L67), [`test_previously_saved_peer_answer_survives_later_branch_cancellation`](../../../tests/test_search_branch_completion.py#L80)
 
-[Historical records](graph.html#ECO-010) · 3 of 4 checks recorded · 0 with matching files
+[Historical records](graph.html#ECO-010) · 3 of 7 checks recorded · 0 with matching files
 
 ### ECO-011
 
@@ -1962,7 +1962,7 @@ Terminate unproductive investigations under explicit policies. Nested accounting
 
 Explicit patience and value rules withhold funding after repeated failures. Tests stop a constant-score search at four trials, check two successive low-return bounds and redirect a recovered budget to another strategy when the first one stalls.
 
-**Implementation** — [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L104), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335)
+**Implementation** — [`AllocationPolicy.forecast`](../../../src/librsi/resources/allocation.py#L104), [`Policy.decide`](../../../src/librsi/sessions/policies.py#L278), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340)
 
 **Assertions** — [`test_allocator_reallocates_on_new_evidence_and_stops_unproductive_search`](../../../tests/test_resources.py#L228), [`test_qualified_savings_reallocate_a_restored_budget_and_charge_only_new_work`](../../../tests/test_audit_controls.py#L194), [`test_ext_019_diminishing`](../../../tests/test_return_forecasts.py#L133), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324)
 
@@ -2288,7 +2288,7 @@ Implement hybrid symbolic and numerical optimization. Demonstrate exact simplifi
 
 SymbolicRegression differentiates a fitted polynomial and invokes bounded numerical optimization to propose another measured configuration. Four evaluations locate the expected real and integer optima, consume compute units and leave categorical domains unsupported.
 
-**Implementation** — [`SymbolicRegression.propose`](../../../src/librsi/symbolic/discovery.py#L158), [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L76), [`search`](../../../src/librsi/search/engine.py#L489)
+**Implementation** — [`SymbolicRegression.propose`](../../../src/librsi/symbolic/discovery.py#L158), [`fit_polynomial`](../../../src/librsi/symbolic/discovery.py#L76), [`search`](../../../src/librsi/search/engine.py#L499)
 
 **Assertions** — [`test_symbolic_surrogate_optimizes_actual_observations_on_a_bounded_ledger`](../../../tests/test_symbolic.py#L172), [`test_algebraic_reduction_replays_and_executes_a_compatible_revision`](../../../tests/test_symbolic.py#L19), [`test_domains_invariants_and_counterexamples_are_distinct_from_algebraic_equality`](../../../tests/test_symbolic.py#L54)
 
@@ -2544,7 +2544,7 @@ Provide automatic objective preparation and strategy selection. Run installed ex
 
 Objective preparation recognizes scalar directions and maps other text to host-supplied utility. Search tests check multiple strategies, synthesis and recovered reward history. Installed host registration converts a direction and metric into a typed objective. Ambiguous declarations fail. Both programs switch from random to a registered strategy and then to local search in all three transports.
 
-**Implementation** — [`Objective.interpret`](../../../src/librsi/objectives.py#L86), [`RSI._request`](../../../src/librsi/autonomous/client.py#L74), [`_selector`](../../../src/librsi/autonomous/engine.py#L46), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md), [`ImprovementBinding.__post_init__`](../../../src/librsi/service/autonomous.py#L62)
+**Implementation** — [`Objective.interpret`](../../../src/librsi/objectives.py#L86), [`RSI._request`](../../../src/librsi/autonomous/client.py#L74), [`_selector`](../../../src/librsi/autonomous/engine.py#L46), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340), [`consumer-8dea86f.json`](../../../docs/implementation/audit/evidence/consumer-8dea86f.json), [`bakery`](../../../examples/provider_binding.py#L141), [`recycling`](../../../examples/provider_binding.py#L184), [`providers.md`](../../../docs/providers.md), [`ImprovementBinding.__post_init__`](../../../src/librsi/service/autonomous.py#L62)
 
 **Assertions** — [`test_objectives_keep_primary_directions_absolute_constraints_and_valid_values`](../../../tests/test_autonomous.py#L190), [`test_function_and_expression_are_measured_via_the_same_interface`](../../../tests/test_autonomous.py#L133), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_adaptive_selector_recovers_compatible_rewards_and_keeps_authority_separate`](../../../tests/test_autonomous.py#L408), [`test_installed_offline_example_crosses_cli_http_and_mcp`](../../../tests/test_audit_runtime.py#L184), [`test_consumer_programs_run_and_replay_on_every_transport`](../../../tests/test_audit_provider.py#L78), [`test_ambiguous_goals_and_invalid_declarations_fail_at_registration`](../../../tests/test_audit_provider.py#L176)
 
@@ -3064,7 +3064,7 @@ Conduct adaptive experimentation. Reproduce the named demonstration with indepen
 
 Adaptive trials update method rewards and can stop on stagnation. Tests reconstruct held-out task scores and paired contrasts from trial traces, check transferred priors, and verify that rejection on validation prevents any qualification calls.
 
-**Implementation** — [`run_problem`](../../../examples/search_portfolio.py#L26), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L335), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`_development`](../../../src/librsi/autonomous/engine.py#L239)
+**Implementation** — [`run_problem`](../../../examples/search_portfolio.py#L26), [`SearchSession.ask`](../../../src/librsi/search/engine.py#L340), [`Portfolio.record`](../../../src/librsi/search/portfolio.py#L241), [`_development`](../../../src/librsi/autonomous/engine.py#L239)
 
 **Assertions** — [`test_budget_matched_portfolio_comparison_retains_cold_and_trained_arms`](../../../tests/test_search_examples.py#L16), [`test_adaptive_search_allocates_then_synthesizes_and_transfers`](../../../tests/test_search_engine.py#L324), [`test_held_out_never_reaches_optimization_or_changes_success`](../../../tests/test_autonomous.py#L61)
 

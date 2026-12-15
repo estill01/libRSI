@@ -187,7 +187,7 @@ class SearchSession:
             while len(self._trials) < count:
                 index = len(self._trials)
                 row = completed[index]
-                trial = self._observe(issued[index], row["scores"])
+                trial = self._observe(issued[index], scores(row["scores"]))
                 if digest(trial.to_dict()) != digest(row):
                     raise ValueError("invalid saved search observation")
 
@@ -309,8 +309,13 @@ class SearchSession:
         self._pending.append(self._queue.pop(0))
         return ticket
 
-    def _observe(self, ticket: Ticket, result: Sequence[float]) -> Trial:
+    def _completed(self, ticket: Ticket, result: Sequence[float]) -> tuple[float, ...]:
+        """Check the billed branch when the fresh answer is ready, before saving it."""
         observed = scores(result)
+        self.ledger.child(ticket.strategy).check()
+        return observed
+
+    def _observe(self, ticket: Ticket, observed: tuple[float, ...]) -> Trial:
         if self._best is not None and len(self._best) != len(observed):
             raise ValueError("development score dimension changed")
         expanded = self._expand(_decode_dimensions(ticket.dimensions))
@@ -348,7 +353,8 @@ class SearchSession:
             ticket = self._issue()
             values = self._answers.pop(key)
             try:
-                self.tell(ticket, values)
+                # The buffered result was completed before the interruption.
+                self._accept(ticket, values)
             except ValueError:
                 # A recovered first score can reveal a later shape error.
                 self._save()
@@ -435,19 +441,27 @@ class SearchSession:
     def tell(self, ticket: Ticket, result: Sequence[float]) -> Trial:
         if not self._pending or self._pending[0] is not ticket:
             raise ValueError("observation must match the next outstanding ticket")
-        trial = self._observe(ticket, result)
+        return self._accept(ticket, self._completed(ticket, result))
+
+    def _accept(self, ticket: Ticket, values: tuple[float, ...]) -> Trial:
+        trial = self._observe(ticket, values)
         self._pending.pop(0)
         self._save()
         return trial
 
     def _batch(self, pool: ThreadPoolExecutor, evaluate: Evaluate, tickets: list[Ticket]) -> None:
         """Save completed work in completion order. Learn only in issue order."""
+
+        def run(ticket: Ticket) -> tuple[float, ...]:
+            self.ledger.child(ticket.strategy).check()
+            return self._completed(ticket, evaluate(ticket.config))
+
         if not self._path:
-            results = pool.map(evaluate, (ticket.config for ticket in tickets))
+            results = pool.map(run, tickets)
             for ticket, result in zip(tickets, results, strict=True):
-                self.tell(ticket, result)
+                self._accept(ticket, result)
             return
-        futures = {pool.submit(evaluate, ticket.config): ticket for ticket in tickets}
+        futures = {pool.submit(run, ticket): ticket for ticket in tickets}
         errors: dict[str, BaseException] = {}
         for future in as_completed(futures):
             done = futures[future]
@@ -457,11 +471,7 @@ class SearchSession:
             if error is not None:
                 errors[key] = error
                 continue
-            try:
-                self._answers[key] = scores(future.result())
-            except (TypeError, ValueError) as exc:
-                errors[key] = exc
-                continue
+            self._answers[key] = future.result()
             while self._pending:
                 ticket = self._pending[0]
                 op = ticket.operation_id

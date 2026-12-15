@@ -25,13 +25,13 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 The [19 archived reports](historical-cases.md) from 2026-12-13 UTC record 10,238 passes, 2 failures, 0 errors and 0 skips, counting repeated executions. Both [initial Exchange failures](../exchange/evidence/full.xml.gz) passed in [focused follow-ups](../exchange/evidence/wheel.xml.gz). No second full run followed.
 
-Of 779 distinct named checks, 468 appear in those reports. For 226 of 394 criteria, every named check has a record. For 91 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
+Of 782 distinct named checks, 468 appear in those reports. For 226 of 394 criteria, every named check has a record. For 91 criteria, every test file and every listed source also match the bytes recorded for each check's latest run. These comparisons leave indirect inputs unverified and establish no current test outcome.
 
 ## Work that can proceed in parallel
 
 Only unresolved prerequisites count toward the next step. An external item in the first step is ready to request from its owner. It cannot be signed off by the local workflow.
 
-1. E-12, H-34, H-35, H-38, R-01, X-03, X-04
+1. E-12, H-34, H-35, R-01, X-03, X-04
 2. R-02, X-05
 3. R-03
 
@@ -83,7 +83,7 @@ Wave | Task | Needs | State | Effect
 3 | [H-30](#h-30) Review and exercise replaceable computational operations | A-02 | checked | not applicable
 3 | [H-31](#h-31) Keep screened advice bound to its owner | H-01 | checked | not applicable
 3 | [H-37](#h-37) Prevent trivial aliases from counting as replication | A-02 | checked | not applicable
-3 | [H-38](#h-38) Decline a search observation after branch cancellation | H-02 | active | not applicable
+3 | [H-38](#h-38) Decline a search observation after branch cancellation | H-02 | checked | not applicable
 3 | [R-00](#r-00) Check installed transport and adaptive examples | H-08, H-05 | checked | not applicable
 3 | [R-06](#r-06) Repeat installed Exchange comparisons, interaction and recovery | A-04 | measured | mixed
 3 | [X-01](#x-01) Prepare an independent field study | H-01, H-07 | checked | not applicable
@@ -1402,3 +1402,9 @@ Check the billed branch when sequential, parallel and delayed observations retur
 A running callback must return or cooperate before search can settle.
 
 Related work includes SRC-008, ECO-010.
+
+- [`SearchSession._completed`](../../../src/librsi/search/engine.py#L312)
+- [`search.md`](../../../docs/search.md)
+- [`test_final_score_from_a_stopped_strategy_is_neither_applied_nor_saved`](../../../tests/test_search_branch_completion.py#L20)
+- [`test_manual_tell_after_parent_cancellation_does_not_update_portfolio`](../../../tests/test_search_branch_completion.py#L67)
+- [`test_previously_saved_peer_answer_survives_later_branch_cancellation`](../../../tests/test_search_branch_completion.py#L80)

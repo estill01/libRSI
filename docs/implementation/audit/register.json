@@ -2148,14 +2148,20 @@
       "needs": [
         "H-02"
       ],
-      "state": "active",
+      "state": "checked",
       "links": [
         "SRC-008",
         "ECO-010"
       ],
       "acceptance": "Check the billed branch when sequential, parallel and delayed observations return. Reject late data before learning and preserve charges.",
       "limit": "A running callback must return or cooperate before search can settle.",
-      "refs": [],
+      "refs": [
+        "src/librsi/search/engine.py::SearchSession._completed",
+        "docs/search.md",
+        "tests/test_search_branch_completion.py::test_final_score_from_a_stopped_strategy_is_neither_applied_nor_saved",
+        "tests/test_search_branch_completion.py::test_manual_tell_after_parent_cancellation_does_not_update_portfolio",
+        "tests/test_search_branch_completion.py::test_previously_saved_peer_answer_survives_later_branch_cancellation"
+      ],
       "effect": "not applicable"
     }
   }
