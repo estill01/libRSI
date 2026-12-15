@@ -64,10 +64,15 @@ proposals only. It grants no authority to collect data or deploy a winner.
   checking visits at most one more grid point than the observed trial count.
 * Each group contributes one value per configuration, the larger of the
   trial score and that group's fallback. Ranking uses the exact mean of
-  those recorded decimal values. Ties follow `Space.grid()` order. Search
-  has already converted trial scores to floats, so lost input precision
-  cannot be recovered. `method.configs` and `method.means` hold the selected
-  configurations and their local `Fraction` means in rank order.
+  the recorded integers and decimal representations of ordinary floats.
+  At magnitudes of `2**53` and above a finite float represents a whole
+  number. Ranking uses that exact stored integer to preserve the source
+  comparison when a score or fallback uses an integer. Ties follow
+  `Space.grid()` order. For counts, use built-in Python integers consistently
+  for trials and fallbacks. [Search](search.md) preserves adjacent large
+  integers. Rounding in a float input or an older checkpoint is irreversible.
+  `method.configs` and `method.means` hold the selected configurations and
+  their local `Fraction` means in rank order.
 * Use a distinct group ID for every source and the target. Repeated sets
   of configuration, trial seed and score are rejected even under different
   labels, timings, trial order or fallback. For legitimate independent

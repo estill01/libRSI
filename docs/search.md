@@ -37,6 +37,15 @@ It may be absent, or worse than an existing incumbent. Supply a signed
 re-evaluating it. Set `feasible` to a predicate to filter forbidden configurations
 and `equivalent` to a JSON-valued key function for known behavioral equivalences.
 
+For count metrics, return built-in Python integers from the evaluator and
+use the same representation for the baseline. Search keeps integers with
+magnitude at least `2**53` intact. Smaller integers fit exactly in the
+existing float format. All scores must lie within the finite range bounded
+by `sys.float_info.max` in either direction. For example, a rise from
+`10**18` to `10**18 + 1` changes the winner and earns a positive reward.
+Converting those counts to floats first loses the difference. Numerical
+proposers can also use approximate floats internally.
+
 A sequence of options is shorthand for `Choice`. A choice can describe an
 entire nested structure. Parent values in `when` must use canonical types.
 Inactive keys must be absent. Persist spaces using `space.to_dict()` and
@@ -102,9 +111,12 @@ Exclude sensitive material, held-out cases and reviewer diagnostics.
   conditional dimensions, and the presence of structural options. Set
   `family` to separate incompatible workloads or scoring semantics.
 * Each method retains up to 128 normalized gains per context. Positive gains
-  use the first improved component, divided by the larger absolute endpoint
-  and capped at one. A first measurement without a baseline establishes
-  the incumbent with zero credited gain.
+  use the change in the first differing component, divided by the larger
+  absolute endpoint and capped at one. For large integer counts the difference
+  is computed before rounding the normalized reward to a float. If one
+  endpoint is already a float, its stored binary value determines the
+  comparison. A first measurement without a baseline establishes the
+  incumbent with zero credited gain.
 * The index combines mean gain, the posterior probability of a gain,
   an upper confidence bound exploration bonus and a diversity bonus when
   progress stalls. A Beta(1,1) prior governs the Bernoulli success estimate.
@@ -151,6 +163,14 @@ including completed trials. Increase it explicitly when continuing. Version
 the target, evaluator, cases, filters, equivalence rule and provider bindings
 in the problem identity. A change of semantics requires a new search.
 Checkpoint checksums catch accidental damage. Use trusted storage.
+
+Use a JSON reader that preserves large integer tokens. Earlier checkpoints
+stored every score as a float. Their recorded values replay with the same
+request, including any ties caused by rounding. A large integer baseline
+has a different request identity from its float representation. When moving
+from rounded scores to exact counts, start a fresh, separately budgeted
+search with a new problem version and checkpoint. A resume cannot recover
+lost digits or remeasure completed trials.
 
 `SearchSession.ask()` returns a charged ticket or `None`.
 `tell(ticket, scores)` must receive the exact ticket in issue order. Multiple

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import math
+import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from numbers import Real as Number
@@ -15,13 +15,31 @@ if TYPE_CHECKING:
     from ..resources import Ledger
 
 
+def _large_count(value: float) -> bool:
+    return type(value) is int and abs(value) >= 2**53
+
+
 def scores(values: Sequence[float]) -> tuple[float, ...]:
-    items = tuple(values)
-    if not items or any(
-        isinstance(x, bool) or not isinstance(x, Number) or not math.isfinite(x) for x in items
-    ):
-        raise ValueError("development scores must be nonempty finite numeric vectors")
-    return tuple(map(float, items))
+    """Keep adjacent large counts distinct and ordinary float receipts unchanged."""
+    message = "development scores must be nonempty finite numeric vectors"
+    limit = sys.float_info.max
+    result: list[float] = []
+    for value in values:
+        if isinstance(value, bool) or not isinstance(value, Number):
+            raise ValueError(message)
+        try:
+            score = value if _large_count(value) else float(value)
+        except OverflowError:
+            raise ValueError(message) from None
+        # Another numeric type just beyond the finite range can round back
+        # to its endpoint. Check the original at that boundary.
+        checked = value if abs(score) == limit else score
+        if not -limit <= checked <= limit:
+            raise ValueError(message)
+        result.append(score)
+    if not result:
+        raise ValueError(message)
+    return tuple(result)
 
 
 @dataclass(frozen=True)

@@ -1118,6 +1118,7 @@
         "H-49",
         "H-50",
         "H-51",
+        "H-52",
         "R-01",
         "R-04",
         "R-05",
@@ -3457,6 +3458,36 @@
         "tests/test_tuning_preflight.py::test_default_test_counts_as_one_of_the_settings_and_double_counts_are_avoided",
         "tests/test_tuning_preflight.py::test_correcting_the_goal_reuses_the_unopened_window_without_new_calls",
         "tests/test_tuning_preflight.py::test_all_skipped_controls_report_reason_before_profiling"
+      ],
+      "effect": "not applicable"
+    },
+    "H-52": {
+      "title": "Preserve large counts from proposal comparison through history replay",
+      "needs": [
+        "H-49",
+        "E-23"
+      ],
+      "state": "checked",
+      "links": [
+        "EVA-011",
+        "SRC-010"
+      ],
+      "acceptance": "Keep exact integer counts through choice, Pareto membership, normalized gain, checkpoint recovery and history. Reconcile mixed endpoints with the stored float. Refuse out-of-range values before ranking and keep ordinary receipts unchanged.",
+      "limit": "Numerical proposals still use approximations. Prior float receipts cannot restore precision already lost. A baseline that changes type above the exact float range needs a new checkpoint.",
+      "refs": [
+        "src/librsi/search/records.py::scores",
+        "src/librsi/search/portfolio.py::reward",
+        "src/librsi/search/history.py::_value",
+        "docs/search.md",
+        "tests/test_search_counts.py::test_adjacent_counts_reach_best_front_and_portfolio_history",
+        "tests/test_search_counts.py::test_reward_uses_first_changed_component_and_exact_mixed_endpoints",
+        "tests/test_search_counts.py::test_finite_range_rejects_overflow_before_rounding_and_charges_bad_answers",
+        "tests/test_search_counts.py::test_ordinary_scores_and_existing_float_receipts_retain_their_roots",
+        "tests/test_search_counts.py::test_checkpoint_keeps_adjacent_counts_and_rejects_a_rounded_baseline",
+        "tests/test_search_counts.py::test_legacy_float_checkpoint_cannot_restore_lost_counts",
+        "tests/test_search_counts.py::test_parallel_recovery_preserves_paid_integer_answer_behind_failed_peer",
+        "tests/test_search_counts.py::test_history_preserves_an_advantage_of_half_a_count",
+        "tests/test_search_counts.py::test_large_float_history_does_not_reverse_the_measured_integer_winner"
       ],
       "effect": "not applicable"
     }

@@ -19,7 +19,7 @@ unreviewed | 0 | 0
 
 Covered means the reviewer found concrete checks for the stated behavior. Partial means at least one clause, path or comparable setting needs more evidence. A gap lacks a direct implementation or check. An inconclusive result does not establish the proposed effect. An external decision requires independent evidence or authority.
 
-Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1081 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
+Open **Check locations** under a named test in the graph to inspect its assertions. The [static index](assertion_sites.py) covers 1090 distinct tests across the reviews and work register, including 370 cited by the original 196. It follows 2 explicitly checked helper calls. A location alone establishes neither execution of that branch nor adequacy of the assertion. Use the review and scope alongside the code.
 
 The current work graph distinguishes review, implementation, focused behavioral checks, measurement and release decisions. A measured loss or a null result is a finished measurement. Only separately authorized deployment evidence can establish production readiness. No general release or field claim follows from this graph.
 
@@ -27,7 +27,7 @@ The current work graph distinguishes review, implementation, focused behavioral 
 
 ## Installed checks
 
-The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. 9 candidate inputs have changed. 3 criteria cite at least one such function.
+The [candidate selection](evidence/ranking-c5d2660.json) on `c5d2660` contains 27 passing cases from 21 functions on CPython 3.12.14. 11 candidate inputs have changed. 3 criteria cite at least one such function.
 
 The [focused](evidence/focused-267148e.json) and [transfer](evidence/transfer-checks-267148e.json) selections on `267148e` contain 59 passing cases on that earlier build. Across both wheels 35 criteria cite at least one selected function. This does not establish full coverage of those criteria. Use the **Installed case recorded** filter in the graph or `python -IB docs/implementation/audit/plan.py --observed T-08` to inspect exact matches.
 
@@ -176,8 +176,9 @@ Wave | Task | Needs | State | Effect
 18 | [R-17](#r-17) Resolve installed ranking and pricing checks to the updated build | R-16, A-09 | checked | not applicable
 19 | [E-22](#e-22) Separate the cost of refusing a revision from its measured downstream effect | E-21 | measured | mixed
 20 | [E-23](#e-23) Make the direct scheduling comparator reusable on other finite menus | E-22 | checked | not applicable
-21 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
-22 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
+21 | [H-52](#h-52) Preserve large counts from proposal comparison through history replay | H-49, E-23 | checked | not applicable
+22 | [R-02](#r-02) Assess remaining release risks | A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13, D-14, D-15, D-16, D-17, E-02, E-04, E-05, E-06, E-07, E-11, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-21, E-22, E-23, H-10, H-11, H-12, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23, H-24, H-25, H-26, H-27, H-28, H-29, H-30, H-31, H-32, H-33, H-34, H-35, H-36, H-37, H-38, H-39, H-40, H-41, H-42, H-43, H-44, H-45, H-46, H-47, H-48, H-49, H-50, H-51, H-52, R-01, R-04, R-05, R-06, R-07, R-08, R-09, R-10, R-11, R-12, R-13, R-14, R-15, R-16, R-17, X-01, X-02, X-06, X-07, X-08 | planned | not applicable
+23 | [R-03](#r-03) Production qualification | R-02 | external | not applicable
 
 ## Checking the plan
 
@@ -2347,8 +2348,8 @@ One scalar score on one fixed finite space. The host establishes independence, o
 
 Related work includes E2E-009, DSC-084.
 
-- [`Development`](../../../src/librsi/search/history.py#L46)
-- [`shortlist`](../../../src/librsi/search/history.py#L181)
+- [`Development`](../../../src/librsi/search/history.py#L55)
+- [`shortlist`](../../../src/librsi/search/history.py#L190)
 - [`search-history.md`](../../../docs/search-history.md)
 - [`history.py`](../../../docs/implementation/audit/scheduling/history.py)
 - [`test_fallback_changes_order_and_parallel_target_can_lose_under_shift`](../../../tests/test_search_history.py#L61)
@@ -2421,3 +2422,27 @@ Related work includes B36, DSC-089.
 - [`test_default_test_counts_as_one_of_the_settings_and_double_counts_are_avoided`](../../../tests/test_tuning_preflight.py#L116)
 - [`test_correcting_the_goal_reuses_the_unopened_window_without_new_calls`](../../../tests/test_tuning_preflight.py#L126)
 - [`test_all_skipped_controls_report_reason_before_profiling`](../../../tests/test_tuning_preflight.py#L148)
+
+### H-52
+
+**Preserve large counts from proposal comparison through history replay**
+
+Keep exact integer counts through choice, Pareto membership, normalized gain, checkpoint recovery and history. Reconcile mixed endpoints with the stored float. Refuse out-of-range values before ranking and keep ordinary receipts unchanged.
+
+Numerical proposals still use approximations. Prior float receipts cannot restore precision already lost. A baseline that changes type above the exact float range needs a new checkpoint.
+
+Related work includes EVA-011, SRC-010.
+
+- [`scores`](../../../src/librsi/search/records.py#L22)
+- [`reward`](../../../src/librsi/search/portfolio.py#L173)
+- [`_value`](../../../src/librsi/search/history.py#L32)
+- [`search.md`](../../../docs/search.md)
+- [`test_adjacent_counts_reach_best_front_and_portfolio_history`](../../../tests/test_search_counts.py#L33)
+- [`test_reward_uses_first_changed_component_and_exact_mixed_endpoints`](../../../tests/test_search_counts.py#L47)
+- [`test_finite_range_rejects_overflow_before_rounding_and_charges_bad_answers`](../../../tests/test_search_counts.py#L62)
+- [`test_ordinary_scores_and_existing_float_receipts_retain_their_roots`](../../../tests/test_search_counts.py#L85)
+- [`test_checkpoint_keeps_adjacent_counts_and_rejects_a_rounded_baseline`](../../../tests/test_search_counts.py#L99)
+- [`test_legacy_float_checkpoint_cannot_restore_lost_counts`](../../../tests/test_search_counts.py#L132)
+- [`test_parallel_recovery_preserves_paid_integer_answer_behind_failed_peer`](../../../tests/test_search_counts.py#L145)
+- [`test_history_preserves_an_advantage_of_half_a_count`](../../../tests/test_search_counts.py#L173)
+- [`test_large_float_history_does_not_reverse_the_measured_integer_winner`](../../../tests/test_search_counts.py#L186)

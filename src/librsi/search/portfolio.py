@@ -6,11 +6,12 @@ import math
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from random import Random
 from typing import Any
 
 from ..identity import FrozenMap, digest, freeze, thaw
-from .records import SearchContext, Strategy, Trial
+from .records import SearchContext, Strategy, Trial, _large_count
 from .space import Choice, Integer, Real, Space
 from .strategies import BUILTINS
 
@@ -176,6 +177,11 @@ def reward(new: tuple[float, ...], incumbent: tuple[float, ...] | None) -> float
     for value, before in zip(new, incumbent, strict=True):
         if value != before:
             scale = max(abs(value), abs(before))
+            if _large_count(value) or _large_count(before):
+                # Match Python's exact comparison of int and float endpoints.
+                # Normalizing each separately can erase a one-count win.
+                gain = Fraction(value) - Fraction(before)
+                return min(1.0, float(gain / Fraction(scale)))
             return min(1.0, value / scale - before / scale)
     raise AssertionError("improvement must change a score")
 

@@ -29,6 +29,15 @@ def _finite(space: Space) -> None:
         raise ValueError("history requires a finite Choice or Integer space")
 
 
+def _value(value: float) -> Fraction:
+    # Beyond the exact integer range every finite binary64 value is
+    # integral. Its short decimal rendering can differ by many counts
+    # and reverse a mixed float/int comparison from the source search.
+    if type(value) is float and abs(value) >= 2**53 and value.is_integer():
+        return Fraction(value)
+    return _units(value)
+
+
 def _score(trial: Trial) -> Fraction:
     if (
         not isinstance(trial, Trial)
@@ -39,7 +48,7 @@ def _score(trial: Trial) -> Fraction:
         or len(trial.scores) != 1
     ):
         raise ValueError("expected fixed-space trials with one maximized score")
-    return _units(trial.scores[0])
+    return _value(trial.scores[0])
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,7 +75,7 @@ class Development:
         _check(ledger)
         for name in (self.group, self.context, self.maximize):
             _identity(name)
-        floor = _units(self.fallback)
+        floor = _value(self.fallback)
         if (
             not isinstance(result, SearchResult)
             or result.stop_reason not in ("limit", "budget", "exhausted", "abstained", "stagnation")
