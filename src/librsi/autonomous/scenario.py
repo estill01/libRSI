@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any
 from ..experimental import EvidenceLedger
 from ..identity import FrozenMap, digest
 from ..objectives import _bound, _reported, _units
-from .impact import ImpactPolicy, _amount
+from .impact import ImpactPolicy, _amount, _pilot_charge, _prior_seconds
 
 if TYPE_CHECKING:
     from .contracts import Result
@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 type Record = Mapping[str, Any]
 type Row = dict[str, Any]
 _SCHEMA = "librsi.impact-result/v1"
+_WITH_PILOT = "librsi.impact-result/v2"
 
 
 def _require(condition: object, message: str) -> None:
@@ -51,7 +52,11 @@ def _exact(value: float, ratios: Record, name: str) -> Fraction:
 def _invoice(review: Record) -> tuple[ImpactPolicy, Fraction]:
     body = dict(review)
     root = body.pop("root", None)
-    _require(body.get("schema") == _SCHEMA and root == digest(body), "schema or root")
+    _require(
+        body.get("schema") == (_WITH_PILOT if "pilot" in body else _SCHEMA)
+        and root == digest(body),
+        "schema or root",
+    )
     terms = dict(review["policy"])
     _require(terms.pop("schema") == "librsi.impact/v1", "policy schema")
     policy = ImpactPolicy(**terms)
@@ -59,7 +64,11 @@ def _invoice(review: Record) -> tuple[ImpactPolicy, Fraction]:
 
     costs = review["costs"]
     ratios = review.get("cost_ratios", {})
-    _require(set(costs) == {"reported", "compute", "elapsed", "other"}, "cost components")
+    components = {"reported", "compute", "elapsed", "other"}
+    if "pilot" in review:
+        components.add("pilot")
+        _require(isinstance(review["pilot"], Mapping), "missing pilot invoice")
+    _require(set(costs) == components, "cost components")
     _require(isinstance(ratios, Mapping) and set(ratios) <= {*costs, "total"}, "cost ratios")
     bill = {key: _exact(value, ratios, key) for key, value in costs.items()}
     total = _exact(review["total_cost"], ratios, "total")
@@ -81,7 +90,8 @@ def _invoice(review: Record) -> tuple[ImpactPolicy, Fraction]:
             float(bill["compute"] / rate) == usage["compute_units"] if rate else not bill["compute"]
         )
         and bill["elapsed"] == _amount(policy.cost_per_second) * _amount(usage["seconds"])
-        and bill["other"] == _amount(policy.setup_cost),
+        and bill["other"] == _amount(policy.setup_cost)
+        and bill.get("pilot", Fraction()) == _pilot_charge(review.get("pilot"), policy),
         "invoice differs from the policy or usage",
     )
     return policy, total
@@ -100,6 +110,7 @@ def _check_result(result: Result, policy: ImpactPolicy) -> None:
     accepted = review["accepted"]
     _require(
         isinstance(review["reasons"], (tuple, list))
+        and digest(review.get("pilot")) == digest(result.pilot)
         and accepted is (not review["reasons"])
         and result.disposition == ("qualified" if accepted else "impact-hold")
         and result.improvements["qualification"]["accepted"] is True
@@ -174,8 +185,8 @@ def _scenario(
     )
     elapsed = Fraction()
     if host_seconds is not None:
-        difference = _amount(host_seconds) - _amount(
-            review["charged_through_measurement"]["seconds"]
+        difference = _amount(host_seconds) - _prior_seconds(
+            review["charged_through_measurement"]["seconds"], result.pilot
         )
         if not original.cost_per_second or difference < 0:
             raise ValueError(
@@ -241,6 +252,7 @@ def _scenario(
                 "accepted",
                 "reasons",
                 "charged_through_measurement",
+                "pilot",
                 "costs",
                 "total_cost",
                 "cost_ratios",
@@ -285,7 +297,7 @@ def reprice_impact(
     """Price every original comparison without opening cases or authorizing any change."""
     review = result.verification
     _require(isinstance(review, Mapping), "missing verification data")
-    if review.get("schema") != _SCHEMA:
+    if review.get("schema") not in (_SCHEMA, _WITH_PILOT):
         _require(
             result.disposition != "impact-hold"
             and not {"observed_root", "charged_through_measurement", "panels"}.intersection(review)

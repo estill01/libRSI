@@ -12,7 +12,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Literal
 
 from ..autonomous import Budget, ImpactPolicy, Objective, Target
-from ..autonomous.impact import _amount
+from ..autonomous.impact import _amount, _pilot_charge, _prior_seconds
 from ..autonomous.scenario import original_cost
 from ..experimental import EvidenceLedger
 from ..experimental.evidence import _name
@@ -149,10 +149,11 @@ def _rates(
             _amount(usage["cost_usd"])
             + _amount(policy.compute_unit_cost) * _amount(usage["compute_units"])
             + _amount(policy.cost_per_second) * _amount(elapsed)
+            + _pilot_charge(report.result.pilot, policy)
         )
         origin = "reported-usage"
     if host_seconds is not None:
-        extension = _amount(host_seconds) - _amount(elapsed)
+        extension = _amount(host_seconds) - _prior_seconds(elapsed, report.result.pilot)
         if extension < 0 or not policy.cost_per_second:
             raise ValueError("inclusive host time needs a positive price and the full duration")
         paid += extension * _amount(policy.cost_per_second)
@@ -358,8 +359,12 @@ def design(
         workload_root=digest(tokens),
         deployment_authorized=False,
     )
-    if pilot_plan is not None:
+    pilot = report.result.pilot
+    if pilot_plan != (pilot["plan_root"] if pilot is not None else None):
+        raise ValueError("missing or changed pilot invoice")
+    if pilot is not None:
         body["pilot_plan"] = pilot_plan
+        body["pilot_decision"] = pilot["decision_root"]
     if _units(body["prior_cost"]) != paid:
         body["prior_ratio"] = [paid.numerator, paid.denominator]
     evidence.seal(

@@ -77,7 +77,16 @@ class _Source:
             if pilot is not None:
                 from ._pilot_journal import check_followup
 
-                check_followup(db, pilot, self.run_id, self.component)
+                saved = check_followup(db, pilot, self.run_id, self.component)["work"]
+                if (
+                    digest(saved) != digest(result.pilot)
+                    or digest(saved) != digest(state.get("pilot_work"))
+                    or plan is not None
+                    and plan.get("pilot_decision") != saved["decision_root"]
+                ):
+                    raise ValueError("changed pilot invoice")
+            elif result.pilot is not None or state.get("pilot_work") is not None:
+                raise ValueError("missing pilot for this invoice")
             EvidenceLedger.from_dict(state["evidence"])
             _reserved(db, self.component, state["evidence"])
         except (KeyError, TypeError, AttributeError) as error:

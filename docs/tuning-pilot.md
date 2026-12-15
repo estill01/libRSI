@@ -143,12 +143,42 @@ own cost sometimes outweighed the information gained.
   trial from previously seen data. For recovery across processes use
   [one saved profile](#resume-a-pilot-after-a-restart).
 
-The screened net estimates whether to investigate. Actual repayment
-requires later independent evidence and the actual cost of **both**
-pilot and trial. Account for pilot work once, for example as a setup
-cost in matching units, or as `extra_cost` in a later follow-up that
-has not charged it yet. A failed main trial leaves the fallback in place
-and does not start another trial.
+## Follow the cost into the final decision
+
+The screened net estimates whether to investigate. A quote is a
+planning input. Later decisions use the measured work.
+
+When a trial participated in sampling, its native `Result.pilot` holds
+the original plan and decision roots, state and measured usage for
+**all** sampled components. `Result.resource_usage` still describes
+only the main trial. For a completed pilot, check the carried amount
+offline with `verify_pilot(plan, report, expected_root=saved_root,
+result=recommendation.result)`. Use the separately retained root.
+A main result without pilot work keeps its original serialized shape.
+
+An impact comparison adds `costs.pilot` at the registered rates for
+compute and elapsed time. These receipts have schema
+`librsi.impact-result/v2`. Later [follow-up](tuning-followup.md) checks
+inherit that price. When no earlier impact comparison ran, the follow-up
+prices the measured pilot and main usage together. A six-use forecast
+saving five units per use is worth 30 units. Sixteen pilot calls, eight
+main calls and eight subsequent checks at one unit per call cost 32.
+The decision holds even though the recommendation looked useful before
+charging for the pilot.
+
+**Migration.** Remove any manual charge for those same units from
+`setup_cost` or `extra_cost`. Use those fields for additional work,
+such as gathering profiles and preparing the cases. An optional
+`host_seconds` spans the pilot and the main investigation. Only time
+beyond both recorded intervals adds to the bill. The pilot's local
+ledger cannot measure a separately incurred external bill. Each
+possible standalone decision must cover the full pilot. When comparing
+multiple decisions, do not add their shared costs together.
+
+A failed main trial leaves the fallback in place. An aborted pilot
+still carries its actual charges if the host separately authorizes an
+eligible main comparison. Where the pilot ledger is unresolved, the
+main run cannot proceed under that claim.
 
 ## Resume a pilot after a restart
 

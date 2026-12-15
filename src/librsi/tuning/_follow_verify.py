@@ -9,7 +9,7 @@ from fractions import Fraction
 from typing import Any
 
 from ..autonomous import Budget, ImpactPolicy, Objective, Result
-from ..autonomous.impact import _amount, _comparisons
+from ..autonomous.impact import _amount, _comparisons, _pilot_charge, _prior_seconds
 from ..autonomous.scenario import original_cost
 from ..experimental import EvidenceLedger
 from ..experimental.evidence import _name
@@ -83,6 +83,18 @@ def _policy(
         offset += n
     _require(offset == len(groups), "panel sizes")
 
+    pilot = source.pilot
+    _require(
+        ("pilot_plan" in plan) == ("pilot_decision" in plan) == (pilot is not None)
+        and (
+            pilot is None
+            or (
+                plan["pilot_plan"] == pilot["plan_root"]
+                and plan["pilot_decision"] == pilot["decision_root"]
+            )
+        ),
+        "different pilot invoice",
+    )
     if source.reprice_impact() is not None:
         original = source.verification
         expected = dict(original["policy"], panels=policy.panels, setup_cost=0)
@@ -102,9 +114,10 @@ def _policy(
             _amount(usage["cost_usd"])
             + _amount(policy.compute_unit_cost) * _amount(usage["compute_units"])
             + _amount(policy.cost_per_second) * _amount(seconds)
+            + _pilot_charge(pilot, policy)
         )
     if plan["host_seconds"] is not None:
-        extra = _amount(plan["host_seconds"]) - _amount(seconds)
+        extra = _amount(plan["host_seconds"]) - _prior_seconds(seconds, pilot)
         _require(extra >= 0 and policy.cost_per_second > 0, "inclusive host time")
         paid += extra * _amount(policy.cost_per_second)
     paid += _amount(plan["extra_cost"])

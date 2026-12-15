@@ -543,6 +543,7 @@ class Result:
     active: FrozenMap
     native_root: str | None = None
     calibration: FrozenMap | None = None
+    pilot: FrozenMap | None = None
 
     @property
     def adopted(self) -> bool:
@@ -559,7 +560,7 @@ class Result:
     ) -> FrozenMap | None:
         """Reprice paid verification as advice, preserving all original vetoes.
 
-        Host time includes the recorded measurement interval. Supply only
+        Host time includes the pilot, if any, and the main measurement interval. Supply only
         additional charges in the two extra cost fields. No callbacks run.
         """
         from .scenario import reprice_impact
@@ -574,7 +575,10 @@ class Result:
         )
 
     def to_dict(self) -> dict[str, Any]:
-        return FrozenMap(vars(self)).to_dict()
+        fields = dict(vars(self))
+        if self.pilot is None:
+            fields.pop("pilot")  # Preserve the identity of earlier receipts.
+        return FrozenMap(fields).to_dict()
 
     @classmethod
     def from_dict(cls, row: Mapping[str, Any]) -> Result:

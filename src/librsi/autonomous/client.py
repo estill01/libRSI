@@ -259,7 +259,8 @@ class RSI:
         impact: ImpactPolicy | None = None,
         frequencies: Mapping[str, Sequence[int]] | None = None,
         _expected_head: str | None = None,
-        _pilot: tuple[Path, str] | None = None,
+        _pilot: tuple[Path, str | None] | None = None,
+        _pilot_work: FrozenMap | None = None,
     ) -> Result:
         from ..lifecycle import Lifecycle, RequalificationRequired
 
@@ -303,7 +304,12 @@ class RSI:
             journal.owner(directory, target.name) as db,
             Lifecycle(directory / "lifecycle.sqlite", compress=True) as lifecycle,
         ):
-            pilot = journal.check_pilot(db, key, request, _pilot[1] if _pilot else None)
+            saved = journal.check_pilot(db, key, request, _pilot[1] if _pilot else None)
+            if _pilot is not None and (
+                saved is None or (_pilot_work is not None and digest(saved) != digest(_pilot_work))
+            ):
+                raise ValueError("missing or changed pilot invoice")
+            pilot = saved["plan_root"] if saved is not None else None
             criteria = journal.criteria_root(
                 request.objective.root,
                 request.scorer,
@@ -348,6 +354,7 @@ class RSI:
                 history[-1],
                 compact_checkpoints=self.compact_checkpoints,
                 pilot=pilot,
+                pilot_work=saved if saved is not None else _pilot_work,
             )
             if "result" in pending.state:
                 return Result.from_dict(pending.state["result"])

@@ -182,7 +182,11 @@ class Recommendation:
     def impact(self) -> FrozenMap | None:
         """The final paid review if a qualified candidate reached it."""
         review = self.result.verification
-        return review if review.get("schema") == "librsi.impact-result/v1" else None
+        return (
+            review
+            if review.get("schema") in {"librsi.impact-result/v1", "librsi.impact-result/v2"}
+            else None
+        )
 
     def reprice_impact(
         self,
@@ -237,6 +241,7 @@ class _Attempt:
     followup: FrozenMap | None = None
     pilot: Roster | None = None
     pilot_family: FrozenMap | None = None
+    pilot_work: FrozenMap | None = None
     sampling: bool = False
 
     def check(self) -> None:
@@ -632,13 +637,16 @@ def prepare(
     )
 
     def execute(pilot_root: str | None) -> Result:
+        work = attempt.pilot_work
+        if attempt.pilot is not None and work is None:
+            raise ValueError("pilot work is unresolved")
         if profile is not None:
-            if pilot_root is not None:
+            if pilot_root is not None or work is not None:
                 assert directory is not None
-                return profile.improve(**kwargs, _pilot=(directory, pilot_root))
+                return profile.improve(**kwargs, _pilot=(directory, pilot_root), _pilot_work=work)
             return profile.improve(**kwargs)
         with TemporaryDirectory(prefix="librsi-") as temporary:
-            return RSI.open(temporary).improve(**kwargs)
+            return RSI.open(temporary).improve(**kwargs, _pilot_work=work)
 
     def current() -> None:
         check()

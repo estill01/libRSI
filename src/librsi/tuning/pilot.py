@@ -13,7 +13,7 @@ from ..identity import FrozenMap, digest
 from ..resources import AllocationPolicy, Budget, BudgetExceeded, Cancelled, Ledger
 from ._pilot_journal import Slot, claim, pilot_record, require_current
 from ._pilot_plan import Item, Pilot, Row, design
-from ._pilot_review import assess, verify_pilot
+from ._pilot_review import assess, charged, verify_pilot
 from .activity import Activity, Opportunity, _Application
 from .priorities import _DEFAULT_POLICY, TrialDecision
 from .profiling import ProfileReport
@@ -133,6 +133,12 @@ class PilotStudy:
         )
         return FrozenMap({**body, "root": digest(body)})
 
+    def _carry(self, report: FrozenMap) -> None:
+        work = charged(report)
+        for item in self._items:
+            with item.trial._attempt.gate:
+                item.trial._attempt.pilot_work = work
+
     def _dispatch(self, ledger: Ledger, observed: Row) -> TrialDecision:
         if not self.plan["ready"]:
             report, _ = assess(self.plan, {}, dict(evaluations=0, compute_units=0))
@@ -174,14 +180,16 @@ class PilotStudy:
                     self._check()
                     ledger.check()
                 except BaseException:
+                    failed = self._abort(observed, ledger.usage)
+                    self._carry(failed)
+                    with self._state.gate:
+                        self._state.aborted = failed
                     if slot is not None:
-                        failed = self._abort(observed, ledger.usage)
-                        with self._state.gate:
-                            self._state.aborted = failed
                         slot.finish(failed)
                     raise
                 if slot is not None:
                     slot.finish(report)
+            self._carry(report)
             investigation = None
             if order:
                 items = {i.trial.plan["component"]: i for i in self._items}

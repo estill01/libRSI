@@ -16,7 +16,7 @@ from ..identity import FrozenMap, canonical_json, digest
 from ._follow_journal import _checked, _reader, _reserved
 from ._pilot_plan import _SCHEMA as _PLAN_SCHEMA
 from ._pilot_plan import Item, Row, _identity
-from ._pilot_review import verify_pilot
+from ._pilot_review import charged, verify_pilot
 
 if TYPE_CHECKING:
     from ._cases import Case
@@ -152,6 +152,15 @@ def _read(db: sqlite3.Connection, key: str, *, member: str | None = None) -> Fro
         _checked(report, "interrupted pilot")
         if report["plan_root"] != key or report["selected"] is not None or report["state"] != state:
             raise ValueError("invalid aborted pilot")
+        if plan["schema"] == _PLAN_SCHEMA:
+            usage = charged(report)["resource_usage"]
+            # The account is debited before recording dispatch. A failed
+            # write may leave one charge above the last durable intent.
+            if not (
+                issued <= usage["compute_units"] <= min(issued + 1, plan["pilot_calls"])
+                and usage["evaluations"] <= 2 * len(plan["order"])
+            ):
+                raise ValueError("aborted pilot charge differs from issued work")
     elif state != "pending" or report is not None:
         raise ValueError("unknown pilot state")
     return FrozenMap(
@@ -205,7 +214,7 @@ def check_main(
     name: str,
     identity: str,
     expected_root: str | None,
-) -> None:
+) -> FrozenMap:
     """The claim fences every native request. Only a pilot handoff needs a selection."""
     entry = _read(db, key)
     plan, report = entry["plan"], entry["report"]
@@ -219,6 +228,9 @@ def check_main(
         or report["selected"] != name
     ):
         raise ValueError("different or incomplete selected pilot receipt")
+    if report is None:
+        raise ValueError("pilot work is unresolved, inspect the record before a separate study")
+    return charged(report)
 
 
 def check_followup(db: sqlite3.Connection, key: str, run_id: str, name: str) -> FrozenMap:
@@ -228,7 +240,9 @@ def check_followup(db: sqlite3.Connection, key: str, run_id: str, name: str) -> 
     require_current(_review(db, plan, run_id))
     if "family" not in entry or plan["trials"][name]["request_id"] != digest(run_id):
         raise ValueError("missing pilot membership")
-    return entry["family"]
+    if entry["report"] is None:
+        raise ValueError("pilot work is unresolved")
+    return FrozenMap({**entry["family"], "work": charged(entry["report"])})
 
 
 def fresh_panel(trial: Trial, cases: Sequence[Case]) -> str | None:

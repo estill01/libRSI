@@ -139,9 +139,12 @@ must pass. The result preserves reasons and the per-comparison break-even
 estimates. Its active setting remains the incumbent.
 
 `costs.prior` includes the original charge and any `extra_cost` such as
-implementation or monitoring setup. Optional `host_seconds` is inclusive
-of the earlier measured duration at a positive clock price. Only the
-excess is added. `costs.additional` counts the follow-up investigation
+implementation or monitoring setup. When the study used a [pilot](tuning-pilot.md#follow-the-cost-into-the-final-decision),
+this includes the measured work on every sampled component. The
+`pilot_plan` and `pilot_decision` digests connect a follow-up plan to
+the sampling record. Exclude those charges from any manual setup cost.
+Optional `host_seconds` includes the pilot and main trial at a positive
+clock price. Only the excess over both recorded durations is added. `costs.additional` counts the follow-up investigation
 through measurement. A setup charge applies once. Original unpriced runs
 have only their recorded usage, which can have rounded counters. No price
 can restore unreported costs. Charge the total once against each possible

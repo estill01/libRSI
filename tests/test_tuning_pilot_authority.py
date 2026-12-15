@@ -140,7 +140,7 @@ def test_claim_arriving_between_preflight_and_reservation_wins(
 
     def interleave(
         db: sqlite3.Connection, run_id: str, request: Request, expected_root: str | None
-    ) -> str | None:
+    ) -> FrozenMap | None:
         key = check(db, run_id, request, expected_root)
         assert key is None and not db.in_transaction
         assert study.run().report["selected"] == "stock"

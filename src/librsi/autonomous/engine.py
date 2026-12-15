@@ -674,5 +674,6 @@ def run(
         FrozenMap(survey.evaluator.result.to_dict())
         if isinstance(survey.evaluator, CalibratedEvaluator)
         else None,
+        pilot=FrozenMap(journal.state["pilot_work"]) if "pilot_work" in journal.state else None,
     )
     return journal.finish(result)

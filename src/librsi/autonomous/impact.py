@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -143,6 +144,58 @@ class ImpactPolicy:
         )
 
 
+def _pilot_usage(pilot: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Only an actual final local ledger can be carried into a later invoice."""
+    if not isinstance(pilot, Mapping):
+        raise ValueError("missing local pilot usage")
+    usage = pilot.get("resource_usage")
+    if (
+        set(pilot) != {"plan_root", "decision_root", "state", "resource_usage"}
+        or pilot["state"] not in ("completed", "aborted")
+        or any(
+            type(pilot[name]) is not str or not re.fullmatch("[0-9a-f]{64}", pilot[name])
+            for name in ("plan_root", "decision_root")
+        )
+        or not isinstance(usage, Mapping)
+        or set(usage)
+        != {
+            "evaluations",
+            "compute_units",
+            "cost_usd",
+            "seconds",
+            "model_calls",
+            "tokens",
+            "memory_mb",
+        }
+        or type(usage["evaluations"]) is not int
+        or not 0 <= usage["evaluations"] <= 64
+        or _amount(usage["compute_units"]).denominator != 1
+        or any(_amount(usage[k]) for k in ("cost_usd", "tokens", "model_calls", "memory_mb"))
+        or pilot["state"] == "completed"
+        and (not usage["compute_units"] or not usage["evaluations"] or usage["evaluations"] % 2)
+    ):
+        raise ValueError("invalid local pilot usage")
+    _amount(usage["seconds"])
+    return usage
+
+
+def _pilot_charge(pilot: Mapping[str, Any] | None, policy: ImpactPolicy) -> Fraction:
+    """Price the independent local sampling account once, without a second setup fee."""
+    if pilot is None:
+        return Fraction()
+    usage = _pilot_usage(pilot)
+    return _amount(policy.compute_unit_cost) * _amount(usage["compute_units"]) + _amount(
+        policy.cost_per_second
+    ) * _amount(usage["seconds"])
+
+
+def _prior_seconds(main: int | float, pilot: Mapping[str, Any] | None) -> Fraction:
+    """A host clock includes both sampling and the subsequent main study."""
+    return _amount(main) + (
+        _amount(pilot["resource_usage"]["seconds"]) if pilot is not None else Fraction()
+    )
+
+
 def verify_impact(survey: Survey, candidate: FrozenMap, policy: ImpactPolicy) -> Row:
     """Expose the final groups once to the sealed comparison, without reranking."""
     request = survey.request
@@ -171,6 +224,9 @@ def verify_impact(survey: Survey, candidate: FrozenMap, policy: ImpactPolicy) ->
     ledger.check()
     usage, charges = ledger._invoice_snapshot()
     bill = policy._invoice(usage, charges)
+    pilot = journal.state.get("pilot_work")
+    if pilot is not None:
+        bill["pilot"] = _pilot_charge(pilot, policy)
     charge = sum(bill.values(), Fraction())
     results, reasons = _comparisons(
         goal,
@@ -184,7 +240,8 @@ def verify_impact(survey: Survey, candidate: FrozenMap, policy: ImpactPolicy) ->
 
     terms = policy.to_dict()
     result = dict(
-        schema="librsi.impact-result/v1",
+        schema="librsi.impact-result/v1" if pilot is None else "librsi.impact-result/v2",
+        **({"pilot": pilot} if pilot is not None else {}),
         policy=terms,
         candidate=candidate,
         baseline=journal.baseline,

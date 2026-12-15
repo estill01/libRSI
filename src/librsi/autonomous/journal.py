@@ -257,7 +257,7 @@ def pilot_key(db: sqlite3.Connection, run_id: str) -> str | None:
 
 def check_pilot(
     db: sqlite3.Connection, run_id: str, request: Request, expected_root: str | None
-) -> str | None:
+) -> FrozenMap | None:
     """Check any pilot before changing bindings, while holding the target lease."""
     with db:
         db.execute("BEGIN")
@@ -268,8 +268,9 @@ def check_pilot(
             return None
         from ..tuning._pilot_journal import check_main
 
-        check_main(db, key, run_id, request.target.name, digest(request.identity), expected_root)
-        return key
+        return check_main(
+            db, key, run_id, request.target.name, digest(request.identity), expected_root
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -292,6 +293,7 @@ class Journal:
         *,
         compact_checkpoints: bool = False,
         pilot: str | None = None,
+        pilot_work: FrozenMap | None = None,
     ) -> None:
         self.db = db
         self.run_id = label(run_id)
@@ -340,6 +342,8 @@ class Journal:
             }
             if pilot is not None:
                 self.state["pilot_plan"] = pilot
+            if pilot_work is not None:
+                self.state["pilot_work"] = pilot_work.to_dict()
             if request.transfer and request.contextual is None:
                 # Keep earlier writers' frozen source and forecast formats intact.
                 self.state["consolidation_v1"] = {"withheld": 0}
@@ -373,6 +377,11 @@ class Journal:
                 raise ValueError("missing or changed pilot claim for this investigation")
             if self.state["identity"] != identity or self.state["run_id"] != run_id:
                 raise ValueError("run id already names a different objective, workload or policy")
+            if digest(self.state.get("pilot_work")) != digest(pilot_work) or (
+                "result" in self.state
+                and digest(self.state["result"].get("pilot")) != digest(pilot_work)
+            ):
+                raise ValueError("pilot invoice changed before replay")
             stored = self.state["evidence"]
             if not isinstance(stored, dict):
                 raise ValueError("invalid evidence checkpoint")
