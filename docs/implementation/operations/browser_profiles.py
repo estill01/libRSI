@@ -366,6 +366,48 @@ def observations(path: Path) -> None:
         assert station.wait(live, timeout=10)["state"] == "completed"
 
 
+def comparators(path: Path) -> None:
+    """Real guide computation plus a small sample whose bounds are unavailable."""
+    import json
+    from dataclasses import replace
+
+    from librsi.observatory import Context, Observatory, Outcome, record_comparison
+    from tests.test_observe_comparisons import _case
+
+    from .retrieval import guides
+
+    recorded = json.loads((guides.HERE / "guide-results.json").read_bytes())
+    run = json.loads(guides.execute(path / "guide"))
+    assert run["outcome"] == recorded["outcome"]
+    assert [r["evidence"] for r in run["events"] if r["kind"] == "experiment"] == [
+        r["evidence"] for r in recorded["events"] if r["kind"] == "experiment"
+    ]
+    goal, baseline, candidate, options = _case()
+
+    def sample(ctx: Context) -> Outcome:
+        for current in ({}, dict(incumbent=baseline, active="Registered control")):
+            decision = record_comparison(ctx, goal, baseline, candidate, **options, **current)
+            assert decision["status"] == "inconclusive"
+        return Outcome(
+            "Keep monitoring", "Uncertain", "hold", "Sample", "Request more measurements"
+        )
+
+    with Observatory(path / "intervals") as viewer:
+        trial = replace(
+            guides.JOB,
+            key="intervals",
+            title="Measurement intervals",
+            objective="Reduce delay",
+            limits={},
+            constraints=(),
+            summary="Intervals",
+            workload="Six requests",
+            method="Compare registered alternatives",
+            run=sample,
+        )
+        assert viewer.wait(viewer.submit(trial, submission="delays"))["state"] == "completed"
+
+
 if __name__ == "__main__":
     name, directory = sys.argv[1:]
     path = Path(directory)
@@ -373,6 +415,7 @@ if __name__ == "__main__":
     {
         "reasoning": reasoning,
         "controllers": controllers,
+        "comparators": comparators,
         "interrupted": interrupted,
         "chronology": chronology,
         "branches": branches,

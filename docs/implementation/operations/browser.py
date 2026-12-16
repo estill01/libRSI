@@ -1859,6 +1859,12 @@ def panels(page: Page, binary: Path, home: Path, folder: Path) -> None:
         expect(hero).to_contain_text("+496 bytes")
         result = page.locator(".comparisonPanel")
         expect(result).to_contain_text("4 of 12 cases failed")
+        expect(result.locator(".panelGains").first.locator("b")).to_have_text(
+            ["+840 bytes", "+496 bytes"]
+        )
+        expect(result.locator(".panelGains").first.locator("span")).to_have_text(
+            ["Indented JSON", "Compact JSON"]
+        )
         expect(result).to_contain_text("Veto")
         expect(result).to_contain_text("-33.333 pp")
         expect(result).to_contain_text("66.667%")
@@ -1870,6 +1876,9 @@ def panels(page: Page, binary: Path, home: Path, folder: Path) -> None:
         click(page, "Measurements")
         expect(result).to_have_count(2)
         expect(result.first).to_contain_text("Qualified")
+        expect(result.first.locator(".panelMetric").first.locator(".tag.green")).to_have_text(
+            "Reference target met"
+        )
         expect(result.last).to_contain_text("Infeasible")
         shot(page, folder, "telemetry-both")
         resize(page, 360)
@@ -2514,6 +2523,68 @@ def portable(page: Page, binary: Path, home: Path, folder: Path) -> None:
     )
 
 
+def comparators(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    """Keep a reference target distinct from the overall decision."""
+    source = profiles(home, "comparators")
+    before = snapshot(source)
+    with serve(binary, home, "--read-only", "--workspace", str(source / "guide")) as url:
+        raw = (source / "guide" / "report.json").read_bytes()
+        base = json.loads(raw)
+        resize(page, 1360)
+        route = "run/" + base["id"]
+        visit(page, url, route)
+        panel = page.locator(".comparisonPanel")
+        expect(panel).to_contain_text("must improve the primary measure over both")
+        expect(panel).to_contain_text("No loss allowed against either comparator")
+        objective = panel.locator(".panelMetric").first
+        expect(objective.locator(".tag")).to_have_text("Reference target met")
+        expect(objective.locator(".tag.green")).to_have_count(0)
+        expect(objective.locator(".panelGains b")).to_have_text(["+0.302 points", "-0.039 points"])
+        expect(objective.locator(".panelGains span")).to_have_text(
+            ["Term counts", "BM25 with title bonus"]
+        )
+        guard = panel.locator(".panelMetric").last
+        expect(guard).to_contain_text("Veto")
+        expect(guard.locator(".panelGains b")).to_have_text(["+22.93 pp", "-7.643 pp"])
+        for width in (1360, 360):
+            resize(page, width)
+            objective.evaluate('e=>e.scrollIntoView({block:"center"})')
+            shot(page, folder, f"guide-controls-{width}")
+            assert panel.locator(".panelGains div").evaluate_all(
+                "ns=>ns.every(n=>n.clientWidth>=n.scrollWidth)"
+            )
+        click(page, "Measurements")
+        expect(panel).to_have_count(4)
+        expect(panel.get_by_text("Reference target met", exact=True)).to_have_count(4)
+        expect(panel.get_by_text("Infeasible", exact=True)).to_have_count(4)
+        snapshot_data, _ = exports(page)
+        assert snapshot_data == base
+        visit(page, url, route + "?at=9")
+        expect(page.locator("main")).not_to_contain_text("Three or more terms")
+        early, report = exports(page, "Export through step 9")
+        assert (
+            early["usage"] == {"rankings": 772}
+            and not early["outcome"]
+            and "Three or more terms" not in report
+        )
+    with serve(binary, home, "--read-only", "--workspace", str(source / "intervals")) as url:
+        runs = page.request.get(url + "api/runs?mode=live").json()["runs"]
+        visit(page, url, "run/" + runs[0]["id"])
+        click(page, "Measurements")
+        expect(panel).to_have_count(2)
+        expect(panel.first.locator(".panelGains")).to_have_count(0)
+        expect(panel.first).to_contain_text("Bounds unavailable")
+        expect(panel.last).to_contain_text("Reference target uncertain")
+        expect(panel.last.locator(".panelGains").first).to_contain_text("Bounds unavailable")
+        expect(panel.last).not_to_contain_text("Target met")
+        expect(page.locator("main")).not_to_contain_text("private.")
+        shot(page, folder, "guide-unavailable")
+    assert before == snapshot(source)
+    print(
+        "Compared all four guide decisions, early scope, missing bounds and optional incumbent at two widths"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -2539,6 +2610,7 @@ def main() -> None:
             "comparisons",
             "observations",
             "panels",
+            "comparators",
             "economics",
             "downloads",
             "portable",
@@ -2575,6 +2647,7 @@ def main() -> None:
                 comparisons,
                 observations,
                 panels,
+                comparators,
                 economics,
                 downloads,
                 portable,

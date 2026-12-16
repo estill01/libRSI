@@ -52,18 +52,26 @@ const panelView = (() => {
   const direction = (c) => (c.direction === "minimize" ? "Lower is better" : "Higher is better");
   const statistic = (c) =>
     obj({ mean: "Mean", rate: "Rate", p95: "95th percentile" }, c.aggregation, "Statistic");
-  const verdict = (c) => {
+  const preference = (d) => {
+    const goal = obj(preferences, d.preference, "See measurement policy");
+    return d.active && d.preference === "single"
+      ? goal + " against both the reference and the active option"
+      : goal;
+  };
+  const verdict = (d, c) => {
     if (c.hard_failed) return tag("Veto", "orange", "stop");
     if (!c.feasible) return tag("Unresolved", "orange");
     if (c.scope === "case") return tag("Passed", "green", "check");
     if (c.target != null) {
-      if (c.target_met) return tag("Target met", "green", "check");
-      if (c.target_failed) return tag("Target missed", "orange");
-      return tag("Target uncertain");
+      const name = c.kind === "level" ? "Level" : d.active ? "Reference target" : "Target";
+      if (c.target_met)
+        return d.target_met ? tag(name + " met", "green", "check") : tag(name + " met");
+      if (c.target_failed) return tag(name + " missed", "orange");
+      return tag(name + " uncertain");
     }
     return c.role === "constraint" ? tag("Passed", "green", "check") : tag("Objective", "violet");
   };
-  function rule(c) {
+  function rule(d, c) {
     const parts = [];
     if (c.scope === "case") parts.push("Every case");
     if (c.scope === "subgroup") parts.push("Protected subset");
@@ -82,7 +90,11 @@ const panelView = (() => {
     }
     if (c.tolerance != null)
       parts.push(
-        "Maximum regression " + exact(c.tolerance) + " " + c.unit + " against each comparator",
+        c.tolerance === 0
+          ? d.active
+            ? "No loss allowed against either comparator"
+            : "No loss allowed against the reference"
+          : "Maximum regression " + exact(c.tolerance) + " " + c.unit + " against each comparator",
       );
     if (c.unstable_baseline) parts.push("Unstable denominator");
     if (c.scope === "case")
@@ -105,6 +117,14 @@ const panelView = (() => {
       .join("")}</dl>`;
   }
 
+  function gains(d, c) {
+    const cell = (role, label, value, lo, hi) =>
+      `<div><small>Gain vs ${role}</small><b class="${value < 0 ? "warning" : ""}">${esc(value == null ? "Unavailable" : effectText(c, value))}</b>
+        <span>${esc(label)}</span>${d.census ? "" : `<small>${esc(range(c, lo, hi))}</small>`}</div>`;
+    if (!d.active)
+      return `<p><b>${esc((c.gain == null ? "Unavailable" : effectText(c, c.gain)) + " vs " + d.reference)}</b>${d.census ? "" : " · " + esc(range(c, c.lower, c.upper))}</p>`;
+    return `<div class="panelGains">${cell("reference", d.reference, c.gain, c.lower, c.upper)}${cell("active", d.active, c.increment, c.increment_lower, c.increment_upper)}</div>`;
+  }
   function breakdown(d, c) {
     const note = [
       c.role === "constraint" ? "Constraint" : c.primary ? "Primary measure" : "Objective",
@@ -117,21 +137,16 @@ const panelView = (() => {
     ]
       .filter(Boolean)
       .join(" · ");
-    const extra = rule(c);
-    const gain = d.active ? c.increment : c.gain;
-    const bounds = d.active
-      ? range(c, c.increment_lower, c.increment_upper)
-      : range(c, c.lower, c.upper);
+    const extra = rule(d, c);
     const sample =
       c.denominator != null
         ? exact(c.numerator) + " / " + exact(c.denominator) + " for the challenger"
         : null;
-    const effect = effectText(c, gain) + " vs " + (d.active || d.reference);
     return `<section class="stack tight panelMetric">
-      <div class="between"><h3>${esc(c.definition)}</h3>${verdict(c)}</div>
+      <div class="between"><h3>${esc(c.definition)}</h3>${verdict(d, c)}</div>
       <small>${esc(note)}</small>
       ${against(d, c)}
-      <p><b>${esc(effect)}</b>${d.census ? "" : " · " + esc(bounds)}</p>
+      ${gains(d, c)}
       ${sample ? `<small>${esc(sample)}</small>` : ""}
       ${extra ? `<p class="${c.hard_failed ? "warning" : ""}">${esc(extra)}</p>` : ""}
     </section>`;
@@ -148,6 +163,7 @@ const panelView = (() => {
       d.panel,
       "chart",
       `<div class="between"><small>${esc(scope)}</small>${statusTag(d.status)}</div>
+      ${d.active && d.preference === "single" ? `<p class="note">${esc(d.challenger)} must improve the primary measure over both ${esc(d.reference)} and ${esc(d.active)}.${d.criteria.some((c) => c.role === "constraint") ? " All constraints must also pass." : ""}</p>` : ""}
       ${d.criteria.map((c) => breakdown(d, c)).join("")}
       <p class="note">Positive change favors ${esc(d.challenger)}. Each measure has its own scale. ${
         d.census ? "Exact for this panel only." : "Intervals use the allocated error budget."
@@ -164,7 +180,7 @@ const panelView = (() => {
     return `<section class="stack panelProof">
       ${dl(
         [
-          ["Preference", obj(preferences, d.preference, "Unknown")],
+          ["Preference", preference(d)],
           ["Reference", d.reference],
           ["Active comparator", d.active || "Same as reference"],
           ["Challenger", d.challenger],
@@ -179,8 +195,8 @@ const panelView = (() => {
         .map(
           (
             c,
-          ) => `<div class="stack tight line"><div class="between"><h3>${esc(c.definition)}</h3>${verdict(c)}</div>
-        <small>${esc([statistic(c), c.unit, direction(c), rule(c)].filter(Boolean).join(" · "))}</small>
+          ) => `<div class="stack tight line"><div class="between"><h3>${esc(c.definition)}</h3>${verdict(d, c)}</div>
+        <small>${esc([statistic(c), c.unit, direction(c), rule(d, c)].filter(Boolean).join(" · "))}</small>
         ${dl(
           [
             ["Count", exact(c.count) + " cases · " + exact(c.n) + " groups"],
@@ -251,7 +267,7 @@ const panelView = (() => {
             "vs " + (d.active || d.reference),
           ) +
           trace.fact(
-            "Failed rules",
+            "Vetoes",
             trace.num(failed.length),
             trace.count(d.criteria.length, "criterion", "criteria") + " in latest check",
           ),
@@ -263,7 +279,7 @@ const panelView = (() => {
         "Evidence in order",
         "layers",
         trace.table("panel steps", events, row, trace.rows, latest) +
-          `<small>${pilot ? "Pilot support applies only to the observed horizon" : esc(obj(preferences, d.preference, "See measurement policy"))}. The host supplies the cases and decides how to act.</small>`,
+          `<small>${pilot ? "Pilot support applies only to the observed horizon" : esc(preference(d))}. The host supplies the cases and decides how to act.</small>`,
       ),
       get measure() {
         return (

@@ -55,3 +55,27 @@ native_result = record_comparison(
 - To recompute, pass the exported event’s `evidence` plus the original goal, rows and keyword arguments to `verify_comparison`. Omit `ctx` and `usage`. An exact projection mismatch raises `ValueError`. Compare the episode’s usage, source identity and host approval separately. An unchanged aggregate alone cannot prove input identity or truth.
 
 The [focused tests](../../../../tests/test_observe_comparisons.py) exercise privacy, altered terms, a changed failure count, missing criteria, anonymous and unmatched cohorts, an unbounded clustered p95 and a protected subgroup. [Browser checks](../browser.py) `--only panels` and `--only observations` cover an isolated consumer, keyboard and mobile inspection, earlier exports, same-named unrelated observations and real archive measurements. A generic `Context.emit(sample=...)` records a point. It carries no matched panel, even when units and labels match.
+
+## Read a reference target and an active comparison
+
+A panel can meet the historical target and still reject the challenger.
+In [the guide search investigation](../retrieval/guides.md), the first
+formula gained 0.302 points against the reference on longer phrases.
+It lost 0.039 to the active control and placed the intended guide first
+7.643 percentage points less often. The primary criterion says
+**Reference target met**. The panel says **Infeasible** because the
+protected first-place rate fell.
+
+When both versions are registered, read **Gain vs reference** and
+**Gain vs active** together. The signs account for the metric direction.
+A positive change in a latency comparison means a reduction. A sample can
+lack usable bounds even with a positive point estimate. The comparison
+keeps that uncertainty visible. In the single-objective policy the
+challenger must improve over both versions and satisfy all constraints.
+Check the full policy for priority, weighted or Pareto comparisons.
+
+Run the [browser driver](../browser.py) with `--only comparators` in a
+checkout with Git history and the development environment. It compares
+a fresh computation to the saved study, checks the step 9 prefix and
+inspects an uncertain sample with and without a separate active version.
+The `--only panels` check exercises the telemetry qualification and veto.
