@@ -1,0 +1,408 @@
+{
+  "deployed": false,
+  "implementation": "34f8730088b7f29fe43d5d8e4d38889cb4ad3723815ad2622ef5a99dc03d878e",
+  "matching": [
+    {
+      "active": {
+        "rule": "arrival"
+      },
+      "calls": 64.0,
+      "gap": 1.0,
+      "holds": [
+        {
+          "control": "baseline",
+          "panel": "legacy",
+          "reason": "constraint"
+        },
+        {
+          "control": "baseline",
+          "panel": "legacy",
+          "reason": "case-loss"
+        },
+        {
+          "control": "baseline",
+          "panel": "legacy",
+          "reason": "net"
+        }
+      ],
+      "impact_accepted": false,
+      "maximum_calls": 64,
+      "observed": 1.0,
+      "panels": {
+        "legacy": {
+          "baseline": {
+            "alpha": 0.025,
+            "baseline": 1.0,
+            "candidate": 2.0,
+            "deltas": [
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0
+            ],
+            "losses": 8,
+            "lower": -1.0,
+            "mean": -1.0,
+            "method": "student",
+            "n": 8,
+            "threshold": 1e-09,
+            "ties": 0,
+            "upper": -1.0,
+            "wins": 0
+          }
+        },
+        "ordinary": {
+          "baseline": {
+            "alpha": 0.025,
+            "baseline": 1.0,
+            "candidate": 0.0,
+            "deltas": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "losses": 0,
+            "lower": 1.0,
+            "mean": 1.0,
+            "method": "student",
+            "n": 8,
+            "threshold": 1e-09,
+            "ties": 0,
+            "upper": 1.0,
+            "wins": 8
+          }
+        }
+      },
+      "prior": null,
+      "qualified": null,
+      "registration": "e6df50c9f29e198ff59b551d398af2dd64892337e03f6ef12195b8b26438b0de",
+      "review_cost": 2.64,
+      "study": "old-format"
+    },
+    {
+      "active": {
+        "rule": "arrival"
+      },
+      "calls": 64.0,
+      "gap": 1.0,
+      "holds": [],
+      "impact_accepted": true,
+      "maximum_calls": 64,
+      "observed": 1.0,
+      "panels": {
+        "legacy": {
+          "baseline": {
+            "alpha": 0.025,
+            "baseline": 1.0,
+            "candidate": 0.0,
+            "deltas": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "losses": 0,
+            "lower": 1.0,
+            "mean": 1.0,
+            "method": "student",
+            "n": 8,
+            "threshold": 1e-09,
+            "ties": 0,
+            "upper": 1.0,
+            "wins": 8
+          }
+        },
+        "ordinary": {
+          "baseline": {
+            "alpha": 0.025,
+            "baseline": 1.0,
+            "candidate": 0.0,
+            "deltas": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "losses": 0,
+            "lower": 1.0,
+            "mean": 1.0,
+            "method": "student",
+            "n": 8,
+            "threshold": 1e-09,
+            "ties": 0,
+            "upper": 1.0,
+            "wins": 8
+          }
+        }
+      },
+      "prior": "1dcf0a624cb81fd38dfac9dc7542629381ff706bd5ce5d75d961aa64df41c841",
+      "qualified": {
+        "rule": "format"
+      },
+      "registration": "47f4427c365dd84a75dd7e1dc29b8fdef5a81d8837bdc1c9bd5ad19464fdf310",
+      "review_cost": 2.64,
+      "study": "preserve-fields"
+    }
+  ],
+  "monitoring": {
+    "active": {
+      "page": 1
+    },
+    "actual": 11.0,
+    "additional_cost": 0.24,
+    "before": 4.0,
+    "bill": 2.88,
+    "calls": 24.0,
+    "losses": 8
+  },
+  "review": {
+    "actual": 11,
+    "baseline": "3f301e138a89e8649ead14f4ae1a751ee5c1c75b9a56a6b059d81edab1889320",
+    "estimate": 44,
+    "intervention": "1144bbb0776fe5c2c9cb810a06aa167df39f954d5a519f50fe77cd68578eeddc",
+    "investigate": true,
+    "metric": "work",
+    "outcome": "de80f5701c6c91c59a881b4d06f518b1230217fd870732417cf18a32ef047c34",
+    "primary_met": true,
+    "samples": 8,
+    "scale": 1,
+    "signed_error": 33,
+    "status": "adverse",
+    "unit": "read-work",
+    "window": "e17f36891c4abe9573e27914df50d029d816d23095787b79e4e1a35bbd4ee6cd"
+  },
+  "schema": "librsi.host-study/v1",
+  "storage": [
+    {
+      "active": {
+        "page": 1
+      },
+      "calls": 64.0,
+      "gap": 78.0,
+      "holds": [],
+      "impact_accepted": true,
+      "maximum_calls": 64,
+      "observed": 128.0,
+      "panels": {
+        "ordinary": {
+          "baseline": {
+            "alpha": 0.025,
+            "baseline": 128.0,
+            "candidate": 44.0,
+            "deltas": [
+              84.0,
+              84.0,
+              84.0,
+              84.0,
+              84.0,
+              84.0,
+              84.0,
+              84.0
+            ],
+            "losses": 0,
+            "lower": 84.0,
+            "mean": 84.0,
+            "method": "student",
+            "n": 8,
+            "threshold": 1e-09,
+            "ties": 0,
+            "upper": 84.0,
+            "wins": 8
+          },
+          "quartet": {
+            "alpha": 0.025,
+            "baseline": 56.0,
+            "candidate": 44.0,
+            "deltas": [
+              12.0,
+              12.0,
+              12.0,
+              12.0,
+              12.0,
+              12.0,
+              12.0,
+              12.0
+            ],
+            "losses": 0,
+            "lower": 12.0,
+            "mean": 12.0,
+            "method": "student",
+            "n": 8,
+            "threshold": 1e-09,
+            "ties": 0,
+            "upper": 12.0,
+            "wins": 8
+          }
+        }
+      },
+      "prior": null,
+      "qualified": {
+        "page": 8
+      },
+      "registration": "db41dedb0bb5916cf511b3292306ff8cc40f73f4a684ba56464b9a21f22c4aa1",
+      "review_cost": 2.64,
+      "study": "page-width"
+    },
+    {
+      "active": {
+        "page": 1
+      },
+      "calls": 160.0,
+      "gap": 16.0,
+      "holds": [],
+      "impact_accepted": true,
+      "maximum_calls": 160,
+      "observed": 66.0,
+      "panels": {
+        "mixed": {
+          "baseline": {
+            "alpha": 0.016666666666666666,
+            "baseline": 66.0,
+            "candidate": 24.0,
+            "deltas": [
+              84.0,
+              84.0,
+              84.0,
+              84.0,
+              84.0,
+              84.0,
+              84.0,
+              84.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "losses": 0,
+            "lower": 12.78813893763813,
+            "mean": 42.0,
+            "method": "student",
+            "n": 16,
+            "ratios": {
+              "lower": [
+                999073354502979,
+                78125000000000
+              ],
+              "upper": [
+                5563426645497021,
+                78125000000000
+              ]
+            },
+            "threshold": 1e-09,
+            "ties": 8,
+            "upper": 71.21186106236186,
+            "wins": 8
+          },
+          "eight": {
+            "alpha": 0.016666666666666666,
+            "baseline": 27.5,
+            "candidate": 24.0,
+            "deltas": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              7.0,
+              7.0,
+              7.0,
+              7.0,
+              7.0,
+              7.0,
+              7.0,
+              7.0
+            ],
+            "losses": 0,
+            "lower": 1.0656782448031776,
+            "mean": 3.5,
+            "method": "student",
+            "n": 16,
+            "ratios": {
+              "upper": [
+                1854475548499007,
+                312500000000000
+              ]
+            },
+            "threshold": 1e-09,
+            "ties": 8,
+            "upper": 5.934321755196822,
+            "wins": 8
+          },
+          "quartet": {
+            "alpha": 0.016666666666666666,
+            "baseline": 31.5,
+            "candidate": 24.0,
+            "deltas": [
+              12.0,
+              12.0,
+              12.0,
+              12.0,
+              12.0,
+              12.0,
+              12.0,
+              12.0,
+              3.0,
+              3.0,
+              3.0,
+              3.0,
+              3.0,
+              3.0,
+              3.0,
+              3.0
+            ],
+            "losses": 0,
+            "lower": 4.370157743318371,
+            "mean": 7.5,
+            "method": "student",
+            "n": 16,
+            "ratios": {
+              "lower": [
+                1365674294786991,
+                312500000000000
+              ],
+              "upper": [
+                3321825705213009,
+                312500000000000
+              ]
+            },
+            "threshold": 1e-09,
+            "ties": 0,
+            "upper": 10.629842256681629,
+            "wins": 16
+          }
+        }
+      },
+      "prior": "de80f5701c6c91c59a881b4d06f518b1230217fd870732417cf18a32ef047c34",
+      "qualified": {
+        "page": "adaptive"
+      },
+      "registration": "22dd9f82e6e883e69f0f36e1e1ac3ca18095f70d93da653a180cf950d27ebfe4",
+      "review_cost": 3.6,
+      "study": "respect-prefix"
+    }
+  ]
+}

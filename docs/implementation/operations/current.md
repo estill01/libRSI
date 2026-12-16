@@ -71,7 +71,9 @@ from explicit positive and negative development labels. In the
 the learned rule beat arrival order but trailed two simple controls.
 [Compare a quote](../../intelligence-demand.md#check-the-price-against-a-rival)
 and [learn from measured actions](../../intelligence-demand.md#learn-from-a-measured-action)
-using separate price and evidence records. Follow the
+using separate price and evidence records. A [service studying its own
+ranking and storage](intelligence/improvement/README.md) can chain a
+protected veto or monitoring reversal into a new comparison. Follow the
 [recipient and host workstream](README.md#opportunity-discovery-and-improvement)
 and its [decision boundaries](intelligence/architecture.md#finding-an-opportunity-before-choosing-a-source).
 Use the graph's state and evidence to distinguish planned interfaces from

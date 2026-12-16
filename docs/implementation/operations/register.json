@@ -2715,9 +2715,13 @@
       ],
       "acceptance": "Use ordinary tuning and owner evidence for ranking and infrastructure changes. Bind the baseline, challengers, held-out results, cost, adverse follow-up, decision and next objective. Deployment stays separate.",
       "verify": "Test two cycles on independent populations, a protected regression, a successful improvement, retained baseline and recovery after later monitoring.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "A service studied matching and storage in four synthetic trials. A protected veto held the first ranking. A later workload reversed the page-width recommendation and led to a fresh comparison with three fixed controls. No deployment.",
+      "evidence": [
+        "docs/implementation/operations/intelligence/improvement/README.md",
+        "docs/implementation/operations/intelligence/improvement/results-v1.json",
+        "tests/test_intelligence_owner_study.py::test_protected_regression_and_monitored_reversal_are_preserved_without_deployment"
+      ]
     },
     {
       "id": "M9",
