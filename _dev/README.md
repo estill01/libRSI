@@ -36,6 +36,13 @@ retain the L12, L22 and L13 results. Use the
 for correction handling. Hand off [L14 and L15](../docs/implementation/operations/intelligence/qualification/operators.md)
 to independent owners. Local artifacts leave these gates open.
 
+For opportunities, follow [one private decision](../docs/intelligence-demand.md)
+from a measured shortfall through hosted evidence, comparison and follow-up.
+The [installed change exercise](../docs/implementation/operations/intelligence/recipients/README.md)
+uses a separately pinned review build. Keep historical builds unchanged.
+Use the [recipient supplement](../docs/implementation/operations/intelligence/recipients/qualification.md)
+to scope independent review.
+
 ### See an actual decision
 
 Follow [the ordinary host](../docs/observatory.md#inspect-an-application)

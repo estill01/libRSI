@@ -2224,7 +2224,8 @@
         "docs/implementation/operations/intelligence/qualification/lineage-pins-v1.json",
         "docs/implementation/operations/intelligence/qualification/lineage-v1.json",
         "tests/test_intelligence_qualification.py::test_lineage_preserves_direct_access_and_blocks_both_descendants",
-        "tests/test_intelligence_qualification.py::test_live_lineage_reopens_all_five_phases"
+        "tests/test_intelligence_qualification.py::test_live_lineage_reopens_all_five_phases",
+        "docs/implementation/operations/intelligence/recipients/qualification.md"
       ]
     },
     {
@@ -2249,7 +2250,8 @@
       "evidence": [
         "docs/implementation/operations/intelligence/qualification/operators.md",
         "docs/implementation/operations/intelligence/strategies/README.md",
-        "docs/implementation/operations/transfer/README.md"
+        "docs/implementation/operations/transfer/README.md",
+        "docs/implementation/operations/intelligence/recipients/qualification.md"
       ]
     },
     {
@@ -2744,9 +2746,17 @@
       ],
       "acceptance": "Run separate installations with private facts against the same approved input. Recompute on new evidence even after a miss and preserve the unaffected recipient during a revocation.",
       "verify": "Check permission change during queued work, restart, duplicate-free rejoin, corrections, removal, fresh computation and no private data in the released view.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "Fourteen exchanges in three installed environments retained private criteria and separate checkpoints across drop, correction, revocation, renewal and removal. One operator, generated cases.",
+      "evidence": [
+        "docs/implementation/operations/intelligence/recipients/README.md",
+        "docs/implementation/operations/intelligence/recipients/build-v1.json",
+        "docs/implementation/operations/intelligence/recipients/actor.py",
+        "docs/implementation/operations/intelligence/recipients/run.py",
+        "docs/implementation/operations/intelligence/recipients/installed-v1.json",
+        "tests/test_intelligence_recipients.py::test_recipient_rejoin_preserves_private_decisions_without_qualification",
+        "tests/test_intelligence_recipients.py::test_installed_rehearsal_rejects_shared_prefix_or_runtime_drift"
+      ]
     },
     {
       "id": "M10",
@@ -2770,7 +2780,9 @@
       "verify": "Repeat synthetic controls at operator sites, include a reviewer-designed counterexample and retain a signed outcome per build, operation, trial and rollback scope.",
       "state": "external",
       "effect": "Unmeasured. Independent operating evidence required.",
-      "evidence": []
+      "evidence": [
+        "docs/implementation/operations/intelligence/recipients/qualification.md"
+      ]
     },
     {
       "id": "M11",
@@ -2790,7 +2802,9 @@
       "verify": "Use a preregistered comparison with independently observed charges, permissions, missed opportunities, subgroup controls, uncertainty and later reversals. Report exclusions separately.",
       "state": "external",
       "effect": "Unmeasured. Independent operating evidence required.",
-      "evidence": []
+      "evidence": [
+        "docs/implementation/operations/intelligence/recipients/qualification.md"
+      ]
     },
     {
       "id": "M12",

@@ -78,6 +78,10 @@ protected veto or monitoring reversal into a new comparison. Follow the
 and its [decision boundaries](intelligence/architecture.md#finding-an-opportunity-before-choosing-a-source).
 Use the graph's state and evidence to distinguish planned interfaces from
 checked operations.
+[Two readers and one publisher](intelligence/recipients/README.md)
+exercise a changed private criterion, lost page, in-flight revocation,
+fresh authority and withdrawal. Scope any partner trial with the
+[recipient worksheet](intelligence/recipients/qualification.md).
 [Check installed identities](../../build-identity.md) before exercising an
 independently maintained adapter. The [work graph](graph.html#L1)
 distinguishes installed behavior, controlled

@@ -56,8 +56,9 @@ Start at [M1](graph.html#M1) with an objective and a measured shortfall.
 [M2–M5](graph.html#M2) follow a lead into a local comparison and possible
 research request. [M6–M8](graph.html#M6) test what can be learned about
 attention, matching and the host's own implementation. [M9](graph.html#M9)
-checks separate installations. [M10](graph.html#M10) and [M11](graph.html#M11)
-add owner review and field results to the existing L14 and L15 gates.
+checks [separate installations](intelligence/recipients/README.md).
+[M10](graph.html#M10) and [M11](graph.html#M11) add [owner review and field
+results](intelligence/recipients/qualification.md) to the existing L14 and L15 gates.
 [M12](graph.html#M12) covers host-supplied checks, [M13](graph.html#M13)
 issuer changes and [M14](graph.html#M14) measured outcomes.
 [M15](graph.html#M15) separates investigation from acquisition.

@@ -1,0 +1,144 @@
+{
+  "basis": "generated",
+  "field_effect": "unmeasured",
+  "installations": 3,
+  "operators": 1,
+  "rows": [
+    {
+      "choice": "measure",
+      "events": 0,
+      "observations": 0,
+      "position": 0,
+      "reader": "one",
+      "stage": "empty",
+      "status": "empty",
+      "visible": 0
+    },
+    {
+      "choice": "measure",
+      "events": 0,
+      "observations": 0,
+      "position": 0,
+      "reader": "two",
+      "stage": "empty",
+      "status": "empty",
+      "visible": 0
+    },
+    {
+      "choice": "measure",
+      "observations": 0,
+      "position": 0,
+      "reader": "one",
+      "stage": "drop",
+      "status": "deferred"
+    },
+    {
+      "choice": "reuse",
+      "events": 1,
+      "observations": 1,
+      "position": 1,
+      "reader": "one",
+      "stage": "new",
+      "status": "supported",
+      "visible": 1
+    },
+    {
+      "choice": "measure",
+      "events": 1,
+      "observations": 1,
+      "position": 1,
+      "reader": "two",
+      "stage": "new",
+      "status": "refuted",
+      "visible": 1
+    },
+    {
+      "choice": "reuse",
+      "events": 0,
+      "observations": 1,
+      "position": 1,
+      "reader": "two",
+      "stage": "new",
+      "status": "supported",
+      "visible": 1
+    },
+    {
+      "choice": "reuse",
+      "events": 0,
+      "observations": 1,
+      "position": 1,
+      "reader": "one",
+      "stage": "new",
+      "status": "supported",
+      "visible": 1
+    },
+    {
+      "choice": "measure",
+      "observations": 1,
+      "position": 1,
+      "reader": "one",
+      "stage": "interrupt",
+      "status": "deferred"
+    },
+    {
+      "choice": "measure",
+      "observations": 1,
+      "position": 1,
+      "reader": "one",
+      "stage": "denied",
+      "status": "deferred"
+    },
+    {
+      "choice": "reuse",
+      "events": 1,
+      "observations": 2,
+      "position": 2,
+      "reader": "two",
+      "stage": "change",
+      "status": "supported",
+      "visible": 1
+    },
+    {
+      "choice": "reuse",
+      "events": 1,
+      "observations": 2,
+      "position": 1,
+      "reader": "one",
+      "stage": "change",
+      "status": "supported",
+      "visible": 1
+    },
+    {
+      "choice": "reuse",
+      "events": 0,
+      "observations": 2,
+      "position": 1,
+      "reader": "one",
+      "stage": "change",
+      "status": "supported",
+      "visible": 1
+    },
+    {
+      "choice": "measure",
+      "events": 1,
+      "observations": 2,
+      "position": 3,
+      "reader": "two",
+      "stage": "removed",
+      "status": "empty",
+      "visible": 0
+    },
+    {
+      "choice": "measure",
+      "events": 1,
+      "observations": 2,
+      "position": 2,
+      "reader": "one",
+      "stage": "removed",
+      "status": "empty",
+      "visible": 0
+    }
+  ],
+  "schema": "librsi.recipients/v1",
+  "wheel": "9524940dcd2b5e10ff9c8c203af8a627fa1838dc90d9a5c17d945ff0fcbfbec6"
+}

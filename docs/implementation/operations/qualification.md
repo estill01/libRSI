@@ -2,6 +2,17 @@
 
 [Work graph](graph.html#J1) · [Historical evidence](evidence.md) · [Reconciler](local_review.py) · [Individual receipts](checks)
 
+## Independent reader installations
+
+The [opportunity exercise](intelligence/recipients/README.md) uses
+[39143ae](https://github.com/estill01/libRSI/tree/39143ae05920b13116c0cb3503c73e2a86ac2b9d).
+Two builds produced the same wheel. Three distinct prefixes checked the
+installed contents and dependency inventory before fourteen exchanges.
+The [record](intelligence/recipients/installed-v1.json) distinguishes
+changed local requirements, repeated delivery, correction, revocation
+and withdrawal under one test operator. The [owner supplement](intelligence/recipients/qualification.md)
+covers the remaining independent adapter and benefit work.
+
 ## Two-source transfer
 
 The [installed investigation](intelligence/transfer/README.md) tested

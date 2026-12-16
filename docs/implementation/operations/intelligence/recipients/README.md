@@ -1,0 +1,75 @@
+# Two readers and a changing offer
+
+A synthetic publisher releases the maximum number of table columns that a
+method preserves. Each reader has its own target and a local alternative.
+The publisher sees an authorized question about the same release. The reader
+checks the signed answer, its build, request, revision and scope, then
+interprets the bound locally. A favorable result can support comparison.
+There is no payment, execution, contact, training or deployment.
+
+[Actor](actor.py) · [Controller](run.py) · [Build](build-v1.json) · [Results](installed-v1.json) · [Owner review](qualification.md)
+
+## What changed
+
+| Case | Observed result |
+| --- | --- |
+| Empty scope, then new inventory | Both readers start with no item ID. Losing a computed page leaves reader one's head at zero. Its next process discovers the item. |
+| One release, two private decisions | Six columns fit a limit of eight. Twelve do not. Reader two changes its goal to four and reconsiders the same release without counting another observation. |
+| Correction during revocation | The publisher raises the limit to sixteen. Reader one loses access after the answer is computed. It falls back to measuring locally, keeps the old checkpoint through restart and cannot use cached support. Reader two can now use the method for twelve. |
+| New authority and withdrawal | Reader one starts a new authorized stream at the current release. Repetition preserves two distinct observed releases. Withdrawal removes the offer for both. Each returns to local measurement. |
+
+The [delivery path](../../../../../src/librsi/discovery/changes.py) checks
+the signed prefix and the inventory reconstructed from the prior checkpoint.
+The test publisher also answers fresh challenges for authority, inventory and
+computation. Each reader replaces its checkpoint only after checking the
+answer and current scope. The local outcome is conditional. Choosing
+`reuse` means it leads the example comparison. Neither that choice nor the
+cursor grants rights.
+
+Fourteen exchanges use fresh processes and separate working directories
+on a **single machine under one operator**. The controller knows the
+synthetic widths and provisions temporary test identities. The publisher
+sees a reader alias, permission scope, timing, released references and
+opaque request handles. This is a test of message contents and local state.
+It cannot establish operating-system isolation, anonymous access, independent
+authorization, resilience to a malicious publisher or durability across a
+power failure. Production hosts own authenticated transport, trust, atomic
+state, revocation and data retention.
+
+## Reproduce the installed run
+
+Use a trusted checkout with the pinned source in Git history. This is a
+review build, with the same version label as some older builds. Matching
+the exact wheel and the complete installed inventory matters. A second
+clean build reproduced the same wheel on Linux x86-64 with uv 0.13.9.
+
+```bash
+set -eu
+umask 077
+dir="$PWD/docs/implementation/operations/intelligence/recipients"
+work=$(mktemp -d)
+mkdir "$work/src"
+git archive --format=tar -o "$work/source.tar" 39143ae05920b13116c0cb3503c73e2a86ac2b9d
+cd "$work"
+echo 'ffe0fe593aa7345d34e2cfe429612d47c45593aa87d50682af105dd81a931c93  source.tar' | sha256sum -c -
+tar -xf source.tar -C src
+uv venv --python 3.12.14 builder
+uv pip install --python builder/bin/python build==1.6.1 setuptools==84.2.1 wheel==0.48.0 packaging==26.4 pyproject-hooks==1.3.0
+SOURCE_DATE_EPOCH=1797292800 builder/bin/python -IB -m build --no-isolation --wheel --outdir wheels src
+wheel=wheels/librsi-0.3.0-py3-none-any.whl
+echo "9524940dcd2b5e10ff9c8c203af8a627fa1838dc90d9a5c17d945ff0fcbfbec6  $wheel" | sha256sum -c -
+uv export --project src --locked --no-dev --no-emit-project -o requirements.txt > /dev/null
+for role in source one two; do
+  uv venv --python 3.12.14 "$role"
+  uv pip install --python "$role/bin/python" --link-mode copy --require-hashes -r requirements.txt
+  uv pip install --python "$role/bin/python" --link-mode copy --no-deps "$wheel"
+  uv pip check --python "$role/bin/python"
+done
+builder/bin/python -ISB "$dir/run.py" --source source/bin/python --one one/bin/python --two two/bin/python --wheel "$wheel" > result.json
+cmp result.json "$dir/installed-v1.json"
+```
+
+For a fast check of the trace and two negative installation controls, run
+`python -IB -m pytest -q tests/test_intelligence_recipients.py` in the
+development checkout. Repeat the installed run when the actor, controller
+or approved runtime changes.

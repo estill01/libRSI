@@ -1,0 +1,21 @@
+{
+  "revision": "39143ae05920b13116c0cb3503c73e2a86ac2b9d",
+  "archive_sha256": "ffe0fe593aa7345d34e2cfe429612d47c45593aa87d50682af105dd81a931c93",
+  "source_date_epoch": 1797292800,
+  "umask": "077",
+  "verification": {
+    "wheel_sha256": "9524940dcd2b5e10ff9c8c203af8a627fa1838dc90d9a5c17d945ff0fcbfbec6",
+    "python_sha256": "3b7481f618c49008032aa9aee106111cea0bc102050185b112ba7bf3904a062a",
+    "portable_sha256": "fe83b92ffa3c702362a53bd7cd21a9cac79852ff650db8d5fb94e39331d75c1a"
+  },
+  "installed": {
+    "version": "0.3.0",
+    "python": "3.12.14",
+    "files": 518,
+    "python_files": 484,
+    "python_sha256": "3b7481f618c49008032aa9aee106111cea0bc102050185b112ba7bf3904a062a",
+    "portable_sha256": "fe83b92ffa3c702362a53bd7cd21a9cac79852ff650db8d5fb94e39331d75c1a",
+    "package_sha256": "fc48267496d4c69494c0a535611f5a944948dedb1d69edbb01c86ea9e0cec759",
+    "distributions": "407d57b52ca762e375e5de9a6738ee0fb945c683f283f63e5b19e44c0ece769a"
+  }
+}
