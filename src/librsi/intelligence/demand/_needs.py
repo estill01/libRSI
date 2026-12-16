@@ -58,6 +58,19 @@ class Target:
 
 
 @dataclass(frozen=True, slots=True)
+class Requirement:
+    """One private question suggested by a gap. Never a disclosure projection."""
+
+    demand: str
+    kind: str
+    subject: str
+
+    @property
+    def root(self) -> str:
+        return digest(["librsi.requirement/v1", self.demand, self.kind, self.subject])
+
+
+@dataclass(frozen=True, slots=True)
 class Demand:
     """Local gap analysis. Neither the record nor its hash is a public interest."""
 
@@ -71,6 +84,19 @@ class Demand:
     evidence: str | None
     minimum_support: int
     explore: bool
+
+    @property
+    def requirements(self) -> tuple[Requirement, ...]:
+        """Expose repair, evidence and method needs separately, in priority order."""
+        pin = self.root
+        rows = [Requirement(pin, "repair", reason) for reason in self.guards]
+        rows.extend(Requirement(pin, "evidence", key) for key in self.missing)
+        metric = self.target.objective.priorities[0]
+        if self.status == "shortfall":
+            rows.append(Requirement(pin, "method", metric))
+        elif self.explore:
+            rows.append(Requirement(pin, "investigation", metric))
+        return tuple(rows)
 
     def to_dict(self) -> dict[str, Any]:
         return {"schema": "librsi.demand/v1", **asdict(self), "target": self.target.root}

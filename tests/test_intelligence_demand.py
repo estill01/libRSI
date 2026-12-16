@@ -201,3 +201,25 @@ def test_broad_discovery_never_widens_live_permission_or_purpose():
 
     assert not scan(NEED, batch, now=3, permit=offline, broad=True).roots
     assert scan(NEED, batch, now=3, permit=allow, intents=("sponsor",)).roots == (sponsor.root,)
+
+
+def test_requirements_keep_repair_missing_evidence_and_exploration_distinct():
+    (question,) = NEED.requirements
+    assert (question.kind, question.subject, question.demand) == ("method", "work", NEED.root)
+    assert question.root != NEED.root
+    t = replace(TARGET, objective=Objective(minimize="work", constraints=["complete == 1"]))
+    rows = [replace(ROWS[0], failure=True)]
+    issue = derive(t, rows)
+    assert [(r.kind, r.subject) for r in issue.requirements] == [
+        ("repair", "failure"),
+        ("evidence", "complete"),
+    ]
+    assert [r.kind for r in derive(TARGET, explore=True).requirements] == [
+        "evidence",
+        "investigation",
+    ]
+    assert not derive(replace(TARGET, desired=14), ROWS).requirements
+    intent = Interest(intent="evaluate", topic=TARGET.topic)
+    projected = disclose(NEED, intent, destination="study", permit=allow)
+    assert question.root.encode() not in projected and NEED.root.encode() not in projected
+    assert "work" not in projected.decode()

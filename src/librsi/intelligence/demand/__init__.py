@@ -5,7 +5,7 @@ from ._evidence import Assessment, Evidence, Request, assess, prepare, receive
 from ._followup import Outcome, Window, followup
 from ._leads import Check, Interest, Lead, Match, Permit, Scan, disclose, scan
 from ._menu import Alternative, commission, compare
-from ._needs import Demand, Target, derive
+from ._needs import Demand, Requirement, Target, derive
 
 __all__ = [
     "Alternative",
@@ -22,6 +22,7 @@ __all__ = [
     "Permit",
     "Preview",
     "Request",
+    "Requirement",
     "Scan",
     "Target",
     "Window",

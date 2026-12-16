@@ -426,3 +426,29 @@ print(json.dumps(response))
         )
         == BUY.assessment
     )
+
+
+def test_permission_to_evaluate_does_not_create_an_acquisition_or_commission():
+    from librsi.intelligence.demand import scan
+
+    trial = replace(LEAD, intent="evaluate")
+    assert not scan(NEED, [trial], now=20, permit=allow).roots
+    assert scan(NEED, [trial], intents=("evaluate",), now=20, permit=allow).roots == (trial.root,)
+    req = replace(REQUEST, sources=(trial.root,))
+    reply = replace(ANSWER, request=req.root)
+    reading = assess(
+        NEED,
+        [trial],
+        req,
+        permit=allow,
+        clock=lambda: 20,
+        exchange=lambda raw: reply.encode(),
+        verify=lambda q, e: q == req and e == reply,
+    )
+    assert reading.evidence.status == "supported"
+    for route in (BUY, RESEARCH):
+        offer = replace(route.offer, sources=(trial.root,))
+        with pytest.raises(ValueError, match="intent"):
+            replace(route, offer=offer, leads=(trial,), assessment=reading)
+    with pytest.raises(ValueError, match="joint assessment"):
+        replace(BUY, assessment=reading)

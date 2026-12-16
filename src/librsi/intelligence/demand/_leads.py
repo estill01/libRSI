@@ -11,7 +11,7 @@ from ..contracts import _expiry, _Message, _name, _names, _pin
 from ..opportunities import _timestamp
 from ._needs import Demand
 
-_INTENTS = ("acquire", "commission", "contribute", "sponsor")
+_INTENTS = ("acquire", "commission", "contribute", "sponsor", "evaluate")
 
 
 @dataclass(frozen=True, slots=True)

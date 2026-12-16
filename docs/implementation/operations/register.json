@@ -2722,7 +2722,8 @@
         "M4",
         "M5",
         "L22",
-        "M13"
+        "M13",
+        "M15"
       ],
       "capabilities": [
         "K39",
@@ -2746,7 +2747,9 @@
         "M8",
         "M9",
         "L14",
-        "M14"
+        "M14",
+        "M16",
+        "M17"
       ],
       "capabilities": [
         "K43",
@@ -2855,6 +2858,71 @@
         "tests/test_intelligence_demand_followup.py::test_forecast_can_fail_and_a_guard_can_outweigh_the_primary",
         "tests/test_intelligence_demand_followup.py::test_unavailable_outcomes_and_different_measurement_contexts_cannot_be_reused"
       ]
+    },
+    {
+      "id": "M15",
+      "title": "Distinguish an investigation from a commitment",
+      "needs": [
+        "M1",
+        "M3",
+        "M4"
+      ],
+      "capabilities": [
+        "K23",
+        "K28",
+        "K41",
+        "K56"
+      ],
+      "acceptance": "Represent a need for evidence, method, repair or deliberate exploration before a transaction exists. Permit an evaluation-only hint without implying an offer, right to purchase, sponsorship or commission.",
+      "verify": "Test a private diagnostic question, partial observations, a met goal, a narrow projection, an evaluation-only service answer and attempted use under unrelated terms.",
+      "state": "checked",
+      "effect": "Repair, evidence, methods and exploratory questions refer to their exact private demand. An evaluation-only lead may be inspected and assessed but cannot back a purchase or commission.",
+      "evidence": [
+        "docs/intelligence-demand.md",
+        "tests/test_intelligence_demand.py::test_requirements_keep_repair_missing_evidence_and_exploration_distinct",
+        "tests/test_intelligence_demand_menu.py::test_permission_to_evaluate_does_not_create_an_acquisition_or_commission"
+      ]
+    },
+    {
+      "id": "M16",
+      "title": "Compare a quoted price with the next best feasible choice",
+      "needs": [
+        "M4",
+        "L7"
+      ],
+      "capabilities": [
+        "K13",
+        "K20",
+        "K33",
+        "K37"
+      ],
+      "acceptance": "Show a local break-even price against credible alternatives on the same horizon, including cash, delay, risk and setup. Preserve unavailable reasons and do not infer a seller price, authority or a buyer bid.",
+      "verify": "Exercise a stronger experiment, stopping, an unknown benefit, a price cap, a changed license, a competing bundle and exact ties under fractional values.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
+    },
+    {
+      "id": "M17",
+      "title": "Rehearse action learning and suspension after a reversal",
+      "needs": [
+        "M14",
+        "M6",
+        "M4",
+        "L8"
+      ],
+      "capabilities": [
+        "K21",
+        "K24",
+        "K33",
+        "K38",
+        "K44"
+      ],
+      "acceptance": "Connect separate eligible realized decision episodes to the ordinary learning, comparison and monitoring controls. Keep adverse, unknown and withdrawn outcomes distinct from forecast amounts or notification preferences.",
+      "verify": "Check role separation, independent support, negative and missing evidence, full cost, fresh policy approval, a changed winner, live terms and return to the direct baseline after adverse feedback.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
     }
   ]
 }

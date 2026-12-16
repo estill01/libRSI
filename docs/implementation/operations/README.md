@@ -59,7 +59,10 @@ attention, matching and the host's own implementation. [M9](graph.html#M9)
 checks separate installations. [M10](graph.html#M10) and [M11](graph.html#M11)
 add owner review and field results to the existing L14 and L15 gates.
 [M12](graph.html#M12) covers host-supplied checks, [M13](graph.html#M13)
-issuer changes and [M14](graph.html#M14) realized outcomes. All development
+issuer changes and [M14](graph.html#M14) measured outcomes.
+[M15](graph.html#M15) separates investigation from acquisition.
+[M16](graph.html#M16) checks a price against the next best choice and
+[M17](graph.html#M17) follows realized decisions into learning. All development
 checks can proceed while independent owner decisions remain pending.
 
 ## Working in parallel

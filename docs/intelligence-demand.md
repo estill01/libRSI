@@ -41,6 +41,12 @@ Use `explore=True` to ask a question without evidence of a gap. A satisfied
 goal otherwise favors stopping. A target, demand, scan and their digests
 belong to the recipient.
 
+Read `need.requirements` for the open questions in priority order. Repair
+known failures first, seek evidence for each missing observation, and look
+for a method when there is a supported shortfall. An explicit request can
+also open an investigation. Each local requirement binds one subject to the
+exact demand. Only a separately authorized projection may leave the client.
+
 ## Notice a new lead
 
 ```python
@@ -73,8 +79,12 @@ observations never become shared evidence through this API.
 A lead is a versioned hint. Decode bounded, exact-schema bytes with
 `Lead.from_json`. Use an opaque item per offer and a SHA-256 commitment
 to the exact revision. Terms, issuer and expiry are part of the lead.
-Choose acquisition, commissioning, contribution or sponsorship explicitly.
-The first two are scanned by default. Matching a topic or covering a named
+Choose acquisition, commissioning, contribution, sponsorship or evaluation
+explicitly. The first two are scanned by default. Use
+`intents=("evaluate",)` for an evaluation-only hint. A reader may check it
+under separate authority. A purchase or commission requires another lead,
+its own terms and any applicable new evidence.
+Matching a topic or covering a named
 capability establishes neither applicability nor value.
 
 Pass a **complete current inventory**. A provider adapter owns its cursor,
