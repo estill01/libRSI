@@ -186,3 +186,56 @@ receipt and parameter-specific attribution. The comparator reports changed
 files even when the tested function in them is unchanged. It cannot certify
 host assertions, confirm performance in an external environment or confer
 deployment approval.
+
+## Opportunity review checkpoint
+
+This work started from `fe514e0ef72786a2e935709b0f197caf610e386f`.
+The [tested tree](https://github.com/estill01/libRSI/tree/7eec9c71480b0c201b6ee1f11d7d5ca24f79d681)
+contains the additional edge tests. Library source, build metadata
+and lock agree with the [installed subject](intelligence/recipients/build-v2.json).
+All implementation and study inputs are tracked. See [the development
+handoff](../../../_dev/README.md) for the two starting checks.
+
+The M work adds [private needs and local choices](../../intelligence-demand.md)
+and [scoped change delivery](../../discovery-issuer.md#catch-up-after-an-empty-result).
+The three additional offer kinds are appraisal only. The established
+advisory interface rejects them. Keep older version-matched installations
+pinned until their own owners review an exact replacement.
+
+Focused checks on Linux with CPython 3.12.14 included the following.
+The counts overlap as the tests changed. This was an implementation
+review with no broad suite, release job or CI run.
+
+- 86 issuer-change and demand cases passed on the tested tree. Statement
+  and branch coverage combined was 99% for these nine new modules only.
+- 124 selection, dispatch and demand checks passed before the last
+  adverse vectors were added. The installed subject is unchanged.
+- 19 plan, transfer, qualification and strategy checks passed including
+  the slow isolated roles. The four plan checks also passed on the final
+  graph. All 406 original source references resolved.
+- Both installed study planners produced the same forecasts. The
+  [notification](intelligence/opportunities/README.md), [owner](intelligence/improvement/README.md),
+  [reader](intelligence/recipients/README.md) and [measurement](intelligence/measurement/README.md)
+  studies link to their separate replay instructions and adverse tests.
+  Ruff checked all 33 changed Python files. Mypy checked the 24 changed
+  library and test files.
+
+Reproduce the focused checks from the repository root with the development
+dependencies installed. Keep the [installation procedure](intelligence/recipients/README.md)
+separate.
+
+```sh
+python -IB -m pytest -q tests/test_discovery_changes.py tests/test_intelligence_demand*.py
+python -IB -m pytest -q tests/test_intelligence_selection.py tests/test_intelligence_dispatch.py
+python -IB -m pytest -q tests/test_intelligence_attention_study.py tests/test_intelligence_owner_study.py tests/test_intelligence_measurement_study.py tests/test_intelligence_recipients.py
+python -IB -m pytest -q tests/test_operational_plan.py tests/test_intelligence_qualification.py tests/test_intelligence_strategies.py tests/test_intelligence_transfer.py
+python -IB docs/implementation/operations/plan.py --check
+python -IB docs/implementation/operations/plan.py --check-baseline
+```
+
+For a new host, next agree a private objective revision, a bounded service
+operation, the minimum permitted projection and its revocation procedure.
+Use the [role-specific review](intelligence/recipients/qualification.md)
+before opening any independent population. M10 and M11 remain open with
+L14 and L15. Their owners must supply the operating and field evidence.
+A successful build cannot answer those questions.
