@@ -1,0 +1,43 @@
+{
+  "group": "identity",
+  "implementation": {
+    "files": 484,
+    "sha256": "0f4902bce1f4279b2d3afd2b64a90e39fc8c45016463833cdad7fd8839661cfe"
+  },
+  "observations": {
+    "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_durable_storage.py::test_runtime_mixed_formats_canonical_replay_and_no_cross_read_cache[events]": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_identity_learning.py::test_nested_frozen_payloads_and_custom_mappings_preserve_native_json": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_identity_learning.py::test_one_use_mapping_skips_only_outer_fingerprint_and_keeps_nested_integrity": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_record_reading.py::test_exact_parsed_content_can_repeat_but_a_claimed_root_cannot_hide_a_changed_row": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    }
+  },
+  "pytest": "9.2.0",
+  "python": "3.12.14",
+  "revision": "e837442731fc1924f882c33bcc5d42649ddd5240",
+  "tests": {
+    "tests/test_audit_runtime.py": "2b45bde5b0b8d0dbbe72787ddd5756f9cc7e8e65b85f7b7c4ca862df32b5ab93",
+    "tests/test_durable_storage.py": "2a1e23b04be6514408b159867a851fde3e30dedefbd1a6aec4e7fb485015a6b8",
+    "tests/test_identity_learning.py": "6775ad29fed74ae5987da7706da4aa6ad55c66f52d5cfe67f1c696d0d4eadaad",
+    "tests/test_record_reading.py": "98913231caf49a0f1e56129650b8a870f7dedaee6522d8e436614d23159a70a0"
+  }
+}

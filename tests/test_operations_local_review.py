@@ -75,3 +75,24 @@ def test_local_selection_is_exact_and_historical_verdict_stays_separate(tmp_path
     monkeypatch.setitem(review.PINS, "readers", "0" * 64)
     with pytest.raises(ValueError, match="Different selection receipt"):
         review.check(tmp_path, "criterion")
+
+
+def test_checkpoint_reconciliation_binds_the_source_and_cannot_merge_executions(tmp_path):
+    first = review.FIRST
+    later = review.HANDOFF
+    assert first.checks.keys().isdisjoint(later.checks)
+    assert first.revision != later.revision and first.cited != later.cited
+    for name, selection in later.checks.items():
+        raw = (review.HERE / "checks" / (name + ".json")).read_bytes()
+        assert review.evidence.sha(raw) == later.pins[name]
+        data = json.loads(raw)
+        assert set(data["observations"]) == set(selection)
+        for path in data["tests"]:
+            file = tmp_path / path
+            file.parent.mkdir(exist_ok=True)
+            file.write_bytes(b"original input")
+            data["tests"][path] = review.evidence.sha(file.read_bytes())
+        review.validate(tmp_path, name, data, data["implementation"], later)
+        data["revision"] = first.revision
+        with pytest.raises(ValueError, match="selection or revision"):
+            review.validate(tmp_path, name, data, data["implementation"], later)

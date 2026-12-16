@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -85,19 +86,63 @@ def implementation(tree: Path) -> Record:
     return dict(files=len(files), sha256=evidence.sha(json.dumps(digests, sort_keys=True).encode()))
 
 
-def replay(group: str) -> Record:
-    with evidence.snapshot(SOURCE) as tree:
+@dataclass(frozen=True)
+class Checkpoint:
+    revision: str
+    cited: str
+    checks: dict[str, tuple[str, ...]]
+    pins: dict[str, str]
+
+
+FIRST = Checkpoint(SOURCE, CITED, CHECKS, PINS)
+HANDOFF = Checkpoint(
+    "e837442731fc1924f882c33bcc5d42649ddd5240",
+    "f8a54d77043c15c1f438d49afa83e431e377f2a1cb69ed4c1c5fff4b5b7cbf13",
+    {
+        "identity": (
+            "tests/test_audit_runtime.py::test_installed_offline_example_crosses_cli_http_and_mcp",
+            "tests/test_identity_learning.py::test_nested_frozen_payloads_and_custom_mappings_preserve_native_json",
+            "tests/test_identity_learning.py::test_one_use_mapping_skips_only_outer_fingerprint_and_keeps_nested_integrity",
+            "tests/test_record_reading.py::test_exact_parsed_content_can_repeat_but_a_claimed_root_cannot_hide_a_changed_row",
+            "tests/test_durable_storage.py::test_runtime_mixed_formats_canonical_replay_and_no_cross_read_cache[events]",
+        ),
+        "costs": (
+            "tests/test_audit_reuse.py::test_measured_recursion_pays_for_attempts_and_reports_all_32_controls",
+            "tests/test_reuse_direct.py::test_decimal_stress_tie_blocks_direct_control_comparison",
+            "tests/test_observe_economics.py::test_rounded_bills_recover_the_full_unit_advantage_and_verify_old_receipts",
+            "tests/test_observe_economics.py::test_free_limits_can_round_to_the_same_margin_on_opposite_sides",
+        ),
+        "watch": (
+            "tests/test_observe_pass_order.py::test_top_hundred_is_selected_after_ordering_and_a_saved_handle_still_opens",
+            "tests/test_observe_large_learning.py::test_only_owned_runtime_admits_a_larger_container[runtime.sqlite]",
+            "tests/test_observe_adaptive.py::test_a_completed_child_cannot_report_adoption[activation-disabled]",
+            "tests/test_observe_incomplete.py::test_first_failed_gate_call_is_counted_without_a_criterion[verification-14]",
+        ),
+    },
+    {
+        "identity": "f65f99defa7bdce60cf1ff67b29df430f8971326b94430a8e4665e1abe5b020e",
+        "costs": "fd21c373ea8f9185887dcb01dbe51632bba325ecb5eeb80f4af012e563d95e7a",
+        "watch": "3a0d9b8f4179a6eee27b90d0bf24f87d335f07e24b2a3d47965e05c5bcaa2273",
+    },
+)
+CHECKPOINTS = {"first": FIRST, "handoff": HANDOFF}
+
+
+def replay(group: str, checkpoint: Checkpoint = FIRST) -> Record:
+    with evidence.snapshot(checkpoint.revision) as tree:
         prior = implementation(tree)
-        result = evidence.run_selection(tree, SOURCE, CHECKS[group])
+        result = evidence.run_selection(tree, checkpoint.revision, checkpoint.checks[group])
         evidence.require(prior == implementation(tree), "Changed source during execution")
         return dict(group=group, implementation=prior, **result)
 
 
-def validate(tree: Path, group: str, data: Record, expected: Record) -> None:
+def validate(
+    tree: Path, group: str, data: Record, expected: Record, checkpoint: Checkpoint = FIRST
+) -> None:
     require = evidence.require
-    names = {node.partition("::")[0] for node in CHECKS[group]}
+    names = {node.partition("::")[0] for node in checkpoint.checks[group]}
     require(
-        data.get("group") == group and data.get("revision") == SOURCE,
+        data.get("group") == group and data.get("revision") == checkpoint.revision,
         "Different selection or revision",
     )
     require(data.get("implementation") == expected, "Package inputs differ from the reviewed tree")
@@ -107,26 +152,26 @@ def validate(tree: Path, group: str, data: Record, expected: Record) -> None:
     )
     phases = dict.fromkeys(("setup", "call", "teardown"), "passed")
     require(
-        data.get("observations") == dict.fromkeys(CHECKS[group], phases),
+        data.get("observations") == dict.fromkeys(checkpoint.checks[group], phases),
         "Missing, changed or failed case",
     )
 
 
-def check(tree: Path, criterion: str | None = None) -> Record:
+def check(tree: Path, criterion: str | None = None, checkpoint: Checkpoint = FIRST) -> Record:
     require = evidence.require
     public = implementation(tree)
     nodes = {}
-    require(CHECKS.keys() == PINS.keys(), "Different boundary inventory")
-    for group, selection in CHECKS.items():
+    require(checkpoint.checks.keys() == checkpoint.pins.keys(), "Different boundary inventory")
+    for group, selection in checkpoint.checks.items():
         raw = (HERE / "checks" / (group + ".json")).read_bytes()
-        require(evidence.sha(raw) == PINS[group], "Different selection receipt")
-        validate(tree, group, json.loads(raw), public)
+        require(evidence.sha(raw) == checkpoint.pins[group], "Different selection receipt")
+        validate(tree, group, json.loads(raw), public, checkpoint)
         for node in selection:
             require(node not in nodes, "Duplicate selection")
             nodes[node] = group
 
-    comparison = evidence.compare(tree, SOURCE)
-    require(comparison["cited_inputs_sha256"] == CITED, "Different direct citations")
+    comparison = evidence.compare(tree, checkpoint.revision)
+    require(comparison["cited_inputs_sha256"] == checkpoint.cited, "Different direct citations")
     require(not comparison["summary"]["unresolved"], "Lost source or test declaration")
     rows = comparison["items"]
     # A test can be named under several criteria. Do not transfer results
@@ -138,7 +183,7 @@ def check(tree: Path, criterion: str | None = None) -> Record:
     if criterion:
         require(criterion in rows, "Unknown criterion")
         return dict(
-            revision=SOURCE,
+            revision=checkpoint.revision,
             criterion=criterion,
             record=rows[criterion],
             selected_citations=linked[criterion],
@@ -147,15 +192,15 @@ def check(tree: Path, criterion: str | None = None) -> Record:
     changed = {key for key, r in rows.items() if r["changed"]}
     intersect = {key for key, cases in linked.items() if cases}
     return dict(
-        revision=SOURCE,
+        revision=checkpoint.revision,
         implementation=public,
-        cited_inputs_sha256=CITED,
+        cited_inputs_sha256=checkpoint.cited,
         criteria=len(rows),
         changed_files=len(comparison["changes"]),
         changed_rows=len(changed),
         changed_original_module=comparison["original_module"]["changed"],
         unresolved=comparison["summary"]["unresolved"],
-        groups={k: len(v) for k, v in CHECKS.items()},
+        groups={k: len(v) for k, v in checkpoint.checks.items()},
         observed_cases=len(nodes),
         overlapping_cases=len({n for cases in linked.values() for n in cases}),
         changed_rows_naming_a_selected_case=sorted(changed & intersect),
@@ -165,21 +210,27 @@ def check(tree: Path, criterion: str | None = None) -> Record:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--checkpoint", choices=CHECKPOINTS, default="first")
     p.add_argument(
-        "--replay", choices=CHECKS, help="Reproduce a named selection from the pinned Git archive"
+        "--replay",
+        choices=sorted({k for cp in CHECKPOINTS.values() for k in cp.checks}),
+        help="Reproduce a named selection from the pinned Git archive",
     )
     p.add_argument("--id", help="Trace one earlier criterion under the pinned inputs")
     p.add_argument("--tree", type=Path, help="Check supplied input bytes without Git or execution")
     args = p.parse_args()
+    checkpoint = CHECKPOINTS[args.checkpoint]
     if args.replay:
+        if args.replay not in checkpoint.checks:
+            p.error("Choose a selection at this checkpoint: " + ", ".join(checkpoint.checks))
         if args.id or args.tree:
             p.error("Replay uses only the pinned source and selection")
-        result = replay(args.replay)
+        result = replay(args.replay, checkpoint)
     elif args.tree:
-        result = check(args.tree.resolve(), args.id)
+        result = check(args.tree.resolve(), args.id, checkpoint)
     else:
-        with evidence.snapshot(SOURCE) as tree:
-            result = check(tree, args.id)
+        with evidence.snapshot(checkpoint.revision) as tree:
+            result = check(tree, args.id, checkpoint)
     print(json.dumps(result, sort_keys=True, indent=2))
 
 

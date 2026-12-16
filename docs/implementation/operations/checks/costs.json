@@ -1,0 +1,37 @@
+{
+  "group": "costs",
+  "implementation": {
+    "files": 484,
+    "sha256": "0f4902bce1f4279b2d3afd2b64a90e39fc8c45016463833cdad7fd8839661cfe"
+  },
+  "observations": {
+    "tests/test_audit_reuse.py::test_measured_recursion_pays_for_attempts_and_reports_all_32_controls": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_observe_economics.py::test_free_limits_can_round_to_the_same_margin_on_opposite_sides": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_observe_economics.py::test_rounded_bills_recover_the_full_unit_advantage_and_verify_old_receipts": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    },
+    "tests/test_reuse_direct.py::test_decimal_stress_tie_blocks_direct_control_comparison": {
+      "call": "passed",
+      "setup": "passed",
+      "teardown": "passed"
+    }
+  },
+  "pytest": "9.2.0",
+  "python": "3.12.14",
+  "revision": "e837442731fc1924f882c33bcc5d42649ddd5240",
+  "tests": {
+    "tests/test_audit_reuse.py": "f61163b234370bf90f3c61f3f874ad65689162f9e8762d3b4038854c57ecc550",
+    "tests/test_observe_economics.py": "456096d2ec1191b0451227111008fac28d81bdf37e2c1f7e61f73e38306123bf",
+    "tests/test_reuse_direct.py": "501c5de0a77b978e027923500a598799dc74cb2a27e2b253c5df4c19c4b91ab4"
+  }
+}

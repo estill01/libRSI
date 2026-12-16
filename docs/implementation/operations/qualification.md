@@ -2,7 +2,51 @@
 
 [Work graph](graph.html#J1) · [Historical evidence](evidence.md) · [Reconciler](local_review.py) · [Individual receipts](checks)
 
-## Source checkpoint
+## Operational handoff
+
+The [e837442 source snapshot](https://github.com/estill01/libRSI/tree/e837442731fc1924f882c33bcc5d42649ddd5240)
+includes the [current routes](current.md), extended journal reads, exact
+pilot prices and improved record handling. All 394 earlier criteria resolve
+against this revision. Relative to the frozen review, 42 directly cited
+files changed, affecting 101 criteria including 33 of the original 196.
+Since the first checkpoint below, three directly cited files changed
+again or entered the list. They are [identity.py](../../../src/librsi/identity.py),
+[records.py](../../../src/librsi/records.py) and [reuse.py](../../../src/librsi/reuse.py).
+The viewer also changed beyond the earlier declarations.
+
+| Fresh source selection | Passed | Scope |
+| --- | ---: | --- |
+| [Identity](checks/identity.json) | 5 | One registered offline application via CLI, HTTP and MCP, nested frozen data, changed content, mixed storage and a changed event. The transport test uses a source archive here. |
+| [Costs](checks/costs.json) | 4 | Recompute all 32 comparisons on the earlier retained recursion observations, stress ties, old and new pilot versions and exact integer and fractional boundaries. |
+| [Watch](checks/watch.json) | 4 | Select an older retained pass, enforce the runtime file boundary, distinguish evaluation-only outcomes and count a failed verification call. |
+
+These 13 cases passed in three separate archive processes on CPython
+3.12.14. Five cases occur among the direct declarations for six changed
+criteria (API-006, AUD-009, AUD-010, AUD-011, E2E-009 and RSI-014).
+The other 95 changed rows have no matching case in this selection. The
+earlier checks have their own independent records. Passing cost arithmetic
+does not resolve the [incremental benefit question](recursion/README.md).
+See [the larger journal check](performance/retained.md) and
+[application measurement](performance/application.md) for separate evidence.
+
+The 673 direct inputs have digest
+`f8a54d77043c15c1f438d49afa83e431e377f2a1cb69ed4c1c5fff4b5b7cbf13`.
+The 484 package and fixture inputs have digest
+`0f4902bce1f4279b2d3afd2b64a90e39fc8c45016463833cdad7fd8839661cfe`.
+Comparing the working tree and the clean archive gave identical summaries.
+Run the following from a Git checkout with both source revisions.
+
+```sh
+python -ISB docs/implementation/operations/local_review.py --checkpoint handoff
+python -ISB docs/implementation/operations/local_review.py --checkpoint handoff --id E2E-009
+```
+
+To compare supplied files use `--tree /path/to/source` with the same
+checkpoint. For one fresh run use the development interpreter with
+`--checkpoint handoff --replay costs`, `identity` or `watch`. The
+default remains the first checkpoint so historical commands are stable.
+
+## First source checkpoint
 
 At [5f90022](https://github.com/estill01/libRSI/tree/5f900229e91d60076b87a700293f32b1db55aae3)
 the direct declarations for all **394** earlier criteria resolve. Compared

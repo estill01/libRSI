@@ -1553,14 +1553,21 @@
       ],
       "acceptance": "Keep current behavior, measured effects, historical evidence, limitations and external gates distinguishable on a single supported path.",
       "verify": "Validate the graph, scope of each cited test, recorded protocols and open dependencies. Recheck changed inputs before making claims.",
-      "state": "active",
-      "effect": "At 5f90022 all 394 criteria resolved. 41 directly cited files changed, touching 101 rows including 33 of the original module cohort. Nineteen selected cases passed from isolated source archives. Only eight changed rows cite a selected case. Final handoff and later work remain separate.",
+      "state": "checked",
+      "effect": "At e837442 all 394 original criteria resolved. Of 101 changed rows, six cited one of 13 focused cases run on that revision. The earlier 19 cases at 5f90022 remain separate. All 58 operating paths, the 90-item Discovery map and 406 pinned references checked. No field or release claims.",
       "evidence": [
         "tests/test_operational_plan.py::test_inventory_and_ready_set_agree_with_current_register",
         "docs/implementation/operations/review_graph.py",
         "docs/implementation/operations/qualification.md",
         "docs/implementation/operations/local_review.py",
-        "tests/test_operations_local_review.py::test_local_selection_is_exact_and_historical_verdict_stays_separate"
+        "tests/test_operations_local_review.py::test_local_selection_is_exact_and_historical_verdict_stays_separate",
+        "docs/implementation/operations/current.md",
+        "tests/test_operations_local_review.py::test_checkpoint_reconciliation_binds_the_source_and_cannot_merge_executions",
+        "tests/test_operational_plan.py::test_every_historical_capability_has_a_unique_current_path",
+        "_dev/README.md",
+        "docs/implementation/operations/checks/identity.json",
+        "docs/implementation/operations/checks/costs.json",
+        "docs/implementation/operations/checks/watch.json"
       ]
     },
     {
@@ -1579,7 +1586,7 @@
       ],
       "acceptance": "Install an MIT wheel away from the checkout. Exercise Python, CLI, agent and server paths with an application and isolated demonstrations.",
       "verify": "Record build identity, interpreter, source fingerprint, startup and restart, browser at two widths, negative outcomes, receipts and optional imports.",
-      "state": "planned",
+      "state": "active",
       "effect": "unmeasured",
       "evidence": []
     },
