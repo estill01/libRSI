@@ -1,0 +1,298 @@
+{
+  "demos": {
+    "adaptive": {
+      "decision": "verified",
+      "events": 45,
+      "json_sha256": "71db531677d1ed965e756f22ec44b1cf7f55e461b62fa0fc63635c867be2248a",
+      "limits": {
+        "cost_usd": 0,
+        "evaluations": 40,
+        "model_calls": 0,
+        "proposer_calls": 3,
+        "reviews": 2,
+        "sqlite_commits": 400,
+        "tokens": 0
+      },
+      "revisions": {
+        "wheel": "c07e450042aaa2ed6ad39cab4ecdcd434e7fc3677833596954f0e1b47ed7f40f"
+      },
+      "text_sha256": "716e664e3ad1a833655fa1fab4fe699ff182cda06db5bd11a5e78e4b69d4900c",
+      "title": "Temporary change verified",
+      "usage": {
+        "cost_usd": 0,
+        "evaluations": 28,
+        "model_calls": 0,
+        "proposer_calls": 3,
+        "reviews": 1,
+        "sqlite_commits": 182,
+        "tokens": 0
+      }
+    },
+    "archive": {
+      "decision": "qualified",
+      "events": 17,
+      "json_sha256": "3dad48ac66d3c0421085d846a5f21607715c24c6392bdadfe2c427b6a5f05402",
+      "limits": {
+        "compute_units": 106,
+        "cost_usd": 0,
+        "evaluations": 11,
+        "model_calls": 0,
+        "tokens": 0
+      },
+      "revisions": {
+        "wheel": "d1732d55ad8e867ceceb238f690554793e7c8d1007f27470bae291159e8409c0"
+      },
+      "text_sha256": "bd572076a355fbefb875e53a299d2c3b3a7280684f059c5ecf313272175613b9",
+      "title": "33.3% smaller on fresh logs",
+      "usage": {
+        "compute_units": 106.0,
+        "cost_usd": 0.0,
+        "evaluations": 11,
+        "model_calls": 0,
+        "seconds": 3.0874122739915038,
+        "tokens": 0
+      }
+    },
+    "cartons": {
+      "decision": "recommend",
+      "events": 13,
+      "json_sha256": "25b432a9b63811d71c0937b3ecbbd3190a5cc59535dd1df521e9dd1ec43a87c7",
+      "limits": {
+        "compute_units": 3584,
+        "cost_usd": 0,
+        "evaluations": 128,
+        "model_calls": 0,
+        "tokens": 0
+      },
+      "revisions": {
+        "wheel": "0fc29479acec0005c19273820ea20a1657fe3ee2c0010fdc8a943a0fcadb5ae7"
+      },
+      "text_sha256": "7bd97a0e0b1257052c9e72fae63caed9a3cf239112b46c251bcf3ee4a5cd2471",
+      "title": "Supplied control met the target at the lowest measured cost",
+      "usage": {
+        "compute_units": 982.0,
+        "cost_usd": 0.0,
+        "evaluations": 68.0,
+        "model_calls": 0.0,
+        "tokens": 0.0
+      }
+    },
+    "context": {
+      "decision": "qualified",
+      "events": 12,
+      "json_sha256": "a3bee718dde0e3610641501903d313ad4829e406dbb989a6b7113a2a5390473d",
+      "limits": {
+        "cost_usd": 0,
+        "evaluations": 272,
+        "model_calls": 0,
+        "tokens": 0
+      },
+      "revisions": {
+        "wheel": "97bce673e7c6d3c13a93394cc16d361f648515e17addec051bae26b8ae3540af"
+      },
+      "text_sha256": "0e1e0610005e1d15659b188a1c2d09e8a20092ae40e45e4215a1d725e233560d",
+      "title": "Indexing helped the tested 32-query batches",
+      "usage": {
+        "cost_usd": 0.0,
+        "evaluations": 272,
+        "model_calls": 0,
+        "tokens": 0
+      }
+    },
+    "discovery": {
+      "decision": "qualified",
+      "events": 32,
+      "json_sha256": "a4c971d39e86c7eea9e3fa7bad87fff22054223c5550341f7b246a4e9e2f78d7",
+      "limits": {
+        "compute_units": 18,
+        "cost_usd": 0,
+        "evaluations": 18,
+        "model_calls": 0,
+        "tokens": 0
+      },
+      "revisions": {
+        "wheel": "30039b611db4c8ae87cf84b43f0d0fa01e8fd888121be65e34c308c44d35888e"
+      },
+      "text_sha256": "b5d10e1a2776b1228ed92f01be3d7d321a3f2cdd5dad25ca3facb16e5ee2e6ec",
+      "title": "Index rules by tag qualified on these cases",
+      "usage": {
+        "compute_units": 18.0,
+        "cost_usd": 0.0,
+        "evaluations": 18,
+        "model_calls": 0,
+        "tokens": 0
+      }
+    },
+    "economics": {
+      "decision": "hold",
+      "events": 9,
+      "json_sha256": "b895b4519411ff6309285f67ee62ac7a6fcae2f3d785b198d621449cc12c5628",
+      "limits": {
+        "compute_units": 72,
+        "cost_usd": 0,
+        "evaluations": 9,
+        "model_calls": 0,
+        "tokens": 0
+      },
+      "revisions": {
+        "wheel": "9af7a8ce26edf838659bce7f900374b960532454713bd2972dcec90538358081"
+      },
+      "text_sha256": "687d6861605435c3ab9dc0489f9933c6fe7ac3bdd8d72d6452055e2cefbb0d56",
+      "title": "The larger page works. Further research would lose value.",
+      "usage": {
+        "compute_units": 72.0,
+        "cost_usd": 0.0,
+        "evaluations": 9,
+        "model_calls": 0,
+        "tokens": 0
+      }
+    },
+    "matching": {
+      "decision": "hold",
+      "events": 16,
+      "json_sha256": "7db1a62cb9b7793cf18db8f8a61c8889fb1d03afe22fd4972adde62f4a5b517e",
+      "limits": {
+        "cost_usd": 0,
+        "evaluations": 576,
+        "model_calls": 0,
+        "scenario_usd": 12
+      },
+      "revisions": {
+        "wheel": "a842f7e087a4ecd61a059d40fb99b92c9b7d3b413267488bfa4e50fd4dde937e"
+      },
+      "text_sha256": "0ec7f438fbe09797bf8ede6c435fdfaf22ead5eda7c795dea057d0a11b931605",
+      "title": "The right lookup depends on the input",
+      "usage": {
+        "cost_usd": 0.0,
+        "evaluations": 480.0,
+        "model_calls": 0.0,
+        "scenario_usd": 4.0
+      }
+    },
+    "network": {
+      "decision": "withdrawn",
+      "events": 34,
+      "json_sha256": "07ee6c3cff1f80aae63523a2673949ed1b7666961f2c4c3c4ab34be49c79cab5",
+      "limits": {
+        "cost_usd": 0,
+        "evaluations": 3392,
+        "model_calls": 0,
+        "scenario_usd": 16.96
+      },
+      "revisions": {
+        "wheel": "ecd9012b78df295b71cb1c50c5a286258deab4b8e48ec1f68c899128c23bcfcc"
+      },
+      "text_sha256": "516d3855776d3d0ec5fed60f6eb7443cea7ad43adbd3e01a6c2a853c6a57fed9",
+      "title": "A useful packing rule failed after the order mix changed",
+      "usage": {
+        "cost_usd": 0,
+        "evaluations": 3308.0,
+        "model_calls": 0,
+        "scenario_usd": 16.54
+      }
+    },
+    "recovery": {
+      "decision": "withdrawn",
+      "events": 18,
+      "json_sha256": "2d4d4a693118b394715393f64e0c1bf75df5452733827f650d74c03ab9435599",
+      "limits": {
+        "compute_units": 2,
+        "cost_usd": 0,
+        "evaluations": 26,
+        "model_calls": 0,
+        "tokens": 0
+      },
+      "revisions": {
+        "wheel": "181e7f00d8dd2d850724fd1c0770b719cfac959bfab1863e49a9c69142915902"
+      },
+      "text_sha256": "7bd872a3cc7c99b7c1a4765438bfda1eb3436c0a2ef1fa9a9a06f015e9afddc3",
+      "title": "The original plan is serving again",
+      "usage": {
+        "compute_units": 2.0,
+        "cost_usd": 0.0,
+        "evaluations": 26,
+        "model_calls": 0,
+        "tokens": 0
+      }
+    },
+    "recursion": {
+      "decision": "hold",
+      "events": 12,
+      "json_sha256": "1f1956b522157376b78c4106e0f1251b8f8ac3f8d35983753bcbb35297e9267b",
+      "limits": {
+        "cost_usd": 0,
+        "evaluations": 200,
+        "model_calls": 0,
+        "tokens": 0
+      },
+      "revisions": {
+        "wheel": "8d68d042704ed99174bf149b6ee58a55233aef2f7949479ecf65e7f04d332d7a"
+      },
+      "text_sha256": "61a7e8d69798f7f1966ab5be375f6ea8cccaf897dcee27806090a898d049d065",
+      "title": "The learned policy failed the stronger tests",
+      "usage": {
+        "cost_usd": 0.0,
+        "evaluations": 122,
+        "model_calls": 0,
+        "tokens": 0
+      }
+    },
+    "reuse": {
+      "decision": "hold",
+      "events": 11,
+      "json_sha256": "554d488d108f6df12e4d1ee698b197b7496922dfcefb792c48c4fdd0c33f1103",
+      "limits": {
+        "assessments": 2,
+        "cost_usd": 0,
+        "evaluations": 0,
+        "model_calls": 0,
+        "tokens": 0
+      },
+      "revisions": {
+        "wheel": "6baa8fc380ba64d34337fb8e5ac2570ac10377ff0fe0cfb2069dc56b44d41dae"
+      },
+      "text_sha256": "a307c11addb3c037c94c324f200fead2fb9a5100817694e0bcbeb1c57e1a13c4",
+      "title": "Keep the existing search policy",
+      "usage": {
+        "assessments": 2,
+        "cost_usd": 0,
+        "evaluations": 0,
+        "model_calls": 0,
+        "tokens": 0
+      }
+    },
+    "routing": {
+      "decision": "withdrawn",
+      "events": 24,
+      "json_sha256": "4c6a33c71ef39db1fcf3963830aacfebf594c2722402661eb8703693e3932aee",
+      "limits": {
+        "compute_units": 1200,
+        "cost_usd": 0,
+        "evaluations": 96,
+        "fixture_calls": 80,
+        "fixture_tokens": 3000,
+        "model_calls": 0,
+        "tokens": 0
+      },
+      "revisions": {
+        "wheel": "b963fb8662b748ec1f6b67833d11aaa318028da5909351e1b7f62d12da477b61"
+      },
+      "text_sha256": "91fdd870d6db031953fd1867ce8e35f75a75eefeee1bf9b43b1a9c6e5947f50d",
+      "title": "A format change invalidated the shortcut",
+      "usage": {
+        "compute_units": 1022.0,
+        "cost_usd": 0.0,
+        "evaluations": 96,
+        "fixture_calls": 66,
+        "fixture_tokens": 2352,
+        "model_calls": 0,
+        "tokens": 0
+      }
+    }
+  },
+  "offline_replay_sha256": "345437bfada822851932926c5852fd71a4d2b515cee344da9be528c291a826a1",
+  "studies_sha256": {
+    "retrieval": "813e77b95731e8b80a8f1d1959cf7f96811d04705b94bdeb3633cdc783acdd05",
+    "workers": "d1b2f8ff1a502e693a96acd78577ab3e74bd592bb80a760938c9f030e7d3f832"
+  }
+}
