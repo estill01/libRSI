@@ -31,6 +31,8 @@ STATE_CHANGES = {
     "cancelling": frozenset(("cancelled", "interrupted", "failed")),
 }
 MAX_EVENTS = 1500
+# One optional request to stop followed by exactly one closing transition.
+MAX_HISTORY = MAX_EVENTS + 2
 SCHEMA = "librsi.observatory/v1"
 _MAX_SUMMARY_BYTES = 8 * 1024 * 1024
 _MAX_SUMMARIES = 200
@@ -91,12 +93,24 @@ def _tail(db: sqlite3.Connection, row: sqlite3.Row) -> Document:
 def _bodies(db: sqlite3.Connection, row: sqlite3.Row) -> Iterator[bytes]:
     """Always read each position in this SQLite snapshot, including on a cache hit."""
     count = 0
-    _verify(type(row["seq"]) is int and 0 < row["seq"] <= MAX_EVENTS + 2)
+    _verify(type(row["seq"]) is int and 0 < row["seq"] <= MAX_HISTORY)
     for item in db.execute("SELECT seq,body FROM events WHERE run=? ORDER BY seq", (row["id"],)):
         count += 1
         _verify(item["seq"] == count <= row["seq"] and type(item["body"]) is bytes)
         yield item["body"]
     _verify(count == row["seq"])
+
+
+def _has_capacity(seq: int, state: str, old: str, kind: str) -> bool:
+    """Keep the final charge possible without admitting another observation."""
+    return seq <= MAX_EVENTS or (
+        seq <= MAX_HISTORY
+        and state != old
+        and (
+            (state == "completed" and kind == "result")
+            or (kind == "status" and (state == "cancelling" or state in TERMINAL - {"completed"}))
+        )
+    )
 
 
 def _check_link(event: Document, seq: int, previous: str, old: str) -> str:
@@ -105,7 +119,14 @@ def _check_link(event: Document, seq: int, previous: str, old: str) -> str:
         type(event.get("seq")) is int and event["seq"] == seq and event.get("previous") == previous
     )
     state = event.get("state")
-    _verify(isinstance(state, str) and (state == old or state in STATE_CHANGES.get(old, ())))
+    kind = event.get("kind")
+    _verify(
+        old not in TERMINAL
+        and isinstance(kind, str)
+        and isinstance(state, str)
+        and (state == old or state in STATE_CHANGES.get(old, ()))
+        and _has_capacity(seq, state, old, kind)
+    )
     _verify((state == "completed") == ("outcome" in event))
     return str(state)
 
@@ -318,10 +339,10 @@ class Journal:
                 raise Conflict("The investigation cannot make that transition")
             if state is None and old not in {"running", "pausing", "cancelling"}:
                 raise Conflict("This investigation is not running")
-            if row["seq"] >= MAX_EVENTS and state not in TERMINAL and state != "cancelling":
-                raise Conflict("Observation limit reached")
             new = state or old
             n = row["seq"] + 1
+            if not _has_capacity(n, new, old, event["kind"]):
+                raise Conflict("Observation limit reached")
             body = {**event, "at": now(), "seq": n, "state": new, "previous": row["tail"]}
             tail = digest(body)
             db.execute("INSERT INTO events VALUES (?,?,?)", (run_id, n, canonical(body)))

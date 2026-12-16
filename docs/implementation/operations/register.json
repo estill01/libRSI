@@ -745,6 +745,57 @@
       ]
     },
     {
+      "id": "C23",
+      "title": "Verify the last charge after a full journal",
+      "needs": [
+        "C13",
+        "E3",
+        "B4"
+      ],
+      "capabilities": [
+        "K14",
+        "K40",
+        "K48",
+        "K55"
+      ],
+      "state": "checked",
+      "acceptance": "Use the same terminal transition limits for stored and exported live histories. Accept a legitimate cancellation and settlement after the last observation. Do not permit additional measurements or continuation after a terminal state.",
+      "verify": "Fill a writer to its actual ceiling and compare the chained event hashes for the request to cancel and the final record. Check a completion, withdrawal and altered tails with recomputed hashes.",
+      "effect": "A full live journal accepted cancellation and a closing three-token charge at steps 1,501 and 1,502. Both exports now verify. Earlier charges and unconfirmed use agree with the owner. Extra work and a rehashed second closure were rejected.",
+      "evidence": [
+        "tests/test_observe_terminal.py::test_final_model_allowance_survives_cancellation_at_the_actual_ceiling",
+        "tests/test_observe_terminal.py::test_full_investigation_can_finish_but_no_terminal_can_continue",
+        "tests/test_observe_workspace.py::test_full_queue_retries_and_immediate_cancellation",
+        "docs/implementation/operations/downloads.md"
+      ]
+    },
+    {
+      "id": "C24",
+      "title": "Keep one application decision interactive without a running service",
+      "needs": [
+        "C23",
+        "C15",
+        "C16",
+        "C20",
+        "C22",
+        "F6"
+      ],
+      "capabilities": [
+        "K02",
+        "K30",
+        "K47",
+        "K48",
+        "K49",
+        "K53",
+        "K55"
+      ],
+      "acceptance": "Export a self-contained read-only view of an ordinary supervised investigation or native journal through the requested revision and step. Reuse the active interface. Include no later work, other runs, actions, demonstrations or credentials from service configuration. Preserve exact JSON downloads.",
+      "verify": "Compare every prefix to the original journal, including changed limits, pending usage, old and fresh learning, failed or unavailable work. Inspect both widths, navigate and match downloads offline. Reject stale revisions, oversized requests and changes to source material. Recheck the separate recording catalog.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
       "id": "D1",
       "title": "Bind a provider receipt to native reasoning",
       "needs": [
@@ -1574,7 +1625,8 @@
       "id": "J2",
       "title": "Verify an independent installed consumer",
       "needs": [
-        "J1"
+        "J1",
+        "C24"
       ],
       "capabilities": [
         "K30",
@@ -1587,7 +1639,7 @@
       "acceptance": "Install an MIT wheel away from the checkout. Exercise Python, CLI, agent and server paths with an application and isolated demonstrations.",
       "verify": "Record build identity, interpreter, source fingerprint, startup and restart, browser at two widths, negative outcomes, receipts and optional imports.",
       "state": "active",
-      "effect": "unmeasured",
+      "effect": "333e51a wheel and sdist passed MIT audits. Installed base and service paths, CLI, agent, watched learning, downloads and workspace isolation checked. Separate 12-demo archive passed 243 prefix checks. Recheck the export work on a new build before closing.",
       "evidence": []
     },
     {

@@ -14,7 +14,7 @@ from decimal import Decimal, InvalidOperation
 from typing import TYPE_CHECKING, Any
 
 from .contracts import Document, amounts, canonical, digest, require
-from .journal import MAX_EVENTS, SCHEMA, CorruptHistory, _Account, _check_link
+from .journal import MAX_EVENTS, MAX_HISTORY, SCHEMA, CorruptHistory, _Account, _check_link
 from .reports import RECORDING, recording
 
 if TYPE_CHECKING:
@@ -97,8 +97,9 @@ def _check(content: bytes) -> tuple[Document, int]:
     require(_HASH.fullmatch(row["revision"]), "Invalid revision")
     events = row["events"]
     n = row["seq"]
+    maximum = MAX_HISTORY if mode in ("live", "demo") else MAX_EVENTS
     require(
-        type(n) is int and type(events) is list and 1 <= n == len(events) <= MAX_EVENTS,
+        type(n) is int and type(events) is list and 1 <= n == len(events) <= maximum,
         "Invalid prefix",
     )
     for i, event in enumerate(events, 1):

@@ -34,3 +34,14 @@ A file comparison cannot establish the honesty of the original measurement. A so
 On top of `9f0fa57`, seven exporter cases plus the HTTP boundary and journal retry cases passed. The checker rejected a mismatched digest, changed native revision or captions, inconsistent pending charges, substituted measurements and duplicate keys. A rewritten, rehashed decision passed the internal chain check alone. Separate file and source comparisons each rejected it. A read-only check left an unfinished operation untouched. After writable recovery, both the earlier prefix and the interruption with retained costs matched.
 
 The [browser driver](browser.py) with `--only downloads` saved four real files at 1,360 and 375 pixels, covering a supervised application and a labeled AdaptiveLoop, both full decisions and earlier steps. Each matched the displayed hash, installed CLI and original journal. Both source trees were unchanged. The `controls` check matched the cancelled run after delayed responses and three charged reads.
+
+## A final charge at the observation limit
+
+The supervised journal admits up to 1,500 ordinary events including startup.
+It can still record a request to stop and the final result or settlement.
+The [boundary check](../../../tests/test_observe_terminal.py) fills a real
+journal, saves the cancellation and compares the first 1,500 events, the
+next checkpoint and the complete 1,502-event export with the owner.
+Only the last one includes the final three tokens. An outstanding model
+request still needs reconciliation. The extra positions cannot admit a new
+measurement. Recomputing a hash cannot legalize a second closing record.
