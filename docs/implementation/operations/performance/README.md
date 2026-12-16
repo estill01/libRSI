@@ -2,6 +2,9 @@
 
 [Operations plan](../README.md) · [E1](../graph.html#E1) · [E2](../graph.html#E2) · [E4](../graph.html#E4)
 
+For the full AdaptiveLoop application including recovery, the next task
+and operator inspection, see [application measurements](application.md).
+
 ## What changed
 
 Every v1 state contains its issued actions and results. Every transition also contains its next state. A status check replayed every event and held the complete text of every growing state and transition until the operation returned. State validation also rebuilt the same typed references for multiple membership checks.

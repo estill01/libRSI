@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import ItemsView, Iterator, Mapping, Sequence
 from types import MappingProxyType
 from typing import Any, TypeAlias
 
@@ -37,6 +37,11 @@ class FrozenMap(Mapping[str, FrozenValue]):
     def __iter__(self) -> Iterator[str]:
         return iter(self._data)
 
+    def items(self) -> ItemsView[str, FrozenValue]:
+        # Avoid looking up every key a second time during serialization.
+        # Subclasses may implement a different mapping view.
+        return self._data.items() if type(self) is FrozenMap else super().items()
+
     def __len__(self) -> int:
         return len(self._items)
 
@@ -53,25 +58,35 @@ class FrozenMap(Mapping[str, FrozenValue]):
 def freeze(value: Any) -> FrozenValue:
     """Recursively convert supported JSON-shaped values into immutable values."""
 
-    if isinstance(value, FrozenMap):
-        return value
+    # Nearly all nested input comes from a JSON reader. Handle its exact
+    # types without invoking ABC hooks on every scalar, list and dictionary.
+    kind = type(value)
     if value is None or isinstance(value, (bool, int, str)):
         return value
     if isinstance(value, float):
         if not math.isfinite(value):
             raise ValueError("canonical values require finite floats")
         return value
+    if kind is dict:
+        return FrozenMap(value)
+    if kind is list or kind is tuple:
+        return tuple(map(freeze, value))
+    if isinstance(value, FrozenMap):
+        return value
     if isinstance(value, Mapping):
         return FrozenMap(value)
     if isinstance(value, (list, tuple)):
-        return tuple(freeze(item) for item in value)
+        return tuple(map(freeze, value))
     raise TypeError(f"unsupported canonical value type: {type(value).__name__}")
 
 
 def thaw(value: FrozenValue) -> Any:
     """Convert an immutable canonical value into ordinary JSON-compatible data."""
 
-    if isinstance(value, FrozenMap):
+    kind = type(value)
+    if value is None or kind is str or kind is int or kind is bool or kind is float:
+        return value
+    if kind is FrozenMap or isinstance(value, FrozenMap):
         return value.to_dict()
     if isinstance(value, tuple):
         return [thaw(item) for item in value]
@@ -127,7 +142,10 @@ def _json_value(value: Any, active: set[int], memo: dict[int, tuple[Any, Any]]) 
         if not math.isfinite(value):
             raise ValueError("canonical values require finite floats")
         return value
-    if isinstance(value, (Mapping, list, tuple)):
+    kind = type(value)
+    plain = kind is dict or kind is FrozenMap
+    array = kind is list or kind is tuple
+    if plain or array or isinstance(value, (Mapping, list, tuple)):
         identity = id(value)
         if identity in active:
             raise ValueError("canonical values cannot contain cycles")
@@ -136,11 +154,17 @@ def _json_value(value: Any, active: set[int], memo: dict[int, tuple[Any, Any]]) 
             return cached[1]
         active.add(identity)
         try:
-            if isinstance(value, Mapping):
+            if plain:
+                prepared: Any = {}
+                for key, item in value.items():
+                    if not isinstance(key, str):
+                        raise TypeError("canonical mappings require string keys")
+                    prepared[key] = _json_value(item, active, memo)
+            elif not array and isinstance(value, Mapping):
                 keys = tuple(value)
                 if any(not isinstance(key, str) for key in keys):
                     raise TypeError("canonical mappings require string keys")
-                prepared: Any = {key: _json_value(value[key], active, memo) for key in keys}
+                prepared = {key: _json_value(value[key], active, memo) for key in keys}
             else:
                 prepared = [_json_value(item, active, memo) for item in value]
             memo[identity] = (value, prepared)

@@ -960,11 +960,18 @@
         "K48",
         "K52"
       ],
-      "state": "active",
+      "state": "measured",
       "acceptance": "Improve the observed cost of a complete ordinary learning pass, covering interruption, recovery, retention and next use. Preserve semantic roots, canonical bytes, old and new readers and rejection of changed evidence. Explain the existing storage options and their trade-offs.",
       "verify": "Compare paired fresh processes against the measured revision. Separate creation, restart, first observation and warm reads, CPU and elapsed time, disk and peak memory. Repeat with compression. Include malformed and historical evidence checks and publish negative findings.",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "Fresh application CPU fell in all eight pairs. Median within-pair change was −18.8% plain, −16.0% compressed. Profile bytes matched within each encoding. The learner, 16 events, 18 calls and next use agreed. Compressed storage saved 89% here with extra CPU. Repeat read gains were inconsistent.",
+      "evidence": [
+        "docs/implementation/operations/performance/application.py",
+        "docs/implementation/operations/performance/application-pair.json",
+        "docs/implementation/operations/performance/application.md",
+        "tests/test_identity_learning.py::test_one_use_mapping_skips_only_outer_fingerprint_and_keeps_nested_integrity",
+        "tests/test_submission_replay.py::test_external_submission_reuses_its_own_evaluation_and_revalidates_on_retry",
+        "tests/test_historical_actions.py::test_legacy_timeout_reconciliation_survives_interruptions_and_conflicts"
+      ]
     },
     {
       "id": "F1",

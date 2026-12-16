@@ -1,0 +1,586 @@
+{
+  "baseline": "5f900229e91d60076b87a700293f32b1db55aae3",
+  "inputs": {
+    "docs/implementation/operations/performance/adaptive.py": "80095a1725789316f09e9467035f3494c361e9e0bed49e5a5044f3d5ccc67da5",
+    "docs/implementation/operations/performance/application.py": "5254afdfe980ffe0d718a24df5cc0bf39fb9c8dee0375bd5d3eabbc0662fa99b",
+    "docs/implementation/operations/performance/measure.py": "559aa8fde2d0ac7bada97f98c4a965b65f763b5029009a5145fd7150df891d87",
+    "examples/adaptive_strategy.py": "6c220d0f98b14ad9aea48c3ae973dcc00e9bc7c67b8e1ac94a8098bd94b987b5",
+    "src/librsi/identity.py": "db8b66d574ca712241db9e0ac20f21beee6182e56e2ae2fbd2c9f3194315e015",
+    "src/librsi/records.py": "ebaf0fb4756c32dc7c8d5a7455bd0964fb1569c0f2e70983f24d79b0eded1710"
+  },
+  "machine": "x86_64",
+  "os": "Linux",
+  "pairs": 4,
+  "profiles": {
+    "compressed": {
+      "profile_bytes": 3180925,
+      "profile_sha256": "b34293c30482e01c1c85a22ca30cc413424492950233957fe997be1ff56c076f",
+      "samples": [
+        {
+          "pair": 1,
+          "peak_kib": 93792,
+          "timings": {
+            "application": {
+              "cpu_us": 4955122,
+              "wall_us": 5048853
+            },
+            "collect_to_pause": {
+              "cpu_us": 35788,
+              "wall_us": 44073
+            },
+            "first_view": {
+              "cpu_us": 1726560,
+              "wall_us": 1737447
+            },
+            "next_use": {
+              "cpu_us": 13806,
+              "wall_us": 16592
+            },
+            "resume_to_decision": {
+              "cpu_us": 4896540,
+              "wall_us": 4979206
+            },
+            "warm_view": {
+              "cpu_us": 2622,
+              "wall_us": 2625
+            }
+          },
+          "version": "before"
+        },
+        {
+          "pair": 1,
+          "peak_kib": 90652,
+          "timings": {
+            "application": {
+              "cpu_us": 3704896,
+              "wall_us": 3873083
+            },
+            "collect_to_pause": {
+              "cpu_us": 27624,
+              "wall_us": 36839
+            },
+            "first_view": {
+              "cpu_us": 1523502,
+              "wall_us": 1532502
+            },
+            "next_use": {
+              "cpu_us": 6168,
+              "wall_us": 8071
+            },
+            "resume_to_decision": {
+              "cpu_us": 3665798,
+              "wall_us": 3822875
+            },
+            "warm_view": {
+              "cpu_us": 2753,
+              "wall_us": 2756
+            }
+          },
+          "version": "after"
+        },
+        {
+          "pair": 2,
+          "peak_kib": 90572,
+          "timings": {
+            "application": {
+              "cpu_us": 3796541,
+              "wall_us": 3904126
+            },
+            "collect_to_pause": {
+              "cpu_us": 29150,
+              "wall_us": 38444
+            },
+            "first_view": {
+              "cpu_us": 1577891,
+              "wall_us": 1581872
+            },
+            "next_use": {
+              "cpu_us": 7708,
+              "wall_us": 9524
+            },
+            "resume_to_decision": {
+              "cpu_us": 3753958,
+              "wall_us": 3850442
+            },
+            "warm_view": {
+              "cpu_us": 2765,
+              "wall_us": 2771
+            }
+          },
+          "version": "after"
+        },
+        {
+          "pair": 2,
+          "peak_kib": 93828,
+          "timings": {
+            "application": {
+              "cpu_us": 4443764,
+              "wall_us": 4528369
+            },
+            "collect_to_pause": {
+              "cpu_us": 39891,
+              "wall_us": 48515
+            },
+            "first_view": {
+              "cpu_us": 1812380,
+              "wall_us": 1816578
+            },
+            "next_use": {
+              "cpu_us": 7560,
+              "wall_us": 9659
+            },
+            "resume_to_decision": {
+              "cpu_us": 4390394,
+              "wall_us": 4464285
+            },
+            "warm_view": {
+              "cpu_us": 2807,
+              "wall_us": 2812
+            }
+          },
+          "version": "before"
+        },
+        {
+          "pair": 3,
+          "peak_kib": 93816,
+          "timings": {
+            "application": {
+              "cpu_us": 4272271,
+              "wall_us": 4358950
+            },
+            "collect_to_pause": {
+              "cpu_us": 33859,
+              "wall_us": 42986
+            },
+            "first_view": {
+              "cpu_us": 1897909,
+              "wall_us": 1909504
+            },
+            "next_use": {
+              "cpu_us": 7030,
+              "wall_us": 9505
+            },
+            "resume_to_decision": {
+              "cpu_us": 4225113,
+              "wall_us": 4300198
+            },
+            "warm_view": {
+              "cpu_us": 5634,
+              "wall_us": 5640
+            }
+          },
+          "version": "before"
+        },
+        {
+          "pair": 3,
+          "peak_kib": 90604,
+          "timings": {
+            "application": {
+              "cpu_us": 3881070,
+              "wall_us": 3999439
+            },
+            "collect_to_pause": {
+              "cpu_us": 30805,
+              "wall_us": 39503
+            },
+            "first_view": {
+              "cpu_us": 1595952,
+              "wall_us": 1595985
+            },
+            "next_use": {
+              "cpu_us": 8702,
+              "wall_us": 10703
+            },
+            "resume_to_decision": {
+              "cpu_us": 3834924,
+              "wall_us": 3942608
+            },
+            "warm_view": {
+              "cpu_us": 2577,
+              "wall_us": 2580
+            }
+          },
+          "version": "after"
+        },
+        {
+          "pair": 4,
+          "peak_kib": 90440,
+          "timings": {
+            "application": {
+              "cpu_us": 3532182,
+              "wall_us": 3627886
+            },
+            "collect_to_pause": {
+              "cpu_us": 32708,
+              "wall_us": 41753
+            },
+            "first_view": {
+              "cpu_us": 1574363,
+              "wall_us": 1579645
+            },
+            "next_use": {
+              "cpu_us": 7518,
+              "wall_us": 9284
+            },
+            "resume_to_decision": {
+              "cpu_us": 3486529,
+              "wall_us": 3571429
+            },
+            "warm_view": {
+              "cpu_us": 2880,
+              "wall_us": 2885
+            }
+          },
+          "version": "after"
+        },
+        {
+          "pair": 4,
+          "peak_kib": 93840,
+          "timings": {
+            "application": {
+              "cpu_us": 4276511,
+              "wall_us": 4367706
+            },
+            "collect_to_pause": {
+              "cpu_us": 45102,
+              "wall_us": 54383
+            },
+            "first_view": {
+              "cpu_us": 1635778,
+              "wall_us": 1635835
+            },
+            "next_use": {
+              "cpu_us": 7450,
+              "wall_us": 9029
+            },
+            "resume_to_decision": {
+              "cpu_us": 4218574,
+              "wall_us": 4298914
+            },
+            "warm_view": {
+              "cpu_us": 2585,
+              "wall_us": 2588
+            }
+          },
+          "version": "before"
+        }
+      ],
+      "steps": 16,
+      "steps_sha256": "ee92d6ad657f02d8297508824c4cc90b0f4124f6e14f69e3b5e3555ca7f6514e",
+      "summary": {
+        "active_root": "57d8eb3cd3cbc72e9100c2c058c508aaf308f3afa74305907890064048589824",
+        "baseline_root": "b0d947863b5a49af6ae055b5242fdb735b10bff2ed0fb1796596334f0a5a34b3",
+        "configuration": {
+          "offsets": [
+            3,
+            4
+          ]
+        },
+        "initial_errors": [
+          2.0,
+          3.0
+        ],
+        "native_disposition": "verified",
+        "native_result_root": "0945b813bbd3f2e44136fbf0ee465ef0e34efb26bc9da8b3ea4256878be8de7c",
+        "next_task_error": 0.0,
+        "next_task_ideas": [
+          43,
+          44
+        ],
+        "next_task_strategy_root": "57d8eb3cd3cbc72e9100c2c058c508aaf308f3afa74305907890064048589824",
+        "profile": "idea-generator",
+        "resumed_saved_pass": true
+      },
+      "usage": {
+        "adapter_calls": 18
+      }
+    },
+    "plain": {
+      "profile_bytes": 28779342,
+      "profile_sha256": "b496e12d67702c072a22f93132719a0c7ba49570fa0dfc827389f03a5faec81b",
+      "samples": [
+        {
+          "pair": 1,
+          "peak_kib": 90892,
+          "timings": {
+            "application": {
+              "cpu_us": 4048414,
+              "wall_us": 4155991
+            },
+            "collect_to_pause": {
+              "cpu_us": 42510,
+              "wall_us": 51281
+            },
+            "first_view": {
+              "cpu_us": 1619412,
+              "wall_us": 1619605
+            },
+            "next_use": {
+              "cpu_us": 7774,
+              "wall_us": 9799
+            },
+            "resume_to_decision": {
+              "cpu_us": 3992548,
+              "wall_us": 4089258
+            },
+            "warm_view": {
+              "cpu_us": 2676,
+              "wall_us": 2679
+            }
+          },
+          "version": "before"
+        },
+        {
+          "pair": 1,
+          "peak_kib": 89112,
+          "timings": {
+            "application": {
+              "cpu_us": 3438125,
+              "wall_us": 3539768
+            },
+            "collect_to_pause": {
+              "cpu_us": 27592,
+              "wall_us": 35295
+            },
+            "first_view": {
+              "cpu_us": 1625752,
+              "wall_us": 1689922
+            },
+            "next_use": {
+              "cpu_us": 6330,
+              "wall_us": 8260
+            },
+            "resume_to_decision": {
+              "cpu_us": 3398567,
+              "wall_us": 3490583
+            },
+            "warm_view": {
+              "cpu_us": 2640,
+              "wall_us": 2642
+            }
+          },
+          "version": "after"
+        },
+        {
+          "pair": 2,
+          "peak_kib": 89004,
+          "timings": {
+            "application": {
+              "cpu_us": 3317114,
+              "wall_us": 3423642
+            },
+            "collect_to_pause": {
+              "cpu_us": 27874,
+              "wall_us": 38017
+            },
+            "first_view": {
+              "cpu_us": 1605797,
+              "wall_us": 1612698
+            },
+            "next_use": {
+              "cpu_us": 6063,
+              "wall_us": 7705
+            },
+            "resume_to_decision": {
+              "cpu_us": 3277426,
+              "wall_us": 3372178
+            },
+            "warm_view": {
+              "cpu_us": 2975,
+              "wall_us": 2980
+            }
+          },
+          "version": "after"
+        },
+        {
+          "pair": 2,
+          "peak_kib": 90992,
+          "timings": {
+            "application": {
+              "cpu_us": 4288464,
+              "wall_us": 4394294
+            },
+            "collect_to_pause": {
+              "cpu_us": 79550,
+              "wall_us": 92022
+            },
+            "first_view": {
+              "cpu_us": 1664521,
+              "wall_us": 1664627
+            },
+            "next_use": {
+              "cpu_us": 6613,
+              "wall_us": 9991
+            },
+            "resume_to_decision": {
+              "cpu_us": 4197041,
+              "wall_us": 4287031
+            },
+            "warm_view": {
+              "cpu_us": 3105,
+              "wall_us": 3110
+            }
+          },
+          "version": "before"
+        },
+        {
+          "pair": 3,
+          "peak_kib": 90908,
+          "timings": {
+            "application": {
+              "cpu_us": 4171992,
+              "wall_us": 4267447
+            },
+            "collect_to_pause": {
+              "cpu_us": 32606,
+              "wall_us": 41181
+            },
+            "first_view": {
+              "cpu_us": 1658843,
+              "wall_us": 1665458
+            },
+            "next_use": {
+              "cpu_us": 7040,
+              "wall_us": 9232
+            },
+            "resume_to_decision": {
+              "cpu_us": 4127054,
+              "wall_us": 4211751
+            },
+            "warm_view": {
+              "cpu_us": 3088,
+              "wall_us": 3092
+            }
+          },
+          "version": "before"
+        },
+        {
+          "pair": 3,
+          "peak_kib": 89028,
+          "timings": {
+            "application": {
+              "cpu_us": 3325022,
+              "wall_us": 3442810
+            },
+            "collect_to_pause": {
+              "cpu_us": 26522,
+              "wall_us": 35313
+            },
+            "first_view": {
+              "cpu_us": 1501312,
+              "wall_us": 1505426
+            },
+            "next_use": {
+              "cpu_us": 6683,
+              "wall_us": 8624
+            },
+            "resume_to_decision": {
+              "cpu_us": 3286231,
+              "wall_us": 3393295
+            },
+            "warm_view": {
+              "cpu_us": 2895,
+              "wall_us": 2899
+            }
+          },
+          "version": "after"
+        },
+        {
+          "pair": 4,
+          "peak_kib": 89288,
+          "timings": {
+            "application": {
+              "cpu_us": 3278167,
+              "wall_us": 3361250
+            },
+            "collect_to_pause": {
+              "cpu_us": 26537,
+              "wall_us": 34738
+            },
+            "first_view": {
+              "cpu_us": 1524136,
+              "wall_us": 1524210
+            },
+            "next_use": {
+              "cpu_us": 7913,
+              "wall_us": 9692
+            },
+            "resume_to_decision": {
+              "cpu_us": 3238057,
+              "wall_us": 3311168
+            },
+            "warm_view": {
+              "cpu_us": 3244,
+              "wall_us": 3248
+            }
+          },
+          "version": "after"
+        },
+        {
+          "pair": 4,
+          "peak_kib": 90776,
+          "timings": {
+            "application": {
+              "cpu_us": 3959510,
+              "wall_us": 4053670
+            },
+            "collect_to_pause": {
+              "cpu_us": 36182,
+              "wall_us": 44978
+            },
+            "first_view": {
+              "cpu_us": 1556576,
+              "wall_us": 1572291
+            },
+            "next_use": {
+              "cpu_us": 7112,
+              "wall_us": 9820
+            },
+            "resume_to_decision": {
+              "cpu_us": 3910573,
+              "wall_us": 3993238
+            },
+            "warm_view": {
+              "cpu_us": 2627,
+              "wall_us": 2630
+            }
+          },
+          "version": "before"
+        }
+      ],
+      "steps": 16,
+      "steps_sha256": "ee92d6ad657f02d8297508824c4cc90b0f4124f6e14f69e3b5e3555ca7f6514e",
+      "summary": {
+        "active_root": "57d8eb3cd3cbc72e9100c2c058c508aaf308f3afa74305907890064048589824",
+        "baseline_root": "b0d947863b5a49af6ae055b5242fdb735b10bff2ed0fb1796596334f0a5a34b3",
+        "configuration": {
+          "offsets": [
+            3,
+            4
+          ]
+        },
+        "initial_errors": [
+          2.0,
+          3.0
+        ],
+        "native_disposition": "verified",
+        "native_result_root": "0945b813bbd3f2e44136fbf0ee465ef0e34efb26bc9da8b3ea4256878be8de7c",
+        "next_task_error": 0.0,
+        "next_task_ideas": [
+          43,
+          44
+        ],
+        "next_task_strategy_root": "57d8eb3cd3cbc72e9100c2c058c508aaf308f3afa74305907890064048589824",
+        "profile": "idea-generator",
+        "resumed_saved_pass": true
+      },
+      "usage": {
+        "adapter_calls": 18
+      }
+    }
+  },
+  "python": "3.12.14",
+  "schema": "librsi.learning-measurement/v1",
+  "sqlite": "3.53.1",
+  "zlib": "1.3.2"
+}

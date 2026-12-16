@@ -315,9 +315,12 @@ def _decode_fields(items: Mapping[str, Any], cache: _DecodeCache) -> dict[str, A
 
 
 def _decode_value(value: Any, cache: _DecodeCache) -> Any:
+    kind = type(value)
+    if value is None or kind is str or kind is int or kind is float or kind is bool:
+        return value
     if isinstance(value, list):
         return tuple(_decode_value(item, cache) for item in value)
-    if not isinstance(value, Mapping):
+    if kind is not dict and not isinstance(value, Mapping):
         return value
 
     schema = value.get("$schema")
@@ -1309,7 +1312,10 @@ class Outcome(SemanticRecord):
 def record_from_dict(payload: Mapping[str, Any]) -> SemanticRecord:
     """Reconstruct and integrity-check a record from durable data."""
 
-    return _DecodeCache().decode(payload)
+    # A fresh cache cannot contain this outer document. Match the public
+    # text reader and fingerprint only reusable nested envelopes. Decode
+    # still checks the full structure, data, metadata and claimed root.
+    return _record_from_dict(payload, _DecodeCache(), reuse=False)
 
 
 class _DecodeCache:
