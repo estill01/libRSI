@@ -1438,10 +1438,13 @@
       "evidence": [
         "docs/implementation/operations/retrieval/guide-plan.md",
         "docs/implementation/operations/retrieval/guide-inputs.json",
-        "docs/implementation/operations/retrieval/guide_inputs.py"
+        "docs/implementation/operations/retrieval/guide_inputs.py",
+        "docs/implementation/operations/retrieval/guides.py",
+        "tests/test_operations_guides.py::test_higher_rank_credit_with_fewer_first_places_still_holds",
+        "docs/implementation/operations/retrieval/rerank.py"
       ],
       "state": "active",
-      "effect": "unmeasured"
+      "effect": "Panel definitions, four fixed retrieval rules and the gate are frozen. Synthetic fixtures exercised strict ties, protected first-place loss and a diagnostic win that cannot rescue the primary rule. No target ranks yet."
     },
     {
       "id": "H1",
