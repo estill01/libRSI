@@ -150,7 +150,7 @@ an authenticated CLI, and model quota.
 
 ## Develop libRSI
 
-[Testing](testing.md) · [Reproducible builds](reproducible-builds.md) · [Migration from 0.2](migration-0.2.md) · [License boundaries](license-decision.md)
+[Testing](testing.md) · [Reproducible builds](reproducible-builds.md) · [Installed identity](build-identity.md) · [Migration from 0.2](migration-0.2.md) · [License boundaries](license-decision.md)
 
 The [developer handoff](https://github.com/estill01/libRSI/blob/main/_dev/README.md)
 links the [capability inventory](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/current.md),

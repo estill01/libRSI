@@ -14,7 +14,9 @@ nothing about which operations are implemented.
 
 Use the [integration map](intelligence/README.md) to connect public paths
 across K04, K06, K13, K20, K23–24, K28, K39 and K42–46.
-The [work graph](graph.html#L1) distinguishes installed behavior, controlled
+[Check installed identities](../../build-identity.md) before exercising an
+independently maintained adapter. The [work graph](graph.html#L1)
+distinguishes installed behavior, controlled
 comparisons and external qualification. The 58 source assessments below
 retain their original identifiers.
 

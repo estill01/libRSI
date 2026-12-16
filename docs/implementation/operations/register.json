@@ -1826,9 +1826,14 @@
       ],
       "acceptance": "Compare an installed package with a pinned wheel, full Python source identity and evaluator subset. Preserve exact version checks independently of interface probes.",
       "verify": "Verify a clean installation. Change a non-evaluator file, the evaluator, or a digest and check which identities and permissions survive.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Staged tree dd4f4e4 passed a clean CPython 3.12.14 wheel comparison across 480 package files including 447 Python files. Two negative controls distinguish changed runtime, asset, evaluator, additional file and incorrect owner digests. Each later artifact requires its own review.",
+      "evidence": [
+        "docs/build-identity.md",
+        "src/librsi/conformance/build.py",
+        "tests/test_intelligence_build.py::test_installed_build_needs_both_pins_and_the_whole_payload",
+        "tests/test_intelligence_build.py::test_non_regular_source_never_counts_as_a_match"
+      ]
     },
     {
       "id": "L3",
