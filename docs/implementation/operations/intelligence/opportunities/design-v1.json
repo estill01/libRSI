@@ -1,0 +1,49 @@
+{
+  "schema": "librsi.attention-study/v1",
+  "seed": "lib-attention-a",
+  "development": 96,
+  "families": 48,
+  "windows": [
+    "later",
+    "shift"
+  ],
+  "roles": [
+    "acquire",
+    "commission",
+    "contribute",
+    "sponsor"
+  ],
+  "rules": [
+    "silence",
+    "chronological",
+    "topic",
+    "lexical",
+    "structure",
+    "bundle",
+    "screen",
+    "learned"
+  ],
+  "challenger": "learned",
+  "protected": "tail",
+  "results": 3,
+  "read_limit": 8,
+  "screen_limit": 8,
+  "quantum": "quarter of one synthetic utility unit",
+  "value": 32,
+  "prices": [
+    4,
+    8,
+    16
+  ],
+  "primary_price": 8,
+  "per_scan": 4,
+  "per_screen": 1,
+  "fit": 8,
+  "reviewed_label": 1,
+  "min_support": 8,
+  "paired_resamples": 4096,
+  "one_sided_percent": 5,
+  "minimum_advantage": 0,
+  "protected_recall_loss": 0,
+  "minimum_review_coverage": 0.6
+}
