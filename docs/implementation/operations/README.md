@@ -74,8 +74,8 @@ on generated cases.
 
 [M21](graph.html#M21) accepts a private sum and count when a host keeps
 no individual records. [M22](graph.html#M22) follows that measurement
-through restricted advice, later corrections and a separately observed
-outcome in clean installations.
+through [restricted advice and follow-up](intelligence/recipients/README.md#a-private-meter-and-the-later-decision)
+in clean installations.
 
 ## Working in parallel
 

@@ -3108,9 +3108,17 @@
       ],
       "acceptance": "Use an exact review build to move from one private aggregate into a restricted applicability check, competing advice, a registered intervention and later observation. Keep independent owner approval separate.",
       "verify": "Rebuild and compare installs, verify advice against a second reader, reject stale measurements and superseded evidence, retain adverse and unavailable outcomes and repeat the changing-offer exercise.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "A reproducible build repeated fourteen signed exchanges. Two installed readers agreed on both budgets, refusals, an adverse trial despite meeting the primary target, and a missing result. No action or independent qualification followed.",
+      "evidence": [
+        "docs/implementation/operations/intelligence/recipients/README.md",
+        "docs/implementation/operations/intelligence/recipients/build-v3.json",
+        "docs/implementation/operations/intelligence/recipients/installed-v3.json",
+        "docs/implementation/operations/intelligence/recipients/meter.py",
+        "docs/implementation/operations/intelligence/recipients/meter-v1.json",
+        "tests/test_intelligence_recipients.py::test_one_meter_window_retains_the_adverse_and_unanswered_trials",
+        "tests/test_intelligence_recipients.py::test_recipient_rejoin_preserves_private_decisions_without_qualification"
+      ]
     }
   ]
 }

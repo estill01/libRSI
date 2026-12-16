@@ -12,7 +12,7 @@ HERE = (
 )
 
 
-@pytest.mark.parametrize("version", [1, 2])
+@pytest.mark.parametrize("version", [1, 2, 3])
 def test_recipient_rejoin_preserves_private_decisions_without_qualification(version):
     script = runpy.run_path(str(HERE / "run.py"))
     record = json.loads((HERE / f"installed-v{version}.json").read_bytes())
@@ -56,3 +56,30 @@ def test_installed_rehearsal_rejects_shared_prefix_or_runtime_drift(monkeypatch,
     monkeypatch.setattr(subprocess, "check_output", inspect)
     with pytest.raises(ValueError, match="separate installations|runtime inventory"):
         script["inspect_installations"](bins, tmp_path / "wheel", tmp_path)
+
+
+def test_one_meter_window_retains_the_adverse_and_unanswered_trials():
+    replay = runpy.run_path(str(HERE / "meter.py"))["review"]()
+    assert replay == json.loads((HERE / "meter-v1.json").read_bytes())
+    assert replay["operators"] == 1
+    assert not (replay["payment"] or replay["training"] or replay["executed"])
+    high, low = replay["rows"]
+    assert high["recommendation"] != low["recommendation"]
+    for row in (high, low):
+        assert (row["support"], row["mean"]) == (1, 240 / 20)
+        assert row["new_window_denied"] and row["corrected_source_denied"]
+        assert row["initial"] == row["after_withdrawal"] == "test"
+        assert row["zero_cash"] == "stop"
+        # Compare admissible gross value less expenses and downside independently.
+        affordable = {"stop": 0}
+        if row["cash"] >= 3:
+            affordable["test"] = 5 - 3
+        if row["cash"] >= 5 + 1 + 2:
+            affordable["tree"] = 12 - 5 - 1 - 2 - 1
+        assert row["choice"] == max(affordable, key=affordable.__getitem__)
+    adverse = high["outcome"]
+    assert adverse["status"] == "adverse" and adverse["primary_met"] and adverse["investigate"]
+    assert adverse["signed_error"] == adverse["estimate"] - adverse["actual"] == -1
+    missing = low["outcome"]
+    assert missing["status"] == "unknown" and missing["samples"] == 0
+    assert missing["actual"] is missing["signed_error"] is missing["primary_met"] is None

@@ -1,0 +1,69 @@
+{
+  "basis": "generated",
+  "executed": false,
+  "field_effect": "unmeasured",
+  "operators": 1,
+  "payment": false,
+  "rows": [
+    {
+      "after_withdrawal": "test",
+      "cash": 8,
+      "choice": "tree",
+      "corrected_source_denied": true,
+      "initial": "test",
+      "mean": 12.0,
+      "new_window_denied": true,
+      "outcome": {
+        "actual": 8,
+        "baseline": "d78de0f0433c63e2f27b93f4d02f1ee9ed227f6c4e2fa4e7e0167c5d19f04a07",
+        "estimate": 7,
+        "intervention": "b11e648211e51ad93bb9bbf29a0ad9c334970d51117d3abbdaba73de10daea0d",
+        "investigate": true,
+        "metric": "reads",
+        "outcome": "24bce35934cd6e0caab5e90eb767e6c3684f749103fd354d6fdd8e290c063622",
+        "primary_met": true,
+        "samples": 16,
+        "scale": 1,
+        "signed_error": -1,
+        "status": "adverse",
+        "unit": "reads",
+        "window": "7a0a36b66cad099d39eb2b3240c3ea0860961143ae42d787015fa5ae4565289d"
+      },
+      "owner": "archive-reader",
+      "recommendation": "feb12d3b93589393f61f13d9faf44d7a23bd4a576ad8abed000eeb06248ece80",
+      "support": 1,
+      "zero_cash": "stop"
+    },
+    {
+      "after_withdrawal": "test",
+      "cash": 3,
+      "choice": "test",
+      "corrected_source_denied": true,
+      "initial": "test",
+      "mean": 12.0,
+      "new_window_denied": true,
+      "outcome": {
+        "actual": null,
+        "baseline": "85d20b7990bc020aa9125b3df053ac58aa984175562f320bb24b2b66477fdc47",
+        "estimate": 7,
+        "intervention": "405eb26d1d10043223a20a54e7f3e0cff9426d1a082941b81ec39a8fedb19b09",
+        "investigate": false,
+        "metric": "reads",
+        "outcome": "af5ea4979916a20542c34bd8ffee78bc383c9f12363c1953d879f6c7c7f2b5c0",
+        "primary_met": null,
+        "samples": 0,
+        "scale": 1,
+        "signed_error": null,
+        "status": "unknown",
+        "unit": "reads",
+        "window": "260cce228c4e9831656638c79cbf740c5af680a3bcae45639c40150ec5020957"
+      },
+      "owner": "queue-reader",
+      "recommendation": "665b970c3954c27e52398dddc825c3ccf566faf9afcec84fe32cb7ddf7570ab7",
+      "support": 1,
+      "zero_cash": "stop"
+    }
+  ],
+  "schema": "librsi.meter-study/v1",
+  "training": false
+}

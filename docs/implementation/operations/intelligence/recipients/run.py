@@ -138,7 +138,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for option in (*ROLES, "wheel"):
         parser.add_argument("--" + option, required=True, type=Path)
-    parser.add_argument("--version", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--version", type=int, choices=(1, 2, 3), default=1)
     args = parser.parse_args()
     bins = {role: getattr(args, role).absolute() for role in ROLES}
     with tempfile.TemporaryDirectory() as tmp:

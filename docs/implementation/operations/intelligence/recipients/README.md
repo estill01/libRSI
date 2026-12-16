@@ -54,7 +54,7 @@ cd "$work"
 echo 'ffe0fe593aa7345d34e2cfe429612d47c45593aa87d50682af105dd81a931c93  source.tar' | sha256sum -c -
 tar -xf source.tar -C src
 uv venv --python 3.12.14 builder
-uv pip install --python builder/bin/python build==1.6.1 setuptools==84.2.1 wheel==0.48.0 packaging==26.4 pyproject-hooks==1.3.0
+uv pip install --python builder/bin/python build==1.6.1 setuptools==84.2.1 wheel==0.48.0 packaging==26.4 pyproject-hooks==1.3.3
 SOURCE_DATE_EPOCH=1797292800 builder/bin/python -IB -m build --no-isolation --wheel --outdir wheels src
 wheel=wheels/librsi-0.3.0-py3-none-any.whl
 echo "9524940dcd2b5e10ff9c8c203af8a627fa1838dc90d9a5c17d945ff0fcbfbec6  $wheel" | sha256sum -c -
@@ -80,6 +80,43 @@ directory, use these substitutions in the commands above.
 | Source archive SHA-256 | `920fd757cc4e33933aea5a8a19b1e85ca2c095af8fcb8a6e5a140bac0642d090` |
 | Wheel SHA-256 | `2efde10dffebf63064df7d14837300ee53ad9f069e420062bb3f1734ef8267a4` |
 | Controller and comparison | Add `--version 2` after `"$dir/run.py"` and compare against `installed-v2.json` |
+
+## A private meter and the later decision
+
+The [third build](build-v3.json) adds [aggregate measurements](../../../../intelligence-demand.md#use-a-local-sum-and-count).
+Two builds agreed. Three clean installations reproduced [the same
+fourteen exchanges](installed-v3.json). The installed readers separately
+ran [a follow-up exercise](meter.py) and reproduced [these results](meter-v1.json).
+
+| Input | Third build |
+| --- | --- |
+| Source revision | `234540d2cafb4c43328f6792b78062b09f874f43` |
+| Source archive SHA-256 | `ef301cd0d659d0303e979d09020f499c84eb3fdcb6152a629f76a63202fcdc65` |
+| Wheel SHA-256 | `ca15dccbae73730b26c98ef258c52666722c5c6a45670af64fea665fef7dd2f6` |
+| Controller and comparison | Add `--version 3` after `"$dir/run.py"` and compare against `installed-v3.json` |
+
+In that third build directory, run the following with the same `dir`.
+
+```bash
+for reader in one two; do
+  "$reader/bin/python" -IB "$dir/meter.py" > "$reader-meter.json"
+  cmp "$reader-meter.json" "$dir/meter-v1.json"
+done
+```
+
+Both simulated owners measured 240 reads over 20 requests against a
+target of eight reads per request. Each had one measurement window.
+The terms required eight ticks in cash, including verification and
+implementation, with one further tick of estimated downside. Against a
+benefit of twelve, the three remaining ticks beat the local trial's two.
+Only one owner could afford this after confirming the premises. A stale
+meter revision, corrected source or withdrawn permission stopped reuse.
+
+The first simulated trial met the primary target but had an adverse
+review. The second had no outcome. Each retained its original forecast.
+The example host supplies a synthetic receipt, an independent observation
+record and a separate trial decision. It takes no action. Neither trial
+supplies training or field evidence.
 
 For a fast check of the trace and two negative installation controls, run
 `python -IB -m pytest -q tests/test_intelligence_recipients.py` in the
