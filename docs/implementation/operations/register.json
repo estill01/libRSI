@@ -719,6 +719,31 @@
       ]
     },
     {
+      "id": "C22",
+      "title": "Read a small pass in a larger runtime journal",
+      "needs": [
+        "C21",
+        "E5"
+      ],
+      "capabilities": [
+        "K02",
+        "K47",
+        "K48",
+        "K49"
+      ],
+      "state": "checked",
+      "acceptance": "Keep older and recent independent passes visible when the combined runtime crosses 64 MiB. Retain explicit database, per-selection, operation, expansion, SQLite row and integrity limits. Do not broaden access to unrelated files or journal types.",
+      "verify": "Write five ordinary uncompressed passes at distinct offsets. Compare opened and restarted end points with owner receipts, digest source files before and after. Reject an oversized selection, invalid schema, sidecars and a file above the new bound.",
+      "effect": "The original five-pass directory was invisible at 84,922,368 bytes. All five result and strategy roots match the host in a new run. Fresh observers reopened both ends, preserving 143 files. Only the runtime container limit grew. The 1 GiB edge is unqualified.",
+      "evidence": [
+        "docs/implementation/operations/performance/retained.md",
+        "docs/implementation/operations/performance/retained.py",
+        "tests/test_observe_large_learning.py::test_only_owned_runtime_admits_a_larger_container",
+        "tests/test_observe_large_learning.py::test_oversize_record_fails_before_reconstruction",
+        "tests/test_observe_native.py::test_wal_sidecars_never_read_a_stale_commit_or_create_new_files"
+      ]
+    },
+    {
       "id": "D1",
       "title": "Bind a provider receipt to native reasoning",
       "needs": [
@@ -1515,7 +1540,8 @@
         "C19",
         "E5",
         "C20",
-        "C21"
+        "C21",
+        "C22"
       ],
       "capabilities": [
         "K40",

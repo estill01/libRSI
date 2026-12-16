@@ -107,11 +107,12 @@ class PassReader:
         require(ref.uri == path.as_uri(), "Unexpected learning artifact location")
         raw = self.read(path, self.remaining)
         require(_digest(raw) == ref.content_digest, "Stale learning artifact")
+        stored = len(raw)
         if ref.artifact_id.endswith(".zlib"):
             size = int.from_bytes(raw[len(_MAGIC) : len(_MAGIC) + 4])
             require(size <= self.remaining, "Learning record is too large")
             raw = decompress_bytes(raw)
-        self.remaining -= len(raw)
+        self.remaining -= max(stored, len(raw))
         require(self.remaining >= 0, "Learning history is too large")
         return ref, raw
 

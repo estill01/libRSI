@@ -42,6 +42,9 @@ _MAX_JOURNALS = 100
 _MAX_PROFILES = 64
 _MAX_ENTRIES = 512
 _MAX_BYTES = 64 * 1024**2
+# A runtime contains many independent projections. Only its indexed lookups
+# have a separate stored and expanded selection bound before reconstruction.
+_RUNTIME_FILE_BYTES = 1024**3
 _PROFILE_LIMIT = 4 * 1024**2
 _UNAVAILABLE = (
     "An existing journal is busy, unavailable, too large or incompatible. "
@@ -69,7 +72,8 @@ def _signature(path: Path) -> tuple[int, ...]:
     if not _directory(path.parent):
         raise ValueError(_UNAVAILABLE)
     info = path.lstat()
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or not 0 < info.st_size <= _MAX_BYTES:
+    limit = _RUNTIME_FILE_BYTES if _DATABASES.get(path.name) == "runtime" else _MAX_BYTES
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or not 0 < info.st_size <= limit:
         raise ValueError(_UNAVAILABLE)
     # Immutable readers do not consult SQLite sidecars. Never publish an
     # older base file while a writer may have committed to a separate WAL.
@@ -110,6 +114,13 @@ def _reader(path: Path, signature: tuple[int, ...]) -> Iterator[sqlite3.Connecti
                WHERE type='view' OR upper(sql) LIKE 'CREATE VIRTUAL TABLE%' LIMIT 1"""
         ).fetchone():
             raise ValueError(_UNAVAILABLE)
+        if signature[2] > _MAX_BYTES:
+            # Larger sources must be actual owned runtime schemas with the
+            # expected primary keys. No temporary index over the host file.
+            from ..runtime.sqlite_schema import validate_runtime_schema
+
+            db.execute("PRAGMA automatic_index=OFF")
+            validate_runtime_schema(db)
         yield db
     # Do not publish a torn or superseded projection. Reopen at the next poll.
     if _signature(path) != signature:

@@ -104,9 +104,12 @@ shared-memory sidecar makes that file unavailable. Retry after the writer
 commits. For a persistent WAL, ask the owner for a consistent standalone
 SQLite backup. Copying only the main file can omit committed work.
 
-The reader limits databases and expanded runtime histories to 64 MiB each,
-SQLite values and rows to 8 MiB, a timeline to 500 entries and an investigation
-to 4,096 measurements. Unsupported, busy, oversized or inconsistent sources
+Runtime SQLite files can be up to 1 GiB. Each selected history or learning
+pass still has a 64 MiB allowance, counting the larger of the stored and
+expanded lengths of each record. Other databases retain a 64 MiB file
+limit. See the [five-pass check](implementation/operations/performance/retained.md).
+The reader limits SQLite values and rows to 8 MiB, a timeline to 500
+entries and an investigation to 4,096 measurements. Unsupported, busy, oversized or inconsistent sources
 can raise `ValueError` without exposing private exception details. For larger
 or custom workflows, publish authorized aggregates through the Observatory's
 event interface from the producer.

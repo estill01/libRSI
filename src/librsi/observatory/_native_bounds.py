@@ -45,7 +45,7 @@ def builtin_records(data: Any, external: set[str] | None = None) -> None:
 
 
 def runtime_scope(db: sqlite3.Connection, key: str, remaining: int = MAX_EXPANDED) -> int:
-    """Share one expanded byte allowance across all child histories of a pass."""
+    """Bound both stored and expanded records across all children of one pass."""
     from .._storage import _PREFIX, decode_text
 
     external = _host_types()
@@ -60,7 +60,8 @@ def runtime_scope(db: sqlite3.Connection, key: str, remaining: int = MAX_EXPANDE
             require(count <= MAX_EVENTS, "Too many runtime records")
             if text.startswith(_PREFIX):
                 header = base64.b64decode(text[len(_PREFIX) : len(_PREFIX) + 8], validate=True)
-                remaining -= int.from_bytes(header[:4])
+                require(text.isascii(), "Invalid runtime encoding")
+                remaining -= max(len(text), int.from_bytes(header[:4]))
             else:
                 remaining -= len(text.encode())
             require(remaining >= 0, "Expanded runtime history is too large")

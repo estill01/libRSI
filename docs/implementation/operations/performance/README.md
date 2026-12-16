@@ -4,6 +4,8 @@
 
 For the full AdaptiveLoop application including recovery, the next task
 and operator inspection, see [application measurements](application.md).
+For several passes in one uncompressed SQLite store, see the
+[retained history check](retained.md).
 
 ## What changed
 
