@@ -2777,7 +2777,8 @@
         "M16",
         "M17",
         "M18",
-        "M19"
+        "M19",
+        "M22"
       ],
       "capabilities": [
         "K43",
@@ -3059,6 +3060,50 @@
         "tests/test_intelligence_measurement_study.py::test_price_for_a_trial_with_no_affordable_followup_has_zero_gross_value",
         "tests/test_intelligence_measurement_study.py::test_independent_reader_rejects_edited_price_authority_order_and_response"
       ]
+    },
+    {
+      "id": "M21",
+      "title": "Accept a private meter total without reconstructing individual observations",
+      "needs": [
+        "M1",
+        "M14"
+      ],
+      "capabilities": [
+        "K16",
+        "K26",
+        "K27",
+        "K28"
+      ],
+      "acceptance": "Derive a primary mean from one locally admitted development window of integer readings at a known scale. Commit its source, target, units, count and missing evidence. Keep repeated samples distinct from independent support.",
+      "verify": "Check exact threshold decisions, a changed reading, withdrawn or incomplete data, negative values, unknown failures, protected per-case rules and refusal to mix inputs. Preserve prior commitments.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
+    },
+    {
+      "id": "M22",
+      "title": "Rehearse the aggregate decision with separate installed readers",
+      "needs": [
+        "M21",
+        "M9",
+        "M12",
+        "M17",
+        "M19"
+      ],
+      "capabilities": [
+        "K03",
+        "K33",
+        "K40",
+        "K43",
+        "K45",
+        "K46",
+        "K58"
+      ],
+      "acceptance": "Use an exact review build to move from one private aggregate into a restricted applicability check, competing advice, a registered intervention and later observation. Keep independent owner approval separate.",
+      "verify": "Rebuild and compare installs, verify advice against a second reader, reject stale measurements and superseded evidence, retain adverse and unavailable outcomes and repeat the changing-offer exercise.",
+      "state": "planned",
+      "effect": "Pending a focused check.",
+      "evidence": []
     }
   ]
 }

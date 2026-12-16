@@ -72,6 +72,11 @@ and contributing research. [M20](graph.html#M20) [tests those forecasts
 and expenses](intelligence/measurement/README.md) under changing conditions
 on generated cases.
 
+[M21](graph.html#M21) accepts a private sum and count when a host keeps
+no individual records. [M22](graph.html#M22) follows that measurement
+through restricted advice, later corrections and a separately observed
+outcome in clean installations.
+
 ## Working in parallel
 
 Open [graph.html](graph.html) locally. The initial view follows
