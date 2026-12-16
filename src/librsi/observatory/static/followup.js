@@ -33,13 +33,18 @@ const followupView = (() => {
   ]);
   function reference(ref) {
     const link =
-      /^live-[a-f0-9]{32}$/.test(ref.run) && /^[a-f0-9]{64}$/.test(ref.revision)
-        ? go(urlFor(ref.run) + "?revision=" + ref.revision, "Original recommendation", "back", "link")
+      !applicationCopy && /^live-[a-f0-9]{32}$/.test(ref.run) && /^[a-f0-9]{64}$/.test(ref.revision)
+        ? go(
+            urlFor(ref.run) + "?revision=" + ref.revision,
+            "Original recommendation",
+            "back",
+            "link",
+          )
         : "";
     return card(
       "Source record",
       "layers",
-      `<p>Open the original comparison at the revision the host linked. The publication itself runs no new trial.</p>
+      `<p>${applicationCopy ? "Use the original workspace to check the linked comparison." : "Open the original comparison at the revision the host linked."} The publication itself runs no new trial.</p>
       ${link}${dl(
         [
           ["Run", ref.run],
@@ -54,7 +59,9 @@ const followupView = (() => {
   function label(x) {
     if (x.kind === "baseline") return "Baseline";
     if (x.original_control != null) return "Original control " + num(x.original_control);
-    return (x.kind === "function" ? "Added function" : "Added setting") + " · " + control(x.control);
+    return (
+      (x.kind === "function" ? "Added function" : "Added setting") + " · " + control(x.control)
+    );
   }
   function read(r) {
     const plan = r.events.find((e) => e.source === source && e.evidence?.followup_source);

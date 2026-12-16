@@ -792,8 +792,16 @@
       "acceptance": "Export a self-contained read-only view of an ordinary supervised investigation or native journal through the requested revision and step. Reuse the active interface. Include no later work, other runs, actions, demonstrations or credentials from service configuration. Preserve exact JSON downloads.",
       "verify": "Compare every prefix to the original journal, including changed limits, pending usage, old and fresh learning, failed or unavailable work. Inspect both widths, navigate and match downloads offline. Reject stale revisions, oversized requests and changes to source material. Recheck the separate recording catalog.",
       "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "One pinned read produces an offline investigation through the selected step. Matched native and supervised copies, charges and limits against their sources. Four offline browser downloads at 360 and 1,360 pixels preserved exact JSON. Recheck the separate demonstration archive against the installed build.",
+      "evidence": [
+        "src/librsi/observatory/portable.py",
+        "tests/test_observe_portable.py::test_preserve_inflight_use_and_prefix_from_one_read",
+        "tests/test_observe_portable.py::test_session_preserves_limits_and_pending_costs_across_changes",
+        "tests/test_observe_portable.py::test_cli_and_http_are_bound_to_the_same_live_revision",
+        "tests/test_observe_portable.py::test_learning_copy_uses_approved_labels_at_their_own_step",
+        "docs/implementation/operations/downloads.md",
+        "docs/implementation/operations/browser.py"
+      ]
     },
     {
       "id": "D1",

@@ -206,9 +206,21 @@ def create_app(service: Service, *, port: int, origin: str | None = None) -> Fas
     def export(
         run_id: str, style: str = "text", through: int | None = None, revision: str | None = None
     ) -> Response:
+        if style == "html":
+            if through is None or revision is None:
+                raise RequestError("Supply the selected step and revision.")
+            html = service.viewer(run_id, through=through, revision=revision)
+            return Response(
+                html,
+                media_type="text/html",
+                headers={
+                    "Content-Disposition": f'attachment; filename="{run_id}-{through}.html"',
+                    "X-libRSI-Export-SHA256": hashlib.sha256(html).hexdigest(),
+                },
+            )
         run = service.read(run_id, through=through, revision=revision)
         if style not in ("text", "json"):
-            raise RequestError("Choose text or JSON.")
+            raise RequestError("Choose text, JSON or an interactive HTML copy.")
         if style == "json":
             return _snapshot(run, download=True)
         return Response(

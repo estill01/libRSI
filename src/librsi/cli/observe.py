@@ -31,6 +31,12 @@ def parsers(commands: Any) -> None:
     )
     check.add_argument("file", type=Path, help="Local UTF-8 JSON snapshot")
     check.add_argument("--sha256", help="Exact file SHA-256 from the export window")
+    check.add_argument(
+        "--viewer",
+        type=Path,
+        metavar="FILE.html",
+        help="Save an interactive application copy after matching --watch or --workspace",
+    )
     source = check.add_mutually_exclusive_group()
     source.add_argument(
         "--watch", type=Path, help="Match an original native profile at the same revision"
@@ -267,6 +273,42 @@ def _verify_export(args: argparse.Namespace) -> int:
             receipt = verify_export(raw, expected_sha256=args.sha256, source=source)
         except ValueError as exc:
             raise _Configuration(str(exc)) from exc
+    if args.viewer is not None:
+        import hashlib
+
+        from ..observatory.contracts import canonical
+        from ..observatory.portable import _application
+
+        if receipt["matched_source"] not in ("native", "workspace") or receipt["mode"] not in (
+            "live",
+            "native",
+        ):
+            raise _Configuration(
+                "Use the original application --workspace or --watch with --viewer."
+            )
+        if args.viewer.suffix.lower() != ".html":
+            raise _Configuration("Choose a new .html file.")
+        # Build from exactly the bytes compared above. Never read an advancing
+        # journal twice or accept an arbitrary file based on a hash alone.
+        snapshot = json.loads(raw)
+        if canonical(snapshot) != raw:
+            raise _Configuration(
+                "Use the original JSON download without reformatting for --viewer."
+            )
+        try:
+            html = _application(snapshot)
+        except ValueError as exc:
+            raise _Configuration(str(exc)) from exc
+        try:
+            with open(
+                args.viewer, "xb", opener=lambda path, flags: os.open(path, flags, 0o600)
+            ) as output:
+                output.write(html)
+        except OSError:
+            raise _Configuration(
+                "Cannot save the copy. Choose a new .html file in a writable directory."
+            ) from None
+        receipt["viewer"] = dict(bytes=len(html), sha256=hashlib.sha256(html).hexdigest())
     print(json.dumps(receipt, sort_keys=True))
     return 0
 

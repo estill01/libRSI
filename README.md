@@ -94,8 +94,11 @@ and resulting strategy. The host keeps the original cases. The separate
 label file supplies the names you see. Use a new directory and label file
 to try again. The producer alone needs only the base installation.
 
-**Export evidence** saves an inspectable snapshot. In a second terminal,
-substitute its actual filename and compare it with the same profile.
+Choose **Export evidence → Interactive copy** to keep the investigation
+usable offline, or **JSON snapshot** for an independent check. In a
+second terminal, substitute the downloaded JSON filename and compare it
+with the original profile. Add `--viewer checked.html` to save a new
+interactive copy from the checked data.
 
 ```sh
 librsi verify-export saved.json --watch ./adaptive-demo --labels ./offsets.json

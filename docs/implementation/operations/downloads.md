@@ -45,3 +45,42 @@ next checkpoint and the complete 1,502-event export with the owner.
 Only the last one includes the final three tokens. An outstanding model
 request still needs reconciliation. The extra positions cannot admit a new
 measurement. Recomputing a hash cannot legalize a second closing record.
+
+## Keep the application view with its evidence
+
+An [interactive copy](../../observatory.md#keep-an-investigation-offline)
+preserves the current interface for one investigation. Save the JSON
+and its SHA-256 separately. If a recipient can use the original local
+profile they can build the view with their own installation.
+
+```sh
+librsi verify-export saved.json --workspace ./history --viewer review.html
+librsi verify-export pass.json --watch ./profile --labels labels.json --viewer pass.html
+```
+
+The command requires the exact JSON bytes of the download, including
+number spellings. It compares them with the selected source and creates
+a new owner-only file. It refuses an existing destination. The
+`viewer.sha256` field and the HTTP header on an HTML response cover the
+entire HTML file. A newer installed viewer may render the same JSON
+differently. To compare decisions across versions, check the JSON itself.
+
+The [renderer](../../../src/librsi/observatory/portable.py) reads one
+pinned public projection. It stores each observation once and reconstructs
+the header at each position using the same accounting and visibility
+rules as the original reader. It admits at most 16 MiB for serialized
+events and headers together, then 32 MiB for their escaped container.
+Larger histories can still use the existing JSON route within its limits.
+The HTML embeds scripts and recorded data. Only open a trusted copy
+and check which labels, amounts and observations you can share. The
+separate demonstration archive uses the same renderer with a distinct
+catalog and its own sources.
+
+The [focused checks](../../../tests/test_observe_portable.py) compare every
+included step with its owner, including outstanding and reconciled charges,
+a changed revision after cancellation, a failed investigation and named
+adaptive measurements. They exercise both delivery paths, limits and
+overwrite refusal. The [browser check](browser.py) with `--only portable`
+downloads four views from two separate applications, shuts down the server,
+blocks browser network access and compares the requested ranges and exact
+JSON bytes at 360 and 1,360 pixels. The original history files are unchanged.

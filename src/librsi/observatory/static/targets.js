@@ -7,7 +7,11 @@ const targetView = (() => {
   const show = (value) => (value == null ? "Unmeasured" : n(value));
   const interval = (d) => show(d?.lower) + " to " + show(d?.upper);
   const passed = (ok) =>
-    ok == null ? tag("No decision") : ok ? tag("Passed", "green", "check") : tag("Failed", "orange");
+    ok == null
+      ? tag("No decision")
+      : ok
+        ? tag("Passed", "green", "check")
+        : tag("Failed", "orange");
   function issueText(check) {
     const text = [];
     if (check.violated_metrics)
@@ -41,7 +45,9 @@ const targetView = (() => {
         "."
       );
     if (check.violated_metrics)
-      return "The candidate violated a hard rule on " + count(check.violated_metrics, "metric") + ".";
+      return (
+        "The candidate violated a hard rule on " + count(check.violated_metrics, "metric") + "."
+      );
     return text.length ? text.join(" · ") + "." : "The panel failed.";
   }
   function criterion(c) {
@@ -261,7 +267,10 @@ const targetView = (() => {
     if (s?.confirmation || s?.qualification)
       section += dl(
         [
-          ["Qualification vs incumbent", s.qualification ? interval(s.qualification) : "Unmeasured"],
+          [
+            "Qualification vs incumbent",
+            s.qualification ? interval(s.qualification) : "Unmeasured",
+          ],
           ["Confirmation vs incumbent", s.confirmation ? interval(s.confirmation) : "Unmeasured"],
           ["Minimum gain", show(s.minimum_gain)],
         ],
@@ -294,7 +303,7 @@ const targetView = (() => {
   function governed(d) {
     if (!d?.learning_journal || !d.native_root) return "";
     return `<p>The host used a separate AdaptiveLoop pass to check the finalists. The parent investigation decides which target configuration to serve.</p>
-      <div class="actions">${go(urlFor(d.learning_journal) + "?result=" + d.native_root, "Inspect matching AdaptiveLoop pass", "arrow", "link")}</div>
+      ${applicationCopy ? "<p>The companion pass remains in the original workspace.</p>" : `<div class="actions">${go(urlFor(d.learning_journal) + "?result=" + d.native_root, "Inspect matching AdaptiveLoop pass", "arrow", "link")}</div>`}
       <small>Requires the companion journal and an exact result match. Its adapter calls are part of this investigation.</small>`;
   }
   function read(r) {
@@ -340,7 +349,11 @@ const targetView = (() => {
       plan.recursive
         ? trace.fact(
             "Selector",
-            s?.selected_changed == null ? "Unconfirmed" : s.selected_changed ? "Changed" : "Retained",
+            s?.selected_changed == null
+              ? "Unconfirmed"
+              : s.selected_changed
+                ? "Changed"
+                : "Retained",
             s?.usage
               ? count(s.usage.evaluations, "evaluation") + " within total"
               : "Separate method decision",

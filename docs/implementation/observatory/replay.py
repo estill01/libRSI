@@ -7,11 +7,7 @@ runs. No source checkout, retained personal profile or provider is read.
 from __future__ import annotations
 
 import argparse
-import base64
-import hashlib
 import json
-import re
-from importlib.resources import files
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -19,28 +15,17 @@ from librsi.observatory import Observatory
 from librsi.observatory.catalog import demos
 from librsi.observatory.contracts import Document, canonical
 from librsi.observatory.lessons import guidance
+from librsi.observatory.portable import _asset, _capture, _render
 from librsi.observatory.reports import report
 
 
 def _frame(owner: Observatory, run: Document) -> Document:
-    headers = []
-    for position in range(1, run["seq"] + 1):
+    captured = _capture(run)
+    for position, header in enumerate(captured["frames"], 1):
         view = owner.read(run["id"], through=position)
         assert view.pop("events") == run["events"][:position]
-        headers.append(canonical(view).decode())
-    return dict(
-        id=run["id"],
-        frames=headers,
-        events=[canonical(e).decode() for e in run["events"]],
-    )
-
-
-def _asset(name: str) -> str:
-    return files("librsi.observatory").joinpath("static", name).read_text(encoding="utf-8")
-
-
-def _hash(body: str) -> str:
-    return "'sha256-" + base64.b64encode(hashlib.sha256(body.encode()).digest()).decode() + "'"
+        assert header == canonical(view).decode()
+    return captured
 
 
 def render(records: list[Document]) -> str:
@@ -54,36 +39,14 @@ def render(records: list[Document]) -> str:
         guidance=guidance(),
         features=dict(goals=False, native=False, connections=False, network=False),
     )
-    data = (
-        canonical(
-            dict(
-                info=info,
-                runs=records,
-                retrieval=_asset("retrieval.json"),
-                workers=_asset("workers.json"),
-            )
+    return _render(
+        dict(
+            info=info,
+            runs=records,
+            retrieval=_asset("retrieval.json"),
+            workers=_asset("workers.json"),
         )
-        .decode()
-        .replace("<", r"\u003c")
     )
-    html = _asset("index.html")
-    css = _asset("app.css")
-    html = html.replace('<link rel="stylesheet" href="/assets/app.css">', f"<style>{css}</style>")
-    js = r'<script defer src="/assets/([a-z]+\.js)"></script>'
-    sources = [_asset(name) for name in re.findall(js, html)]
-    if not sources or any("</script" in s.lower() for s in sources):
-        raise ValueError("Inspect the packaged script inventory")
-    policy = (
-        "default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; "
-        f"style-src {_hash(css)}; script-src {' '.join(map(_hash, sources))}"
-    )
-    html = html.replace(
-        '<meta charset="utf-8">',
-        f'<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">',
-    )
-    body = f'<script id="recordings" type="application/json">{data}</script>'
-    body += "".join(f"<script>{src}</script>" for src in sources)
-    return re.sub(js, "", html).replace("</body>", body + "</body>")
 
 
 def build(destination: Path) -> None:

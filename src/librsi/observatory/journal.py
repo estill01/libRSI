@@ -182,6 +182,19 @@ class _Account:
         return dict(usage=self.usage, **({"unconfirmed_model_use": True} if self.pending else {}))
 
 
+def _checkpoint(head: Document, last: Document, account: _Account) -> Document:
+    """The public fields at one saved step, without later totals or outcomes."""
+    return dict(
+        **head,
+        state=last["state"],
+        updated=last["at"],
+        seq=last["seq"],
+        revision=last["revision"],
+        outcome=last.get("outcome"),
+        **account.fields(),
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class _CheckedSummary:
     seal: str
@@ -476,16 +489,8 @@ class Journal:
                 if event["seq"] <= n:
                     account.observe(event)
                     events.append(event)
-            previous = events[-1]["revision"]
-            last = events[-1]
             return dict(
-                **head,
-                state=last["state"],
-                updated=last["at"],
-                seq=n,
-                revision=previous,
+                **_checkpoint(head, events[-1], account),
                 events=events,
-                outcome=last.get("outcome"),
-                **account.fields(),
                 **({"event_count": row["seq"]} if include_count else {}),
             )

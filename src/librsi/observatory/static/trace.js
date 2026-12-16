@@ -71,7 +71,7 @@ const trace = (() => {
     return `<div class="traceBar ${kind}"><span>${esc(label)}</span><progress aria-label="${esc(description)}" value="${value}" max="${maximum}"></progress><b>${num(value)} / ${num(maximum)}</b></div>`;
   }
   const link = (id, title) =>
-    typeof id === "string" && /^native-[a-f0-9]{32}$/.test(id)
+    !applicationCopy && typeof id === "string" && /^native-[a-f0-9]{32}$/.test(id)
       ? go(urlFor(id), title, "arrow", "link")
       : "";
   const open = (e, label = "Inspect step", icon = "eye") =>

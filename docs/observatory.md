@@ -191,8 +191,9 @@ remove only that dedicated workspace.
    speed selector and arrow buttons to advance. **Export through step…**
    limits the text and JSON evidence to that step. For direct links with
    `?at=N`, the online reader requests only that prefix and its event
-   count. An offline copy contains the whole recording. **Show latest step**
-   returns to the current record. These controls start no work.
+   count. **Show latest step** returns to the current record. When you
+   open a saved application copy, **Last saved step** returns to its
+   export point. These controls start no work.
 5. **Review a new run** opens the current method and its resource ceilings.
    Only **Start new demonstration** or **Recalculate from saved data** starts
    work. A new run has its own ID. If a receipt was lost, a retry in this
@@ -208,6 +209,21 @@ reply cannot undo a newer observation on the same history. On the next writable 
 a previous owner is marked interrupted. Treat the last confirmed total as a
 lower bound. Check provider receipts and host state before starting another
 study. A cancelled or interrupted investigation is never restarted by replay.
+
+## Keep an investigation offline
+
+In an application investigation choose **Export evidence → Interactive
+copy**. For an earlier decision, review the saved steps and choose
+**Export through step… → Interactive copy**. Open the downloaded HTML
+in a browser. It contains that step and its predecessors. You can trace
+the decision, open the measurements, inspect resource use and save JSON
+for any included step. Other histories, the example catalog, connections
+and live controls remain with the service. No local server is required.
+
+Treat the file as application data. It includes the observations and
+approved captions visible to the operator. Only open interactive files
+from trusted sources. For independent verification prefer the original
+JSON and keep its fingerprint separately.
 
 ## Check a download
 
@@ -229,6 +245,11 @@ JSON up to 64 MiB. It never opens a writer or dispatches work. Look for
 fingerprint, a consistent chain can still carry a rewritten result. Native
 projections require at least one of those anchors. A newer native revision
 may prevent a comparison. Preserve the original download and its fingerprint.
+
+To make an interactive copy from a checked JSON snapshot, add
+`--viewer review.html` to either command that uses the original application
+source. Use a new output filename. The receipt includes a separate SHA-256
+for the HTML. A large history may require a shorter prefix or JSON alone.
 
 Read [what the receipt establishes](implementation/operations/downloads.md)
 before interpreting its result. For an actual replication rerun the relevant
@@ -273,6 +294,7 @@ loads no provider, application or registry factory.
 | `GET /api/native` | Scoped journal inventory, unavailable entries and scan limits. |
 | `GET /api/runs/ID` | A `librsi.observatory/v1` snapshot with events, sequence, mode, plan, usage and current outcome if any. Add `through=N` to inspect a prefix starting at event 1. Add `include_count=true` to get the total `event_count` at that revision without revealing later outcomes. |
 | `GET /api/runs/ID/report?style=json` | The same snapshot. Use `style=text` for a readable summary. Pass both `through` and `revision` from the snapshot to pin either export. |
+| `GET /api/runs/ID/report?style=html&through=N&revision=R` | Download one interactive application investigation at the specified step and revision. Both parameters are required. The response fingerprint covers HTML bytes. |
 | `GET /api/goals` | Registered targets, examples and allowed ceilings. |
 | `POST /api/goals/preview` | Send `target`, `goal`, `max_units` and `reflect: false`. A ready response includes the plan and its `root`. An incomplete request returns focused questions. No scorer or provider is called. |
 | `POST /api/runs` | Supply `submission` and exactly one of `demo` (catalog key), `goal` (the original preview inputs plus `root`) or `network` (the reviewed verification request). Returns the run `id`. |

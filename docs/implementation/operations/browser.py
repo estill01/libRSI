@@ -2007,8 +2007,8 @@ def controls(page: Page, binary: Path, home: Path, folder: Path) -> None:
         )
 
 
-def downloads(page: Page, binary: Path, home: Path, folder: Path) -> None:
-    """Check actual downloaded bytes through the installed entry point."""
+def _applications(binary: Path, home: Path) -> tuple[Path, Path, Path, str, dict]:
+    """An ordinary application and a separately instrumented AdaptiveLoop."""
     labels = home / "display.json"
     watched = learning_profile(binary, home, labels)
     workspace = home / "application"
@@ -2022,6 +2022,12 @@ def downloads(page: Page, binary: Path, home: Path, folder: Path) -> None:
             cwd=home,
         )
     )
+    return workspace, watched, labels, app["id"], env
+
+
+def downloads(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    """Check actual downloaded bytes through the installed entry point."""
+    workspace, watched, labels, app_id, env = _applications(binary, home)
     live = ["--workspace", str(workspace)]
     native = ["--watch", str(watched), "--labels", str(labels)]
     before = snapshot(workspace), snapshot(watched)
@@ -2030,8 +2036,8 @@ def downloads(page: Page, binary: Path, home: Path, folder: Path) -> None:
         for source, key, n, size in (
             (native, history["id"], None, 1360),
             (native, history["id"], 2, 375),
-            (live, app["id"], None, 1360),
-            (live, app["id"], 3, 375),
+            (live, app_id, None, 1360),
+            (live, app_id, 3, 375),
         ):
             resize(page, size)
             visit(page, url, "run/" + key + (f"?at={n}" if n else ""))
@@ -2403,6 +2409,111 @@ def chronology(page: Page, binary: Path, home: Path, folder: Path) -> None:
     assert snapshot(path) == before
 
 
+def portable(page: Page, binary: Path, home: Path, folder: Path) -> None:
+    """Review application downloads after the real server has closed."""
+    home = home / "copies"
+    home.mkdir()
+    workspace, watched, labels, app_id, _ = _applications(binary, home)
+    before = snapshot(home)
+    checks = []
+    with serve(
+        binary,
+        home,
+        "--read-only",
+        "--workspace",
+        str(workspace),
+        "--watch",
+        str(watched),
+        "--labels",
+        str(labels),
+    ) as url:
+        history = journal(page, url, "learning")
+        native = history["id"]
+        root = history["outcome"]["evidence"]["decision"]["result_root"]
+        for key, n, size in (
+            (native, None, 1360),
+            (native, 2, 360),
+            (app_id, None, 360),
+            (app_id, 3, 1360),
+        ):
+            resize(page, size)
+            visit(page, url, "run/" + key + (f"?at={n}" if n else ""))
+            click(page, f"Export through step {n}" if n else "Export evidence")
+            dialog = page.get_by_role("dialog")
+            link = dialog.get_by_role("link", name="JSON snapshot").evaluate("a=>a.href")
+            raw = page.request.get(link).body()
+            digest = hashlib.sha256(raw).hexdigest()
+            expect(page.locator("#exportHash")).to_have_text(digest)
+            with page.expect_download() as received:
+                dialog.get_by_role("link", name="Interactive copy").click()
+            file = received.value
+            step = json.loads(raw)["seq"]
+            assert (n is None or step == n) and file.suggested_filename == f"{key}-{step}.html"
+            html = file.path().read_text(encoding="utf-8")
+            assert (app_id if key == native else native) not in html
+            assert (root in html) == (key == native and n is None)
+            checks.append((key, step, size, html, digest, raw))
+            page.keyboard.press("Escape")
+    assert before == snapshot(home)
+    problems = []
+    browser = page.context.browser
+    assert browser is not None
+    for key, step, size, html, digest, raw in checks:
+        context = browser.new_context(
+            viewport={"width": size, "height": 840}, reduced_motion="reduce", accept_downloads=True
+        )
+        try:
+            view = context.new_page()
+            view.set_default_timeout(5000)
+            blank = "http://127.0.0.1/blank"
+            view.route(
+                blank,
+                lambda route: route.fulfill(
+                    body='<!doctype html><link rel="icon" href="data:,">', content_type="text/html"
+                ),
+                times=1,
+            )
+            view.goto(blank)
+            context.set_offline(True)
+            context.on(
+                "request",
+                lambda r: (
+                    problems.append(r.url) if not r.url.startswith(("data:", "blob:")) else None
+                ),
+            )
+            view.on("pageerror", lambda error: problems.append(str(error)))
+            view.on("console", lambda m: problems.append(m.text) if m.type == "error" else None)
+            view.set_content(html)
+            expect(view.locator("main")).to_contain_text(f"Saved through step {step}")
+            expect(view.locator("#pages")).not_to_contain_text("Demonstrations")
+            expect(
+                view.locator('[data-act="cancel"],[data-act="rerun"],a[href^="/"]')
+            ).to_have_count(0)
+            shot(view, folder, f"portable-{'adaptive' if key == native else 'host'}-{size}")
+            click(view, "Export evidence")
+            expect(view.locator("#exportHash")).to_have_text(digest)
+            with view.expect_download() as exported:
+                click(view, "JSON snapshot")
+            assert exported.value.path().read_bytes() == raw
+            view.keyboard.press("Escape")
+            click(view, "Review saved steps")
+            expect(view.locator("#scrub")).to_have_attribute("max", str(step))
+            expect(view.locator("#scrub")).to_have_value("1")
+            if size > 1000:
+                for action in ("Investigation plan", "Resource use"):
+                    click(view, action)
+                    expect(view.get_by_role("dialog")).to_be_visible()
+                    view.keyboard.press("Escape")
+                click(view, "Last saved step", link=True)
+                expect(view.locator("main")).to_contain_text(f"Saved through step {step}")
+            assert not problems, problems
+        finally:
+            context.close()
+    print(
+        "Checked four interactive copies offline, with network access disabled, saved ranges and exact JSON bytes"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, required=True)
@@ -2430,6 +2541,7 @@ def main() -> None:
             "panels",
             "economics",
             "downloads",
+            "portable",
             "controls",
             "branches",
             "trials",
@@ -2465,6 +2577,7 @@ def main() -> None:
                 panels,
                 economics,
                 downloads,
+                portable,
                 controls,
                 branches,
                 trials,

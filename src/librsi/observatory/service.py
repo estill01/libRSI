@@ -175,6 +175,22 @@ class Service:
             raise Conflict("This snapshot changed. Open it again to inspect current evidence.")
         return view
 
+    def viewer(self, run_id: str, *, through: int, revision: str) -> bytes:
+        """Return one read-only HTML copy at an explicit application checkpoint."""
+        from .portable import _application
+
+        if type(through) is not int or through < 1 or not revision:
+            raise RequestError("Choose the step and revision for an interactive copy.")
+        row = self.read(run_id, through=through, revision=revision)
+        if row["mode"] not in ("live", "native"):
+            raise RequestError("Use an application investigation for an interactive copy.")
+        try:
+            return _application(row)
+        except ValueError:
+            raise RequestError(
+                "Cannot package these steps. Select an earlier step or download JSON."
+            ) from None
+
     def resources(self, kind: str) -> Document:
         if kind == "application-map" and self.application_map:
             return self.application_map.view()

@@ -227,18 +227,19 @@ let toastTimer, restoreFocus;
 const offline = document.getElementById("recordings")
   ? readSnapshot($("#recordings").textContent)
   : null;
+const applicationCopy = offline?.application || null;
 // Each frame is a serialized public snapshot header. Keep the original
 // number spelling and event bytes when exporting independently verifiable JSON.
 function exportText({ id, seq }) {
   const source = offline.runs.find((r) => r.id === id);
-  // The builder's canonical demo JSON starts with "events" and ends in
-  // one LF. Copy the remaining sorted keys directly from this frame.
+  // Canonical snapshots put "events" first. Only the demo builder adds
+  // a trailing LF. Source downloads contain the JSON bytes alone.
   return (
     '{"events":[' +
     source.events.slice(0, seq).join(",") +
     "]," +
     source.frames[seq - 1].slice(1) +
-    "\n"
+    (applicationCopy ? "" : "\n")
   );
 }
 const offlineRuns = (offline?.runs || []).map((r) =>
@@ -336,38 +337,62 @@ function menu(open = !$("#rail").classList.contains("open")) {
   if (open) $(".brand").focus();
 }
 function host() {
-  const title = offline ? "Offline replay" : stale ? "Data unavailable" : info.workspace;
-  const status = offline
-    ? "Read-only copy"
-    : stale
-      ? "Refresh to reconnect"
-      : info.readonly
-        ? "Read-only monitoring"
-        : "Local service online";
+  const title = applicationCopy
+    ? "Offline copy"
+    : offline
+      ? "Offline replay"
+      : stale
+        ? "Data unavailable"
+        : info.workspace;
+  const status = applicationCopy
+    ? "No host connection"
+    : offline
+      ? "Read-only copy"
+      : stale
+        ? "Refresh to reconnect"
+        : info.readonly
+          ? "Read-only monitoring"
+          : "Local service online";
   $("#railEnd").innerHTML =
     `${offline ? "" : `<button class="nav" data-act="connect">${ico("guide")}Integration guide</button>`}
-    <div class="pair host ${stale ? "stale" : ""}"><i class="dot"></i><div><b>${esc(title)}</b><small>${esc(status)}</small></div></div>`;
+    <div class="pair host ${stale ? "stale" : ""}">${applicationCopy ? ico("save") : `<i class="dot"></i>`}<div><b>${esc(title)}</b><small>${esc(status)}</small></div></div>`;
+}
+function copyLinks() {
+  const endpoint = urlFor(applicationCopy);
+  const count = offlineRuns[0].seq;
+  const nav = (action, label, icon) =>
+    `<button class="nav" data-act="${action}">${ico(icon)}${label}</button>`;
+  return `<div class="eyebrow">Saved investigation</div>
+      ${count > 1 ? go(endpoint + "?at=1", "First step", "replay", "nav") : ""}
+      ${go(endpoint, count > 1 ? "Last saved step" : "Saved step", "runs", "nav")}
+      <div class="eyebrow">Inspect this step</div>
+      ${nav("plan", "Investigation plan", "target")}
+      ${nav("bill", "Resource use", "cpu")}
+      ${nav("export", "Check or export", "save")}
+      <div class="scopeNote"><p>This file includes one investigation. Related journals remain with the host.</p></div>`;
 }
 function shell() {
   const examples =
     route === "demo-history" ||
     route === "demos" ||
     ["retrieval", "workers"].includes(route) ||
-    (route === "run" && (offline || ["demo", "example"].includes(run?.mode)));
+    (route === "run" && !applicationCopy && (offline || ["demo", "example"].includes(run?.mode)));
   const current = examples ? "demos" : route === "run" ? "runs" : route;
-  $("#pages").innerHTML = Object.entries(pages)
-    .filter(([k]) =>
-      offline
-        ? k === "demos"
-        : (k !== "connections" || info.features.connections) &&
-          (k !== "map" || info.features.application_map),
-    )
-    .map(
-      ([key, title]) =>
-        `${key === "overview" ? '<div class="eyebrow">Workspace</div>' : key === "demos" ? '<div class="eyebrow">Learn</div>' : ""}
+  $("#pages").innerHTML = applicationCopy
+    ? copyLinks()
+    : Object.entries(pages)
+        .filter(([k]) =>
+          offline
+            ? k === "demos"
+            : (k !== "connections" || info.features.connections) &&
+              (k !== "map" || info.features.application_map),
+        )
+        .map(
+          ([key, title]) =>
+            `${key === "overview" ? '<div class="eyebrow">Workspace</div>' : key === "demos" ? '<div class="eyebrow">Learn</div>' : ""}
     <a href="#${key}" class="nav" ${current === key ? 'aria-current="page"' : ""}>${ico(key)}${title}</a>`,
-    )
-    .join("");
+        )
+        .join("");
   host();
   const title =
     route === "run"
@@ -381,10 +406,10 @@ function shell() {
           : obj(pages, route, "Overview");
   $("#mast").innerHTML =
     `<div class="crumbs"><button class="iconBtn" data-act="menu" id="menu" aria-label="Open navigation" aria-expanded="false">${ico("menu")}</button>
-    <span class="wide pair sub">${ico("work")} ${offline ? "Offline archive" : examples ? "Learn" : "Workspace"}</span>${ico("right", "wide")}<b>${title}</b></div>
+    <span class="wide pair sub">${ico("work")} ${applicationCopy ? "Saved evidence" : offline ? "Offline archive" : examples ? "Learn" : "Workspace"}</span>${ico("right", "wide")}<b>${title}</b></div>
     <div class="row">${
       info.readonly
-        ? tag("Read only", "", "eye")
+        ? tag(applicationCopy ? "Offline · read only" : "Read only", "", "eye")
         : examples
           ? go("overview", "Workspace", "work")
           : workspace.hasTarget()
@@ -982,7 +1007,7 @@ function decision(r) {
     last = r.events.at(-1),
     result = out || last;
   return `<section class="card decision">
-    <div class="cardTitle"><h2>${ico(out ? "findings" : "activity", "accent")}${out ? (r.mode === "native" ? "Host outcome" : "Key finding") : terminal(r.state) ? "Last observation" : playback != null ? "Recorded activity" : "Current activity"}</h2>
+    <div class="cardTitle"><h2>${ico(out ? "findings" : "activity", "accent")}${out ? (r.mode === "native" ? "Host outcome" : "Key finding") : terminal(r.state) ? "Last observation" : playback != null || applicationCopy ? "Recorded activity" : "Current activity"}</h2>
     ${out ? statusTag(out.decision) : statusTag(r.state)}</div>
     <h3>${esc(result.title)}</h3><p>${esc(out?.summary || last.detail)}</p>
     ${
@@ -1069,13 +1094,14 @@ function playbar() {
     <input aria-label="Event position" type="range" id="scrub" min="1" max="${end}" value="${playback}">
     <span class="note pos">${playback} of ${end}</span>
     <select id="speed" aria-label="Playback speed">${[0.5, 1, 2, 4, 8].map((s) => `<option value="${s}" ${s === speed ? "selected" : ""}>${s}×</option>`).join("")}</select>
-    ${btn("end", "Show latest step", "close", "sm")}</section>`;
+    ${btn("end", applicationCopy ? "Last saved step" : "Show latest step", "close", "sm")}</section>`;
 }
 function runButtons(r) {
   if (playback != null)
     return btn("plan", "Method", "target") + btn("export", "Export through step " + r.seq, "save");
   const closed = terminal(r.state);
-  let buttons = closed && r.seq > 1 ? btn("replay", "Review saved steps", "replay") : "";
+  let buttons =
+    (closed || applicationCopy) && r.seq > 1 ? btn("replay", "Review saved steps", "replay") : "";
   buttons += btn("export", "Export evidence", "save");
   const fromDemo = teaching.lesson(r);
   if (!info.readonly && r.mode !== "native") {
@@ -1137,6 +1163,13 @@ function preserve(html) {
 function present() {
   const r = run;
   const snapshot = playback != null;
+  if (applicationCopy)
+    for (const link of document.querySelectorAll("#pages a")) {
+      const first = link.hash.endsWith("?at=1");
+      if ((first && snapshot && r.seq === 1) || (!first && r.seq === latest.seq))
+        link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
   const scope = snapshot
     ? tag("Saved step " + r.seq, "violet", "replay")
     : tag(
@@ -1167,7 +1200,7 @@ function present() {
     r.plan.title,
     rich?.subheading || r.plan.objective,
     runButtons(r),
-    `<div class="row">${scope}${badge}</div>`,
+    `<div class="row">${scope}${badge}${applicationCopy && !snapshot ? tag("Saved through step " + r.seq, "", "save") : ""}</div>`,
   );
   if (rich) {
     preserve(summary + (snapshot ? playbar() : "") + note + trace.layout(r, rich));
@@ -1304,7 +1337,7 @@ async function showExportCheck(r, target) {
   const where =
     r.mode === "native"
       ? "Add --watch with the original profile and the same --labels file if used. A later journal revision needs a new export."
-      : offline
+      : offline && !applicationCopy
         ? "This copy can check file bytes and event links. The temporary workspace is no longer available."
         : r.mode === "example"
           ? "The checker also compares this example with the packaged recording."
@@ -1319,6 +1352,7 @@ async function showExportCheck(r, target) {
 function exportRun() {
   const r = run;
   exported = r;
+  const interactive = !offline && (r.mode === "native" || r.mode === "live");
   const link = (style) =>
     dataPath(r.id) +
     "/report?style=" +
@@ -1342,7 +1376,8 @@ function exportRun() {
       ["As of", r.updated],
     ])}
     <section id="exportCheck" aria-live="polite">Reading the JSON fingerprint…</section>
-    <div class="actions foot">${offline ? "" : action("text", "Text report")}${action("json", "JSON snapshot")}</div>`,
+    ${interactive ? `<p class="line"><b>Interactive copy</b> opens offline through step ${r.seq}. It includes visible labels and observations. You can inspect earlier steps without connecting to the host.</p>` : ""}
+    <div class="actions foot">${offline ? "" : action("text", "Text report")}${action("json", "JSON snapshot")}${interactive ? action("html", "Interactive copy") : ""}</div>`,
   );
   const target = $("#exportCheck");
   showExportCheck(r, target).catch(() => {
@@ -1352,6 +1387,8 @@ function exportRun() {
 function recording(id, n) {
   const full = offlineRuns.find((r) => r.id === id);
   if (!full) throw new ApiError("Choose a run included in this offline copy.");
+  if (n != null && (!Number.isInteger(n) || n < 1 || n > full.seq))
+    throw new ApiError("This step is outside the saved copy.");
   if (!n || n === full.seq) return full;
   return readSnapshot(exportText({ id, seq: n }));
 }
@@ -1441,12 +1478,14 @@ async function navigate() {
   seen = 6;
 
   const [path, params] = location.hash.slice(1).split("?");
-  const [page, id] = path.split("/");
+  const [page, requested] = path.split("/");
+  const id = applicationCopy && (page !== "run" || !requested) ? applicationCopy : requested;
   route =
     ["run", "demo-history", "retrieval", "workers"].includes(page) || Object.hasOwn(pages, page)
       ? page
       : "overview";
-  if (offline && !["demos", "demo-history", "run", "retrieval", "workers"].includes(route))
+  if (applicationCopy) route = "run";
+  else if (offline && !["demos", "demo-history", "run", "retrieval", "workers"].includes(route))
     route = "demos";
   if (route === "run" && !id) route = offline ? "demos" : "overview";
   window.scrollTo(0, 0);
