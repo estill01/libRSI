@@ -110,3 +110,24 @@ LESSONS = {
 def guidance() -> Document:
     """Fresh copies to be rendered only with the matching first-party plans."""
     return {name: note._asdict() for name, note in LESSONS.items()}
+
+
+def for_record(run: Document) -> Lesson | None:
+    """Match the advertised method. A historical key alone cannot identify it."""
+    if (
+        run["mode"] not in {"example", "demo"}
+        or run.get("unconfirmed_model_use")
+        or run["usage"].get("model_calls", 0) != 0
+    ):
+        return None
+    plan = run["plan"]
+    key = plan["key"]
+    if key not in LESSONS:
+        return None
+    from .catalog import demo
+
+    current = demo(key).describe()
+    fields = ("title", "objective", "method", "constraints", "workload", "limits")
+    if any(plan.get(k) != current[k] for k in fields):
+        return None
+    return LESSONS[key]

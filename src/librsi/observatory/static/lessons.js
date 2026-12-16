@@ -18,13 +18,19 @@ const teaching = (() => {
   ];
   const instructions = (p) => obj(info.guidance || {}, p.key, null);
   function lesson(r) {
-    if (!["demo", "example"].includes(r.mode)) return null;
+    if (
+      !["demo", "example"].includes(r.mode) ||
+      r.unconfirmed_model_use ||
+      (r.usage?.model_calls ?? 0) !== 0
+    )
+      return null;
     const p = r.plan,
       d = info.demos.find((item) => item.key === p.key);
     // A custom demo or older job can reuse a name. Never attach today's
     // interpretation to different inputs, prices or experimental methods.
     if (
       !d ||
+      !p.limits ||
       !["title", "objective", "workload", "method", "constraints"].every(
         (k) => JSON.stringify(d[k]) === JSON.stringify(p[k]),
       )
@@ -49,7 +55,7 @@ const teaching = (() => {
     if (!note) return "";
     return `<section class="card lessonPanel">
       <div class="between"><h2>${ico("guide", "accent")}${esc(note.source)}</h2>
-      <div class="actions">${tag("No model calls", "", "cpu")}${btn("plan", "Full method", "target", "link")}</div></div>
+      <div class="actions">${tag(r.usage?.model_calls === 0 ? "0 model calls recorded" : "No model planned", "", "cpu")}${btn("plan", "Full method", "target", "link")}</div></div>
       <div class="lessonParts">${sub("Set by the host", note.supplied)}${sub("What libRSI can decide", note.decided)}${sub("How to read the evidence", note.inspect)}</div>
       <small class="line">${esc(note.boundary)}</small>
     </section>`;
@@ -67,7 +73,7 @@ const teaching = (() => {
     reviewed = start ? p.key : null;
     show(
       title,
-      `<div class="stack tight"><div class="row">${tag(scope, "violet")}${note ? tag("No model calls", "", "cpu") : ""}</div>
+      `<div class="stack tight"><div class="row">${tag(scope, "violet")}${note ? tag(launch ? "No model calls" : run.usage?.model_calls === 0 ? "0 model calls recorded" : "No model planned", "", "cpu") : ""}</div>
         <h3>${esc(p.title)}</h3><p>${esc(p.objective)}</p></div>
         ${note ? method(note, true) : sub("Workload", p.workload) + sub("Method", p.method)}
         ${p.constraints?.length ? '<div class="stack tight"><h4>Constraints</h4>' + list(p.constraints) + "</div>" : ""}
@@ -98,7 +104,9 @@ const teaching = (() => {
   function catalog() {
     const tile = (d) => {
       const note = instructions(d);
-      const saved = historyRows.find((r) => r.plan?.key === d.key && r.outcome && r.mode === "demo");
+      const saved = historyRows.find(
+        (r) => r.plan?.key === d.key && r.outcome && r.mode === "demo" && lesson(r),
+      );
       const launch = !info.readonly && d.available;
       const count = d.limits.evaluations;
       const work =
@@ -124,7 +132,9 @@ const teaching = (() => {
       info.recording &&
       (!offline || offlineRuns.some((r) => r.id === info.recording && r.plan.key === "archive"));
     const examples = !info.readonly && info.features.goals;
-    const recorded = embedded ? go(urlFor(info.recording), "Open compression recording", "box") : "";
+    const recorded = embedded
+      ? go(urlFor(info.recording), "Open compression recording", "box")
+      : "";
     doc.innerHTML =
       heading(
         "Demonstrations",
@@ -132,7 +142,7 @@ const teaching = (() => {
           ? "Standalone saved investigations. These recordings make no network requests."
           : "A separate space for learning. Running an example leaves your applications untouched.",
         go("demo-history", offline ? "Saved recordings" : "Demonstration history", "clock") +
-          (offline ? "" : btn("tour", "Quick tour", "guide")),
+          btn("tour", "Quick tour", "guide"),
       ) +
       `<div class="stack loose">
         <section class="card savedPanel">

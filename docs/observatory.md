@@ -44,32 +44,34 @@ callback to reach a safe boundary.
 
 ## Give a seven-minute tour
 
-Open **Demonstrations → Quick tour**. Open it again to jump directly
-to the next demonstration. The minutes below include time for discussion.
+Open **Demonstrations → Quick tour**. Return to the catalog between steps.
+Opening a recording or a method uses no model calls. If the example has no
+saved run, review the local experiment before starting it. Read-only viewers
+can read the method and open available recordings.
 
-1. **Compare settings, two minutes.** Open the archive example. The curve
-   compares nine compression levels on ten generated log files. Select a
-   point, inspect the evidence and compare the winner against level 1 on
-   eight other files. Timing varies by machine. Check **In use**. A smaller
-   file and a successful decoding test do not change the host's setting.
-2. **Explain a counterexample, one minute.** Run **When does an index help?**
-   Under **Activity → Findings**, inspect the unsuccessful one-query case.
-   It costs more to build the index than to look up one item. The answer
-   changes at 32 queries. An untested batch size remains uncertain.
-3. **Follow the evidence, three minutes.** Select **Demonstrations → Share a discovery between two applications**. Under **B · Dispatch**, choose the trial gain, then **View at
-   this point**. Play forward to the new order mix. Step through the
-   counterexample and withdrawal. **Exchange activity** shows what left the
-   application. Neither a publication nor a favorable trial deploys a change.
-4. **Explain a decision, one minute.** Run **Is the research worth it?**
-   Compare the forecast at one use and 100 uses. A fixed alternative already
-   matches the proposed method. Export a report that explains the decision
-   to stop.
+1. **Check a measurement, one minute.** Inspect a compression level on ten
+   generated files, then compare the winner with level 1 on eight other
+   files. See the decoding checks and the recorded active setting.
+2. **Follow a revised proposal, two minutes.** Open **Batch database writes
+   without missing deadlines**. Inspect the first two proposals and the
+   reasons they failed. Follow the measured feedback into a timer setting.
+   Count actual SQLite commits separately from simulated wait times.
+3. **Review a model call, two minutes.** In the staffing study, examine the
+   two rules proposed by a real model and its token receipt. Compare them
+   with the direct estimate. Check the minimum required improvement after
+   uncertainty. A lower mean loss alone can be insufficient.
+4. **Test the search strategy, two minutes.** Open **Can search improve
+   itself?** Inspect the earlier attempts, the learned policy and the direct
+   alternatives. Check the total cost and which method remained in use.
+
+For the transfer walkthrough, choose **Share a discovery between two
+applications**. Follow the recipient's trial gain, choose **View at this
+point**, then move through the change in order mix and withdrawal. Inspect
+**Exchange activity** for what was shared.
 
 For deeper examples see the [catalog](../examples/README.md),
 [learning and recovery](observatory-learning.md), [model selection](observatory-routing.md)
-and [network guide](observatory-network.md). **Can search improve itself?**
-loads previous searches, tests a proposed change in libRSI's own selection
-procedure and exposes the stronger alternatives that defeat it.
+and [network guide](observatory-network.md).
 
 ## Use a terminal
 

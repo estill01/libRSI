@@ -87,6 +87,8 @@ def render(records: list[Document]) -> str:
 
 
 def build(destination: Path) -> None:
+    if not __debug__:
+        raise RuntimeError("Use Python without optimization to keep the build assertions enabled.")
     destination.mkdir(mode=0o700)
     records = []
     with TemporaryDirectory() as scratch, Observatory(Path(scratch)) as owner:

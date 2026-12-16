@@ -9,6 +9,7 @@ from importlib.resources import files
 from . import _report_evidence
 from .contracts import Document, digest
 from .journal import SCHEMA, CorruptHistory
+from .lessons import for_record
 
 RECORDING = "example-archive"
 
@@ -116,10 +117,22 @@ def report(run: Document) -> str:
         run["started"] or "Original event time unavailable",
         "",
         meta["objective"],
-        meta["workload"],
-        meta["method"],
-        " · ".join(meta["constraints"]),
     ]
+    lesson = for_record(run)
+    if lesson is None:
+        lines.extend([meta["workload"], meta["method"], " · ".join(meta["constraints"])])
+    else:
+        lines.extend(
+            [
+                "",
+                "Method · " + lesson.source,
+                "Set by the host  " + lesson.supplied,
+                "What libRSI can decide  " + lesson.decided,
+                "What to inspect  " + lesson.inspect,
+                "Scope  " + lesson.boundary,
+                " · ".join(meta["constraints"]),
+            ]
+        )
     end = run.get("outcome")
     last = run["events"][-1]
     if end:
@@ -175,7 +188,7 @@ def report(run: Document) -> str:
         if event is last and end and event.get("outcome") == end:
             # A native completion mirrors the last checkpoint. Its text
             # and decision are already present above.
-            lines.extend(_report_evidence.event(run, event))
+            lines.extend(_report_evidence.event(run, event, example=lesson is not None))
             continue
         lines.extend(["", f"{event['seq']}. {event['title']}", event["detail"]])
         point = event.get("sample")
@@ -187,7 +200,7 @@ def report(run: Document) -> str:
             )
         if event["kind"] == "routing":
             lines.extend(_model_receipt(event.get("evidence") or {}))
-        lines.extend(_report_evidence.event(run, event))
+        lines.extend(_report_evidence.event(run, event, example=lesson is not None))
         if event.get("source") and event["source"] != source:
             source = event["source"]
             lines.append(f"Source  {source}")

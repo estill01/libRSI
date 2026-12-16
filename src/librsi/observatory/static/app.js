@@ -231,11 +231,14 @@ const offline = document.getElementById("recordings")
 // number spelling and event bytes when exporting independently verifiable JSON.
 function exportText({ id, seq }) {
   const source = offline.runs.find((r) => r.id === id);
+  // The builder's canonical demo JSON starts with "events" and ends in
+  // one LF. Copy the remaining sorted keys directly from this frame.
   return (
-    source.frames[seq - 1].slice(0, -1) +
-    ',"events":[' +
+    '{"events":[' +
     source.events.slice(0, seq).join(",") +
-    "]}"
+    "]," +
+    source.frames[seq - 1].slice(1) +
+    "\n"
   );
 }
 const offlineRuns = (offline?.runs || []).map((r) =>
@@ -1074,8 +1077,7 @@ function runButtons(r) {
   const closed = terminal(r.state);
   let buttons = closed && r.seq > 1 ? btn("replay", "Review saved steps", "replay") : "";
   buttons += btn("export", "Export evidence", "save");
-  const fromDemo =
-    info.demos.some((d) => d.key === r.plan.key) && ["example", "demo"].includes(r.mode);
+  const fromDemo = teaching.lesson(r);
   if (!info.readonly && r.mode !== "native") {
     if (!closed) {
       if (["running", "paused", "pausing"].includes(r.state)) {
@@ -1251,30 +1253,37 @@ function inspect(n) {
 function tour() {
   const step = (title, minutes, details, id) => {
     const demo = info.demos.find((d) => d.key === id);
-    const recent = historyRows.find((r) => r.plan?.key === id && r.outcome && r.mode === "demo");
-    const action =
-      !info.readonly && demo && id !== "archive"
-        ? btn("demo", "Review " + id, "play", "link", demo.key, !demo.available)
+    const saved = historyRows.find(
+      (r) => r.plan?.key === id && r.outcome && r.mode === "demo" && teaching.lesson(r),
+    );
+    const recording = id === "archive" ? info.recording : saved?.id;
+    const link = recording ? go(urlFor(recording), "Open recording", "eye", "link") : "";
+    const review =
+      !recording && demo && !offline
+        ? btn(
+            "detail",
+            info.readonly ? "Read method" : "Review before running",
+            "guide",
+            "link",
+            demo.key,
+          )
         : "";
-    const link =
-      id === "archive"
-        ? go(urlFor(info.recording), "Archive example", "box", "link")
-        : recent
-          ? go(urlFor(recent.id), "View recording", "replay", "link")
-          : "";
+    const study =
+      id === "workers" && (!offline || offline.workers)
+        ? go("workers", "Inspect the model study", "cpu", "link")
+        : "";
     return `<li><div class="stack tight"><div class="between"><h4>${esc(title)}</h4>${tag(minutes + " min")}</div>
-      <p>${esc(details)}</p><div class="actions">${link}${action}</div></div></li>`;
+      <p>${esc(details)}</p><div class="actions">${link || review || study || "No recording in this copy."}</div></div></li>`;
   };
   show(
     "A seven-minute tour",
-    `<p>Return to Demonstrations to continue the tour. ${offline ? "All examples are recorded." : "These short demos use generated cases and no external accounts."}</p>
+    `<p>Return to Demonstrations to continue. ${info.readonly ? "This view only reads saved material." : "Recordings cost no additional experiments. For a new demonstration, review the method and authorize the local work first."}</p>
     <ol class="tour">
-    ${step("Compare two settings", 2, "Open the archive example. Select a point on the curve. Compare its development score with the eight fresh checks. Which setting is still active?", "archive")}
-    ${step("Find a counterexample", 1, "Open the index study. In Activity, select Findings. Check why a single lookup and a batch of 32 lead to different decisions.", "context")}
-    ${step("Watch a lesson travel", 3, "Follow A’s measured gain to B’s local trial. Select that trial and choose View at this point. Play forward until the order mix changes. Open Exchange activity to see what was shared.", "network")}
-    ${step("Explain the decision", 1, "Notice why the fixed setting changes the value of further research. Use Export to save a report at the selected event.", "economics")}
-    </ol>
-    <div class="actions foot">${go("demos", "Demo catalog", "demos")}${go(urlFor(info.recording), "Start tour", "arrow", "btn primary")}</div>`,
+    ${step("Check the measurements", 1, "Start with a compression level. Inspect the individual file sizes on ten generated files. Compare the selected level with the original on eight new files. Did anything change in use?", "archive")}
+    ${step("See a proposal change", 2, "Follow the SQLite writer. Inspect why the first two proposals missed a deadline and how measured failures informed a timer setting. Separate actual commits from simulated waits.", "adaptive")}
+    ${step("Follow a real model call", 2, "Inspect the two proposed staffing rules, their token receipt and the held decisions. Compare the same cases with the direct estimate. Why can a lower average loss still fail the test?", "workers")}
+    ${step("Test the search strategy itself", 2, "See how earlier attempts inform a new search. Compare the learned policy with simpler alternatives. Check which work was charged and what the host retained.", "recursion")}
+    </ol>`,
   );
 }
 let exported;

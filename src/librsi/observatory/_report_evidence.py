@@ -797,13 +797,12 @@ def _paired(lines: list[str], row: Document) -> None:
     _roots(lines, row, "contract assessment")
 
 
-def event(run: Document, item: Document) -> list[str]:
+def event(run: Document, item: Document, *, example: bool = False) -> list[str]:
     """Use explicit workflow fields. Free-form metadata stays outside the text view."""
     row = item.get("evidence") or {}
     lines: list[str] = []
     key = run["plan"]["key"]
     native = run["mode"] == "native"
-    example = run["mode"] in {"demo", "example"}
     if (
         item.get("source") == MEASUREMENT
         and row.get("schema") == PAIRED
@@ -818,13 +817,13 @@ def event(run: Document, item: Document) -> list[str]:
         _comparison_demo(lines, key, item, row)
     elif native and key == "native-learning":
         _learn_stage(lines, row)
-    elif run["mode"] in {"demo", "example"} and key == "adaptive" and "pass_number" in row:
+    elif example and key == "adaptive" and "pass_number" in row:
         _learn_stage(lines, row)
         decision_row = row.get("decision")
         if isinstance(decision_row, dict) and decision_row.get("workflow") == "learning":
             _learning(lines, decision_row)
     elif (
-        run["mode"] in {"demo", "example"}
+        example
         and key == "matching"
         and item.get("source") == "Sessions.replay · Discovery · invoice recount"
         and "mix" in row

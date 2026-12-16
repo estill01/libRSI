@@ -318,6 +318,15 @@ def lessons(page: Page, binary: Path, home: Path, folder: Path) -> None:
             "Recover unmatched catalog entries"
         )
         shot(page, folder, "catalog")
+        click(page, "Quick tour")
+        tour = page.get_by_role("dialog")
+        expect(tour.get_by_role("listitem")).to_have_count(4)
+        expect(tour).to_contain_text("See a proposal change")
+        tour.get_by_role("button", name="Review before running").first.click()
+        expect(tour).to_contain_text("Batch database writes")
+        expect(tour.get_by_role("button", name="Start new demonstration")).to_be_visible()
+        page.keyboard.press("Escape")
+        assert all(request[0] == "GET" for request in observed)
         for tile in page.locator("article[data-demo]").all():
             tile.locator("[data-act=detail]").click()
             dialog = page.locator("dialog")

@@ -901,8 +901,12 @@
       "acceptance": "Build a portable read-only catalog from fresh installed investigations. Independently check every prefix, its limits, the linked reports, recorded studies and historical receipt. Retain the older pinned catalog separately.",
       "verify": "Check complete and altered sets with a standard library reader. Load a current gallery without network access and recover the inspected prefix byte-for-byte. Count all recordings, prevent submission, inspect both archived model studies and reports.",
       "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "effect": "The updated checker matched the original eight recordings to the historical receipt and a separate fresh twelve-run set. The revised operator tour and reports passed the method review and eight selected tests. Final installed recheck pending.",
+      "evidence": [
+        "docs/implementation/observatory/replay.py",
+        "docs/implementation/observatory/verify_replay.py",
+        "tests/test_observe_playback.py::test_written_method_needs_the_same_plan_and_no_conflicting_use"
+      ]
     },
     {
       "id": "G1",

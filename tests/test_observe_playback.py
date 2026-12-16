@@ -92,3 +92,21 @@ def test_link_to_earlier_event_carries_length_but_no_later_score_or_debit(tmp_pa
             assert http.get(path + "?through=0&include_count=true").status_code == 400
         assert calls == [key]
         assert owner.read(key) == full
+
+
+def test_written_method_needs_the_same_plan_and_no_conflicting_use():
+    prefix = recording(4)
+    text = report(prefix)
+    note = guidance()["archive"]
+    for phrase in note.values():
+        assert phrase in text
+    assert "No terminal decision" in text and "33.3%" not in text
+    for base in (
+        dict(prefix, mode="live"),
+        dict(prefix, usage={"model_calls": 1}),
+        dict(prefix, unconfirmed_model_use=True),
+        dict(prefix, plan=dict(prefix["plan"], method="Other algorithm")),
+        dict(prefix, plan=dict(prefix["plan"], limits={"evaluations": 9})),
+    ):
+        assert "Set by the host" not in report(base)
+        assert base["plan"]["method"] in report(base)
