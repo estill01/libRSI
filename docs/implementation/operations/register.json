@@ -430,6 +430,32 @@
       ]
     },
     {
+      "id": "C11",
+      "title": "Explain proposal forecasts and all protected target checks",
+      "needs": [
+        "C4",
+        "C5"
+      ],
+      "capabilities": [
+        "K09",
+        "K13",
+        "K23",
+        "K31",
+        "K32",
+        "K34",
+        "K49"
+      ],
+      "acceptance": "Keep selector outcomes independent from target qualification. Preserve anonymous priority order, paired uncertainty, rule failures, supplied request weights, adoption, repeat verification and optional forecasts in watched investigations.",
+      "verify": "Show a favorable primary metric overruled by a protected criterion, a failed rule, a repeated or independent verification, a weighted veto and a pending invoice. Fail on inconsistent aggregate evidence, check redaction, earlier steps, browser and export.",
+      "state": "active",
+      "effect": "Twelve focused cases include three distinct vetoes, six inconsistent journals, two verified adoptions and a protected failure outside the displayed subset. Text and JSON retained the reasons. Browser comparison pending.",
+      "evidence": [
+        "docs/implementation/operations/recursion/targets.md",
+        "tests/test_observe_targets.py",
+        "src/librsi/observatory/_native_targets.py"
+      ]
+    },
+    {
       "id": "D1",
       "title": "Bind a provider receipt to native reasoning",
       "needs": [
@@ -745,7 +771,8 @@
       "needs": [
         "C5",
         "C6",
-        "F1"
+        "F1",
+        "C11"
       ],
       "capabilities": [
         "K21",

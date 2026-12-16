@@ -20,6 +20,7 @@ from pathlib import Path
 from threading import RLock
 from typing import Any
 
+from ..identity import digest as identity_digest
 from ._native_records import project
 from .contracts import Document, digest, label, require
 
@@ -412,7 +413,21 @@ class Native:
                                 if item.binding
                                 else project(db, item.kind, item.key)
                             )
-                        return self._captions(_prefix({**self._summary(item), **details}, through))
+                        view = _prefix({**self._summary(item), **details}, through)
+                        if item.kind == "investigation":
+                            decision = view["events"][-1]["evidence"].get("decision", {})
+                            if decision.get("native_root"):
+                                # A reference to the expected companion, never a file lookup.
+                                # A reader must match the learning result before following it.
+                                profile = (
+                                    item.path.parent
+                                    / "runs"
+                                    / identity_digest(item.key)
+                                    / "native"
+                                    / "profile.json"
+                                )
+                                decision["learning_journal"] = _public_id(profile, item.key)
+                        return self._captions(view)
                     except Exception:
                         # Parsing failures may contain private input, paths or keys.
                         break

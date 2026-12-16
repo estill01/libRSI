@@ -388,7 +388,42 @@ def _investigation_stage(lines: list[str], row: Document) -> None:
         _roots(lines, row, "seal")
     else:
         _row(lines, "Search", row, "strategy reward automatic_if_qualified component")
+        signal = row.get("forecast")
+        if signal:
+            _row(
+                lines,
+                "Before the proposal",
+                signal,
+                "source observations expected_gain success_probability uncertainty information_gain prior_weight index model_ready consolidated",
+            )
+            lines.append("Search forecasts concern development reward. Qualification is separate.")
         _row(lines, "Comparison", row, "groups wins losses ties mean_gain minimum_effect accepted")
+        _row(lines, "Blocked by", row, "failed_metrics violated_metrics")
+        _row(
+            lines,
+            "Request frequency check",
+            row.get("request_mix"),
+            "requests distinct accepted failed_metrics",
+        )
+        for criterion in row.get("criteria", []):
+            _row(
+                lines,
+                "Primary" if criterion["priority"] == 1 else "Protected",
+                criterion,
+                "priority direction baseline candidate groups wins ties losses method alpha mean lower upper threshold passed",
+            )
+            if criterion.get("exact_lower"):
+                lines.append(
+                    "The decision used an exact lower bound. The displayed value is rounded."
+                )
+            _row(
+                lines,
+                "Per request",
+                criterion.get("weighted"),
+                "baseline candidate gain threshold passed",
+            )
+        if row.get("omitted"):
+            lines.append(f"{row['omitted']} additional objectives counted but omitted.")
         _roots(lines, row, "baseline_root candidate_root")
 
 
@@ -582,9 +617,14 @@ def decision(run: Document) -> list[str]:
                 lines,
                 "Target",
                 data,
-                "component experiments measurements search_stop qualification adopted",
+                "component experiments measurements search_stop qualification adopted repeated_cases rolled_back",
             )
             _roots(lines, data, "baseline_root candidate_root after_root native_root")
+            if data.get("learning_journal"):
+                lines.append(
+                    f"AdaptiveLoop reference  {data['learning_journal']} · match the native root before use."
+                )
+                lines.append("Do not add pass calls to investigation usage.")
             if "recursion" in data and not any(
                 e["evidence"].get("stage") == "selector" for e in run["events"]
             ):

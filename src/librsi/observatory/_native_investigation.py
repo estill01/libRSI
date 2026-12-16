@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
-from typing import Any
 
 from ..autonomous.contracts import Result
 from ..autonomous.journal import _account, _checked
@@ -16,6 +15,7 @@ from ..resources import Budget
 from ..rsi.records import RSI_RESULT_DISPOSITIONS
 from ._native_records import _count, _meters, _Timeline
 from ._native_recursion import selection, strategy
+from ._native_targets import comparisons, forecast, number
 from .contracts import Document, require
 
 _OUTCOMES = RSI_RESULT_DISPOSITIONS | {
@@ -31,11 +31,6 @@ _OUTCOMES = RSI_RESULT_DISPOSITIONS | {
     "no-supported-revision",
     "no-useful-improvement",
 }
-
-
-def _number(value: Any) -> float:
-    require(type(value) in (int, float) and abs(value) <= 1e300, "Invalid measured quantity")
-    return value
 
 
 def _measurements(db: sqlite3.Connection, key: str) -> int:
@@ -60,7 +55,7 @@ def _comparison(
     direction = "min" if name in objective["minimize"] else "max"
     accepted = data["accepted"]
     require(type(accepted) is bool, "Invalid comparison")
-    previous, current = _number(row["baseline"]), _number(row["candidate"])
+    previous, current = number(row["baseline"]), number(row["candidate"])
     metric = f"{phase.title()} · primary objective"
     timeline.add(
         "experiment",
@@ -80,7 +75,7 @@ def _comparison(
     timeline.add(
         "finding",
         f"{phase.title()} {'passed' if accepted else 'failed'}",
-        "The chart shows the primary metric. The host's decision covers all required checks.",
+        "The host evaluated the primary gain, protected metrics and any additional rules.",
         phase,
         disposition="accepted" if accepted else "rejected",
         evidence=dict(
@@ -90,8 +85,9 @@ def _comparison(
             ties=_count(row["ties"]),
             metrics=len(data["metrics"]),
             accepted=accepted,
-            mean_gain=_number(row["mean"]),
-            minimum_effect=_number(row["threshold"]),
+            mean_gain=number(row["mean"]),
+            minimum_effect=number(row["threshold"]),
+            **comparisons(objective, data),
         ),
         sample=dict(
             label="Candidate",
@@ -152,7 +148,7 @@ def investigation(db: sqlite3.Connection, key: str) -> Document:
     recursion = selection(timeline, state, checkpoint, account)
     trials = state.get("trials", [])
     for index, trial in enumerate(trials, 1):
-        reward = _number(trial["reward"])
+        reward = number(trial["reward"])
         timeline.add(
             "experiment",
             f"Proposal {index}",
@@ -161,6 +157,7 @@ def investigation(db: sqlite3.Connection, key: str) -> Document:
             evidence=dict(
                 reward=reward,
                 strategy=strategy(trial["strategy"]),
+                forecast=forecast(trial),
                 candidate_root=digest(trial["config"]),
             ),
             sample=dict(
@@ -276,6 +273,12 @@ def investigation(db: sqlite3.Connection, key: str) -> Document:
         candidate_root=digest(result.best_candidate) if result.best_candidate is not None else None,
         after_root=digest(result.active),
         native_root=result.native_root,
+        repeated_cases=_count(result.verification["repeated_cases"])
+        if "repeated_cases" in result.verification
+        else None,
+        rolled_back=result.verification.get("rolled_back")
+        if type(result.verification.get("rolled_back")) is bool
+        else None,
         strategies=list(dict.fromkeys(strategy(t["strategy"]) for t in trials)),
         search_stop=search_stop
         if search_stop in {"limit", "budget", "stagnation", "exhausted", "abstained", "paused"}
