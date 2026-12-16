@@ -239,3 +239,28 @@ Use the [role-specific review](intelligence/recipients/qualification.md)
 before opening any independent population. M10 and M11 remain open with
 L14 and L15. Their owners must supply the operating and field evidence.
 A successful build cannot answer those questions.
+
+## Aggregate measurement checkpoint
+
+[M21 and M22](README.md#opportunity-discovery-and-improvement) extend
+the earlier review with [one private measurement window](../../intelligence-demand.md#use-a-local-sum-and-count).
+The [tested revision](https://github.com/estill01/libRSI/tree/498e43f961c1ca1c1f8f3964ebeb66f7b11b44a7)
+uses the [third installed subject](intelligence/recipients/build-v3.json).
+Use the [exact build and replay procedure](intelligence/recipients/README.md#a-private-meter-and-the-later-decision)
+for new reviews. The earlier subjects and their receipts remain available.
+
+On CPython 3.12.14 the first focused command above passed 109 cases,
+including 23 aggregate cases. Coverage across the same nine modules was
+99% with 100% on `_needs.py`. Six installed-reader checks and the four
+plan checks passed. The walkthrough ran in a clean installation.
+Ruff checked 35 changed Python files and mypy checked the 25 changed
+source and test files since `fe514e0`. All 406 baseline references
+resolved. These focused results overlap the earlier selection.
+
+The new build reproduced the 14 signed exchanges. Both installed readers
+agreed on [the two simulated follow-ups](intelligence/recipients/meter-v1.json).
+Neither a single aggregate nor a conditional assessment can establish
+a per-case guarantee. The operator remains responsible for current
+measurement authority, source revision, coverage and any proposed trial.
+The [independent decisions](intelligence/recipients/qualification.md)
+remain open.
