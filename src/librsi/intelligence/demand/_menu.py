@@ -90,6 +90,10 @@ def _screen(demand: Demand, item: Alternative, permit: Permit, now: int) -> Offe
         blocked.add("expired_quote")
     if demand.status == "satisfied":
         blocked.add("goal_met")
+    if demand.target.origin == "inferred" and not _allowed(
+        permit, Check(pin, "confirm-objective", demand.target.root)
+    ):
+        blocked.add("unconfirmed_objective")
     if item.leads:
         # Inspection, interpretation and eligibility are independent. An
         # unavailable outside service need not prevent a direct alternative.
@@ -127,6 +131,19 @@ def _deny(_: Check) -> bool:
     return False
 
 
+def _menu(
+    demand: Demand, alternatives: Sequence[Alternative]
+) -> tuple[tuple[Alternative, ...], str]:
+    pin = demand.root
+    menu = tuple(alternatives)
+    if any(type(item) is not Alternative or item.demand != pin for item in menu):
+        raise ValueError("alternatives must share one objective, context and horizon")
+    if len({item.offer.name for item in menu}) != len(menu):
+        raise ValueError("duplicate alternative")
+    menu = tuple(sorted(menu, key=lambda a: a.offer.name))
+    return menu, digest(["librsi.menu/v1", pin, [item.root for item in menu]])
+
+
 def compare(
     demand: Demand,
     alternatives: Sequence[Alternative],
@@ -143,13 +160,7 @@ def compare(
     _timestamp(now)
     if type(demand) is not Demand:
         raise TypeError("supply a local demand")
-    pin = demand.root
-    menu = tuple(alternatives)
-    if any(type(item) is not Alternative or item.demand != pin for item in menu):
-        raise ValueError("alternatives must share one objective, context and horizon")
-    if len({item.offer.name for item in menu}) != len(menu):
-        raise ValueError("duplicate alternative")
-    menu = tuple(sorted(menu, key=lambda a: a.offer.name))
+    menu, binding = _menu(demand, alternatives)
     return choose(
         [_screen(demand, item, permit, now) for item in menu],
         available=available,
@@ -158,7 +169,7 @@ def compare(
         margin=margin,
         max_delay=max_delay,
         policy=policy,
-        binding=digest(["librsi.menu/v1", pin, [item.root for item in menu]]),
+        binding=binding,
     )
 
 

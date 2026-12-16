@@ -2817,9 +2817,14 @@
       ],
       "acceptance": "Authenticate the current head separately from lead contents, distinguish correction, removal and withdrawal, and recover a missed update without importing a private client journal.",
       "verify": "Check a first match, duplicate, skipped page, stale or forked head, wrong audience, disconnected issuer, permission rotation, restart, explicit rejoin and a fresh authorized snapshot.",
-      "state": "planned",
-      "effect": "Pending focused checks.",
-      "evidence": []
+      "state": "checked",
+      "effect": "A fresh, signed issuer head survives disconnection, refuses partial histories and supports an explicit rejoin. A new authorized snapshot is still required.",
+      "evidence": [
+        "docs/discovery-issuer.md",
+        "tests/test_discovery_changes.py::test_empty_first_match_then_correction_withdraw_revoke_and_rejoin",
+        "tests/test_discovery_changes.py::test_lost_page_does_not_advance_or_apply_and_a_moving_head_must_restart",
+        "tests/test_discovery_changes.py::test_even_authenticated_wrong_head_gap_and_fork_are_refused"
+      ]
     },
     {
       "id": "M14",
@@ -2837,9 +2842,14 @@
       ],
       "acceptance": "Bind the measured metric, aggregation, window, actual intervention, baseline and evidence to a scoped evaluation. Missing and withdrawn observations contribute no invented value. Learning needs separate permission.",
       "verify": "Preserve an adverse outcome after a favorable forecast. Reject changed context, scales, selection and mixed observation windows. Keep prospective costs, observed performance and actual invoices distinct.",
-      "state": "planned",
-      "effect": "Pending focused checks.",
-      "evidence": []
+      "state": "checked",
+      "effect": "Bind absolute primary means and adverse findings to an intervention and registered window. An inferred objective requires a separate owner check. Unavailable outcomes remain unknown.",
+      "evidence": [
+        "docs/intelligence-demand.md",
+        "tests/test_intelligence_demand_followup.py::test_inferred_criterion_needs_separate_confirmation_before_selecting",
+        "tests/test_intelligence_demand_followup.py::test_forecast_can_fail_and_a_guard_can_outweigh_the_primary",
+        "tests/test_intelligence_demand_followup.py::test_unavailable_outcomes_and_different_measurement_contexts_cannot_be_reused"
+      ]
     }
   ]
 }

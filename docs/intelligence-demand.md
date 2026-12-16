@@ -209,3 +209,40 @@ The function returns a reviewed signal. The host still controls sending,
 signing a quote, funding and ledger settlement. A worker separately
 decides whether to accept it with `opportunities.consider`. Verify live
 rights and exact terms again at each effect. No receipt grants deployment.
+
+## Reconcile absolute measurements
+
+Keep an owner's metric definition, aggregation, unit, time horizon, priority
+and guard rules under a versioned `Target.criterion` digest when adapting
+another interface. A target's `horizon` is the count of uses over which to
+price a route. A wall-clock duration needs a separate volume estimate.
+An inferred objective is a hypothesis. Supply `origin="inferred"` and a
+separate `Check(need.root, "confirm-objective", target.root)` before
+selection. No inferred goal, ranking or forecast constitutes consent.
+
+```python
+from librsi.intelligence.demand import Window, Outcome, followup
+
+registered = Window(demand=need.root, selection=plan.root,
+                    intervention=digest("installed-index-v1"),
+                    start=140, end=160, scale=10, estimate=72)
+# Persist the window root before collecting any new observations.
+pinned = registered.root
+report = Outcome(window=pinned, status="adverse", samples=10,
+                 actual=130, evidence=digest("observed-counters"))
+observation = followup(need, [trial, buy], plan, registered, report,
+                       expected_window=pinned, expected_outcome=report.root, now=165)
+assert observation["signed_error"] == -58
+assert observation["investigate"] and not observation["primary_met"]
+```
+
+Supply the expected outcome root from independently accepted, current
+evidence. The host owns assignment, version verification, the observation
+panel and the admissibility of its mean. One integer divided by the scale
+is one absolute reading of the primary metric. Signed error is favorable
+when positive, in the same scaled units. Here the mean is 13 reads against
+7.2 forecast. Neither number is a financial result. A separate adverse
+finding still matters if the primary target was met. `withdrawn` and
+`unknown` have zero available samples and no reading. Reconcile actual
+charges and causal controls separately. Use fresh development evidence
+and separate permission for any subsequent learning.

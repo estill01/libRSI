@@ -164,3 +164,41 @@ bytes before signing.
 | Registration | `4d0a185fa0ac6eeeef3edab24b00f69238942f993bd409f6450ee169754c6bcf` |
 | Challenge | `561713c52511db67019eb012b3e75d9d76b1a09259527f8a337af6969c10488a` |
 | Snapshot | `760a7429a518cb662adc3d309085ffd9218096ca97113caed7c32b63e18c2072` |
+
+## Catch up after an empty result
+
+An active request can still have zero matches. Keep its authorized
+selection, purpose, issuer, recipient and current authority revision in a
+`librsi.discovery.changes.Subscription`. Use approved opaque handles.
+Even digests of private queries can reveal a reader's interests. The
+existing local watch and the current catalog read remain separate.
+
+1. After authenticating and authorizing the peer, supply `respond` with
+   the trusted subscription and its complete ordered history from one
+   consistent issuer snapshot. A `Notice` can admit a revision, correct
+   one by linking old to new, withdraw a publication or revoke a
+   recipient's access. Project only handles that this recipient may see.
+   If continued contact is forbidden, refuse the whole request.
+2. The recipient calls `refresh` with its committed `after` cursor (or
+   none initially), live `current` check, byte `exchange` and independently
+   pinned signature `verify`. Each page has a fresh challenge. The signed
+   head covers the complete sequence. Missing pages, a moving head,
+   divergent history or an outage return no usable batch. Withhold
+   dependent actions while freshness is unknown.
+3. Recheck the complete current selection using the live issuer and
+   [rescan](intelligence-demand.md#notice-a-new-lead) even on first
+   connection, an empty result or a change to local interests. Resolve
+   the actual current revisions separately. A change hint confers no
+   rights and carries no knowledge. Use stable event IDs for retry
+   deduplication. Store the accepted snapshot and `batch.head` atomically,
+   conditional on the original cursor and current authority. A failed
+   rescan leaves the old checkpoint intact.
+4. Authorize a new subscription on an explicit rejoin, authority change
+   or history compaction. Start again at the beginning with a fresh
+   snapshot. A page carries at most 64 events. Rotate before exceeding
+   4,096 events. The issuer must maintain a single consistent history.
+   Detecting issuer equivocation across isolated readers would require
+   independent witnesses.
+
+Exercise [restart, loss, forks and revocation](../tests/test_discovery_changes.py)
+before binding a transport.

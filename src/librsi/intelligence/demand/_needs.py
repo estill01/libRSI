@@ -33,6 +33,8 @@ class Target:
     currency: str
     topic: str
     requires: tuple[str, ...] = ()
+    origin: str = "declared"
+    criterion: str | None = None
 
     def __post_init__(self) -> None:
         for label in (self.owner, self.purpose, self.unit, self.currency, self.topic):
@@ -42,6 +44,10 @@ class Target:
         if not isinstance(self.objective, Objective):
             raise TypeError("supply the owner's Objective")
         _units(self.desired)
+        if self.origin not in ("declared", "observed", "inferred"):
+            raise ValueError("specify the origin of the objective")
+        if self.criterion is not None:
+            _pin(self.criterion)
         if type(self.horizon) is not int or not 0 < self.horizon < 2**53:
             raise ValueError("supply a positive number of future uses")
         object.__setattr__(self, "requires", tuple(sorted(_names(self.requires))))

@@ -61,7 +61,10 @@ For opportunities discovered before a product is known, [derive a private
 need and rescan incoming leads](../../intelligence-demand.md). A client can
 [supply a hosted check](../../intelligence-demand.md#receive-an-interpretation-without-installing-a-knowledge-service)
 without installing the service locally. Compare complete appraisals,
-including commissioning and stopping, before proposing a brief. Follow the
+including commissioning and stopping, before proposing a brief.
+[Catch up on changes](../../discovery-issuer.md#catch-up-after-an-empty-result)
+and [check later outcomes](../../intelligence-demand.md#reconcile-absolute-measurements)
+against the recorded decision and intervention. Follow the
 [recipient and host workstream](README.md#opportunity-discovery-and-improvement)
 and its [decision boundaries](intelligence/architecture.md#finding-an-opportunity-before-choosing-a-source).
 Use the graph's state and evidence to distinguish planned interfaces from
