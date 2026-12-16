@@ -5,7 +5,12 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Iterable
 
-from ..application import VERIFY_APPLICATION_ACTION_KIND, verification_input_from_action
+from ..application import (
+    VERIFY_APPLICATION_ACTION_KIND,
+    ApplicationVerification,
+    verification_from_result,
+    verification_input_from_action,
+)
 from ..comparison import CandidateAssessment, SelectionDecision
 from ..facade.learning_history import LearningAttempt, _metrics
 from ..facade.learning_inputs import _records
@@ -19,6 +24,7 @@ from ..rsi import (
     RSIResult,
     evaluation_command_from_action,
 )
+from ..runtime import ActionResult
 from ._learning_reader import PassReader
 from .contracts import Document, require
 
@@ -237,6 +243,25 @@ class Proof:
                 "Missing failed verification measurement",
             )
 
+    def _legacy_failure(self, verification: ApplicationVerification) -> bool:
+        """An early host saved an action failure separately from the adapter failure."""
+        if self.attempt.inputs.value.get("learning_version") not in (None, 2):
+            return False
+        key = "action:" + verification.action.root
+        prior = self.reader.cached(self.attempt.pass_id, key)
+        recovered = self.reader.cached(self.attempt.pass_id, key + ":verification-v2")
+        return (
+            isinstance(prior, ActionResult)
+            and prior.action == verification.action
+            and prior.disposition == "failed"
+            and prior.failure is not None
+            and prior.failure == verification.operational_failure
+            and not prior.output_refs
+            and not prior.payload
+            and isinstance(recovered, ActionResult)
+            and verification_from_result(recovered) == verification
+        )
+
     def _partial(self, stage: str, keys: set[str]) -> None:
         candidate = self._gate_candidate(stage)
         rows = self.cases[stage]
@@ -260,9 +285,11 @@ class Proof:
                     if snapshot == candidate:
                         self._pairs[stage].add((candidate.root, case.root))
         verification = self.application.verification if self.application else None
+        recovered = False
         if stage == "verification" and verification and failure is not None:
+            recovered = self._legacy_failure(verification)
             require(
-                verification.reason == failure.strip(),
+                recovered or verification.reason == failure.strip(),
                 "Different verification failure",
             )
         self.measurements[stage] = saved
@@ -274,6 +301,8 @@ class Proof:
             failed=failed,
             expected=len(rows) * 2,
         )
+        if recovered:
+            self.incomplete[stage]["reconciled"] = True
 
     def training_scores(self, snapshot: TargetSnapshot) -> Iterable[Document]:
         """Do not silently drop failed cases from a claim about generalization."""

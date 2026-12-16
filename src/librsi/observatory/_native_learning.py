@@ -491,7 +491,12 @@ class _Pass:
                 "experiment",
                 f"{_STAGES[stage]} · saved calls",
                 f"{calls['successful']} successful and {calls['failed']} failed out of "
-                f"{calls['expected']} planned adapter calls. No assessment is bound to the pass.",
+                f"{calls['expected']} planned adapter calls. No assessment is bound to the pass."
+                + (
+                    " A stored verifier failure was reconciled against the original action."
+                    if calls.get("reconciled")
+                    else ""
+                ),
                 calls,
             )
 

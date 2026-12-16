@@ -633,9 +633,13 @@
       ],
       "acceptance": "For the historical single-submission budget, reconstruct a pre-v3 pending pass even when only its action cache survives. Reconcile a generic verifier failure without reissuing it. Retain stricter checks on new receipts and refuse divergent quotes.",
       "verify": "Use the archived v2 timeout from the repository. Interrupt before and after reconciliation, check exact original bytes, active state, no duplicate work and a redacted watched rollback. Recheck both other saved budget versions and altered terms.",
-      "state": "active",
-      "effect": "unmeasured",
-      "evidence": []
+      "state": "checked",
+      "effect": "Restored the archived action and original failure bytes through both interruptions. Fifteen saved calls, zero new adapter calls, one failure, rollback. Missing reconciliation or original failure suppresses the watched decision.",
+      "evidence": [
+        "tests/test_historical_actions.py::test_legacy_timeout_reconciliation_survives_interruptions_and_conflicts",
+        "tests/test_learning_quote_recovery.py::test_resume_after_receipt_requires_the_original_improvement_request",
+        "docs/implementation/operations/learning.md"
+      ]
     },
     {
       "id": "D1",

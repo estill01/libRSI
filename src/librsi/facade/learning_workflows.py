@@ -168,9 +168,16 @@ def improve(
     store = host.store
     workflow = ImprovementWorkflow()
     state = store.runtime.resume(request.canonical_run().run_id)
+    # Pre-v3 pending passes can have cached actions but no improvement
+    # journal. They predate versioned allocation. The new encoding would
+    # silently address a different verifier and miss its stored failure.
+    legacy_pending = (
+        state is None
+        and host.inputs.value.get("learning_version") in (None, 2)
+        and store.pending_pass == host.pass_id
+    )
     if (
-        state is not None
-        and state.run.intent != request.ref
+        (legacy_pending or (state is not None and state.run.intent != request.ref))
         and request.budget.allocation_version == 2
         and request.budget.max_iterations == 1
         and request.budget.max_retries == 0
@@ -188,7 +195,7 @@ def improve(
             governance_requirement=request.governance_requirement,
             budget=replace(request.budget, allocation_version=1),
         )
-        if state.run == previous.canonical_run():
+        if legacy_pending or (state is not None and state.run == previous.canonical_run()):
             request = previous
     update = (
         workflow.start(request, current_snapshot=host.baseline)

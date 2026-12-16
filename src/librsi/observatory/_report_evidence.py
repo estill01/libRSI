@@ -136,7 +136,10 @@ def _learn_stage(lines: list[str], row: Document) -> None:
         _roots(lines, row, "candidate_root metric_root")
     elif stage == "incomplete-comparison":
         _row(
-            lines, "Saved adapter calls without assessment", row, "phase successful failed expected"
+            lines,
+            "Saved adapter calls without assessment",
+            row,
+            "phase successful failed expected reconciled",
         )
         lines.append("No pass assessment at this step. A saved call does not establish a result.")
     elif stage == "training-scores":

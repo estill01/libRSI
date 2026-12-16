@@ -134,6 +134,14 @@ the frozen pass when the complete native run matches. Resume with the
 same pass ID and case assignments. An already recorded verification is
 reused. A different unit allowance or input still stops recovery.
 
+A pending learning pass that predates v3 can have a saved verifier failure
+without an improvement journal. Only for the original one-unit submission
+with zero retries, the loop reconstructs the v1 budget from the frozen
+request. The recovered verification must match the exact action and the
+currently applied snapshot. The original failure remains intact. Read
+[the compatibility check](implementation/operations/learning.md#resume-the-original-verifier)
+before changing either encoding.
+
 ## Choose the next investigation or stop
 
 ```python

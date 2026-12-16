@@ -154,3 +154,38 @@ Current viewers identify the older binding as `legacy`. Reopening cannot
 add missing evidence. A cached terminal result remains a historical result.
 It neither reruns nor audits the measurement files. Read the native history
 to inspect the evidence.
+
+## Resume the original verifier
+
+The [archived timeout](../../../tests/test_historical_actions.py) retains
+a pending v2 pass with action receipts and no improvement journal. At
+`5b91ba4` and before this fix, the current budget encoding addressed
+verification action `7d9a62b` instead of the saved `8f8e24b`. Both paths
+ended in rollback, so checking only the final state missed the divergent
+action. The historical regression failed before reaching its first
+reconciliation interruption.
+
+For this fixed single-iteration, one-unit, zero-retry request, the loop
+now rebuilds the pre-versioning allocation when resuming a pre-v3 pass
+without the improvement run. An existing run still has to match the whole
+canonical request. The cache can reconcile a generic action failure only
+at the original pending application. A saved adapter failure can have
+different text. The reader accepts that distinction only with a matching
+original action failure and a corresponding verification receipt. Neither
+private message appears in the aggregate view.
+
+On the change based on `77e617b`, five focused cases passed for restored
+legacy timeout, legacy risk, and [three saved quote variants](../../../tests/test_learning_quote_recovery.py).
+The strengthened timeout test then passed alongside the partial-receipt
+alteration check and the verified SQLite demonstration. The archived pass
+kept the original bytes over interruptions before and after writing the
+reconciliation, invoked the adapter zero additional times and restored the
+baseline. The watched journal showed 15 saved calls and one failed check.
+Losing either recovery record suppressed that view.
+
+```sh
+python -m pytest -q \
+  tests/test_historical_actions.py::test_legacy_timeout_reconciliation_survives_interruptions_and_conflicts \
+  tests/test_historical_actions.py::test_legacy_screening_only_reuses_the_exact_strict_risk \
+  tests/test_learning_quote_recovery.py::test_resume_after_receipt_requires_the_original_improvement_request
+```

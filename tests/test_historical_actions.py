@@ -72,6 +72,7 @@ def test_legacy_timeout_reconciliation_survives_interruptions_and_conflicts(tmp_
     from librsi import LocalLearningStore, verification_from_result
     from librsi.facade.learning_results import learning_result
     from librsi.facade.learning_workflows import recorded_action
+    from librsi.observatory.native import Native
     from tests.test_adaptive_loop import SHADOW, loop
     from tests.test_learning_followup import FRESH
 
@@ -130,9 +131,14 @@ def test_legacy_timeout_reconciliation_survives_interruptions_and_conflicts(tmp_
         engine = loop(store)
         result = resume(engine)
         assert result.disposition == "rolled-back"
+        assert result.native.request.improvement.request.budget.allocation_version == 1
         assert result.native.request.verification_version == 1
         assert result.native.application.request.verification_version == 1
         assert result.native.application.verification == restored
+        saved = store.runtime.resume("pass:activation:application")
+        [verified] = [r for r in saved.results if r.action.kind == failed.action.kind]
+        assert verified.action == failed.action and verified == store.cached("pass", recovery)
+        assert not engine.adapter.calls
         inputs = store.pass_input("pass")
         changed = replace(inputs, value={**inputs.value, "learning_version": 3})
         with pytest.raises(ValueError, match="another learning pass"):
@@ -140,6 +146,27 @@ def test_legacy_timeout_reconciliation_survives_interruptions_and_conflicts(tmp_
         assert store.active == baseline and store.pending_pass is None
         assert serialize_record(store.cached("pass", key)) == canonical_json(cache[key])
         assert resume(engine) == result and not engine.adapter.calls
+
+    watcher = Native(tmp_path)
+    [journal] = [item["id"] for item in watcher.view()["journals"] if item["kind"] == "learning"]
+    view = watcher.read(journal)
+    assert view["usage"] == {"adapter_calls": 15}
+    [check] = [e for e in view["events"] if e["evidence"].get("phase") == "verification"]
+    assert check["evidence"]["failed"] == 1 and check["evidence"]["reconciled"] is True
+    assert "original action" in check["detail"]
+    decision = view["events"][-1]["evidence"]["decision"]
+    assert decision["rolled_back"] and decision["verification"] == "unavailable"
+    assert "old adapter timeout" not in json.dumps(view)
+    assert "automatic capability raised an exception" not in json.dumps(view)
+    profile = tmp_path / "profile.json"
+    for missing in (key, recovery):
+        contents = profile.read_bytes()
+        damaged = json.loads(contents)
+        del damaged["passes"]["pass"]["records"][missing]
+        profile.write_text(json.dumps(damaged))
+        with pytest.raises(ValueError, match="unavailable"):
+            watcher.read(journal)
+        profile.write_bytes(contents)
 
 
 @pytest.mark.slow
