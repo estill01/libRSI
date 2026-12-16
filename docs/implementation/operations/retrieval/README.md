@@ -199,4 +199,4 @@ invented documents. They cover lexical ties, repeated and unknown terms,
 multiple positive labels and changes to order, labels or corpus. The
 historical command rejects that fixture. A [different application
 protocol](guide-plan.md) uses the four fixed formulas on actual guide
-links. No model calls or third-party text are needed for that check.
+links. [The comparison reversed](guides.md) against the title-aware control. No model calls or third-party text are needed for that check.

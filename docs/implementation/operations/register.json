@@ -806,6 +806,26 @@
       ]
     },
     {
+      "id": "C25",
+      "title": "Explain when beating a reference still loses to the active option",
+      "needs": [
+        "C12",
+        "C24",
+        "G8"
+      ],
+      "capabilities": [
+        "K30",
+        "K32",
+        "K49",
+        "K55"
+      ],
+      "acceptance": "Keep a passed reference target distinct from overall eligibility. Show both gains, the policy rule and protected losses against the named controls in ordinary inspections.",
+      "verify": "Review the real guide result with two failed panels per rule, the payload hold and the qualifying prefix. Inspect narrow layouts, uncertainty, adopted reference labels and unchanged byte exports. Leave past decisions intact.",
+      "state": "active",
+      "effect": "unmeasured",
+      "evidence": []
+    },
+    {
       "id": "D1",
       "title": "Bind a provider receipt to native reasoning",
       "needs": [
@@ -1441,10 +1461,13 @@
         "docs/implementation/operations/retrieval/guide_inputs.py",
         "docs/implementation/operations/retrieval/guides.py",
         "tests/test_operations_guides.py::test_higher_rank_credit_with_fewer_first_places_still_holds",
-        "docs/implementation/operations/retrieval/rerank.py"
+        "docs/implementation/operations/retrieval/rerank.py",
+        "docs/implementation/operations/retrieval/guides.md",
+        "docs/implementation/operations/retrieval/guide-results.json",
+        "tests/test_operations_guides.py::test_retained_guide_investigation_binds_both_comparators_and_counts_once"
       ],
-      "state": "active",
-      "effect": "Panel definitions, four fixed retrieval rules and the gate are frozen. Synthetic fixtures exercised strict ties, protected first-place loss and a diagnostic win that cannot rescue the primary rule. No target ranks yet."
+      "state": "measured",
+      "effect": "On 350 fixed guide links, the first SciFact formula ranked 114 intended pages first vs 63 for counts and 141 for title-aware BM25. Both length panels vetoed transfer. A separate scalar implementation matched all 7,000 positions. No new model calls or deployment."
     },
     {
       "id": "H1",

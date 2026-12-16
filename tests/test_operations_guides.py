@@ -1,6 +1,10 @@
 """Controls for a frozen formula, independent of the observed study outcome."""
 
+import hashlib
+import json
 from dataclasses import replace
+from fractions import Fraction
+from pathlib import Path
 
 import pytest
 
@@ -93,3 +97,40 @@ def test_ordered_membership_and_five_different_hits_required():
     ranks["ordinary"] = {"x": list("abcde"), "y": list("fghif")}
     with pytest.raises(ValueError, match="repeated"):
         guides.aggregates(truth, ranks)
+
+
+def test_retained_guide_investigation_binds_both_comparators_and_counts_once():
+    raw = (Path(guides.__file__).parent / "guide-results.json").read_bytes()
+    assert (
+        hashlib.sha256(raw).hexdigest()
+        == "a00260740d09e0e780eb86cb4ec77080c30c6644428649de7975a0916c05ce04"
+    )
+    assert guides.verify_export(raw)["event_hashes"] == 16
+    view = json.loads(raw)
+    assert view["mode"] == "live" and view["outcome"]["decision"] == "hold"
+    assert view["usage"] == {"rankings": 1400, "model_calls": 0}
+    assert [e["usage"]["rankings"] for e in view["events"] if e["kind"] == "experiment"] == [
+        772,
+        772,
+        1400,
+        1400,
+    ]
+    for event in (view["events"][8], view["events"][14]):
+        details = event["evidence"]
+        objective, guard = details["criteria"]
+        assert objective["target_met"] and objective["gain"] >= 0.01 and objective["increment"] < 0
+        assert guard["hard_failed"] and guard["increment"] < 0 < guard["gain"]
+        assert details["target_met"] is False and details["status"] == "infeasible"
+    results = view["outcome"]["evidence"]["results"]
+    for arm, first in zip(guides.LABELS, (63, 141, 125, 114), strict=True):
+        hits = []
+        for panel, n in zip(guide_inputs.PANELS, (193, 157), strict=True):
+            row = results[panel][arm]
+            counts = row["ranks_then_misses"]
+            assert sum(counts) == n
+            assert sum(Fraction(v, i) for i, v in enumerate(counts[:-1], 1)) / n == Fraction(
+                row["mean"]
+            )
+            assert all(t["wins"] + t["ties"] + t["losses"] == n for t in row.get("comparisons", []))
+            hits.append(counts[0])
+        assert sum(hits) == first

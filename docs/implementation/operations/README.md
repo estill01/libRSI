@@ -21,7 +21,7 @@ in **Demonstrations**. Keep the host, session and viewer permissions separate.
 | The next decision in a long study | [Sessions](sessions.md), [paid rounds](rounds.md), [policy advice](policy.md), [information acquisition](inquiry.md) and [invention](invention.md) |
 | What improved, what it cost and what remained active | [Target qualification](recursion/targets.md), [paired checks](applications/panels.md), [later traffic](applications/followup.md) and [recursion pilot](recursion/application.md) |
 | Whether to invest in improving search | [Selector receipts](recursion/observer.md), [preregistered comparisons and sensitivity](recursion/README.md) and [direct cost controls](recursion/demo.md) |
-| What transfers across hosts | [Field evidence and independent review](transfer/README.md), [revocation and callback progress](transfer/measurement.md) |
+| What transfers across hosts | [Reversal on documentation links](retrieval/guides.md), [field evidence and independent review](transfer/README.md), [revocation and callback progress](transfer/measurement.md) |
 | Operating limits | [Persistence](performance/README.md), [application timing](performance/application.md), [retained history](performance/retained.md), [offline recordings](recordings/README.md) |
 | What has actually been checked | [Original criteria](evidence.md), [source qualification](qualification.md), [installed consumers](installed.md) and the per-task evidence in the graph |
 
