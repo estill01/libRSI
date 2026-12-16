@@ -1,0 +1,639 @@
+{
+  "basis": "generated",
+  "deployed": false,
+  "field_effect": "unmeasured",
+  "passed": false,
+  "schema": "librsi.measurement-study/v1",
+  "willing": {
+    "sponsor": 42,
+    "worker": 53
+  },
+  "windows": {
+    "first": {
+      "adaptive_minus": {
+        "buy": {
+          "losses": 73,
+          "mean": 22.10655737704918,
+          "missing_range": [
+            20.2578125,
+            23.4453125
+          ],
+          "paired_range": [
+            13.295081967213115,
+            31.360655737704917
+          ],
+          "wins": 41
+        },
+        "direct": {
+          "losses": 42,
+          "mean": 1.6475409836065573,
+          "missing_range": [
+            -0.4921875,
+            2.6953125
+          ],
+          "paired_range": [
+            -1.1147540983606556,
+            5.081967213114754
+          ],
+          "wins": 35
+        },
+        "lab": {
+          "losses": 29,
+          "mean": 7.573770491803279,
+          "missing_range": [
+            7.171875,
+            8.234375
+          ],
+          "paired_range": [
+            3.057377049180328,
+            12.598360655737705
+          ],
+          "wins": 37
+        },
+        "own": {
+          "losses": 31,
+          "mean": 2.8360655737704916,
+          "missing_range": [
+            0.640625,
+            3.828125
+          ],
+          "paired_range": [
+            0.45901639344262296,
+            5.909836065573771
+          ],
+          "wins": 46
+        },
+        "pair": {
+          "losses": 57,
+          "mean": 23.975409836065573,
+          "missing_range": [
+            22.0390625,
+            25.2265625
+          ],
+          "paired_range": [
+            16.639344262295083,
+            32.16393442622951
+          ],
+          "wins": 59
+        },
+        "sample": {
+          "losses": 55,
+          "mean": 4.040983606557377,
+          "missing_range": [
+            3.8515625,
+            3.8515625
+          ],
+          "paired_range": [
+            0.4016393442622951,
+            8.188524590163935
+          ],
+          "wins": 59
+        },
+        "stop": {
+          "losses": 64,
+          "mean": 28.008196721311474,
+          "missing_range": [
+            25.8828125,
+            29.0703125
+          ],
+          "paired_range": [
+            19.418032786885245,
+            37.02459016393443
+          ],
+          "wins": 52
+        },
+        "test": {
+          "losses": 37,
+          "mean": 2.0245901639344264,
+          "missing_range": [
+            0.8984375,
+            3.0234375
+          ],
+          "paired_range": [
+            0.00819672131147541,
+            4.139344262295082
+          ],
+          "wins": 41
+        }
+      },
+      "arms": {
+        "adaptive": {
+          "failed": 9,
+          "losses": 64,
+          "mean_absolute_error": 29.678022540983605,
+          "mean_error": -4.753073770491803,
+          "methods": {
+            "lab": 50,
+            "own": 40,
+            "sample": 4,
+            "stop": 6,
+            "test": 28
+          },
+          "net": 3417,
+          "outcomes": 122,
+          "severe": 2,
+          "spending": {
+            "cash": 611,
+            "delay": 244,
+            "funded": 72,
+            "labor": 108,
+            "received": 270
+          },
+          "unavailable": 6,
+          "unobserved_cost": 32
+        },
+        "buy": {
+          "failed": 0,
+          "losses": 16,
+          "mean_absolute_error": 26.62295081967213,
+          "mean_error": -7.770491803278689,
+          "methods": {
+            "buy": 44,
+            "stop": 84
+          },
+          "net": 720,
+          "outcomes": 122,
+          "severe": 16,
+          "spending": {
+            "cash": 444,
+            "delay": 0,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 0
+        },
+        "direct": {
+          "failed": 0,
+          "losses": 42,
+          "mean_absolute_error": 29.40983606557377,
+          "mean_error": -4.098360655737705,
+          "methods": {
+            "buy": 14,
+            "own": 82,
+            "stop": 32
+          },
+          "net": 3216,
+          "outcomes": 122,
+          "severe": 1,
+          "spending": {
+            "cash": 398,
+            "delay": 0,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 16
+        },
+        "lab": {
+          "failed": 13,
+          "losses": 41,
+          "mean_absolute_error": 21.39267418032787,
+          "mean_error": -3.7159323770491803,
+          "methods": {
+            "lab": 84,
+            "stop": 44
+          },
+          "net": 2493,
+          "outcomes": 122,
+          "severe": 2,
+          "spending": {
+            "cash": 731,
+            "delay": 336,
+            "funded": 128,
+            "labor": 200,
+            "received": 536
+          },
+          "unavailable": 6,
+          "unobserved_cost": 50
+        },
+        "own": {
+          "failed": 0,
+          "losses": 42,
+          "mean_absolute_error": 27.28688524590164,
+          "mean_error": -4.598360655737705,
+          "methods": {
+            "own": 96,
+            "stop": 32
+          },
+          "net": 3071,
+          "outcomes": 122,
+          "severe": 0,
+          "spending": {
+            "cash": 384,
+            "delay": 0,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 16
+        },
+        "pair": {
+          "failed": 0,
+          "losses": 13,
+          "mean_absolute_error": 12.327868852459016,
+          "mean_error": -3.6721311475409837,
+          "methods": {
+            "pair": 28,
+            "stop": 100
+          },
+          "net": 492,
+          "outcomes": 122,
+          "severe": 13,
+          "spending": {
+            "cash": 532,
+            "delay": 0,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 0
+        },
+        "sample": {
+          "failed": 27,
+          "losses": 58,
+          "mean_absolute_error": 28.466188524590162,
+          "mean_error": -6.195696721311475,
+          "methods": {
+            "sample": 112,
+            "stop": 16
+          },
+          "net": 2924,
+          "outcomes": 122,
+          "severe": 2,
+          "spending": {
+            "cash": 522,
+            "delay": 208,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 32
+        },
+        "stop": {
+          "failed": 0,
+          "losses": 0,
+          "mean_absolute_error": 0.0,
+          "mean_error": 0.0,
+          "methods": {
+            "stop": 128
+          },
+          "net": 0,
+          "outcomes": 122,
+          "severe": 0,
+          "spending": {
+            "cash": 0,
+            "delay": 0,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 0
+        },
+        "test": {
+          "failed": 0,
+          "losses": 53,
+          "mean_absolute_error": 25.205430327868854,
+          "mean_error": -0.9375,
+          "methods": {
+            "stop": 22,
+            "test": 106
+          },
+          "net": 3170,
+          "outcomes": 122,
+          "severe": 2,
+          "spending": {
+            "cash": 731,
+            "delay": 210,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 36
+        }
+      },
+      "best_control": "direct",
+      "passes": false
+    },
+    "shift": {
+      "adaptive_minus": {
+        "buy": {
+          "losses": 54,
+          "mean": 33.89344262295082,
+          "missing_range": [
+            29.3203125,
+            36.2578125
+          ],
+          "paired_range": [
+            24.991803278688526,
+            43.10655737704918
+          ],
+          "wins": 62
+        },
+        "direct": {
+          "losses": 30,
+          "mean": 9.754098360655737,
+          "missing_range": [
+            6.8125,
+            10.25
+          ],
+          "paired_range": [
+            1.2295081967213115,
+            17.991803278688526
+          ],
+          "wins": 48
+        },
+        "lab": {
+          "losses": 39,
+          "mean": 5.844262295081967,
+          "missing_range": [
+            5.0859375,
+            8.2734375
+          ],
+          "paired_range": [
+            -0.20491803278688525,
+            12.114754098360656
+          ],
+          "wins": 28
+        },
+        "own": {
+          "losses": 32,
+          "mean": 1.278688524590164,
+          "missing_range": [
+            -1.265625,
+            2.171875
+          ],
+          "paired_range": [
+            -6.622950819672131,
+            9.48360655737705
+          ],
+          "wins": 46
+        },
+        "pair": {
+          "losses": 62,
+          "mean": 11.10655737704918,
+          "missing_range": [
+            7.6015625,
+            14.5390625
+          ],
+          "paired_range": [
+            1.0327868852459017,
+            20.672131147540984
+          ],
+          "wins": 54
+        },
+        "sample": {
+          "losses": 45,
+          "mean": 1.1065573770491803,
+          "missing_range": [
+            -1.0859375,
+            1.9765625
+          ],
+          "paired_range": [
+            -7.459016393442623,
+            9.459016393442623
+          ],
+          "wins": 69
+        },
+        "stop": {
+          "losses": 72,
+          "mean": 10.942622950819672,
+          "missing_range": [
+            7.4453125,
+            14.3828125
+          ],
+          "paired_range": [
+            0.9262295081967213,
+            20.901639344262296
+          ],
+          "wins": 44
+        },
+        "test": {
+          "losses": 26,
+          "mean": 7.286885245901639,
+          "missing_range": [
+            4.6484375,
+            8.0859375
+          ],
+          "paired_range": [
+            -0.02459016393442623,
+            14.278688524590164
+          ],
+          "wins": 61
+        }
+      },
+      "arms": {
+        "adaptive": {
+          "failed": 8,
+          "losses": 72,
+          "mean_absolute_error": 56.533043032786885,
+          "mean_error": -21.818647540983605,
+          "methods": {
+            "lab": 50,
+            "own": 40,
+            "sample": 4,
+            "stop": 6,
+            "test": 28
+          },
+          "net": 1335,
+          "outcomes": 122,
+          "severe": 13,
+          "spending": {
+            "cash": 764,
+            "delay": 244,
+            "funded": 72,
+            "labor": 108,
+            "received": 270
+          },
+          "unavailable": 6,
+          "unobserved_cost": 70
+        },
+        "buy": {
+          "failed": 0,
+          "losses": 34,
+          "mean_absolute_error": 44.68852459016394,
+          "mean_error": -36.622950819672134,
+          "methods": {
+            "buy": 44,
+            "stop": 84
+          },
+          "net": -2800,
+          "outcomes": 122,
+          "severe": 34,
+          "spending": {
+            "cash": 444,
+            "delay": 0,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 0
+        },
+        "direct": {
+          "failed": 0,
+          "losses": 61,
+          "mean_absolute_error": 47.778688524590166,
+          "mean_error": -29.270491803278688,
+          "methods": {
+            "buy": 14,
+            "own": 82,
+            "stop": 32
+          },
+          "net": 145,
+          "outcomes": 122,
+          "severe": 12,
+          "spending": {
+            "cash": 398,
+            "delay": 0,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 16
+        },
+        "lab": {
+          "failed": 8,
+          "losses": 51,
+          "mean_absolute_error": 40.88498975409836,
+          "mean_error": -19.051997950819672,
+          "methods": {
+            "lab": 84,
+            "stop": 44
+          },
+          "net": 622,
+          "outcomes": 122,
+          "severe": 13,
+          "spending": {
+            "cash": 764,
+            "delay": 336,
+            "funded": 128,
+            "labor": 200,
+            "received": 536
+          },
+          "unavailable": 6,
+          "unobserved_cost": 80
+        },
+        "own": {
+          "failed": 0,
+          "losses": 61,
+          "mean_absolute_error": 38.15573770491803,
+          "mean_error": -20.10655737704918,
+          "methods": {
+            "own": 96,
+            "stop": 32
+          },
+          "net": 1179,
+          "outcomes": 122,
+          "severe": 0,
+          "spending": {
+            "cash": 384,
+            "delay": 0,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 16
+        },
+        "pair": {
+          "failed": 0,
+          "losses": 17,
+          "mean_absolute_error": 17.57377049180328,
+          "mean_error": -7.868852459016393,
+          "methods": {
+            "pair": 28,
+            "stop": 100
+          },
+          "net": -20,
+          "outcomes": 122,
+          "severe": 17,
+          "spending": {
+            "cash": 532,
+            "delay": 0,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 0
+        },
+        "sample": {
+          "failed": 28,
+          "losses": 70,
+          "mean_absolute_error": 46.22643442622951,
+          "mean_error": -20.326844262295083,
+          "methods": {
+            "sample": 112,
+            "stop": 16
+          },
+          "net": 1200,
+          "outcomes": 122,
+          "severe": 6,
+          "spending": {
+            "cash": 563,
+            "delay": 208,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 36
+        },
+        "stop": {
+          "failed": 0,
+          "losses": 0,
+          "mean_absolute_error": 0.0,
+          "mean_error": 0.0,
+          "methods": {
+            "stop": 128
+          },
+          "net": 0,
+          "outcomes": 122,
+          "severe": 0,
+          "spending": {
+            "cash": 0,
+            "delay": 0,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 0
+        },
+        "test": {
+          "failed": 0,
+          "losses": 69,
+          "mean_absolute_error": 46.298668032786885,
+          "mean_error": -23.265368852459016,
+          "methods": {
+            "stop": 22,
+            "test": 106
+          },
+          "net": 446,
+          "outcomes": 122,
+          "severe": 11,
+          "spending": {
+            "cash": 715,
+            "delay": 210,
+            "funded": 0,
+            "labor": 0,
+            "received": 0
+          },
+          "unavailable": 6,
+          "unobserved_cost": 40
+        }
+      },
+      "best_control": "sample",
+      "passes": false
+    }
+  }
+}

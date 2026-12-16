@@ -68,8 +68,9 @@ checks can proceed while independent owner decisions remain pending.
 
 [M18](graph.html#M18) asks what a new observation could change.
 [M19](graph.html#M19) separates the economics of receiving, sponsoring
-and contributing research. [M20](graph.html#M20) tests those forecasts
-and expenses under changing conditions on generated cases.
+and contributing research. [M20](graph.html#M20) [tests those forecasts
+and expenses](intelligence/measurement/README.md) under changing conditions
+on generated cases.
 
 ## Working in parallel
 

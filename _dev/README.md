@@ -42,6 +42,10 @@ The [installed change exercise](../docs/implementation/operations/intelligence/r
 uses a separately pinned review build. Keep historical builds unchanged.
 Use the [recipient supplement](../docs/implementation/operations/intelligence/recipients/qualification.md)
 to scope independent review.
+The [second review build](../docs/implementation/operations/intelligence/recipients/build-v2.json)
+adds research role appraisals and
+[the cost of a measurement](../docs/implementation/operations/intelligence/measurement/README.md).
+Keep the negative results when testing a successor.
 
 ### See an actual decision
 

@@ -3034,9 +3034,20 @@
       ],
       "acceptance": "Freeze and replay a synthetic comparison of buying, measuring, commissioning, local alternatives and stopping. Include a failed trial, a separately generated repeat measurement and unknown outcomes.",
       "verify": "Verify the charge ledger, matched differences by family, calibration, later losses, missing labels and sensitivity against the best eligible control with separate arithmetic. Leave field value open.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "Two installations agreed on the choices. Against the strongest control, the adaptive menu gained 1.65 then 1.11 ticks per observed batch. Both ranges crossed zero and severe losses increased. Retain the controls.",
+      "evidence": [
+        "docs/implementation/operations/intelligence/measurement/protocol.md",
+        "docs/implementation/operations/intelligence/measurement/catalog.py",
+        "docs/implementation/operations/intelligence/measurement/study.py",
+        "docs/implementation/operations/intelligence/measurement/choices-v1.json",
+        "docs/implementation/operations/intelligence/measurement/audit.py",
+        "docs/implementation/operations/intelligence/measurement/results-v1.json",
+        "docs/implementation/operations/intelligence/measurement/README.md",
+        "tests/test_intelligence_measurement_study.py::test_reader_preserves_unobserved_expense_and_the_adverse_result",
+        "tests/test_intelligence_measurement_study.py::test_price_for_a_trial_with_no_affordable_followup_has_zero_gross_value",
+        "tests/test_intelligence_measurement_study.py::test_independent_reader_rejects_edited_price_authority_order_and_response"
+      ]
     }
   ]
 }

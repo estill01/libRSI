@@ -73,7 +73,9 @@ the learned rule beat arrival order but trailed two simple controls.
 [price research for each participant](../../intelligence-demand.md#price-each-participants-decision),
 [compare a quote](../../intelligence-demand.md#check-the-price-against-a-rival)
 and [learn from measured actions](../../intelligence-demand.md#learn-from-a-measured-action)
-using separate price and evidence records. A [service studying its own
+using separate price and evidence records. In the [measurement study](intelligence/measurement/README.md)
+the full menu improved the observed total but increased severe losses.
+A [service studying its own
 ranking and storage](intelligence/improvement/README.md) can chain a
 protected veto or monitoring reversal into a new comparison. Follow the
 [recipient and host workstream](README.md#opportunity-discovery-and-improvement)

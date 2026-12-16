@@ -13,6 +13,13 @@ changed local requirements, repeated delivery, correction, revocation
 and withdrawal under one test operator. The [owner supplement](intelligence/recipients/qualification.md)
 covers the remaining independent adapter and benefit work.
 
+The [second installed build](intelligence/recipients/build-v2.json)
+reproduced [all fourteen decisions](intelligence/recipients/installed-v2.json).
+It also reproduced the notification and service improvement studies.
+Two installations generated identical choices for the [measurement
+study](intelligence/measurement/README.md). Its adaptive menu failed the
+registered comparison despite higher observed totals.
+
 ## Two-source transfer
 
 The [installed investigation](intelligence/transfer/README.md) tested
