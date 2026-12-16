@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+from librsi.discovery.issuer import Grant as IssuerGrant
+from librsi.discovery.issuer import LiveIssuer
 from librsi.discovery.knowledge import Catalog
 from librsi.exchange.portable import Receipt
 from librsi.identity import digest
@@ -96,7 +101,13 @@ def measure(name: str, *, forwarded: int, correct: int, size: int) -> Comparison
     )
 
 
-def capture(owner: Catalog, trial: Comparison, *, parents: tuple[str, ...] = ()) -> Product:
+def capture(
+    owner: Catalog,
+    trial: Comparison,
+    *,
+    parents: tuple[str, ...] = (),
+    audience: tuple[str, ...] | None = None,
+) -> Product:
     """Bind every input at capture. A new observation does not free the parents."""
     source = owner.profile in SOURCES
     name = "source" if source else "recipient"
@@ -128,7 +139,7 @@ def capture(owner: Catalog, trial: Comparison, *, parents: tuple[str, ...] = ())
         run_id=owner.profile,
         operations=("first-pass", "forward", "audit-labels"),
         parents=parents,
-        share_with=(PEER if source else "downstream",),
+        share_with=(PEER if source else "downstream",) if audience is None else audience,
         expires_at=EXPIRES,
         disclose=True,
         contribute=True,
@@ -162,7 +173,9 @@ def combine(products: dict[str, Product]) -> Pack:
     )
 
 
-def policy(actor: str, approved: set[str]) -> Callable[[Request], Grant | None]:
+def policy(
+    actor: str, approved: set[str], *, recipient: str = PEER
+) -> Callable[[Request], Grant | None]:
     """Synthetic preapproval for this exact set of manifests and actions only."""
 
     def resolve(q: Request) -> Grant | None:
@@ -171,7 +184,7 @@ def policy(actor: str, approved: set[str]) -> Callable[[Request], Grant | None]:
         local = q.destination == actor and q.action in {"inspect", "evaluate", "compose"}
         delivery = (
             actor in SOURCES
-            and q.destination == PEER
+            and q.destination == recipient
             and q.origin == actor
             and q.target == q.member
             and q.action in {"inspect", "evaluate", "disclose", "contribute", "deliver"}
@@ -183,9 +196,9 @@ def policy(actor: str, approved: set[str]) -> Callable[[Request], Grant | None]:
     return resolve
 
 
-def deliver(owner: Catalog, product: Product) -> bytes:
+def deliver(owner: Catalog, product: Product, *, destination: str = PEER) -> bytes:
     pack = Pack(members=(Member.product(owner.profile, product),))
-    resolve = policy(owner.profile, {pack.root})
+    resolve = policy(owner.profile, {pack.root}, recipient=destination)
     with Library(
         profile=owner.profile,
         catalogs=(owner,),
@@ -196,4 +209,28 @@ def deliver(owner: Catalog, product: Product) -> bytes:
         lib.register(
             pack, expected_root=pack.root, purpose=PURPOSE, products={product.root: product}
         )
-        return lib.deliver(pack.root, product, catalog=owner, purpose=PURPOSE, destination=PEER)
+        return lib.deliver(
+            pack.root, product, catalog=owner, purpose=PURPOSE, destination=destination
+        )
+
+
+def connect(name: str, hello: dict, *, destination: str, finding: str) -> LiveIssuer:
+    public = Ed25519PublicKey.from_public_bytes(bytes.fromhex(hello["verification_key"]))
+    grant = IssuerGrant(
+        issuer=name,
+        destination=destination,
+        purpose=PURPOSE,
+        revision="v1",
+        expires_at=EXPIRES,
+        roots=(finding,),
+    )
+
+    def send(raw: bytes) -> bytes:
+        print(json.dumps([name, raw.decode()]), flush=True)
+        return sys.stdin.buffer.readline().rstrip(b"\n")
+
+    def verify(raw: bytes, signature: bytes) -> bool:
+        public.verify(signature, raw)
+        return True
+
+    return LiveIssuer(grant, send=send, verify=verify, clock=clock)

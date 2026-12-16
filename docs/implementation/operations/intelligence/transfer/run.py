@@ -50,14 +50,22 @@ def installed(producer: Path, recipient: Path, wheel: Path) -> Row:
     return builds
 
 
-def run(producer: Path, recipient: Path, work: Path) -> Row:
+def run(
+    producer: Path,
+    recipient: Path,
+    work: Path,
+    *,
+    phases: tuple[str, ...] = PHASES,
+    writer: tuple[Path | str, ...] = (HERE / "producer.py",),
+    reader: tuple[Path | str, ...] = (HERE / "recipient.py",),
+) -> Row:
     """A fresh process on both sides for each phase. No shared database."""
     for role in ("producer", "recipient"):
         (work / role).mkdir()
     results = {}
-    for phase in PHASES:
+    for phase in phases:
         with subprocess.Popen(
-            [producer, "-IB", HERE / "producer.py", phase],
+            [producer, "-IB", *writer, phase],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             cwd=work / "producer",
@@ -66,7 +74,7 @@ def run(producer: Path, recipient: Path, work: Path) -> Row:
                 if source.stdin is None or source.stdout is None:
                     raise RuntimeError("Missing producer pipes")
                 subprocess.run(
-                    [recipient, "-IB", HERE / "recipient.py", phase],
+                    [recipient, "-IB", *reader, phase],
                     stdin=source.stdout,
                     stdout=source.stdin,
                     cwd=work / "recipient",

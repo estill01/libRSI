@@ -1,0 +1,107 @@
+{
+  "basis": "generated",
+  "phases": {
+    "correct": {
+      "active": [
+        "original",
+        "replication"
+      ],
+      "affected": [
+        "37e9f815f7ed52a6df33d736bbe5490bf1b0bfdd2d4f4272d7c6d61b9f5682c9",
+        "97fea6b97ed3dcc1e71bee18bfd9d14f1ed4e85e0402737a840ce901aa8a3c3e",
+        "bfcaf5ed881c896b7aa3d68ceccfebe488620855dc190213c59c4b30e53eec5e"
+      ],
+      "blocked": 3,
+      "history": "5f5237b9e82b45118210fa65bfb8ad3fec25181cdc363773f6b653b4d02d90cf",
+      "incoming_blocked": 2,
+      "reasons": [
+        "corrected",
+        "overlap"
+      ],
+      "retained_gain": 1560.0,
+      "state": "stale"
+    },
+    "narrow": {
+      "active": [
+        "original",
+        "replication"
+      ],
+      "affected": [
+        "37e9f815f7ed52a6df33d736bbe5490bf1b0bfdd2d4f4272d7c6d61b9f5682c9",
+        "97fea6b97ed3dcc1e71bee18bfd9d14f1ed4e85e0402737a840ce901aa8a3c3e",
+        "bfcaf5ed881c896b7aa3d68ceccfebe488620855dc190213c59c4b30e53eec5e"
+      ],
+      "blocked": 2,
+      "history": "5f5237b9e82b45118210fa65bfb8ad3fec25181cdc363773f6b653b4d02d90cf",
+      "incoming_blocked": 1,
+      "reasons": [
+        "not_current",
+        "overlap"
+      ],
+      "retained_gain": 1560.0,
+      "state": "stale"
+    },
+    "receive": {
+      "active": [
+        "original",
+        "replication",
+        "recipient"
+      ],
+      "affected": [
+        "37e9f815f7ed52a6df33d736bbe5490bf1b0bfdd2d4f4272d7c6d61b9f5682c9",
+        "97fea6b97ed3dcc1e71bee18bfd9d14f1ed4e85e0402737a840ce901aa8a3c3e",
+        "bfcaf5ed881c896b7aa3d68ceccfebe488620855dc190213c59c4b30e53eec5e"
+      ],
+      "blocked": 0,
+      "connected_groups": 1,
+      "history": "5f5237b9e82b45118210fa65bfb8ad3fec25181cdc363773f6b653b4d02d90cf",
+      "incoming_blocked": 0,
+      "reasons": [
+        "overlap"
+      ],
+      "retained_gain": 1560.0,
+      "source_groups": 2,
+      "state": "permitted"
+    },
+    "reopen": {
+      "active": [
+        "original",
+        "replication",
+        "recipient"
+      ],
+      "affected": [
+        "37e9f815f7ed52a6df33d736bbe5490bf1b0bfdd2d4f4272d7c6d61b9f5682c9",
+        "97fea6b97ed3dcc1e71bee18bfd9d14f1ed4e85e0402737a840ce901aa8a3c3e",
+        "bfcaf5ed881c896b7aa3d68ceccfebe488620855dc190213c59c4b30e53eec5e"
+      ],
+      "blocked": 0,
+      "history": "5f5237b9e82b45118210fa65bfb8ad3fec25181cdc363773f6b653b4d02d90cf",
+      "incoming_blocked": 0,
+      "reasons": [
+        "overlap"
+      ],
+      "retained_gain": 1560.0,
+      "state": "permitted"
+    },
+    "withdraw": {
+      "active": [
+        "replication"
+      ],
+      "affected": [
+        "37e9f815f7ed52a6df33d736bbe5490bf1b0bfdd2d4f4272d7c6d61b9f5682c9",
+        "97fea6b97ed3dcc1e71bee18bfd9d14f1ed4e85e0402737a840ce901aa8a3c3e",
+        "bfcaf5ed881c896b7aa3d68ceccfebe488620855dc190213c59c4b30e53eec5e"
+      ],
+      "blocked": 3,
+      "history": "5f5237b9e82b45118210fa65bfb8ad3fec25181cdc363773f6b653b4d02d90cf",
+      "incoming_blocked": 2,
+      "reasons": [
+        "corrected",
+        "overlap"
+      ],
+      "retained_gain": 1560.0,
+      "state": "stale"
+    }
+  },
+  "schema": "librsi.lineage.rehearsal/v1"
+}

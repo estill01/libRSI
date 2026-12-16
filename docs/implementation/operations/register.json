@@ -2218,7 +2218,12 @@
         "docs/implementation/operations/intelligence/qualification/rehearsal.py",
         "tests/test_intelligence_qualification.py::test_correction_preserves_the_warning_without_independent_credit",
         "tests/test_intelligence_qualification.py::test_offline_replay_cannot_establish_current_rights",
-        "tests/test_intelligence_qualification.py::test_loopback_rehearsal_uses_new_release_ids_and_isolated_roles"
+        "tests/test_intelligence_qualification.py::test_loopback_rehearsal_uses_new_release_ids_and_isolated_roles",
+        "docs/implementation/operations/intelligence/qualification/lineage.py",
+        "docs/implementation/operations/intelligence/qualification/lineage-pins-v1.json",
+        "docs/implementation/operations/intelligence/qualification/lineage-v1.json",
+        "tests/test_intelligence_qualification.py::test_lineage_preserves_direct_access_and_blocks_both_descendants",
+        "tests/test_intelligence_qualification.py::test_live_lineage_reopens_all_five_phases"
       ]
     },
     {

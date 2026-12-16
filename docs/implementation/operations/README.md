@@ -45,7 +45,10 @@ recipient verification, correction and restricted reuse. The [integration map](i
 reasoning, experiments, provider charges, prior knowledge and verification.
 Open [L1](graph.html#L1) and choose **Whole branch** for the new work.
 [L14](graph.html#L14) and [L15](graph.html#L15) require separate evidence
-from independently operated systems.
+from independently operated systems. Review the
+[installed controls](intelligence/transfer/README.md) and
+[matched acquisition results](intelligence/strategies/README.md)
+before using the [operator worksheet](intelligence/qualification/operators.md).
 
 ## Working in parallel
 

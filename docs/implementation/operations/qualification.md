@@ -30,7 +30,11 @@ The [private-registry rehearsal](intelligence/qualification/README.md)
 used two isolated clients and a third installation with the server extra.
 A recipient's synthetic sibling report prevented advice renewal. The
 correction retained the warning, and both versions became unavailable
-after contribution reconciliation. The [operator worksheet](intelligence/qualification/operators.md)
+after contribution reconciliation. A separate
+[two-generation check](intelligence/qualification/README.md#follow-two-generations-of-dependent-findings)
+blocked both dependent results when a source revoked the first author's
+access, while the final reader retained direct access to both originals.
+The [operator worksheet](intelligence/qualification/operators.md)
 keeps adapter approval and comparative field value open. The local
 controller cannot certify independence.
 

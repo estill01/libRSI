@@ -108,3 +108,36 @@ def test_loopback_rehearsal_uses_new_release_ids_and_isolated_roles(tmp_path: Pa
         assert row["package_root"] != saved["chain"][stage]["package_root"]
         assert row["publication_sha256"] == digest(row["publication"])
     assert list(tmp_path.iterdir()) == [bindings]
+
+
+def test_lineage_preserves_direct_access_and_blocks_both_descendants() -> None:
+    phases = json.loads((HERE / "lineage-v1.json").read_bytes())["phases"]
+    pins = json.loads((HERE / "lineage-pins-v1.json").read_bytes())
+    original, copy = "original", "replication"
+    assert phases["receive"]["source_groups"] == 2
+    assert phases["receive"]["connected_groups"] == 1
+    assert len({row["history"] for row in phases.values()}) == 1
+    packs = {pins[k]["pack"] for k in ("replication", "recipient", "downstream")}
+    for phase, row in phases.items():
+        assert set(row["affected"]) == packs
+        assert row["retained_gain"] == 1560
+        if phase in ("receive", "reopen"):
+            assert row["active"] == [original, copy, "recipient"]
+            assert row["blocked"] == row["incoming_blocked"] == 0
+            assert row["state"] == "permitted"
+        else:
+            assert row["state"] == "stale"
+            assert row["blocked"] == row["incoming_blocked"] + 1
+    assert phases["narrow"]["active"] == phases["correct"]["active"] == [original, copy]
+    assert phases["narrow"]["blocked"] == 2 and "not_current" in phases["narrow"]["reasons"]
+    assert phases["correct"]["blocked"] == 3 and "corrected" in phases["correct"]["reasons"]
+    assert phases["withdraw"]["blocked"] == 3 and phases["withdraw"]["active"] == [copy]
+
+
+@pytest.mark.slow
+def test_live_lineage_reopens_all_five_phases(tmp_path: Path) -> None:
+    output = subprocess.check_output(
+        [sys.executable, "-IB", str(HERE / "lineage.py")], cwd=tmp_path, timeout=150
+    )
+    assert output == (HERE / "lineage-v1.json").read_bytes()
+    assert not list(tmp_path.iterdir())

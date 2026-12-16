@@ -110,3 +110,48 @@ For local development with the server extra, `python -IB "$dir/rehearsal.py"
 --development` exercises separate processes on one installation. The
 archive records no installed builds in that mode. The installed reader
 refuses it. See the [focused checks](../../../../../tests/test_intelligence_qualification.py).
+
+## Follow two generations of dependent findings
+
+The [lineage check](lineage.py) uses two isolated client installations and
+the same original tariff as the [installed transfer](../transfer/README.md).
+The expanded audience changes the original native findings. Use the
+[separate pins](lineage-pins-v1.json) for this scenario. Each source has
+its own catalog and signing key. The two sources and the first derivative
+author run on one installation. The downstream reader runs on the other.
+One controller provisions the verification keys on local pipes at startup.
+All roles restart between phases.
+
+The first author receives two original measurements and contributes a fresh
+eight-pair comparison, binding both parents before capture. The reader
+needs its own current access to **each original** and a fresh response from
+`Library.respond_derivative`. It checks the two independent sources on
+their own. Adding a shared descendant connects the two evidence groups.
+The full manifest thus counts as one group and never increases support.
+The reader measures eight new pairs and binds its own local result to
+all three inputs.
+
+| Phase | Findings offered by live issuers | Blocked in incoming pack | Blocked including local result |
+| --- | --- | ---: | ---: |
+| Receive and reopen | Both originals and first derivative | 0 | 0 |
+| Revoke one original's grant to the first author only | Both originals | 1 | 2 |
+| Receive an authenticated correction notice in the local harness | Both original grants still answer | 2 | 3 |
+| Withdraw the corrected original at its source | Unaffected replication | 2 | 3 |
+
+The correction identifies a different, twelve-pair product. It replaces
+neither the reader's historical measurements nor its current approvals.
+The trusted controller conveys the correction. Operators must authenticate
+such notices separately in the field. The reader replays its historical
+gain of 1,560 microUSD per batch throughout, even after further use is
+blocked. No real deployment or independent qualification follows.
+
+Run with the two clients and wheel prepared above. Omitting all three
+arguments gives a development replay on one installation. The
+[stable output](lineage-v1.json) contains no build approval.
+
+```bash
+"$work/recipient/bin/python" -IB "$dir/lineage.py" \
+  --producer "$work/producer/bin/python" --recipient "$work/recipient/bin/python" \
+  --wheel "$wheel" > "$work/lineage.json"
+cmp "$dir/lineage-v1.json" "$work/lineage.json"
+```

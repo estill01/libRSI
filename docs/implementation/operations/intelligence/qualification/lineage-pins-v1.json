@@ -1,0 +1,25 @@
+{
+  "original": {
+    "product": "9c023d6b3723a0d4abdb62534c56f91e76bcf68230bdb4843e630ec018393bab",
+    "finding": "dc5fdc6a103ad572d547e2ab699e9f9b4ccefe609d3b46a1775fed349e98f238"
+  },
+  "replication": {
+    "product": "ef62b0621bbff38df0056cee98c6a1b19683e8f9ebc16030f0948f6ce8e50018",
+    "finding": "c504a257fffe40c06db4a49cfc6520ee199de2882488c94aaa7ca3e14499664e",
+    "pack": "bfcaf5ed881c896b7aa3d68ceccfebe488620855dc190213c59c4b30e53eec5e"
+  },
+  "recipient": {
+    "product": "3a73bad9746cf08deee99da27b763aed72df94d3485ca59933de868a32954833",
+    "finding": "a48e29dca1911b9c977d6f386c07e59ebba54c47ccb66937623adc4de57e7feb",
+    "pack": "37e9f815f7ed52a6df33d736bbe5490bf1b0bfdd2d4f4272d7c6d61b9f5682c9"
+  },
+  "downstream": {
+    "product": "8042e548a672941b1d79bc2abd6502fd81b87796fab0a67b52a23545c893b047",
+    "finding": "49c678c0448c3bc5a6c932fbfacb87e0183d0ad7dd9d6403d19a97b7c264f8eb",
+    "pack": "97fea6b97ed3dcc1e71bee18bfd9d14f1ed4e85e0402737a840ce901aa8a3c3e"
+  },
+  "correction": {
+    "product": "56b9e89cdc56bab03f5b310f0d940d0572dc34365566b334b1ea7dce5fb50a9f",
+    "finding": "96ba9d37be0df5d56f963f5729558d1ca003a1e1dd0ef9ce3e1f37882686c390"
+  }
+}

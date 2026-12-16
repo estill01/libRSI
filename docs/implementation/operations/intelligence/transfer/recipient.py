@@ -7,9 +7,7 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-
-from librsi.discovery.issuer import Grant, LiveIssuer
+from librsi.discovery.issuer import LiveIssuer
 from librsi.discovery.knowledge import Catalog
 from librsi.intelligence.composition import Library, Member, Pack
 from librsi.intelligence.production import Product
@@ -27,6 +25,7 @@ from experiment import (  # noqa: E402
     check,
     clock,
     combine,
+    connect,
     measure,
     meter,
     policy,
@@ -34,28 +33,6 @@ from experiment import (  # noqa: E402
 
 PINS = json.loads((HERE / "pins-v1.json").read_bytes())
 PACK = PINS["pack"]
-
-
-def connect(name: str, hello: dict) -> LiveIssuer:
-    public = Ed25519PublicKey.from_public_bytes(bytes.fromhex(hello["verification_key"]))
-    grant = Grant(
-        issuer=name,
-        destination=PEER,
-        purpose=PURPOSE,
-        revision="v1",
-        expires_at=EXPIRES,
-        roots=(PINS[name]["finding"],),
-    )
-
-    def send(raw: bytes) -> bytes:
-        print(json.dumps([name, raw.decode()]), flush=True)
-        return sys.stdin.buffer.readline().rstrip(b"\n")
-
-    def verify(raw: bytes, signature: bytes) -> bool:
-        public.verify(signature, raw)
-        return True
-
-    return LiveIssuer(grant, send=send, verify=verify, clock=clock)
 
 
 def refusal_checks(first: LiveIssuer, other: LiveIssuer) -> dict:
@@ -248,7 +225,10 @@ def reconsider(phase, peer, lib, issuers, approved):
 
 def main(phase: str) -> None:
     hello = json.loads(sys.stdin.buffer.readline())
-    issuers = tuple(connect(name, hello[name]) for name in SOURCES)
+    issuers = tuple(
+        connect(name, hello[name], destination=PEER, finding=PINS[name]["finding"])
+        for name in SOURCES
+    )
     approved = {PACK}
     resolve = policy(PEER, approved)
     with (
