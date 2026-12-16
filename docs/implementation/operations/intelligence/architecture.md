@@ -172,6 +172,10 @@ activity and an owner-priced menu. Keep each choice with its existing owner.
 1. A local application names the objective, target revision, baseline,
    desired change and horizon. A bottleneck's share of activity alone
    cannot estimate savings. Preserve observations that contradict the goal.
+   A [local meter](../../../intelligence-demand.md#use-a-local-sum-and-count)
+   can provide a sum and count. One observed window supports a mean.
+   A per-case guarantee or a claim of independent replication needs
+   additional evidence.
 2. The application can search locally, receive authorized metadata or
    explicitly approve a narrow public interest. Keep personal evidence,
    budgets, questions and bindings private. A lead can arrive before a

@@ -3076,9 +3076,16 @@
       ],
       "acceptance": "Derive a primary mean from one locally admitted development window of integer readings at a known scale. Commit its source, target, units, count and missing evidence. Keep repeated samples distinct from independent support.",
       "verify": "Check exact threshold decisions, a changed reading, withdrawn or incomplete data, negative values, unknown failures, protected per-case rules and refusal to mix inputs. Preserve prior commitments.",
-      "state": "planned",
-      "effect": "Pending a focused check.",
-      "evidence": []
+      "state": "checked",
+      "effect": "An admitted sum and count yield one measured window. A changed source or target invalidates the binding. Unknown failures, incomplete coverage and per-case constraints remain open. The host owns current authorization.",
+      "evidence": [
+        "src/librsi/intelligence/demand/_needs.py",
+        "docs/intelligence-demand.md",
+        "tests/test_intelligence_demand_meters.py::test_one_aggregate_preserves_the_exact_mean_and_counts_once",
+        "tests/test_intelligence_demand_meters.py::test_meter_threshold_uses_the_fraction_before_display_rounding",
+        "tests/test_intelligence_demand_meters.py::test_a_mean_does_not_settle_constraints_or_missing_observations",
+        "tests/test_intelligence_demand_meters.py::test_rebind_the_measurement_after_a_change_and_never_mix_sources"
+      ]
     },
     {
       "id": "M22",

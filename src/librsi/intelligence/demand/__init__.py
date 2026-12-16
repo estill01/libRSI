@@ -6,7 +6,7 @@ from ._followup import Outcome, Realization, Window, episode, followup
 from ._information import Information, Scenario, information
 from ._leads import Check, Interest, Lead, Match, Permit, Scan, disclose, scan
 from ._menu import Alternative, PriceLimit, commission, compare, price_limit
-from ._needs import Demand, Requirement, Target, derive
+from ._needs import Demand, MeanWindow, Requirement, Target, derive
 
 __all__ = [
     "Alternative",
@@ -20,6 +20,7 @@ __all__ = [
     "Interest",
     "Lead",
     "Match",
+    "MeanWindow",
     "Outcome",
     "Permit",
     "Preview",

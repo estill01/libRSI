@@ -47,6 +47,45 @@ for a method when there is a supported shortfall. An explicit request can
 also open an investigation. Each local requirement binds one subject to the
 exact demand. Only a separately authorized projection may leave the client.
 
+## Use a local sum and count
+
+Some meters keep a running total and discard individual records. An
+authorized application can issue a `MeanWindow` for one development
+window. For example, a queue recorded 240 reads across 20 requests.
+The operator also checked coverage and the absence of failed requests.
+
+```python
+from librsi.intelligence.demand import MeanWindow
+
+meter = MeanWindow(
+    target=target.root, source=digest("admitted-window-18"),
+    metric="work", unit="reads", total=240, samples=20,
+    complete=True, failures=0,
+)
+measured = derive(target, mean=meter)
+assert (measured.observed, measured.gap, measured.support) == (12, 4, 1)
+assert derive(target, mean=meter, minimum_support=2).status == "unresolved"
+```
+
+`source` commits to the actual private measurement, its revision and
+authority. `target` includes the criterion, owner, unit and incumbent.
+The host verifies both before use, stops on withdrawal and supplies fresh
+identities for subsequent windows. Never disclose these identifiers as
+public topics. Keep authored goals, prior revisions, delegation, conflicting
+priorities and deadlines with the owner. Where those facts matter, bind
+them through `Target.criterion`. An inferred need can follow a declared
+goal. A meter with no target requires an owner decision before comparison.
+
+The primary mean is `total / (scale * samples)`. Supply an integer sum of
+the scaled readings. A sum and count give one measured window, regardless
+of the number of samples. `minimum_support` cannot certify independent
+examples from that count. The meter must apply any required minimum
+sample size itself. A zero count has no mean. Omit the window in that case.
+With the defaults, coverage and failures remain unknown. Preserve secondary
+metrics and per-case guarantees as open questions. Use only one source
+at a time and keep the resulting gap separate from the benefit of a
+proposed action.
+
 ## Notice a new lead
 
 ```python

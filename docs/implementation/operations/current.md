@@ -59,6 +59,9 @@ describes the independent evidence still required for L14 and L15.
 
 For opportunities discovered before a product is known, [derive a private
 need and rescan incoming leads](../../intelligence-demand.md). A client can
+[use a local sum and count](../../intelligence-demand.md#use-a-local-sum-and-count)
+when individual records are unavailable. Each such window counts once
+and leaves per-case requirements open. The client can also
 [supply a hosted check](../../intelligence-demand.md#receive-an-interpretation-without-installing-a-knowledge-service)
 without installing the service locally. Compare complete appraisals,
 including commissioning and stopping, before proposing a brief.

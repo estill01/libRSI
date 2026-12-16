@@ -57,6 +57,47 @@ class Target:
         return digest({"schema": "librsi.target-demand/v1", **asdict(self)})
 
 
+@dataclass(frozen=True, slots=True, kw_only=True, repr=False)
+class MeanWindow:
+    """One private development window, when the host keeps only a sum and count.
+
+    The host binds the admitted measurement to its source revision and the
+    exact target. The mean is total / (scale * samples) in the target unit.
+    Missing coverage or failure information leaves an open evidence need.
+    """
+
+    target: str
+    source: str
+    metric: str
+    unit: str
+    total: int
+    samples: int
+    scale: int = 1
+    complete: bool = False
+    failures: int | None = None
+    role: str = "development"
+
+    def __post_init__(self) -> None:
+        _pin(self.target)
+        _pin(self.source)
+        _name(self.metric)
+        _name(self.unit)
+        if self.role != "development" or type(self.complete) is not bool:
+            raise ValueError("supply a development window and explicit coverage")
+        if type(self.total) is not int or abs(self.total) >= 2**53:
+            raise ValueError("supply a bounded integer total")
+        if any(type(n) is not int or not 0 < n < 2**53 for n in (self.samples, self.scale)):
+            raise ValueError("supply a positive sample count and scale")
+        if self.failures is not None and (
+            type(self.failures) is not int or not 0 <= self.failures <= self.samples
+        ):
+            raise ValueError("failure count outside the window")
+
+    @property
+    def root(self) -> str:
+        return digest({"schema": "librsi.mean-window/v1", **asdict(self)})
+
+
 @dataclass(frozen=True, slots=True)
 class Requirement:
     """One private question suggested by a gap. Never a disclosure projection."""
@@ -122,14 +163,15 @@ def derive(
     observations: Sequence[Observation] = (),
     *,
     opportunity: Opportunity | None = None,
+    mean: MeanWindow | None = None,
     minimum_support: int = 1,
     explore: bool = False,
 ) -> Demand:
     """Describe a shortfall, hard failure, satisfied goal or open question.
 
-    Use a ranked activity window OR development observations. An explicit
-    search without observations has no measured benefit. Never price a lead
-    from its fraction of activity.
+    Choose one source of evidence. A meter total supports one observed
+    window, regardless of its sample count. An explicit search without
+    observations has no measured benefit.
     """
     if type(target) is not Target:
         raise TypeError("supply one private target")
@@ -145,8 +187,8 @@ def derive(
     pin = None
     rows = tuple(observations)
     if opportunity is not None:
-        if type(opportunity) is not Opportunity or rows:
-            raise ValueError("use one ranked activity or development observations")
+        if type(opportunity) is not Opportunity or rows or mean is not None:
+            raise ValueError("choose one measurement source")
         support = opportunity.outer_calls
         value = _activity(opportunity, metric)
         pin = digest(
@@ -160,10 +202,24 @@ def derive(
         )
         if opportunity.dropped:
             missing.add("dropped")
-        missing.update(needed - {metric})
-        # An average cannot establish a per-case constraint, even on the same metric.
-        if objective.rules:
-            missing.add("case_constraints")
+    elif mean is not None:
+        if rows:
+            raise ValueError("choose one measurement source")
+        if type(mean) is not MeanWindow or (mean.target, mean.metric, mean.unit) != (
+            target.root,
+            metric,
+            target.unit,
+        ):
+            raise ValueError("match the meter window to this target, metric and unit")
+        support = 1
+        pin = mean.root
+        value = Fraction(mean.total, mean.samples * mean.scale)
+        if not mean.complete:
+            missing.add("coverage")
+        if mean.failures is None:
+            missing.add("outcome:failure")
+        elif mean.failures:
+            guards.add("failure")
     elif rows:
         if any(type(o) is not Observation or o.role != "development" for o in rows):
             raise TypeError("supply development observations")
@@ -185,6 +241,11 @@ def derive(
             value = direction * ranked[int(bool(objective.constraints))]
     else:
         support = 0
+    if opportunity is not None or mean is not None:
+        missing.update(needed - {metric})
+        # An average cannot establish a per-case constraint, even on the same metric.
+        if objective.rules:
+            missing.add("case_constraints")
     if support < minimum_support:
         missing.add("support")
     gap = None if value is None else max(Fraction(), direction * (_units(target.desired) - value))
