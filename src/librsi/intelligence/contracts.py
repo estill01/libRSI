@@ -175,8 +175,6 @@ class Reply(_Message):
             raise ValueError("unknown reply status")
         object.__setattr__(self, "actual", _meters(self.actual))
         object.__setattr__(self, "content", _payload(self.content))
-        if (self.status == "answered") != bool(self.content):
-            raise ValueError("only an answer can include content")
 
     def bind(self, request: Question) -> None:
         """Bind a bill before validating a proposal so rejected work remains payable."""
@@ -189,6 +187,8 @@ class Reply(_Message):
         self, request: Question, *, check: Callable[[Mapping[str, Any]], bool] | None = None
     ) -> None:
         self.bind(request)
+        if (self.status == "answered") != bool(self.content):
+            raise ValueError("only an answer can include content")
         if self.expires_at > request.expires_at:
             raise ValueError("a reply cannot extend the request lifetime")
         if self.status != "answered":

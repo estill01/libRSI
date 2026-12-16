@@ -22,6 +22,7 @@ from ..identity import FrozenMap, digest
 from ..resources.allocation import _display, _price
 from ..sessions.policies import Policy
 from .contracts import _names as _source_names
+from .contracts import _pin
 
 __all__ = ["Offer", "PolicyBinding", "Selection", "choose"]
 
@@ -174,9 +175,13 @@ class Selection:
     margin: float
     max_delay: float | None
     policy: FrozenMap
+    binding: str | None = None
 
     def to_dict(self) -> Row:
-        return {"schema": _SCHEMA, **_body(self)}
+        body = _body(self)
+        if self.binding is None:
+            body.pop("binding")
+        return {"schema": _SCHEMA, **body}
 
     @property
     def root(self) -> str:
@@ -196,6 +201,7 @@ class Selection:
                 margin=self.margin,
                 delay_price=self.delay_price,
                 max_delay=self.max_delay,
+                binding=self.binding,
             )
             status = self.policy["status"]
             if status != "unconfigured":
@@ -242,6 +248,7 @@ class Selection:
                 margin=document["margin"],
                 delay_price=document["delay_price"],
                 max_delay=document["max_delay"],
+                binding=document.get("binding"),
                 policy=policy,
             )
         except (KeyError, TypeError, AttributeError) as error:
@@ -271,7 +278,7 @@ class Selection:
             {
                 "protocol": _SCHEMA,
                 "regime": digest(self.context),
-                "menu": digest([routes, self.delay_price, self.margin]),
+                "menu": digest([routes, self.delay_price, self.margin, self.max_delay]),
             }
         )
         return features, quotes
@@ -519,6 +526,7 @@ def choose(
     margin: float = 0,
     max_delay: float | None = None,
     policy: PolicyBinding | None = None,
+    binding: str | None = None,
 ) -> Selection:
     """Select under current owner limits. Refresh authority before any effect."""
     _amount(available)
@@ -562,6 +570,7 @@ def choose(
         margin,
         max_delay,
         FrozenMap({"status": "unconfigured", "changed": False}),
+        _pin(binding) if binding is not None else None,
     )
     if policy is None:
         return result

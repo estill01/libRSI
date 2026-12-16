@@ -82,7 +82,7 @@ def test_untrusted_content_cannot_replace_host_policy():
     with pytest.raises(ValueError, match="unsupported fields"):
         replace(a, content={**a.content, "approval": True}).validate(q)
     with pytest.raises(ValueError, match="only an answer"):
-        replace(a, status="denied")
+        replace(a, status="denied").validate(q)
     with pytest.raises(ValueError, match="unknown reply"):
         replace(a, status="adopted")
     with pytest.raises(ValueError, match="failed local"):

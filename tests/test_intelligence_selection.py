@@ -199,11 +199,11 @@ def test_realized_calibration_keeps_failures_censored_and_history_local() -> Non
     assert _select(available=0).episode(run_id="none", cost=0).status == "stopped"
 
 
-def _train(memory: ResearchMemory, ledger: Ledger) -> ResearchPolicy:
+def _train(memory: ResearchMemory, ledger: Ledger, **options: Any) -> ResearchPolicy:
     # Same authorized sources, different prior estimates. No outcome is supplied
     # for a source that the application did not actually use on a given job.
-    ordinary = _select()
-    combined = _select(LOCAL, MODEL, replace(COMBINED, benefit=25))
+    ordinary = _select(**options)
+    combined = _select(LOCAL, MODEL, replace(COMBINED, benefit=25), **options)
     for i in range(3):
         memory.record(ordinary.episode(run_id=f"local-{i}", before=0, after=6, cost=2))
         memory.record(combined.episode(run_id=f"trial-{i}", before=0, after=15, cost=3))
@@ -214,11 +214,16 @@ def _train(memory: ResearchMemory, ledger: Ledger) -> ResearchPolicy:
 
 
 def _qualify(
-    memory: ResearchMemory, policy: ResearchPolicy, ledger: Ledger, name: str, horizon: int
+    memory: ResearchMemory,
+    policy: ResearchPolicy,
+    ledger: Ledger,
+    name: str,
+    horizon: int,
+    **options: Any,
 ) -> dict[str, Any]:
     # Deliberately simple values exercise the independent controls, not utility
     # in a field deployment. Each arm is charged its quoted upper bound.
-    menu = _select()
+    menu = _select(**options)
     tasks = [menu.task(task_id=f"{name}-{i}", adaptive="model", transfer="stop") for i in range(12)]
     scores = {"local": 4, "model": 1, "combined": 10, "stop": 0}
     return memory.qualify(
@@ -295,6 +300,7 @@ def test_approval_costs_context_component_repricing_and_retirement(tmp_path: Pat
             ),
             _select(LOCAL, MODEL, replace(COMBINED, blocked=("revoked",)), policy=pin),
             _select(available=2, policy=pin),
+            _select(max_delay=0.01, policy=pin),
         ]:
             check.validate()
             assert check.choice == "local" and check.policy["status"] == "abstained"
@@ -395,3 +401,69 @@ def test_successor_must_pay_to_beat_the_approved_selector() -> None:
             binding = PolicyBinding(memory, SCOPE, PINS, proposal.root)
             assert _select(*menu, policy=binding).choice == winner
         assert _select(*menu, policy=replace(binding, expected=revisions[0])).choice == "local"
+
+
+def test_live_retirement_between_selection_and_delivery_stops_use(tmp_path: Path) -> None:
+    from librsi.intelligence.contracts import Question, Reply, adapter
+    from librsi.intelligence.dispatch import Advisor, Consent, Route
+
+    training = Ledger(Budget(evaluations=64, compute_units=150))
+    with ResearchMemory(tmp_path / "policy.sqlite", profile=SCOPE, clock=lambda: 1) as memory:
+
+        def handle(q: Question) -> Reply:
+            assert q.sources == COMBINED.sources
+            report = memory.monitor(
+                scope=SCOPE,
+                dependencies=PINS,
+                expected=policy.root,
+                task_id="shift",
+                gain=-1,
+                cost=3,
+            )
+            assert report["retired"]
+            return Reply(
+                request_root=q.root,
+                status="answered",
+                content={"reference": "x"},
+                actual={"cost_usd": 2, "model_calls": 1, "tokens": 4},
+                expires_at=90,
+            )
+
+        routes = [
+            Route(
+                offer=o,
+                send=adapter(handle),
+                contract="ideas/v1",
+                fields=(),
+                stages=("retrieval",),
+                terms=digest(o.name),
+                expires_at=100,
+                components=("model", "knowledge") if o is COMBINED else (),
+                limits={"model_calls": 1, "tokens": 4} if o is not LOCAL else {},
+            )
+            for o in (LOCAL, MODEL, COMBINED)
+        ]
+        baseline = Advisor(
+            routes, ledger=Ledger(Budget(max_cost_usd=7)), authorize=lambda r, s: None
+        )
+        context = baseline.research_context("retrieval", CONTEXT)
+        policy = _train(memory, training, context=context)
+        assert _qualify(memory, policy, training, "qualified", 80, context=context)["qualified"]
+        memory.approve("qualified", approval_id="approved", expires_at=100)
+        pin = PolicyBinding(memory, SCOPE, PINS, policy.root)
+        advisor = Advisor(
+            routes,
+            ledger=Ledger(Budget(max_cost_usd=7)),
+            policy=pin,
+            clock=lambda: 1,
+            authorize=lambda r, s: Consent(r.root, "owner", 100, ("consult", "disclose", "spend")),
+        )
+        result = advisor.consult(
+            "retrieval", {}, operation_id="plan", context=CONTEXT, check=lambda x: True
+        )
+        assert result.receipt.selection.choice == "combined"
+        assert result.receipt.status == "revoked"
+        assert advisor.ledger.usage["cost_usd"] == 2
+        with pytest.raises(PermissionError):
+            result.read()
+        assert advisor.preview("retrieval", {}, context=CONTEXT).choice == "local"

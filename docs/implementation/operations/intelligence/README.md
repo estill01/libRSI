@@ -30,7 +30,15 @@ computational understanding (L6), source selection (L7) and incoming
 opportunities (L9) independently. Funding and dispatch (L4) join messages
 to selection. The application adapters (L5), policy evidence (L8), qualified
 findings (L10) and operator view (L11) feed the complete investigation
-(L12) and matched study (L13). See the graph for exact predecessors.
+(L12) and matched study (L13).
+
+The producer and recipient path joins this same investigation. In parallel
+with L5 and L11, [L16](../graph.html#L16) binds a finding to measurements
+and a qualified interpretation. L17 checks combinations for shared evidence,
+contradictions and omissions. L18 traces every authorization and dependency
+across restarts. L19 follows the result into the operator view. L12 uses
+both owners and retains the outcome after an upstream change. See the graph
+for exact predecessors.
 
 The named tests on L1 ran against the unmodified `57e53f6` Python sources.
 Nine checks passed, including a dispute that expires, a policy that cannot

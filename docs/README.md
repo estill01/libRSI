@@ -121,6 +121,7 @@ or [submit goals](goal-intake.md) through a registered [HTTP or MCP service](ser
 
 ## Choose optional intelligence
 
+- [Try a governed consultation](intelligence.md) and check what crossed the boundary.
 - [Compare sources after costs](intelligence-selection.md), learn from outcomes
   and qualify the next selection policy.
 - [Request structured advice](intelligence-contracts.md) or
