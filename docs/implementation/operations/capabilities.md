@@ -1,6 +1,6 @@
 # Capability inventory at the start of the operational integration phase
 
-[Current progress and limitations](README.md) · [Dependency graph](graph.html) · [Architecture contract](../architecture-contract.md) · [Development handoff](../../../_dev/README.md)
+[Current capability guide](current.md) · [Implementation status](README.md) · [Dependency graph](graph.html) · [Architecture contract](../architecture-contract.md) · [Development handoff](../../../_dev/README.md)
 
 This is a source-level baseline at [7638323](https://github.com/estill01/libRSI/tree/7638323805c6745c4d285b11ef3a14f3474fcf68). Use the current tracker for successor evidence. The classifications cover each stated scope and the links pin the corresponding bodies or experimental records. A recorded test of an interface cannot establish general effectiveness.
 

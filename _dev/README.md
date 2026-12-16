@@ -2,11 +2,12 @@
 
 **Start on `main`.** This directory brings the development reports and project history together for contributors working from a new machine or account. The implementation, tests and evidence are already in the repository. No files from the original cloud workspace are required.
 
-[Executive brief · PDF](reports/libRSI-exchange-brief.pdf) · [Detailed review · Markdown](../docs/implementation/exchange/README.md) · [Current implementation register](../docs/implementation/program.md) · [Exchange follow-up](../docs/implementation/exchange/register.json)
+[Executive brief · PDF](reports/libRSI-exchange-brief.pdf) · [Detailed review · Markdown](../docs/implementation/exchange/README.md) · [Original implementation register](../docs/implementation/program.md) · [Exchange follow-up](../docs/implementation/exchange/register.json)
 
 ## Start with the current framework
 
-Read the [capability inventory](../docs/implementation/operations/capabilities.md),
+Read the [current guide](../docs/implementation/operations/current.md),
+[pinned capability inventory](../docs/implementation/operations/capabilities.md),
 [work tracker](../docs/implementation/operations/README.md) and
 [interactive dependency graph](../docs/implementation/operations/graph.html).
 The history below describes the original Exchange handoff. Later work includes
@@ -18,11 +19,35 @@ demonstration catalog. Follow a matching fixture into the native workflow,
 including its decision, accounting, authority and persistence, before proposing
 new infrastructure.
 
+### See an actual decision
+
+Follow [the ordinary host](../docs/observatory.md#inspect-an-application)
+through its saved 16 steps before using any demonstration. Look for a
+training mean of 2.5 on the baseline, a second strategy with zero training
+error, the independent review and the reuse of shadow cases. Check the
+adopted snapshot with the owner. In the [model study](../docs/implementation/operations/generation/typed-results.md),
+two proposals won every training case and still fell short. Preserve both
+decisions when improving how the system explains itself.
+
+Use the [existing agent interfaces](../docs/implementation/operations/interfaces.md)
+for a new consumer. Consult [the evidence ledger](../docs/implementation/operations/qualification.md)
+for checked revisions and [the work graph](../docs/implementation/operations/graph.html)
+for prerequisites. A saved journal or demo outcome cannot close an independent
+field or release gate. In particular, [E2E-009](../docs/implementation/operations/recursion/README.md)
+still depends on the comparator, and [T-13 and T-14](../docs/implementation/operations/transfer/README.md)
+require independent input before T-15 can decide scope. O-36 needs an authorized
+operating environment.
+
+Keep public library improvements optional, provider neutral and MIT licensed.
+Prefer an adapter over a second lifecycle when a host wants to expose its
+own cost schedule, evaluator, reasoning engine or remote control. Do not
+publish private journals, provider credentials or unpublished workspace files.
+
 ## Continue from another account
 
 Give the next collaborator this instruction.
 
-> Open the public repository estill01/libRSI on main and read _dev/README.md. Check the current Git revision and any newer work before editing. Start with docs/implementation/operations/README.md and its capability inventory. Use docs/implementation/program.json plus docs/implementation/exchange/register.json to locate the relevant requirements, source and tests. Preserve historical measurements. Follow AGENTS.md and docs/testing.md for focused validation. Record the changes, tests and commit for the next handoff.
+> Open the public repository estill01/libRSI on main and read _dev/README.md. Check the current Git revision and any newer work before editing. Follow docs/implementation/operations/README.md and current.md to a matching public workflow. Inspect its original evidence and current limits. Use the original, Exchange and transfer registers plus the operational graph to find requirements, source and tests. Preserve historical measurements. Follow AGENTS.md and docs/testing.md for focused validation. Record the changes, tests and commit for the next handoff.
 
 For a fresh local checkout that skips the large download archive, run
 
@@ -78,12 +103,19 @@ The exact source checkpoints before adding this handoff directory are [Discovery
 
 The [archive branch](https://github.com/estill01/libRSI/tree/archive/dev-handoffs) preserves the 79 original handoff files. Download individual files there or use its restore instructions to recover the complete directory. The archive is separate from active development. Historical patches have already been incorporated. Several builds use version 0.3.0, so identify them by the hashes in their respective records.
 
-From the repository root on Linux with Python 3.12, check the handoff snapshots and the original qualification without starting the test suite.
+From the repository root on Linux with Python 3.12, check the handoff, operating paths and pinned references without running experiments.
 
 ```sh
 (cd _dev && sha256sum --check --quiet SHA256SUMS)
-python3.12 -IB docs/implementation/render.py --check
-python3.12 -IB docs/implementation/exchange/verify.py
+python3.12 -IB docs/implementation/operations/plan.py --check
+python3.12 -IB docs/implementation/operations/plan.py --check-baseline
+python3.12 -IB docs/implementation/operations/plan.py --capability K02
+python3.12 -IB docs/implementation/operations/plan.py --ready
 ```
 
-The last command checks the qualified source inventory. For later changes, run that check against the Exchange checkpoint and record new evidence separately. Use the [testing guide](../docs/testing.md) to select relevant checks. The files under this directory are reference copies. The implementation and maintained registers live under [src](../src/librsi/) and [docs/implementation](../docs/implementation/).
+The reference check requires the original Git history. A ready task has
+satisfied dependencies. Experimental uncertainty and independent approvals
+can remain even when the list is empty. For the original Exchange manifest,
+run `python3.12 -IB docs/implementation/exchange/verify.py` in a separate
+checkout of `69a4135`. Keep subsequent qualification evidence separate.
+Use the [testing guide](../docs/testing.md) to select relevant checks. The files under this directory are reference copies. The implementation and maintained registers live under [src](../src/librsi/) and [docs/implementation](../docs/implementation/).

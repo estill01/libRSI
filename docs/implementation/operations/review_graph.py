@@ -75,6 +75,15 @@ def check(page: Page, output: Path | None, width: int) -> None:
     expect(detail.locator("[data-cap=K02] .sources a").first).to_have_attribute(
         "href", plan["inventory"]["K02"]["sources"][0][1]
     )
+    card = detail.locator("[data-cap=K02] .operating")
+    guide = plan["current"]["K02"]
+    expect(card.locator("a")).to_have_attribute("href", plan["root"] + guide["guide"])
+    expect(card).to_contain_text(guide["boundary"])
+    expect(card).to_contain_text(guide["inspect"])
+    expect(page.locator("#inventory")).to_have_attribute(
+        "href", plan["root"] + "docs/implementation/operations/current.md"
+    )
+    detail.locator("[data-cap=K02] summary").scroll_into_view_if_needed()
     shot("inventory")
     if mobile:
         page.locator("#back").click()

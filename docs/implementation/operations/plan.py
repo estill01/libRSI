@@ -75,6 +75,38 @@ def inventory(text, baseline):
     return capabilities
 
 
+def current_routes(text, inventory):
+    """Resolve one public operating path per pinned capability."""
+    routes = {}
+    for line in text.splitlines():
+        if not line.startswith("| [K"):
+            continue
+        cells = line.strip("|").split("|")
+        if len(cells) != 4:
+            raise ValueError("Invalid current capability row")
+        ident, target, inspect, boundary = (v.strip() for v in cells)
+        id_link = re.fullmatch(r"\[(K\d\d)\]\(graph\.html#\1\)", ident)
+        guide = re.fullmatch(r"\[([^\]]+)\]\(([\w./-]+\.md)\)", target)
+        if not id_link or not guide or not inspect or not boundary:
+            raise ValueError(f"Invalid current capability or guide {ident}")
+        key = id_link[1]
+        if key not in inventory or key in routes:
+            raise ValueError(f"Unknown or duplicate current capability {key}")
+        path = Path(guide[2])
+        source = (HERE / path).resolve()
+        if path.is_absolute() or not source.is_relative_to(REPO) or not source.is_file():
+            raise ValueError(f"Missing or external guide for {key}")
+        routes[key] = dict(
+            title=guide[1],
+            guide=source.relative_to(REPO).as_posix(),
+            inspect=inspect,
+            boundary=boundary,
+        )
+    if routes.keys() != inventory.keys():
+        raise ValueError(f"Missing current capabilities {sorted(inventory.keys() - routes.keys())}")
+    return routes
+
+
 def load():
     data = json.loads((HERE / "register.json").read_text())
     if data["version"] != 1 or not re.fullmatch("[a-f0-9]{40}", data["baseline"]):
@@ -116,7 +148,16 @@ def load():
         wave = sorted(graph.get_ready())
         waves.append(wave)
         graph.done(*wave)
-    return dict(data, tasks=items, names=names, waves=waves, sites=sites, inventory=capabilities)
+    routes = current_routes((HERE / "current.md").read_text(), capabilities)
+    return dict(
+        data,
+        tasks=items,
+        names=names,
+        waves=waves,
+        sites=sites,
+        inventory=capabilities,
+        current=routes,
+    )
 
 
 def check_baseline(data):
@@ -144,6 +185,7 @@ def portable_root(data):
         return subprocess.check_output(["git", *args], cwd=REPO, text=True).strip()
 
     files = {ref.partition("::")[0] for ref in data["sites"]}
+    files.update(route["guide"] for route in data["current"].values())
     files.update(
         str((HERE / name).relative_to(REPO))
         for name in (
@@ -153,6 +195,7 @@ def portable_root(data):
             "graph.js",
             "register.json",
             "capabilities.md",
+            "current.md",
             "README.md",
         )
     )
@@ -198,6 +241,7 @@ def main():
                     baseline=data["baseline"],
                     capability=key,
                     original=data["inventory"][key],
+                    current=data["current"][key],
                     tasks=[t for t in data["tasks"].values() if key in t["capabilities"]],
                 ),
                 indent=2,

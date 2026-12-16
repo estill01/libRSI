@@ -1,8 +1,16 @@
 # Choose a libRSI example
 
-Start with **Shrink log archives**. It measures a real compression tradeoff
-on generated logs and checks that every byte survives. No AI account,
-dataset download or application setup is needed.
+To see what an ordinary application records, follow the
+[AdaptiveLoop walkthrough](../docs/observatory.md#inspect-an-application).
+It uses a local rule to propose new strategies, reopens a learning store
+and checks a later task. The [application examples](../docs/implementation/operations/applications/README.md)
+also show how to start with measured activity or an explicit goal.
+
+## Try a demonstration
+
+For a first single-command experiment, try **Shrink log archives**. It
+measures compression on generated logs and checks that every byte survives.
+No model account or dataset download is needed.
 
 ```sh
 librsi demo --list
@@ -18,7 +26,14 @@ other terminal demos run with the base installation.
 
 ## Present the work
 
-Use **Demonstrations → Quick tour** for a [seven-minute walkthrough](../docs/observatory.md#give-a-seven-minute-tour) of compression, transfer and research value. To show recovery in a terminal instead, follow these steps.
+Use **Demonstrations → Quick tour** for a [seven-minute walkthrough](../docs/observatory.md#give-a-seven-minute-tour) of compression, learning after failure, model proposals and the cost of improving search.
+
+The [retrieval investigation](../docs/implementation/operations/retrieval/README.md)
+and [staffing investigation](../docs/implementation/operations/generation/typed-results.md)
+use saved model outputs. Open them under **Demonstrations** to inspect
+the measured gains, rejected changes and costs without new inference.
+
+For a terminal walkthrough that includes recovery, follow these steps.
 
 1. **Try `archive`.** Compare the smallest archive seen during search with
    the result on eight unseen days. Check the decoding evidence.
@@ -38,6 +53,7 @@ starts a temporary HTTP service on this machine. None calls a live AI provider.
 | Command | What to inspect |
 | --- | --- |
 | `librsi demo adaptive` | [AdaptiveLoop on a database writer](../docs/implementation/operations/adaptive-demo.md) derives a timer after failure, then reopens the scratch profile and checks a fresh stream. |
+| `librsi demo matching` | [Catalog matching](../docs/implementation/operations/discovery-demo.md) spends a limited probe budget, changes its next proposal with the results and can withhold a remedy. |
 | `librsi demo cartons` | [Four construction methods](../docs/implementation/operations/invention.md) compete on identical orders. Count rejected attempts and verification costs. |
 | `librsi demo reuse` | [Learning how to search](../docs/implementation/operations/recursion/demo.md) recomputes paired gains from archived cache observations with cheaper controls and a change in price. |
 | `librsi demo archive` | [Log compression](../src/librsi/observatory/_archive_demo.py) compares nine levels and checks size, decoding and encoding time. |

@@ -1,5 +1,12 @@
 # libRSI implementation tracker
 
+Start with the [operational program](implementation/operations/README.md),
+[current capability guide](implementation/operations/current.md) and
+[interactive graph](implementation/operations/graph.html). They connect
+the original implementation, current public interfaces, experimental
+checks and remaining external dependencies. Sections below are historical
+programs with their own completion rules.
+
 The [transfer register](implementation/transfer/README.md) covers portable claims,
 recipient decisions and independent evidence about when knowledge transfers.
 Its [dependency graph](implementation/transfer/register.json) keeps the earlier
@@ -41,7 +48,7 @@ an inconclusive result even when its implementation passed all checks.
 - Repository: `https://github.com/estill01/libRSI`
 - Baseline: `4f06a6ced8898ca3d75182172d40070d963bc125` on main.
 - Governing objective: the September 10 direct user request in task `01a088ad-fde7-7941-9f42-6427f5f0b269` to retain and learn from unsuccessful proposal operations, experiment with improving proposal generation itself, and provide that capability generally in libRSI rather than only in Graphy.
-- Canonical owner: `docs/tracker.md`; sole current queue `proposal-learning/Blocks 0–2`; authoring accepted at `5fd952a9`; Blocks 0–2 accepted; reviewed implementation merged to main in PR #44; no remaining Block.
+- Canonical owner: `docs/tracker.md`; historical queue `proposal-learning/Blocks 0–2`; authoring accepted at `5fd952a9`; Blocks 0–2 accepted; reviewed implementation merged to main in PR #44; no remaining Block.
 - Direct range: all three Blocks through installed standalone use, scoped upstream publication and main integration. Internal Stops are not final-return authority.
 
 ## 1. Purpose and intended outcome

@@ -11,7 +11,7 @@ the result and how much to spend. You can work entirely offline.
 
 **Python 3.12–3.14 · Typed API · MIT** · [Dependencies and migration](docs/dependencies.md)
 
-[Choose an existing workflow](docs/implementation/operations/capabilities.md#choosing-a-path) ·
+[Current capabilities and limits](docs/implementation/operations/current.md) ·
 [Implementation plan and evidence](docs/implementation/operations/README.md) ·
 [Development handoff](_dev/README.md)
 
@@ -34,8 +34,10 @@ Open the printed loopback URL. **Overview** shows application work. To
 watch the evidence your application already saves, start the server with
 `librsi observe --watch /path/to/profile --read-only`. Open a pass under
 **Watched activity** to inspect the choices, comparisons and costs. Press
-Ctrl+C to stop. The [agent example](examples/observatory_agent.py) can
-request a comparison and retrieve a report without a browser.
+Ctrl+C to stop. The [offline experiment](#run-an-offline-experiment)
+below produces a profile using the ordinary application API. To investigate
+an unfamiliar project, [inspect its structure](docs/observatory.md#inspect-an-application)
+before choosing which operations to register.
 
 **Demonstrations** has its own catalog, recordings and history. See the
 [guided tour](docs/observatory.md#give-a-seven-minute-tour) or run
@@ -48,7 +50,10 @@ and a reformulation on the same problem. No account or model is needed.
 [Configure models](docs/observatory-models.md) ·
 [Join a network](docs/observatory-network.md)
 
-[![Observatory comparing archive sizes, showing the independent result and unchanged setting](docs/assets/observatory.png)](docs/observatory.md)
+[![A saved AdaptiveLoop decision in Observatory, with a rule-derived proposal, training errors and verification on two reused cases](docs/assets/observatory-learning.png)](docs/observatory.md)
+
+*An application run from the example below. The host provided labels for
+the metric, strategies and review rule. Verification reused two cases.*
 
 ## Where to start
 
@@ -71,16 +76,35 @@ and a reformulation on the same problem. No account or model is needed.
 From a checkout in a fresh virtual environment, run
 
 ```bash
-python -m pip install .
-python examples/adaptive_strategy.py --data-dir ./adaptive-demo
+python -m pip install '.[server]'
+python examples/adaptive_strategy.py --data-dir ./adaptive-demo --compress --labels ./offsets.json
+librsi observe --read-only --watch ./adaptive-demo --labels ./offsets.json
 ```
 
 The [example](examples/adaptive_strategy.py) starts with one offset, `[1]`.
 Its first two guesses miss by 2 and 3. It pauses, reopens its store, compares
 two alternatives and runs an independent rule-based review. Verification
-remeasures the shadow cases. After a second restart the new task uses
-`[3, 4]` and gets zero error. This is a local demonstration with no model
-calls. Use a fresh directory to see the interruption again.
+remeasures the same two shadow cases. Their mean error falls from 4.5
+to 1.5. After another restart the new task uses `[3, 4]` and gets zero
+error. A local rule proposes the offsets. No model is called.
+
+Open **Watched activity → Integer offset search** and follow **Decision
+path**. Check the two alternatives, the 18 saved adapter calls, review
+and resulting strategy. The host keeps the original cases. The separate
+label file supplies the names you see. Use a new directory and label file
+to try again. The producer alone needs only the base installation.
+
+**Export evidence** saves an inspectable snapshot. In a second terminal,
+substitute its actual filename and compare it with the same profile.
+
+```sh
+librsi verify-export saved.json --watch ./adaptive-demo --labels ./offsets.json
+```
+
+This checks the exact projection at the saved revision. For a separate
+test of effectiveness, use new host cases. See the [learning guide](docs/observatory-native.md)
+and [current implementation evidence on GitHub](https://github.com/estill01/libRSI/tree/main/docs/implementation/operations)
+for details. Development registers are available in the Git checkout.
 
 ## Investigate an application
 

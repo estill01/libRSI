@@ -549,6 +549,13 @@ summary {
   color: var(--accent);
   line-height: 1.5;
 }
+.operating {
+  background: var(--back);
+  border-left: 3px solid var(--mint);
+  padding: 11px 13px;
+  border-radius: 0 8px 8px 0;
+  margin: 9px 0 13px;
+}
 details[open] summary {
   margin-bottom: 9px;
 }

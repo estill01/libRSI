@@ -1,14 +1,37 @@
 # Operational integration and recursive effectiveness
 
-[Capability inventory](capabilities.md) · [Interactive work graph](graph.html) · [Machine-readable tracker](register.json) · [Developer handoff](../../../_dev/README.md)
+[Current capabilities](current.md) · [Pinned inventory](capabilities.md) · [Interactive work graph](graph.html) · [Machine-readable tracker](register.json) · [Developer handoff](../../../_dev/README.md)
 
 Start with the [workflow chooser](capabilities.md#choosing-a-path). The repository already implements governed improvement, learning from ordinary work, feedback-driven hypothesis generation, invention, recursive optimization, knowledge use and economic decisions. Observatory exposes a subset. Check the native owner's public operation, records and tests before adding a new lifecycle. A host retains authority for its objectives, references, data, effects, equipment and spending. Keep integrations optional and provider neutral.
 
 ## Getting to a real decision
 
-The first milestone follows a real AdaptiveLoop pass from measured training work through a failed hypothesis, a subsequent proposal, comparison, review and retention or restoration. The native history is authoritative. A history viewer may explain it without acquiring permission to dispatch work. No implied provider use, confirmation or deployment follows from an active connection, a successful child operation or a favorable development result.
+Start with the [application walkthrough](../../observatory.md#inspect-an-application).
+An ordinary [AdaptiveLoop](learning.md) owner can write the entire pass
+without a viewer. Open it read-only, follow the primary error from 4.5 to
+1.5, inspect the competing strategies and notice which two cases were reused.
+[Reconcile its cost](reports.md) and [verify a download](downloads.md).
+For a rejected first proposal and later recovery, try the [SQLite writer](adaptive-demo.md)
+in **Demonstrations**. Keep the host, session and viewer permissions separate.
 
-In parallel, track the evidence compiler, real application home, other native clients, per-operation model receipts and persistence costs. Rejoin at the application and installed-client checks. For experiments, fix control policies, available information, costs, analysis and stops before looking at outcomes. A useful negative result can complete the measurement while the benefit question stays open.
+| Need | Public path and evidence |
+| --- | --- |
+| An entry point for my application | [Automatic and explicit starts](applications/README.md), [application map](applications/map.md), [agent interfaces](interfaces.md) and [workspace scope](workspace.md) |
+| What proposed a change and why | [Branches](branches.md), [provider receipts](provider.md), [confirmed and uncertain charges](accounting.md), [typed model investigation](generation/typed-results.md) and [retrieval replay](retrieval/README.md) |
+| The next decision in a long study | [Sessions](sessions.md), [paid rounds](rounds.md), [policy advice](policy.md), [information acquisition](inquiry.md) and [invention](invention.md) |
+| What improved, what it cost and what remained active | [Target qualification](recursion/targets.md), [paired checks](applications/panels.md), [later traffic](applications/followup.md) and [recursion pilot](recursion/application.md) |
+| Whether to invest in improving search | [Selector receipts](recursion/observer.md), [preregistered comparisons and sensitivity](recursion/README.md) and [direct cost controls](recursion/demo.md) |
+| What transfers across hosts | [Field evidence and independent review](transfer/README.md), [revocation and callback progress](transfer/measurement.md) |
+| Operating limits | [Persistence](performance/README.md), [application timing](performance/application.md), [retained history](performance/retained.md), [offline recordings](recordings/README.md) |
+| What has actually been checked | [Original criteria](evidence.md), [source qualification](qualification.md) and the per-task evidence in the graph |
+
+Use [current.md](current.md) to look up all 58 capabilities. It supplies the
+graph's current guide, inspection path and limitation for each entry. Keep
+the original source classifications and all 90 Discovery references in
+[capabilities.md](capabilities.md) pinned. To change an operating path, edit
+the corresponding table row in the current guide and regenerate the graph.
+A link check establishes that the guide exists. Verify the described operation
+and the privacy and cost boundaries separately.
 
 ## Working in parallel
 
@@ -16,8 +39,8 @@ Open [graph.html](graph.html) locally. The initial view follows
 [C2](graph.html#C2) through its direct dependencies. Pick **Waves** for
 parallel work or **Whole branch** to isolate ancestors and descendants.
 Search for a task, test or capability such as [K02](graph.html#K02).
-Expand the capability under a task to compare its original evidence with
-later work. Use the workstream and state filters together. **Ready** counts
+Expand the capability under a task to compare its current operating path
+with the original evidence and later work. Use the workstream and state filters together. **Ready** counts
 planned or active tasks whose prerequisites cleared. It excludes independent
 review and unresolved scientific questions.
 

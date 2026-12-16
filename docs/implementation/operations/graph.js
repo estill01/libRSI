@@ -1,8 +1,16 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const { root, tasks, inventory, baseline, names, sites, waves, lanes } = JSON.parse(
-  $("plan").textContent,
-);
+const {
+  root,
+  tasks,
+  inventory,
+  current: routes,
+  baseline,
+  names,
+  sites,
+  waves,
+  lanes,
+} = JSON.parse($("plan").textContent);
 const keys = waves.flat();
 const mobile = matchMedia("(max-width: 875px)");
 const details = $("details"),
@@ -34,7 +42,7 @@ function link(item, path) {
   item.rel = "noopener";
 }
 link($("guide"), "_dev/README.md");
-link($("inventory"), directory + "capabilities.md");
+link($("inventory"), directory + "current.md");
 link($("register"), directory + "register.json");
 $("revision").textContent = remote
   ? "Source " + root.split("/").at(-2).slice(0, 10) + " · Links open on GitHub"
@@ -76,7 +84,14 @@ const terms = Object.fromEntries(
         t.verify,
         t.effect,
         ...t.evidence,
-        ...t.capabilities.flatMap((c) => [c, names[c], inventory[c].description]),
+        ...t.capabilities.flatMap((c) => [
+          c,
+          names[c],
+          inventory[c].description,
+          routes[c].title,
+          routes[c].inspect,
+          routes[c].boundary,
+        ]),
       ]
         .join(" ")
         .toLowerCase(),
@@ -232,10 +247,16 @@ const chips = (ids) =>
     : '<span class="micro">None</span>';
 function capability(k) {
   const a = inventory[k];
-  const pinned = anchor(root + directory + "capabilities.md#" + k.toLowerCase(), "Full inventory");
+  const route = routes[k];
+  const pinned = anchor(
+    root + directory + "capabilities.md#" + k.toLowerCase(),
+    "Original assessment",
+  );
   const active = $("query").value.replace(/^#/, "").trim().toUpperCase() === k;
   const others = keys.filter((id) => tasks[id].capabilities.includes(k));
   return `<details data-cap="${k}" ${active ? "open" : ""}><summary>${k} · ${attr(a.name)}</summary>
+  <div class="operating"><p><b>Current guide</b> · ${anchor(root + route.guide, route.title)}</p>
+  <p>${attr(route.inspect)}</p><p><b>Limit</b> · ${attr(route.boundary)}</p></div>
   <p class="micro">Assessment at ${baseline.slice(0, 7)} · ${attr(a.assessment)}</p>
   <p>${attr(a.description)}</p><p>${attr(a.mechanics)}</p>
   <p><b>Evidence at baseline</b> · ${attr(a.evidence)}</p>
@@ -276,7 +297,7 @@ function inspect() {
   <h3 class="up">Prerequisites</h3>${chips(t.needs)}
   <h3 class="down">Dependents</h3>${chips(children(k))}
   <h3>Evidence</h3>${t.evidence.length ? `<ul class="sources">${t.evidence.map(evidence).join("")}</ul>` : "<p class='micro'>No receipt recorded.</p>"}
-  <h3>Existing capabilities</h3><p class="micro">Open an entry for the original assessment and later work.</p>
+  <h3>Existing capabilities</h3><p class="micro">Open an entry for its current use, limits, original assessment and related work.</p>
   ${related.map(capability).join("")}`;
   details.scrollTop = 0;
   if (dialog.open) dialog.scrollTop = 0;

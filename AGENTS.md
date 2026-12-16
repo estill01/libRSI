@@ -1,9 +1,13 @@
 # Before adding an improvement workflow
 
-Read [the handoff](_dev/README.md) and [capability inventory](docs/implementation/operations/capabilities.md).
+Read [the handoff](_dev/README.md), [current operating paths](docs/implementation/operations/current.md)
+and [pinned capability inventory](docs/implementation/operations/capabilities.md).
 Trace an existing public workflow and its evidence first. The Observatory launch
 menu is a subset. Use [the current graph](docs/implementation/operations/README.md)
 to identify dependencies, update the relevant receipts and keep old studies pinned.
+Update the current guide with changed public paths and limits. Run
+`python -IB docs/implementation/operations/plan.py` to regenerate the graph
+and repeat with `--check` to verify it.
 
 # Development validation
 

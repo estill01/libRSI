@@ -23,7 +23,7 @@ librsi observe --open
 ```
 
 The first installation needs the project dependencies or a populated cache.
-The dashboard bundles its scripts, styling and example recording. It uses
+The dashboard bundles its scripts, styling and an example recording. It uses
 the existing `server` extra. No JavaScript build, account, external database
 or background worker is needed. These commands use local source, with no
 assumption of a published release on a package index.
@@ -41,6 +41,46 @@ supervisor's application jobs, use
 Choose **Demonstrations** to explore examples and their saved recordings.
 Stop the server with Ctrl+C. It cancels queued work and waits for an active
 callback to reach a safe boundary.
+
+## Inspect an application
+
+Pick the starting point that matches the authority you have.
+
+| Situation | Start here | What you can conclude |
+| --- | --- | --- |
+| Source directory, no registered evaluator | `librsi observe --read-only --map-project ./shop` | Static analysis suggests what to measure. It cannot establish which operation is costly. |
+| An application already saves learning passes | `librsi observe --read-only --watch ./profile` | Follow an actual strategy from training evidence to review, adoption, rollback or an early stop. |
+| A separate supervisor runs experiments | `librsi observe --read-only --workspace ./history` | Inspect the last committed state. Confirm worker liveness with the owner. |
+| A registered host can evaluate a change | Follow [application goals](observatory-goals.md) or [instrument a workflow](tuning-scout.md) | The host defines authority, cost limits, correctness and which cases are held back. |
+
+The [application map](implementation/operations/applications/map.md) reads
+a bounded snapshot once at startup. It imports no project code. Use a
+reviewed `--map-labels` file to name components and a separate `--labels`
+file for watched journals. Omit both for private defaults. Restart to
+read a changed map. A lead grants no permission to run an experiment.
+
+For a local application to follow from a checkout, use new output paths.
+
+```sh
+python examples/adaptive_strategy.py --data-dir ./profile --compress --labels ./labels.json
+librsi observe --read-only --watch ./profile --labels ./labels.json
+```
+
+Select **Integer offset search** in **Watched activity**. The host computes
+offsets from its errors. Two proposals reach training, one reaches review
+and the application confirms its new strategy after restart. In **Decision
+path**, compare the training means with the check on shadow cases. In
+**Costs & models**, find the recorded adapter calls. This run uses a local
+rule. See [the native reader](observatory-native.md) for interpretation
+and [Check a download](#check-a-download) to recheck the saved decision.
+
+An application can also publish its own [opportunity choices](implementation/operations/applications/observer.md),
+[later performance](implementation/operations/applications/followup.md),
+[paired comparisons](implementation/operations/applications/panels.md) and
+[recursion costs](implementation/operations/recursion/application.md). Use
+these adapters when the host owns the evidence. Each guide explains what
+to retain to verify a conclusion. The [integration inventory on GitHub](https://github.com/estill01/libRSI/blob/main/docs/implementation/operations/current.md)
+links the source guides omitted from install archives.
 
 ## Give a seven-minute tour
 
@@ -105,7 +145,7 @@ demo, so counts alone cannot compare the cost of different workloads.
   Read the [integration guide](observatory-goals.md) to register your own scorer.
 - To inspect existing work use `librsi observe --read-only --watch ./profile`.
   The [native journal reader](observatory-native.md) recognizes supported
-  runtime, session and investigation stores. Without `--watch` the launcher
+  learning, runtime, session and investigation stores. Without `--watch` the launcher
   looks in the ordinary `.librsi` data directory, if present. Select
   **Investigations** to open a journal. A native record has no control buttons.
 - **Models** is optional. Review [credential sources, costs and disclosure](observatory-models.md)
@@ -196,7 +236,8 @@ experiment or apply the host's verifier to retained observations.
 
 ## Use an agent over loopback
 
-Start `librsi observe`. From a second terminal in the checkout, run this
+For a demonstration of the local protocol, start `librsi observe`. From
+a second terminal in the checkout, run this
 [standard-library client](../examples/observatory_agent.py). Substitute
 the port printed by the launcher.
 
@@ -209,6 +250,11 @@ The example approves one synthetic classification task with a ceiling of
 submits the exact plan, polls for a terminal record and exports the report
 at that revision. Retry the same command for the same result. A polling
 timeout leaves the job under supervision. Inspect it before choosing a new ID.
+
+For ordinary applications, choose the [agent interface](implementation/operations/interfaces.md)
+that matches the host. Registered targets and costs come from that host.
+The [service protocol](service-protocol.md) covers separate external
+controllers and transports.
 
 The local service is for a trusted single-user machine. Keep the listener
 on loopback. Each write needs a JSON object up to 32 KiB, the
@@ -223,8 +269,9 @@ loads no provider, application or registry factory.
 | --- | --- |
 | `GET /api/status` | Workspace label, read-only flag, enabled features, demo catalog with prerequisites and ceilings, and the example recording ID. |
 | `GET /api/runs?mode=live&limit=20` | Recent summaries. For older entries choose `live` or `demo` and pass the last row's `cursor` as `before`. The page limit is 200. |
+| `GET /api/application-map` | Local structural snapshot when explicitly enabled. Send no query or body. This endpoint cannot select a path. |
 | `GET /api/native` | Scoped journal inventory, unavailable entries and scan limits. |
-| `GET /api/runs/ID` | A `librsi.observatory/v1` snapshot with events, sequence, mode, plan, usage and current outcome if any. Add `through=N` to inspect a prefix starting at event 1. |
+| `GET /api/runs/ID` | A `librsi.observatory/v1` snapshot with events, sequence, mode, plan, usage and current outcome if any. Add `through=N` to inspect a prefix starting at event 1. Add `include_count=true` to get the total `event_count` at that revision without revealing later outcomes. |
 | `GET /api/runs/ID/report?style=json` | The same snapshot. Use `style=text` for a readable summary. Pass both `through` and `revision` from the snapshot to pin either export. |
 | `GET /api/goals` | Registered targets, examples and allowed ceilings. |
 | `POST /api/goals/preview` | Send `target`, `goal`, `max_units` and `reflect: false`. A ready response includes the plan and its `root`. An incomplete request returns focused questions. No scorer or provider is called. |

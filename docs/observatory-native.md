@@ -1,7 +1,7 @@
 # Observe an existing libRSI workspace
 
 Choose the smallest local directory containing the work you want to show.
-Use `librsi observe --watch /path/to/profile` to inspect that directory from
+Use `librsi observe --read-only --watch /path/to/profile` to inspect that directory from
 the Observatory. The producer can keep using its existing libRSI APIs.
 Observation grants no permission to run an evaluator, change a budget,
 resume a worker or activate a configuration.
@@ -80,8 +80,10 @@ evidence. They cannot authenticate a writer or repeat a scientific result.
 
 Use a trusted local directory under your control. Select it only if viewers
 may see aggregate measurements, usage and decisions. The adapter withholds
-paths, raw IDs, labels, prompts, payloads, session state, configuration values,
-case data, error text and custom meter names. An opaque local handle does
+paths, raw IDs, host labels, prompts, payloads, session state, configuration
+values, case data, error text and custom meter names. If you opt into
+`--labels`, reviewed captions for visible records appear in the UI and
+exports. Retain those captions to [match an export](observatory.md#check-a-download). An opaque local handle does
 not replace access control. The adapter loads no application modules and
 refuses runtime records requiring registered host record constructors.
 

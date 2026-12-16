@@ -14,6 +14,10 @@ def test_inventory_and_ready_set_agree_with_current_register():
     tasks = current["tasks"]
     assert len(current["inventory"]) == 58
     assert "AdaptiveLoop.run_task" in current["inventory"]["K02"]["description"]
+    assert current["current"].keys() == current["inventory"].keys()
+    for route in current["current"].values():
+        assert (plan.REPO / route["guide"]).is_file()
+        assert route["inspect"] and route["boundary"]
     assert all(data["sources"] and data["evidence"] for data in current["inventory"].values())
     assert set(current["inventory"]) == {k for t in tasks.values() for k in t["capabilities"]}
     levels = {k: n for n, wave in enumerate(current["waves"]) for k in wave}
@@ -68,3 +72,19 @@ def test_graph_refuses_hidden_or_unfinished_dependencies(tmp_path: Path, monkeyp
     register.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="Premature completion"):
         plan.load()
+
+
+def test_every_historical_capability_has_a_unique_current_path():
+    table = (plan.HERE / "current.md").read_text()
+    scope = plan.load()["inventory"]
+    first = next(row for row in table.splitlines() if row.startswith("| [K02]"))
+    assert "learning.md" in first
+    for change, error in [
+        ("", "Missing current"),
+        (first + "\n" + first, "duplicate"),
+        (first.replace("#K02", "#K01"), "Invalid current"),
+        (first.replace("learning.md", "missing.md"), "Missing or external"),
+        (first.replace("learning.md", "/outside.md"), "Missing or external"),
+    ]:
+        with pytest.raises(ValueError, match=error):
+            plan.current_routes(table.replace(first, change), scope)
